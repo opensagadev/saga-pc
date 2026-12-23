@@ -11671,8 +11671,8 @@ extern "C" i32 Action_CreateCreatures(AISYS *sys, AISCRIPTPROCESS *processor, AI
                 if (zipup == NULL) {
                     break;
                 }
-                position = zipup->lower_position;
                 path = NULL;
+                position = zipup->lower_position;
                 surface = 0;
             } else if (rider != NULL) {
                 path = &rider->ai_packet.path_info;
@@ -11687,101 +11687,101 @@ extern "C" i32 Action_CreateCreatures(AISYS *sys, AISCRIPTPROCESS *processor, AI
             if (count > 0) {
                 AIGROUP *group = NULL;
                 i32 member;
-                i32 members = count;
-                if (grouped == 0) {
+                i32 members;
+                if (grouped != 0) {
+                    members = count;
+                } else {
                     members = 1;
                 }
                 count -= members;
                 for (member = 0; member < members; ++member) {
                     GAMEOBJECT *object;
                     if (member == 0 && members > 1) {
-                        PLAYERCHARACTERCONFIG *data = apicharsys->char_data[model].game_character;
-                        group = CreateAIGroup(sys, across, xspacing, zspacing, data->run_speed);
+                        group = CreateAIGroup(sys, across, xspacing, zspacing, apicharsys->char_data[model].game_character->run_speed);
                     }
                     object = AddDynamicCreature(model, &position, yaw, script, path, group, surface, NULL, NULL, 0, creature_set);
-                    if (object == NULL) {
-                        continue;
-                    }
-                    if (state != NULL) {
-                        AIScriptSetBaseScriptStateByName(&object->ai_packet.script_processor, state);
-                    }
-                    object->ai_packet.locator = locator;
-                    if (inherit != 0) {
-                        object->ai_packet.locator_set = locator_set;
-                    }
-                    if (no_gun != 0) {
-                        object->portal_flags &= ~APIOBJECT_GOT_GUN;
-                    }
-                    if (crate_height != 0.0f) {
-                        SpawnCreatureFromCrate(object, crate_height, delay);
-                    }
-                    delay += crate_delay;
-                    if (locator_set != NULL && object->ai_packet.locator != NULL) {
-                        i32 i;
-                        for (i = 0; i < locator_set->locator_count; ++i) {
-                            if (locator_set->locator_entries[i] == object->ai_packet.locator - sys->locators) {
-                                locator_set->assigned[i] = object->object_id;
-                                break;
+                    if (object != NULL) {
+                        if (state != NULL) {
+                            AIScriptSetBaseScriptStateByName(&object->ai_packet.script_processor, state);
+                        }
+                        object->ai_packet.locator = locator;
+                        if (inherit != 0) {
+                            object->ai_packet.locator_set = locator_set;
+                        }
+                        if (no_gun != 0) {
+                            object->portal_flags &= ~APIOBJECT_GOT_GUN;
+                        }
+                        if (crate_height != 0.0f) {
+                            SpawnCreatureFromCrate(object, crate_height, delay);
+                        }
+                        delay += crate_delay;
+                        if (locator_set != NULL && object->ai_packet.locator != NULL) {
+                            i32 i;
+                            for (i = 0; i < locator_set->locator_count; ++i) {
+                                if (locator_set->locator_entries[i] == object->ai_packet.locator - sys->locators) {
+                                    locator_set->assigned[i] = object->object_id;
+                                    break;
+                                }
                             }
                         }
-                    }
-                    if (zipup != NULL) {
-                        ZIPUP *attached_zipup;
-                        NUVEC *hook;
-                        f32 dx;
-                        f32 dz;
-                        i32 rotation;
-                        i32 angle;
-                        object->player.attached_zipup = zipup;
-                        zipup->flags_word |= ZIPUP_FLAG_IN_USE;
-                        attached_zipup = object->player.attached_zipup;
-                        object->player.context_variant_flags |= 0x20;
-                        object->player.character_context = CHARACTER_CONTEXT_ZIP_UP;
-                        object->player.context_animation = ACTION_UP;
-                        object->movement_facing_angle = NuAtan2D(attached_zipup->upper_position.x - attached_zipup->lower_position.x,
-                                                                 attached_zipup->upper_position.z - attached_zipup->lower_position.z);
-                        object->player.flags_e20 |= APIOBJECT_WEAPON_OUT;
-                        object->velocity.y = 0.0f;
-                        if (object->player.weapon_scale < 1.0f) {
-                            object->player.weapon_draw_state = 1;
-                        } else {
-                            object->player.weapon_draw_state = 0;
+                        if (zipup != NULL) {
+                            ZIPUP *attached_zipup;
+                            NUVEC *hook;
+                            f32 dx;
+                            f32 dz;
+                            i32 rotation;
+                            i32 angle;
+                            object->player.attached_zipup = zipup;
+                            zipup->flags_word |= ZIPUP_FLAG_IN_USE;
+                            attached_zipup = object->player.attached_zipup;
+                            object->player.context_variant_flags |= 0x20;
+                            object->player.character_context = CHARACTER_CONTEXT_ZIP_UP;
+                            object->player.context_animation = ACTION_UP;
+                            object->movement_facing_angle = NuAtan2D(attached_zipup->upper_position.x - attached_zipup->lower_position.x,
+                                                                     attached_zipup->upper_position.z - attached_zipup->lower_position.z);
+                            object->player.flags_e20 |= APIOBJECT_WEAPON_OUT;
+                            object->velocity.y = 0.0f;
+                            if (object->player.weapon_scale < 1.0f) {
+                                object->player.weapon_draw_state = 1;
+                            } else {
+                                object->player.weapon_draw_state = 0;
+                            }
+                            object->player.context_timer = 0.0f;
+                            PlaySfx("ZipUp", &object->collision_position);
+                            PlayJumpSfx(object, 0);
+                            object->player.jump_variant_state = 0;
+                            hook = &object->player.attached_zipup->hook_origin;
+                            dx = hook->x - attached_zipup->lower_position.x;
+                            dz = hook->z - attached_zipup->lower_position.z;
+                            angle = NuAtan2D(hook->y - attached_zipup->lower_position.y, NuFsqrt(dx * dx + dz * dz));
+                            rotation = 0x4000 - abs(angle);
+                            if (angle < 0) {
+                                rotation = -rotation;
+                            }
+                            object->player.saved_pitch = rotation;
+                        } else if (zipdown != 0 && !(fall_chance > 0.0f && NuRandFloat() < fall_chance)) {
+                            object->player.character_context = CHARACTER_CONTEXT_ZIP_DOWN;
+                            object->player.context_animation = ACTION_UP;
+                            object->player.external_force = object->upper_position;
+                            SetWeaponOut(object);
                         }
-                        object->player.context_timer = 0.0f;
-                        PlaySfx("ZipUp", &object->collision_position);
-                        PlayJumpSfx(object, 0);
-                        object->player.jump_variant_state = 0;
-                        hook = &object->player.attached_zipup->hook_origin;
-                        dx = hook->x - attached_zipup->lower_position.x;
-                        dz = hook->z - attached_zipup->lower_position.z;
-                        angle = NuAtan2D(hook->y - attached_zipup->lower_position.y, NuFsqrt(dx * dx + dz * dz));
-                        rotation = 0x4000 - abs(angle);
-                        if (angle < 0) {
-                            rotation = -rotation;
+                        if (cheap != 0) {
+                            object->flags_1fc_word |= 0x420;
                         }
-                        object->player.saved_pitch = rotation;
-                    } else if (zipdown != 0 && !(fall_chance > 0.0f && NuRandFloat() < fall_chance)) {
-                        object->player.character_context = CHARACTER_CONTEXT_ZIP_DOWN;
-                        object->player.context_animation = ACTION_UP;
-                        object->player.external_force = object->upper_position;
-                        SetWeaponOut(object);
-                    }
-                    if (cheap != 0) {
-                        object->flags_1fc_word |= 0x420;
-                    }
-                    if (rider != NULL) {
-                        TakeOverGameObject(rider, object, 0, 1);
-                    } else if (ballooning != 0) {
-                        StartBallooning(object, 0);
-                        if (locator != NULL) {
-                            SetBallooningHeight(object, locator->position.y);
+                        if (rider != NULL) {
+                            TakeOverGameObject(rider, object, 0, 1);
+                        } else if (ballooning != 0) {
+                            StartBallooning(object, 0);
+                            if (locator != NULL) {
+                                SetBallooningHeight(object, locator->position.y);
+                            }
                         }
-                    }
-                    if (add_capabilities != 0) {
-                        object->ai_packet.capabilities |= (u32)add_capabilities;
-                    }
-                    if (remove_capabilities != 0) {
-                        object->ai_packet.capabilities &= ~(u32)remove_capabilities;
+                        if (add_capabilities != 0) {
+                            object->ai_packet.capabilities |= (u32)add_capabilities;
+                        }
+                        if (remove_capabilities != 0) {
+                            object->ai_packet.capabilities &= ~(u32)remove_capabilities;
+                        }
                     }
                 }
             }

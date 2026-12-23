@@ -260,6 +260,11 @@ whose loads are hoisted into the same block go from the last parameter to the fi
   pointer (416). `IndexLights` is exact with it; the `for` header, one joined test, and `continue` guards
   under a `for` header all leave the registers wrong. In a line listing of an older build, tests that stand
   five lines apart with a step in between show this form.
+- **`if (x == NULL) continue;` at the top of a `for` body and an enclosing `if (x != NULL) { ... }` do not
+  colour alike**, although the jumps come out the same. In `Action_CreateCreatures` the guard kept the
+  constant 0 in EBP through the member loop and `count` in EDX; with the enclosing `if` zero is pushed as an
+  immediate, `count` stays in memory and 640 differing lines fall to 63. Try it first when a constant 0
+  holds a saved register across a long loop body in ours and not in the original.
 - **A parameter is one lifetime per group of uses**, unless the function is `static`
   ([Where a parameter is loaded](#where-a-parameter-is-loaded-round-75)). A parameter used only
   inside a loop is loaded in front of that loop and does not exist before it; used in two loops that
