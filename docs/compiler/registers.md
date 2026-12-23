@@ -157,6 +157,13 @@ The allocator runs before identical code is merged, and its counts are those of 
   are the same. In the same function a value computed in both arms of an `if` (merged afterwards) got its
   retail stack slot, which one shared statement after a ternary did not, and one counter reused for all outer
   loops was 1 compiler temporary less, which turned the last float pair.
+- **A `done` flag in the loop condition against a `break` behind the switch.** `Minicam_Update`: with
+  `if (done) { break; }` behind the switch and the step in the `for` header, a piece of `focus` that spans the
+  loop head and the code behind the loop had a benefit of 2 and got `ESI`, reloaded in every case. Retail keeps
+  it in its slot. `while (!done && command < count)` with the step written at the end of each case that goes on
+  makes the function exact: VC8 threads the flag away in both forms, but the second cuts that piece at the loop.
+  The step per case alone put the reload of the counter in its place and left `focus` in `ESI`. Try the pair
+  when a value is in a register across a command loop in ours and in memory in retail.
 - **A call result passed straight on is no candidate; through a named local it is one.** `InitStatusScreen`:
   `AddStatusStage(p, stage, AddGoldBrickMessage(p, n))` in two arms against `gold = AddGoldBrickMessage(p, n);
   AddStatusStage(p, stage, gold);`, as the sibling blocks write it. With the local each arm adds a candidate
