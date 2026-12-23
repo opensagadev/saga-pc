@@ -225,7 +225,10 @@ class EdFileInputStream : public EdInputStream { // size 0x19c
     NUFILE file;              // 0x198
 };
 
-/* The original keeps standalone copies of the stack members no caller uses. */
+/* The original keeps standalone copies of the stack and list members no caller uses. */
+template CSList<EdRef>::CSList();
+template i32 CSList<EdRef>::Count();
+template void EdStack<EdFileInputStream::Block, 8>::Push(EdFileInputStream::Block item);
 template EdFileInputStream::Block EdStack<EdFileInputStream::Block, 8>::Pop();
 template void EdStack<i32, 8>::Push(i32 item);
 template i32 EdStack<i32, 8>::Pop();

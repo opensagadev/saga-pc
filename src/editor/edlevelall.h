@@ -220,6 +220,7 @@ template <class T> class CSList {
     }
 
     T *First();
+    T *First() const;
     T *Last();
     void Clear();
     void InsertBefore(T *entry, T *position);
@@ -233,6 +234,10 @@ template <class T> class CSList {
 };
 
 template <class T> T *CSList<T>::First() {
+    return first;
+}
+
+template <class T> T *CSList<T>::First() const {
     return first;
 }
 
