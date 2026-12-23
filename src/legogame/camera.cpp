@@ -533,9 +533,10 @@ void MoveGameCamera(GAMECAMERA *camera) {
     position_seek = WORLD->current_level->cam_pos_seek;
     angle_seek = WORLD->current_level->cam_angle_seek;
     target = v000;
-    pitch_override = -1, yaw_override = -1, roll_override = 0;
-    roll_hint = 0;
+    pitch_override = yaw_override = -1;
+    roll_override = 0;
     roll_hint_valid = 0;
+    roll_hint = 0;
     // The per-mode camera blend duration starts afresh after transition selection.
     blend_duration = 0.5f;
     selected_pad = camera->mode == GAMECAM_MODE_VIEWCAM ? ViewCam.gamepad : &GamePadStorage[0];
