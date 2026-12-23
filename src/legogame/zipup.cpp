@@ -1191,31 +1191,33 @@ void DrawRopeSingle(NUVEC *start, NUVEC *end, float amount, NUMTL *material, flo
     }
     step = ROPELEN * spacing;
     position = v000;
-    size = v000;
     rotation = 0;
+    size = v000;
     segment_count = (i32)(length / step);
     position.y = 0.0f;
     segment_index = 0;
     while (position.y < length) {
         f32 magnitude;
-
-        if (ZipUpRopeModulation == 1 && segment_count > 0) {
-            f32 fraction;
-            i32 angle;
-
-            fraction = (f32)(1.0 - (f64)segment_index / segment_count);
-            angle = (i32)(fraction * 16384.0 + 49152.0 + 16384.0);
-            magnitude = scale * NuTrigTable[(angle >> 1) & 0x7fff];
+        if (ZipUpRopeModulation == 1) {
+            if (segment_count > 0) {
+                f32 fraction = (f32)(1.0 - (f64)segment_index / segment_count);
+                magnitude = scale * NuTrigTable[((i32)(fraction * 16384.0 + 49152.0 + 16384.0) >> 1) & 0x7fff];
+            } else {
+                magnitude = scale;
+            }
         } else {
             magnitude = scale;
         }
         if (time <= grow_time) {
-            i32 angle;
-
-            angle = (i32)((1.0f / grow_time * time) * 16384.0f + 32768.0f + 16384.0f);
-            magnitude = (1.0f + NuTrigTable[(angle >> 1) & 0x7fff]) * magnitude;
+            magnitude = (1.0f + NuTrigTable[((i32)((1.0f / grow_time * time) * 16384.0f + 32768.0f + 16384.0f) >> 1) & 0x7fff]) * magnitude;
+            size.x = magnitude;
+            size.y = magnitude;
+            size.z = magnitude;
+        } else {
+            size.x = magnitude;
+            size.y = magnitude;
+            size.z = magnitude;
         }
-        size.x = size.y = size.z = magnitude;
         rotation = (u16)(rotation + 0x5555);
         NuMtxSetScale(&matrix, &size);
         NuMtxTranslate(&matrix, &position);

@@ -2371,10 +2371,10 @@ NUDATHDR *NuDatOpenEx(const char *filepath, VARIPTR *arena, i32 *size_out, i16 m
             header->version = data.i32_ptr[0];
             header->file_count = data.i32_ptr[1];
             data.i32_ptr += 2;
-            header->file_info = (NUDATFINFO *)data.void_ptr;
+            header->file_info = data.void_ptr;
             data.char_ptr += header->file_count * sizeof(NUDATFINFO);
             header->tree_node_count = *data.i32_ptr++;
-            header->file_tree = (NUDFNODE *)data.void_ptr;
+            header->file_tree = data.void_ptr;
             data.char_ptr += header->tree_node_count * sizeof(NUDFNODE);
             header->leaf_names_len = *data.i32_ptr++;
             header->leaf_names = data.char_ptr;
@@ -2389,7 +2389,7 @@ NUDATHDR *NuDatOpenEx(const char *filepath, VARIPTR *arena, i32 *size_out, i16 m
             header->hashes_len = 0;
             header->hashes = NULL;
             if (header->version <= -2) {
-                header->hash_idxs = (u32 *)data.void_ptr;
+                header->hash_idxs = data.void_ptr;
                 data.char_ptr += header->file_count * sizeof(u32);
                 header->hash_count = *data.i32_ptr++;
                 header->hashes_len = *data.i32_ptr++;
@@ -2404,7 +2404,7 @@ NUDATHDR *NuDatOpenEx(const char *filepath, VARIPTR *arena, i32 *size_out, i16 m
                 }
                 data.void_ptr = header->file_tree;
                 PCByteCopy(data.void_ptr, header->hash_idxs, header->file_count * sizeof(u32));
-                header->hash_idxs = (u32 *)data.void_ptr;
+                header->hash_idxs = data.void_ptr;
                 data.char_ptr += header->file_count * sizeof(u32);
                 if (header->hashes_len != 0) {
                     header->hashes = data.char_ptr;
