@@ -80,8 +80,8 @@ inline ShaderParserMacroNode::ShaderParserMacroNode(char *name, char *value) : S
 inline ShaderParserUndefNode::ShaderParserUndefNode(char *name) : ShaderParserNode(2), name(name) {
 }
 
-inline ShaderParserDeclaration::ShaderParserDeclaration(u32 flags, i32 type, i32 array_count, char *name, i32 semantic, char *custom_semantic,
-                                                 i32 vertex_register, i32 pixel_register)
+inline ShaderParserDeclaration::ShaderParserDeclaration(u32 flags, i32 type, i32 array_count, char *name, i32 semantic,
+                                                        char *custom_semantic, i32 vertex_register, i32 pixel_register)
     : ShaderParserNode(3), flags(flags), type(type), array_count(array_count), name(name), semantic(semantic),
       custom_semantic(custom_semantic), vertex_register(vertex_register), pixel_register(pixel_register) {
 }
@@ -101,6 +101,7 @@ inline ShaderParserTextNode::ShaderParserTextNode(char *bytes, i32 count) : Shad
 class ShaderCompilerParser;
 #ifdef SAGA_SHADER_PARSER_TYPES
 #include <vector>
+
 template <class T> inline void SafeDeleteArray(T *&pointer) {
     if (pointer != NULL) {
         delete[] pointer;
