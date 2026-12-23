@@ -512,11 +512,13 @@ void SetScriptErrorLevel(i32 level) {
 
 static void *AIScriptBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, u32 size) {
     void *ret = NULL;
+    u32 address;
 
     if (buf != NULL && buf_end != NULL) {
-        if (buf->addr + size < buf_end->addr) {
-            ret = (void *)((buf->addr + 15) & ~15u);
-            buf->addr = ((buf->addr + 15) & ~15u) + size;
+        address = buf->addr;
+        if (address + size < buf_end->addr) {
+            ret = (void *)((address + 15) & ~15u);
+            buf->addr = ((address + 15) & ~15u) + size;
             memset(ret, 0, size);
         } else {
             AI_SCRIPT_DIAGNOSTIC_BARE(AIScriptMissingStateDiagnostic);
@@ -984,13 +986,15 @@ static void AIScriptCopyActions(NULISTHDR *src, NULISTHDR *dst, VARIPTR *buf, VA
 static AISTATE *AIScriptCopyState(AISTATE *source_state, VARIPTR *buffer, VARIPTR *end_buffer) {
     AISTATE *copy;
     AIREFSCRIPT *source_reference;
+    NULISTHDR *references;
 
     copy = AIScriptBufferAlloc(buffer, end_buffer, sizeof(AISTATE));
     if (copy != NULL) {
         copy->name = AIScriptCopyString(source_state->name, buffer, end_buffer);
         AIScriptCopyConditions(&source_state->conditions, &copy->conditions, buffer, end_buffer);
         AIScriptCopyActions(&source_state->actions, &copy->actions, buffer, end_buffer);
-        source_reference = (AIREFSCRIPT *)NuLinkedListGetHead(&source_state->reference_scripts);
+        references = &source_state->reference_scripts;
+        source_reference = (AIREFSCRIPT *)NuLinkedListGetHead(references);
         while (source_reference != NULL) {
             AIREFSCRIPT *reference_copy;
             reference_copy = AIScriptBufferAlloc(buffer, end_buffer, sizeof(AIREFSCRIPT));
@@ -1002,7 +1006,7 @@ static AISTATE *AIScriptCopyState(AISTATE *source_state, VARIPTR *buffer, VARIPT
                 AIScriptCopyConditions(&source_reference->conditions, &reference_copy->conditions, buffer, end_buffer);
                 NuLinkedListAppend(&copy->reference_scripts, &reference_copy->link);
             }
-            source_reference = (AIREFSCRIPT *)NuLinkedListGetNext(&source_state->reference_scripts, &source_reference->link);
+            source_reference = (AIREFSCRIPT *)NuLinkedListGetNext(references, &source_reference->link);
         }
     }
     return copy;
