@@ -1,11 +1,10 @@
-#define SAGA_SHADER_PARSER_TYPES
 #include "gamelib/util/CRC16.h"
 #include "gamelib/util/gamelib_util_types.h"
 #include "nu2api/shader_parser.h"
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
-static char ShaderLexicalClasses[256] = {0};
+char ShaderLexicalClasses[256] = {0};
 
 extern "C" void ShaderLexicalClassesInit(void) {
     if (ShaderLexicalClasses['A'] != 0) {
@@ -90,10 +89,6 @@ extern "C" void ShaderLexicalClassesInit(void) {
     ShaderLexicalClasses['\r'] = SHADER_CHAR_NEWLINE;
 }
 
-i32 ShaderLexicalReader::IsSpecialToken(const char *token) {
-    return (ShaderLexicalClasses[(u8)token[0]] & SHADER_CHAR_OPERATOR) != 0 || strcmp(token, "defined") == 0;
-}
-
 inline bool ShaderLexicalReader::IsDigitChar(char c) {
     return (ShaderLexicalClasses[(u8)c] & SHADER_CHAR_DIGIT) != 0;
 }
@@ -110,9 +105,7 @@ bool ShaderCompilerDictionary::IsNumericToken(const char *text) {
     return true;
 }
 
-// MATCH-EXCEPTION: the original calls Equals everywhere; the pointer-walking body is small enough
-// that VC8 would otherwise inline it into ShaderDeclarationSemantic.
-__declspec(noinline) bool ShaderLexicalSlice::Equals(const char *text) {
+bool ShaderLexicalSlice::Equals(const char *text) {
     const char *source = begin;
     for (i32 i = 0; i < length; ++i) {
         if (*source != *text) {
@@ -275,223 +268,6 @@ bool ShaderLexicalReader::Next(ShaderCompilerBufferAllocator *input, i32 *cursor
     return false;
 }
 
-bool ShaderLexicalSlice::NotEquals(const char *text) {
-    return !Equals(text);
-}
-
-ShaderConditionNode::ShaderConditionNode(const char *token, ShaderConditionNode *left, ShaderConditionNode *right)
-    : left(left), right(right), token(token) {
-}
-
-ShaderConditionNode *ShaderConditionNode::AppendOperand(ShaderConditionNode *operand) {
-    if (left != NULL) {
-        if (right != NULL) {
-            return NULL;
-        }
-        right = operand;
-        return operand;
-    }
-    left = operand;
-    return operand;
-}
-
-i32 ShaderConditionPrecedence(const char *token) {
-    if (strcmp(token, "&&") == 0) {
-        return 1;
-    }
-    if (strcmp(token, "||") == 0) {
-        return 1;
-    }
-    if (strcmp(token, "==") == 0) {
-        return 2;
-    }
-    if (strcmp(token, "<=") == 0) {
-        return 2;
-    }
-    if (strcmp(token, ">=") == 0) {
-        return 2;
-    }
-    if (strcmp(token, "<") == 0) {
-        return 2;
-    }
-    if (strcmp(token, ">") == 0) {
-        return 2;
-    }
-    if (strcmp(token, "!=") == 0) {
-        return 2;
-    }
-    if (strcmp(token, "!") == 0) {
-        return 3;
-    }
-    if (strcmp(token, "defined") == 0) {
-        return 4;
-    }
-    if (strcmp(token, "\x80") == 0) {
-        return 10;
-    }
-    return 1000;
-}
-
-ShaderConditionNode *ShaderCompilerParser::ParseExpression(ShaderCompilerBufferAllocator *input, i32 *cursor) {
-    ShaderConditionNode *stack[100];
-    i32 count = 0;
-    ShaderConditionNode *current = NULL;
-    ShaderLexicalSlice slice(NULL, 0);
-    while (lexer.Next(input, cursor, &slice)) {
-        char *token = slice.ArenaCopy(arena);
-        void *memory = arena->cursor;
-        arena->cursor += sizeof(ShaderConditionNode);
-        ShaderConditionNode *node = new (memory) ShaderConditionNode(token, NULL, NULL);
-        if (current == NULL) {
-            current = node;
-        } else if (strcmp(token, "(") == 0) {
-            stack[count++] = current;
-            current = current->AppendOperand(node);
-        } else if (strcmp(token, ")") == 0) {
-            do {
-                if (strcmp(current->token, "(") == 0) {
-                    break;
-                }
-                if (count == 0) {
-                    current = NULL;
-                    break;
-                }
-                current = stack[--count];
-            } while (current != NULL);
-            const_cast<char *>(current->token)[0] = '\x80';
-        } else if (lexer.IsSpecialToken(token)) {
-            if (strcmp(current->token, "(") == 0) {
-                stack[count++] = current;
-            } else if (lexer.IsSpecialToken(current->token) &&
-                       ShaderConditionPrecedence(token) > ShaderConditionPrecedence(current->token)) {
-                stack[count++] = current;
-                current = current->AppendOperand(node);
-            } else {
-                bool attached = false;
-                while (count != 0) {
-                    ShaderConditionNode *parent = stack[count - 1];
-                    if (strcmp(parent->token, "(") == 0) {
-                        node->left = current;
-                        parent->left = node;
-                        current = node;
-                        attached = true;
-                        break;
-                    }
-                    if (ShaderConditionPrecedence(token) > ShaderConditionPrecedence(parent->token)) {
-                        node->left = current;
-                        parent->right = node;
-                        current = node;
-                        attached = true;
-                        break;
-                    }
-                    current = stack[--count];
-                }
-                if (!attached) {
-                    node->left = current;
-                    current = node;
-                }
-            }
-        } else if (strcmp(current->token, "(") == 0 || lexer.IsSpecialToken(current->token)) {
-            stack[count++] = current;
-            current = current->AppendOperand(node);
-        }
-    }
-    return stack[0];
-}
-
-extern "C" u32 ShaderDeclarationFlags(u8 shared, u8 vertex, u8 pixel) {
-    return (shared ? 0x4000u : 0u) | (vertex ? 0x2000u : 0u) | (pixel ? 0x1000u : 0u) | 0x20u;
-}
-
-extern "C" i32 ShaderDeclarationSemantic(ShaderLexicalSlice *slice) {
-    if (slice->Equals("default")) {
-        return SHADER_SEMANTIC_DEFAULT;
-    }
-    if (slice->Equals("strict")) {
-        return SHADER_SEMANTIC_TEXCOORDX;
-    }
-    if (slice->Equals("semantic_default")) {
-        return SHADER_SEMANTIC_DEFAULT;
-    }
-    if (slice->Equals("semantic_position")) {
-        return SHADER_SEMANTIC_POSITION;
-    }
-    if (slice->Equals("semantic_position1")) {
-        return SHADER_SEMANTIC_POSITION1;
-    }
-    if (slice->Equals("semantic_vpos")) {
-        return SHADER_SEMANTIC_VPOS;
-    }
-    if (slice->Equals("semantic_normal")) {
-        return SHADER_SEMANTIC_NORMAL;
-    }
-    if (slice->Equals("semantic_tangent")) {
-        return SHADER_SEMANTIC_TANGENT;
-    }
-    if (slice->Equals("semantic_binormal")) {
-        return SHADER_SEMANTIC_BINORMAL;
-    }
-    if (slice->Equals("semantic_bitangent")) {
-        return SHADER_SEMANTIC_BINORMAL;
-    }
-    if (slice->Equals("semantic_tangent1")) {
-        return SHADER_SEMANTIC_TANGENT1;
-    }
-    if (slice->Equals("semantic_colorx")) {
-        return SHADER_SEMANTIC_COLORX;
-    }
-    if (slice->Equals("semantic_color0")) {
-        return SHADER_SEMANTIC_COLOR0;
-    }
-    if (slice->Equals("semantic_color1")) {
-        return SHADER_SEMANTIC_COLOR1;
-    }
-    if (slice->Equals("semantic_fog")) {
-        return SHADER_SEMANTIC_FOG;
-    }
-    if (slice->Equals("semantic_texcoordx")) {
-        return SHADER_SEMANTIC_TEXCOORDX;
-    }
-    if (slice->Equals("semantic_texcoord0")) {
-        return SHADER_SEMANTIC_TEXCOORD0;
-    }
-    if (slice->Equals("semantic_texcoord1")) {
-        return SHADER_SEMANTIC_TEXCOORD1;
-    }
-    if (slice->Equals("semantic_texcoord2")) {
-        return SHADER_SEMANTIC_TEXCOORD2;
-    }
-    if (slice->Equals("semantic_texcoord3")) {
-        return SHADER_SEMANTIC_TEXCOORD3;
-    }
-    if (slice->Equals("semantic_texcoord4")) {
-        return SHADER_SEMANTIC_TEXCOORD4;
-    }
-    if (slice->Equals("semantic_texcoord5")) {
-        return SHADER_SEMANTIC_TEXCOORD5;
-    }
-    if (slice->Equals("semantic_texcoord6")) {
-        return SHADER_SEMANTIC_TEXCOORD6;
-    }
-    if (slice->Equals("semantic_texcoord7")) {
-        return SHADER_SEMANTIC_TEXCOORD7;
-    }
-    if (slice->Equals("semantic_blendIndices0")) {
-        return SHADER_SEMANTIC_BLENDINDICES0;
-    }
-    if (slice->Equals("semantic_blendWeight0")) {
-        return SHADER_SEMANTIC_BLENDWEIGHT0;
-    }
-    if (slice->Equals("semantic_index")) {
-        return SHADER_SEMANTIC_INDEX;
-    }
-    return SHADER_SEMANTIC_CUSTOM;
-}
-
-extern "C" bool ShaderConditionHigherPrecedence(const char *left, const char *right) {
-    return ShaderConditionPrecedence(left) > ShaderConditionPrecedence(right);
-}
-
 /* The accessors below have no caller. */
 i32 ShaderLexicalReader::IsWordChar(u8 c) {
     return ShaderLexicalClasses[c] & SHADER_CHAR_IDENTIFIER;
@@ -507,13 +283,4 @@ const char *ShaderLexicalSlice::GetBegin() {
 
 const char *ShaderLexicalSlice::At(i32 offset) {
     return begin + offset;
-}
-
-void ShaderCompilerBufferAllocator::AppendSlice(const ShaderLexicalSlice &slice) {
-    AppendBytes(slice.begin, slice.length);
-}
-
-ShaderCompilerBufferAllocator &ShaderCompilerBufferAllocator::operator<<(const ShaderLexicalSlice &slice) {
-    AppendBytes(slice.begin, slice.length);
-    return *this;
 }

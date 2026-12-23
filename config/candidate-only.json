@@ -12,14 +12,9 @@
    "kind": "data"
   },
   {
-   "unit": "src/nu2api/shader_lexical.cpp",
+   "unit": "src/nu2api/shader_parser_util.cpp",
    "symbol": "__bad_alloc_Message",
    "kind": "data"
-  },
-  {
-   "unit": "src/nu2api/shader_lexical.cpp",
-   "symbol": "??2@YAPAXIPAX@Z",
-   "kind": "function"
   },
   {
    "unit": "src/nu2api/shader_parser.cpp",
@@ -319,11 +314,6 @@
   {
    "unit": "src/nu2api/VertexDeclarations.cpp",
    "symbol": "??0PC_VERTEX_DECL_ENTRY@@QAE@XZ",
-   "kind": "function"
-  },
-  {
-   "unit": "src/nu2api/shader_parser.cpp",
-   "symbol": "?AppendNode@ShaderCompilerParser@@QAEXPAUShaderParserNode@@@Z",
    "kind": "function"
   },
   {

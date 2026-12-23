@@ -15871,7 +15871,7 @@ address,symbol,size,ctype
 0x74ab30,?AsInteger@ShaderLexicalSlice@@QAEHH@Z,61,i32 __thiscall ShaderLexicalSlice::AsInteger(i32 skipped_prefix)
 0x74ab70,?Next@ShaderLexicalReader@@QAE_NPAUShaderCompilerBufferAllocator@@PAHPAUShaderLexicalSlice@@@Z,614,"bool __thiscall ShaderLexicalReader::Next(ShaderCompilerBufferAllocator *input, i32 *cursor, ShaderLexicalSlice *slice)"
 0x74ade0,_ShaderLexicalClassesInit,409,
-0x74af80,_fun_0074af80,28,
+0x74af80,nu2api/shader_parser_util.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x0074afa0,?AppendSlice@ShaderCompilerBufferAllocator@@QAEXABUShaderLexicalSlice@@@Z,19,
 0x0074afc0,??6ShaderCompilerBufferAllocator@@QAEAAU0@ABUShaderLexicalSlice@@@Z,27,
 0x74afe0,_ShaderDeclarationFlags,49,
@@ -15896,7 +15896,7 @@ address,symbol,size,ctype
 0x74b330,?AppendTextLine@ShaderCompilerParser@@QAEXABUShaderCompilerBufferAllocator@@@Z,25,
 0x74b350,?ShaderConditionPrecedence@@YAHPBD@Z,249,
 0x74b450,_ShaderDeclarationSemantic,607,
-0x74b6b0,?AppendNodeHook@ShaderCompilerParser@@QAEXPAUShaderParserNode@@@Z,50,
+0x74b6b0,?AppendNode@ShaderCompilerParser@@QAEXPAUShaderParserNode@@@Z,50,
 0x74b6f0,?NextIncludeDirectory@ShaderCompilerParser@@QAE_NPBDPAHPAD@Z,95,"bool __thiscall (const char *, i32 *, char *)"
 0x74b750,??M?$_Vector_const_iterator@PAUShaderParserInclude@@V?$allocator@PAUShaderParserInclude@@@std@@@std@@QBE_NABV01@@Z,38,
 0x0074b780,?capacity@?$vector@PAUShaderParserInclude@@V?$allocator@PAUShaderParserInclude@@@std@@@std@@QBEIXZ,19,
@@ -41313,7 +41313,12 @@ address,symbol,size,ctype
 0x8545a0,nu2api/shader_lexical.cpp:_VuVec_Up,16,const VuVec
 0x8545b0,nu2api/shader_lexical.cpp:_VuVec_Down,16,const VuVec
 0x8545c0,nu2api/shader_lexical.cpp:_VuVec_Zero,16,const VuVec
-0x8545d0,_dat_008545d0,96,u8[96]
+0x8545d0,nu2api/shader_parser_util.cpp:_VuVec_X,16,const VuVec
+0x8545e0,nu2api/shader_parser_util.cpp:_VuVec_Y,16,const VuVec
+0x8545f0,nu2api/shader_parser_util.cpp:_VuVec_Z,16,const VuVec
+0x854600,nu2api/shader_parser_util.cpp:_VuVec_Up,16,const VuVec
+0x854610,nu2api/shader_parser_util.cpp:_VuVec_Down,16,const VuVec
+0x854620,nu2api/shader_parser_util.cpp:_VuVec_Zero,16,const VuVec
 0x854630,nu2api/shader_parser.cpp:__bad_alloc_Message,4,const char *
 0x854640,nu2api/shader_parser.cpp:_VuVec_X,16,const VuVec
 0x854650,nu2api/shader_parser.cpp:_VuVec_Y,16,const VuVec

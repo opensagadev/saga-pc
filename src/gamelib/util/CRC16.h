@@ -56,9 +56,23 @@ struct ShaderConditionNode {    // size 0xc
     ShaderConditionNode *left;  // 0x0
     ShaderConditionNode *right; // 0x4
     const char *token;          // 0x8
-    ShaderConditionNode(const char *token, ShaderConditionNode *left, ShaderConditionNode *right);
+    ShaderConditionNode(const char *token, ShaderConditionNode *left, ShaderConditionNode *right)
+        : left(left), right(right), token(token) {
+    }
     ShaderConditionNode *AppendOperand(ShaderConditionNode *operand);
 };
+
+inline ShaderConditionNode *ShaderConditionNode::AppendOperand(ShaderConditionNode *operand) {
+    if (left != NULL) {
+        if (right != NULL) {
+            return NULL;
+        }
+        right = operand;
+        return operand;
+    }
+    left = operand;
+    return operand;
+}
 
 struct ShaderSourceNode {        // size 0x24
     u32 flags;                   // 0x00
@@ -96,6 +110,7 @@ struct ShaderMacroDefinition { // size 0xc
     ShaderMacroDefinition(const char *name, const char *value, u8 emit);
 };
 
+extern "C" char ShaderLexicalClasses[256];
 extern "C" void ShaderLexicalClassesInit(void);
 
 /* ShaderLexicalClasses: the character classes of the shader preprocessor's lexer. */
@@ -266,6 +281,10 @@ struct ShaderLexicalReader { // size 0x1
     i32 IsTokenChar(u8 c);
     i32 IsSpecialToken(const char *token);
 };
+
+inline i32 ShaderLexicalReader::IsSpecialToken(const char *token) {
+    return (ShaderLexicalClasses[(u8)token[0]] & SHADER_CHAR_OPERATOR) != 0 || strcmp(token, "defined") == 0;
+}
 
 struct ShaderCompilerDictionary {                  // size 0x9a4
     ShaderMacroDefinition *programs[300];          // 0x000

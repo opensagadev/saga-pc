@@ -2557,7 +2557,7 @@ address,size,symbol,evidence,proposed,compiland,signals,port
 0x0074b290,84,_fun_0074b290,extent,,,unreferenced,
 0x0074b2f0,55,_ShaderLineIsDirective,extent,,,unreferenced,
 0x0074b330,25,?AppendTextLine@ShaderCompilerParser@@QAEXABUShaderCompilerBufferAllocator@@@Z,extent,,,unreferenced,
-0x0074b6b0,50,?AppendNodeHook@ShaderCompilerParser@@QAEXPAUShaderParserNode@@@Z,extent,,,unreferenced,
+0x0074b6b0,50,?AppendNode@ShaderCompilerParser@@QAEXPAUShaderParserNode@@@Z,extent,,,unreferenced,
 0x0074b750,38,??M?$_Vector_const_iterator@PAUShaderParserInclude@@V?$allocator@PAUShaderParserInclude@@@std@@@std@@QBE_NABV01@@Z,extent,,,unreferenced,
 0x0074b810,14,?deallocate@?$allocator@PAUShaderParserInclude@@@std@@QAEXPAPAUShaderParserInclude@@I@Z,extent,,,unreferenced,
 0x0074b850,9,??0?$_Ranit@PAUShaderParserInclude@@HPBQAU1@ABQAU1@@std@@QAE@XZ,extent,,,unreferenced,

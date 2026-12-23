@@ -319,6 +319,9 @@ REVIEW = {
                    why="RET marker after the ShaderObjectKey block, and its code calls PC_SHADER_MATERIAL_FILTER::Initialize "
                    "(0x7443d0) with the full thiscall register save, so Initialize was not compiled in this unit; Batman "
                    "names both ranges ShaderObjectKey, and the HLSL builder code here is PC-only"),
+    0x74af80: dict(name="shader_parser_util", conf="low",
+                   why="descriptive name: a vector-set copy whose .data is one constant set without a bad_alloc "
+                   "pointer, then the small lexer and parser members and the shader parser header's inline copies"),
 }
 
 # ------------------------------------------------------------------ inputs
