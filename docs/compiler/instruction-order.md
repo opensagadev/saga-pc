@@ -20,6 +20,20 @@ if (p->fl & 0x80) k(p);        /* je                                         */
 So a test retail has early and we have late names a barrier our source has and the original did not:
 `AddPart`'s five zero stores were a loop in ours; written as five statements the test moves up.
 
+**A calculation sinks past an early return.** Values that only the code behind `if (!p) return NULL;`
+uses (sums, masks, even a call of a static helper without side effects) are calculated behind the
+return. They stay in front when paths meet between the calculation and the return: retail's
+`RadFmvCreateTiled` calculates everything before `malloc`, and does so with a clear that has its own test,
+`if (image) { memset(...); } if (!image) { return NULL; }`; the two tests become one jump. A remainder
+and its quotient were never moved.
+
+**Order of a run of field stores.** After such a function has its registers, the emitted order of the
+stores says little about the source; two other things do. Spilled values of equal count get their slots by
+their last reference ([stack-frames.md](stack-frames.md)), so the slots list the source order of the stores
+that read them. Loads that all go through one scratch register follow each other in the source, and a value
+that stays live in it (one tested afterwards) ends the run. Both together gave the 14 stores of
+`RadFmvCreateTiled`, mostly the order of the structure.
+
 **Two bitfield stores merge late.** `p->b13 = 0; p->b15 = 0;` becomes one `and` placed after the first
 instruction of the next statement (`fld [eax+12] / and [eax+16], 0xffff5fff / fadd G`); the mask form
 `p->flags &= 0xffff5fff;` gives the `and` first. A multi-bit `and`/`or` behind one instruction of the
