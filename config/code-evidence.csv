@@ -199,7 +199,7 @@ address,size,symbol,evidence,proposed,compiland,signals,port
 0x00497c20,18,?MoveFabs@@YAMM@Z,copy,,legogame/move.cpp,bytes equal _AttractoFabs,
 0x00497d80,27,?MoveACos@@YAFM@Z,copy,,legogame/move.cpp,bytes equal _NuACos,
 0x00497da0,23,?MoveVuVecCopy@@YAXPAUNUVEC4@@PBU1@@Z,copy,,legogame/move.cpp,bytes equal ?VuVecCopy@@YAXAAUVuVec@@ABU1@@Z,
-0x00497dc0,28,?MoveVuVecMake@@YA?AUNUVEC4@@MMMM@Z,copy,,legogame/move.cpp,bytes equal ?VuVecMake@@YA?AUVuVec@@MMMM@Z,
+0x00497dc0,28,legogame/move.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,copy,,legogame/move.cpp,shared vector constant initializers retain the native setter copy,
 0x00499dc0,24,_GunshipInLevel,extent,,legogame/move.cpp,unreferenced,
 0x00499de0,24,_CircleLevel,extent,,legogame/move.cpp,unreferenced,
 0x00499e00,24,_PodLevel,extent,,legogame/move.cpp,unreferenced,

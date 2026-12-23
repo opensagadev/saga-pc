@@ -131,6 +131,9 @@
 #include "legoapi/world/levels/episodeII.h"
 #include "legoapi/items/collect/detonator.h"
 #include "legoapi/actions/character/transform.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" void MoveNuError(void) {
 }
@@ -251,22 +254,14 @@ static void MoveVuVecCopy(NUVEC4 *destination, const NUVEC4 *source) {
     destination->w = source->w;
 }
 
-static NUVEC4 MoveVuVecMake(f32 x, f32 y, f32 z, f32 w) {
-    NUVEC4 v;
-    v.x = x;
-    v.y = y;
-    v.z = z;
-    v.w = w;
-    return v;
-}
-
 static void MovementMtxSetRotationX(NUMTX *matrix, i32 angle) {
     f32 cos_x = NuTrigTable[((angle + 0x4000) >> 1) & 0x7fff];
     f32 sin_x = NuTrigTable[(angle >> 1) & 0x7fff];
-    NUVEC4 row;
     MoveVuVecCopy(&matrix->rows[0], &ANI3_EVAL_IDENTITY_MATRIX.rows[0]);
-    row = MoveVuVecMake(0.0f, cos_x, sin_x, 0.0f);
-    MoveVuVecCopy(&matrix->rows[1], &row);
+    matrix->m10 = 0.0f;
+    matrix->m11 = cos_x;
+    matrix->m12 = sin_x;
+    matrix->m13 = 0.0f;
     matrix->m20 = 0.0f;
     matrix->m21 = -sin_x;
     matrix->m22 = cos_x;

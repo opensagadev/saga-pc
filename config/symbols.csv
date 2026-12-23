@@ -1867,7 +1867,7 @@ address,symbol,size,ctype
 0x497c40,?MovementArcSine@@YAFM@Z,320,
 0x497d80,?MoveACos@@YAFM@Z,27,
 0x497da0,?MoveVuVecCopy@@YAXPAUNUVEC4@@PBU1@@Z,23,
-0x497dc0,?MoveVuVecMake@@YA?AUNUVEC4@@MMMM@Z,28,
+0x497dc0,legogame/move.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x497de0,?MovementMtxSetRotationX@@YAXPAUnumtx_s@@H@Z,160,
 0x00497e80,?MovementMtxRotateX@@YAXPAUnumtx_s@@H@Z,217,void private-register (NUMTX * EAX; i32 ECX)
 0x00497f60,?MovementMtxRotateY@@YAXPAUnumtx_s@@H@Z,219,void private-register (NUMTX * EAX; i32 ECX)
@@ -38110,7 +38110,13 @@ address,symbol,size,ctype
 0x7fc198,_pod_animtime,8,f32[2]
 0x7fc1a0,_podanimendframe,4,f32
 0x7fc1a4,_PodSprintDebrisIndex,4,i32
-0x7fc1a8,_dat_007fc1a8,104,u8[104]
+0x7fc1a8,_dat_007fc1a8,8,u8[8]
+0x7fc1b0,legogame/move.cpp:_VuVec_X,16,const VuVec
+0x7fc1c0,legogame/move.cpp:_VuVec_Y,16,const VuVec
+0x7fc1d0,legogame/move.cpp:_VuVec_Z,16,const VuVec
+0x7fc1e0,legogame/move.cpp:_VuVec_Up,16,const VuVec
+0x7fc1f0,legogame/move.cpp:_VuVec_Down,16,const VuVec
+0x7fc200,legogame/move.cpp:_VuVec_Zero,16,const VuVec
 0x007fc210,_VehicleCollisionDamageSpeedFraction,4,f32
 0x007fc214,_VehicleCollisionFrontAngle,4,i32
 0x007fc218,_VehicleCollisionRearAngle,4,i32
