@@ -19268,16 +19268,16 @@ extern "C" {
         TERRAIN_GROUP *group;
         cursor.u8_ptr = TerrainSkinArenaEnd;
         cursor.addr &= ~1u;
-        cursor.addr -= terrain->max_groups * 2u;
+        cursor.addr -= CurrentTerrain->max_groups * 2u;
         selectors = cursor.i16_ptr;
         cursor.addr &= ~3u;
-        cursor.addr -= terrain->max_groups * 4u;
+        cursor.addr -= CurrentTerrain->max_groups * 4u;
         min_x = cursor.f32_ptr;
-        cursor.addr -= terrain->max_groups * 4u;
+        cursor.addr -= CurrentTerrain->max_groups * 4u;
         max_x = cursor.f32_ptr;
-        cursor.addr -= terrain->max_groups * 4u;
+        cursor.addr -= CurrentTerrain->max_groups * 4u;
         min_z = cursor.f32_ptr;
-        cursor.addr -= terrain->max_groups * 4u;
+        cursor.addr -= CurrentTerrain->max_groups * 4u;
         max_z = cursor.f32_ptr;
         for (i = 0, group = terrain->groups; i < terrain->group_count; ++group, ++i) {
             if (group->chunk_type == 0) {
