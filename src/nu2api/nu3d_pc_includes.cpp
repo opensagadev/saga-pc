@@ -6526,6 +6526,7 @@ extern "C" {
         i32 i;
         void *data;
         i32 skip_texture;
+        void *locked_data;
         SCENE_FILE_TEXTURE_HEADER texture;
         section_size = 0;
         if (SceneUploadBufferStartPC.addr == 0) {
@@ -6575,6 +6576,7 @@ extern "C" {
                         SceneVideoResourcesPC.textures[i + 5] = NULL;
                         i += 5;
                     } else {
+                        SceneVideoResourcesPC.textures[i] = NULL;
                         PCDeviceCreateTextureFromMemoryEx(data, texture.size, texture.width, texture.height, -3, 0, 0, 1, -1, -1, 0, NULL,
                                                           NULL, &SceneVideoResourcesPC.textures[i]);
                     }
@@ -6586,6 +6588,7 @@ extern "C" {
                 SceneUploadBufferCursorPC.addr -= texture.size;
             }
         }
+        locked_data = NULL;
         bytes_read += NuFileRead(file, &SceneVideoResourcesPC.vertex_buffer_count, sizeof(SceneVideoResourcesPC.vertex_buffer_count));
         SceneVideoResourcesPC.vertex_buffers = (PC_BUFFER_RESOURCE **)SceneUploadBufferCursorPC.void_ptr;
         SceneUploadBufferCursorPC.addr += SceneVideoResourcesPC.vertex_buffer_count * sizeof(PC_BUFFER_RESOURCE *);
@@ -6599,7 +6602,6 @@ extern "C" {
                 data = SceneUploadBufferCursorPC.void_ptr;
                 SceneUploadBufferCursorPC.addr += size;
                 bytes_read += NuFileRead(file, data, size);
-                void *locked_data;
                 NudxFw_D3DBeginCriticalSection();
                 PCDeviceCreateVertexBuffer(size, 0, 0, 1, &SceneVideoResourcesPC.vertex_buffers[i]);
                 SceneVideoResourcesPC.vertex_buffers[i]->methods->lock(SceneVideoResourcesPC.vertex_buffers[i], 0, 0, &locked_data, 0);
@@ -6609,6 +6611,7 @@ extern "C" {
                 SceneUploadBufferCursorPC.addr -= size;
             }
         }
+        locked_data = NULL;
         bytes_read += NuFileRead(file, &SceneVideoResourcesPC.index_buffer_count, sizeof(SceneVideoResourcesPC.index_buffer_count));
         SceneVideoResourcesPC.index_buffers = (PC_BUFFER_RESOURCE **)SceneUploadBufferCursorPC.void_ptr;
         SceneUploadBufferCursorPC.addr += SceneVideoResourcesPC.index_buffer_count * sizeof(PC_BUFFER_RESOURCE *);
@@ -6622,7 +6625,6 @@ extern "C" {
                 data = SceneUploadBufferCursorPC.void_ptr;
                 SceneUploadBufferCursorPC.addr += size;
                 bytes_read += NuFileRead(file, data, size);
-                void *locked_data;
                 NudxFw_D3DBeginCriticalSection();
                 PCDeviceCreateIndexBuffer(size, 0, 0x65, 1, &SceneVideoResourcesPC.index_buffers[i], NULL);
                 SceneVideoResourcesPC.index_buffers[i]->methods->lock(SceneVideoResourcesPC.index_buffers[i], 0, 0, &locked_data, 0);
@@ -6632,12 +6634,12 @@ extern "C" {
                 SceneUploadBufferCursorPC.addr -= size;
             }
         }
-        section_size += 4;
-        for (; bytes_read < section_size; ++bytes_read) {
+        i32 total = section_size + 4;
+        for (; bytes_read < total; ++bytes_read) {
             u8 padding;
             NuFileRead(file, &padding, 1);
         }
-        return section_size;
+        return total;
     }
 
     void NuGScnCreatePS(NUGSCN *scene, VARIPTR *cursor, VARIPTR *end) {
