@@ -391,8 +391,8 @@ void MoveGameCamera(GAMECAMERA *camera) {
     f32 landspeeder_lookahead = 0.0f;
     f32 landspeeder_yaw = -1.0f;
     f32 landspeeder_speed = 0.0f;
-    MiniCutCam = 0;
     NuCameraProjectionFarClipBias = WORLD->current_level->display.farclip_hack;
+    MiniCutCam = 0;
     menu_id = GetMenuID();
     if (MainRenderTime < 1.0f) {
         camera->render_mtx = NuMtxSetIdentityTemplate;
@@ -532,13 +532,13 @@ void MoveGameCamera(GAMECAMERA *camera) {
 
     position_seek = WORLD->current_level->cam_pos_seek;
     angle_seek = WORLD->current_level->cam_angle_seek;
-    target = v000;
     pitch_override = yaw_override = -1;
     roll_override = 0;
     roll_hint_valid = 0;
     roll_hint = 0;
     // The per-mode camera blend duration starts afresh after transition selection.
     blend_duration = 0.5f;
+    target = v000;
     selected_pad = camera->mode == GAMECAM_MODE_VIEWCAM ? ViewCam.gamepad : &GamePadStorage[0];
     left_y = ((f32)(((i32)(selected_pad->bound_pad->analog_left_y)))) - 127.5f;
     if (CameraFabs(left_y) < 34.0f) {
