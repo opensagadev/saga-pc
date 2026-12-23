@@ -1475,7 +1475,7 @@ extern "C" {
 }
 
 static void HubDrawIconCursors(COLLECTION_BUILD *collection, i32 active_cursors, f32 alpha, f32 scale) {
-    if (alpha <= 0.0f || scale < 0.0f) {
+    if (alpha <= 0.0f || scale < -0.0f) {
         return;
     }
     f32 z = 0.0f;
@@ -1509,9 +1509,8 @@ static void HubDrawIconCursors(COLLECTION_BUILD *collection, i32 active_cursors,
             size *= scale;
             if (size > 0.0f) {
                 const f32 offset = (f32)(ratio * .009999999776482582);
-                const i32 wibble = player * 2;
-                DrawCharIcon(model, collection->list[index].grid_x + offset * NuTrigTable[HubIconWibbleAngle[wibble] >> 1],
-                             collection->list[index].grid_y + offset * NuTrigTable[HubIconWibbleAngle[wibble + 1] >> 1], z, size, frame,
+                DrawCharIcon(model, collection->list[index].grid_x + offset * NuTrigTable[HubIconWibbleAngle[player * 2] >> 1],
+                             collection->list[index].grid_y + offset * NuTrigTable[HubIconWibbleAngle[player * 2 + 1] >> 1], z, size, frame,
                              alpha, alpha, 1, NULL);
             }
         } else {
