@@ -194,7 +194,7 @@ address,name,tried,lead
 0x00518210,AISysProcess,"locator indexed per pass (AILOCATOR *locator = &system->locators[index]): distance 24; AIPATHINFO *info = &locator->path_info for the path fields: distance 18, 98.62 to 95.83; both reverted.","Only the locator loop pointer bias: retail walks a pointer at locator+0x20 (&path_info: path [esi], connection [esi+4], distance [esi+0x10], position lea [esi-0x10]), ours at locator+0x30 (distance at [esi]). Everything else follows. Find what makes VC8 bias the induction pointer at the first field rather than the most used one."
 0x0051b1f0,WithinConnection,,
 0x0051ba10,AISysGetPathPosEx,,
-0x0051c6a0,RowMoveWander,,
+0x0051c6a0,RowMoveWander,Swapped the operands of next_connection == path_info.connection: same code.,"Retail loads path_info.connection into eax and next_connection into ecx for the compare, then reuses ecx in the else arm for both node_indices reads; ours compares eax against memory and re-reads next_connection in the else arm. Also one loop alignment (jmp + pad) differs. Register choice; no source cause found."
 0x0051d7b0,AIMoveToDestination,,
 0x0051e910,AIRetreatFromDestinationPath,,
 0x0051fc60,CheckAIMessage,result = message once after the free-list block: 93.71 to 88.76 (ours then threads the found exit straight to the return).,"Retail threads the search loop's NULL fall-out past the result/message test straight into the free-list block (jmp), and the break path runs test esi / mov eax, esi / jne; ours falls out of the loop into the test. Also pop edi placed after mov eax, esi in retail."
@@ -256,7 +256,7 @@ address,name,tried,lead
 0x005912e0,GizBuildIts_LateUpdate,,
 0x00592ed0,Customiser_AddPartAccessories,"hat test as two category == 0 guards (head NO_HAT, then hat HAT_OFF): same code.","One spot (the category 0 hat test): retail recomputes side * 56 (lea [ebx*8] / sub) for the save[side].pieces[0] term after the pieces[1] term, keeping only the save base load; ours computes the save[side] address once and reads +2 and +0 from it. Some form where the two terms do not share the side index expression (a helper per piece, as at lines 618-634)"
 0x005939a0,Customiser_Configure,,
-0x00594c30,Collection_Draw,,
+0x00594c30,Collection_Draw,,"Stack slot order: dy, size, columns and count sit 4 bytes apart from retail's slots (retail spills one float at [esp], ours at [esp+4]), and the rows test is laid out differently (retail add/cmp/jl, ours test/je). See stack-frames.md for the slot sort."
 0x00595af0,LightGameObject,"surface_fade as if/else with 1.0f/0.0f, and the ternary with 1.0f : 0.0f: 93.61 to 89.00 (both arms join into one fstp, one store to surface_flag8_scale)","Retail loads fldz before the fade test and keeps it on the x87 stack (fld1 / fstp in the true arm, fst in the false arm), then stores surface_flag8_scale separately in each flag arm (two writes of +D6Ch) and loads fldz again after the join. The kept zero is the x87.md rule for a literal used twice; retail had a 0.0 literal near the fade that is shared with a later use"
 0x00598880,SuperCarry_MoveCode,locals offset position forward delta message moved into the blocks that use them: frame equal to retail and distance 6 to 5 (kept). break in place of return after the idle or walk case: distance 5 no change. local for pad buttons_pressed in the action button arm: no change. event done flag tested as shift by 6 and mask 1 (bitfield probe): distance 5 and three fadd pairs with context_timer and drop x come right but the drop z pair flips wrong (not kept). plus equals forms for timer and drop: same code. flag read hoisted before the frame test: distance 10,only shape difference left: retail keeps the idle tail of the idle or walk case and ours merges it with the land case tail because the temp register rotation is one step off. cause is upstream in the idle or walk case: ours loads pad before the UseActionButton branch (retail loads it in each arm) and at the bash throw and putdown checks ours emits movsx of the action index before the two model loads where retail sign extends in place after them. fix those and the merge and the fadd pairs should follow; the event done bit is probably a bitfield member
 0x0059b360,Episodes_ConfigureList,,
@@ -433,7 +433,7 @@ address,name,tried,lead
 0x0063f930,InitUI,,
 0x00642570,CastPart,,
 0x0064daa0,UpdatePartEmits,,
-0x0064e550,AddVariableShotPARTEffect,,
+0x0064e550,AddVariableShotPARTEffect,Loop test written as emission_time <= end_time: same code.,"Ours hoists the loop-invariant end_time into a 64-bit temp (fst qword at loop entry, fcomp qword at the bottom); retail stores end_time once to its slot and reloads it as f32 on each test, loading emission_time first. Ours also reads trail_effects[0] and [1] twice (test, then store); retail keeps each in eax. Find what stops VC8 hoisting end_time in retail."
 0x0064eb00,UpdateParts,,
 0x00650f20,PlaySfxByIdEx,,
 0x00653f40,GenDebIndexRadialRotor,angle sums with the converted rotation first: same code; without the f32 cast (double sum): same code,Retail loads displacement.y/z onto the stack before the movsx/fild of emitter_rotation and adds with faddp; ours fild then fadd [displacement]. Also retail stores the two vector zeros (fst [esp+0x18] / fstp [esp+0x10]) after loading the momentum argument. Both look like an operand-order pair of x87.md rule 3 shifted by an earlier expression
@@ -446,7 +446,7 @@ address,name,tried,lead
 0x0066b8c0,TerrainInitEx,,
 0x0066c810,terrainpickupinit,,
 0x0066cc60,TerrainPlatformNewUpdate,,
-0x0066d3a0,TerrDraw,,
+0x0066d3a0,TerrDraw,,"Register and scheduling only: retail keeps green in bl and computes the colour (green << 8) + blue once with lea, ours keeps index in bx and recomputes; origin is added with lea in retail, add in ours."
 0x0066d720,TerrDrawSitu,,
 0x0066ed90,TerrainSkin,,
 0x0066f170,SkinPlatform,,
