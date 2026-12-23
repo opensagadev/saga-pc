@@ -904,6 +904,15 @@ exit blocks, and the newer one put the end block into the wrong region. Written 
 `if (a || (b && c))`, there is one exit block, the end block joins the region of the entry, and the function
 is exact. The instructions of the condition itself are the same in both forms.
 
+The order of that predecessor list, as traced: direct jumps first, the last one in code order in front; then
+jumps that VC8 threaded through a later test; the fall-through edge last. A flag can therefore also be what is
+missing. `CodeMenu`: ours kept -1 in one register over the slide part, the `else` arm and the exit block, the
+original loads it only in the exit block. The failure arm of the code entry jumped straight to the slide test,
+so that edge came first and tied the test to the region of the code entry. With a flag set in both arms
+(`accepted = 0;` / `accepted = 1;`) and tested once behind them for the two statements of the success path, the
+jump is a threaded one, the edge of `if (confirm)` comes first, the constant is cut on both sides of the slide
+test, and the function is exact. The flag leaves no instruction.
+
 ### Zero in a register: three sources, and what decides (round 81)
 
 A zero in a register comes from one of three places, and retail shows which:
