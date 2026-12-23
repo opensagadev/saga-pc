@@ -17807,9 +17807,7 @@ extern "C" void PostShadowBuildBasis(NUVEC *direction, NUVEC *up, NUMTX *basis, 
     side = &inverse->rows[0].xyz;
     forward = &inverse->rows[1].xyz;
     upward = &inverse->rows[2].xyz;
-    a.x = -direction->x;
-    a.y = -direction->y;
-    a.z = -direction->z;
+    Nu3dIncludesVecNeg(&a, direction);
     *forward = a;
     a.x = forward->z * up->y - forward->y * up->z;
     a.y = up->z * forward->x - forward->z * up->x;
@@ -22579,25 +22577,21 @@ void PC_SPECIAL_SHADOW_LIGHT::ComputeShadowMatrix(NURNDRLIGHTRECORD *set) {
     NUMTX *shadow_matrix = &set->shadow_matrix;
     VuMtx original(set->view);
     VuMtx captured(PostShadowView);
-    NUMTX combined;
-    NUMTX combined_inverse;
+    NuMtx combined;
+    NuMtx combined_inverse;
     NUMTX original_inverse;
     NUMTX captured_inverse;
-    NUMTX basis;
+    NuMtx basis;
     NUMTX basis_inverse;
     __declspec(align(16)) NUMTX basis_copy;
     NUMTX translation;
     NUMTX frustum;
-    NUMTX translated_basis;
-    NUMTX axis;
     NUVEC4 corners[10];
     NUVEC4 projected[10];
     NUVEC light_direction;
     NUVEC camera_direction;
-    NUVEC offset;
-    NUVEC camera_position;
     NuMtxMulH(&combined, &original.matrix, &set->projection);
-    NuMtxInvH(&combined_inverse, &combined);
+    combined_inverse = combined.Inverse();
     NuMtxInv(&original_inverse, &original.matrix);
     NuMtxInv(&captured_inverse, &captured.matrix);
     light_direction = original_inverse.rows[2].xyz;
@@ -22640,16 +22634,10 @@ void PC_SPECIAL_SHADOW_LIGHT::ComputeShadowMatrix(NURNDRLIGHTRECORD *set) {
     absolute.u = *(u32 *)&dot & 0x7fffffff;
     f32 range = NuFsqrt(near_plane * far_plane) + near_plane;
     f32 distance = set->parameter_110 * range / (f32)(1.0f - absolute.f);
-    camera_position.x = captured_inverse.m30;
-    camera_position.y = captured_inverse.m31;
-    camera_position.z = captured_inverse.m32;
-    NUVEC transformed_position;
-    NuVecMtxTransformH(&transformed_position, &camera_position, &basis);
-    NUVEC shift;
-    shift.x = transformed_position.x;
-    shift.y = (minimum.y + maximum.y) * 0.5;
-    shift.z = minimum.z - distance;
-    Nu3dIncludesVecNeg(&offset, &shift);
+    NuVec camera_position(captured_inverse.m30, captured_inverse.m31, captured_inverse.m32);
+    NuVec transformed_position = camera_position.TransformH(basis);
+    NuVec shift(transformed_position.x, (minimum.y + maximum.y) * 0.5, minimum.z - distance);
+    NuVec offset = -shift;
     f32 xmin;
     f32 xmax;
     f32 ymin;
@@ -22658,6 +22646,7 @@ void PC_SPECIAL_SHADOW_LIGHT::ComputeShadowMatrix(NURNDRLIGHTRECORD *set) {
     NuMtxSetTranslation(&translation, &offset);
     f32 far_distance = maximum.z - minimum.z + distance;
     NuMtxSetFrustumBlend(&frustum, xmin, xmax, ymin, ymax, distance, far_distance);
+    NuMtx axis;
     axis.m00 = 1.0f;
     axis.m01 = 0.0f;
     axis.m02 = 0.0f;
@@ -22675,9 +22664,9 @@ void PC_SPECIAL_SHADOW_LIGHT::ComputeShadowMatrix(NURNDRLIGHTRECORD *set) {
     axis.m32 = 0.0f;
     axis.m33 = 1.0f;
     NuMtxMulH(&basis_copy, &basis, &translation);
+    NuMtx translated_basis;
     NuMtxMulH(&translated_basis, &basis_copy, &frustum);
-    NuMtxMulH(&combined_inverse, &translated_basis, &axis);
-    *shadow_matrix = combined_inverse;
+    *shadow_matrix = translated_basis.Multiply(axis);
 }
 
 PC_SPECIAL_SHADOW_LIGHT *PC_SPECIAL_SHADOW_LIGHT::Clone(VARIPTR *arena, VARIPTR) {
