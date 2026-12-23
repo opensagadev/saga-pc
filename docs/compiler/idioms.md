@@ -175,6 +175,9 @@ field or a bitfield of a smaller unit. Signature only; more in I81.
 A copy loop `for (i = 0; i < 3; i++) { d[i].x = s[i].x; ... }` with float element expressions is NOT
 unrolled: fingerprint "field +0x18 write retail 4 ours 1" for each element field means retail wrote the
 elements out one by one (`ScanTerrain` scan-shape macro, 82.4 -> 88.7, Android form).
+Do not unroll by hand what VC8 unrolls: four copies of a body with `i`, `i + 1`, `i + 2`, `i + 3` and `i += 4`
+give nearly the same code as the plain `for (i = 0; i < 8; i++)`, but the hand-made copies are numbered before
+the operand sort, so one x87 test of a later copy is planned differently (`NuCameraClipTestExtents`, 98.68 -> exact).
 The reverse: ours unrolls a constant-count loop (x4) where retail keeps it rolled when the loop body
 stores a ternary (`x = k ? v : 0;`, a branch-free select); an `if (k) x = v; else x = 0;` keeps the
 branches and the loop stays rolled (`AssignBinding` remap loop, 34.0 -> 68.9).
@@ -182,6 +185,12 @@ An inner loop also keeps the outer one rolled: a long constant-count loop (`i < 
 body copies four elements one by one stays rolled, with the array walked by a pointer against a constant end and
 a signed `jl`, when the source copies them with `for (k = 0; k < 4; ++k)`. The inner loop itself is fully unrolled
 and leaves no trace (`edppFindAllSounds`, 84.7 -> exact).
+The index decides too. A seven-element loop with a division in its body is unrolled when its index is used by
+constant-count loops only, also when an `i32` is declared per loop; it stays rolled when the index variable is
+also the index of a variable-count loop without calls in the same function. A register the original does not
+use as a scratch register in the straight code in front of such a loop (here `EAX` in the unrolled copies)
+means the index was set to 0 before that code: `i = 0; for (i32 j = 0; j < 7; ++j) {copy} for (; i < 7; ++i)
+{ids}`. This also decided the registers from the function entry on (`InitShop`, 95.30 -> 99.86).
 An unrolled 4-float copy loop where the offset-0 field goes through the plain stepping pointers and the
 other fields through a second pointer pair set up before the loop (`lea eax, [edx+0x18]; lea ecx,
 [esi+0x18]`) is a copy through element pointer locals: `NUVEC4 *target = out++; const NUVEC4 *source =
@@ -260,7 +269,13 @@ I31`.
 Each grouped product adds one entry to the operand table, so grouping every product of a formula alike
 (`(v.x * m00) + (v.y * m10) + (v.z * m20)`) shifts the later pairs step by step: solve the wanted
 residues from `c2trace.py operands` first, then write the whole helper that way (`VuMtxRotateVec`, inlined
-in `EdManipulator::SelectAxis` and `GetAxisLocators`). Vector operators written as members instead of free
+in `EdManipulator::SelectAxis` and `GetAxisLocators`). When the pairs of a transform or plane distance are
+swapped in our build, first write its sums in the natural order x, y, z, constant, with every product
+grouped and nothing else: `NuPortalClipTestBox`, `NuVecMtxTransformBlock` and
+`NuCameraClipTestExtentsAxisAligned` are exact so, while nested or reordered sums (`d + (z + (y + x))`) only
+repaired some of the pairs. A group around the whole sum adds an entry of its own. A dot of two local `NUVEC4` values is
+the member `NUVEC4::Dot`, not the grouped pointer helper: with the helper grouped `rawClip` is exact, and the member
+in `PostShadowComputePlanes` moved the later pairs by the one entry it still needed (exact). Vector operators written as members instead of free
 functions shift the pairs of inlined sums as well (`GetAxisLocators`, `EdManMove::Process`).
 
 **I32: a file-static global lets VC8 move loads above its store.** `ed_curr = module; if
@@ -520,6 +535,10 @@ not volatile. Fields of a structure shared with a worker thread were volatile as
 A volatile byte returned as an `int` is `mov al, [g] / movzx eax, al` against `movzx eax, byte [g]`; a
 `bool` or `u8` type alone, a local copy or an inline accessor all give the folded load
 (`PCFrameLoadingYieldEnabledPC`, set by the main thread and polled by the loader thread).
+A volatile read also ends the reuse of globals: a global pointer loaded again in just the arm that read a field
+through it, although its register still holds it, means the field is volatile (`PCSoundSampleWorker`, exact with
+`valid_byte` of the sample volatile). Such a byte is still compared in memory when it comes back from an inlined
+`u8` predicate, so a caller that tests memory used the predicate (`PCSoundPlayUnpositioned`, `IsSampleValid`).
 For volatile stores before a call see [Instruction order (I4)](instruction-order.md).
 
 **I67: a helper inlined in retail but called in ours lives in another unit here.** A retail function
@@ -955,13 +974,13 @@ from `fingerprint.py` before any register work, on a function of 2 KB or more.
 - A 16-bit load into a register (`mov dx, word ptr [...]`) that is then tested (`test dx, di`) where ours
   tests memory (`test word ptr [...], di`) or zero-extends (`movzx edx, word ptr`): a volatile u16 read.
   VC8 never folds a volatile load into the test; `& (u16)mask` makes the test 16-bit
-  (`PCSoundSampleWorker`, the bit array shared with the mixer thread: 98.64 -> 99.20 with
-  `((volatile u16 *)PCSoundMixDestination)[i / 16] & (u16)(1 << (i & 15))`, not landed because the
-  volatile ceilings are full).
+  (`PCSoundSampleWorker`, the bit array shared with the worker thread, exact with
+  `((volatile u16 *)PCSoundMixDestination)[i / 16] & (u16)(1 << (i & 15))` and the volatile sample flags of I66).
 - Retail `fcomp qword ptr [zero constant]` + `test ah, 0x41` where ours has `fldz; fcompp` +
   `test ah, 5`: the comparison was written with the constant first (`0.0 < x`). `x > 0.0`, `x > 0` and
   `x > 0.0f` all load the zero with `fldz` (`SmartTextEx` B 2 -> 1 with `if (0.0 < limit)`). Products on
-  both sides do not follow source order (`GameAnimSet_JumpToAnimPos` got worse when swapped).
+  both sides do not follow source order alone: `GameAnimSet_JumpToAnimPos` got worse when swapped and is exact
+  with the swap plus one moved table entry ([x87.md](x87.md#the-key)).
 - Retail walks a buffer with a pointer register (`mov edi, [buffer]` in the loop preheader, `add edi, size`)
   where ours reloads the base each iteration (`mov eax, [esp+x]; fld [edi + eax]`): the buffer pointer had
   its address taken (a lock or alloc out-parameter) and the source copied it to a plain local before the
@@ -1016,6 +1035,11 @@ from `fingerprint.py` before any register work, on a function of 2 KB or more.
   Retail reloading a union field after a store to another field of the same struct means the union was
   written through a pointer local (`VARIPTR *buffer = &world->giz_buffer;`, micro-tested;
   `GizmoPushBlockInitAndReset`).
+- Retail reloads a global at the end of each round of a loop where ours loads it once before the loop, or copies
+  one global array into the next one word by word where ours calls `memcpy`: several globals that lie next to
+  each other are one struct, and the function reads it through a pointer local
+  (`NUDISPLAYLISTMANAGER *manager = &display_list_manager;`). With the direct name VC8 knows the members do not
+  overlap (`NuDisplayListSwapBuffersEndFrame` exact, `DisplayListLinkDynamicMtls` gets retail's size).
 - Retail `fstp dword [esp+N]; fld dword [esp+N]` on a call result right before the epilogue means the
   returned float is one variable assigned in both arms of an `if`/`else` and returned once after the
   join; an early `return length;` in the first arm keeps the result in st(0) (`BezierLineLength` exact).
@@ -1128,7 +1152,7 @@ Shapes where no natural source change was found, or only an unnatural one. Entri
   difference ([Constants in registers (U8)](registers.md#constants-in-registers-u8)); open: `GizForces_ClearProgress`, `DrawShopPrompts`,
   `LoadAnimFromPAK`, `Ledges_StoreProgress`, `RecomputeHighGameObject`, `CutScenes_BGLoadManager`.
 - U9 operand order of a commutative `fadd`/`fmul`: explained ([x87 code](x87.md)); open:
-  `EduiExpanderOverButton`, `MiniTrooperMove`, `ForcedBackCode`, `Attracto_MoveCode`.
+  `EduiExpanderOverButton`, `MiniTrooperMove`, `Attracto_MoveCode`.
 - U10 argument evaluation order (`GizObstacle_PlayForwards`).
 - U11 scheduling of a global store (`InitStillRender`).
 - U12 a call to an empty function kept although the caller relies on `EAX` surviving it: solved, the

@@ -75,6 +75,9 @@ extern "C" void NuShaderManagerSetShaderSaveFolder(const char *folder) {
     strcpy(g_shaderSaveFolder, folder);
 }
 
+template <> void ShaderManagerTemplate<NuShaderObject>::LoadCompiledShaders(char *, VARIPTR *, VARIPTR) {
+}
+
 template <> void ShaderManagerTemplate<NuShaderObject>::ReleaseShader(NuShaderObject *slot) {
     slot->DecRefCount();
 }
@@ -223,5 +226,6 @@ extern "C" i32 NuShaderManagerGenGetHardwareVertexProcessing(void) {
     return PCDeviceHardwareVertexProcessingPC;
 }
 
-extern "C" void NuShaderManagerLoadCompiledShaders(void) {
+extern "C" void NuShaderManagerLoadCompiledShaders(char *name, VARIPTR *cursor, VARIPTR end) {
+    PCShaderSlots->LoadCompiledShaders(name, cursor, end);
 }

@@ -1131,17 +1131,34 @@ extern "C" i32 GizForces_BoltHit(WORLDINFO *world, void *system_pointer, GAMEOBJ
     NUVEC normal;
     i32 index;
     i32 point;
+    f64 low;
+    f64 high;
     i32 player_index;
     if (system != NULL) {
         for (index = 0; index < system->hit_test_gizmo_count; ++index) {
             force = (GIZFORCE *)system->hit_test_gizmos[index]->object;
-            if ((force->runtime_flags & GIZFORCE_VISIBLE) == 0 || (force->runtime_flags & GIZFORCE_ENABLED) == 0 ||
-                (force->runtime_flags & GIZFORCE_DESTROYED) != 0) {
+            if (!force->visible || !force->enabled || force->destroyed) {
                 continue;
             }
-            if (maximum->x < force->position.x - force->radius || minimum->x > force->radius + force->position.x ||
-                maximum->z < force->position.z - force->radius || minimum->z > force->radius + force->position.z ||
-                maximum->y < force->position.y - force->radius || minimum->y > force->radius + force->position.y) {
+            low = force->position.x;
+            low -= force->radius;
+            high = force->position.x;
+            high += force->radius;
+            if (maximum->x < low || minimum->x > high) {
+                continue;
+            }
+            low = force->position.z;
+            low -= force->radius;
+            high = force->position.z;
+            high += force->radius;
+            if (maximum->z < low || minimum->z > high) {
+                continue;
+            }
+            low = force->position.y;
+            low -= force->radius;
+            high = force->position.y;
+            high += force->radius;
+            if (maximum->y < low || minimum->y > high) {
                 continue;
             }
             for (point = point_count - 1; point >= 0; --point) {
@@ -1332,10 +1349,12 @@ extern "C" void GizForces_Update(void *world_pointer, void *system_pointer, f32 
     GIZMO *gizmo;
     i32 index;
     i32 group_index;
+    GIZMOSYS *gizmo_sys;
     if (world == NULL || system == NULL) {
         return;
     }
-    if (world->gizmo_sys == NULL || world->gizmo_sys->sets == NULL) {
+    gizmo_sys = world->gizmo_sys;
+    if (gizmo_sys == NULL || gizmo_sys->sets == NULL) {
         return;
     }
     for (group_index = 0; group_index < 8; ++group_index) {
@@ -1343,7 +1362,7 @@ extern "C" void GizForces_Update(void *world_pointer, void *system_pointer, f32 
     }
     system->visible_force_count = 0;
     system->hit_test_gizmo_count = 0;
-    set = &world->gizmo_sys->sets[force_gizmotype_id];
+    set = &gizmo_sys->sets[force_gizmotype_id];
     gizmo = set->gizmos;
     for (index = 0; index < set->count; ++index, ++gizmo) {
         GIZFORCE *force = (GIZFORCE *)gizmo->object;
@@ -1355,7 +1374,6 @@ extern "C" void GizForces_Update(void *world_pointer, void *system_pointer, f32 
         i32 started_shaking;
         GAMEANIMOBJ *object;
         GIZFORCEGROUP *group;
-        GIZFORCE **members;
         if (force->using_object != NULL && force->group != NULL && (force->runtime_flags & GIZFORCE_IN_STACK) == 0 &&
             (force->group->runtime_flags & GIZFORCEGROUP_MOVING) != 0 &&
             force->using_object->player.character_context == CHARACTER_CONTEXT_FORCE) {
@@ -1369,9 +1387,9 @@ extern "C" void GizForces_Update(void *world_pointer, void *system_pointer, f32 
         playing_forwards = 0;
         updating_animation = 0;
         force->being_used = user != NULL;
-        was_moving = (force->anim_set->flags >> 1) & 1;
+        was_moving = force->anim_set->stopped;
         force->runtime_flags &= ~GIZFORCE_ON_SCREEN;
-        if ((force->runtime_flags & GIZFORCE_SHAKE_OFFSET) != 0 && force->shake_timer == 0.0f) {
+        if (force->shake_offset && force->shake_timer == 0.0f) {
             offset.x = 0.0f;
             if ((force->runtime_flags & GIZFORCE_IN_STACK) == 0) {
                 offset.y = 0.0f;
@@ -1554,12 +1572,10 @@ extern "C" void GizForces_Update(void *world_pointer, void *system_pointer, f32 
                 if (was_moving && group->configured_count == group->member_count) {
                     group->runtime_flags |= GIZFORCEGROUP_COMPLETE;
                     force->group->runtime_flags |= GIZFORCEGROUP_COMPLETE_IN_ORDER;
-                    group = force->group;
-                    members = group->forces;
-                    for (group_index = 0; group_index < force->group->configured_count; ++group_index, ++members) {
-                        const i8 mask = (i8)(*members)->collision_mask;
+                    for (group_index = 0; group_index < force->group->configured_count; ++group_index) {
+                        const i8 mask = (i8)force->group->forces[group_index]->collision_mask;
                         if (mask != 0 && (mask & (1 << group_index)) == 0) {
-                            group->runtime_flags &= ~GIZFORCEGROUP_COMPLETE_IN_ORDER;
+                            force->group->runtime_flags &= ~GIZFORCEGROUP_COMPLETE_IN_ORDER;
                             break;
                         }
                     }
@@ -1582,10 +1598,12 @@ extern "C" void GizForces_Update(void *world_pointer, void *system_pointer, f32 
                     if ((data->glow_flags & GIZFORCEANIMDATA_GLOW_ACTIVE) != 0 || !NuSpecialExistsFn(&object->special)) {
                         continue;
                     }
+                    NUMTX *mtx;
                     radius = 0.0f;
                     NuSpecialGetRadius(&object->special, &centre, &radius);
                     radius = (f64)force->horizontal_range * (f64)1.2f * radius;
-                    NuVecMtxTransformVU0(&centre, &centre, NuSpecialGetDrawMtx(&object->special));
+                    mtx = NuSpecialGetDrawMtx(&object->special);
+                    NuVecMtxTransformVU0(&centre, &centre, mtx);
                     particle_offset.x = 0.0f;
                     if (radius == 0.0f) {
                         particle_offset.y = 0.0f;

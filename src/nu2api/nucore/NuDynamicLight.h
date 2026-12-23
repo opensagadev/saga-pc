@@ -50,7 +50,7 @@ struct __declspec(align(16)) VuMtx { // size 0x40
 
 #ifdef __cplusplus
 
-inline void NUVEC4::SetXYZW(f32 new_x, f32 new_y, f32 new_z, f32 new_w) {
+inline void VuVec::SetXYZW(f32 new_x, f32 new_y, f32 new_z, f32 new_w) {
     x = new_x;
     y = new_y;
     z = new_z;

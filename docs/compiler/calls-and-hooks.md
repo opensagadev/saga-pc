@@ -121,7 +121,7 @@ Measured limits of the form (probes in C and C++, `/O2`):
 It is not the form of every hook. `PCCharacterModelDiagnosticNoOp` and `PCCharacterSystemExistingNoOp` in
 `apiobject.c` get worse with it (`APILoadCharacterModels` 98.0% to 96.3%): retail reloads memory behind
 those, so they keep the stand-in. For `NuAllocBadPointer` and `NuAllocReport` no caller tells the two forms
-apart. A helper that calls a structure-result hook is not inlined either (`AIScriptBufferAllocOrWarn`),
+apart. A helper that calls a structure-result hook is not inlined either (`AIScriptBufferAlloc`),
 so 0x512850 stays empty. Use the form only where a caller shows a memory value kept behind the call.
 
 What VC8 knows about a same-unit callee, measured with about 190 probe bodies (C and C++, `/O2`, a
@@ -225,7 +225,7 @@ Two other forms were measured and ruled out:
 The stand-in body has two more costs. A caller whose last action is the hook call ends in `call hook; ret` with
 it, where retail has `jmp hook` (retail `xConditionMacro` ends in `jmp 0x512850`, `NuHGobjEvalAnimBlend2Root_3`
 likewise). And a small helper that calls the hook is no longer inlined into its callers
-(`AIScriptBufferAllocOrWarn` into xConditions, xActions, xConditionMacro, xActionMacro and
+(`AIScriptBufferAlloc` into xConditions, xActions, xConditionMacro, xActionMacro and
 ConditionsParseFinalise). So for a hook that retail tail-calls or that sits in an inlined helper, the stand-in is
 not what retail had; those hooks (0x512850, 0x5c12e0) stay empty until the real form is known.
 

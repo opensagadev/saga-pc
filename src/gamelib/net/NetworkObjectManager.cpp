@@ -46,6 +46,18 @@ void NETMESSAGE::SkipRead(u32 size) {
     }
 }
 
+i32 NETMESSAGE::MessageData::GetCapacity() const {
+    return sizeof(bytes);
+}
+
+/* Bytes left in the message buffer after the written data. */
+i32 NETMESSAGE::FreeSpace() {
+    if (data == NULL) {
+        return 0;
+    }
+    return data->GetCapacity() - write_offset - 1;
+}
+
 u8 V2Peer::IsLocalPeer() const {
     return local;
 }
@@ -969,8 +981,7 @@ void NetworkObjectManager::ConstructObject(NetworkObject *object, NetPeerPush *p
 
 NETMESSAGE *NetworkObjectManager::NetPeerPush::GetMessage(i32 size) {
     if (message != NULL) {
-        i32 available = message->data == NULL ? 0 : 0x4af - (i32)message->write_offset;
-        if (available < size) {
+        if (message->FreeSpace() < size) {
             theNos->SendPushMessage(message, this, 1);
             delete message;
             message = NULL;
@@ -986,8 +997,7 @@ NETMESSAGE *NetworkObjectManager::NetPeerPush::GetMessage(i32 size) {
 
 NETMESSAGE *NetworkObjectManager::NetPeerPush::GetReliableMessage(i32 size) {
     if (reliable_message != NULL) {
-        i32 available = reliable_message->data == NULL ? 0 : 0x4af - (i32)reliable_message->write_offset;
-        if (available < size) {
+        if (reliable_message->FreeSpace() < size) {
             theNos->SendPushMessage(reliable_message, this, 0);
             delete reliable_message;
             reliable_message = NULL;
@@ -1282,6 +1292,7 @@ void NetworkObjectManager::ReceiveReplicaMessage(NETMESSAGE &message, const V2Pe
     i16 class_id;
     i16 replicator_id;
     i16 flags;
+    ReplicatorData data;
     i32 offset = 0;
     message.Read16(guid);
     message.Read16(class_id);
@@ -1301,15 +1312,12 @@ void NetworkObjectManager::ReceiveReplicaMessage(NETMESSAGE &message, const V2Pe
         if (object->flags & 2) {
             replicator->replication_group |= 8;
         }
-        ReplicatorData data;
-        data.cursor = object->replicator_data + offset;
-        data.start = object->replicator_data + offset;
-        data.end = data.start + replicator->data_size;
+        data.SetMemory(object->replicator_data + offset, replicator->data_size);
         replicator->AllowPush(object->object_class, object->object, data, 1, 0);
         stream.SetMessage(&message);
         replicator->SerialiseObject(stream, (V2Peer *)&peer, object->object_class, object->object, data, (i16 *)&object->flags);
-    } else if (message.data != NULL) {
-        message.read_offset += replicator->message_size;
+    } else {
+        message.SkipRead(replicator->message_size);
     }
 }
 

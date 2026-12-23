@@ -1330,8 +1330,16 @@ void LevelComplete_LSW_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32
                 NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
                 return;
             }
-            if ((stage->type == STATUS_STAGE_MISSION && packet->mission_state == MISSION_STATE_COMPLETE) ||
-                (stage->type == STATUS_STAGE_CHALLENGE && packet->challenge_state == CHALLENGE_WON)) {
+            if (stage->type == STATUS_STAGE_MISSION && packet->mission_state == MISSION_STATE_COMPLETE) {
+                f32 reward_end = stage->step_duration - 0.75;
+                if (previous < reward_end && stage->step_time >= reward_end) {
+                    CoinTotalScale = 1.5f;
+                    NewStatusRumbleBuzz(-1, 0.0f, 0.1f, 0);
+                    PlaySfx("Shop_BuyCheat", NULL);
+                } else if (stage->step_time >= 0.75f && stage->step_time < reward_end) {
+                    PlaySfx("PickupCoin", NULL);
+                }
+            } else if (stage->type == STATUS_STAGE_CHALLENGE && packet->challenge_state == CHALLENGE_WON) {
                 f32 reward_end = stage->step_duration - 0.75;
                 if (previous < reward_end && stage->step_time >= reward_end) {
                     CoinTotalScale = 1.5f;

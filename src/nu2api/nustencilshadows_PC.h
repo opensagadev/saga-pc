@@ -55,7 +55,7 @@ typedef struct nulgtvertex_s { // size 0x18
         NUVEC position;
     }; // 0x00
 
-    u32 colour; // 0x0c
+    i32 colour; // 0x0c
     f32 u;      // 0x10
     f32 v;      // 0x14
 } NULGTVERTEX;
@@ -168,8 +168,8 @@ extern "C" {
     extern i32 NuQFntScanY;
     extern i32 SceneUploadBufferSizePC;
     extern const char SceneUploadSourcePathPC[57];
-#define nudlist_flags (PCDynamicDisplayScene.render_flags)    // NOLINT(readability-identifier-naming)
-#define nudlist_field_e58 (PCDynamicDisplayScene.native_word) // NOLINT(readability-identifier-naming)
+#define nudlist_flags (display_list_manager.dynamic_scene.render_flags)    // NOLINT(readability-identifier-naming)
+#define nudlist_field_e58 (display_list_manager.dynamic_scene.native_word) // NOLINT(readability-identifier-naming)
     void PCDeviceDrawPrimitiveUPPc(i32, u32, const void *, u32);
     extern const char NuTexturePhongCubePath[];
 
@@ -311,7 +311,6 @@ typedef struct SCENE_VIDEO_RESOURCE_HEADER { // size 0x18
 extern "C" {
 #endif
     extern VARIPTR *NuPrimStreamBufferPointer;
-    extern NUDISPLAYLISTITEM nudlist_2d_static;
     extern VARIPTR nudlist_stream_cursor;
     void PCDeviceCreateVertexDeclaration(const struct PC_VERTEX_ELEMENT *, struct PC_TEXTURE_RESOURCE **);
     extern DEBRIS_PART_HEADER *NuDebrisLastHeader;

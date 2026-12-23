@@ -564,32 +564,31 @@ i32 PC_CONTROL_SCREEN::Update(FRAME_PAD *first, FRAME_PAD *second, f32 dt) {
             i32 escape = NuKeyboard(1);
             for (i32 i = 0; i < player_count; ++i) {
                 PcControlPressed[i] = 0;
-                if (!pads[i]) {
-                    continue;
-                }
-                buttons[i] = pads[i]->digital_buttons;
-                if (pads[i]->analog_left_y > 0xe0) {
-                    buttons[i] |= PAD_BUTTON_DOWN;
-                }
-                if (pads[i]->analog_left_y < 0x20) {
-                    buttons[i] |= PAD_BUTTON_UP;
-                }
-                if (pads[i]->analog_left_x > 0xe0) {
-                    buttons[i] |= PAD_BUTTON_RIGHT;
-                }
-                if (pads[i]->analog_left_x < 0x20) {
-                    buttons[i] |= PAD_BUTTON_LEFT;
-                }
-                if (buttons[i] == PcControlHeld[i] && buttons[i]) {
-                    PcControlRepeat[i] = PcControlRepeat[i] - elapsed;
-                    if (PcControlRepeat[i] <= 0.0f) {
-                        PcControlPressed[i] = PcControlHeld[i];
-                        PcControlRepeat[i] = (f32)(PcControlRepeat[i] + 0.10000000149011612);
+                if (pads[i]) {
+                    buttons[i] = pads[i]->digital_buttons;
+                    if (pads[i]->analog_left_y > 0xe0) {
+                        buttons[i] |= PAD_BUTTON_DOWN;
                     }
-                } else {
-                    PcControlHeld[i] = buttons[i];
-                    PcControlRepeat[i] = 0.5f;
-                    PcControlPressed[i] = buttons[i];
+                    if (pads[i]->analog_left_y < 0x20) {
+                        buttons[i] |= PAD_BUTTON_UP;
+                    }
+                    if (pads[i]->analog_left_x > 0xe0) {
+                        buttons[i] |= PAD_BUTTON_RIGHT;
+                    }
+                    if (pads[i]->analog_left_x < 0x20) {
+                        buttons[i] |= PAD_BUTTON_LEFT;
+                    }
+                    if (buttons[i] == PcControlHeld[i] && buttons[i]) {
+                        PcControlRepeat[i] = PcControlRepeat[i] - elapsed;
+                        if (PcControlRepeat[i] <= 0.0f) {
+                            PcControlPressed[i] = PcControlHeld[i];
+                            PcControlRepeat[i] = (f32)(PcControlRepeat[i] + 0.10000000149011612);
+                        }
+                    } else {
+                        PcControlHeld[i] = buttons[i];
+                        PcControlRepeat[i] = 0.5f;
+                        PcControlPressed[i] = buttons[i];
+                    }
                 }
             }
             PcControlPulseAngle += (i32)(elapsed * 65535.0);
@@ -809,21 +808,21 @@ i32 PC_CONTROL_SCREEN::Update(FRAME_PAD *first, FRAME_PAD *second, f32 dt) {
                                         if (player >= player_count) {
                                             player = -1;
                                         } else {
-                                            i32 found = 1;
-                                            if (!PcInput_PortIsKeyboard(ports[player])) {
-                                                ++player;
-                                                if (player >= player_count) {
-                                                    player = -1;
-                                                    found = 0;
-                                                } else if (!PcInput_PortIsKeyboard(ports[player])) {
-                                                    found = 0;
-                                                }
-                                            }
-                                            if (found) {
+                                            if (PcInput_PortIsKeyboard(ports[player])) {
                                                 if (!PcInputIsMouseDevice(ports[player])) {
                                                     --ports[player];
                                                 }
                                                 PcInput_SafeGetMapping(ports[player], player, player);
+                                            } else {
+                                                ++player;
+                                                if (player >= player_count) {
+                                                    player = -1;
+                                                } else if (PcInput_PortIsKeyboard(ports[player])) {
+                                                    if (!PcInputIsMouseDevice(ports[player])) {
+                                                        --ports[player];
+                                                    }
+                                                    PcInput_SafeGetMapping(ports[player], player, player);
+                                                }
                                             }
                                         }
                                         PcInputSetCapturedPort(player);
@@ -883,19 +882,19 @@ i32 PC_CONTROL_SCREEN::Update(FRAME_PAD *first, FRAME_PAD *second, f32 dt) {
                                     if (play_sound) {
                                         play_sound(6);
                                     }
-                                    break;
-                                }
-                                if (play_sound) {
-                                    play_sound(2);
-                                }
-                                release_frames = release_reset = 3;
-                                PcInputResetMouseMotion();
-                                if (PcInput_PortIsKeyboard(ports[selected_player])) {
-                                    capture_state = 4;
-                                    saved_keyboard_deadzone = keyboard_deadzone;
                                 } else {
-                                    saved_deadzone[selected_player] = deadzone[selected_player];
-                                    capture_state = 3;
+                                    if (play_sound) {
+                                        play_sound(2);
+                                    }
+                                    release_frames = release_reset = 3;
+                                    PcInputResetMouseMotion();
+                                    if (PcInput_PortIsKeyboard(ports[selected_player])) {
+                                        capture_state = 4;
+                                        saved_keyboard_deadzone = keyboard_deadzone;
+                                    } else {
+                                        saved_deadzone[selected_player] = deadzone[selected_player];
+                                        capture_state = 3;
+                                    }
                                 }
                                 break;
                             case 0:

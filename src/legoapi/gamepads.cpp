@@ -438,7 +438,7 @@ void DoInput(WORLDINFO *world) {
     i32 index;
     FRAME_PAD *pad;
     GAMEOBJECT *player;
-    i32 escape;
+    i32 start;
     if (world == NULL) {
         world = WorldInfo_CurrentlyActive();
     }
@@ -476,28 +476,24 @@ void DoInput(WORLDINFO *world) {
                 continue;
             }
         }
-        if (!(pad->digital_buttons_pressed & GAMEPAD_START)) {
-            if (GetMenuID() != -1) {
-                continue;
-            }
-            escape = NuKeyboard_db(1);
+        start = pad->digital_buttons_pressed & GAMEPAD_START;
+        if (!start && GetMenuID() == -1) {
             if (keyboard_mask != 0) {
-                if (!escape) {
-                    continue;
+                if (NuKeyboard_db(1)) {
+                    if (keyboard_mask == 3) {
+                        MenuKeyboardPending = 1;
+                        start = 1;
+                    } else if (keyboard_mask & (1 << index)) {
+                        start = 1;
+                    }
                 }
-                if (keyboard_mask == 3) {
-                    MenuKeyboardPending = 1;
-                } else if (!(keyboard_mask & (1 << index))) {
-                    continue;
-                }
-            } else {
-                if (!escape && !NuKeyboard_db(14) && !NuKeyboard_db(197)) {
-                    continue;
-                }
-                if (Player[index] == NULL || !(Player[index]->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE)) {
-                    continue;
-                }
+            } else if ((NuKeyboard_db(1) || NuKeyboard_db(14) || NuKeyboard_db(197)) && Player[index] != NULL &&
+                       (Player[index]->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE)) {
+                start = 1;
             }
+        }
+        if (!start) {
+            continue;
         }
         if (player == NULL || NewMode != 0 || NewLData != NULL || (&FadeSys)->fade != 0.0f || editor_active != 0 ||
             !(GameTimer.time_elapsed > 0.0f) || world == NULL || world->current_level == TITLES_LDATA) {

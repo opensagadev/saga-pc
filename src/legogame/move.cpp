@@ -1817,7 +1817,8 @@ static void VehicleLaunch(GAMEOBJECT *object) {
     if (DEATHSTARBATTLE_ADATA != NULL && WORLD->area == DEATHSTARBATTLE_ADATA) {
         hover = -1.5f;
     } else if (ANAKINSFLIGHT_ADATA != NULL && WORLD->area == ANAKINSFLIGHT_ADATA && object->ai_packet.locator != NULL) {
-        hover = object->ai_packet.locator->position.y + VehicleLaunchHoverOffset;
+        hover = object->ai_packet.locator->position.y;
+        hover += VehicleLaunchHoverOffset;
     } else {
         hover = GetHoverPosY(object);
         if (hover == 2000000.0) {
@@ -3548,6 +3549,7 @@ void MakeThrowVector(NUVEC *result, NUVEC *origin, NUVEC *target, NUVEC *target_
     NUVEC horizontal_origin;
     NUVEC delta;
     f32 time;
+    f32 distance;
     f32 vertical_delta;
     f32 vertical_speed;
     u16 angle;
@@ -3560,8 +3562,9 @@ void MakeThrowVector(NUVEC *result, NUVEC *origin, NUVEC *target, NUVEC *target_
         time = NuVecMag(&delta) / speed;
         NuVecAddScale(&predicted, target, target_velocity, time);
     }
-    time = NuVecXZDist(&predicted, origin, NULL) / speed;
+    distance = NuVecXZDist(&predicted, origin, NULL);
     vertical_delta = predicted.y - origin->y;
+    time = distance / speed;
     vertical_speed = vertical_delta / (FRAMETIME + time) - gravity * 0.5 * time;
     angle = (u16)NuAtan2D(predicted.x - origin->x, predicted.z - origin->z);
     result->x = speed * NuTrigTable[angle >> 1];
@@ -3701,7 +3704,7 @@ static void LightSabreStreakCode(GAMEOBJECT *object, i32 blade, i32 effect) {
             object->player.blade_states[blade] = 3;
         } else if (object->id == id_GRIEVOUS && (blade == 0 || blade == 3)) {
             object->player.blade_states[blade] = 2;
-        } else if (AnakinGreenSabre(object) || (object->id == id_BOB && (object->flags_ef0 & 0x200) != 0)) {
+        } else if (AnakinGreenSabre(object) || (object->id == id_BOB && object->alternate_variant != 0)) {
             object->player.blade_states[blade] = 1;
         } else {
             object->player.blade_states[blade] = GCDataList[object->id].blade_colour;
@@ -3795,12 +3798,11 @@ static void LightSabreStreakCode(GAMEOBJECT *object, i32 blade, i32 effect) {
         for (i = 0; i < HIGHGAMEOBJECT; ++i, ++target) {
             PLAYERCHARACTERCONFIG *target_data;
             i32 point;
-            if (target == object || (target->flags_1fc_word & APIOBJECT_FLAG_IN_USE) == 0 ||
-                (target->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) == 0 || target->use_model_origin < 2 || target->dead != 0 ||
-                target->player.character_context == CHARACTER_CONTEXT_BEEN_TAKEN_OVER ||
+            if (target == object || target->flags_1fc_bit_0 == 0 || target->character == 0 || target->use_model_origin < 2 ||
+                target->dead != 0 || target->player.character_context == CHARACTER_CONTEXT_BEEN_TAKEN_OVER ||
                 target->player.character_context == CHARACTER_CONTEXT_EATEN ||
                 target->player.character_context == CHARACTER_CONTEXT_GET_IN ||
-                (CInfo[target->player.character_context].flags & 0x8000) != 0) {
+                CInfo[target->player.character_context].cannot_be_targeted != 0) {
                 continue;
             }
             target_data = target->character_data->game_character;
@@ -3817,9 +3819,8 @@ static void LightSabreStreakCode(GAMEOBJECT *object, i32 blade, i32 effect) {
                     continue;
                 }
                 if ((object->player.sabre_flags & SABRE_PUSH) != 0) {
-                    if ((target->flags_1fc_word & APIOBJECT_FLAG_DONT_PUSH) == 0 &&
-                        (target->character_data->game_character->flags_090 &
-                         (CHARACTER_RUNTIME_CAN_TAKE_OVER | CHARACTER_RUNTIME_CAN_FLATTEN)) == 0) {
+                    if (target->flags_1fc_bit_1 == 0 && (target->character_data->game_character->flags_090 &
+                                                         (CHARACTER_RUNTIME_CAN_TAKE_OVER | CHARACTER_RUNTIME_CAN_FLATTEN)) == 0) {
                         f32 maximum_speed;
                         f32 magnitude_squared;
                         NuVecSub(&difference, &target->collision_position, &object->collision_position);
@@ -3847,16 +3848,14 @@ static void LightSabreStreakCode(GAMEOBJECT *object, i32 blade, i32 effect) {
                         object->player.character_context != CHARACTER_CONTEXT_SWIPE &&
                         object->player.character_context != CHARACTER_CONTEXT_LAND_LUNGE &&
                         object->player.character_context != CHARACTER_CONTEXT_LAND_SLAM &&
-                        (CInfo[object->player.character_context].flags & 0x04000000) == 0 &&
-                        ((CInfo[object->player.character_context].flags & 0x08000000) == 0 ||
-                         (APIOBJECT_CONTEXT_INVULNERABLE & object->player.context_variant_flags) == 0) &&
+                        CInfo[object->player.character_context].always_invulnerable == 0 &&
+                        (CInfo[object->player.character_context].variant_invulnerable == 0 || object->player.context_invulnerable == 0) &&
                         target->player.character_context != CHARACTER_CONTEXT_COMBO &&
                         target->player.character_context != CHARACTER_CONTEXT_SWIPE &&
                         target->player.character_context != CHARACTER_CONTEXT_LAND_LUNGE &&
                         target->player.character_context != CHARACTER_CONTEXT_LAND_SLAM &&
-                        (CInfo[target->player.character_context].flags & 0x04000000) == 0 &&
-                        ((CInfo[target->player.character_context].flags & 0x08000000) == 0 ||
-                         (target->player.context_variant_flags & APIOBJECT_CONTEXT_INVULNERABLE) == 0)) {
+                        CInfo[target->player.character_context].always_invulnerable == 0 &&
+                        (CInfo[target->player.character_context].variant_invulnerable == 0 || target->player.context_invulnerable == 0)) {
                         PlaySfx("SaberSparks", &points[point]);
                         SaberSparksTimer = (f32)((qrand() * (f64)(1.0f / 65535.0f)) * 0.3f + 0.3f);
                         NewRumble(object->player.pad->bound_pad, (f32)(qrand() * (f64)(1.0f / 65535.0f) * 0.2f + 0.2f), 0);
@@ -3888,7 +3887,7 @@ static void LightSabreStreakCode(GAMEOBJECT *object, i32 blade, i32 effect) {
             }
             return;
         }
-        if ((object->player_controlled != 0 || (object->portal_flags & APIOBJECT_CAN_HIT_FORCE_OBJECTS) != 0 || object->use_action == 5) &&
+        if ((object->player_controlled != 0 || object->can_hit_force_objects != 0 || object->use_action == 5) &&
             (object->player.sabre_flags & SABRE_DAMAGE) != 0) {
             if (object->player_controlled == 0 && object->model_draw_result == 0) {
                 if (object->player.blowup_target != NULL) {
@@ -3910,7 +3909,7 @@ static void LightSabreStreakCode(GAMEOBJECT *object, i32 blade, i32 effect) {
     if ((object->player.sabre_flags & (SABRE_STREAK | SABRE_DAMAGE)) != 0) {
         PART *part = HitParts(object, points, 3, object->player.sabre_collision_radius, &minimum, &maximum, 0x08000008);
         if (part != NULL) {
-            if ((part->flags & PART_FLAG_DAMAGE_CHARACTERS) == 0) {
+            if (part->damage_characters == 0) {
                 KillPart(part, 0);
             } else {
                 DeflectPart(part, object, GameDeflectPartSpeed, GameDeflectPartGravity, 0, effect);
@@ -4759,7 +4758,6 @@ static void ForcePushCode(GAMEOBJECT *object, i32 held) {
         } else {
             f32 duration;
             i32 throw_target;
-            i32 complete;
             if (target != NULL) {
                 NewRumble(target->player.pad->bound_pad, (f64)qrand() * PlayerRandomScale * 0.4f, 0);
                 if (((object->player.flags_e20 >> 8) & 1) != 0) {
@@ -4805,13 +4803,11 @@ static void ForcePushCode(GAMEOBJECT *object, i32 held) {
                     object->player.context_timer = (f32)((f64)duration - (f64)0.3f);
                 }
             }
-            complete = object->player.context_timer >= duration;
-            if (complete == 0 && (object->player.flags_e20 & APIOBJECT_FORCE_CHOKE) == 0 &&
-                (object->player.flags_e20 & (APIOBJECT_FORCE_LIGHTNING | APIOBJECT_FORCE_TAKE_OVER)) == 0 &&
-                (f64)object->player.context_timer >= (f64)0.2f && initial_target->contact_count != 0) {
-                complete = MoveFabs(initial_target->contact_normal.y) < NuTrigTable[0x3555];
-            }
-            if (complete != 0) {
+            if (object->player.context_timer >= duration ||
+                ((object->player.flags_e20 & APIOBJECT_FORCE_CHOKE) == 0 &&
+                 (object->player.flags_e20 & (APIOBJECT_FORCE_LIGHTNING | APIOBJECT_FORCE_TAKE_OVER)) == 0 &&
+                 (f64)object->player.context_timer >= (f64)0.2f && initial_target->contact_count != 0 &&
+                 MoveFabs(initial_target->contact_normal.y) < NuTrigTable[0x3555])) {
                 if (throw_target != 0) {
                     i32 angle;
                     f32 speed;
@@ -4928,7 +4924,6 @@ void FindForcePushTarget(GAMEOBJECT *object, i32 activate, i32 target_filter) {
     i32 selected_second;
     i32 selected_direct;
     i32 candidate_direct;
-    i32 target_special;
     i32 candidate_second;
     i32 super_weirdo;
     f32 best_distance;
@@ -4964,41 +4959,43 @@ void FindForcePushTarget(GAMEOBJECT *object, i32 activate, i32 target_filter) {
         best = (GAMEOBJECT *)object->player.force_action_target;
         candidate_direct = 0;
         candidate_second = second_style;
-        if (choke_style == 0 && object->character_data->game_character->variant == CHARVARIANT_LUKE &&
+        candidate_choke = choke_style;
+        if (candidate_choke == 0 && object->character_data->game_character->variant == CHARVARIANT_LUKE &&
             (object->character_data->model_flags & CHARACTER_MODEL_JEDI) != 0 && best->id == id_GAMORREANGUARD) {
-            choke_style = CHARACTER_RUNTIME_BANKING;
+            candidate_choke = CHARACTER_RUNTIME_BANKING;
         }
-        target_special = best->character_data->model_flags & CHARACTER_MODEL_DROID;
-        if (target_special == 0 && (best->character_data->game_character->flags_090 & CHARACTER_RUNTIME_CAN_TAKE_OVER) != 0 &&
+        if ((best->character_data->model_flags & CHARACTER_MODEL_DROID) == 0 &&
+            (best->character_data->game_character->flags_090 & CHARACTER_RUNTIME_CAN_TAKE_OVER) != 0 &&
             best->character_model->model_data_b[0x41] != NULL) {
             candidate_direct = 1;
-        } else if (choke_style == 0 && second_style == 0) {
-            if (target_special == 0 && best->character_model->model_data_b[0x41] != NULL) {
+        } else if (candidate_choke == 0 && second_style == 0) {
+            if ((best->character_data->model_flags & CHARACTER_MODEL_DROID) == 0 && best->character_model->model_data_b[0x41] != NULL) {
                 candidate_direct = 1;
             } else if (best->character_model->model_data_b[0x2b] == NULL &&
-                       (target_special == 0 || best->character_model->model_data_b[5] == NULL)) {
+                       ((best->character_data->model_flags & CHARACTER_MODEL_DROID) == 0 ||
+                        best->character_model->model_data_b[5] == NULL)) {
                 return;
             }
         } else if (second_style != 0) {
             if (best->character_model->model_data_b[0x54] == NULL) {
-                if (target_special == 0) {
+                if ((best->character_data->model_flags & CHARACTER_MODEL_DROID) == 0) {
                     return;
                 }
                 candidate_direct = 0;
-                choke_style = 0;
                 candidate_second = 0;
+                candidate_choke = 0;
             }
         } else if (best->character_model->model_data_b[0x53] == NULL) {
-            if (target_special == 0) {
+            if ((best->character_data->model_flags & CHARACTER_MODEL_DROID) == 0) {
                 return;
             }
             candidate_direct = 0;
-            choke_style = 0;
             candidate_second = 0;
+            candidate_choke = 0;
         }
         selected_direct = candidate_direct;
         selected_second = candidate_second;
-        selected_choke = choke_style;
+        selected_choke = candidate_choke;
     } else {
         super_weirdo = SuperWeirdo(object);
         if (super_weirdo != 0) {
@@ -5582,7 +5579,8 @@ void DrawForceBackEffect(nuhspecial_s *special) {
 void ForcedBackCode(GAMEOBJECT *object) {
     f32 radius;
     f32 distance;
-    if (ForceBackPos != NULL && (object->flags_ef0 & APIOBJECT_CANNOT_BE_FORCED_BACK) == 0) {
+    i32 can_force_back = ForceBackPos != NULL && !object->cannot_be_forced_back;
+    if (can_force_back) {
         distance = NuVecDistSqr(&object->collision_position, ForceBackPos, NULL);
     } else {
         distance = 1000000.0f;
@@ -6790,9 +6788,11 @@ static void PooCode(GAMEOBJECT *object) {
     if (locator != -1 && object->character_model->points_of_interest[locator] != NULL) {
         position = *&object->player.locator_matrices[locator].translation;
     } else {
-        position.x = object->collision_position.x - NuTrigTable[object->movement_angle >> 1] * object->bounds_radius;
+        position.x = object->collision_position.x;
+        position.x -= NuTrigTable[object->movement_angle >> 1] * object->bounds_radius;
         position.y = object->collision_position.y;
-        position.z = object->collision_position.z - NuTrigTable[((object->movement_angle + 0x4000) >> 1) & 0x7fff] * object->bounds_radius;
+        position.z = object->collision_position.z;
+        position.z -= NuTrigTable[((object->movement_angle + 0x4000) >> 1) & 0x7fff] * object->bounds_radius;
     }
     if (object->player.character_context == CHARACTER_CONTEXT_POO) {
         f32 previous = object->player.context_timer;
@@ -9139,7 +9139,7 @@ void MovePlayer_DIRECTIONAL(GAMEOBJECT *object) {
                object->player.character_context != CHARACTER_CONTEXT_ZIP_DOWN) {
         if (object->player.character_context == CHARACTER_CONTEXT_GRAPPLE &&
             (object->player.context_phase == 1 || PlayerGrappleSwingMode == 1)) {
-        } else if ((object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 &&
+        } else if ((object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 &&
                    object->player.character_context == CHARACTER_CONTEXT_FORCE_PUSH &&
                    (object->player.flags_e20 & APIOBJECT_FORCE_TAKE_OVER) == 0) {
             if (object->player.context_phase == 1) {
@@ -9178,7 +9178,7 @@ void MovePlayer_DIRECTIONAL(GAMEOBJECT *object) {
                 object->movement_facing_angle = NuAtan2D(position.x - object->position.x, position.z - object->position.z);
             }
         } else if (object->player.character_context == CHARACTER_CONTEXT_SWIPE &&
-                   (object->player.context_flags & APIOBJECT_CONTEXT_EVENT_DONE) == 0) {
+                   (object->player.context_variant_flags & APIOBJECT_CONTEXT_EVENT_DONE) == 0) {
             if (FaceOpponent(object, NULL) != 0) {
                 object->movement_facing_angle += 0x8000;
             }
@@ -9187,11 +9187,12 @@ void MovePlayer_DIRECTIONAL(GAMEOBJECT *object) {
                 object->movement_facing_angle = NuAtan2D(object->velocity.x, object->velocity.z);
             }
         } else if (object->player.character_context == CHARACTER_CONTEXT_COMBO) {
-            if ((object->player.context_flags & 0x0c) == 0) {
+            if ((object->player.context_variant_flags & 0x0c) == 0) {
                 FaceOpponent(object, NULL);
             }
         } else if (object->player.character_context == CHARACTER_CONTEXT_PUNCH) {
-            if (object->player.special_move == -1 && FaceOpponent(object, NULL) != 0 && (object->player.context_flags & 0x80) != 0) {
+            if (object->player.special_move == -1 && FaceOpponent(object, NULL) != 0 &&
+                (object->player.context_variant_flags & 0x80) != 0) {
                 object->movement_facing_angle += 0x8000;
             }
         } else if (object->player.character_context == CHARACTER_CONTEXT_SUPER_CARRY) {
@@ -9271,8 +9272,9 @@ void MovePlayer_DIRECTIONAL(GAMEOBJECT *object) {
                        (object->player.character_context != CHARACTER_CONTEXT_JUMP ||
                         (object->player.context_variant_flags & 0x8000) != 0 || object->player.action_movement_state == 0 ||
                         object->player.action_movement_state == 5 || object->player.action_movement_state == JUMP_KIND_COMBAT_ROLL)) {
-                if ((object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 || object->player.character_context != CHARACTER_CONTEXT_NONE ||
-                    object->ground_flags != 0 || IsAFallAnim(CurrentAnim(&object->anim_packet)) == 0) {
+                if ((object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 ||
+                    object->player.character_context != CHARACTER_CONTEXT_NONE || object->ground_flags != 0 ||
+                    IsAFallAnim(CurrentAnim(&object->anim_packet)) == 0) {
                     object->movement_facing_angle = input_angle;
                 }
                 if (object->player.character_context == CHARACTER_CONTEXT_BACK_FLIP &&
@@ -9543,7 +9545,7 @@ void MovePlayer_DIRECTIONAL(GAMEOBJECT *object) {
                             break;
                         }
                     } else if (object->player.character_context == CHARACTER_CONTEXT_COMBO) {
-                        if ((object->player.context_flags & 0x1c) == 0) {
+                        if ((object->player.context_variant_flags & 0x1c) == 0) {
                             if (StepBackFromTarget(object) == 0) {
                                 f32 speed;
                                 speed = AnimSpeed(object->character_model, object->player.context_animation);
@@ -9606,7 +9608,7 @@ void MovePlayer_DIRECTIONAL(GAMEOBJECT *object) {
                         object->target_velocity.x = NuTrigTable[object->movement_facing_angle >> 1] * speed;
                         object->target_velocity.z = NuTrigTable[((object->movement_facing_angle + 0x4000) >> 1) & 0x7fff] * speed;
                     } else if (object->player.character_context == CHARACTER_CONTEXT_ROLL &&
-                               (object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) {
+                               (object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) {
                         object->target_velocity.x =
                             NuTrigTable[object->movement_facing_angle >> 1] * object->character_data->game_character->run_speed;
                         object->target_velocity.z = NuTrigTable[((object->movement_facing_angle + 0x4000) >> 1) & 0x7fff] *
@@ -9748,7 +9750,7 @@ void MovePlayer_DIRECTIONAL(GAMEOBJECT *object) {
                         } else {
                             walking_angle = input_angle;
                         }
-                        if (WORLD->current_level == VADERA_LDATA && !((object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) &&
+                        if (WORLD->current_level == VADERA_LDATA && !((object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) &&
                             GameCam->sock_position.sock_index == 0) {
                             walking_speed *= 1.0416666f;
                         }
@@ -9763,7 +9765,7 @@ void MovePlayer_DIRECTIONAL(GAMEOBJECT *object) {
     }
     if ((object->flags_ef0 & APIOBJECT_WALK_BACKWARDS) != 0) {
         NuVecRotateY(&object->target_velocity, &object->target_velocity, 0x8000);
-    } else if (((object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) &&
+    } else if (((object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) &&
                (object->character_data->game_character->flags_090 & CHARACTER_RUNTIME_TURNING_CIRCLE) != 0) {
         CharPivot_Check(object, &object->target_velocity);
     }
@@ -11088,7 +11090,8 @@ void GameObjectStuffAfterAnimation(void) {
                     points[0] = object->player.locator_matrices[joints[0]].translation;
                     points[1] = object->player.locator_matrices[joints[1]].translation;
                     if (object->player.blade_states[blade] != -1 && object->player.character_context == CHARACTER_CONTEXT_COMBO &&
-                        (object->player.context_variant_flags & 0x1c) == 0 &&
+                        (object->player.context_variant_flags & APIOBJECT_COMBO_WAITING) == 0 &&
+                        (object->player.context_variant_flags & 8) == 0 && (object->player.context_variant_flags & 0x10) == 0 &&
                         (object->player.combo_branch == 2 || object->player.combo_branch == 6)) {
                         i32 index;
                         if (object->player.combo_branch == 6) {

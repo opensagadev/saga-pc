@@ -14,6 +14,7 @@ typedef struct memorymanager_s { // size 0x248
     u32 size;                    // 0x018
     void *free_lists[139];       // 0x01c
 #ifdef __cplusplus
+    memorymanager_s();
     void *AllocPool(u32 size, i32 clear);
     void FreePool(void *memory, u32 size);
     void *AllocLinear(u32 bytes, u32 alignment, i32 clear);

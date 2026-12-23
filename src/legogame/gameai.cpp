@@ -692,7 +692,7 @@ static i32 GameAIWallShuffle(GAMEOBJECT *object) {
     f32 distance;
     f32 scale;
 
-    object->flags_ef4 |= 0x10000;
+    object->ignore_wall_impacts = 1;
     other_node = &object->ai_packet.path_info.path
                       ->nodes[object->ai_packet.path_info.connection->node_indices[object->ai_packet.path_info.direction == 0]];
     node = &object->ai_packet.path_info.path

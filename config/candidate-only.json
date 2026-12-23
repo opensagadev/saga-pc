@@ -253,12 +253,7 @@
   },
   {
    "unit": "src/editor/edlevelall.cpp",
-   "symbol": "??0MemoryBuffer@@QAE@XZ",
-   "kind": "function"
-  },
-  {
-   "unit": "src/gameapi/aisysall.c",
-   "symbol": "_AIScriptBufferAllocOrWarn",
+   "symbol": "??0EdDefunctListEntry@@QAE@XZ",
    "kind": "function"
   },
   {
@@ -389,26 +384,6 @@
   {
    "unit": "src/nu2api/nu3d_pc_includes.cpp",
    "symbol": "??H@YA?AUPC_GEOMETRY_BASIS_VECTOR@@ABU0@0@Z",
-   "kind": "function"
-  },
-  {
-   "unit": "src/editor/edlevelall.cpp",
-   "symbol": "??DVuVec@@QBE?AU0@M@Z",
-   "kind": "function"
-  },
-  {
-   "unit": "src/editor/edlevelall.cpp",
-   "symbol": "??GVuVec@@QBE?AU0@ABU0@@Z",
-   "kind": "function"
-  },
-  {
-   "unit": "src/editor/edlevelall.cpp",
-   "symbol": "??HVuVec@@QBE?AU0@ABU0@@Z",
-   "kind": "function"
-  },
-  {
-   "unit": "src/editor/edlevelall.cpp",
-   "symbol": "??YVuVec@@QAEAAU0@ABU0@@Z",
    "kind": "function"
   },
   {

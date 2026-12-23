@@ -358,8 +358,8 @@ void NuVecCross(NUVEC *out, const NUVEC *left, const NUVEC *right) {
     f32 z;
 
     y = (left->z * right->x) - (left->x * right->z);
-    z = left->x * right->y - left->y * right->x;
-    out->x = left->y * right->z - left->z * right->y;
+    z = (left->x * right->y) - (left->y * right->x);
+    out->x = (left->y * right->z) - (left->z * right->y);
     out->y = y;
     out->z = z;
 }
@@ -551,14 +551,12 @@ void NuVecLerp(NUVEC *out, NUVEC *left, NUVEC *right, f32 t) {
 }
 
 i32 NuLineLineIntersect(NUVEC *pnt0, NUVEC *v0, NUVEC *pnt1, NUVEC *v1, f32 *s, f32 *t) {
-    f32 *t_local = t;
     NUVEC cross;
-    NUVEC *v0_local = v0;
     f32 len;
     f32 inv_len;
     NUMTX m;
 
-    NuVecCross(&cross, v0_local, v1);
+    NuVecCross(&cross, v0, v1);
     len = NuVecMag(&cross);
 
     if (len == 0.0f) {
@@ -583,11 +581,11 @@ i32 NuLineLineIntersect(NUVEC *pnt0, NUVEC *v0, NUVEC *pnt1, NUVEC *v1, f32 *s, 
 
     *s = NuMtxDet3(&m) * inv_len;
 
-    m.m10 = v0_local->x;
-    m.m11 = v0_local->y;
-    m.m12 = v0_local->z;
+    m.m10 = v0->x;
+    m.m11 = v0->y;
+    m.m12 = v0->z;
 
-    *t_local = NuMtxDet3(&m) * inv_len;
+    *t = NuMtxDet3(&m) * inv_len;
 
     if (inv_len != 0.0f) {
         return 1;
@@ -1601,30 +1599,30 @@ void NuMtxAlignZ(NUMTX *m, NUVEC *v) {
     f32 yLenSq = (m->m10 * m->m10) + (m->m11 * m->m11) + (m->m12 * m->m12);
     f32 zLenSq = (m->m20 * m->m20) + (m->m21 * m->m21) + (m->m22 * m->m22);
 
-    f32 len = NuFsqrt(NumathIncludesFdiv(zLenSq, v->x * v->x + v->y * v->y + v->z * v->z));
+    f32 len = NuFsqrt(NumathIncludesFdiv(zLenSq, NuVecMagSqr(v)));
     m->m20 = v->x * len;
     m->m21 = v->y * len;
     m->m22 = v->z * len;
 
     if (NumathIncludesFabs(NuVecDot(NUMTX_GET_ROW_VEC(m, 1), NUMTX_GET_ROW_VEC(m, 2))) > 0.86602540378f /* cos(30 deg) */) {
         NuVecCross(NUMTX_GET_ROW_VEC(m, 1), NUMTX_GET_ROW_VEC(m, 2), NUMTX_GET_ROW_VEC(m, 0));
-        len = NuFsqrt(NumathIncludesFdiv(yLenSq, (m->m10 * m->m10) + (m->m11 * m->m11) + (m->m12 * m->m12)));
+        len = NuFsqrt(NumathIncludesFdiv(yLenSq, NuVecMagSqr(NUMTX_GET_ROW_VEC(m, 1))));
         m->m10 = m->m10 * len;
         m->m11 = m->m11 * len;
         m->m12 = m->m12 * len;
         NuVecCross(NUMTX_GET_ROW_VEC(m, 0), NUMTX_GET_ROW_VEC(m, 1), NUMTX_GET_ROW_VEC(m, 2));
-        len = NuFsqrt(NumathIncludesFdiv(xLenSq, m->m00 * m->m00 + m->m01 * m->m01 + m->m02 * m->m02));
+        len = NuFsqrt(NumathIncludesFdiv(xLenSq, NuVecMagSqr(NUMTX_GET_ROW_VEC(m, 0))));
         m->m00 = m->m00 * len;
         m->m01 = m->m01 * len;
         m->m02 = m->m02 * len;
     } else {
         NuVecCross(NUMTX_GET_ROW_VEC(m, 0), NUMTX_GET_ROW_VEC(m, 1), NUMTX_GET_ROW_VEC(m, 2));
-        len = NuFsqrt(NumathIncludesFdiv(xLenSq, m->m00 * m->m00 + m->m01 * m->m01 + m->m02 * m->m02));
+        len = NuFsqrt(NumathIncludesFdiv(xLenSq, NuVecMagSqr(NUMTX_GET_ROW_VEC(m, 0))));
         m->m00 = m->m00 * len;
         m->m01 = m->m01 * len;
         m->m02 = m->m02 * len;
         NuVecCross(NUMTX_GET_ROW_VEC(m, 1), NUMTX_GET_ROW_VEC(m, 2), NUMTX_GET_ROW_VEC(m, 0));
-        len = NuFsqrt(NumathIncludesFdiv(yLenSq, m->m10 * m->m10 + m->m11 * m->m11 + m->m12 * m->m12));
+        len = NuFsqrt(NumathIncludesFdiv(yLenSq, NuVecMagSqr(NUMTX_GET_ROW_VEC(m, 1))));
         m->m10 = m->m10 * len;
         m->m11 = m->m11 * len;
         m->m12 = m->m12 * len;

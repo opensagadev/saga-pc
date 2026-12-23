@@ -20,6 +20,7 @@
 #include "nu2api/numath/nuplane.h"
 #include "nu2api/numath/nuquat.h"
 #include "nu2api/numath/nuvec.h"
+#include "nu2api/nucore/nuvuvectype.h"
 #include "nu2api/numath/nuvec4.h"
 #include "nu2api/nuwin32/d3dCore.h"
 
@@ -283,25 +284,12 @@ extern "C" {
     extern f32 qfnt_justify_stretch;
     extern i32 nuqfnt_cs_mode;
     extern const f32 NuPrimMinusTwo;
-    extern i32 nused_sort_pris;
-    extern i32 render_scene_index;
     void NuDisplayListBeginFrame(void);
-    extern i32 nudlist_alloc_count;
-    extern u32 nudlist_alloc_base;
-    extern u32 nudlist_alloc_end;
-    extern u32 nudlist_item_base;
     extern i32 nudlist_frame_active;
-    extern u32 nudlist_field_e80;
-    extern struct PC_MATERIAL_ANIM_SET *PCMaterialAnimSets;
-    extern i32 nudlist_field_fc4;
     extern u32 nudlist_field_9d0;
     extern u32 nudlist_field_fe4;
     extern u32 nudlist_field_1598;
     extern i32 sceneParametersCount;
-    extern i32 PCDisplayMaterialAddCount;
-    extern u8 *PCDisplayMaterialReferenceCounts;
-    extern u8 *PCDisplayMaterialStreamUsed;
-    extern i32 PCMaterialGeometryItemIndex;
     extern void *PCDisplayClipSet;
     extern i32 PCDisplayClipGroupIndex;
     extern NUPLANE NuPortalCameraPlane;
@@ -357,9 +345,8 @@ extern "C" {
     extern NUPRIM_VERTEX_GROUP_SOURCE *NuPrimVertexGroupSource;
     void NuTexAnimRemoveList(void *);
     i32 NuTexGetUnresolvedTextureTIDPS(void);
-    extern i32 PCDisplayMaterialDeleteCount;
-#define PCDisplayMaterialRegistry (PCDynamicDisplayScene.display_materials) // NOLINT(readability-identifier-naming)
-#define PCDisplayMaterialCount (PCDynamicDisplayScene.material_count)       // NOLINT(readability-identifier-naming)
+#define PCDisplayMaterialRegistry (display_list_manager.dynamic_scene.display_materials) // NOLINT(readability-identifier-naming)
+#define PCDisplayMaterialCount (display_list_manager.dynamic_scene.material_count)       // NOLINT(readability-identifier-naming)
     extern i32 numtl_renderplane;
     extern const char *PCDynamicDisplaySceneNamePointer;
     extern i32 VisibilityEvaluateEnabled;
@@ -567,8 +554,6 @@ extern "C" {
     extern NUTEXDIM **NuTextureDimensions;
     extern NUVPCURRENT vpCurrent;
     void NuDisplayListStreamAlloc(VARIPTR *cursor, i32 end_unused, i32 count);
-    extern VARIPTR PCDisplayMaterialStreamStart;
-    extern VARIPTR PCDisplayMaterialStreamEnd;
     NUTEXDIM *NuTextureGetDimensions(i32);
     extern VARIPTR fstack;
     void NuDisplayListCreateDynMtlList_candidate(VARIPTR *, VARIPTR);
@@ -717,8 +702,8 @@ class PCFrustumClipSet { // size 0x714
 #endif
 #ifdef __cplusplus
 struct PC_OCCLUDER_RECORD { // size 0xa0
-    NUVEC4 vertices[4];     // 0x00
-    NUVEC4 transformed[4];  // 0x40
+    VuVec vertices[4];      // 0x00
+    VuVec transformed[4];   // 0x40
     f32 min_x;              // 0x80
     f32 max_x;              // 0x84
     f32 min_y;              // 0x88
@@ -944,13 +929,13 @@ typedef struct nurndrlightrecord_s {  // size 0x380
     f32 parameter_10c;                // 0x10c
     f32 parameter_110;                // 0x110
     u8 opaque_114_120[0xc];           // 0x114
-    NUVEC4 corners[8];                // 0x120
-    NUVEC4 planes[12];                // 0x1a0
+    VuVec corners[8];                 // 0x120
+    VuVec planes[12];                 // 0x1a0
     i32 shadow_plane_count;           // 0x260
     u8 opaque_264_270[0xc];           // 0x264
-    NUVEC4 far_plane;                 // 0x270
-    NUVEC4 endpoint0;                 // 0x280
-    NUVEC4 endpoint1;                 // 0x290
+    VuVec far_plane;                  // 0x270
+    VuVec endpoint0;                  // 0x280
+    VuVec endpoint1;                  // 0x290
     f32 shadow_radius;                // 0x2a0
     NUDISPLAYLIST shadow_lists[2];    // 0x2a4
     NURNDRLIBSTATE *render_states[2]; // 0x32c
@@ -995,27 +980,16 @@ extern "C" {
         FONT_LEGACY_GLYPH glyphs[256];  // 0x0120
     } NUQFNT_LEGACY_FONT;
 
-    extern NUMTL **PCDisplayMaterialAddQueue;
     NUDISPLAYLISTITEM *NuDisplayListCreateMtlDlist(NUDISPLAYLISTITEM *, NUMTL *, VARIPTR *, VARIPTR);
     i32 NuRndrLineStrip2d(NURND_VERTEX2D *vertices, NUMTL *material, i32 count);
 
-    /* The UV-animated materials of one display-list scene, linked into PCMaterialAnimSets. */
+    /* The UV-animated materials of one display-list scene, linked into display_list_manager.material_animations. */
     typedef struct PC_MATERIAL_ANIM_SET {  // size 0x10
         NUDISPLAY_LIST *scene;             // 0x0
         i32 material_count;                // 0x4
         i32 *material_indices;             // 0x8
         struct PC_MATERIAL_ANIM_SET *next; // 0xc
     } PC_MATERIAL_ANIM_SET;
-
-    extern NUMTL **PCDisplayMaterialDeleteQueue;
-
-    struct PC_DISPLAY_SCENE_LIST {   // size 0x404
-        i32 count;                   // 0x000
-        NUDISPLAY_LIST *scenes[256]; // 0x004
-    };
-
-    extern struct PC_DISPLAY_SCENE_LIST PCDisplaySceneList;
-    extern NUDISPLAY_LIST PCDynamicDisplayScene;
 
     void DrawAlphaImage(i32 rows, i32 cols, NUMTL *material, i32 use_pixel_offsets, NU_POST_BLOOM_PARAMETERS *parameters);
 
@@ -1149,12 +1123,39 @@ typedef struct nurndrlibscene_s { // size 0x218
 extern "C" {
 #endif
     extern PC_GLOBAL_LIGHTING_STATE PCGlobalLightingState;
-    extern NURNDRLIBSCENE currentScene;
-    extern NUDISPLAYLIST PCDisplayList2d;
-    extern NUSORTPRI *sort_list;
-    extern NUDISPLAYLISTRENDERSCENE *PCSafeRenderScenes[24];
 
-    extern NUDISPLAYLISTRENDERSCENE *render_scene_ptrs[24];
+    /* Everything the display list code keeps between calls: the scenes, the material queues and stream, the 2D list,
+     * the sorted priorities, the captured frames and the effect items. */
+    typedef struct nudisplaylistmanager_s {             // size 0x5f4
+        i32 scene_count;                                // 0x000
+        NUDISPLAY_LIST *scenes[256];                    // 0x004
+        NUDISPLAY_LIST dynamic_scene;                   // 0x404
+        i32 new_material_count;                         // 0x494
+        NUMTL **new_materials;                          // 0x498
+        i32 deleted_material_count;                     // 0x49c
+        NUMTL **deleted_materials;                      // 0x4a0
+        u8 *material_used;                              // 0x4a4
+        u32 default_sort_flags;                         // 0x4a8
+        VARIPTR material_buffer;                        // 0x4ac
+        VARIPTR material_buffer_end;                    // 0x4b0
+        u8 *material_buffers_used;                      // 0x4b4
+        NUDISPLAYLIST list_2d;                          // 0x4b8
+        NUDISPLAYLISTITEM list_2d_first;                // 0x4fc
+        NUDISPLAYLIST *current_list;                    // 0x50c
+        i32 sort_count;                                 // 0x510
+        NUSORTPRI *sort_list;                           // 0x514
+        i32 render_scene_count;                         // 0x518
+        NUDISPLAYLISTRENDERSCENE *render_scenes[2][24]; // 0x51c being captured, ready to draw
+        i32 max_effects;                                // 0x5dc
+        u8 *effects_used;                               // 0x5e0
+        NUSORTPRI *effect_sort_pris;                    // 0x5e4
+        NUDISPLAYLISTITEM *effect_items;                // 0x5e8
+        i32 loading_critical_section;                   // 0x5ec
+        PC_MATERIAL_ANIM_SET *material_animations;      // 0x5f0
+    } NUDISPLAYLISTMANAGER;
+
+    extern NUDISPLAYLISTMANAGER display_list_manager;
+    extern NURNDRLIBSCENE currentScene;
     void SetProceduralAnimationFn(NUJOINTPROCANIMFN callback);
 
     extern NUVISIBILITYRESULT *myvisi;
@@ -1259,7 +1260,7 @@ extern "C" {
 #endif
 
 /* PC NuDynamicLight; its pool slots are 0x830 bytes. */
-struct PC_SPECIAL_SHADOW_LIGHT {      // size 0x828
+struct PC_SPECIAL_SHADOW_LIGHT {      // size 0x830
     NURNDRLIGHTRECORD render_sets[2]; // 0x000
 
     union { // size 0xc
@@ -1275,32 +1276,23 @@ struct PC_SPECIAL_SHADOW_LIGHT {      // size 0x828
     i32 render_set_count;        // 0x70c
     i32 active_render_set_count; // 0x710
     u8 unknown_714[0xc];         // 0x714
-    NUVEC4 split_planes[2];      // 0x720
-    NUVEC4 eye_position;         // 0x740
-    NUVEC4 camera_forward;       // 0x750
-    NUVEC4 light_position;       // 0x760
-
-    union { // size 0x10
-        NUVEC4 light_direction4;
-
-        struct {                    // size 0x10
-            NUVEC shadow_direction; // 0x770
-            f32 light_direction_w;  // 0x77c
-        };
-    }; // 0x770
-
-    NUMTX view;           // 0x780
-    NUMTX projection;     // 0x7c0
-    i32 parameter_4;      // 0x800
-    i32 parameter_5;      // 0x804
-    i32 enabled;          // 0x808
-    f32 parameter_0;      // 0x80c
-    f32 parameter_1;      // 0x810
-    f32 parameter_2;      // 0x814
-    f32 parameter_3;      // 0x818
-    f32 parameter_19;     // 0x81c
-    f32 parameter_20;     // 0x820
-    i32 used_on_specials; // 0x824
+    VuVec split_planes[2];       // 0x720
+    VuVec eye_position;          // 0x740
+    VuVec camera_forward;        // 0x750
+    VuVec light_position;        // 0x760
+    VuVec light_direction4;      // 0x770
+    NUMTX view;                  // 0x780
+    NUMTX projection;            // 0x7c0
+    i32 parameter_4;             // 0x800
+    i32 parameter_5;             // 0x804
+    i32 enabled;                 // 0x808
+    f32 parameter_0;             // 0x80c
+    f32 parameter_1;             // 0x810
+    f32 parameter_2;             // 0x814
+    f32 parameter_3;             // 0x818
+    f32 parameter_19;            // 0x81c
+    f32 parameter_20;            // 0x820
+    i32 used_on_specials;        // 0x824
 #ifdef __cplusplus
     PC_SPECIAL_SHADOW_LIGHT();
 

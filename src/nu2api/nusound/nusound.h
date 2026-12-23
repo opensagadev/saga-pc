@@ -13,8 +13,8 @@ struct numtx_s;
 typedef struct SoundSamplePC {  // size 0x40c
     IDirectSoundBuffer *buffer; // 0x000
     char file_name[0x400];      // 0x004
-    u8 valid_byte;              // 0x404
-    u8 failed_byte;             // 0x405
+    volatile u8 valid_byte;     // 0x404 set by the sample worker thread, read by the game thread
+    volatile u8 failed_byte;    // 0x405 as above
     u8 unknown_406[2];          // 0x406
     u32 frequency;              // 0x408
 } SoundSamplePC;
@@ -85,6 +85,7 @@ typedef struct SoundVoiceManagerPC { // size 0xda8
     u8 IsSampleValid(i32 sample_index);
     u8 IsSampleFailed(i32 sample_index);
     void StartFade(i32 voice_id, i32 sound_key, i32, f32 unknown_1c, f32 unknown_20, i32 volume_index);
+    void Release(void);
 #endif
 } SoundVoiceManagerPC;
 

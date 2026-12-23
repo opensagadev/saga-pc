@@ -1369,6 +1369,7 @@ extern "C" {
                 NuPadMapPlayerToPort(1, PcInput_GetFirstKeyboardPort() + 3);
             }
         }
+        i32 draw_level_panel = 0;
         if (WORLD->current_level == STATUS_LDATA || (WORLD->current_level->flags & LEVEL_STATUS) != 0) {
             if (WORLD->current_level->draw_panel != NULL) {
                 WORLD->current_level->draw_panel(WORLD);
@@ -1442,29 +1443,29 @@ extern "C" {
                     if (paused == 0) {
                         GAMEOBJECT *target = Mission_FindTarget(MissionSys, NULL);
                         if (target != NULL && player != NULL) {
-                            f32 pulse =
-                                (f32)((f64)NuTrigTable[(u16)((f64)(NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f) * 2.0f) * 65536.0) >>
-                                                       1] *
-                                          (f64)0.2f +
-                                      (f64)0.8f);
-                            f32 distance = NuVecDistSqr(&player->collision_position, &target->collision_position, NULL);
+                            alpha =
+                                NuTrigTable[(u16)(NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f) * 2.0f * 65536.0f) >> 1] * 0.2f + 0.8f;
+                            f32 distance_squared = NuVecDistSqr(&player->collision_position, &target->collision_position, NULL);
                             if (player2 != NULL) {
                                 f32 second = NuVecDistSqr(&player2->collision_position, &target->collision_position, NULL);
-                                if (second < distance) {
-                                    distance = second;
+                                if (second < distance_squared) {
+                                    distance_squared = second;
                                 }
                             }
-                            distance = NuFsqrt(distance);
+                            f32 distance = NuFsqrt(distance_squared);
                             if (distance > 10.0f) {
                                 distance = 10.0f;
                             }
-                            alpha = (f32)((1.0 - (f64)distance / 10.0) * (f64)pulse);
+                            alpha = (f32)((1.0 - (f64)distance / 10.0) * (f64)alpha);
                             DrawCharIcon(MissionSys->missions[MissionSys->active_mission->index].find_character, 0.0f, 0.055f - mission_y,
                                          0.0f, 0.25f, 167, alpha, alpha, 1, NULL);
                         }
                     }
                 }
             }
+            draw_level_panel = 1;
+        }
+        if (draw_level_panel != 0) {
             if (FPSDISPLAY != 0) {
                 sprintf(coordinate_text, "fps: %d", (i32)(1.0f / FRAMETIME));
                 Text3D(coordinate_text, 0.85f, -0.85f, 1.0f, 0.4f, 0.4f, 0.4f, 12, 255, 255, 255);

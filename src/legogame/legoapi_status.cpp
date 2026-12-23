@@ -526,6 +526,7 @@ extern "C" {
             } else {
                 p->area = NULL;
                 p->episode = NULL;
+                area = -1;
                 episode = -1;
                 p->chapter = -1;
             }
@@ -537,7 +538,8 @@ extern "C" {
                 if (NewLData == STATUS_LDATA || (WORLD->loaded && WORLD->current_level == STATUS_LDATA) ||
                     (!WORLD->loaded && WORLD->current_level == STATUS_LDATA)) {
                     i32 gold;
-                    p->previous_best_score = Game.episode_save[episode].superstory_score_target;
+                    u32 previous_score = Game.episode_save[episode].superstory_score_target;
+                    p->previous_best_score = previous_score;
                     p->previous_best_time = Game.episode_save[episode].superstory_time_limit;
                     p->superstory_time = SuperStoryTimer.time_elapsed;
                     p->superstory_score = SuperStoryScore;
@@ -549,7 +551,7 @@ extern "C" {
                         } else {
                             p->new_best_time = 0.0f;
                         }
-                        if (p->superstory_score > p->previous_best_score) {
+                        if (p->superstory_score > previous_score) {
                             p->new_best_score = p->superstory_score;
                             Game.episode_save[episode].superstory_score_target = p->superstory_score;
                         } else {
@@ -850,13 +852,15 @@ extern "C" {
             }
             if (area != -1 && (p->area->flags & (AREAFLAG_ENDING_AREA | AREAFLAG_BONUS_AREA | AREAFLAG_MINIKIT | AREAFLAG_TEST_AREA |
                                                  AREAFLAG_SUPER_BONUS)) == 0x10) {
+                i32 gold;
                 if (HubBothTrueJediGoldBricks != 0) {
                     u8 *complete = &Game.area_save[area].true_hero_complete[(p->flags_word >> 6) & 1];
                     if (*complete == 0) {
                         if ((p->result_flags & STATUSPACKET_TRUE_HERO_COMPLETE) != 0) {
                             *complete = 1;
                             AddToCompletionPoints(POINTS_PER_TRUEJEDI);
-                            AddStatusStage(p, STATUS_STAGE_TRUE_JEDI, AddGoldBrickMessage(p, dat_00880818));
+                            gold = AddGoldBrickMessage(p, dat_00880818);
+                            AddStatusStage(p, STATUS_STAGE_TRUE_JEDI, gold);
                         } else if (p->collected_score > 0.0f) {
                             AddStatusStage(p, STATUS_STAGE_TRUE_JEDI_SCORE, 0);
                         }
@@ -866,7 +870,8 @@ extern "C" {
                         Game.area_save[area].true_hero_complete[1] = 1;
                         Game.area_save[area].true_hero_complete[0] = 1;
                         AddToCompletionPoints(POINTS_PER_TRUEJEDI);
-                        AddStatusStage(p, STATUS_STAGE_TRUE_JEDI, AddGoldBrickMessage(p, dat_00880818));
+                        gold = AddGoldBrickMessage(p, dat_00880818);
+                        AddStatusStage(p, STATUS_STAGE_TRUE_JEDI, gold);
                     } else if (p->collected_score > 0.0f && (p->flags_word & STATUSPACKET_SAVED_AND_EXITED) == 0) {
                         AddStatusStage(p, STATUS_STAGE_TRUE_JEDI_SCORE, 0);
                     }

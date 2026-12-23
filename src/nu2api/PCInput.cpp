@@ -702,10 +702,10 @@ void PC_INPUT_RUNTIME::ExportConfig(i32 port, PC_INPUT_CONFIG *config, i32 auxil
         config->buttons[i][1] = 0;
     }
     for (i32 action = 0; action < shutdown_state; ++action) {
-        i32 kind = bindings[action].kind;
         i32 active = commands[action].active;
         i32 axis = commands[action].axis;
         i32 button = commands[action].button;
+        i32 kind = bindings[action].kind;
         if (!kind) {
             continue;
         }
@@ -3169,6 +3169,7 @@ u8 PC_INPUT_RUNTIME::InstallDropInConfiguration(i32 port, i32 player_index) {
         auxiliary_ports[bank] = linked_port;
         PCByteCopy(auxiliary_bindings[bank], devices[linked_port].bindings, 0x80);
     }
+    ports[player_index] = port;
     PC_INPUT_CONFIG *config = NULL;
     i32 search_key = player_index;
     for (i32 attempt = 0; attempt < 3; ++attempt) {

@@ -79,8 +79,8 @@ CABLE_s *CreateCable(GAMEOBJECT *source, GAMEOBJECT *target, i32 sound) {
     if (source != NULL && target != NULL) {
         cable = cables;
         for (i = 0; i < 8; ++i, ++cable) {
-            if ((cable->flags & 1) == 0) {
-                cable->flags |= 1;
+            if (!cable->active) {
+                cable->active = 1;
                 cable->source = source;
                 cable->target = target;
                 if (source == player || source == player2) {
@@ -107,7 +107,7 @@ void DestroyCable(CABLE_s *cable) {
 
 static void ReleaseCable(CABLE_s *cable, i32 snapped) {
     i32 i;
-    cable->flags |= 4;
+    cable->released = 1;
     if (cable->target != NULL) {
         cable->target->flags_ef4 &= ~APIOBJECT_NO_TIME_BASED_UPDATE;
         cable->target->flags_ef4 &= ~0x200u;
@@ -175,7 +175,6 @@ void UpdateCables(void) {
     for (index = 0; index < 8; ++index, ++cable) {
         GAMEOBJECT *source;
         GAMEOBJECT *target;
-        i32 flags = cable->flags;
         i32 release;
         i32 snapped;
         i32 topple;
@@ -183,16 +182,16 @@ void UpdateCables(void) {
         i32 i;
         f32 distance;
 
-        if (!(flags & 1)) {
+        if (!cable->active) {
             continue;
         }
-        if (flags & 4) {
+        if (cable->released) {
             i32 grounded = 1;
             cable->total_length = 0.0f;
             for (i = 0; i < cable->point_count; ++i) {
-                distance = GameShadow(NULL, &cable->points[i], 5.0f, -1);
-                if (distance == GameObjectNearFloorNoFloorHeight) {
-                    distance = cable->points[i].y;
+                f32 ground = GameShadow(NULL, &cable->points[i], 5.0f, -1);
+                if (ground == GameObjectNearFloorNoFloorHeight) {
+                    ground = cable->points[i].y;
                 }
                 cable->velocities[i].x -= (cable->velocities[i].x * cable_damping) * FRAMETIME;
                 cable->velocities[i].y -= FRAMETIME * cable_gravity;
@@ -200,8 +199,8 @@ void UpdateCables(void) {
                 cable->points[i].x += FRAMETIME * cable->velocities[i].x;
                 cable->points[i].y += cable->velocities[i].y * FRAMETIME;
                 cable->points[i].z += FRAMETIME * cable->velocities[i].z;
-                if (distance > cable->points[i].y) {
-                    cable->points[i].y = distance;
+                if (ground > cable->points[i].y) {
+                    cable->points[i].y = ground;
                     cable->velocities[i].x -= (cable->velocities[i].x * cable_ground_damping) * FRAMETIME;
                     cable->velocities[i].z -= (cable_ground_damping * cable->velocities[i].z) * FRAMETIME;
                 } else {
@@ -231,16 +230,14 @@ void UpdateCables(void) {
         }
         source = cable->source;
         if (source == NULL || !(source->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) || source->dead != 0 ||
-            (source->player.flags_e20 & APIOBJECT_UPDATE_SKIPPED) ||
-            (target != NULL && target->player.character_context == CHARACTER_CONTEXT_DEACTIVATED) ||
-            ((flags & 2) && source->player.pad->bound_pad != NULL &&
+            (source->player.update_skipped) || (target != NULL && target->player.character_context == CHARACTER_CONTEXT_DEACTIVATED) ||
+            (cable->can_detach && source->player.pad->bound_pad != NULL &&
              (source->player.pad->bound_pad->digital_buttons_pressed & GAMEPAD_SPECIAL))) {
             release = 1;
         } else {
-            flags |= 2;
-            cable->flags = (u16)flags;
-            path[0] = source->collision_position;
+            cable->can_detach = 1;
             count = 1;
+            path[0] = source->collision_position;
             if (target == NULL || !(target->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) || target->dead != 0) {
                 release = 1;
             } else {
@@ -352,8 +349,7 @@ void UpdateCables(void) {
                     f32 line_distance;
                     f32 squared;
                     if (!(object->flags_1fc_word & APIOBJECT_FLAG_IN_USE) || !(object->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) ||
-                        object->dead != 0 || (object->player.flags_e20 & APIOBJECT_UPDATE_SKIPPED) ||
-                        (object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE)) {
+                        object->dead != 0 || (object->player.update_skipped) || (object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE)) {
                         continue;
                     }
                     if (WORLD->area != NULL && WORLD->area == HOTHBATTLE_ADATA && object->id != id_ATAT && object->id != id_DRAGBOMB &&
@@ -438,30 +434,33 @@ void UpdateCables(void) {
                             }
                         } else {
                             f32 remaining;
-                            i32 segment_count = count - 1;
+                            i32 reeling_out = 0;
                             cable->points[0] = path[0];
                             cable->max_length = cable_speed * FRAMETIME + cable->max_length;
                             remaining = cable->max_length;
                             cable->point_count = 1;
-                            for (i = 0; i < segment_count; ++i) {
-                                f32 length = NuVecDist(&path[i + 1], &path[i], &delta);
-                                if (!(remaining >= length)) {
-                                    cable->segment_lengths[i] = remaining;
-                                    cable->total_length = remaining + cable->total_length;
-                                    NuVecScale(&delta, &delta, CableFdiv(remaining, length));
-                                    NuVecAdd(&cable->points[cable->point_count], &cable->points[cable->point_count - 1], &delta);
-                                    ++cable->point_count;
+                            for (i = 0; i < count - 1; ++i) {
+                                distance = NuVecDist(&path[i + 1], &path[i], &delta);
+                                if (!(remaining >= distance)) {
+                                    reeling_out = 1;
                                     break;
                                 }
-                                cable->segment_lengths[i] = length;
-                                cable->total_length += length;
+                                cable->segment_lengths[i] = distance;
+                                cable->total_length += distance;
                                 cable->points[cable->point_count] = path[i + 1];
-                                remaining -= length;
+                                remaining -= distance;
                                 ++cable->point_count;
                                 if (i == count - 2) {
                                     cable->max_length = AIPositionUnset;
                                     PlaySfx("TowCable_Latch", &path[i + 1]);
                                 }
+                            }
+                            if (reeling_out) {
+                                cable->segment_lengths[i] = remaining;
+                                cable->total_length = remaining + cable->total_length;
+                                NuVecScale(&delta, &delta, CableFdiv(remaining, distance));
+                                NuVecAdd(&cable->points[cable->point_count], &cable->points[cable->point_count - 1], &delta);
+                                ++cable->point_count;
                             }
                         }
                         if (cable->source != NULL && cable->target != NULL) {
@@ -504,16 +503,16 @@ void DrawCables(void) {
     vertices[0].colour = 0xff000000;
     vertices[1].colour = 0xff000000;
     for (index = 0; index < 8; ++index, ++cable) {
-        i32 flags = cable->flags;
         f32 y_span;
         f32 distance_along;
         i32 segment;
-        if (!(flags & 1)) {
+        if (!cable->active) {
             continue;
         }
-        y_span = cable->points[cable->point_count - 1].y - cable->points[0].y;
+        y_span = cable->points[cable->point_count - 1].y;
+        y_span -= cable->points[0].y;
         distance_along = 0.0f;
-        if (flags & 4) {
+        if (cable->released) {
             cable->slack += cable_slack * FRAMETIME * slack_factor;
             if (cable->slack > cable_slack) {
                 cable->slack = cable_slack;

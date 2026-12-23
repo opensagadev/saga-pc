@@ -12,6 +12,14 @@ an intermediate value usually changes nothing. The exception is a value the comp
 field loaded into a local *before* a store that might alias it stays a variable (`SetDrawGoldBrick`,
 [Temporaries: the rotation EAX, ECX, EDX](#temporaries-the-rotation-eax-ecx-edx)).
 
+A second use can be dead and leave no code. `NuQFntSetColour` copies the font to a local after its NULL
+test, computes the print stream from that local with a `?:` (as `NuQFntMove` does, where the argument is
+visible) and passes both to `NuQFntSetColourRS`, which ignores the stream. The stream is removed, but the
+font has become a variable and takes no turn in the rotation: this made `NuTimeBarSetRender` and
+`NuTimeBarSetRenderHorizontal` exact. The same argument without the `?:`, or computed from the parameter,
+changes nothing. Look for it where a pointer takes one turn too many next to an inlined helper that has an
+unused parameter.
+
 ## Variables: priority, then a fixed register order
 
 Variables are allocated one at a time, highest priority first. Each takes the first register in its
@@ -48,6 +56,10 @@ edit does not mention. Compare an `ESI`/`EDI`/`EBX` swap block by block, not by 
 the code. The order of declarations without initialisers has no effect at all; the order of
 initialised declarations matters only as the order of the assignments (I43). A full tie goes to the
 candidate with the higher internal number ([Symbol ids and fragile functions](symbol-ids.md)).
+For variables stepped in one loop body the order of the steps decides. `sub x, 1; ...; test x, x; jne` with
+other steps in between, where ours has `jg` or a merged `sub; jne`: the decrement is a statement of its own behind
+those steps, and a last statement that uses none of them stands before the test (`width >>= 1; height >>= 1;
+levels--; size += level_size; } while (levels != 0);`, `NuTexLoadBmp`, exact).
 
 **Register choice** (`ChoosePhysReg`) is the fixed order with one refinement: every register gets a
 cost, and the first register of the order with the strictly lowest cost among those still allowed
@@ -56,6 +68,14 @@ or a fixed register. It goes up for each candidate that interferes, is not place
 a register: by that candidate's own preference for the register, and by 100 times its benefit when the
 register is the only one the candidate has left ([`EBX` against `EBP`](#ebx-against-ebp-the-byte-constant)).
 With all costs zero this is "the first free register".
+
+The saved copy is only seen for variables placed **before the costs were last calculated**. They are
+calculated at the start of a pass and again each time a placed variable takes the last register of another one,
+which is then split. That decides `value += NuStrLen("time") + 1; f(value);`: `lea edi, [edi+eax+1]` when such a
+split comes between the old value and the advanced one (the trace shows `edi-1`), `lea eax, [edi+eax+1]` when not.
+So a wrong register there is a question of priority: in `Action_Idle` and `GizActions_SetPickupVisibility` a split
+comes first; `Action_SetScaleOverride` needs `processor` (30) placed before the advanced value (32), and a
+trial that raised it gave retail's `lea`.
 
 **A variable that gets no register** (`SpillOrDefer`) stays in memory when a register would not pay (a
 parameter with `n` straight-line uses has the benefit `2n - 2`, so one use never earns a register) or
@@ -125,6 +145,37 @@ The allocator runs before identical code is merged, and its counts are those of 
   same.
 - A strength-reduced index (`p->entries[i]` turned into an offset that advances by the element size) is
   no reference to `i`: only the increment and the loop test count for it.
+- **An assignment written in two arms counts twice too, and lowers the benefit.** `CharConfig_ConfigureAll`:
+  retail keeps `pak` in its stack slot, ours gave a piece of it `ESI` with a benefit of 2. With
+  `if (CHARPAK != 0 && permanent != 0) { pak = load; } else { pak = NULL; }` written as nested `if`s, each
+  with its own `pak = NULL;`, the piece gets no register and the function is exact, tail merges included.
+  VC8 merges the two clears afterwards, so only the registers show the second one. Look for it when a
+  value that has a default is in a register in ours and in memory in retail.
+- **A loop limit tested in the condition costs other blocks than a `break`.** `AddVariableShotDebrisEffectTimed5`:
+  `while (time <= end) { if (++i >= 100) { break; } ...` gave `EDI` to `position`; with
+  `while (time <= end && ++i < 100)` `position_delta` gets it, as in retail. The instructions of the loop head
+  are the same. In the same function a value computed in both arms of an `if` (merged afterwards) got its
+  retail stack slot, which one shared statement after a ternary did not, and one counter reused for all outer
+  loops was 1 compiler temporary less, which turned the last float pair.
+- **A `done` flag in the loop condition against a `break` behind the switch.** `Minicam_Update`: with
+  `if (done) { break; }` behind the switch and the step in the `for` header, a piece of `focus` that spans the
+  loop head and the code behind the loop had a benefit of 2 and got `ESI`, reloaded in every case. Retail keeps
+  it in its slot. `while (!done && command < count)` with the step written at the end of each case that goes on
+  makes the function exact: VC8 threads the flag away in both forms, but the second cuts that piece at the loop.
+  The step per case alone put the reload of the counter in its place and left `focus` in `ESI`. Try the pair
+  when a value is in a register across a command loop in ours and in memory in retail.
+- **A call result passed straight on is no candidate; through a named local it is one.** `InitStatusScreen`:
+  `AddStatusStage(p, stage, AddGoldBrickMessage(p, n))` in two arms against `gold = AddGoldBrickMessage(p, n);
+  AddStatusStage(p, stage, gold);`, as the sibling blocks write it. With the local each arm adds a candidate
+  (benefit 2, `EAX`), and `area`, which only lives through those arms, drops by 2. That is enough to
+  change registers in the whole function, from the prologue on: the nested form gives 0 `EBP` and -1 `EBX`,
+  retail and the local form the reverse. Look for it when the long-lived values have the wrong registers
+  and one block nests a call that its siblings store first.
+- **A zero in `EBX` while `EDI` is never saved: another constant held `EDI` and lost it.** A constant with
+  a benefit of 1 is coloured, costs more than the `push`/`pop` it needs, and goes back to immediates; the
+  constant 0, coloured after it, keeps `EBX`. `StarFighterTarget`: -1 is stored twice (the first arm and the
+  default) and the array pointer is set in front of the default stores, so -1 finds `ECX` taken and gets
+  `EDI`. With `= (i16)target_id` in the arm the benefit is 0; with the pointer set last -1 gets `ECX`.
 
 ### `EBX` against `EBP`: the byte constant
 
@@ -210,6 +261,25 @@ whose loads are hoisted into the same block go from the last parameter to the fi
   has 3 and the function is exact. So when the variable that should win is stored or read in the
   closing arms of the function, look for a `return K;` (or another constant statement) that the
   original had in each arm.
+- **One mask in the code can be several flag tests in the source.** `(flags & 4) == 0 && (flags & 8) == 0
+  && (flags & 0x10) == 0` compiles to the one `test byte, 0x1c` of `(flags & 0x1c) == 0`, but the tests are
+  joined only after the priorities are summed: each one is a block of its own, and a value that lives
+  through it loses `pressure x weight`. `GameObjectStuffAfterAnimation`: the blade state (84) had to go
+  behind the combo branch (80); with the mask split into its three flags it does, and the function is
+  exact. Look for a raw mask of several flags, each set or tested alone elsewhere, near the pair.
+- **One shared loop step in the code can be a step in every arm of the source.** `if (reject) { ++index;
+  ++light; continue; }` for each of four tests, with the same two steps at the end of a `while` body, is
+  merged into one step, but each copy is counted first: `index` (224) had to be coloured before the byte
+  pointer (416). `IndexLights` is exact with it; the `for` header, one joined test, and `continue` guards
+  under a `for` header all leave the registers wrong. In a line listing of an older build, tests that stand
+  five lines apart with a step in between show this form.
+- **`if (x == NULL) continue;` at the top of a `for` body and an enclosing `if (x != NULL) { ... }` do not
+  colour alike**, although the jumps come out the same. In `Action_CreateCreatures` the guard kept the
+  constant 0 in EBP through the member loop and `count` in EDX; with the enclosing `if` zero is pushed as an
+  immediate, `count` stays in memory and 640 differing lines fall to 63. Try it first when a constant 0
+  holds a saved register across a long loop body in ours and not in the original. `Bolts_Update` fell from
+  162 differing lines to 8 when the `continue` guards of its two arms became enclosing conditions; doing the
+  same to the guard at the top of the loop changed nothing.
 - **A parameter is one lifetime per group of uses**, unless the function is `static`
   ([Where a parameter is loaded](#where-a-parameter-is-loaded-round-75)). A parameter used only
   inside a loop is loaded in front of that loop and does not exist before it; used in two loops that
@@ -300,6 +370,13 @@ the body (`&spinner->arms[arm_index].matrix`); VC8's strength reduction then put
 preheader behind the test. A cursor assigned before the `for` and stepped in its header is computed
 in front of the test and changes which register the parameter gets (`GizSpinner_Draw`, exact). Scan:
 `/tmp/claude-0/wt1-scripts/r86/cscan.py` (preheader instructions ours has in front of the guard).
+
+**A member's address kept in a register (`lea edx, [eax+0x78]`, then `[edx]`) for no visible reason.** Ours
+folds it into `[eax+0x78]` at each use. The base was two variables with one value: a list head that is
+changed later, and a copy of it taken in front of the first access. `RippleAlloc` is exact with
+`node = next_free;` followed by the unlink written on `next_free` (`next_free->next->previous = ...;
+next_free = next_free->next;`) and the insert written on `node`. With one variable for both, or with the
+copy taken at the declaration, the address is folded.
 
 ### Where a parameter is loaded (round 75)
 
@@ -595,12 +672,23 @@ and the structure members that only helpers name. So in an inlined scan `line->d
 `AppendTextLine(line)` the function is exact. A swapped pair in an inlined helper is therefore a mark
 of a second helper that the caller's text hides: look for an uncalled out-of-line copy next to it.
 
+A partial initialiser names only the first member: `NUVEC4 delta = {0.0f};` in front of a loop gives `delta.x`
+a low number while `delta.y` is numbered at its assignment in the loop, without code when every field is
+assigned again before it is read. In `OccluderSet::IsOccludedSphere` this turns the `x` factors of the dot product and
+leaves the `y` factors, but the smaller key of the `x` product then swaps the two terms of the sum (not exact).
+
+The members of a local structure that only inlined members touch are numbered in the order of their first use in
+those members. `NetworkObjectManager::Receive` needs `message.read_offset` before `message.data`: `Read8` copies
+the offset into a local (`u32 offset = read_offset;`) before its test of `data`. The code of every other caller
+stays the same.
+
 Open in this rule: `NetworkObjectManager::RemoteCall`, `ObjectCall` and `ObjectOwnerCall`. The pair is
-`data->bytes + read_offset` of the inlined `PrependByte`/`Prepend16` on the copied message, two members
-of one local structure. They are numbered in the order the inlined copy constructor assigns them
-(`data` first, so `read_offset` gets the higher number and is the base); retail has `data` as the base.
-The constructor's out-of-line copy and the order of the four stores fix `data` first, and reordering
-the constructor in a micro-test is the only change found that turns the pair.
+`data->bytes + read_offset` of the inlined `PrependByte`/`Prepend16` on the copied message. The inlined copy
+constructor stores `data` first, so `read_offset` gets the higher number and is the base; the original has
+`data` as the base. A member is numbered late when its address (`this + 4`) has two uses in one helper: with
+`data` set through a helper that returns the reference, all pairs of the three functions turn and the exact
+`ObjectOtherCall` stays exact, but the copies built on the argument stack then read `data` again. The original
+also aligns behind some inlined `PrependByte` calls: the trace of a loop over one element that was removed late.
 
 **2. A pointer loaded from a field against an offset.** `N` is the number the optimizer gave the
 address `p + offset` of the field, counted as in [x87: where the number comes from](x87.md#the-key)
@@ -614,6 +702,20 @@ address `p + offset` of the field, counted as in [x87: where the number comes fr
   `N mod 4 != 0` (entry numbers start at 128, and a later pass of the optimizer continues at the next
   multiple of 32); above entry 256 the pointer needs residue 2 or 3, above 512 residue 3, above 768 it
   never wins, and at 1024 the cycle starts again.
+- Offset is a shared `index * size` and the pointer is a member of a global struct at a constant address: the
+  pointer is a plain global here, and the offset gets its number in a later pass, whose first number is
+  rounded up to a multiple of 32 behind the first table. Statements anywhere in the function, also behind the
+  pair, then move nothing until the first table crosses such a multiple, and move the offset by 32 at once.
+  `DisplayListLinkDynamicMtls`: entry 0x3ed has key 0x1fb40, above every global, and the offset is the base;
+  with 17 to 20 more entries in the first table it is 0x40d, the key wraps to 0x10340, and all 14 pairs turn
+  to the original's order, which made the function exact.
+  Statement forms that compile to the same code there and their price in entries: a helper that reads the
+  global struct through a pointer local instead of by name +11, one read of a member through that pointer
+  instead of by name +2, the address of a member (`&manager->dynamic_scene`) stored in place of the pointer
+  local that already holds it +1; `--x; if (x == 0)` for `if (--x == 0)`, `memcpy` for a struct assignment,
+  `<< 17` for `* 131072` and an `||` test for the negated `&&` test 0; a copied cursor that is then
+  advanced (`cursor = base; cursor.dlist_ptr += n;`) instead of `cursor.dlist_ptr = &base.dlist_ptr[n];` at
+  least +1.
 
 So a swap of this kind is the same finding as a lone swapped x87 pair: the code **before** the first use
 of the pointer has 1 to 3 expressions more or fewer than retail's. The same count decides other operand
@@ -733,6 +835,19 @@ A value tested for zero and still in a register on the fall-through is known to 
 eax` for a literal `0`). That needs the tested value in a register, which a global read once for the
 test never is; only a local copy read before the test reproduced it.
 
+### A field compared with two constants is read twice, unless a cast is in the way
+
+`p->x < 4` and then `p->x == 3` give two `cmp [mem], K`: VC8 does not share a plain field read that is
+compared with a constant, for signed and unsigned fields of every width. A sign cast on the compared
+field (`(u32)p->x < 4` on an `i32` field) makes the read a value of its own, and every later read joins it
+(`mov eax, [mem] / cmp eax, 4 .. cmp eax, 3`). So retail reading a field again at each compare, where ours
+keeps it in a register, says that the field has the other signedness and the cast in our source is wrong
+(`ThingManager::cbEdTimingSelect`, exact with `eduiitem_s.data` as `u32`).
+
+A compare of a field and a conversion of the same field to `f64` behind it do share one read. Two `[mem]`
+operands there mean the second use goes through another address expression, a pointer local to the field
+(`spread` in `GizTurrets_Update`, exact).
+
 ### How a constant gets a register (read from c2.dll, traced)
 
 The steps inside `Globregs`, in order:
@@ -770,6 +885,24 @@ statements give each path its own literal and the constant no register. Exact th
 `NetworkObjectManager::SendPushMessage` (`i32 available = 1;`, both the single-peer and the
 all-peers arm clear it, one `return available;`), `KnotHelper::CreateObject` (`SplineKnot *knot =
 NULL;` before the guards, `if (spline != NULL) { knot = new SplineKnot; ... } return knot;`).
+
+### Where a split constant loses its register (read from c2.dll, traced)
+
+When a variable takes the last register that a group of candidates could have had, the candidates are cut
+along **regions**, not at their own uses. A region is a run of neighbouring blocks that still have one free
+register in common. Each block, in layout order, joins the region of the first neighbour for which that
+holds: predecessors first, in the order of the block's predecessor list (the newest edge first), then
+successors. At a block whose predecessors lie partly in its own region and partly in others, the candidate
+is cut at the **end of every predecessor from another region**. That cut also hits the predecessor's other
+successor: a constant that lives on there is loaded again or becomes an immediate.
+
+So a constant that ends one block too early (retail `cmp ebp, esi` and `push esi`, ours `test ebp, ebp` and
+`push 0`) can depend on code far below: on which exit reaches the shared end block first in that list. In
+`ForcePushCode` the block before the two calls also jumps to the end of the function. With a flag
+(`complete = a; if (!complete && b) { complete = c; } if (complete)`) the exits behind the flag made two
+exit blocks, and the newer one put the end block into the wrong region. Written as one condition,
+`if (a || (b && c))`, there is one exit block, the end block joins the region of the entry, and the function
+is exact. The instructions of the condition itself are the same in both forms.
 
 ### Zero in a register: three sources, and what decides (round 81)
 

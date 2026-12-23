@@ -803,14 +803,9 @@ class EdClassObjectNameControl : public EdStringControl { // size 0x1c
 #pragma push_macro("RegisterClass")
 #undef RegisterClass
 
-struct EdDefunctListEntry {       // size 0x10
-    EdDefunctListEntry *next;     // 0x0
-    EdDefunctListEntry *previous; // 0x4
-    EdClass *object_class;        // 0x8
-    void *object;                 // 0xc
-
-    EdDefunctListEntry() : next(NULL), previous(NULL) {
-    }
+struct EdDefunctListEntry : public CSListLink<EdDefunctListEntry> { // size 0x10
+    EdClass *object_class;                                          // 0x8
+    void *object;                                                   // 0xc
 };
 
 /* Spline knot editing: position and tangent references of the knot class. */
@@ -1470,7 +1465,7 @@ VuVec VuVec::DividedBy(f32 value) const {
     return result;
 }
 
-f32 VuVec::Dot(const VuVec &other) const {
+f32 VuVec::DotPc(const VuVec &other) const {
     return other.x * x + other.y * y + other.z * z;
 }
 
@@ -4336,13 +4331,13 @@ void EdSpecialObjectControl::Render() {
  * lies within BezierLineTolerance of it, otherwise the sum of both halves. */
 f32 BezierLineLength(VuVec &start, VuVec &first_control, VuVec &end, VuVec &second_control) {
     VuVec points[6];
-    points[0] = (first_control + second_control) * 0.5;
-    points[1] = (start + first_control) * 0.5;
-    points[2] = (end + second_control) * 0.5;
-    points[3] = (points[1] + points[0]) * 0.5;
-    points[4] = (points[0] + points[2]) * 0.5;
-    points[5] = (points[3] + points[4]) * 0.5;
-    VuVec error = (start + end) * 0.5 - points[5];
+    points[0] = (first_control + second_control) * 0.5f;
+    points[1] = (start + first_control) * 0.5f;
+    points[2] = (end + second_control) * 0.5f;
+    points[3] = (points[1] + points[0]) * 0.5f;
+    points[4] = (points[0] + points[2]) * 0.5f;
+    points[5] = (points[3] + points[4]) * 0.5f;
+    VuVec error = (start + end) * 0.5f - points[5];
     f32 length = NuFsqrt(error.x * error.x + error.y * error.y + error.z * error.z);
     if (!(length < BezierLineTolerance) && bezierline_depth < BezierLineMaxDepth) {
         bezierline_depth++;
@@ -4422,12 +4417,13 @@ void BezierLineEval(VuVec &result, VuVec &start, VuVec &first_control, VuVec &en
 /* Draws a Bezier segment, subdividing until a piece is short relative to
  * its distance from the camera. */
 void DrawBezierLine(VuVec &start, VuVec &start_control, VuVec &end, VuVec &end_control, NUMTL *material, i32 colour) {
+    NUVEC *camera_position = &global_camera.mtx.translation;
     VuVec camera;
-    camera.xyz = global_camera.mtx.translation;
+    camera.xyz = *camera_position;
     VuVec offset = start - camera;
-    f32 distance = offset.x * offset.x + offset.y * offset.y + offset.z * offset.z;
+    f32 distance = (offset.x * offset.x + offset.y * offset.y) + offset.z * offset.z;
     VuVec end_offset = end - camera;
-    f32 end_distance = end_offset.x * end_offset.x + end_offset.y * end_offset.y + end_offset.z * end_offset.z;
+    f32 end_distance = (end_offset.x * end_offset.x + end_offset.y * end_offset.y) + end_offset.z * end_offset.z;
     if (end_distance < distance) {
         distance = end_distance;
     }
@@ -4435,16 +4431,17 @@ void DrawBezierLine(VuVec &start, VuVec &start_control, VuVec &end, VuVec &end_c
         distance = 5.5f;
     }
     VuVec chord = end - start;
-    f32 length_squared = chord.x * chord.x + chord.y * chord.y + chord.z * chord.z;
-    if (length_squared > BezierDrawTolerance * distance && bezierdraw_depth < 16) {
+    f32 length_squared = (chord.x * chord.x + chord.y * chord.y) + chord.z * chord.z;
+    f64 limit = BezierDrawTolerance * distance;
+    if (length_squared > limit && bezierdraw_depth < 16) {
         bezierdraw_depth++;
         VuVec points[6];
-        points[0] = (start_control + end_control) * 0.5;
-        points[1] = (start + start_control) * 0.5;
-        points[2] = (end + end_control) * 0.5;
-        points[3] = (points[1] + points[0]) * 0.5;
-        points[4] = (points[0] + points[2]) * 0.5;
-        points[5] = (points[3] + points[4]) * 0.5;
+        points[0] = (start_control + end_control) * 0.5f;
+        points[1] = (start + start_control) * 0.5f;
+        points[2] = (end + end_control) * 0.5f;
+        points[3] = (points[1] + points[0]) * 0.5f;
+        points[4] = (points[0] + points[2]) * 0.5f;
+        points[5] = (points[3] + points[4]) * 0.5f;
         DrawBezierLine(start, points[1], points[5], points[3], material, colour);
         DrawBezierLine(points[5], points[4], end, points[2], material, colour);
         bezierdraw_depth--;
@@ -5027,7 +5024,7 @@ void ClassEditor::cbEdFilterLED(eduimenu_s *, eduiitem_s *item, u32) {
     if (item == NULL) {
         return;
     }
-    LevelEditorScene *scene = theLevelEditor.GetEdScene((u32)item->data >> 6);
+    LevelEditorScene *scene = theLevelEditor.GetEdScene(item->data >> 6);
     if (scene == NULL) {
         return;
     }
@@ -8156,7 +8153,7 @@ i32 EdManMove::Process(EdInputContext &input, ClassObjectList &objects) {
                 case 1:
                 case 2:
                 case 3: {
-                    f32 amount = first.Dot(delta);
+                    f32 amount = first.DotPc(delta);
                     if (amount != 0.0f) {
                         position += first * amount;
                         moved = 1;
@@ -8166,12 +8163,12 @@ i32 EdManMove::Process(EdInputContext &input, ClassObjectList &objects) {
                 case 4:
                 case 5:
                 case 6: {
-                    f32 amount = first.Dot(delta);
+                    f32 amount = first.DotPc(delta);
                     if (amount != 0.0f) {
                         position += first * amount;
                         moved = 1;
                     }
-                    amount = second.Dot(delta);
+                    amount = second.DotPc(delta);
                     if (amount != 0.0f) {
                         position += second * amount;
                         moved = 1;
@@ -9852,15 +9849,7 @@ void EdRegistry::SerialiseObjects(EdStream &stream, EdRegistry *source_registry)
             if (object_class->object_interface == NULL) {
                 continue;
             }
-            i32 skip = 0;
-            if (stream.flags & EDSTREAM_STATE) {
-                if (object_class->flags & EDREF_ATTR_NOT_IN_STATE) {
-                    skip = 1;
-                }
-            } else if (object_class->flags & EDREF_ATTR_NOT_IN_FILE) {
-                skip = 1;
-            }
-            if (skip) {
+            if (!EdStreamIncludesClass(stream, object_class)) {
                 continue;
             }
             count++;
@@ -9871,15 +9860,7 @@ void EdRegistry::SerialiseObjects(EdStream &stream, EdRegistry *source_registry)
             if (object_class->object_interface == NULL) {
                 continue;
             }
-            i32 skip = 0;
-            if (stream.flags & EDSTREAM_STATE) {
-                if (object_class->flags & EDREF_ATTR_NOT_IN_STATE) {
-                    skip = 1;
-                }
-            } else if (object_class->flags & EDREF_ATTR_NOT_IN_FILE) {
-                skip = 1;
-            }
-            if (skip) {
+            if (!EdStreamIncludesClass(stream, object_class)) {
                 continue;
             }
             stream.BeginBlock("ObjectList");
@@ -9914,7 +9895,7 @@ void EdRegistry::SerialiseObjects(EdStream &stream, EdRegistry *source_registry)
     if (stream.mode == 1) {
         if (stream.GetVersion() > 3) {
             stream.SerialiseBuffer(&count, sizeof(count), 1);
-            for (index = 0; index < count; index++) {
+            for (i32 index = 0; index < count; index++) {
                 if (stream.BeginBlock("ObjectList") != NULL) {
                     char class_name[128];
                     stream.SerialiseString(class_name, sizeof(class_name));

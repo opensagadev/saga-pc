@@ -58,6 +58,8 @@ No hacks: a function that matches only with a banned form stays unmatched.
   page, under the symptom it explains, with the function it was measured on.
 - Never raise a ceiling in `config/*-budget.json` on your own, edit or skip a test, or add `NOLINT` to get
   green: fix the cause, or stop and report. A green run that hides a problem misleads everyone after you.
+  The owner allows a `NOLINT`, and `volatile`, on a line that is the original's form, with the count that
+  goes with it: [docs/source-rules.md](docs/source-rules.md) says when.
 - Nothing under `build/`, `res/`, and no third-party binaries in a commit: they are generated or not ours.
 - Do not reformat or rename outside your task: it buries the change in review.
 - Delete what your change makes dead: dead code misleads the next agent.

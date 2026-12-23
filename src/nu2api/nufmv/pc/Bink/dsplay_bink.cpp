@@ -263,32 +263,34 @@ static void RadFmvSetDrawState(RADFMV_IMAGE *image, f32 alpha) {
 
 RADFMV_IMAGE *RadFmvCreateTiled(RADFMV_CONTEXT *context, u32 width, u32 height, u32 alpha, u32 maximum) {
     u32 bytes = alpha ? context->alpha_bytes : context->opaque_bytes;
-    u32 pitch = (bytes * width + 15) & ~15u;
     u32 columns = width / maximum;
     u32 rw = width % maximum;
+    u32 pitch = (bytes * width + 15) & ~15u;
     u32 texture_width = RadFmvRoundTexture(rw);
     u32 rows = height / maximum;
     u32 rh = height % maximum;
     u32 texture_height = RadFmvRoundTexture(rh);
     u32 count = ((width + maximum - 1) / maximum) * ((height + maximum - 1) / maximum);
     RADFMV_IMAGE *image = static_cast<RADFMV_IMAGE *>(malloc(0x50 + count * 4));
+    if (image) {
+        memset(image, 0, sizeof(*image));
+    }
     if (!image) {
         return NULL;
     }
-    memset(image, 0, sizeof(*image));
     image->textures = reinterpret_cast<PC_TEXTURE_RESOURCE **>(image + 1);
+    image->device = context->device;
+    image->width = width;
+    image->height = height;
+    image->alpha = alpha;
     image->pitch = pitch;
     image->bytes_per_pixel = bytes;
-    image->full_columns = columns;
-    image->device = context->device;
-    image->remainder_width = texture_width;
-    image->width = width;
-    image->remainder_height = texture_height;
-    image->height = height;
     image->texture_count = count;
-    image->source_remainder_width = rw;
-    image->alpha = alpha;
+    image->full_columns = columns;
     image->full_rows = rows;
+    image->remainder_width = texture_width;
+    image->remainder_height = texture_height;
+    image->source_remainder_width = rw;
     image->source_remainder_height = rh;
     image->maximum_texture = maximum;
     image->bink_format = alpha ? context->alpha_bink_format : context->opaque_bink_format;
