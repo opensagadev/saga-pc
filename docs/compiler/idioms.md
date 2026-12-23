@@ -267,7 +267,9 @@ in `EdManipulator::SelectAxis` and `GetAxisLocators`). When the pairs of a trans
 swapped in our build, first write its sums in the natural order x, y, z, constant, with every product
 grouped and nothing else: `NuPortalClipTestBox`, `NuVecMtxTransformBlock` and
 `NuCameraClipTestExtentsAxisAligned` are exact so, while nested or reordered sums (`d + (z + (y + x))`) only
-repaired some of the pairs. A group around the whole sum adds an entry of its own. Vector operators written as members instead of free
+repaired some of the pairs. A group around the whole sum adds an entry of its own. A dot of two local `NUVEC4` values is
+the member `NUVEC4::Dot`, not the grouped pointer helper: with the helper grouped `rawClip` is exact, and the member
+in `PostShadowComputePlanes` moved the later pairs by the one entry it still needed (exact). Vector operators written as members instead of free
 functions shift the pairs of inlined sums as well (`GetAxisLocators`, `EdManMove::Process`).
 
 **I32: a file-static global lets VC8 move loads above its store.** `ed_curr = module; if

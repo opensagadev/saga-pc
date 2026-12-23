@@ -7,7 +7,7 @@
 
 typedef struct pc_frustum_group_s { // size 0x380
     u8 unknown_0000[0x1a0];         // 0x000
-    NUPLANE planes[12];             // 0x1a0
+    NUVEC4 planes[12];              // 0x1a0
     i32 plane_count;                // 0x260
     u8 unknown_0264[0x11c];         // 0x264
 } PC_FRUSTUM_GROUP;

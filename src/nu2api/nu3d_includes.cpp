@@ -3241,7 +3241,7 @@ extern "C" NUVEC *NuGeometryVecCross(NUVEC *out, const NUVEC *a, const NUVEC *b)
 }
 
 extern "C" f32 NuGeometryVecDot(const NUVEC *a, const NUVEC *b) {
-    return a->y * b->y + a->x * b->x + a->z * b->z;
+    return (a->x * b->x) + (a->y * b->y) + (a->z * b->z);
 }
 
 f32 NuVec::LengthSquared() const {
@@ -3397,7 +3397,7 @@ bool PCFrustumClipSet::TestBox(const NUVEC *minimum, const NUVEC *maximum, i32 g
         i32 corner_index;
         for (corner_index = 0; corner_index < 8; ++corner_index) {
             __declspec(align(16)) NUVEC4 point = corners[corner_index];
-            f32 distance = NuGeometryVecDot(&group->planes[plane_index].normal, &point.xyz) + group->planes[plane_index].d;
+            f32 distance = NuGeometryPlaneDistance(&group->planes[plane_index], &point.xyz);
             if (distance > 0.0f) {
                 break;
             }
@@ -3637,8 +3637,7 @@ static void PostShadowMakePlanePrivate(const NUVEC4 *origin, const NUVEC4 *point
     __declspec(align(16)) NUVEC a = {point_a->x - origin->x, point_a->y - origin->y, point_a->z - origin->z};
     __declspec(align(16)) NUVEC b = {point_b->x - origin->x, point_b->y - origin->y, point_b->z - origin->z};
     NuVecCross(&plane->xyz, &a, &b);
-    NuVecNorm(&plane->xyz, &plane->xyz);
-    plane->w = 1.0f;
+    Vec4NormaliseXYZ(*plane, *plane);
     plane->w = -NuGeometryVecDot(&origin->xyz, &plane->xyz);
 }
 
@@ -3673,8 +3672,7 @@ extern "C" void PostShadowComputeFrustumCube(const NUCAMERA *camera, NUVEC4 *cor
 /* Same-unit register helper: ESI plane, EAX normal, EDI origin. */
 static void PostShadowMakePlaneFromNormal(const NUVEC4 *origin, const NUVEC *normal, NUVEC4 *plane) {
     OccluderVertexSet(plane, normal->x, normal->y, normal->z, 0.0f);
-    NuVecNorm(&plane->xyz, &plane->xyz);
-    plane->w = 1.0f;
+    Vec4NormaliseXYZ(*plane, *plane);
     plane->w = -NuGeometryVecDot(&origin->xyz, &plane->xyz);
 }
 
@@ -3710,7 +3708,7 @@ extern "C" i32 PostShadowComputePlanes(const NUVEC4 *direction, const NUVEC4 *co
         a.y = point_a->y - origin->y;
         a.z = point_a->z - origin->z;
         NuVecCross(&normal.xyz, &a.xyz, &b.xyz);
-        f32 dot = (normal.y * offset.y + normal.x * offset.x) + normal.z * offset.z;
+        f32 dot = normal.Dot(offset);
         positive[face] = dot >= 0.0f ? 1 : 0;
         if (positive[face] == 0) {
             NUVEC4 inward = -normal;

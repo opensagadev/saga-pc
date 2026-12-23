@@ -62,7 +62,7 @@ value of an `&&`, `||` or comparison, which VC8 types `int`; `return true;` / `r
 `xor al, al` / `mov al, 1`. A search loop with `if (...) { if (x == K) break; return true; }` was a
 found flag and one `return found && x != K;` (`MenuCanChangeMultisample`, exact; changing the
 return type to `i32` instead matches the function but loses its two callers, which test `al`). An `int` 0/1 stored into a byte (`positive[face] = dot >= 0.0f ? 1 : 0;`) gives the same
-`eax` forms (`PostShadowComputePlanes`, open).
+`eax` forms (`PostShadowComputePlanes`, exact).
 
 The copies of a `return result;` read the variable. Where the result was never assigned on that path
 they return the register its initial constant sits in (`mov eax, ebx`), which is how to tell a result
