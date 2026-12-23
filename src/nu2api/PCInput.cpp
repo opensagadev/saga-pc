@@ -3813,7 +3813,7 @@ i32 PC_INPUT_RUNTIME::ButtonName(i32 device, i32 button, char *destination, i32 
                                  i32 alternate_labels, char *delimiters) {
     i32 open = 0;
     i32 close = 0;
-    char name[5];
+    char name[16];
     if (button >= 256) {
         if (TextInputNameCallback != NULL) {
             TextInputNameCallback(button, destination);
@@ -3887,7 +3887,10 @@ i32 PC_INPUT_RUNTIME::ButtonName(i32 device, i32 button, char *destination, i32 
             }
             if (simple != 0 && value < 8) {
                 char text[5] = "";
-                value = value * 2 + (command->active == expected);
+                value *= 2;
+                if (command->active == expected) {
+                    ++value;
+                }
                 *destination = 0;
                 if (TextInputNameCallback != NULL) {
                     if (value == 13 || value == 14) {

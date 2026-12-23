@@ -530,7 +530,7 @@ address,name,tried,lead
 0x006d7d80,?TranslateBindings@PC_INPUT_RUNTIME@@QAEHHPAUPC_INPUT_SAMPLE@@HPAUPC_INPUT_RAW_SAMPLE@@PAUPC_INPUT_MOUSE_RUNTIME@@PAPAE@Z,,
 0x006d8370,?CombineUiButtons@PC_INPUT_RUNTIME@@QAEIHI@Z,,
 0x006d8490,?CaptureBinding@PC_INPUT_RUNTIME@@QAEXH@Z,,
-0x006d87f0,?ButtonName@PC_INPUT_RUNTIME@@QAEHHHPADHHHH0@Z,,
+0x006d87f0,?ButtonName@PC_INPUT_RUNTIME@@QAEHHHPADHHHH0@Z,"char name[16] (retail frame puts name at -20 and text at -28, 8 bytes more): kept, layout only; value *= 2 then if (command->active == expected) ++value (retail add esi, esi / jne / add esi, 1): distance 8 to 7, 80.25, kept","Retail keeps the two delimiter characters in bl/dl, ours spills them to byte temps (tv458/tv454), which makes our frame 4 bytes larger. Retail keeps type in ebx and labels in a slot, ours the reverse; retail reloads device from its argument"
 0x006d8d60,?AssignBinding@PC_INPUT_RUNTIME@@QAEXHHHHHHHI@Z,,
 0x006d9120,PcInput_ScanForAnyInput,,
 0x006d9df0,InputEnumDevices@8,,
