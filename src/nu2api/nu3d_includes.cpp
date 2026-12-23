@@ -23520,13 +23520,13 @@ static void DisplayClipFallbackPC(NUDISPLAY_LIST *scene, NUVISIBILITYRESULT *vis
             }
         }
         if (visible == 1 && (flags & 1) != 0) {
-            __declspec(align(16)) VuVec delta;
+            NUVEC4_ALIGNED16 delta;
             f32 distance;
             f32 far_clip;
             i32 fades;
             i32 result;
             Nu3dIncludesVecSub(delta.xyz, global_camera.mtx.translation, scene->clip_bounds[instance_index * 2].xyz);
-            distance = Nu3dIncludesVuVecLengthSq(delta);
+            distance = delta.LengthSq();
             if (scene->fade_levels[clip_index] != 0.0f) {
                 while (distance < scene->fade_levels[clip_index]) {
                     ++clip_index;
