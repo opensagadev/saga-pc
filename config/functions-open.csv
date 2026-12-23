@@ -170,7 +170,7 @@ address,name,tried,lead
 0x004f37c0,NuPPUnpack,,
 0x004f8940,NuStrICmpWC,,
 0x004f9940,NuFileInitEx,,
-0x004fbb40,NuDatOpenEx,,
+0x004fbb40,NuDatOpenEx,"The open-failure and unreadable-arena exits share one restore and return NULL at the end (retail has one epilogue, the header return jumps to it): distance 8 to 3, group A to B; the objdiff percent falls from 86.64 to 8.33 because the shared exit block now sits at the end, shifting everything after +0x3d4.","Retail places the shared exit block (NuFileError / NuFileClose / restore / xor eax / epilogue) in the middle at +0x3d4, behind the jmp that closes the metadata read retry loop; ours puts it last. Also the datsys seek retry tests jl before jg, and name_storage is computed into eax (add) rather than lea ecx."
 0x004febb0,bgPostRequestV,,
 0x004fecf0,bgPostRequest,,
 0x004ffb20,NuTimeGetTicksPS,"wrap arm as counter + (MAX - base), MAX - base + counter, elapsed = MAX - base; elapsed += counter, and with an unsigned constant 0x7fffffffffffffffULL: all no change (VC8 reassociates to counter - base + MAX)","Only the wrap arm differs: retail computes MAX - base in registers first (or edi, -1 / sub edi, esi; mov esi, 7FFFFFFFh / sbb esi, edx) and then adds the counter (add/adc); ours subtracts the base from the counter and adds MAX as immediates. Every i64 constant spelling is folded the same way, so retail held MAX - base as a value VC8 could not reassociate (a helper result, a separate variable live across the branch, or the wrap amount kept in a global)"
