@@ -757,6 +757,19 @@ A value tested for zero and still in a register on the fall-through is known to 
 eax` for a literal `0`). That needs the tested value in a register, which a global read once for the
 test never is; only a local copy read before the test reproduced it.
 
+### A field compared with two constants is read twice, unless a cast is in the way
+
+`p->x < 4` and then `p->x == 3` give two `cmp [mem], K`: VC8 does not share a plain field read that is
+compared with a constant, for signed and unsigned fields of every width. A sign cast on the compared
+field (`(u32)p->x < 4` on an `i32` field) makes the read a value of its own, and every later read joins it
+(`mov eax, [mem] / cmp eax, 4 .. cmp eax, 3`). So retail reading a field again at each compare, where ours
+keeps it in a register, says that the field has the other signedness and the cast in our source is wrong
+(`ThingManager::cbEdTimingSelect`, exact with `eduiitem_s.data` as `u32`).
+
+A compare of a field and a conversion of the same field to `f64` behind it do share one read. Two `[mem]`
+operands there mean the second use goes through another address expression, a pointer to the field
+(measured on the `spread` test in `GizTurrets_Update`).
+
 ### How a constant gets a register (read from c2.dll, traced)
 
 The steps inside `Globregs`, in order:

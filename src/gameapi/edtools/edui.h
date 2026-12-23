@@ -153,7 +153,7 @@ struct eduiitem_s {              // size 0x48
     i32 type;                    // 0x08
 
     union { // size 0x4
-        i32 data;
+        u32 data;
         void *data_ptr;
         u8 unknown_0c[4];
     }; // 0x0c

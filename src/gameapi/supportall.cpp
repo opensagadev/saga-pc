@@ -265,17 +265,19 @@ void ThingManager::cbEdTrackCancel(eduimenu_s *menu, eduimenu_s *) {
 void ThingManager::cbEdTimingSelect(eduimenu_s *menu, eduiitem_s *item, u32) {
     theThingManager->timing_state = item->data;
     theThingManager->timing_thing = item->data - 3;
-    if ((u32)item->data < 4) {
+    if (item->data < 4) {
         i32 enabled = item->data == 3;
         for (i32 i = 0; i < theThingManager->count; i++) {
             theThingManager->things[i]->profiling = enabled;
         }
-        if ((u32)item->data < 2) {
+        if (item->data < 2) {
             eduiMenuDestroy(menu);
             edTimingMenu = NULL;
         } else {
             i32 index = 0;
-            for (eduiitem_s *entry = menu->first->next; entry != NULL; entry = entry->next) {
+            eduiitem_s *entry = menu->first;
+            while (entry->next != NULL) {
+                entry = entry->next;
                 if (index++ > 2) {
                     entry->highlighted = enabled;
                 } else {
@@ -283,10 +285,10 @@ void ThingManager::cbEdTimingSelect(eduimenu_s *menu, eduiitem_s *item, u32) {
                 }
             }
         }
-        NuTimeBarEnable((u32)item->data > 0);
+        NuTimeBarEnable(item->data > 0);
     } else {
-        BaseThing *thing = theThingManager->things[item->data - 4];
-        thing->profiling ^= 1;
+        u32 index = item->data;
+        theThingManager->things[index - 4]->profiling ^= 1;
     }
 }
 
