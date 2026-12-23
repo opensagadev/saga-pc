@@ -19,6 +19,9 @@
 #include "legogame/game.h"
 #include "nu2api/numath/nuvec.h"
 #include <string.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 void SurfaceMaskOn(u32 *surface_mask) {
     *surface_mask = 0x20;

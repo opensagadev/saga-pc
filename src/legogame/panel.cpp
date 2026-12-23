@@ -66,6 +66,9 @@
 #include <string.h>
 #include "legoapi/cutscenes/cutscenes.h"
 #include "legoapi/menus/screens/gamestatus_lsw.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" {
     extern f32 HudBossIconScale;
@@ -341,23 +344,23 @@ extern "C" void DrawPlayerIconPrompts(i32 active0, i32 select0, f32 alpha0, i32 
     for (i32 player = 0; player < 2; ++player) {
         PcInput_PortIsUC(NuPadGetPort(player));
         PcInput_SetCtrlStringPlayer(player);
+        f32 y = .7f;
         i32 count = 0;
         if (select[player] != -1) {
-            count = 1;
-            if (other[player] != -1) {
-                count++;
-                if (back[player] != -1) {
-                    count++;
-                    if (alternate[player] != -1) {
-                        count++;
-                        if (selecting[player] != -1) {
-                            count++;
-                        }
-                    }
-                }
-            }
+            count++;
         }
-        f32 y = .7f;
+        if (other[player] != -1) {
+            count++;
+        }
+        if (back[player] != -1) {
+            count++;
+        }
+        if (alternate[player] != -1) {
+            count++;
+        }
+        if (selecting[player] != -1) {
+            count++;
+        }
         if (count == 5) {
             y = (f32)(spacing * 3.5 + .7f);
         } else if (count == 4) {
@@ -711,10 +714,8 @@ extern "C" {
     }
 
     void DrawPlayerHud(i32 paused) {
-        f32 width;
         f32 x;
         f32 y;
-        f32 scale;
         u32 arcade_flags;
         i32 arcade_mode;
         f32 status_y;
@@ -740,8 +741,6 @@ extern "C" {
             GAMEOBJECT *object;
             f32 base_alpha;
             f32 alpha;
-            f32 icon_x;
-            f32 name_x;
             i32 alignment;
             i32 frame_model;
             i32 visible;
@@ -754,40 +753,41 @@ extern "C" {
             base_alpha = paused != 0 && player != pause_i_pad && (object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 ? 0.5f : 1.0f;
             if (player == 0) {
                 alignment = TEXT_ALIGN_LEFT;
-                icon_x = -ICONX;
+                x = -ICONX;
                 frame_model = 166;
             } else {
                 alignment = TEXT_ALIGN_RIGHT;
-                icon_x = ICONX;
+                x = ICONX;
                 frame_model = 165;
             }
-            alpha = ((object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 ? 1.0f : MissionDropInAlpha) * base_alpha;
+            alpha = (object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 ? 1.0f : MissionDropInAlpha;
+            alpha *= base_alpha;
             icon_alpha = (i32)((f64)alpha * 128.0);
             drawcharicon_i_panel = player;
             if (WORLD->current_level == dat_0087b268 && object->player.takeover_source != NULL &&
                 object->player.takeover_source->id == id_YODA) {
                 visible = object->player.hud_icon_timer <= 0.0f ||
                           (object->player.hud_icon_timer < 2.0f && (f64)NuFmod(object->player.hud_icon_timer, 0.4f) < (f64)0.2f);
-                DrawCharIcon(object->id, icon_x, status_y, 0.0f, MissionPlayerIconSize, frame_model, alpha, alpha, visible, NULL);
+                DrawCharIcon(object->id, x, status_y, 0.0f, MissionPlayerIconSize, frame_model, alpha, alpha, visible, NULL);
             } else {
                 visible = object->player.hud_icon_timer <= 0.0f ||
                           (object->player.hud_icon_timer < 2.0f && (f64)NuFmod(object->player.hud_icon_timer, 0.4f) < (f64)0.2f);
-                DrawCharIcon(object->player.takeover_source != NULL ? object->player.takeover_source->id : object->id, icon_x, status_y,
-                             0.0f, MissionPlayerIconSize, frame_model, alpha, alpha, visible, NULL);
+                DrawCharIcon(object->player.takeover_source != NULL ? object->player.takeover_source->id : object->id, x, status_y, 0.0f,
+                             MissionPlayerIconSize, frame_model, alpha, alpha, visible, NULL);
             }
-            name_x = player == 0 ? -(ICONX + HudNameOffsetX) : ICONX + HudNameOffsetX;
+            x = player == 0 ? -(ICONX + HudNameOffsetX) : ICONX + HudNameOffsetX;
             if ((object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 && object->character_data->name_id != -1 &&
                 (paused != 0 || (object->player.hud_icon_timer > 0.0f && object->player.hud_icon_timer < 2.0f &&
                                  (f64)NuFmod(object->player.hud_icon_timer, 0.4f) < (f64)0.2f))) {
-                f32 name_y = status_y + HudNameOffsetY;
+                y = status_y + HudNameOffsetY;
                 i32 name_alpha = (i32)((f64)base_alpha * 128.0);
-                width = Game.options_save.widescreen != 0 ? HudNameWideWidth : HudNameWidth;
-                SmartTextEx(GameObj_GetName(-1, object, auxiliary), name_x, name_y, 1.0f, HudNameScale, HudNameScale, HudNameScale,
+                f32 width = Game.options_save.widescreen != 0 ? HudNameWideWidth : HudNameWidth;
+                SmartTextEx(GameObj_GetName(-1, object, auxiliary), x, y, 1.0f, HudNameScale, HudNameScale, HudNameScale,
                             alignment | TEXT_ALIGN_TOP, (u8)HudNameRed, (u8)HudNameGreen, (u8)HudNameBlue, width, 2, NULL, 0, name_alpha);
             }
             if (HudPausePromptEnabled != 0 && paused != 0 && player == pause_i_pad) {
-                width = Game.options_save.widescreen != 0 ? HudNameWideWidth : HudNameWidth;
-                SmartTextEx(TTab[dat_00880834], name_x, status_y + HudPausePromptOffsetY, 1.0f, HudNameScale, HudNameScale, HudNameScale,
+                f32 width = Game.options_save.widescreen != 0 ? HudNameWideWidth : HudNameWidth;
+                SmartTextEx(TTab[dat_00880834], x, status_y + HudPausePromptOffsetY, 1.0f, HudNameScale, HudNameScale, HudNameScale,
                             alignment | TEXT_ALIGN_TOP, (u8)HudPausePromptRed, (u8)HudPausePromptGreen, HudPausePromptBlue, width, 1, NULL,
                             0, flash_alpha);
             }
@@ -834,20 +834,19 @@ extern "C" {
             if (raised_hearts == 0) {
                 PLAYER_COIN_PACKET *packet;
                 i32 model;
-                f32 coin_x;
                 f32 score_x;
                 if ((arcade_flags & 2) != 0) {
                     sprintf(text, "%i/%i", AreaGlobals.arcade_ai_kills[player], Arcade_Mode[ArcadeItem.mode].target);
                     score_x = player == 0 ? -HudScoreX : HudScoreX;
-                    coin_x = player == 0 ? -PANEL_COINX : PANEL_COINX;
-                    scale = object->player.coin_packet->scale * HudScoreScale;
+                    x = player == 0 ? -PANEL_COINX : PANEL_COINX;
+                    f32 scale = object->player.coin_packet->scale * HudScoreScale;
                     y = status_y + PANEL_COINY;
                     Text3DEx(text, score_x, y + HudCoinAdjustY, 1.0f, scale, scale, scale, alignment, 255, 191, 0, (u8)icon_alpha);
                     model = 53;
                     if (WORLD->level_objects[model].active != 0) {
                         packet = object->player.coin_packet;
                         scale = packet->scale * PANEL_COINSCALE_END;
-                        DrawPanel3DObject(coin_x, y, 1.0f, scale, scale, scale, 0, 0, 0, &WORLD->level_objects[model].special, 0, alpha);
+                        DrawPanel3DObject(x, y, 1.0f, scale, scale, scale, 0, 0, 0, &WORLD->level_objects[model].special, 0, alpha);
                     }
                 } else {
                     if (object->player.coin_packet == NULL) {
@@ -855,8 +854,8 @@ extern "C" {
                     }
                     Text_MakeScore(object->player.coin_packet->coins, text);
                     score_x = player == 0 ? -HudScoreX : HudScoreX;
-                    coin_x = player == 0 ? -PANEL_COINX : PANEL_COINX;
-                    scale = object->player.coin_packet->scale * HudScoreScale;
+                    x = player == 0 ? -PANEL_COINX : PANEL_COINX;
+                    f32 scale = object->player.coin_packet->scale * HudScoreScale;
                     y = status_y + PANEL_COINY;
                     Text3DEx(text, score_x, y + HudCoinAdjustY, 1.0f, scale, scale, scale, alignment, 255, 191, 0, (u8)icon_alpha);
                     packet = object->player.coin_packet;
@@ -873,7 +872,7 @@ extern "C" {
                     if (WORLD->level_objects[model].active != 0) {
                         packet = object->player.coin_packet;
                         scale = packet->scale * PANEL_COINSCALE_END;
-                        DrawPanel3DObject(coin_x, y, 1.0f, scale, scale, scale, 0, 0, 0, &WORLD->level_objects[model].special, 0, alpha);
+                        DrawPanel3DObject(x, y, 1.0f, scale, scale, scale, 0, 0, 0, &WORLD->level_objects[model].special, 0, alpha);
                     }
                 }
             }
@@ -889,8 +888,8 @@ extern "C" {
                     u32 maximum = WORLD->area->true_hero_targets[freeplay];
                     if (maximum > 0) {
                         status_y = (STATSPOSY - STATSPOS2Y) * NuTrigTable[((i32)((f64)builduptime * 16384.0) >> 1) & 0x7fff] + STATSPOS2Y;
-                        const f32 bar_y = status_y + PANEL_COINY;
-                        DrawBuildUpBar(0.0f, bar_y, BuildUpTotal != 0 ? maximum : BuildUpDone, maximum, 1.0f, BuildUpScale, 1.0f, 0);
+                        y = status_y + PANEL_COINY;
+                        DrawBuildUpBar(0.0f, y, BuildUpTotal != 0 ? maximum : BuildUpDone, maximum, 1.0f, BuildUpScale, 1.0f, 0);
                     }
                 }
                 if (SuperStory == 0 && Mission_Active(NULL) == NULL && Arcade == 0 &&
@@ -906,13 +905,15 @@ extern "C" {
                     (WORLD->area->flags & AREAFLAG_MINIKIT) != 0 &&
                     (AreaGlobals.red_brick_state == 2 || Game.area_save[WORLD->area_index].red_brick_collected != 0) &&
                     redbrickslidetime > 0.0f) {
-                    f32 factor = NuTrigTable[((i32)((f64)redbrickslidetime * 16384.0) >> 1) & 0x7fff];
-                    x = (REDBRICKPOSX - REDBRICKPOS2X) * factor + REDBRICKPOS2X;
-                    y = (REDBRICKPOSY - REDBRICKPOS2Y) * factor + REDBRICKPOS2Y;
-                    u16 angle = (u16)(0x1555 - (u16)(i32)((f64)NuFmod(GlobalTimer.time_elapsed, 4.0f) * 0.25 * -65536.0));
+                    f32 scale = NuTrigTable[((i32)((f64)redbrickslidetime * 16384.0) >> 1) & 0x7fff];
+                    f32 brick_x = (REDBRICKPOSX - REDBRICKPOS2X) * scale + REDBRICKPOS2X;
+                    status_y = (REDBRICKPOSY - REDBRICKPOS2Y) * scale + REDBRICKPOS2Y;
+                    f64 turn = NuFmod(GlobalTimer.time_elapsed, 4.0f) * 0.25;
+                    u16 angle = (u16)(0x1555 - (u16)(i32)(turn * -65536.0));
                     u16 pitch = (u16)(i32)((f64)NU_SIN_LUT(angle * 2) * 1820.0);
-                    scale = RedBrickScale * PANEL_REDBRICKSCALE;
-                    DrawPanel3DObjectNoAlpha(x, y, 1.0f, scale, scale, scale, pitch, angle, 0, &WORLD->level_objects[210].special, 2);
+                    scale = PANEL_REDBRICKSCALE * RedBrickScale;
+                    DrawPanel3DObjectNoAlpha(brick_x, status_y, 1.0f, scale, scale, scale, pitch, angle, 0,
+                                             &WORLD->level_objects[210].special, 2);
                 }
             }
             if (DoubleScoreTime > 0.0f) {
@@ -976,7 +977,6 @@ extern "C" {
         f32 left;
         f32 right;
         f64 wave;
-        i32 split;
         i32 index;
         if (FadeSys.fade != 0.0f || count <= 0) {
             return;
@@ -985,22 +985,22 @@ extern "C" {
         scale = HudBossIconScale;
         spacing = MeleeRowsSpacing;
         time = SuperStory != 0 ? 1.0f : minikittime;
-        split = (count + 1) / 2;
-        half_count = (f32)split;
-        wave = ((f64)NU_SIN_LUT((i32)((f64)time * 32768.0 + 16384.0)) + 1.0) * 0.5;
+        half_count = (f32)((count + 1) / 2);
         if ((count & 1) != 0) {
-            left = (f32)(0.0 - ((f64)0.4f + 0.5 * (f64)spacing - (f64)0.05f * half_count) * (1.0 - wave));
+            wave = 1.0 - ((f64)NU_SIN_LUT((i32)((f64)time * 32768.0 + 16384.0)) + 1.0) * 0.5;
+            left = (f32)(0.0 - ((f64)0.4f + 0.5 * (f64)spacing - (f64)0.05f * half_count) * wave);
             half_count = half_count - 1.0;
-            right = (f32)(((f64)0.4f - 0.5 * (f64)spacing - (f64)0.05f * half_count) * (1.0 - wave) + spacing);
+            right = (f32)(((f64)0.4f - 0.5 * (f64)spacing - (f64)0.05f * half_count) * wave + spacing);
         } else {
-            left = (f32)((f32)(-(0.5 * (f64)spacing)) - ((f64)0.4f - (f64)0.05f * half_count) * (1.0 - wave));
-            right = (f32)(((f64)0.4f - (f64)0.05f * half_count) * (1.0 - wave) + (f32)(0.5 * (f64)spacing));
+            wave = 1.0 - ((f64)NU_SIN_LUT((i32)((f64)time * 32768.0 + 16384.0)) + 1.0) * 0.5;
+            left = (f32)((f32)(-spacing * 0.5) - ((f64)0.4f - (f64)0.05f * half_count) * wave);
+            right = (f32)(((f64)0.4f - (f64)0.05f * half_count) * wave + (f32)(0.5 * (f64)spacing));
         }
         alpha = (f32)((1.0 - CurrentHintAlpha()) * alpha);
         for (index = 0; index < count; ++index) {
             f32 dimmed = status[index] != 0 ? 0.25f : 1.0f;
             f32 icon_alpha = dimmed * alpha;
-            if (index < split) {
+            if (index < (count + 1) / 2) {
                 DrawCharIcon(targets[index], left, KITPOSY, 0.0f, scale, 0xa7, icon_alpha, icon_alpha, 1, NULL);
                 left -= spacing;
             } else {
@@ -1369,6 +1369,7 @@ extern "C" {
                 NuPadMapPlayerToPort(1, PcInput_GetFirstKeyboardPort() + 3);
             }
         }
+        i32 draw_level_panel = 0;
         if (WORLD->current_level == STATUS_LDATA || (WORLD->current_level->flags & LEVEL_STATUS) != 0) {
             if (WORLD->current_level->draw_panel != NULL) {
                 WORLD->current_level->draw_panel(WORLD);
@@ -1442,29 +1443,29 @@ extern "C" {
                     if (paused == 0) {
                         GAMEOBJECT *target = Mission_FindTarget(MissionSys, NULL);
                         if (target != NULL && player != NULL) {
-                            f32 pulse =
-                                (f32)((f64)NuTrigTable[(u16)((f64)(NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f) * 2.0f) * 65536.0) >>
-                                                       1] *
-                                          (f64)0.2f +
-                                      (f64)0.8f);
-                            f32 distance = NuVecDistSqr(&player->collision_position, &target->collision_position, NULL);
+                            alpha =
+                                NuTrigTable[(u16)(NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f) * 2.0f * 65536.0f) >> 1] * 0.2f + 0.8f;
+                            f32 distance_squared = NuVecDistSqr(&player->collision_position, &target->collision_position, NULL);
                             if (player2 != NULL) {
                                 f32 second = NuVecDistSqr(&player2->collision_position, &target->collision_position, NULL);
-                                if (second < distance) {
-                                    distance = second;
+                                if (second < distance_squared) {
+                                    distance_squared = second;
                                 }
                             }
-                            distance = NuFsqrt(distance);
+                            f32 distance = NuFsqrt(distance_squared);
                             if (distance > 10.0f) {
                                 distance = 10.0f;
                             }
-                            alpha = (f32)((1.0 - (f64)distance / 10.0) * (f64)pulse);
+                            alpha = (f32)((1.0 - (f64)distance / 10.0) * (f64)alpha);
                             DrawCharIcon(MissionSys->missions[MissionSys->active_mission->index].find_character, 0.0f, 0.055f - mission_y,
                                          0.0f, 0.25f, 167, alpha, alpha, 1, NULL);
                         }
                     }
                 }
             }
+            draw_level_panel = 1;
+        }
+        if (draw_level_panel != 0) {
             if (FPSDISPLAY != 0) {
                 sprintf(coordinate_text, "fps: %d", (i32)(1.0f / FRAMETIME));
                 Text3D(coordinate_text, 0.85f, -0.85f, 1.0f, 0.4f, 0.4f, 0.4f, 12, 255, 255, 255);

@@ -15,6 +15,9 @@
 #include "legoapi/misc/gamemain.h"
 #include "nu2api/numath/nutrig.h"
 #include "nu2api/numath/nuvec.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 typedef struct whip_basis_s { // size 0x76c
     u8 unknown_000[0x748];    // 0x000

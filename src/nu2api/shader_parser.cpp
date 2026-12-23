@@ -7,6 +7,9 @@
 #include <new>
 #include <stdio.h>
 #include <stdlib.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 // Copies a NUL-terminated string into the parse arena.
 inline char *ShaderCompilerParser::CopyToArena(const char *string) {
@@ -226,20 +229,21 @@ void ShaderCompilerParser::EmitDeclarations(u32 flags) {
 void ShaderCompilerParser::ParseDeclaration(ShaderCompilerBufferAllocator *input, i32 *cursor) {
     char temporary[200];
     VirtualStackAllocator memory(temporary, sizeof(temporary));
+    u32 flags = 1;
     i32 count = -1;
-    i32 pixel = -1;
-    char *custom = NULL;
     i32 vertex = -1;
+    i32 depth = 0;
     char *name = NULL;
+    char *custom = NULL;
+    i32 pixel = -1;
+    i32 semantic = SHADER_SEMANTIC_DEFAULT;
     i32 state = SHADER_PARSE_KEYWORD;
     i32 type = 0;
     u8 shared = 0;
-    u32 flags = 1;
-    i32 depth = 0;
     ShaderLexicalSlice token(NULL, 0);
-    i32 semantic = SHADER_SEMANTIC_DEFAULT;
-    ShaderLexicalReader *reader = reinterpret_cast<ShaderLexicalReader *>(&lexical_state);
-    while (state != SHADER_PARSE_DONE && reader->Next(input, cursor, &token)) {
+    u8 show;
+    bool uniform;
+    while (state != SHADER_PARSE_DONE && lexer.Next(input, cursor, &token)) {
         switch (state) {
             case SHADER_PARSE_KEYWORD:
                 if (token.Equals("nu2_use")) {
@@ -257,13 +261,11 @@ void ShaderCompilerParser::ParseDeclaration(ShaderCompilerBufferAllocator *input
                 break;
             case SHADER_PARSE_SHOW_DEFINE_VALUE:
                 if (token.Equals("true")) {
-                    SetShowDefinitions(1);
-                } else {
-                    if (token.Equals("false")) {
-                        count = count & ~255;
-                    }
-                    SetShowDefinitions((u8)count);
+                    show = 1;
+                } else if (token.Equals("false")) {
+                    show = 0;
                 }
+                SetShowDefinitions(show);
                 state = SHADER_PARSE_DONE;
                 break;
             case SHADER_PARSE_USE_OPEN:
@@ -345,7 +347,7 @@ void ShaderCompilerParser::ParseDeclaration(ShaderCompilerBufferAllocator *input
                 break;
             case SHADER_PARSE_DECLARE_REGISTER:
                 if (token.Equals(",")) {
-                    flags |= shared ? 0x4000 : 0;
+                    flags = SHADER_DECL_UNIFORM | SHADER_DECL_PIXEL | SHADER_DECL_VERTEX | (shared ? SHADER_DECL_SHARED : 0);
                     state = SHADER_PARSE_DECLARE_TYPE;
                 } else {
                     if (token.StartsWith("vreg")) {
@@ -358,8 +360,8 @@ void ShaderCompilerParser::ParseDeclaration(ShaderCompilerBufferAllocator *input
                 break;
             case SHADER_PARSE_DECLARE_REGISTER2:
                 if (token.Equals(",")) {
-                    flags = ShaderDeclarationFlags(shared, vertex >= 0, pixel >= 0);
                     state = SHADER_PARSE_DECLARE_TYPE;
+                    flags = ShaderDeclarationFlags(shared, vertex >= 0, pixel >= 0);
                 } else {
                     if (token.StartsWith("vreg")) {
                         vertex = token.AsInteger(4);
@@ -371,7 +373,8 @@ void ShaderCompilerParser::ParseDeclaration(ShaderCompilerBufferAllocator *input
                 break;
             case SHADER_PARSE_DECLARE_STORAGE_COMMA:
                 token.Equals(",");
-                if ((flags & SHADER_DECL_UNIFORM) != 0) {
+                uniform = (flags & SHADER_DECL_UNIFORM) != 0;
+                if (uniform) {
                     flags = ShaderDeclarationFlags(shared, vertex >= 0, pixel >= 0);
                 }
                 state = SHADER_PARSE_DECLARE_TYPE;
@@ -540,7 +543,7 @@ struct ShaderParserInclude {              // size 0x14
     }
 };
 
-ShaderCompilerParser::ShaderCompilerParser() : text((ShaderLexicalClassesInit(), 0x1000), true) {
+ShaderCompilerParser::ShaderCompilerParser() : text(0x1000, true) {
     include_directories[0] = 0;
     head = NULL;
     tail = NULL;
@@ -553,7 +556,7 @@ ShaderCompilerParser::ShaderCompilerParser() : text((ShaderLexicalClassesInit(),
 }
 
 void ShaderCompilerParser::ClearIncludes() {
-    for (std::vector<ShaderParserInclude *>::iterator i = includes.begin(); i < includes.end(); ++i) {
+    for (std::vector<ShaderParserInclude *>::iterator i = includes.begin(); i < includes.end(); i++) {
         delete *i;
     }
     includes.clear();
@@ -628,7 +631,7 @@ extern "C" void ShaderParserNuError(void) {
 }
 
 ShaderCompilerBufferAllocator *ShaderCompilerParser::LoadInclude(const char *name) {
-    for (std::vector<ShaderParserInclude *>::iterator i = includes.begin(); i < includes.end(); ++i) {
+    for (std::vector<ShaderParserInclude *>::iterator i = includes.begin(); i < includes.end(); i++) {
         ShaderParserInclude *include = *i;
         if (strcmp(include->name, name) == 0) {
             return &include->buffer;
@@ -670,8 +673,7 @@ void ShaderCompilerParser::ProcessDirective(ShaderCompilerBufferAllocator *input
     char *name = NULL;
     ShaderLexicalSlice token(NULL, 0);
     i32 state = SHADER_DIRECTIVE_KEYWORD;
-    ShaderLexicalReader *reader = reinterpret_cast<ShaderLexicalReader *>(&lexical_state);
-    while (state != SHADER_DIRECTIVE_DONE && reader->Next(input, cursor, &token)) {
+    while (state != SHADER_DIRECTIVE_DONE && lexer.Next(input, cursor, &token)) {
         switch (state) {
             case SHADER_DIRECTIVE_KEYWORD:
                 if (token.Equals("define")) {

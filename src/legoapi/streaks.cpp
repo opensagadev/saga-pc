@@ -1,3 +1,4 @@
+#include <new>
 #include "gameapi/edtools/edrender.h"
 #include "legoapi/actions/character/streaks.h"
 #include "legoapi/items/base/apiobject.h"
@@ -5,7 +6,10 @@
 #include "nu2api/nu3d/numtl.h"
 #include "nu2api/nu3d/nurndr.h"
 #include "nu2api/nu3d/nutex.h"
+#include "nu2api/nucore/nuvuvec.h"
 #include "nu2api/numath/nuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 extern "C" {
     STREAK_NODE StreakNodes[128] = {0};
     NUMTL *streakmtl_ref = 0;
@@ -144,25 +148,19 @@ extern "C" void AddStreakPoints(NUVEC *points, f32 duration, u32 colour, void **
     if (header->nodes->next == NULL) {
         return;
     }
-    STREAK_NODE *node = header->nodes;
-    STREAK_NODE *older = node->next;
-    NuVecSub(&node->start_tangent, &older->position, &node->position);
+    NuVecSub(&header->nodes->start_tangent, &header->nodes->next->position, &header->nodes->position);
     NuVecSub(&header->nodes->end_tangent, &header->nodes->next->previous_position, &header->nodes->previous_position);
     NuVecScale(&header->nodes->start_tangent, &header->nodes->start_tangent, 0.33333334f);
     NuVecScale(&header->nodes->end_tangent, &header->nodes->end_tangent, 0.33333334f);
-    node = header->nodes;
-    older = node->next;
-    if (node->next->next != NULL) {
-        NUVEC *older_position = &older->position;
-        NUVEC *oldest_position = &older->next->position;
-        NuVecSub(&incoming, older_position, &node->position);
+    if (header->nodes->next->next != NULL) {
+        NUVEC *older_position = &header->nodes->next->position;
+        NUVEC *oldest_position = &header->nodes->next->next->position;
+        NuVecSub(&incoming, older_position, &header->nodes->position);
         NuVecSub(&outgoing, oldest_position, older_position);
         NuVecAddScale(&header->nodes->next->start_tangent, &incoming, &outgoing, 0.5f);
-        node = header->nodes;
-        older = node->next;
-        NUVEC *older_previous = &older->previous_position;
-        NUVEC *oldest_previous = &older->next->previous_position;
-        NuVecSub(&incoming, older_previous, &node->previous_position);
+        NUVEC *older_previous = &header->nodes->next->previous_position;
+        NUVEC *oldest_previous = &header->nodes->next->next->previous_position;
+        NuVecSub(&incoming, older_previous, &header->nodes->previous_position);
         NuVecSub(&outgoing, oldest_previous, older_previous);
         NuVecAddScale(&header->nodes->next->end_tangent, &incoming, &outgoing, 0.5f);
         NuVecScale(&header->nodes->next->start_tangent, &header->nodes->next->start_tangent, 0.33333334f);
@@ -180,12 +178,12 @@ extern "C" void AddStreakPoints(NUVEC *points, f32 duration, u32 colour, void **
                                      (1.0f / static_cast<f32>(segment->segment_count)) * static_cast<f32>(index));
         }
     } else {
-        NuVecSub(&older->start_tangent, &older->position, &node->position);
+        NuVecSub(&header->nodes->next->start_tangent, &header->nodes->next->position, &header->nodes->position);
         NuVecSub(&header->nodes->next->end_tangent, &header->nodes->next->previous_position, &header->nodes->previous_position);
         NuVecScale(&header->nodes->next->start_tangent, &header->nodes->next->start_tangent, 0.33333334f);
         NuVecScale(&header->nodes->next->end_tangent, &header->nodes->next->end_tangent, 0.33333334f);
     }
-    node = header->nodes;
+    STREAK_NODE *node = header->nodes;
     NuVecSub(&edge_a, &node->previous_position, &node->position);
     NuVecSub(&edge_b, &header->nodes->next->previous_position, &header->nodes->next->position);
     NuVecNorm(&edge_a, &edge_a);

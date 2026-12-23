@@ -2,7 +2,10 @@
 #include "gamelib/util/CRC16.h"
 #include "gamelib/util/gamelib_util_types.h"
 #include "nu2api/shader_parser.h"
-static u8 ShaderLexicalClasses[256] = {0};
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
+static char ShaderLexicalClasses[256] = {0};
 
 extern "C" void ShaderLexicalClassesInit(void) {
     if (ShaderLexicalClasses['A'] != 0) {
@@ -91,12 +94,16 @@ i32 ShaderLexicalReader::IsSpecialToken(const char *token) {
     return (ShaderLexicalClasses[(u8)token[0]] & SHADER_CHAR_OPERATOR) != 0 || strcmp(token, "defined") == 0;
 }
 
+inline bool ShaderLexicalReader::IsDigitChar(char c) {
+    return (ShaderLexicalClasses[(u8)c] & SHADER_CHAR_DIGIT) != 0;
+}
+
 bool ShaderCompilerDictionary::IsNumericToken(const char *text) {
-    if ((ShaderLexicalClasses[(u8)*text] & SHADER_CHAR_DIGIT) == 0) {
+    if (!lexer.IsDigitChar(*text)) {
         return false;
     }
     while (*++text != 0) {
-        if ((ShaderLexicalClasses[(u8)*text] & SHADER_CHAR_DIGIT) == 0) {
+        if (!lexer.IsDigitChar(*text)) {
             return false;
         }
     }
@@ -176,20 +183,15 @@ bool ShaderLexicalReader::Next(ShaderCompilerBufferAllocator *input, i32 *cursor
         return true;
     }
     u8 token = (u8)*p;
-    if ((ShaderLexicalClasses[token] & SHADER_CHAR_DIGIT) != 0) {
+    if (IsDigitChar(token)) {
         do {
             ++*cursor;
             ++p;
-        } while (*cursor < input->length && (ShaderLexicalClasses[(u8)*p] & SHADER_CHAR_DIGIT) != 0);
+        } while (*cursor < input->length && IsDigitChar(*p));
         slice->length = *cursor - first;
         return true;
     }
-    if (token == '(') {
-        *cursor = first + 1;
-        slice->length = 1;
-        return true;
-    }
-    if (token == ')') {
+    if (token == '(' || token == ')') {
         *cursor = first + 1;
         slice->length = 1;
         return true;
@@ -255,7 +257,17 @@ bool ShaderLexicalReader::Next(ShaderCompilerBufferAllocator *input, i32 *cursor
         slice->length = *cursor - first;
         return true;
     }
-    if (token == '*' || token == '[' || token == ']') {
+    if (token == '*') {
+        *cursor = first + 1;
+        slice->length = 1;
+        return true;
+    }
+    if (token == '[') {
+        *cursor = first + 1;
+        slice->length = 1;
+        return true;
+    }
+    if (token == ']') {
         *cursor = first + 1;
         slice->length = 1;
         return true;
@@ -325,8 +337,7 @@ ShaderConditionNode *ShaderCompilerParser::ParseExpression(ShaderCompilerBufferA
     i32 count = 0;
     ShaderConditionNode *current = NULL;
     ShaderLexicalSlice slice(NULL, 0);
-    ShaderLexicalReader *reader = reinterpret_cast<ShaderLexicalReader *>(&lexical_state);
-    while (reader->Next(input, cursor, &slice)) {
+    while (lexer.Next(input, cursor, &slice)) {
         char *token = slice.ArenaCopy(arena);
         void *memory = arena->cursor;
         arena->cursor += sizeof(ShaderConditionNode);
@@ -348,10 +359,10 @@ ShaderConditionNode *ShaderCompilerParser::ParseExpression(ShaderCompilerBufferA
                 current = stack[--count];
             } while (current != NULL);
             const_cast<char *>(current->token)[0] = '\x80';
-        } else if (reader->IsSpecialToken(token)) {
+        } else if (lexer.IsSpecialToken(token)) {
             if (strcmp(current->token, "(") == 0) {
                 stack[count++] = current;
-            } else if (reader->IsSpecialToken(current->token) &&
+            } else if (lexer.IsSpecialToken(current->token) &&
                        ShaderConditionPrecedence(token) > ShaderConditionPrecedence(current->token)) {
                 stack[count++] = current;
                 current = current->AppendOperand(node);
@@ -380,7 +391,7 @@ ShaderConditionNode *ShaderCompilerParser::ParseExpression(ShaderCompilerBufferA
                     current = node;
                 }
             }
-        } else if (strcmp(current->token, "(") == 0 || reader->IsSpecialToken(current->token)) {
+        } else if (strcmp(current->token, "(") == 0 || lexer.IsSpecialToken(current->token)) {
             stack[count++] = current;
             current = current->AppendOperand(node);
         }

@@ -1,3 +1,4 @@
+#include <new>
 #include <stdio.h>
 #include <string.h>
 #include "gameapi/edptl.h"
@@ -28,6 +29,9 @@
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/numath/nuvec4.h"
 #include "legoapi/menus/screens/gamestatus_lsw.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 GAMEANIMPROGRESS gameanimsysprogress = {0};
 
@@ -39,10 +43,10 @@ void GameAnimSys_AllocateLevelProgressData(VARIPTR *buf, VARIPTR *end, i32 capac
     }
     gameanimsysprogress.count = level_count;
     gameanimsysprogress.entry_size = capacity;
-    gameanimsysprogress.entries = GameBufferAlloc(buf, end, level_count * sizeof(u8 *));
+    gameanimsysprogress.entries = (u8 **)GameBufferAlloc(buf, end, level_count * sizeof(u8 *));
     if (gameanimsysprogress.entries != NULL) {
         for (i = 0; i < level_count; ++i) {
-            gameanimsysprogress.entries[i] = GameBufferAlloc(buf, end, capacity);
+            gameanimsysprogress.entries[i] = (u8 *)GameBufferAlloc(buf, end, capacity);
         }
     }
 }
@@ -81,10 +85,10 @@ void GameAnimSys_ClearProgress(i32 index) {
 }
 
 GAMEANIMSYS *GameAnimSys_Create(VARIPTR *buf, VARIPTR *end) {
-    GAMEANIMSYS *system = GameBufferAlloc(buf, end, sizeof(GAMEANIMSYS));
+    GAMEANIMSYS *system = (GAMEANIMSYS *)GameBufferAlloc(buf, end, sizeof(GAMEANIMSYS));
 
     if (system != NULL && gameanimsysprogress.entry_size != 0) {
-        system->sets = GameBufferAlloc(buf, end, gameanimsysprogress.entry_size * sizeof(GAMEANIMSET *));
+        system->sets = (GAMEANIMSET **)GameBufferAlloc(buf, end, gameanimsysprogress.entry_size * sizeof(GAMEANIMSET *));
     }
     return system;
 }
@@ -94,7 +98,7 @@ GAMEANIMSET *GameAnimSet_Create(VARIPTR *buf, VARIPTR *end, GAMEANIMOBJPOOL *poo
     i32 index;
 
     if (pool != NULL) {
-        set = GameBufferAlloc(buf, end, sizeof(GAMEANIMSET));
+        set = (GAMEANIMSET *)GameBufferAlloc(buf, end, sizeof(GAMEANIMSET));
         if (set != NULL) {
             set->object_pool = pool;
             set->system = system;
@@ -149,9 +153,9 @@ void GameAnimSet_EvaluateState(GAMEANIMSET *set) {
 
 void GameAnimSet_RemoveFromSystemList(GAMEANIMSET *set) {
     if (set != NULL && set->system != NULL) {
-        if ((set->flags & GAMEANIMSET_IN_ACTIVE_LIST) != 0) {
+        if (set->in_active_list) {
             NuLinkedListRemove(&set->system->active_sets, &set->links);
-            set->flags = (u16)(set->flags & ~GAMEANIMSET_IN_ACTIVE_LIST);
+            set->in_active_list = 0;
         }
         GameAnimSet_EvaluateState(set);
     }
@@ -185,11 +189,11 @@ GAMEANIMOBJPOOL *GameAnimSet_CreateObjectPool(VARIPTR *buf, VARIPTR *end, i32 ob
     i32 i;
 
     if (capacity != 0) {
-        pool = GameBufferAlloc(buf, end, sizeof(GAMEANIMOBJPOOL));
+        pool = (GAMEANIMOBJPOOL *)GameBufferAlloc(buf, end, sizeof(GAMEANIMOBJPOOL));
         if (pool != NULL) {
             pool->object_data_size = (u16)object_data_size;
             pool->capacity = (u16)capacity;
-            pool->objects = GameBufferAlloc(buf, end, (u16)capacity * sizeof(GAMEANIMOBJ));
+            pool->objects = (GAMEANIMOBJ *)GameBufferAlloc(buf, end, (u16)capacity * sizeof(GAMEANIMOBJ));
             if (object_data_size != 0) {
                 pool->object_data = GameBufferAlloc(buf, end, pool->object_data_size * pool->capacity);
             }
@@ -425,10 +429,11 @@ void GameAnimSet_JumpToAnimPos(GAMEANIMSET *set, f32 position) {
     }
     for (object = set->objects; object != NULL; object = object->next) {
         if (object->instance_animation != NULL && object->animation != NULL) {
-            object->instance_animation->flags &= ~NUINSTANIM_FLAG_PLAYING;
-            object->instance_animation->ltime = (object->end_frame - object->start_frame) * position + object->start_frame;
+            object->instance_animation->playing = 0;
+            f64 frame = (object->end_frame - object->start_frame) * position + object->start_frame;
+            object->instance_animation->ltime = frame;
             direction = object->start_frame > object->end_frame ? -1.0f : 1.0f;
-            if (object->end_frame * direction < object->instance_animation->ltime * direction) {
+            if (object->instance_animation->ltime * direction > object->end_frame * direction) {
                 object->instance_animation->ltime = object->end_frame;
             }
             if (object->instance_animation->ltime * direction < object->start_frame * direction) {
@@ -578,7 +583,7 @@ GAMEANIMOBJ *GameAnimSet_AddObject(GAMEANIMSET *set, nuhspecial_s *special, f32 
         object_index = object - pool->objects;
         object->object_data = (u8 *)pool->object_data + pool->object_data_size * object_index;
         object->special = *special;
-        object->instance_animation = NuSpecialGetInstAnim(&object->special);
+        object->instance_animation = (NUINSTANIM *)NuSpecialGetInstAnim(&object->special);
         if (object->instance_animation != NULL) {
             object->animation = object->special.scene->instance_animation_data[object->instance_animation->animation_index];
             last_frame = NuSpecialGetAnimEndFrame(&object->special);
@@ -697,7 +702,7 @@ void GameAnimSet_EvalAnim(GAMEANIMSET *set) {
     }
 }
 
-f32 GameAnimSet_AutoSetReflectY(GAMEANIMSET *set, NUVEC *position, NUMTX *matrix) {
+extern "C" f32 GameAnimSet_AutoSetReflectY(GAMEANIMSET *set, NUVEC *position, NUMTX *matrix) {
     if (set != NULL && set->objects != NULL) {
         f32 height;
         f32 ground;
@@ -826,10 +831,10 @@ void GameAnimSys_Update(GAMEANIMSYS *system) {
     set = (GAMEANIMSET *)NuLinkedListGetHead(&system->active_sets);
     while (set != NULL) {
         next_set = (GAMEANIMSET *)NuLinkedListGetNext(&system->active_sets, &set->links);
-        was_no_visibility_test = set->flags & GAMEANIMSET_PLAYING;
-        set->flags &= (u16)~GAMEANIMSET_PLAYING;
-        if ((set->flags & GAMEANIMSET_STOPPED) != 0) {
-            set->flags &= (u16)~GAMEANIMSET_STOPPED;
+        was_no_visibility_test = set->playing;
+        set->playing = 0;
+        if (set->stopped != 0) {
+            set->stopped = 0;
             GameAnimSet_RemoveFromSystemList(set);
             set = next_set;
             continue;
@@ -847,31 +852,37 @@ void GameAnimSys_Update(GAMEANIMSYS *system) {
                 direction = object->start_frame > object->end_frame ? -1.0f : 1.0f;
                 previous_frame = object->instance_animation->ltime;
                 if (object->instance_animation->ltime * direction >= object->end_frame * direction) {
-                    if (object->instance_animation->tfactor * direction < 0.0f) {
-                        object->instance_animation->ltime = object->end_frame;
-                    } else if ((object->instance_animation->flags & NUINSTANIM_FLAG_REPEATING) != 0) {
+                    f64 speed = object->instance_animation->tfactor;
+                    speed *= direction;
+                    if (speed < 0.0f) {
+                        f64 frame = object->end_frame;
+                        object->instance_animation->ltime = frame;
+                    } else if (object->instance_animation->repeating) {
                         overshoot = object->instance_animation->ltime - object->end_frame;
                         object->instance_animation->ltime = overshoot + object->start_frame;
                     } else {
                         object->instance_animation->ltime = object->end_frame;
-                        object->instance_animation->flags &= ~NUINSTANIM_FLAG_PLAYING;
+                        object->instance_animation->playing = 0;
                     }
                 } else if (object->instance_animation->ltime * direction <= object->start_frame * direction) {
-                    if (object->instance_animation->tfactor * direction > 0.0f) {
-                        object->instance_animation->ltime = object->start_frame;
-                    } else if ((object->instance_animation->flags & NUINSTANIM_FLAG_REPEATING) != 0) {
+                    f64 speed = object->instance_animation->tfactor;
+                    speed *= direction;
+                    if (speed > 0.0f) {
+                        f64 frame = object->start_frame;
+                        object->instance_animation->ltime = frame;
+                    } else if (object->instance_animation->repeating) {
                         overshoot = object->start_frame - object->instance_animation->ltime;
                         object->instance_animation->ltime = object->end_frame - overshoot;
                     } else {
                         object->instance_animation->ltime = object->start_frame;
-                        object->instance_animation->flags &= ~NUINSTANIM_FLAG_PLAYING;
+                        object->instance_animation->playing = 0;
                     }
                 }
                 if (previous_frame != object->instance_animation->ltime) {
                     EvalAnim2(&object->special, object->instance_animation->ltime);
                 }
-                if ((object->instance_animation->flags & NUINSTANIM_FLAG_PLAYING) != 0) {
-                    set->flags |= GAMEANIMSET_PLAYING;
+                if (object->instance_animation->playing) {
+                    set->playing = 1;
                     if (object->instance_animation->tfactor * direction < 0.0f) {
                         all_playing_forward = 0;
                     }
@@ -884,12 +895,12 @@ void GameAnimSys_Update(GAMEANIMSYS *system) {
                 }
             }
         }
-        if ((set->flags & GAMEANIMSET_PLAYING) != any_special_no_visibility_test) {
+        if (set->playing != any_special_no_visibility_test) {
             for (object = set->objects; object != NULL; object = object->next) {
-                NuSpecialSetNoVisiTest(&object->special, set->flags & GAMEANIMSET_PLAYING);
+                NuSpecialSetNoVisiTest(&object->special, set->playing);
             }
         }
-        if ((set->flags & GAMEANIMSET_PLAYING) != 0) {
+        if (set->playing != 0) {
             set->state = all_playing_forward != 0 ? 1 : 3;
         } else {
             if (all_at_end != 0) {
@@ -898,10 +909,10 @@ void GameAnimSys_Update(GAMEANIMSYS *system) {
                 set->state = GAMEANIMSET_STATE_PART_WAY;
             }
             if (was_no_visibility_test != 0) {
-                set->flags |= GAMEANIMSET_STOPPED;
+                set->stopped = 1;
             }
         }
-        if ((set->flags & (GAMEANIMSET_PLAYING | GAMEANIMSET_STOPPED)) == 0) {
+        if (set->playing == 0 && set->stopped == 0) {
             GameAnimSet_RemoveFromSystemList(set);
         }
         set = next_set;
@@ -917,7 +928,7 @@ GAMEANIMOBJ *GameAnimSet_AddObjectByName(GAMEANIMSET *set, NUGSCN *scene, char *
     return NULL;
 }
 
-void GameAnimSet_RemoveSpecial(GAMEANIMSET *set, nuhspecial_s *special) {
+extern "C" void GameAnimSet_RemoveSpecial(GAMEANIMSET *set, nuhspecial_s *special) {
     struct gameanimobj_s *object;
     if (set == NULL || special == NULL) {
         return;

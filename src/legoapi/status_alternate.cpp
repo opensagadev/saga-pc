@@ -1,3 +1,4 @@
+#include <new>
 #include "gameapi/edptl.h"
 #include "gameapi/gui/apimenu.h"
 #include "gameframework/saveload.h"
@@ -44,6 +45,9 @@
 #include "nu2api/numath/nuvec.h"
 #include <stdio.h>
 #include "legoapi/core/startup/text.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* A second status-screen stage set, registered from the non-LSW branch of
    LoadPermData. The functions below compile to the same code as their LSW
@@ -1531,17 +1535,17 @@ extern "C" {
 
     /* Stage type 3. Draws both players' coin counts and the score total. */
     void Coins_Alt_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) {
-        f32 total_scale = 0.0f;
         f32 players_scale = 0.0f;
+        f32 total_scale = 0.0f;
         f32 total_ratio = 0.0f;
         f32 title_alpha = 1.0f;
         f32 y_offset = STATSPOS2Y;
-        u16 angle0 = 0;
         u16 angle1 = 0;
+        u16 angle0 = 0;
         i32 title_angle = 0;
         f32 players_y;
-        f32 coin_x;
         i32 player;
+        char text[8];
         if (current == 0) {
             return;
         }
@@ -1555,9 +1559,9 @@ extern "C" {
                         1.0 -
                         (NuTrigTable[((i32)((f64)(stage->step_time / StatusAltStepDuration) * 32768.0 + 16384.0) >> 1) & 0x7fff] + 1.0f) *
                             0.5;
-                    title_angle = StatusAltSpin;
                     angle1 = 0;
                     angle0 = 0;
+                    title_angle = StatusAltSpin;
                     title_alpha = total_scale;
                     players_scale = 0.0f;
                 } else {
@@ -1573,14 +1577,15 @@ extern "C" {
                                       0.5;
                         angle1 = StatusAltSpin;
                         angle0 = (u16)-StatusAltSpin;
+                        title_angle = 0;
                     } else {
                         angle0 = 0;
                         angle1 = 0;
+                        title_angle = 0;
                         total_scale = 1.0f;
                         players_scale = 1.0f;
                         title_alpha = 1.0f;
                     }
-                    title_angle = 0;
                 }
                 StatusIconY = StatusIconsOnOff(StatusCoinsRatioAlt(stage->step_time, stage->step_duration));
                 y_offset = -StatusCoinsTitleY;
@@ -1620,41 +1625,49 @@ extern "C" {
         }
         players_y = y_offset * players_scale;
         for (player = 0; player < 2; player++) {
-            char text[40];
             f32 alpha;
+            f32 coin_x;
             f32 text_x;
             u32 coins;
             i32 object_index;
-            LEVEL_OBJECT_RUNTIME *object;
             Text_MakeScore(packet->coins_remaining[player], text);
-            alpha = packet->player_active[player] != 0 ? 1.0f : title_alpha * 0.25;
+            if (packet->player_active[player] != 0) {
+                alpha = 1.0f;
+            } else {
+                alpha = title_alpha * 0.25;
+            }
             coins = packet->coins_remaining[player];
             object_index = coins >= 10000 ? 0xd9 : coins >= 1000 ? 0xc3 : coins >= 100 ? 0xbb : 0xb3;
-            coin_x = player == 0 ? -0.75f : 0.75f;
-            text_x = player == 0 ? -0.75f : 0.75f;
-            object = &WORLD->level_objects[object_index];
-            if (object->active != 0) {
+            if (player == 0) {
+                coin_x = -0.75f;
+                text_x = -0.75f;
+            } else {
+                coin_x = 0.75f;
+                text_x = 0.75f;
+            }
+            if (WORLD->level_objects[object_index].active != 0) {
                 DrawPanel3DObject(players_scale * coin_x, players_y, 1.0f, StatusAltScale * players_scale, StatusAltScale * players_scale,
-                                  StatusAltScale * players_scale, 0, 0, player != 0 ? angle1 : angle0, &object->special, 0, alpha);
+                                  StatusAltScale * players_scale, 0, 0, player != 0 ? angle1 : angle0,
+                                  &WORLD->level_objects[object_index].special, 0, alpha);
             }
             DrawStatusText(text, player != 0 ? angle1 : angle0, players_scale * text_x, players_y, StatusAltScale * players_scale,
                            ((u32)(alpha * 255.0) << 24) | 0xbfff, player == 0 ? 2 : 8);
         }
         if (stage->step == COINS_ALT_STEP_HOLD) {
             char total[32];
-            f32 size;
+            f64 size;
             f32 grow;
             f32 shrink;
             f32 coin_scale;
             f32 coin_size;
-            u8 alpha;
             Text_MakeScore(*packet->score, total);
             size = CoinTotalScoreSize * players_scale * StatusAltScale * total_scale * 1.5;
-            grow = (1.0f + total_ratio * 0.5) * size;
-            shrink = (1.0f - total_ratio * 0.5) * size;
-            alpha = (u8)((1.0f - total_ratio) * 128.0);
-            Text3DEx(total, 0.0f, 0.0f, 1.0f, shrink, shrink, shrink, 0, 0xff, 0xbf, 0, alpha);
-            Text3DEx(total, 0.0f, 0.0f, 1.0f, grow, grow, grow, 0, 0xff, 0xbf, 0, alpha);
+            grow = 1.0f + total_ratio * 0.5;
+            grow = grow * size;
+            shrink = 1.0f - total_ratio * 0.5;
+            shrink = shrink * size;
+            Text3DEx(total, 0.0f, 0.0f, 1.0f, shrink, shrink, shrink, 0, 0xff, 0xbf, 0, (u8)(i32)((1.0f - total_ratio) * 128.0));
+            Text3DEx(total, 0.0f, 0.0f, 1.0f, grow, grow, grow, 0, 0xff, 0xbf, 0, (u8)(i32)((1.0f - total_ratio) * 128.0));
             coin_scale = StatusAltScale * total_scale * 1.5;
             coin_size = COINTOTAL_COINSIZE * coin_scale * NuTrigTable[((i32)((f64)title_alpha * 16384.0) >> 1) & 0x7fff];
             if (WORLD->level_objects[cointotal_i_obj[0]].active != 0) {
@@ -1806,9 +1819,13 @@ extern "C" {
                 for (i = 0; i <= StatusAltSuitIndex; i++) {
                     i32 shown = StatusAltSuitsShown & (1 << i);
                     if (i == StatusAltSuitIndex) {
-                        blend = radius = stage->step_time / stage->step_duration;
-                        radius = (1.0 - (NuTrigTable[((i32)((f64)radius * 32768.0 + 16384.0) >> 1) & 0x7fff] + 1.0f) * 0.5) *
-                                 StatusAltSuitRadius;
+                        blend = (f64)stage->step_time / stage->step_duration;
+                        radius =
+                            (1.0 -
+                             (NuTrigTable[((i32)((f32)((f64)stage->step_time / stage->step_duration) * 32768.0 + 16384.0) >> 1) & 0x7fff] +
+                              1.0f) *
+                                 0.5) *
+                            StatusAltSuitRadius;
                         angle = (f64)i / 10.0 * 65536.0;
                         x = NuTrigTable[((i32)angle >> 1) & 0x7fff] * radius;
                         y = radius * NuTrigTable[((i32)(angle + 16384.0) >> 1) & 0x7fff];
@@ -1835,7 +1852,7 @@ extern "C" {
                 if (stage->step_time < 0.5f) {
                     blend = stage->step_time + stage->step_time;
                     y = blend;
-                    blend = NuTrigTable[((i32)((f64)y * 16384.0 + 32768.0 + 16384.0) >> 1) & 0x7fff] + 1.0;
+                    blend = NuTrigTable[((i32)((f64)blend * 16384.0 + 32768.0 + 16384.0) >> 1) & 0x7fff] + 1.0;
                     DrawCharIcon(StatusAltSuitIndex, 0.0f, 0.0f, 0.0f, (f64)y * 0.3f, 0xa7, blend, blend, 1, NULL);
                     title_alpha = stage->step_time / (f64)0.833333373f;
                     title_alpha = 1.0f - title_alpha;
@@ -1866,19 +1883,20 @@ extern "C" {
                     }
                 } else {
                     f32 pulse;
+                    f32 phase;
                     angle = (f64)StatusAltSuitIndex / 10.0 * 65536.0;
                     x = NuTrigTable[((i32)angle >> 1) & 0x7fff] * StatusAltSuitRadius;
                     y = StatusAltSuitRadius * NuTrigTable[((i32)(angle + 16384.0) >> 1) & 0x7fff];
-                    blend = stage->step_time - 1.0f;
-                    blend = blend + blend;
-                    pulse = StatusAltFabs(NuTrigTable[((i32)((f64)blend * 32768.0 + 16384.0) >> 1) & 0x7fff]);
-                    blend = 1.0f - pulse;
-                    blend = (f64)blend * 0.1f + 0.3f;
+                    phase = stage->step_time - 1.0f;
+                    phase = phase + phase;
+                    pulse = StatusAltFabs(NuTrigTable[((i32)((f64)phase * 32768.0 + 16384.0) >> 1) & 0x7fff]);
+                    phase = 1.0f - pulse;
+                    phase = (f64)phase * 0.1f + 0.3f;
                     if (StatusAltSuitAppearSfxPlayed == 0) {
                         PlaySfx("Char_Icon_App", NULL);
                         StatusAltSuitAppearSfxPlayed = 1;
                     }
-                    DrawCharIcon(StatusAltSuitIndex, x, y, 0.0f, blend, 0xa7, 1.0f, 1.0f, 1, NULL);
+                    DrawCharIcon(StatusAltSuitIndex, x, y, 0.0f, phase, 0xa7, 1.0f, 1.0f, 1, NULL);
                 }
                 break;
             case SUITS_ALT_STEP_HOLD:
@@ -2009,14 +2027,14 @@ extern "C" {
                 a2 = alpha2 * 255.0;
                 if (stage->type == STATUS_STAGE_LEVEL_COMPLETE) {
                     DrawStatusText(TTab[dat_00880728], angle1, 0.0f, scale1 * StatusCoinsTitleY, scale1,
-                                   (((((u8)StatusBlue | (a1 << 8)) << 8) | (u8)StatusGreen) << 8) | (u8)StatusRed, 0);
+                                   (((((StatusBlue & 0xff) | (a1 << 8)) << 8) | (StatusGreen & 0xff)) << 8) | (StatusRed & 0xff), 0);
                     DrawStatusText(TTab[dat_0088072c], angle2, 0.0f, -StatusCoinsTitleY * scale2, scale2,
-                                   (((((u8)StatusBlue | (a2 << 8)) << 8) | (u8)StatusGreen) << 8) | (u8)StatusRed, 0);
+                                   (((((StatusBlue & 0xff) | (a2 << 8)) << 8) | (StatusGreen & 0xff)) << 8) | (StatusRed & 0xff), 0);
                 } else if (stage->type == STATUS_STAGE_GOTHAM_COMPLETE) {
                     DrawStatusText(TTab[dat_00880864], angle1, 0.0f, scale1 * StatusCoinsTitleY, scale1,
-                                   (((((u8)StatusBlue | (a1 << 8)) << 8) | (u8)StatusGreen) << 8) | (u8)StatusRed, 0);
+                                   (((((StatusBlue & 0xff) | (a1 << 8)) << 8) | (StatusGreen & 0xff)) << 8) | (StatusRed & 0xff), 0);
                     DrawStatusText(TTab[dat_00880874], angle2, 0.0f, -StatusCoinsTitleY * scale2, scale2,
-                                   (((((u8)StatusBlue | (a2 << 8)) << 8) | (u8)StatusGreen) << 8) | (u8)StatusRed, 0);
+                                   (((((StatusBlue & 0xff) | (a2 << 8)) << 8) | (StatusGreen & 0xff)) << 8) | (StatusRed & 0xff), 0);
                 } else if (stage->type == STATUS_STAGE_CHALLENGE) {
                     i32 red;
                     i32 green;
@@ -2029,12 +2047,12 @@ extern "C" {
                         blue = StatusBlue;
                     }
                     DrawStatusText(TTab[dat_00880864], angle2, 0.0f, scale2 * StatusCoinsTitleY, scale2,
-                                   (((((u8)blue | (a2 << 8)) << 8) | (u8)green) << 8) | (u8)red, 0);
+                                   (((((blue & 0xff) | (a2 << 8)) << 8) | (green & 0xff)) << 8) | (red & 0xff), 0);
                 } else if (stage->type == STATUS_STAGE_MISSION) {
                     i32 red;
                     i32 green;
                     i32 blue;
-                    i16 id;
+                    i32 id;
                     if (packet->mission_state == MISSION_STATE_COMPLETE) {
                         id = dat_008806e4;
                         red = green = blue = 0xff;
@@ -2045,7 +2063,7 @@ extern "C" {
                         id = dat_008806f4;
                     }
                     DrawStatusText(TTab[id], angle2, 0.0f, 0.0f, StatusAltTextScale,
-                                   (((((u8)blue | (a2 << 8)) << 8) | (u8)green) << 8) | (u8)red, 0);
+                                   (((((blue & 0xff) | (a2 << 8)) << 8) | (green & 0xff)) << 8) | (red & 0xff), 0);
                 }
             }
         }
@@ -2121,7 +2139,7 @@ extern "C" {
                     StatusAltSpin = 0;
                 } else if (stage->step_time < (f64)StatusAltStepDuration * 2.0 + StatusAltBrickPulseTime) {
                     StatusAltSpin += (i16)((f64)elapsed * 65536.0 * 4.0);
-                } else if (stage->step_time > stage->step_duration - StatusAltBrickPulseTime) {
+                } else if (stage->step_time > stage->step_duration - StatusAltStepDuration) {
                     StatusAltSpin += (i16)((f64)elapsed * 65536.0 * 4.0);
                 } else {
                     StatusAltSpin = 0;
@@ -2136,9 +2154,18 @@ extern "C" {
                     NextStatusStage(packet);
                     return;
                 }
-                if ((previous < StatusAltStepDuration && stage->step_time >= StatusAltStepDuration) ||
-                    (previous < (f64)StatusAltStepDuration * 2.0 + StatusAltBrickPulseTime &&
-                     stage->step_time >= (f64)StatusAltStepDuration * 2.0 + StatusAltBrickPulseTime)) {
+                if (previous < StatusAltStepDuration && stage->step_time >= StatusAltStepDuration) {
+                    if ((packet->stage->type == STATUS_STAGE_CHALLENGE && packet->challenge_state == CHALLENGE_TIME_UP) ||
+                        (packet->stage->type == STATUS_STAGE_MISSION && packet->mission_state == MISSION_STATE_TIME_UP)) {
+                        GameAudio_PlaySfx(0x32, NULL, 0, 0);
+                    } else {
+                        PlaySfx("StatusAward", NULL);
+                    }
+                    NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
+                    return;
+                }
+                if (previous < (f64)StatusAltStepDuration * 2.0 + StatusAltBrickPulseTime &&
+                    stage->step_time >= (f64)StatusAltStepDuration * 2.0 + StatusAltBrickPulseTime) {
                     if ((packet->stage->type == STATUS_STAGE_CHALLENGE && packet->challenge_state == CHALLENGE_TIME_UP) ||
                         (packet->stage->type == STATUS_STAGE_MISSION && packet->mission_state == MISSION_STATE_TIME_UP)) {
                         GameAudio_PlaySfx(0x32, NULL, 0, 0);
@@ -2218,33 +2245,33 @@ extern "C" {
         if (current == 0 || stage->step <= STATUS_STEP_START) {
             return;
         }
+        title_scale = 0.0f;
         cheat_scale = 0.0f;
         title_alpha = 0.0f;
-        title_scale = 0.0f;
         cheat_alpha = 0.0f;
         title_angle = 0;
         cheat_angle = 0;
         brick_scale = 1.0f;
         switch (stage->step) {
             case REDBRICK_ALT_STEP_BRICK_IN:
-                title_angle = 0;
-                cheat_angle = 0;
                 brick_scale =
                     1.0 -
                     ((f64)NuTrigTable[((i32)((f64)(stage->step_time / stage->step_duration) * 32768.0 + 16384.0) >> 1) & 0x7fff] + 1.0) *
                         0.5;
+                title_angle = 0;
+                cheat_angle = 0;
                 cheat_alpha = 0.0f;
                 cheat_scale = 0.0f;
                 title_alpha = 0.0f;
                 title_scale = 0.0f;
                 break;
             case REDBRICK_ALT_STEP_CHEAT_IN:
-                cheat_angle = StatusAltSpin;
-                title_angle = 0;
                 cheat_alpha =
                     1.0 -
                     ((f64)NuTrigTable[((i32)((f64)(stage->step_time / stage->step_duration) * 32768.0 + 16384.0) >> 1) & 0x7fff] + 1.0) *
                         0.5;
+                cheat_angle = StatusAltSpin;
+                title_angle = 0;
                 cheat_scale = cheat_alpha;
                 title_alpha = 0.0f;
                 title_scale = 0.0f;
@@ -2260,12 +2287,12 @@ extern "C" {
             case REDBRICK_ALT_STEP_TITLE_IN:
                 cheat_alpha = 1.0f;
                 cheat_scale = 1.0f;
-                cheat_angle = 0;
-                title_angle = (u16)-StatusAltSpin;
                 title_alpha =
                     1.0 -
                     ((f64)NuTrigTable[((i32)((f64)(stage->step_time / stage->step_duration) * 32768.0 + 16384.0) >> 1) & 0x7fff] + 1.0) *
                         0.5;
+                cheat_angle = 0;
+                title_angle = (u16)-StatusAltSpin;
                 title_scale = title_alpha;
                 break;
             case REDBRICK_ALT_STEP_TITLE:
@@ -2286,22 +2313,19 @@ extern "C" {
                 brick_scale =
                     (f64)NuTrigTable[((i32)((f64)(stage->step_time / stage->step_duration) * 32768.0) >> 1) & 0x7fff] * 0.25 + 1.0;
                 break;
-            case REDBRICK_ALT_STEP_OUT: {
-                f32 blend;
-                cheat_angle = StatusAltSpin;
-                title_angle = (u16)-StatusAltSpin;
-                blend =
+            case REDBRICK_ALT_STEP_OUT:
+                title_alpha =
                     1.0 -
                     (1.0 -
                      ((f64)NuTrigTable[((i32)((f64)(stage->step_time / stage->step_duration) * 32768.0 + 16384.0) >> 1) & 0x7fff] + 1.0) *
                          0.5);
-                title_alpha = blend;
-                cheat_alpha = blend;
-                title_scale = blend;
-                cheat_scale = blend;
-                brick_scale = blend;
+                cheat_angle = StatusAltSpin;
+                title_angle = (u16)-StatusAltSpin;
+                cheat_alpha = title_alpha;
+                title_scale = title_alpha;
+                cheat_scale = title_alpha;
+                brick_scale = title_alpha;
                 break;
-            }
         }
         cheat_scale = StatusAltScale * cheat_scale;
         title_scale = StatusAltScale * title_scale;

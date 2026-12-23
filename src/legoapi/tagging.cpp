@@ -1,3 +1,4 @@
+#include <new>
 #include "gameapi/ai/aisys/aiscript_types.h"
 #include "globals.h"
 #include "legoapi/actions/character/legoapi_tag.h"
@@ -30,6 +31,9 @@
 #include "legoapi/misc/utilities.h"
 #include "legoapi/props/doors/doors.h"
 #include "legoapi/world/areas.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 TAKEOVEROBJECT takeoverobjects[8] = {0};
 i32 num_takeoverobjects = 0;
@@ -212,7 +216,6 @@ void Tag_UpdateTransfers(i32 effect0, i32 effect1, i32 count) {
     i32 player;
     i32 particle;
     i32 angle;
-    f32 elapsed;
     f32 phase;
     TAG_TRANSFER *transfer;
     NUVEC from;
@@ -227,12 +230,11 @@ void Tag_UpdateTransfers(i32 effect0, i32 effect1, i32 count) {
             continue;
         }
         transfer->elapsed += FRAMETIME;
-        elapsed = transfer->elapsed;
-        if (elapsed > 0.5f) {
+        if (transfer->elapsed > 0.5f) {
             transfer->elapsed = 0.5f;
             continue;
         }
-        phase = elapsed + elapsed;
+        phase = transfer->elapsed * 2.0f;
         for (particle = 0; particle < 3; ++particle) {
             TagGetPoint(transfer->source, &from, transfer->height_fraction[particle]);
             TagGetPoint(Player[player], &to, transfer->height_fraction[particle]);

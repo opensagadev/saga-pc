@@ -8,7 +8,7 @@ No hacks: a function that matches only with a banned form stays unmatched.
 ## Before you start
 
 - For matching work, use the `saga-pc-decomp` skill. If your tool does not list it, read
-  [.agents/skills/saga-pc-decomp/SKILL.md](.agents/skills/saga-pc-decomp/SKILL.md); it owns the matching loop.
+  [.claude/skills/saga-pc-decomp/SKILL.md](.claude/skills/saga-pc-decomp/SKILL.md); it owns the matching loop.
 - Read [docs/source-rules.md](docs/source-rules.md) before you edit `src/`. It owns the source-form rules;
   follow it exactly. [docs/README.md](docs/README.md) lists the other pages: open the one your task needs.
 - Merge the current `main` into your branch, and look at the open pull requests, so you do not redo work.
@@ -58,6 +58,8 @@ No hacks: a function that matches only with a banned form stays unmatched.
   page, under the symptom it explains, with the function it was measured on.
 - Never raise a ceiling in `config/*-budget.json` on your own, edit or skip a test, or add `NOLINT` to get
   green: fix the cause, or stop and report. A green run that hides a problem misleads everyone after you.
+  The owner allows a `NOLINT`, and `volatile`, on a line that is the original's form, with the count that
+  goes with it: [docs/source-rules.md](docs/source-rules.md) says when.
 - Nothing under `build/`, `res/`, and no third-party binaries in a commit: they are generated or not ours.
 - Do not reformat or rename outside your task: it buries the change in review.
 - Delete what your change makes dead: dead code misleads the next agent.

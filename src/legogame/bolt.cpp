@@ -30,6 +30,9 @@
 #include "legoapi/world/levels/levels.h"
 #include "legoapi/world/world.h"
 #include "nu2api/numath/nuvec.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 i16 id_FOURLOM = -1;
 i16 id_TRAININGREMOTE = -1;
@@ -67,129 +70,100 @@ i32 BoltType_FindIDByCreature(GAMEOBJECT *object, i32 fallback) {
     }
     id = object->id;
     if (id == VehicleSpecialShooterId) {
-        return 43;
-    }
-    if (id == id_MILLENNIUMFALCON) {
+        result = 43;
+    } else if (id == id_MILLENNIUMFALCON) {
         result = 7 + 2 * (object->player.bolt_fire_phase != 0);
         if (result == 7 && world->current_level == ASTEROIDCHASED_LDATA) {
-            return 8;
+            result = 8;
         }
-        return result;
-    }
-    if (id == id_NABOOSTARFIGHTER || id == id_NABOOSTARFIGHTERLIME) {
-        return 34;
-    }
-    if (id == id_ANAKINSSPEEDER || id == id_ANAKINSSPEEDERGREEN || id == id_ZAMSSPEEDER) {
-        return 11;
-    }
-    if (id == id_FLASHSPEEDER) {
-        return 20;
-    }
-    if (id == id_XWING || id == id_SLAVE1) {
-        return 6;
-    }
-    if (id == id_SPEEDERBIKE || id == id_SPEEDERBIKESNOW) {
-        return 10;
-    }
-    if (id == id_PROBEDROID || id == id_SNOWSPEEDER) {
-        return 11;
-    }
-    if (id == id_TIEFIGHTER || id == id_TIEINTERCEPTOR || id == id_TIEFIGHTERDARTH || id == id_TIEBOMBER || id == id_IMPERIALSHUTTLE) {
-        if (world != NULL) {
-            if (world->current_level == DEATHSTARBATTLED_LDATA) {
-                return 13;
-            }
-            if (world->current_level == DOGFIGHTA_LDATA) {
-                return 14;
-            }
+    } else if (id == id_NABOOSTARFIGHTER || id == id_NABOOSTARFIGHTERLIME) {
+        result = 34;
+    } else if (id == id_ANAKINSSPEEDER || id == id_ANAKINSSPEEDERGREEN || id == id_ZAMSSPEEDER) {
+        result = 11;
+    } else if (id == id_FLASHSPEEDER) {
+        result = 20;
+    } else if (id == id_XWING || id == id_SLAVE1) {
+        result = 6;
+    } else if (id == id_SPEEDERBIKE || id == id_SPEEDERBIKESNOW) {
+        result = 10;
+    } else if (id == id_PROBEDROID || id == id_SNOWSPEEDER) {
+        result = 11;
+    } else if (id == id_TIEFIGHTER || id == id_TIEINTERCEPTOR || id == id_TIEFIGHTERDARTH || id == id_TIEBOMBER ||
+               id == id_IMPERIALSHUTTLE) {
+        if (world != NULL && world->current_level == DEATHSTARBATTLED_LDATA) {
+            result = 13;
+        } else if (world != NULL && world->current_level == DOGFIGHTA_LDATA) {
+            result = 14;
+        } else {
+            result = 12;
         }
-        return 12;
-    }
-    if (id == id_MINITIEFIGHTER || id == id_MINITIEINTERCEPTOR || id == id_MINITIEADVANCED || id == id_MINITIEBOMBER ||
-        id == id_MINIIMPERIALSHUTTLE || id == id_MINISITHINFILTRATOR || id == id_MINISOLARSAILOR || id == id_MINIATAT ||
-        id == id_MINISTARDESTROYER) {
-        return 23;
-    }
-    if (id == id_MINIMILLENNIUMFALCON) {
-        return 21 + (object->player.bolt_fire_phase != 0);
-    }
-    if (id == id_JEDISTARFIGHTERYELLOWEP3 || id == id_JEDISTARFIGHTERREDEP3) {
+    } else if (id == id_MINITIEFIGHTER || id == id_MINITIEINTERCEPTOR || id == id_MINITIEADVANCED || id == id_MINITIEBOMBER ||
+               id == id_MINIIMPERIALSHUTTLE || id == id_MINISITHINFILTRATOR || id == id_MINISOLARSAILOR || id == id_MINIATAT ||
+               id == id_MINISTARDESTROYER) {
+        result = 23;
+    } else if (id == id_MINIMILLENNIUMFALCON) {
+        result = 21 + (object->player.bolt_fire_phase != 0);
+    } else if (id == id_JEDISTARFIGHTERYELLOWEP3 || id == id_JEDISTARFIGHTERREDEP3) {
         if (WORLD->area != NULL && WORLD->area == BATTLEOVERCORUSCANT_ADATA && WORLD->level_objects[0x12d].active != 0) {
-            return 32;
+            result = 32;
+        } else {
+            result = 33;
         }
-        return 33;
-    }
-    if (id == id_INDIANAJONES || id == id_HANSOLOINDY || id == id_SATIPO) {
+    } else if (id == id_INDIANAJONES || id == id_HANSOLOINDY || id == id_SATIPO) {
         result = 42;
         if (WORLD->level_objects[GlobalBoltType[42].object_ids[0]].active == 0) {
             result = 0;
         }
-        return result;
-    }
-    if (id == id_CATAPULT) {
-        return 29;
-    }
-    if (object->character_data->move_fn == Move_CANNON) {
-        return 20;
-    }
-    if (GCDataList[id].variant == CHARVARIANT_CLONE) {
-        return 2;
-    }
-    if (GCDataList[id].weapon_model == 22) {
-        return 2;
-    }
-    if (id == id_BIGGUN) {
-        return 20;
-    }
-    if (id == id_BOBAFETT || id == id_FOURLOM) {
-        return 26;
-    }
-    if (id == id_TRAININGREMOTE) {
-        return 3;
-    }
-    if (id == id_ATAT) {
-        return 24;
-    }
-    if (id == GameObjectRotationAtstId || id == id_CLONEWALKER) {
-        return 4;
-    }
-    if (id == id_ATST_LOWRES) {
-        return 25;
-    }
-    if (id == id_DROIDEKA || id == id_MINIDROIDEKA) {
-        return 17;
-    }
-    if (id == id_STAP || id == id_STAP2) {
-        return 0;
-    }
-    if (id == id_EWOK) {
-        return 27 + (Cheat_IsOn(0x29) != 0 ? 3 : 0);
-    }
-    if (id == id_WICKET) {
-        return 28 + (Cheat_IsOn(0x29) != 0 ? 3 : 0);
-    }
-    if (id == id_REPUBLICGUNSHIP || id == id_REPUBLICGUNSHIP_GREEN) {
+    } else if (id == id_CATAPULT) {
+        result = 29;
+    } else if (object->character_data->move_fn == Move_CANNON) {
+        result = 20;
+    } else if (GCDataList[id].variant == CHARVARIANT_CLONE) {
+        result = 2;
+    } else if (GCDataList[id].weapon_model == 22) {
+        result = 2;
+    } else if (id == id_BIGGUN) {
+        result = 20;
+    } else if (id == id_BOBAFETT || id == id_FOURLOM) {
+        result = 26;
+    } else if (id == id_TRAININGREMOTE) {
+        result = 3;
+    } else if (id == id_ATAT) {
+        result = 24;
+    } else if (id == GameObjectRotationAtstId || id == id_CLONEWALKER) {
+        result = 4;
+    } else if (id == id_ATST_LOWRES) {
+        result = 25;
+    } else if (id == id_DROIDEKA || id == id_MINIDROIDEKA) {
+        result = 17;
+    } else if (id == id_STAP || id == id_STAP2) {
+        result = 0;
+    } else if (id == id_EWOK) {
+        result = 27 + (Cheat_IsOn(0x29) != 0 ? 3 : 0);
+    } else if (id == id_WICKET) {
+        result = 28 + (Cheat_IsOn(0x29) != 0 ? 3 : 0);
+    } else if (id == id_REPUBLICGUNSHIP || id == id_REPUBLICGUNSHIP_GREEN) {
         if (WORLD->current_level == BONUS_GUNSHIPA_LDATA) {
-            return 35;
+            result = 35;
+        } else if (WORLD->current_level == BONUS_GUNSHIPB_LDATA) {
+            result = 36;
+        } else {
+            result = fallback;
         }
-        if (WORLD->current_level == BONUS_GUNSHIPB_LDATA) {
-            return 36;
-        }
-        return fallback;
-    }
-    if (id == id_NEW_REPUBLIC_GUNSHIP || id == id_NEW_REPUBLIC_GUNSHIP_GREEN) {
+    } else if (id == id_NEW_REPUBLIC_GUNSHIP || id == id_NEW_REPUBLIC_GUNSHIP_GREEN) {
         if (WORLD->current_level == GUNSHIPA_LDATA) {
-            return 37;
+            result = 37;
+        } else if (WORLD->current_level == GUNSHIPB_LDATA) {
+            result = 38;
+        } else {
+            result = fallback;
         }
-        if (WORLD->current_level == GUNSHIPB_LDATA) {
-            return 38;
-        }
-        return fallback;
+    } else if (id == id_SENTRYDROID || id == id_KAMINO_DROID) {
+        result = 0;
+    } else {
+        result = fallback;
     }
-    if (id == id_SENTRYDROID || id == id_KAMINO_DROID) {
-        return 0;
-    }
-    return fallback;
+    return result;
 }
 
 void Bolt_Debris_LSW(BOLT *bolt, NUVEC *points, i32 point, NUVEC *unused, i32 no_explosion) {

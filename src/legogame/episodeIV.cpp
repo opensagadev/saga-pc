@@ -43,6 +43,9 @@
 #include "nu2api/numusic/sfx.h"
 #include <string.h>
 #include <stdio.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 struct panel_movement_s;
 
 // Kept as an assert, not a layout comment: the declaration count of this unit steers

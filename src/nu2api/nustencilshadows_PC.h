@@ -55,24 +55,32 @@ typedef struct nulgtvertex_s { // size 0x18
         NUVEC position;
     }; // 0x00
 
-    u32 colour; // 0x0c
+    i32 colour; // 0x0c
     f32 u;      // 0x10
     f32 v;      // 0x14
 } NULGTVERTEX;
 
 typedef struct PC_BUFFER_RESOURCE PC_BUFFER_RESOURCE;
 
-typedef struct PC_BUFFER_RESOURCE_METHODS {                                 // size 0x34
-    void *unknown_0000[2];                                                  // 0x00
-    ULONG(__stdcall *release)(PC_BUFFER_RESOURCE *);                        // 0x08
-    void *unknown_000c[8];                                                  // 0x0c
-    HRESULT(__stdcall *lock)(PC_BUFFER_RESOURCE *, u32, u32, void **, u32); // 0x2c
-    HRESULT(__stdcall *unlock)(PC_BUFFER_RESOURCE *);                       // 0x30
-} PC_BUFFER_RESOURCE_METHODS;
-
-struct PC_BUFFER_RESOURCE {                    // size 0x4
-    const PC_BUFFER_RESOURCE_METHODS *methods; // 0x0
+#ifdef __cplusplus
+// IDirect3DVertexBuffer9 and IDirect3DIndexBuffer9 as d3d9.h declares them for C++, methods in table order.
+struct PC_BUFFER_RESOURCE {
+    virtual HRESULT STDMETHODCALLTYPE QueryInterface(const IID *, void **) = 0;                 // 0x00
+    virtual ULONG STDMETHODCALLTYPE AddRef() = 0;                                               // 0x04
+    virtual ULONG STDMETHODCALLTYPE Release() = 0;                                              // 0x08
+    virtual HRESULT STDMETHODCALLTYPE GetDevice(struct PC_D3D9_DEVICE **) = 0;                  // 0x0c
+    virtual HRESULT STDMETHODCALLTYPE SetPrivateData(const GUID *, const void *, u32, u32) = 0; // 0x10
+    virtual HRESULT STDMETHODCALLTYPE GetPrivateData(const GUID *, void *, u32 *) = 0;          // 0x14
+    virtual HRESULT STDMETHODCALLTYPE FreePrivateData(const GUID *) = 0;                        // 0x18
+    virtual u32 STDMETHODCALLTYPE SetPriority(u32) = 0;                                         // 0x1c
+    virtual u32 STDMETHODCALLTYPE GetPriority() = 0;                                            // 0x20
+    virtual void STDMETHODCALLTYPE PreLoad() = 0;                                               // 0x24
+    virtual i32 STDMETHODCALLTYPE GetType() = 0;                                                // 0x28
+    virtual HRESULT STDMETHODCALLTYPE Lock(u32, u32, void **, u32) = 0;                         // 0x2c
+    virtual HRESULT STDMETHODCALLTYPE Unlock() = 0;                                             // 0x30
+    virtual HRESULT STDMETHODCALLTYPE GetDesc(void *) = 0;                                      // 0x34
 };
+#endif
 
 #ifdef __cplusplus
 extern "C" {
@@ -160,8 +168,8 @@ extern "C" {
     extern i32 NuQFntScanY;
     extern i32 SceneUploadBufferSizePC;
     extern const char SceneUploadSourcePathPC[57];
-#define nudlist_flags (PCDynamicDisplayScene.render_flags)    // NOLINT(readability-identifier-naming)
-#define nudlist_field_e58 (PCDynamicDisplayScene.native_word) // NOLINT(readability-identifier-naming)
+#define nudlist_flags (display_list_manager.dynamic_scene.render_flags)    // NOLINT(readability-identifier-naming)
+#define nudlist_field_e58 (display_list_manager.dynamic_scene.native_word) // NOLINT(readability-identifier-naming)
     void PCDeviceDrawPrimitiveUPPc(i32, u32, const void *, u32);
     extern const char NuTexturePhongCubePath[];
 
@@ -257,7 +265,6 @@ extern "C" {
     } PC_GOBJ_REGISTRY_AUX;
 
     extern i32 NuGobjRegistryInitialized;
-    extern i32 NuGobjRegistryCount;
 #ifdef __cplusplus
     void PCGraphicsSubmitViewport(i32, i32, i32, i32);
     void PCGraphicsSetSamplerTuple(u32, const u32 *);
@@ -304,7 +311,6 @@ typedef struct SCENE_VIDEO_RESOURCE_HEADER { // size 0x18
 extern "C" {
 #endif
     extern VARIPTR *NuPrimStreamBufferPointer;
-    extern NUDISPLAYLISTITEM nudlist_2d_static;
     extern VARIPTR nudlist_stream_cursor;
     void PCDeviceCreateVertexDeclaration(const struct PC_VERTEX_ELEMENT *, struct PC_TEXTURE_RESOURCE **);
     extern DEBRIS_PART_HEADER *NuDebrisLastHeader;
@@ -567,6 +573,7 @@ extern "C" {
         i32 cursor;                            // 0x304
 #ifdef __cplusplus
         FRAME_NATIVE_TEXTURE *Allocate();
+        FRAME_NATIVE_TEXTURE *GetRecord(i32 index);
         FRAME_NATIVE_TEXTURE_POOL *ResetTextures();
         i32 ContainsRecord(FRAME_NATIVE_TEXTURE *record);
         void SetTextureOccupied(i32 index, bool set);

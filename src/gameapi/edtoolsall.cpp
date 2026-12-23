@@ -41,9 +41,13 @@
 #include "nu2api/nuwin32/d3dCalls.h"
 #include "nu2api/nuwin32/d3dCore.h"
 #include <string.h>
+#include "nu2api/nucore/nuvuvec.h"
 
-#ifdef __cplusplus
-#endif
+SAGA_DEFINE_VUVEC_CONSTANTS()
+
+extern "C" void EdtoolsallNuError(void) {
+}
+
 extern "C" {
     static eduimenu_s *EduiDeepestChild(eduimenu_s *menu);
     extern f32 EduiScaleX;
@@ -56,9 +60,6 @@ extern "C" {
     static f32 edui_cursor_dy;
     static u32 edui_cursor_buttons_old;
     static i32 edui_cursor_locked;
-}
-
-extern "C" void EdtoolsallNuError(void) {
 }
 
 typedef struct EDUI_EXPANDER {                                        // size 0x6c
@@ -124,7 +125,7 @@ typedef struct EDUI_FILE_SELECT {                                     // size 0x
 extern "C" NUMTL *uimtls[5];
 extern "C" f32 EduiScaleX;
 extern "C" i32 EduiSelectionMaterial;
-static void EduiDrawGradientSpan(i32 x, i32 y, i32 width, i32 height, u32 first_colour, u32 second_colour, f32 start, f32 end);
+static void EduiDrawGradientSpan(i32 x, i32 y, i32 width, i32 height, f32 start, f32 end, i32 first_colour, i32 second_colour);
 static void eduiHSVToRGB(f32 hue, f32 saturation, f32 value, f32 &red, f32 &green, f32 &blue);
 
 struct edui_text_selector_s { // size 0x70
@@ -135,13 +136,6 @@ struct edui_text_selector_s { // size 0x70
 struct edui_separator_s {               // size 0x4c
     eduiitem_s base;                    // 0x00
     i32 (*interact)(edui_interact_s *); // 0x48
-};
-
-struct EDUI_COLOUR_CLIPBOARD { // size 0x10
-    f32 hue;                   // 0x0
-    f32 saturation;            // 0x4
-    f32 value;                 // 0x8
-    f32 gray;                  // 0xc
 };
 
 typedef union edui_gradient_colour_u { // size 0x4
@@ -177,17 +171,6 @@ typedef struct edui_colour_pick_flags_s { // size 0x74
 
 extern "C" {}
 extern "C" i32 near_clip_at_cursor;
-
-/* PC Maya drag angles are observed through DWORD reads and low-WORD writes.
- * The upper halves remain part of each view and are preserved by updates. */
-typedef union EdcamMayaAngleObserved { // size 0x4
-    u32 word;
-
-    struct {       // size 0x4
-        u16 angle; // 0x0
-        u16 upper; // 0x2
-    } parts;
-} EdcamMayaAngleObserved;
 
 extern "C" {
     edcam_s edcam_default = {{0.0f, 0.0f, 0.0f},
@@ -237,6 +220,10 @@ extern "C" {
 
     static void EdcamVecZero(NUVEC *v) {
         v->x = v->y = v->z = 0.0f;
+    }
+
+    static void EdtoolsallVecMtxTransform(NUVEC *result, const NUVEC *v, const NUMTX *matrix) {
+        NuVecMtxTransform(result, v, matrix);
     }
 
     void fun_00617ca0(void) {
@@ -712,7 +699,7 @@ extern "C" {
 }
 i32 ui_bgmtl = 0;
 
-static void EduiDrawGradientSpan(i32 x, i32 y, i32 width, i32 height, u32 first_colour, u32 second_colour, f32 start, f32 end) {
+static void EduiDrawGradientSpan(i32 x, i32 y, i32 width, i32 height, f32 start, f32 end, i32 first_colour, i32 second_colour) {
     u32 colours[4];
     width <<= 4;
     colours[0] = colours[2] = first_colour;
@@ -1192,9 +1179,10 @@ i32 eduicbRenderSel(eduimenu_s *unused_menu, eduiitem_s *item, i32 x, i32 y, i32
     return height;
 }
 
-extern "C" {
-    EDUI_COLOUR_CLIPBOARD EduiColourClipboard = {0.0f, 0.0f, 0.0f, 0.0f};
-}
+static f32 cliph;
+static f32 clips;
+static f32 clipv;
+static f32 clipg;
 
 extern "C" i32 eduicbRenderSelWithClipColour(eduimenu_s *menu, eduiitem_s *item, i32 x, i32 y, i32 width, i32 selected) {
     i32 height = (i32)(NuQFntHeight(edui_font) * 1.25) >> 3;
@@ -1210,17 +1198,16 @@ extern "C" i32 eduicbRenderSelWithClipColour(eduimenu_s *menu, eduiitem_s *item,
     f32 green;
     f32 blue;
     if (item->type == EDUIITEM_GRAD_PICK) {
-        eduiHSVToRGB(EduiColourClipboard.hue, EduiColourClipboard.saturation, EduiColourClipboard.value, red, green, blue);
+        eduiHSVToRGB(cliph, clips, clipv, red, green, blue);
     } else {
-        eduiHSVToRGB(0.0f, 0.0f, EduiColourClipboard.gray, red, green, blue);
+        eduiHSVToRGB(0.0f, 0.0f, clipg, red, green, blue);
     }
     i32 colour = ((u32)(blue * 255.0) << 16) + ((u32)(green * 255.0) << 8) + (u32)(red * 255.0) + 0x80000000;
-    EduiDrawGradientSpan(x + width - 45, y, 40, height, colour, colour, 0.0f, 1.0f);
+    EduiDrawGradientSpan(x + width - 45, y, 40, height, 0.0f, 1.0f, colour, colour);
     return height;
 }
 
 i32 eduicbRenderCheck(eduimenu_s *unused_menu, eduiitem_s *item, i32 x, i32 y, i32 width, i32 unused_selected) {
-    i32 points[12];
     i32 height = (i32)(NuQFntHeight(edui_font) * 1.25) >> 3;
     i32 baseline = (i32)(NuQFntHeight(edui_font) * 0.125 + NuQFntBaseline(edui_font));
     item->x = x;
@@ -1233,32 +1220,29 @@ i32 eduicbRenderCheck(eduimenu_s *unused_menu, eduiitem_s *item, i32 x, i32 y, i
     i32 top = (y << 3) + 16;
     i32 right = left + ((height - 3) << 4);
     i32 bottom = top + ((height - 3) << 3);
-    i32 middle_y = (top + bottom) >> 1;
     if (item->highlighted) {
-        i32 quarter_x = (left + ((left + right) >> 1)) >> 1;
-        i32 lower_y = (bottom + middle_y) >> 1;
+        i32 points[12];
         points[0] = left;
-        points[1] = middle_y;
-        points[2] = quarter_x;
-        points[3] = lower_y;
-        points[4] = quarter_x;
+        points[1] = (top + bottom) >> 1;
+        points[2] = (left + ((left + right) >> 1)) >> 1;
+        points[3] = (bottom + points[1]) >> 1;
+        points[4] = (left + ((left + right) >> 1)) >> 1;
         points[5] = bottom;
         points[6] = right;
         points[7] = top;
         EduiRndrTriStrip2di(points, NULL, 4, item->colours[0], uimtls[0]);
     } else {
-        i32 quarter_x = (left + ((left + right) >> 1)) >> 1;
-        i32 lower_y = (bottom + middle_y) >> 1;
+        i32 points[12];
         points[0] = left;
-        points[1] = middle_y;
-        points[2] = quarter_x;
-        points[3] = lower_y;
+        points[1] = (top + bottom) >> 1;
+        points[2] = (left + ((left + right) >> 1)) >> 1;
+        points[3] = (bottom + points[1]) >> 1;
         points[4] = right;
         points[5] = top;
-        points[6] = quarter_x;
+        points[6] = (left + ((left + right) >> 1)) >> 1;
         points[7] = bottom;
         points[8] = left;
-        points[9] = middle_y;
+        points[9] = (top + bottom) >> 1;
         EduiRndrLineStrip2di(points, NULL, 5, item->colours[0], uimtls[0]);
     }
     return height;
@@ -1625,12 +1609,12 @@ extern "C" void eduiGradStageDelete(edui_gradient_pick_s *item, edui_gradient_no
 }
 
 extern "C" i32 eduiGradPickRead(eduiitem_s *item, EDUI_GRADIENT_STAGE *stages, i32 capacity) {
-    edui_gradient_node_s *node = ((edui_gradient_pick_s *)item)->first_stage;
+    edui_gradient_node_s *node;
     f32 red;
     f32 green;
     f32 blue;
     i32 count = 0;
-    for (; node; node = node->next, ++count) {
+    for (node = ((edui_gradient_pick_s *)item)->first_stage; node; node = node->next, ++count) {
         if (count < capacity) {
             EDUI_GRADIENT_STAGE *stage = &stages[count];
             stage->time = node->time;
@@ -1641,7 +1625,7 @@ extern "C" i32 eduiGradPickRead(eduiitem_s *item, EDUI_GRADIENT_STAGE *stages, i
             stage->red = red;
             stage->green = green;
             stage->blue = blue;
-            stage->colour = (u32)(red * 255.0) - (((((u32)(blue * -255.0) + 0x8000u) << 8) + (u32)(green * -255.0)) << 8);
+            stage->colour = ((u32)(blue * 255.0) << 16) + ((u32)(green * 255.0) << 8) + (u32)(red * 255.0) + 0x80000000;
             stage->metadata = node->metadata;
         }
     }
@@ -1682,7 +1666,7 @@ i32 eduicbRenderGradPick(eduimenu_s *unused_menu, eduiitem_s *item, i32 x, i32 y
         u32 stage_colour = first->colour;
         edui_gradient_node_s *next = first->next;
         while (next != NULL) {
-            EduiDrawGradientSpan(x, y + (height >> 1), width, height >> 1, stage_colour, next->colour, stage_time, next->time);
+            EduiDrawGradientSpan(x, y + (height >> 1), width, height >> 1, stage_time, next->time, stage_colour, next->colour);
             stage_time = next->time;
             stage_colour = next->colour;
             next = next->next;
@@ -1854,97 +1838,94 @@ extern "C" i32 eduicbRenderColourPick(eduimenu_s *unused_menu, eduiitem_s *item,
     edui_colour_pick_s *picker = (edui_colour_pick_s *)item;
     item->x = x;
     item->y = y;
-    i32 main_height = width * 3 / 4;
-    EduiDrawGradientGrid(x, y, width, main_height, 0.0f, 1.0f / 6.0f, 0x80000000, 0x80000000, 0x800000ff, 0x8000ffff, 8);
-    EduiDrawGradientGrid(x, y, width, main_height, 1.0f / 6.0f, 2.0f / 6.0f, 0x80000000, 0x80000000, 0x8000ffff, 0x8000ff00, 8);
-    EduiDrawGradientGrid(x, y, width, main_height, 2.0f / 6.0f, 0.5f, 0x80000000, 0x80000000, 0x8000ff00, 0x80ffff00, 8);
-    EduiDrawGradientGrid(x, y, width, main_height, 0.5f, 4.0f / 6.0f, 0x80000000, 0x80000000, 0x80ffff00, 0x80ff0000, 8);
-    EduiDrawGradientGrid(x, y, width, main_height, 4.0f / 6.0f, 5.0f / 6.0f, 0x80000000, 0x80000000, 0x80ff0000, 0x80ff00ff, 8);
-    EduiDrawGradientGrid(x, y, width, main_height, 5.0f / 6.0f, 1.0f, 0x80000000, 0x80000000, 0x80ff00ff, 0x800000ff, 8);
+    i32 height = width * 3 / 4;
+    EduiDrawGradientGrid(x, y, width, height, 0.0f, 1.0f / 6.0f, 0x80000000, 0x80000000, 0x800000ff, 0x8000ffff, 8);
+    EduiDrawGradientGrid(x, y, width, height, 1.0f / 6.0f, 2.0f / 6.0f, 0x80000000, 0x80000000, 0x8000ffff, 0x8000ff00, 8);
+    EduiDrawGradientGrid(x, y, width, height, 2.0f / 6.0f, 0.5f, 0x80000000, 0x80000000, 0x8000ff00, 0x80ffff00, 8);
+    EduiDrawGradientGrid(x, y, width, height, 0.5f, 4.0f / 6.0f, 0x80000000, 0x80000000, 0x80ffff00, 0x80ff0000, 8);
+    EduiDrawGradientGrid(x, y, width, height, 4.0f / 6.0f, 5.0f / 6.0f, 0x80000000, 0x80000000, 0x80ff0000, 0x80ff00ff, 8);
+    EduiDrawGradientGrid(x, y, width, height, 5.0f / 6.0f, 1.0f, 0x80000000, 0x80000000, 0x80ff00ff, 0x800000ff, 8);
     if (edui_donotdraw == 0) {
-        f32 line_height = (f32)main_height;
-        f32 line_y = (f32)y;
-        NuRndrLine2di(x << 4, (i32)(line_y + (i32)line_height * picker->cursor_y) << 3, ((x + width) << 4) - 16,
-                      (i32)(line_y + line_height * picker->cursor_y) << 3, 0x80ffffff, uimtls[0]);
+        NuRndrLine2di(x << 4, (i32)(y + (i32)(f32)height * picker->cursor_y) << 3, (x + width - 1) << 4,
+                      (i32)(y + height * picker->cursor_y) << 3, 0x80ffffff, uimtls[0]);
         if (edui_donotdraw == 0) {
-            i32 hue_x = (i32)(x + width * picker->cursor_x) << 4;
-            NuRndrLine2di(hue_x, y << 3, hue_x, ((y + main_height) << 3) - 8, 0x80ffffff, uimtls[0]);
+            NuRndrLine2di((i32)(x + width * picker->cursor_x) << 4, y << 3, (i32)(x + width * picker->cursor_x) << 4, (y + height - 1) << 3,
+                          0x80ffffff, uimtls[0]);
         }
     }
-    i32 bar_height = width / 8;
-    y += main_height;
+    y += height;
+    height = width / 8;
     f32 red;
     f32 green;
     f32 blue;
     eduiHSVToRGB(picker->hue, 1.0f, picker->value, red, green, blue);
-    u32 full = (u32)(red * 255.0) - (((((u32)(blue * -255.0) + 0x8000) << 8) + (u32)(green * -255.0)) << 8);
+    i32 full = ((u32)(blue * 255.0) << 16) + ((u32)(green * 255.0) << 8) + (u32)(red * 255.0) + 0x80000000;
     eduiHSVToRGB(picker->hue, 0.0f, picker->value, red, green, blue);
-    u32 grey = (u32)(red * 255.0) - (((((u32)(blue * -255.0) + 0x8000) << 8) + (u32)(green * -255.0)) << 8);
-    EduiDrawGradientSpan(x, y, width, bar_height, grey, full, 0.0f, 1.0f);
+    i32 grey = ((u32)(blue * 255.0) << 16) + ((u32)(green * 255.0) << 8) + (u32)(red * 255.0) + 0x80000000;
+    EduiDrawGradientSpan(x, y, width, height, 0.0f, 1.0f, grey, full);
     if (edui_donotdraw == 0) {
-        i32 middle = (y * 2 + (bar_height & ~1)) << 2;
-        f32 span = (f32)(width - 2);
-        i32 marker = (i32)((f32)(x + 1) + picker->saturation * span) << 4;
-        NuRndrLine2di(marker, y << 3, marker, middle - 8, 0x80ffffff, uimtls[0]);
-        if (edui_donotdraw == 0) {
-            marker = (i32)((f32)x + picker->saturation * span) << 4;
-            NuRndrLine2di(marker, y << 3, marker, middle - 8, 0x80ffffff, uimtls[0]);
-            if (edui_donotdraw == 0) {
-                marker = (i32)((f32)(x - 1) + picker->saturation * span) << 4;
-                NuRndrLine2di(marker, y << 3, marker, middle - 8, 0x80ffffff, uimtls[0]);
-                if (edui_donotdraw == 0) {
-                    marker = (i32)((f32)(x + 1) + picker->saturation * span) << 4;
-                    NuRndrLine2di(marker, middle, marker, ((y + bar_height) << 3) - 8, 0x80000000, uimtls[0]);
-                    if (edui_donotdraw == 0) {
-                        marker = (i32)((f32)x + picker->saturation * span) << 4;
-                        NuRndrLine2di(marker, middle, marker, ((y + bar_height) << 3) - 8, 0x80000000, uimtls[0]);
-                        if (edui_donotdraw == 0) {
-                            marker = (i32)((f32)(x - 1) + picker->saturation * span) << 4;
-                            NuRndrLine2di(marker, middle, marker, ((y + bar_height) << 3) - 8, 0x80000000, uimtls[0]);
-                        }
-                    }
-                }
-            }
-        }
+        NuRndrLine2di((i32)(picker->saturation * (width - 2) + (x + 1)) << 4, y << 3,
+                      (i32)(picker->saturation * (width - 2) + (x + 1)) << 4, (y + (height >> 1) - 1) << 3, 0x80ffffff, uimtls[0]);
+    }
+    if (edui_donotdraw == 0) {
+        NuRndrLine2di((i32)(picker->saturation * (width - 2) + x) << 4, y << 3, (i32)(picker->saturation * (width - 2) + x) << 4,
+                      (y + (height >> 1) - 1) << 3, 0x80ffffff, uimtls[0]);
+    }
+    if (edui_donotdraw == 0) {
+        NuRndrLine2di((i32)(picker->saturation * (width - 2) + (x - 1)) << 4, y << 3,
+                      (i32)(picker->saturation * (width - 2) + (x - 1)) << 4, (y + (height >> 1) - 1) << 3, 0x80ffffff, uimtls[0]);
+    }
+    if (edui_donotdraw == 0) {
+        NuRndrLine2di((i32)(picker->saturation * (width - 2) + (x + 1)) << 4, (y + (height >> 1)) << 3,
+                      (i32)(picker->saturation * (width - 2) + (x + 1)) << 4, (y + height - 1) << 3, 0x80000000, uimtls[0]);
+    }
+    if (edui_donotdraw == 0) {
+        NuRndrLine2di((i32)(picker->saturation * (width - 2) + x) << 4, (y + (height >> 1)) << 3,
+                      (i32)(picker->saturation * (width - 2) + x) << 4, (y + height - 1) << 3, 0x80000000, uimtls[0]);
+    }
+    if (edui_donotdraw == 0) {
+        NuRndrLine2di((i32)(picker->saturation * (width - 2) + (x - 1)) << 4, (y + (height >> 1)) << 3,
+                      (i32)(picker->saturation * (width - 2) + (x - 1)) << 4, (y + height - 1) << 3, 0x80000000, uimtls[0]);
     }
     eduiHSVToRGB(picker->hue, picker->saturation, picker->value, red, green, blue);
-    u32 selected = (u32)(red * 255.0) - (((((u32)(blue * -255.0) + 0x8000) << 8) + (u32)(green * -255.0)) << 8);
-    EduiDrawGradientSpan(x, y + bar_height, width, bar_height, selected, selected, 0.0f, 1.0f);
+    i32 selected = ((u32)(blue * 255.0) << 16) + ((u32)(green * 255.0) << 8) + (u32)(red * 255.0) + 0x80000000;
+    EduiDrawGradientSpan(x, y + height, width, height, 0.0f, 1.0f, selected, selected);
     return width;
 }
 
 extern "C" i32 eduicbRenderGreyPick(eduimenu_s *unused_menu, eduiitem_s *item, i32 x, i32 y, i32 width, i32 unused_selected) {
-    edui_colour_pick_s *pick = (edui_colour_pick_s *)item;
     i32 height = width / 4;
     item->x = x;
     item->y = y;
-    EduiDrawGradientSpan(x, y, width, height, 0x80000000, 0x80ffffff, 0.0f, 1.0f);
+    EduiDrawGradientSpan(x, y, width, height, 0.0f, 1.0f, 0x80000000, 0x80ffffff);
     if (edui_donotdraw == 0) {
-        f32 plus_x = (f32)(x + 1);
-        i32 marker = (i32)(pick->value * (width - 2) + plus_x) << 4;
-        NuRndrLine2di(marker, y << 3, marker, (y + (height >> 1) - 1) << 3, 0x80ffffff, uimtls[0]);
-        if (edui_donotdraw == 0) {
-            f32 middle_x = (f32)x;
-            marker = (i32)(pick->value * (width - 2) + middle_x) << 4;
-            NuRndrLine2di(marker, y << 3, marker, (y + (height >> 1) - 1) << 3, 0x80ffffff, uimtls[0]);
-            if (edui_donotdraw == 0) {
-                f32 minus_x = (f32)(x - 1);
-                marker = (i32)(pick->value * (width - 2) + minus_x) << 4;
-                NuRndrLine2di(marker, y << 3, marker, (y + (height >> 1) - 1) << 3, 0x80ffffff, uimtls[0]);
-                if (edui_donotdraw == 0) {
-                    marker = (i32)(pick->value * (width - 2) + plus_x) << 4;
-                    NuRndrLine2di(marker, (y + (height >> 1)) << 3, marker, (y + height - 1) << 3, 0x80000000, uimtls[0]);
-                    if (edui_donotdraw == 0) {
-                        marker = (i32)(pick->value * (width - 2) + middle_x) << 4;
-                        NuRndrLine2di(marker, (y + (height >> 1)) << 3, marker, (y + height - 1) << 3, 0x80000000, uimtls[0]);
-                        if (edui_donotdraw == 0) {
-                            marker = (i32)(pick->value * (width - 2) + minus_x) << 4;
-                            NuRndrLine2di(marker, (y + (height >> 1)) << 3, marker, (y + height - 1) << 3, 0x80000000, uimtls[0]);
-                        }
-                    }
-                }
-            }
-        }
+        NuRndrLine2di((i32)(((edui_colour_pick_s *)item)->value * (width - 2) + (x + 1)) << 4, y << 3,
+                      (i32)(((edui_colour_pick_s *)item)->value * (width - 2) + (x + 1)) << 4, (y + (height >> 1) - 1) << 3, 0x80ffffff,
+                      uimtls[0]);
+    }
+    if (edui_donotdraw == 0) {
+        NuRndrLine2di((i32)(((edui_colour_pick_s *)item)->value * (width - 2) + x) << 4, y << 3,
+                      (i32)(((edui_colour_pick_s *)item)->value * (width - 2) + x) << 4, (y + (height >> 1) - 1) << 3, 0x80ffffff,
+                      uimtls[0]);
+    }
+    if (edui_donotdraw == 0) {
+        NuRndrLine2di((i32)(((edui_colour_pick_s *)item)->value * (width - 2) + (x - 1)) << 4, y << 3,
+                      (i32)(((edui_colour_pick_s *)item)->value * (width - 2) + (x - 1)) << 4, (y + (height >> 1) - 1) << 3, 0x80ffffff,
+                      uimtls[0]);
+    }
+    if (edui_donotdraw == 0) {
+        NuRndrLine2di((i32)(((edui_colour_pick_s *)item)->value * (width - 2) + (x + 1)) << 4, (y + (height >> 1)) << 3,
+                      (i32)(((edui_colour_pick_s *)item)->value * (width - 2) + (x + 1)) << 4, (y + height - 1) << 3, 0x80000000,
+                      uimtls[0]);
+    }
+    if (edui_donotdraw == 0) {
+        NuRndrLine2di((i32)(((edui_colour_pick_s *)item)->value * (width - 2) + x) << 4, (y + (height >> 1)) << 3,
+                      (i32)(((edui_colour_pick_s *)item)->value * (width - 2) + x) << 4, (y + height - 1) << 3, 0x80000000, uimtls[0]);
+    }
+    if (edui_donotdraw == 0) {
+        NuRndrLine2di((i32)(((edui_colour_pick_s *)item)->value * (width - 2) + (x - 1)) << 4, (y + (height >> 1)) << 3,
+                      (i32)(((edui_colour_pick_s *)item)->value * (width - 2) + (x - 1)) << 4, (y + height - 1) << 3, 0x80000000,
+                      uimtls[0]);
     }
     return height;
 }
@@ -2227,17 +2208,15 @@ extern "C" {
     i32 EduiGraphDebugBoundIterations = 10;
 
     void eduiRenderGraphLine(nugraph_s *graph, i32 x, i32 y, i32 width, i32 height, u32 colour) {
-        f32 fheight;
-        f32 fwidth;
+        i32 px[2];
+        i32 py[2];
         if (EduiGraphDrawCurve != 0) {
-            fheight = (f32)height;
             i32 previous_x = 0;
-            i32 previous_y = height - (i32)(graph->y[0] * fheight);
+            i32 previous_y = height - (i32)(graph->y[0] * height);
             f32 fraction = 0.0f;
-            fwidth = (f32)width;
             do {
-                i32 current_x = (i32)(fwidth * fraction);
-                i32 current_y = height - (i32)(nugraphGetYatX(graph, fraction * graph->x_extent * graph->x_scale, 2) * fheight);
+                i32 current_x = (i32)(width * fraction);
+                i32 current_y = height - (i32)(nugraphGetYatX(graph, fraction * graph->x_extent * graph->x_scale, 2) * height);
                 EduiRndrLine2di((previous_x + x) << 4, (previous_y + y) << 3, (current_x + x) << 4, (current_y + y) << 3, colour,
                                 uimtls[0]);
                 previous_x = current_x;
@@ -2247,23 +2226,19 @@ extern "C" {
         }
         if (EduiGraphDrawDebug != 0) {
             i32 index;
-            fwidth = (f32)width;
-            fheight = (f32)height;
             for (index = 1; index < 100; ++index) {
                 f32 t = index / 100.0;
                 f32 bound;
-                i32 px;
-                i32 top;
-                i32 bottom;
                 if (EduiGraphDrawDebugBound != 0) {
                     bound = nugraphGetYatX(graph, t, EduiGraphDebugBoundIterations);
                 } else {
                     bound = 0.0f;
                 }
-                px = (i32)(fwidth * t) + x;
-                top = y - (i32)(nugraphGetYatX(graph, t, EduiGraphDebugIterations) * fheight) + height;
-                bottom = y - (i32)(fheight * bound) + height;
-                EduiRndrLine2di(px << 4, top << 3, px << 4, bottom << 3, 0x80000080, uimtls[0]);
+                px[0] = x + (i32)(width * t);
+                px[1] = x + (i32)(width * t);
+                py[0] = y - (i32)(nugraphGetYatX(graph, t, EduiGraphDebugIterations) * height) + height;
+                py[1] = y - (i32)(height * bound) + height;
+                EduiRndrLine2di(px[0] << 4, py[0] << 3, px[1] << 4, py[1] << 3, 0x80000080, uimtls[0]);
             }
         }
     }
@@ -2281,35 +2256,38 @@ extern "C" i32 eduicbRenderGraph(eduimenu_s *unused_menu, eduiitem_s *item, i32 
     edui_graph_s *picker = (edui_graph_s *)item;
     f32 cursor_x = picker->cursor_x;
     f32 cursor_y = 1.0f - picker->cursor_y;
+    i32 index;
+    f32 tick_count;
+    i32 label_interval;
+    u32 colour;
     item->x = x;
     item->y = y;
+    i32 height = picker->height;
     i32 total_width = picker->width;
+    i32 graph_height = height - 60;
     i32 graph_width = total_width - 60;
-    i32 total_height = picker->height;
     i32 plot_x = x + 30;
     i32 plot_y = y + 30;
-    i32 graph_height = total_height - 60;
-    EduiRndrRect2di(x << 4, y << 3, total_width << 4, total_height << 3, 0x80000000, uimtls[0]);
+    EduiRndrRect2di(x << 4, y << 3, total_width << 4, height << 3, 0x80000000, uimtls[0]);
     EduiRndrRect2di(plot_x << 4, plot_y << 3, graph_width << 4, graph_height << 3, 0x80100000, uimtls[0]);
     if (picker->graph == NULL) {
         EduiQFntSet(edui_font);
         EduiQFntSetColour(edui_font, 0x80000080);
-        EduiPrintAlignedText(edui_font, (x + total_width) << 3, (y + total_height) << 2, 64, (char *)"Invalid Graph Pointer");
-        return total_height;
+        EduiPrintAlignedText(edui_font, (x + total_width) << 3, (y + height) << 2, 64, (char *)"Invalid Graph Pointer");
+        return height;
     }
     EduiQFntSet(edui_font);
     EduiQFntSetColour(edui_font, 0x80808080);
     if (picker->x_scale > 0.0f) {
-        f32 tick_count = picker->graph->x_extent * picker->graph->x_scale / picker->x_scale;
-        i32 label_interval = 1 - (i32)(tick_count / -10.0);
-        for (i32 tick = 1; tick <= (i32)tick_count; ++tick) {
-            f32 tick_offset = (f32)(graph_width * tick) / tick_count;
-            u32 colour;
-            if (tick % label_interval == 0) {
+        tick_count = picker->graph->x_extent * picker->graph->x_scale / picker->x_scale;
+        label_interval = 1 - (i32)(tick_count / -10.0);
+        for (index = 1; index <= (i32)tick_count; ++index) {
+            f32 tick_offset = (f32)(graph_width * index) / tick_count;
+            if (index % label_interval == 0) {
                 EduiQFntSet(edui_font);
                 EduiPrintAlignedText(edui_font, (i32)(plot_x + tick_offset) << 4,
                                      ((plot_y + graph_height) << 3) - 48 + (i32)NuQFntHeight(edui_font), 64, (char *)"%1.01f",
-                                     (f32)tick * picker->x_scale);
+                                     (f32)index * picker->x_scale);
                 colour = 0x80340000;
             } else {
                 colour = 0x80260000;
@@ -2321,16 +2299,15 @@ extern "C" i32 eduicbRenderGraph(eduimenu_s *unused_menu, eduiitem_s *item, i32 
         }
     }
     if (picker->y_scale > 0.0f) {
-        f32 tick_count = picker->graph->y_extent * picker->graph->y_scale / picker->y_scale;
-        i32 label_interval = 1 - (i32)(tick_count / -10.0);
-        for (i32 tick = 1; tick <= (i32)tick_count; ++tick) {
-            f32 tick_offset = (f32)(graph_height * tick) / tick_count;
-            u32 colour;
-            if (tick % label_interval == 0) {
+        tick_count = picker->graph->y_extent * picker->graph->y_scale / picker->y_scale;
+        label_interval = 1 - (i32)(tick_count / -10.0);
+        for (index = 1; index <= (i32)tick_count; ++index) {
+            f32 tick_offset = (f32)(graph_height * index) / tick_count;
+            if (index % label_interval == 0) {
                 EduiQFntSet(edui_font);
                 EduiPrintAlignedText(edui_font, (plot_x - 2) << 4,
                                      ((i32)((plot_y + graph_height) - tick_offset) << 3) + ((i32)NuQFntHeight(edui_font) >> 1), 32,
-                                     (char *)"%1.01f", (f32)tick * picker->y_scale);
+                                     (char *)"%1.01f", (f32)index * picker->y_scale);
                 colour = 0x80340000;
             } else {
                 colour = 0x80260000;
@@ -2343,7 +2320,7 @@ extern "C" i32 eduicbRenderGraph(eduimenu_s *unused_menu, eduiitem_s *item, i32 
     }
     EduiQFntSet(edui_font);
     EduiPrintAlignedText(edui_font, (plot_x + graph_width) << 4, (y << 3) + (i32)NuQFntHeight(edui_font), 32, picker->x_label);
-    EduiPrintAlignedText(edui_font, (x + total_width - 3) << 4, (y + total_height) << 3, 32, picker->y_label);
+    EduiPrintAlignedText(edui_font, (x + total_width - 3) << 4, (y + height) << 3, 32, picker->y_label);
     EduiPrintAlignedText(edui_font, plot_x << 4, (y << 3) + (i32)NuQFntHeight(edui_font), 16, picker->title);
     EduiPrintAlignedText(edui_font, (plot_x - 2) << 4, ((plot_y + graph_height) << 3) - 48 + (i32)NuQFntHeight(edui_font), 32,
                          (char *)"0.0");
@@ -2361,22 +2338,22 @@ extern "C" i32 eduicbRenderGraph(eduimenu_s *unused_menu, eduiitem_s *item, i32 
     }
     picker->selected_point = -1;
     f32 closest = 1.0f;
-    for (i32 point = 0; point < picker->graph->point_count; ++point) {
-        i32 px = plot_x + (i32)(picker->graph->x[point] * (f32)graph_width);
-        i32 py = plot_y - (i32)(picker->graph->y[point] * (f32)graph_height) + graph_height;
+    for (index = 0; index < picker->graph->point_count; ++index) {
+        i32 px = plot_x + (i32)(picker->graph->x[index] * (f32)graph_width);
+        i32 py = plot_y - (i32)(picker->graph->y[index] * (f32)graph_height) + graph_height;
         EduiRndrLine2di((px - 10) << 4, py << 3, (px + 10) << 4, py << 3, 0x80505050, uimtls[0]);
         EduiRndrLine2di(px << 4, (py << 3) - 80, px << 4, (py << 3) + 80, 0x80505050, uimtls[0]);
-        f32 dx = picker->cursor_x - picker->graph->x[point];
-        f32 dy = picker->cursor_y - picker->graph->y[point];
+        f32 dx = picker->cursor_x - picker->graph->x[index];
+        f32 dy = picker->cursor_y - picker->graph->y[index];
         f32 distance = EduiFabs(dx) + EduiFabs(dy);
         if (distance < closest && distance < 0.05f) {
-            picker->selected_point = point;
+            picker->selected_point = index;
             closest = distance;
         }
     }
-    for (i32 skin = 0; skin < 8; ++skin) {
-        if (picker->onion_skins[skin] != NULL) {
-            eduiRenderGraphLine(picker->onion_skins[skin], plot_x, plot_y, graph_width, graph_height, 0x80402000);
+    for (index = 0; index < 8; ++index) {
+        if (picker->onion_skins[index] != NULL) {
+            eduiRenderGraphLine(picker->onion_skins[index], plot_x, plot_y, graph_width, graph_height, 0x80402000);
         }
     }
     eduiRenderGraphLine(picker->graph, plot_x, plot_y, graph_width, graph_height, 0x80800000);
@@ -2397,21 +2374,22 @@ extern "C" i32 eduicbRenderGraph(eduimenu_s *unused_menu, eduiitem_s *item, i32 
                              show_x_scale_help ? picker->graph->x_scale : picker->graph->y_scale);
         NuQFntHeight(edui_font);
     }
-    i32 label_height = (i32)(NuQFntHeight(edui_font) * 1.125) >> 3;
-    i32 result = total_height + label_height;
-    i32 label_row = y + total_height;
-    i32 label_baseline = (((label_height << 3) - (i32)NuQFntHeight(edui_font)) >> 1) + (i32)NuQFntBaseline(edui_font);
-    EduiRndrRect2di(x << 4, label_row << 3, total_width << 4, label_height << 3, item->colours[2 + item->highlighted], uimtls[ui_bgmtl]);
+    i32 result = height;
+    y += height;
+    height = (i32)(NuQFntHeight(edui_font) * 1.125) >> 3;
+    result += height;
+    i32 label_baseline = (((height << 3) - (i32)NuQFntHeight(edui_font)) >> 1) + (i32)NuQFntBaseline(edui_font);
+    EduiRndrRect2di(x << 4, y << 3, total_width << 4, height << 3, item->colours[2 + item->highlighted], uimtls[ui_bgmtl]);
     EduiQFntSet(edui_font);
     EduiQFntSetColour(edui_font, item->colours[item->highlighted]);
     if (picker->selected_point >= 0) {
         i32 point = picker->selected_point;
-        EduiPrintAlignedText(edui_font, (x + 2) << 4, (label_row << 3) + label_baseline, 16, (char *)"Point %d = %1.02f, %1.02f", point,
+        EduiPrintAlignedText(edui_font, (x + 2) << 4, (y << 3) + label_baseline, 16, (char *)"Point %d = %1.02f, %1.02f", point,
                              picker->graph->x[point] * picker->graph->x_scale * picker->graph->x_extent,
                              picker->graph->y[point] * picker->graph->y_scale * picker->graph->y_extent);
     }
-    EduiPrintAlignedText(edui_font, (x + total_width - 4) << 4, (label_row << 3) + label_baseline, 32,
-                         (char *)"Cursor pos = %1.02f, %1.02f", picker->cursor_x * picker->graph->x_scale * picker->graph->x_extent,
+    EduiPrintAlignedText(edui_font, (x + total_width - 4) << 4, (y << 3) + label_baseline, 32, (char *)"Cursor pos = %1.02f, %1.02f",
+                         picker->cursor_x * picker->graph->x_scale * picker->graph->x_extent,
                          picker->cursor_y * picker->graph->y_scale * picker->graph->y_extent);
     return result;
 }
@@ -2457,13 +2435,13 @@ extern "C" {
         return (edui_cursor_buttons >> 6) & 1;
     }
 
-    f32 EduiSliderAcceleration = 1.0f;
-    i32 EduiSliderRepeatTimer = 30;
-    f32 EduiSliderDynamicScale = 0.0f;
     f32 EduiNominalFrameTime = 1.0f / 60.0f;
 }
 
 extern "C" i32 eduicbProcessSlider(eduimenu_s *menu, eduiitem_s *item, f32 delta_time, FRAME_PAD *pad) {
+    static f32 accel = 1.0f;
+    static i32 rep_timer = 30;
+    static f32 dynascale;
     edui_slider_s *slider = (edui_slider_s *)item;
     u32 buttons = pad->digital_buttons;
     if ((buttons & PAD_BUTTON_L1) && (buttons & PAD_BUTTON_R1)) {
@@ -2482,17 +2460,17 @@ extern "C" i32 eduicbProcessSlider(eduimenu_s *menu, eduiitem_s *item, f32 delta
                 slider->changed(menu, item, pad->digital_buttons);
             }
         }
-        EduiSliderRepeatTimer = 30;
+        rep_timer = 30;
         return 0;
     } else if (buttons & PAD_BUTTON_L1) {
-        i32 timer = EduiSliderRepeatTimer - 1;
+        i32 timer = rep_timer - 1;
         if (timer < 0) {
-            EduiSliderRepeatTimer = 0;
+            rep_timer = 0;
         } else {
-            EduiSliderRepeatTimer = timer;
+            rep_timer = timer;
         }
-        if (!EduiSliderRepeatTimer || (pad->digital_buttons_pressed & PAD_BUTTON_L1)) {
-            f64 step = (f64)slider->granularity * EduiSliderAcceleration;
+        if (!rep_timer || (pad->digital_buttons_pressed & PAD_BUTTON_L1)) {
+            f64 step = (f64)slider->granularity * accel;
             slider->value = MAX(slider->minimum, slider->value - step);
             if (slider->value > 0.0f) {
                 slider->value += step * 0.5;
@@ -2506,19 +2484,19 @@ extern "C" i32 eduicbProcessSlider(eduimenu_s *menu, eduiitem_s *item, f32 delta
             if (slider->changed) {
                 slider->changed(menu, item, pad->digital_buttons);
             }
-            EduiSliderAcceleration += EduiSliderGlobalAcceleration;
+            accel += EduiSliderGlobalAcceleration;
             return 0;
         }
     } else if (buttons & PAD_BUTTON_R1) {
-        i32 timer = EduiSliderRepeatTimer - 1;
+        i32 timer = rep_timer - 1;
         if (timer < 0) {
-            EduiSliderRepeatTimer = 0;
+            rep_timer = 0;
         } else {
-            EduiSliderRepeatTimer = timer;
+            rep_timer = timer;
         }
-        if (!EduiSliderRepeatTimer || (pad->digital_buttons_pressed & PAD_BUTTON_R1)) {
+        if (!rep_timer || (pad->digital_buttons_pressed & PAD_BUTTON_R1)) {
             f64 maximum = slider->minimum + slider->range;
-            f64 step = (f64)slider->granularity * EduiSliderAcceleration;
+            f64 step = (f64)slider->granularity * accel;
             slider->value = MIN(maximum, slider->value + step);
             if (slider->value > 0.0f) {
                 slider->value += step * 0.5;
@@ -2532,20 +2510,19 @@ extern "C" i32 eduicbProcessSlider(eduimenu_s *menu, eduiitem_s *item, f32 delta
             if (slider->changed) {
                 slider->changed(menu, item, pad->digital_buttons);
             }
-            EduiSliderAcceleration += EduiSliderGlobalAcceleration;
+            accel += EduiSliderGlobalAcceleration;
             return 0;
         }
     } else {
+        rep_timer = 30;
+        accel = 1.0f;
         u8 l2 = pad->analog_l2;
-        EduiSliderRepeatTimer = 30;
-        EduiSliderAcceleration = 1.0f;
         if (l2) {
             if (buttons & PAD_BUTTON_CIRCLE) {
-                EduiSliderDynamicScale *= (f64)1.05f;
-                slider->normalized_value =
-                    MAX(0.0f, slider->normalized_value - (u32)l2 * delta_time / EduiNominalFrameTime * EduiSliderDynamicScale);
+                dynascale *= (f64)1.05f;
+                slider->normalized_value = MAX(0.0f, slider->normalized_value - (u32)l2 * delta_time / EduiNominalFrameTime * dynascale);
             } else {
-                EduiSliderDynamicScale = 1.6276043e-7f;
+                dynascale = 1.6276043e-7f;
                 slider->normalized_value =
                     (f32)MAX(0.0f, slider->normalized_value - (u32)l2 * delta_time / EduiNominalFrameTime * (f64)0.000016276043f);
             }
@@ -2559,11 +2536,10 @@ extern "C" i32 eduicbProcessSlider(eduimenu_s *menu, eduiitem_s *item, f32 delta
         u8 r2 = pad->analog_r2;
         if (r2) {
             if (buttons & PAD_BUTTON_CIRCLE) {
-                EduiSliderDynamicScale *= (f64)1.05f;
-                slider->normalized_value =
-                    MIN(1.0f, slider->normalized_value + (u32)r2 * delta_time / EduiNominalFrameTime * EduiSliderDynamicScale);
+                dynascale *= (f64)1.05f;
+                slider->normalized_value = MIN(1.0f, slider->normalized_value + (u32)r2 * delta_time / EduiNominalFrameTime * dynascale);
             } else {
-                EduiSliderDynamicScale = 1.6276043e-7f;
+                dynascale = 1.6276043e-7f;
                 slider->normalized_value =
                     (f32)MIN(1.0f, slider->normalized_value + (u32)r2 * delta_time / EduiNominalFrameTime * (f64)0.000016276043f);
             }
@@ -2574,7 +2550,7 @@ extern "C" i32 eduicbProcessSlider(eduimenu_s *menu, eduiitem_s *item, f32 delta
             }
             return 0;
         }
-        EduiSliderDynamicScale = 1.6276043e-7f;
+        dynascale = 1.6276043e-7f;
     }
     return 0;
 }
@@ -2599,18 +2575,19 @@ i32 eduicbRenderSlider(eduimenu_s *unused_menu, eduiitem_s *item, i32 x, i32 y, 
     y += height;
     if (slider->normalized_value >= 0.0f && slider->normalized_value <= 1.0f) {
         if (edui_donotdraw == 0) {
-            i32 bottom = (y + height - 1) << 3;
-            i32 marker = (i32)(slider->normalized_value * (width - 2) + (x + 1)) << 4;
-            i32 top = y << 3;
-            NuRndrLine2di(marker, top, marker, bottom, item->colours[item->highlighted], uimtls[0]);
-            if (edui_donotdraw == 0) {
-                marker = (i32)(slider->normalized_value * (width - 2) + x) << 4;
-                NuRndrLine2di(marker, top, marker, bottom, item->colours[item->highlighted], uimtls[0]);
-                if (edui_donotdraw == 0) {
-                    marker = (i32)(slider->normalized_value * (width - 2) + (x - 1)) << 4;
-                    NuRndrLine2di(marker, top, marker, bottom, item->colours[item->highlighted], uimtls[0]);
-                }
-            }
+            NuRndrLine2di((i32)(slider->normalized_value * (width - 2) + (x + 1)) << 4, y << 3,
+                          (i32)(slider->normalized_value * (width - 2) + (x + 1)) << 4, (y + height - 1) << 3,
+                          item->colours[item->highlighted], uimtls[0]);
+        }
+        if (edui_donotdraw == 0) {
+            NuRndrLine2di((i32)(slider->normalized_value * (width - 2) + x) << 4, y << 3,
+                          (i32)(slider->normalized_value * (width - 2) + x) << 4, (y + height - 1) << 3, item->colours[item->highlighted],
+                          uimtls[0]);
+        }
+        if (edui_donotdraw == 0) {
+            NuRndrLine2di((i32)(slider->normalized_value * (width - 2) + (x - 1)) << 4, y << 3,
+                          (i32)(slider->normalized_value * (width - 2) + (x - 1)) << 4, (y + height - 1) << 3,
+                          item->colours[item->highlighted], uimtls[0]);
         }
     }
     return height * 2;
@@ -2635,19 +2612,18 @@ i32 eduicbRenderSliderInt(eduimenu_s *unused_menu, eduiitem_s *item, i32 x, i32 
     EduiPrintAlignedText(edui_font, (x * 2 + width) << 3, (y << 3) + baseline, 64, format, (i32)slider->value);
     y += height;
     if (edui_donotdraw == 0) {
-        i32 bottom = (y + height - 1) << 3;
-        f32 span = (f32)(width);
-        i32 marker = (i32)(span * slider->normalized_value + (x + 1)) << 4;
-        i32 top = y << 3;
-        NuRndrLine2di(marker, top, marker, bottom, item->colours[item->highlighted], uimtls[0]);
-        if (edui_donotdraw == 0) {
-            marker = (i32)(span * slider->normalized_value + x) << 4;
-            NuRndrLine2di(marker, top, marker, bottom, item->colours[item->highlighted], uimtls[0]);
-            if (edui_donotdraw == 0) {
-                marker = (i32)(span * slider->normalized_value + (x - 1)) << 4;
-                NuRndrLine2di(marker, top, marker, bottom, item->colours[item->highlighted], uimtls[0]);
-            }
-        }
+        NuRndrLine2di((i32)((f32)width * slider->normalized_value + (x + 1)) << 4, y << 3,
+                      (i32)((f32)width * slider->normalized_value + (x + 1)) << 4, (y + height - 1) << 3, item->colours[item->highlighted],
+                      uimtls[0]);
+    }
+    if (edui_donotdraw == 0) {
+        NuRndrLine2di((i32)((f32)width * slider->normalized_value + x) << 4, y << 3, (i32)((f32)width * slider->normalized_value + x) << 4,
+                      (y + height - 1) << 3, item->colours[item->highlighted], uimtls[0]);
+    }
+    if (edui_donotdraw == 0) {
+        NuRndrLine2di((i32)((f32)width * slider->normalized_value + (x - 1)) << 4, y << 3,
+                      (i32)((f32)width * slider->normalized_value + (x - 1)) << 4, (y + height - 1) << 3, item->colours[item->highlighted],
+                      uimtls[0]);
     }
     return height * 2;
 }
@@ -3538,57 +3514,53 @@ static void EduiColourSliderRound(edui_slider_s *slider, eduimenu_s *menu, eduii
     }
 }
 
-extern "C" {
-    i32 EduiColourSliderRepeatTimer = 30;
-    f32 EduiColourSliderDynamicScale = 0.0f;
-}
-
 extern "C" i32 eduicbProcessColourSlider(eduimenu_s *menu, eduiitem_s *item, f32 unused_delta_time, FRAME_PAD *pad) {
+    static i32 rep_timer = 30;
+    static f32 dynascale;
     edui_slider_s *slider = (edui_slider_s *)item;
     if ((pad->digital_buttons & PAD_BUTTON_L1) && (pad->digital_buttons & PAD_BUTTON_R1)) {
         if (slider && slider->minimum <= 0.0f && slider->minimum + slider->range >= 0.0) {
             EduiColourSliderSet(slider, menu, item, 0.0f, pad);
         }
-        EduiColourSliderRepeatTimer = 30;
+        rep_timer = 30;
         return 0;
     } else if ((pad->digital_buttons & PAD_BUTTON_L2) && (pad->digital_buttons & PAD_BUTTON_R2)) {
         if (slider && slider->minimum <= 0.0f && slider->minimum + slider->range >= 255.0) {
             EduiColourSliderSet(slider, menu, item, 255.0f, pad);
         }
-        EduiColourSliderRepeatTimer = 30;
+        rep_timer = 30;
         return 0;
     } else if (pad->digital_buttons & PAD_BUTTON_L1) {
-        i32 timer = EduiColourSliderRepeatTimer - 1;
+        i32 timer = rep_timer - 1;
         if (timer < 0) {
-            EduiColourSliderRepeatTimer = 0;
+            rep_timer = 0;
         } else {
-            EduiColourSliderRepeatTimer = timer;
+            rep_timer = timer;
         }
-        if (!EduiColourSliderRepeatTimer || (pad->digital_buttons_pressed & PAD_BUTTON_L1)) {
+        if (!rep_timer || (pad->digital_buttons_pressed & PAD_BUTTON_L1)) {
             f32 value = MAX(slider->minimum, slider->value - slider->granularity);
             EduiColourSliderRound(slider, menu, item, pad, value);
         }
     } else if (pad->digital_buttons & PAD_BUTTON_R1) {
-        i32 timer = EduiColourSliderRepeatTimer - 1;
+        i32 timer = rep_timer - 1;
         if (timer < 0) {
-            EduiColourSliderRepeatTimer = 0;
+            rep_timer = 0;
         } else {
-            EduiColourSliderRepeatTimer = timer;
+            rep_timer = timer;
         }
-        if (!EduiColourSliderRepeatTimer || (pad->digital_buttons_pressed & PAD_BUTTON_R1)) {
+        if (!rep_timer || (pad->digital_buttons_pressed & PAD_BUTTON_R1)) {
             f32 value = MIN(slider->minimum + slider->range, slider->value + slider->granularity);
             EduiColourSliderRound(slider, menu, item, pad, value);
         }
     } else {
-        u8 l2 = pad->analog_l2;
-        EduiColourSliderRepeatTimer = 30;
-        if (l2) {
+        rep_timer = 30;
+        if (pad->analog_l2) {
             if (pad->analog_circle) {
-                EduiColourSliderDynamicScale *= (f64)1.05f;
-                slider->normalized_value = MAX(0.0f, slider->normalized_value - EduiColourSliderDynamicScale * l2);
+                dynascale *= (f64)1.05f;
+                slider->normalized_value = MAX(0.0f, slider->normalized_value - (u32)pad->analog_l2 * dynascale);
             } else {
-                EduiColourSliderDynamicScale = 1.6276043e-7f;
-                slider->normalized_value = (f32)MAX(0.0f, slider->normalized_value - (u32)l2 * (f64)0.000016276043f);
+                dynascale = 1.6276043e-7f;
+                slider->normalized_value = (f32)MAX(0.0f, slider->normalized_value - (u32)pad->analog_l2 * (f64)0.000016276043f);
             }
             slider->value = slider->normalized_value * slider->range + slider->minimum;
             slider->change_timer = 60;
@@ -3597,14 +3569,13 @@ extern "C" i32 eduicbProcessColourSlider(eduimenu_s *menu, eduiitem_s *item, f32
             }
             return 0;
         }
-        u8 r2 = pad->analog_r2;
-        if (r2) {
+        if (pad->analog_r2) {
             if (pad->analog_circle) {
-                EduiColourSliderDynamicScale *= (f64)1.05f;
-                slider->normalized_value = MIN(1.0f, slider->normalized_value + EduiColourSliderDynamicScale * r2);
+                dynascale *= (f64)1.05f;
+                slider->normalized_value = MIN(1.0f, slider->normalized_value + (u32)pad->analog_r2 * dynascale);
             } else {
-                EduiColourSliderDynamicScale = 1.6276043e-7f;
-                slider->normalized_value = (f32)MIN(1.0f, slider->normalized_value + (u32)r2 * (f64)0.000016276043f);
+                dynascale = 1.6276043e-7f;
+                slider->normalized_value = (f32)MIN(1.0f, slider->normalized_value + (u32)pad->analog_r2 * (f64)0.000016276043f);
             }
             slider->value = slider->normalized_value * slider->range + slider->minimum;
             slider->change_timer = 60;
@@ -3613,7 +3584,7 @@ extern "C" i32 eduicbProcessColourSlider(eduimenu_s *menu, eduiitem_s *item, f32
             }
             return 0;
         } else {
-            EduiColourSliderDynamicScale = 1.6276043e-7f;
+            dynascale = 1.6276043e-7f;
         }
     }
     return 0;
@@ -3636,20 +3607,22 @@ i32 eduicbRenderColourSlider(eduimenu_s *unused_menu, eduiitem_s *item, i32 x, i
     EduiPrintAlignedText(edui_font, (x + 116) << 4, (y << 3) + baseline, 64, slider->base.format, (i32)slider->base.value);
     u32 colour = slider->red + (slider->green << 8) + (slider->blue << 16);
     y += height;
-    EduiDrawGradientSpan(x, y, width, height, 0xff000000, colour, 0.0f, 1.0f);
+    i32 span_width = width;
+    EduiDrawGradientSpan(x, y, span_width, height, 0.0f, 1.0f, 0xff000000, colour);
     if (edui_donotdraw == 0) {
-        i32 bottom = (y + height - 1) << 3;
-        i32 marker = (i32)(slider->base.normalized_value * width + (x + 1)) << 4;
-        i32 top = y << 3;
-        NuRndrLine2di(marker, top, marker, bottom, item->colours[item->highlighted], uimtls[0]);
-        if (edui_donotdraw == 0) {
-            marker = (i32)(slider->base.normalized_value * width + x) << 4;
-            NuRndrLine2di(marker, top, marker, bottom, item->colours[item->highlighted], uimtls[0]);
-            if (edui_donotdraw == 0) {
-                marker = (i32)(slider->base.normalized_value * width + (x - 1)) << 4;
-                NuRndrLine2di(marker, top, marker, bottom, item->colours[item->highlighted], uimtls[0]);
-            }
-        }
+        NuRndrLine2di((i32)(slider->base.normalized_value * span_width + (x + 1)) << 4, y << 3,
+                      (i32)(slider->base.normalized_value * span_width + (x + 1)) << 4, (y + height - 1) << 3,
+                      item->colours[item->highlighted], uimtls[0]);
+    }
+    if (edui_donotdraw == 0) {
+        NuRndrLine2di((i32)(slider->base.normalized_value * span_width + x) << 4, y << 3,
+                      (i32)(slider->base.normalized_value * span_width + x) << 4, (y + height - 1) << 3, item->colours[item->highlighted],
+                      uimtls[0]);
+    }
+    if (edui_donotdraw == 0) {
+        NuRndrLine2di((i32)(slider->base.normalized_value * span_width + (x - 1)) << 4, y << 3,
+                      (i32)(slider->base.normalized_value * span_width + (x - 1)) << 4, (y + height - 1) << 3,
+                      item->colours[item->highlighted], uimtls[0]);
     }
     return height * 2;
 }
@@ -3698,7 +3671,7 @@ extern "C" {
 
     /* Private Source proposal; append in keyboard_read.c after old source. */
     void do_Pad_flymode_camera(edcam_s *camera, f32 delta_time, FRAME_PAD *pad) {
-        f32 frame_scale = (f32)(delta_time / (f64)(1.0f / 60.0f));
+        f32 frame_scale = delta_time / (f64)(1.0f / 60.0f);
         f32 move_speed;
         f32 zoom_speed;
         NUVEC offset;
@@ -3731,12 +3704,12 @@ extern "C" {
         if (camera->freedoms & EDCAM_FREEDOM_INVERT_PAD_PITCH) {
             pitch_delta = -pitch_delta;
         }
-        if (camera->freedoms & EDCAM_FREEDOM_PITCH) {
+        if (camera->allow_pitch) {
             camera->pitch += pitch_delta;
             camera->pitch = MIN(0x4000, camera->pitch);
             camera->pitch = MAX(-0x4000, camera->pitch);
         }
-        if (camera->freedoms & EDCAM_FREEDOM_YAW) {
+        if (camera->allow_yaw) {
             camera->yaw += yaw_delta;
         }
 
@@ -3762,13 +3735,13 @@ extern "C" {
             camera->distance = MIN(-camera->minimum_distance, camera->distance);
         }
         NuVecMtxRotate(&offset, &offset, &rotation);
-        if (camera->freedoms & EDCAM_FREEDOM_POSITION_X) {
+        if (camera->allow_position_x) {
             camera->position.x += offset.x;
         }
-        if (camera->freedoms & EDCAM_FREEDOM_POSITION_Y) {
+        if (camera->allow_position_y) {
             camera->position.y += offset.y;
         }
-        if (camera->freedoms & EDCAM_FREEDOM_POSITION_Z) {
+        if (camera->allow_position_z) {
             camera->position.z += offset.z;
         }
     }
@@ -3843,9 +3816,9 @@ extern "C" {
     }
 
     void do_maya_mouse_camera(edcam_s *camera) {
-        /* The historical mapped name TargetAng denotes the smoothed PC slot. */
-        static EdcamMayaAngleObserved TargetAng = {0};
-        static EdcamMayaAngleObserved RawTargetAng = {0};
+        /* TargetAng is the smoothed angle. */
+        static u16 TargetAng = 0;
+        static u16 RawTargetAng = 0;
         f32 zoom_scale = camera->auto_zoom_dist_scale != 0.0f
                              ? EdcamFabs(camera->distance) * camera->auto_zoom_dist_scale + camera->auto_zoom_base
                              : 1.0f;
@@ -3866,19 +3839,19 @@ extern "C" {
         mouse_z = NuMouseReadZVel() * camera->mouse_move_speed;
         buttons = NuMouseReadButtons();
         if (buttons == 2 || buttons == 5) {
-            if (camera->freedoms & EDCAM_FREEDOM_DISTANCE) {
+            if (camera->allow_distance) {
                 i32 difference;
                 f32 sine;
                 if (mouse_x != 0.0f || mouse_y != 0.0f) {
-                    RawTargetAng.parts.angle = (u16)NuAtan2D(-mouse_x, -mouse_y);
+                    RawTargetAng = (u16)NuAtan2D(-mouse_x, -mouse_y);
                 }
-                difference = EdtoolsallVuAngleDifference(RawTargetAng.word, TargetAng.word);
+                difference = EdtoolsallVuAngleDifference(RawTargetAng, TargetAng);
                 if (abs(difference) > 20000) {
-                    TargetAng.parts.angle = RawTargetAng.parts.angle;
+                    TargetAng = RawTargetAng;
                 } else {
-                    TargetAng.parts.angle += difference / 4;
+                    TargetAng += difference / 4;
                 }
-                sine = NuTrigTable[((i32)(TargetAng.word + 0x2000) >> 1) & 0x7fff];
+                sine = NuTrigTable[((TargetAng + 0x2000) >> 1) & 0x7fff];
                 if (EdcamFabs(sine) > (f64)0.1f) {
                     f32 length_squared;
                     f32 zoom_delta;
@@ -3895,12 +3868,12 @@ extern "C" {
                 }
             }
         } else if (buttons == 1) {
-            if (camera->freedoms & EDCAM_FREEDOM_PITCH) {
+            if (camera->allow_pitch) {
                 camera->pitch += (i32)(mouse_y * -16.0);
                 camera->pitch = MIN(0x4000, camera->pitch);
                 camera->pitch = MAX(-0x4000, camera->pitch);
             }
-            if (camera->freedoms & EDCAM_FREEDOM_YAW) {
+            if (camera->allow_yaw) {
                 camera->yaw += (i32)(mouse_x * -16.0);
             }
         } else if (buttons == 4 || buttons == 3) {
@@ -3909,19 +3882,18 @@ extern "C" {
         }
 
         camera->distance = camera->distance - camera->distance_speed * zoom_scale * mouse_z;
-        minimum = -camera->minimum_distance;
-        camera->distance = MIN(minimum, camera->distance);
+        camera->distance = MIN(-camera->minimum_distance, camera->distance);
         rotation = NuMtxSetIdentityTemplate;
         NuMtxRotateX(&rotation, camera->pitch);
         NuMtxRotateY(&rotation, camera->yaw);
         NuVecMtxRotate(&movement, &movement, &rotation);
-        if (camera->freedoms & EDCAM_FREEDOM_POSITION_X) {
+        if (camera->allow_position_x) {
             camera->position.x += movement.x;
         }
-        if (camera->freedoms & EDCAM_FREEDOM_POSITION_Y) {
+        if (camera->allow_position_y) {
             camera->position.y += movement.y;
         }
-        if (camera->freedoms & EDCAM_FREEDOM_POSITION_Z) {
+        if (camera->allow_position_z) {
             camera->position.z += movement.z;
         }
     }
@@ -4638,14 +4610,11 @@ extern "C" {
         f32 box_height;
         f32 box_width;
         f32 text_x;
-        f32 line_height;
-        f32 path_y;
-        f32 list_box_height;
-        f32 line_y;
+        f32 text_y;
         f32 footer_base;
-        f32 footer_y;
         f32 sort_length;
         f64 list_height;
+        f32 available;
         i32 line;
         if (FS_Active == 0) {
             return;
@@ -4677,44 +4646,43 @@ extern "C" {
         FS_H = box_height;
         text_x = (x + 4.0) * 16.0;
         if (draw_title) {
-            f32 title_height = height * 0.0625;
             f32 title_y;
-            NuRndrRect2d(x, y, 0.0f, full_width, title_height, 0xff404040, NULL);
+            box_height = height * 0.0625;
+            NuRndrRect2d(x, y, 0.0f, full_width, box_height, 0xff404040, NULL);
             NuRndrLine3dDbg(x, y, 0.0f, width + x, y, 0.0f, 0xff808080);
             NuQFntSet(system_qfont);
             NuQFntSetColour(system_qfont, 0x80808080);
             title_y = y * 16.0 + baseline;
             NuQFntMove(system_qfont, text_x, title_y, 0.0f);
             NuQFntPrintU(system_qfont, FS_Title);
-            y += title_height + 2.0;
+            y += box_height + 2.0;
         }
 
-        line_height = height * 0.0625;
-        path_y = y * 16.0 + baseline;
-        NuRndrRect2d(x, y, 0.0f, full_width, line_height, 0x20202020, NULL);
+        available = full_width - 8.0;
+        box_height = height * 0.0625;
+        text_y = y * 16.0 + baseline;
+        text = FS_Path;
+        NuRndrRect2d(x, y, 0.0f, full_width, box_height, 0x20202020, NULL);
         if (FS_ShowVolumes) {
             NuStrCpy(buffer, "Volumes:-");
             text = buffer;
         } else {
-            f32 available = full_width - 8.0;
-            f32 length;
-            text = FS_Path;
-            length = NuQFntPrintLenU(system_qfont, text) * 0.0625;
+            f32 length = NuQFntPrintLenU(system_qfont, FS_Path) * 0.0625;
             if (length > available) {
                 f32 scale = available / length;
                 if (scale < 0.5f) {
                     // Too long even at half width: keep the drive and first
                     // directory, then "\....", then the last directory.
-                    char *first = NuStrChr(text, '\\');
-                    if (first != NULL) {
+                    char *second = NuStrChr(FS_Path, '\\');
+                    if (second != NULL) {
                         char *last;
                         i32 tail_length;
-                        char *second = NuStrChr(first + 1, '\\');
-                        if (second == NULL) {
-                            second = first;
+                        char *next = NuStrChr(second + 1, '\\');
+                        if (next != NULL) {
+                            second = next;
                         }
                         *second = '\0';
-                        NuStrCpy(buffer, text);
+                        NuStrCpy(buffer, FS_Path);
                         *second = '\\';
                         NuStrCat(buffer, "\\....");
                         tail_length = NuStrLen(second);
@@ -4738,41 +4706,40 @@ extern "C" {
             }
         }
         NuQFntSet(system_qfont);
-        NuQFntMove(system_qfont, text_x, path_y, 0.0f);
+        NuQFntMove(system_qfont, text_x, text_y, 0.0f);
         NuQFntSetColour(system_qfont, 0x80408080);
         NuQFntPrintU(system_qfont, text);
         NuQFntSetPointSize(system_qfont, 1.0f, 1.0f);
 
-        y += line_height + 2.0;
+        y += box_height + 2.0;
         list_height = height * 14.0;
-        list_box_height = list_height * 0.0625;
-        NuRndrRect2d(x, y, 0.0f, width, list_box_height, 0x20202020, NULL);
+        box_height = list_height * 0.0625;
+        NuRndrRect2d(x, y, 0.0f, width, box_height, 0x20202020, NULL);
         if (FS_NumFiles > 14) {
             f32 thumb;
             f32 thumb_offset;
-            NuRndrRect2d(width + x, y, 0.0f, 8.0f, list_box_height, 0xff646464, NULL);
-            thumb = list_box_height / FS_NumFiles * 14.0;
+            NuRndrRect2d(width + x, y, 0.0f, 8.0f, box_height, 0xff646464, NULL);
+            thumb = box_height / FS_NumFiles * 14.0;
             if (thumb < 5.0f) {
                 thumb = 5.0f;
             }
-            thumb_offset = (list_box_height - thumb) * FS_CurrentPosFileNum / (FS_NumFiles - 14);
+            thumb_offset = (box_height - thumb) * FS_CurrentPosFileNum / (FS_NumFiles - 14);
             NuRndrRect2d(width + x, thumb_offset + y, 0.0f, 8.0f, thumb, 0xffc8c8c8, NULL);
         }
 
-        line_y = path_y + 32.0;
+        text_y += 32.0;
         entry = FS_CurrentPos;
         for (line = 0; line < 14; ++line) {
             FS_PACKED_ENTRY_HEADER *header;
-            char *name;
             if (entry >= FS_FileListEnd) {
                 break;
             }
-            line_y += height;
+            text_y += height;
             if (entry == FS_CurrentCursorPos) {
-                NuRndrRect2d(x, (line_y - baseline) * 0.0625, 0.0f, width, line_height, 0xff202060, NULL);
+                NuRndrRect2d(x, (text_y - baseline) * 0.0625, 0.0f, width, height * 0.0625, 0xff202060, NULL);
             }
             NuQFntSet(system_qfont);
-            NuQFntMove(system_qfont, text_x, line_y, 0.0f);
+            NuQFntMove(system_qfont, text_x, text_y, 0.0f);
             header = (FS_PACKED_ENTRY_HEADER *)entry;
             if (header->kind == 'V') {
                 NuQFntSetColour(system_qfont, 0x80204080);
@@ -4781,39 +4748,40 @@ extern "C" {
             } else {
                 NuQFntSetColour(system_qfont, 0x80408080);
             }
+            entry += sizeof(*header);
             NuQFntSetPointSize(system_qfont, 1.0f, 1.0f);
-            name = (char *)(header + 1);
-            NuQFntPrintU(system_qfont, name);
+            NuQFntPrintU(system_qfont, entry);
             if (header->encoded_year != '#') {
-                f32 length;
+                f32 time_length;
+                f32 date_length;
                 f64 time_x;
                 NuQFntSetPointSize(system_qfont, 0.8f, 1.0f);
                 NuSPrintf(date_time, " %.2d:%.2d:%.2d", header->encoded_hour - 'A', header->encoded_minute - 'A',
                           header->encoded_second - 'A');
-                length = NuQFntPrintLenU(system_qfont, date_time);
+                time_length = NuQFntPrintLenU(system_qfont, date_time);
                 NuQFntSetColour(system_qfont, 0x80208080);
-                time_x = (width + x) * 16.0 - length;
-                NuQFntMove(system_qfont, time_x, line_y, 0.0f);
+                time_x = (width + x) * 16.0 - time_length;
+                NuQFntMove(system_qfont, time_x, text_y, 0.0f);
                 NuQFntPrintU(system_qfont, date_time);
                 NuSPrintf(date_time, " %.2d/%.2d/%d", header->encoded_day - 'A', header->encoded_month - 'A', header->encoded_year + 1915);
-                length = NuQFntPrintLenU(system_qfont, date_time);
+                date_length = NuQFntPrintLenU(system_qfont, date_time);
                 NuQFntSetColour(system_qfont, 0x80808020);
-                NuQFntMove(system_qfont, time_x - length, line_y, 0.0f);
+                NuQFntMove(system_qfont, time_x - date_length, text_y, 0.0f);
                 NuQFntPrintU(system_qfont, date_time);
             }
-            entry = name + NuStrLen(name) + 1;
+            entry += NuStrLen(entry) + 1;
         }
 
         footer_base = y * 16.0 + baseline;
-        footer_y = footer_base + list_height;
+        text_y = footer_base + list_height;
         NuQFntSet(system_qfont);
         NuQFntSetPointSize(system_qfont, 1.0f, 1.0f);
         NuQFntSetColour(system_qfont, 0x80808080);
-        NuQFntMove(system_qfont, x * 16.0, footer_y, 0.0f);
+        NuQFntMove(system_qfont, x * 16.0, text_y, 0.0f);
         NuQFntPrintU(system_qfont, FS_Filter);
         NuQFntSetColour(system_qfont, 0x80000040);
         sort_length = NuQFntPrintLenU(system_qfont, SortStrings[FS_SortMode]);
-        NuQFntMove(system_qfont, (full_width + x) * 16.0 - sort_length, footer_y, 0.0f);
+        NuQFntMove(system_qfont, (full_width + x) * 16.0 - sort_length, text_y, 0.0f);
         NuQFntPrintU(system_qfont, SortStrings[FS_SortMode]);
         NuQFntPopCoordinateSystem();
         NuQFntPopPrintMode();
@@ -4963,6 +4931,7 @@ extern "C" {
     void FS_SortStrings(char *start, char *end, i32 mode) {
         char temporary[256];
         char *candidate;
+        char *current = start;
         i32 direction;
         i32 current_length;
         i32 candidate_length;
@@ -4971,15 +4940,15 @@ extern "C" {
             u32 candidate_key;
             i32 compare;
             direction = mode == 2 ? 1 : -1;
-            while (start != end) {
-                current_key = (u32)(u8)start[6] - 'A';
-                current_key = current_key * 13 + (u8)start[5] - 'A';
-                current_key = current_key * 33 + (u8)start[4] - 'A';
-                current_key = current_key * 25 + (u8)start[3] - 'A';
-                current_key = current_key * 61 + (u8)start[2] - 'A';
-                current_key = current_key * 61 + (u8)start[1] - 'A';
-                current_length = NuStrLen(start);
-                candidate = start + NuStrLen(start) + 1;
+            while (current != end) {
+                current_key = (u32)(u8)current[6] - 'A';
+                current_key = current_key * 13 + (u8)current[5] - 'A';
+                current_key = current_key * 33 + (u8)current[4] - 'A';
+                current_key = current_key * 25 + (u8)current[3] - 'A';
+                current_key = current_key * 61 + (u8)current[2] - 'A';
+                current_key = current_key * 61 + (u8)current[1] - 'A';
+                current_length = NuStrLen(current);
+                candidate = current + NuStrLen(current) + 1;
                 while (candidate != end) {
                     candidate_key = (u32)(u8)candidate[6] - 'A';
                     candidate_key = candidate_key * 13 + (u8)candidate[5] - 'A';
@@ -4991,14 +4960,14 @@ extern "C" {
                     compare = candidate_key < current_key ? 1 : (candidate_key > current_key ? -1 : 0);
                     if (compare == direction) {
                         NuStrCpy(temporary, candidate);
-                        PCByteCopy(start + candidate_length + 1, start, candidate - start);
-                        PCByteCopy(start, temporary, candidate_length + 1);
+                        PCByteCopy(current + candidate_length + 1, current, candidate - current);
+                        PCByteCopy(current, temporary, candidate_length + 1);
                         current_length = candidate_length;
                         current_key = candidate_key;
                     }
                     candidate += candidate_length + 1;
                 }
-                start += current_length + 1;
+                current += current_length + 1;
             }
             return;
         }
@@ -5007,20 +4976,20 @@ extern "C" {
         } else {
             direction = -1;
         }
-        while (start != end) {
-            current_length = NuStrLen(start);
-            candidate = start + NuStrLen(start) + 1;
+        while (current != end) {
+            current_length = NuStrLen(current);
+            candidate = current + NuStrLen(current) + 1;
             while (candidate != end) {
                 candidate_length = NuStrLen(candidate);
-                if (NuStrICmp(start + 7, candidate + 7) == direction) {
+                if (NuStrICmp(current + 7, candidate + 7) == direction) {
                     NuStrCpy(temporary, candidate);
-                    PCByteCopy(start + candidate_length + 1, start, candidate - start);
-                    PCByteCopy(start, temporary, candidate_length + 1);
+                    PCByteCopy(current + candidate_length + 1, current, candidate - current);
+                    PCByteCopy(current, temporary, candidate_length + 1);
                     current_length = candidate_length;
                 }
                 candidate += candidate_length + 1;
             }
-            start += current_length + 1;
+            current += current_length + 1;
         }
     }
 
@@ -5477,8 +5446,8 @@ static void RndrVtxLine3d(NUMTX *matrix, NURND_VERTEX3D *vertices) {
             matrix_copy = *transform;
             transform = &matrix_copy;
         }
-        NuVecMtxTransform(&first, &first, transform);
-        NuVecMtxTransform(&second, &second, transform);
+        EdtoolsallVecMtxTransform(&first, &first, transform);
+        EdtoolsallVecMtxTransform(&second, &second, transform);
     }
     NuRndrLine3dDbg(first.x, first.y, first.z, second.x, second.y, second.z, vertices[0].colour);
 }
@@ -5654,6 +5623,7 @@ extern "C" {
         i32 property_label_width = 0;
         i32 property_value_width = 0;
         i32 item_text_width = 0;
+        i32 height;
         eduicbMenuOpenAllexpanders(menu);
         NuQFntPushCoordinateSystem(NUQFNT_CS_SIXTEENTHS);
         NuQFntSetScale(edui_font, edui_font_scale_x, edui_font_scale_y);
@@ -5671,9 +5641,8 @@ extern "C" {
                 case EDUIITEM_CHECK:
                 case EDUIITEM_TOGGLE:
                     if (item->text != NULL) {
-                        i32 icon_width = (i32)(NuQFntHeight(edui_font) * 1.25) >> 3;
-                        i32 text_width = (i32)NuQFntPrintLenU(edui_font, item->text) >> 4;
-                        item_text_width = icon_width + text_width;
+                        height = (i32)(NuQFntHeight(edui_font) * 1.25) >> 3;
+                        item_text_width = ((i32)NuQFntPrintLenU(edui_font, item->text) >> 4) + height;
                     }
                     break;
                 case EDUIITEM_SLIDER: {
@@ -5708,9 +5677,9 @@ extern "C" {
                 width = item_text_width;
             }
         }
-        i32 h = (i32)NuQFntHeight(edui_font) >> 3;
-        if (width < property_label_width + property_value_width + h) {
-            width = property_label_width + property_value_width + h;
+        height = (i32)NuQFntHeight(edui_font) >> 3;
+        if (width < property_label_width + property_value_width + height) {
+            width = property_label_width + property_value_width + height;
         }
         for (item = menu->first; item != NULL; item = item->next) {
             if (item->type == EDUIITEM_PROP) {
@@ -5795,7 +5764,8 @@ extern "C" i32 eduicbRenderTextPick(eduimenu_s *unused_menu, eduiitem_s *item, i
     item->x = x;
     item->y = y;
     if (picker->editing) {
-        EduiRenderWidth = MAX(height * 10, width);
+        width = MAX(width, height * 10);
+        EduiRenderWidth = width;
         if (picker->keyboard_flags & 2) {
             EduiRndrRect2di(x << 4, y << 3, EduiRenderWidth << 4, (height * 6) << 3, item->colours[2], uimtls[ui_bgmtl]);
         } else {
@@ -5817,9 +5787,8 @@ extern "C" i32 eduicbRenderTextPick(eduimenu_s *unused_menu, eduiitem_s *item, i
         }
         EduiQFntSet(edui_font);
         EduiQFntSetColour(edui_font, item->colours[1]);
-        i32 value_y = ((y + height * row) << 3) + baseline;
-        EduiPrintAlignedText(edui_font, x << 4, value_y, 16, picker->value);
-        EduiRenderTextCursor(picker->value, picker->cursor, x << 4, value_y, item->colours[1] ^ 0xffffff);
+        EduiPrintAlignedText(edui_font, x << 4, ((y + height * row) << 3) + baseline, 16, picker->value);
+        EduiRenderTextCursor(picker->value, picker->cursor, x << 4, ((y + height * row) << 3) + baseline, item->colours[1] ^ 0xffffff);
         ++row;
         if (picker->keyboard_flags & 2) {
             EduiQFntSet(edui_font);
@@ -6138,8 +6107,8 @@ extern "C" {
     static i32 eduicbRenderProp(eduimenu_s *menu, eduiitem_s *item, i32 x, i32 y, i32 width, i32 height) {
         edui_prop_s *property = (edui_prop_s *)item;
         char prefix[256];
-        u32 divider_colours[2];
-        u32 button_colours[2];
+        u32 divider_colours[2] = {0x0ff00000, 0xffffffff};
+        u32 button_colours[2] = {0xff000000, 0xffffffff};
         i32 points[6];
         f32 draw_x = (f32)x;
         f32 draw_y = (f32)y;
@@ -6148,15 +6117,9 @@ extern "C" {
         f32 baseline;
         f64 indent_width;
         f32 indentation;
-        f32 value_x;
-        f32 clip_x;
         i32 depth;
         item->x = x;
         item->y = y;
-        divider_colours[0] = 0x0ff00000;
-        divider_colours[1] = 0xffffffff;
-        button_colours[0] = 0xff000000;
-        button_colours[1] = 0xffffffff;
         if ((EduiPropOverButton(property) && eduiInteractLocked == NULL) || property->button_held) {
             property->button_hover = 1;
         } else {
@@ -6211,8 +6174,9 @@ extern "C" {
             EduiFntPrintScaled(edui_font, draw_x + property->label_width + 2.0f, draw_y + baseline, EDUI_ALIGN_LEFT, eduiPropTextEdit);
             NuStrNCpy(prefix, eduiPropTextEdit, eduiPropTextPos + 1);
             prefix[eduiPropTextPos + 1] = '\0';
-            caret_x = draw_x + property->label_width + 2.0f + NuQFntPrintLenU(edui_font, prefix) * (1.0f / EduiScaleX);
-            EduiDrawLine(caret_x, draw_y, caret_x, draw_y + row_height, 0xff000000, uimtls[0]);
+            caret_x = NuQFntPrintLenU(edui_font, prefix) * (1.0f / EduiScaleX);
+            EduiDrawLine(draw_x + property->label_width + 2.0f + caret_x, draw_y, draw_x + property->label_width + 2.0f + caret_x,
+                         draw_y + row_height, 0xff000000, uimtls[0]);
         } else {
             property->button_size = indent_width;
             property->button_x = draw_x + draw_width - (property->button_size + 1.0f);
@@ -6228,9 +6192,8 @@ extern "C" {
             }
             eduiFntPrintClipEx(edui_font, draw_x + indentation, draw_y + baseline, 16, draw_x - indentation, property->label_width,
                                item->text);
-            value_x = property->button_x - 1.0;
-            clip_x = draw_x + property->label_width;
-            eduiFntPrintClipEx(edui_font, value_x, draw_y + baseline, 32, clip_x, value_x - clip_x, property->property_text);
+            eduiFntPrintClipEx(edui_font, property->button_x - 1.0, draw_y + baseline, 32, draw_x + property->label_width,
+                               property->button_x - 1.0 - (draw_x + property->label_width), property->property_text);
             if (property->button_type == 3 && edui_donotdraw == 0) {
                 NuRndrRect2di((i32)(property->button_x * EduiScaleX), (i32)(property->button_y * EduiScaleY),
                               (i32)(property->button_size * EduiScaleX), (i32)(property->button_size * EduiScaleY), property->button_colour,
@@ -6239,31 +6202,31 @@ extern "C" {
             EduiDrawLineRect(property->button_x, property->button_y, property->button_size, property->button_size, 0xff000000,
                              uimtls[EduiSelectionMaterial]);
             if (property->button_type == 1) {
-                points[0] = (i32)((property->button_x + property->button_size * 0.1f) * EduiScaleX);
-                points[1] = (i32)((property->button_y + property->button_size * 0.1f) * EduiScaleY);
-                points[2] = (i32)((property->button_x + property->button_size * 0.9f) * EduiScaleX);
-                points[3] = (i32)((property->button_y + property->button_size * 0.5) * EduiScaleY);
+                points[0] = EduiScaledX(property->button_x + property->button_size * 0.1f);
+                points[1] = EduiScaledY(property->button_y + property->button_size * 0.1f);
+                points[2] = EduiScaledX(property->button_x + property->button_size * 0.9f);
+                points[3] = EduiScaledY(property->button_y + property->button_size * 0.5);
                 points[4] = points[0];
-                points[5] = (i32)((property->button_y + property->button_size * 0.9f) * EduiScaleY);
+                points[5] = EduiScaledY(property->button_y + property->button_size * 0.9f);
                 if (edui_donotdraw == 0) {
                     NuRndrTriStrip2di(points, NULL, 3, button_colours[property->button_hover], uimtls[0]);
                 }
             }
             if (property->button_type == 2) {
-                points[0] = (i32)((property->button_x + property->button_size * 0.1f) * EduiScaleX);
-                points[1] = (i32)((property->button_y + property->button_size * 0.45f) * EduiScaleY);
-                points[2] = (i32)((property->button_x + property->button_size * 0.5) * EduiScaleX);
-                points[3] = (i32)((property->button_y + property->button_size * 0.1f) * EduiScaleY);
-                points[4] = (i32)((property->button_x + property->button_size * 0.9f) * EduiScaleX);
+                points[0] = EduiScaledX(property->button_x + property->button_size * 0.1f);
+                points[1] = EduiScaledY(property->button_y + property->button_size * 0.45f);
+                points[2] = EduiScaledX(property->button_x + property->button_size * 0.5);
+                points[3] = EduiScaledY(property->button_y + property->button_size * 0.1f);
+                points[4] = EduiScaledX(property->button_x + property->button_size * 0.9f);
                 points[5] = points[1];
                 if (edui_donotdraw == 0) {
                     NuRndrTriStrip2di(points, NULL, 3, button_colours[property->button_hover], uimtls[0]);
                 }
-                points[0] = (i32)((property->button_x + property->button_size * 0.1f) * EduiScaleX);
-                points[1] = (i32)((property->button_y + property->button_size * 0.55f) * EduiScaleY);
-                points[2] = (i32)((property->button_x + property->button_size * 0.5) * EduiScaleX);
-                points[3] = (i32)((property->button_y + property->button_size * 0.9f) * EduiScaleY);
-                points[4] = (i32)((property->button_x + property->button_size * 0.9f) * EduiScaleX);
+                points[0] = EduiScaledX(property->button_x + property->button_size * 0.1f);
+                points[1] = EduiScaledY(property->button_y + property->button_size * 0.55f);
+                points[2] = EduiScaledX(property->button_x + property->button_size * 0.5);
+                points[3] = EduiScaledY(property->button_y + property->button_size * 0.9f);
+                points[4] = EduiScaledX(property->button_x + property->button_size * 0.9f);
                 points[5] = points[1];
                 if (edui_donotdraw == 0) {
                     NuRndrTriStrip2di(points, NULL, 3, button_colours[property->button_hover], uimtls[0]);
@@ -6339,7 +6302,6 @@ extern "C" {
         f32 item_width;
         f32 row_height;
         f32 baseline;
-        f32 text_x;
         i32 depth;
         item->x = x;
         item->y = y;
@@ -6405,8 +6367,8 @@ extern "C" {
                 }
             }
         }
-        text_x = expander->button_x + expander->button_size + 2.0f;
-        eduiFntPrintClipEx(edui_font, text_x, item_y + baseline, 16, text_x, item_width - (expander->button_size - 2.0f), item->text);
+        eduiFntPrintClipEx(edui_font, expander->button_x + expander->button_size + 2.0f, item_y + baseline, 16,
+                           expander->button_x + expander->button_size + 2.0f, item_width - (expander->button_size - 2.0f), item->text);
         return (i32)row_height;
     }
 
@@ -6575,13 +6537,11 @@ extern "C" void eduiMenuRender(eduimenu_s *menu) {
             if (edui_donotdraw == 0) {
                 NuRndrRect2di(x << 4, y << 3, menu->width << 4, height << 3, 0x80000000, uimtls[ui_bgmtl]);
                 if (edui_donotdraw == 0) {
-                    i32 top = (y << 3) + 8;
-                    i32 bottom = ((y + height) << 3) - 16;
-                    NuRndrLine2di((x * 2 + menu->width) << 3, top, ((x * 2 + menu->width) << 3) - ((height - 2) << 4), bottom, 0x80ffffff,
-                                  uimtls[0]);
+                    NuRndrLine2di((x * 2 + menu->width) << 3, (y << 3) + 8, ((x * 2 + menu->width) << 3) - ((height - 2) << 4),
+                                  (y + height - 2) << 3, 0x80ffffff, uimtls[0]);
                     if (edui_donotdraw == 0) {
-                        NuRndrLine2di((x * 2 + menu->width) << 3, top, ((x * 2 + menu->width) << 3) + ((height - 2) << 4), bottom,
-                                      0x80ffffff, uimtls[0]);
+                        NuRndrLine2di((x * 2 + menu->width) << 3, (y << 3) + 8, ((x * 2 + menu->width) << 3) + ((height - 2) << 4),
+                                      (y + height - 2) << 3, 0x80ffffff, uimtls[0]);
                     }
                 }
             }
@@ -6616,12 +6576,11 @@ extern "C" void eduiMenuRender(eduimenu_s *menu) {
                 if (edui_donotdraw == 0) {
                     NuRndrRect2di(x << 4, y << 3, menu->width << 4, height << 3, 0x80000000, uimtls[ui_bgmtl]);
                     if (edui_donotdraw == 0) {
-                        i32 top = (y << 3) + 8;
                         NuRndrLine2di((x * 2 + menu->width) << 3, (y + height - 2) << 3, ((x * 2 + menu->width) << 3) - ((height - 2) << 4),
-                                      top, 0x80ffffff, uimtls[0]);
+                                      (y << 3) + 8, 0x80ffffff, uimtls[0]);
                         if (edui_donotdraw == 0) {
                             NuRndrLine2di((x * 2 + menu->width) << 3, (y + height - 2) << 3,
-                                          ((x * 2 + menu->width) << 3) + ((height - 2) << 4), top, 0x80ffffff, uimtls[0]);
+                                          ((x * 2 + menu->width) << 3) + ((height - 2) << 4), (y << 3) + 8, 0x80ffffff, uimtls[0]);
                         }
                     }
                 }
@@ -7339,14 +7298,13 @@ extern "C" void cbgpcfgCopy(eduimenu_s *menu, eduiitem_s *item, u32 value) {
     edui_gradient_pick_s *picker = (edui_gradient_pick_s *)item->data_ptr;
     edui_gradient_node_s *stage = picker->selected_stage;
     if (stage != NULL) {
-        i32 type = item->type;
-        if (type == EDUIITEM_GRAD_PICK) {
-            EduiColourClipboard.hue = stage->hue;
-            EduiColourClipboard.saturation = stage->saturation;
-            EduiColourClipboard.value = stage->value;
+        if (item->type == EDUIITEM_GRAD_PICK) {
+            cliph = picker->selected_stage->hue;
+            clips = picker->selected_stage->saturation;
+            clipv = picker->selected_stage->value;
         }
-        if (type == EDUIITEM_GREY_GRAD_PICK) {
-            EduiColourClipboard.gray = stage->value;
+        if (item->type == EDUIITEM_GREY_GRAD_PICK) {
+            clipg = picker->selected_stage->value;
         }
         if (picker->copy != NULL) {
             picker->copy(menu, item, value);
@@ -7361,10 +7319,10 @@ extern "C" void cbgpcfgPaste(eduimenu_s *menu, eduiitem_s *item, u32 value) {
     edui_gradient_node_s *stage = picker->selected_stage;
     if (stage != NULL) {
         if (item->type == EDUIITEM_GRAD_PICK) {
-            eduiGradStageSetHSV(stage, EduiColourClipboard.hue, EduiColourClipboard.saturation, EduiColourClipboard.value);
+            eduiGradStageSetHSV(stage, cliph, clips, clipv);
         }
         if (item->type == EDUIITEM_GREY_GRAD_PICK) {
-            eduiGradStageSetHSV(picker->selected_stage, 0.0f, 0.0f, EduiColourClipboard.gray);
+            eduiGradStageSetHSV(picker->selected_stage, 0.0f, 0.0f, clipg);
         }
         if (picker->paste != NULL) {
             picker->paste(menu, item, value);

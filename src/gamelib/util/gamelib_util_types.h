@@ -25,7 +25,21 @@ struct VirtualStackAllocator { // size 0x10
     void setExternalMemoryPool(void *, u32);
     void TakeFrom(VirtualStackAllocator &parent, u32 size);
     i32 GetUsed2() const;
+
+    void *Alloc(u32 size) {
+        u8 *memory = cursor;
+        cursor += size;
+        return memory;
+    }
+
+    void Reset() {
+        cursor = base;
+    }
 };
+
+inline void *operator new(u32 size, VirtualStackAllocator &allocator) {
+    return allocator.Alloc(size);
+}
 
 #endif
 #ifdef __cplusplus
@@ -121,6 +135,7 @@ template <typename T, u32 COUNT> struct TPool {
     T *Allocate() {
         for (T *entry = Begin(); entry != End(); ++entry) {
             if (entry->references <= 0) {
+                entry->~T();
                 entry->references = 1;
                 return entry;
             }
@@ -140,6 +155,9 @@ struct NETMESSAGE { // size 0x10
         MessageData() : references(0) {
         }
 
+        ~MessageData() {
+        }
+
         u8 *GetBytes() {
             return bytes;
         }
@@ -156,6 +174,7 @@ struct NETMESSAGE { // size 0x10
             }
         }
 
+        i32 GetCapacity() const;
         i32 IsReferenced() const;
         MessageData *AcquireFirstReference();
     };
@@ -171,11 +190,6 @@ struct NETMESSAGE { // size 0x10
         read_offset = offset;
         write_offset = offset;
         swap_endianness = 1;
-    }
-
-    /* Leaves the message unset; FtpFile embeds one and its constructor does
-     * not touch it. */
-    NETMESSAGE() {
     }
 
     NETMESSAGE(const NETMESSAGE &other) {
@@ -331,13 +345,6 @@ struct NETMESSAGE { // size 0x10
     }
 
     /* Prepend writes go in front of the unread data (used to add headers). */
-    void Prepend8(u8 value) {
-        if (data != NULL) {
-            read_offset--;
-            PCByteCopy(data->GetBytes() + read_offset, &value, 1);
-        }
-    }
-
     void Prepend16(const i16 &value) {
         if (data != NULL) {
             read_offset -= 2;
@@ -349,15 +356,17 @@ struct NETMESSAGE { // size 0x10
     }
 
     void Read8(u8 &value) {
+        u32 offset = read_offset;
         if (data != NULL) {
-            PCByteCopy(&value, data->GetBytes() + read_offset, 1);
+            PCByteCopy(&value, data->GetBytes() + offset, 1);
             read_offset++;
         }
     }
 
     void Read16(i16 &value) {
+        u32 offset = read_offset;
         if (data != NULL) {
-            PCByteCopy(&value, data->GetBytes() + read_offset, 2);
+            PCByteCopy(&value, data->GetBytes() + offset, 2);
             if (swap_endianness) {
                 EdFileSwapEndianess16(&value);
             }
@@ -366,8 +375,9 @@ struct NETMESSAGE { // size 0x10
     }
 
     void Read16(u16 &value) {
+        u32 offset = read_offset;
         if (data != NULL) {
-            PCByteCopy(&value, data->GetBytes() + read_offset, 2);
+            PCByteCopy(&value, data->GetBytes() + offset, 2);
             if (swap_endianness) {
                 EdFileSwapEndianess16(&value);
             }
@@ -376,8 +386,9 @@ struct NETMESSAGE { // size 0x10
     }
 
     void Read32(i32 &value) {
+        u32 offset = read_offset;
         if (data != NULL) {
-            PCByteCopy(&value, data->GetBytes() + read_offset, 4);
+            PCByteCopy(&value, data->GetBytes() + offset, 4);
             if (swap_endianness) {
                 EdFileSwapEndianess32(&value);
             }
@@ -406,7 +417,7 @@ extern "C" {
 #endif
 #ifdef __cplusplus
 
-class V2Peer { // size 0x2a0
+class V2Peer : public CSListLink<V2Peer> { // size 0x2a0
   public:
     virtual ~V2Peer();
     virtual void Disconnect();
@@ -415,8 +426,6 @@ class V2Peer { // size 0x2a0
     virtual void unknown_slot_10();
     virtual i32 GetAvailableMessages();
 
-    V2Peer *next;        // 0x004
-    V2Peer *prev;        // 0x008
     u8 local;            // 0x00c
     u8 unknown_0d[3];    // 0x00d
     NetStats stats;      // 0x010
@@ -433,27 +442,6 @@ class V2Peer { // size 0x2a0
 #endif
 
 #ifdef __cplusplus
-
-class V2HostList {
-  public:
-    V2HostList();
-    i32 GetCount();
-
-    V2Peer *head;
-    V2Peer *tail;
-    i32 count;
-};
-
-class V2PeerList {
-  public:
-    V2PeerList();
-    void Remove(V2Peer *peer);
-    i32 GetCount();
-
-    V2Peer *head;
-    V2Peer *tail;
-    i32 count;
-};
 
 /* Listener interface registered with a NetTransporter. The
  * default bodies are emitted at 0x53d1b0-0x53d240 and 0x53d670. */
@@ -543,29 +531,8 @@ class NetTransporter : public NetTransporterInterface { // size 0x10
     NetTransportList clients; // 0x4
 };
 
-/* One file transfer slot of the NetFtpManager (0xb0 bytes). */
-struct FtpFile { // size 0xb0
-
-    FtpFile() {
-        transfer = 0;
-    }
-
-    bool InUse() const {
-        return transfer > 0;
-    }
-
-    void Close() {
-        if (InUse() && message.data != NULL) {
-            NETMESSAGE::MessageData *data = message.data;
-            if (data->references > 1) {
-                data->references--;
-            } else {
-                data->references = 0;
-            }
-        }
-        transfer = 0;
-    }
-
+/* One file transfer of the NetFtpManager. */
+struct FtpFile { // size 0xac
     i32 CompareAddress(const NetAddress &other) const;
     i32 MatchesAddress(const NetAddress &other) const;
     const u32 *GetAddress() const;
@@ -589,37 +556,79 @@ struct FtpFile { // size 0xb0
     i32 capacity;       // 0x94
     i32 transferred;    // 0x98
     NETMESSAGE message; // 0x9c
-    u32 transfer;       // 0xac
 };
 
-/* The manager's 32 transfer slots. Retail destroys them through a separate
- * destructor (0x617790) that closes every slot still in use. */
+/* The address of a slot's storage, read as the transfer that is kept there. */
+union FtpFileAddress { // size 0x4
+    const u32 *storage;
+    FtpFile *file;
+};
+
+/* Storage for one transfer. The transfer is created and destroyed by hand while the slot lives on. */
+struct FtpFileSlot { // size 0xb0
+
+    FtpFileSlot() {
+        used = 0;
+    }
+
+    bool InUse() const {
+        return used > 0;
+    }
+
+    FtpFile *GetFile() {
+        FtpFileAddress address;
+        address.storage = storage;
+        return address.file;
+    }
+
+    const FtpFile *GetFile() const {
+        FtpFileAddress address;
+        address.storage = storage;
+        return address.file;
+    }
+
+    void Close() {
+        if (InUse()) {
+            GetFile()->~FtpFile();
+        }
+        used = 0;
+    }
+
+    u32 storage[sizeof(FtpFile) / sizeof(u32)]; // 0x00
+    u32 used;                                   // 0xac
+};
+
+/* The manager's 32 transfer slots. */
 struct FtpFileArray {
     ~FtpFileArray() {
-        for (FtpFile *file = items; file != items + 32; ++file) {
-            if (file->InUse()) {
-                file->Close();
+        Clear();
+    }
+
+    void Clear() {
+        for (FtpFileSlot *slot = items; slot != items + 32; ++slot) {
+            if (slot->InUse()) {
+                slot->Close();
             }
         }
     }
 
-    FtpFile *ItemsBegin() {
+    FtpFileSlot *ItemsBegin() {
         return items;
     }
 
-    const FtpFile *ItemsBeginConst() const {
+    const FtpFileSlot *ItemsBeginConst() const {
         return items;
     }
 
-    FtpFile *ItemsEnd() {
+    FtpFileSlot *ItemsEnd() {
         return items + 32;
     }
 
-    const FtpFile *ItemsEndConst() const {
+    const FtpFileSlot *ItemsEndConst() const {
         return items + 32;
     }
 
-    FtpFile items[32];
+    FtpFileSlot items[32];
 };
 
 /* File transfer listener on channel 2 (TTNetwork+0x2178). */
@@ -638,7 +647,7 @@ class NetFtpManager : public NetListenerInterface { // size 0x1608
     void Update();
     FtpFile *FindTransfer(const char *name, const NetAddress &address, i32 direction);
     const FtpFile *FindTransfer(const char *name, const NetAddress &address, i32 direction) const;
-    const FtpFile *GetTransfers() const;
+    const FtpFileSlot *GetTransfers() const;
     void SetTransferId(i32 value);
 
     FtpFileArray files; // 0x0004
@@ -1007,27 +1016,27 @@ class V2SessionManager { // size 0x2c0
     void Reset();
     void RemoveAllPeers(i32 reason);
 
-    i32 state;             // 0x004
-    u32 unknown_08[3];     // 0x008
-    char name[0x20];       // 0x014
-    i32 error;             // 0x034
-    i32 host_visibility;   // 0x038
-    i32 num_local_players; // 0x03c
-    i32 slot_mode;         // 0x040
-    i32 local_slot;        // 0x044
-    i32 player_slots[8];   // 0x048
-    f32 timer_68;          // 0x068
-    f32 timer_6c;          // 0x06c
-    u32 unknown_70;        // 0x070
-    f32 timer_74;          // 0x074
-    u8 joining;            // 0x078
-    u8 unknown_79[3];      // 0x079
-    i32 host_lost;         // 0x07c
-    u32 unknown_80;        // 0x080
-    V2Peer *local_peer;    // 0x084
-    V2HostList host_list;  // 0x088
-    V2PeerList peer_list;  // 0x094
-    NetStats stats;        // 0x0a0
+    i32 state;                 // 0x004
+    u32 unknown_08[3];         // 0x008
+    char name[0x20];           // 0x014
+    i32 error;                 // 0x034
+    i32 host_visibility;       // 0x038
+    i32 num_local_players;     // 0x03c
+    i32 slot_mode;             // 0x040
+    i32 local_slot;            // 0x044
+    i32 player_slots[8];       // 0x048
+    f32 timer_68;              // 0x068
+    f32 timer_6c;              // 0x06c
+    u32 unknown_70;            // 0x070
+    f32 timer_74;              // 0x074
+    u8 joining;                // 0x078
+    u8 unknown_79[3];          // 0x079
+    i32 host_lost;             // 0x07c
+    u32 unknown_80;            // 0x080
+    V2Peer *local_peer;        // 0x084
+    CSList<NetHost> host_list; // 0x088
+    CSList<V2Peer> peer_list;  // 0x094
+    NetStats stats;            // 0x0a0
 
     static V2SessionManager *GetInstance() {
         return mpSessionManager;
@@ -1039,7 +1048,7 @@ class V2SessionManager { // size 0x2c0
     }
 
     V2Peer *GetFirstPeer() {
-        return peer_list.head;
+        return peer_list.First();
     }
 
     NetStats *GetStats() {

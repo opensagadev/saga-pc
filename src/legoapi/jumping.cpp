@@ -1,3 +1,4 @@
+#include <new>
 #include "gameapi/ai/aisys/aisys.h"
 #include "globals.h"
 #include "legoapi/actions/combat/fighting.h"
@@ -28,6 +29,9 @@
 #include "nu2api/numath/numtx.h"
 #include "nu2api/numath/nutrig.h"
 #include "nu2api/numath/nuvec.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static i32 BigJump_JumpAction_Default(GAMEOBJECT *object);
 static i32 BigJump_LandAction_Default(GAMEOBJECT *object);
@@ -993,23 +997,4 @@ void BigJumpCode(GAMEOBJECT *object) {
     if (object->player.character_context != CHARACTER_CONTEXT_NONE) {
         object->ai_packet.flags |= AIPACKET_KEEP_PATH_POS;
     }
-}
-
-extern "C" void fun_005644b0() {
-}
-
-FADETYPE_VALUE Fade::GetFadeType() const {
-    return FADE_TYPE_SCREEN;
-}
-
-FADETYPE_VALUE FadeWipe::GetFadeType() const {
-    return FADE_TYPE_WIPE;
-}
-
-FADETYPE_VALUE FadeStillWipe::GetFadeType() const {
-    return FADE_TYPE_STILL_WIPE;
-}
-
-FADETYPE_VALUE FadeStill::GetFadeType() const {
-    return FADE_TYPE_STILL;
 }

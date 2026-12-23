@@ -91,6 +91,10 @@ static f32 APIObjectSafeDivide(f32 a, f32 b) {
     return a / b;
 }
 
+static void APIObjectVecZero(NUVEC *v) {
+    v->x = v->y = v->z = 0.0f;
+}
+
 f32 AnimEndFrame(CHARACTER_MODEL_LAYERS *model, i32 animation) {
     if (animation != -1 && model->model_data_b[animation] != NULL) {
         return NuAnimEndFrame(model->model_data_b[animation]);
@@ -2235,12 +2239,9 @@ void RootFnY(NUMTX *matrix, void *data, NUVEC *source_root, NUVEC *target_root, 
 void BlendRootFn(NUMTX *matrix, void *data, NUVEC *source_root, NUVEC *target_root, NUVEC *root_delta, f32 blend) {
     GAMEOBJECT *object;
     NUVEC blended_offset;
-    NUVEC source_motion;
-    NUVEC target_motion;
-    NUVEC source_position;
-    NUVEC target_position;
-    NUVEC source_offset;
-    NUVEC target_offset;
+    NUVEC root_motion[2];
+    NUVEC root_position[2];
+    NUVEC root_offsets[2];
 
     object = data;
 
@@ -2252,32 +2253,32 @@ void BlendRootFn(NUMTX *matrix, void *data, NUVEC *source_root, NUVEC *target_ro
             object->previous_animation_root_info = object->character_model->animation_configs[object->anim_packet.blend_source_animation];
         }
 
-        source_motion.x = source_root->x - object->previous_animation_root.x;
+        root_motion[0].x = source_root->x - object->previous_animation_root.x;
         if ((object->character_model->animation_configs[object->anim_packet.blend_source_animation]->flags & 0x200) != 0) {
-            source_motion.y = source_root->y - object->previous_animation_root.y;
+            root_motion[0].y = source_root->y - object->previous_animation_root.y;
         } else {
-            source_motion.y = 0.0f;
+            root_motion[0].y = 0.0f;
         }
-        source_motion.z = source_root->z - object->previous_animation_root.z;
+        root_motion[0].z = source_root->z - object->previous_animation_root.z;
         object->previous_animation_root = *source_root;
 
-        source_position.x = 0.0f;
-        source_position.y = (object->character_model->animation_configs[object->anim_packet.blend_source_animation]->flags & 0x200) != 0
-                                ? 0.0f
-                                : source_root->y;
-        source_position.z = 0.0f;
+        root_position[0].x = 0.0f;
+        if ((object->character_model->animation_configs[object->anim_packet.blend_source_animation]->flags & 0x200) != 0) {
+            root_position[0].y = 0.0f;
+        } else {
+            root_position[0].y = source_root->y;
+        }
+        root_position[0].z = 0.0f;
         object->previous_animation_root_time = object->anim_packet.blend_source_time;
     } else {
-        source_motion.x = 0.0f;
-        source_motion.y = 0.0f;
-        source_motion.z = 0.0f;
-        source_position = *source_root;
+        APIObjectVecZero(&root_motion[0]);
+        root_position[0] = *source_root;
         object->previous_animation_root_time = FLT_MAX;
     }
 
-    source_offset.x = object->character_model->animation_configs[object->anim_packet.blend_source_animation]->root_translation.x;
-    source_offset.y = object->character_model->animation_configs[object->anim_packet.blend_source_animation]->root_translation.y;
-    source_offset.z = object->character_model->animation_configs[object->anim_packet.blend_source_animation]->root_translation.z;
+    root_offsets[0].x = object->character_model->animation_configs[object->anim_packet.blend_source_animation]->root_translation.x;
+    root_offsets[0].y = object->character_model->animation_configs[object->anim_packet.blend_source_animation]->root_translation.y;
+    root_offsets[0].z = object->character_model->animation_configs[object->anim_packet.blend_source_animation]->root_translation.z;
 
     if ((object->character_model->animation_configs[object->anim_packet.blend_target_animation]->flags & CHARANIM_TRANSLATE) != 0) {
         if (object->previous_blend_target_root_time > object->anim_packet.blend_target_time ||
@@ -2288,49 +2289,49 @@ void BlendRootFn(NUMTX *matrix, void *data, NUVEC *source_root, NUVEC *target_ro
                 object->character_model->animation_configs[object->anim_packet.blend_target_animation];
         }
 
-        target_motion.x = target_root->x - object->previous_blend_target_root.x;
+        root_motion[1].x = target_root->x - object->previous_blend_target_root.x;
         if ((object->character_model->animation_configs[object->anim_packet.blend_target_animation]->flags & 0x200) != 0) {
-            target_motion.y = target_root->y - object->previous_blend_target_root.y;
+            root_motion[1].y = target_root->y - object->previous_blend_target_root.y;
         } else {
-            target_motion.y = 0.0f;
+            root_motion[1].y = 0.0f;
         }
-        target_motion.z = target_root->z - object->previous_blend_target_root.z;
+        root_motion[1].z = target_root->z - object->previous_blend_target_root.z;
         object->previous_blend_target_root = *target_root;
 
-        target_position.x = 0.0f;
-        target_position.y = (object->character_model->animation_configs[object->anim_packet.blend_target_animation]->flags & 0x200) != 0
-                                ? 0.0f
-                                : target_root->y;
-        target_position.z = 0.0f;
+        root_position[1].x = 0.0f;
+        if ((object->character_model->animation_configs[object->anim_packet.blend_target_animation]->flags & 0x200) != 0) {
+            root_position[1].y = 0.0f;
+        } else {
+            root_position[1].y = target_root->y;
+        }
+        root_position[1].z = 0.0f;
         object->previous_blend_target_root_time = object->anim_packet.blend_target_time;
     } else {
-        target_motion.x = 0.0f;
-        target_motion.y = 0.0f;
-        target_motion.z = 0.0f;
-        target_position = *target_root;
+        APIObjectVecZero(&root_motion[1]);
+        root_position[1] = *target_root;
         object->previous_blend_target_root_time = FLT_MAX;
     }
 
-    target_offset.x = object->character_model->animation_configs[object->anim_packet.blend_target_animation]->root_translation.x;
-    target_offset.y = object->character_model->animation_configs[object->anim_packet.blend_target_animation]->root_translation.y;
-    target_offset.z = object->character_model->animation_configs[object->anim_packet.blend_target_animation]->root_translation.z;
-    NuVecLerp(&matrix->translation, &target_position, &source_position, blend);
+    root_offsets[1].x = object->character_model->animation_configs[object->anim_packet.blend_target_animation]->root_translation.x;
+    root_offsets[1].y = object->character_model->animation_configs[object->anim_packet.blend_target_animation]->root_translation.y;
+    root_offsets[1].z = object->character_model->animation_configs[object->anim_packet.blend_target_animation]->root_translation.z;
+    NuVecLerp(&matrix->translation, &root_position[1], &root_position[0], blend);
 
-    NuVecLerp(&blended_offset, &target_offset, &source_offset, blend);
+    NuVecLerp(&blended_offset, &root_offsets[1], &root_offsets[0], blend);
     root_delta->x += blended_offset.x;
-    root_delta->y = blended_offset.y + root_delta->y;
+    root_delta->y += blended_offset.y;
     root_delta->z += blended_offset.z;
     NuMtxTranslate(matrix, root_delta);
 
-    NuVecMtxRotate(&source_motion, &source_motion, &object->transform);
+    NuVecMtxRotate(&root_motion[0], &root_motion[0], &object->transform);
     if ((object->character_model->animation_configs[object->anim_packet.blend_source_animation]->flags & 0x200) == 0) {
-        source_motion.y = 0.0f;
+        root_motion[0].y = 0.0f;
     }
-    NuVecMtxRotate(&target_motion, &target_motion, &object->transform);
+    NuVecMtxRotate(&root_motion[1], &root_motion[1], &object->transform);
     if ((object->character_model->animation_configs[object->anim_packet.blend_target_animation]->flags & 0x200) == 0) {
-        target_motion.y = 0.0f;
+        root_motion[1].y = 0.0f;
     }
-    NuVecLerp(&object->animation_root_delta, &target_motion, &source_motion, blend);
+    NuVecLerp(&object->animation_root_delta, &root_motion[1], &root_motion[0], blend);
 
     if (((object->character_model->animation_configs[object->anim_packet.blend_source_animation]->flags & 0x200) != 0 ||
          (object->character_model->animation_configs[object->anim_packet.blend_target_animation]->flags & 0x200) != 0) &&
@@ -2440,8 +2441,8 @@ i32 APIDrawCharacterModel(CHARACTER_MODEL_LAYERS *model, APICHARACTERDATA *chara
                           f32 frame_time, NUMTX *output_matrices, void (*footprint_callback)(void *, GAMEOBJECT *, i32, i32),
                           APIDEBRISSYS *debris_sys) {
     i32 result;
-    i32 evaluate_only = 0;
     DWA_WEIGHT_BLOCK **dwa = NULL;
+    i32 evaluate_only = 0;
 
     drawcharactermodel_locatorsupdated = 0;
     if (model == NULL) {
@@ -2495,7 +2496,6 @@ i32 APIDrawCharacterModel(CHARACTER_MODEL_LAYERS *model, APICHARACTERDATA *chara
         NUVEC bounds_max;
         i16 render_indices[32];
         i32 render_count;
-        i32 evaluated;
         i32 render_flags;
 
         bounds_min = model->hierarchy->bounds_min;
@@ -2519,117 +2519,99 @@ i32 APIDrawCharacterModel(CHARACTER_MODEL_LAYERS *model, APICHARACTERDATA *chara
         }
 
         if (evaluate_only == 0) {
-            if (animation != NULL && drawcharactermodel_nobsa == 0 && drawcharactermodel_restpose == 0) {
-                if (animation->blending != 0 && animation->blend_source_animation >= 0 &&
-                    animation->blend_source_animation < apicharsys->model_id_capacity &&
-                    model->model_data_c[animation->blend_source_animation] != NULL && animation->blend_target_animation >= 0 &&
-                    animation->blend_target_animation < apicharsys->model_id_capacity &&
-                    model->model_data_c[animation->blend_target_animation] != NULL) {
-                    dwa = NuHGobjEvalDwaBlend2(render_count, render_indices, model->model_data_c[animation->blend_source_animation],
-                                               animation->blend_source_time, model->model_data_c[animation->blend_target_animation],
-                                               animation->blend_target_time, animation->blend_elapsed / animation->blend_duration);
-                } else if (animation->blending != 0 && animation->blend_target_animation >= 0 &&
-                           animation->blend_target_animation < apicharsys->model_id_capacity &&
-                           model->model_data_c[animation->blend_target_animation] != NULL) {
-                    dwa = NuHGobjEvalDwa2(render_count, render_indices, model->model_data_c[animation->blend_target_animation],
-                                          animation->blend_target_time);
-                } else if (animation->blending != 0 && animation->blend_source_animation >= 0 &&
-                           animation->blend_source_animation < apicharsys->model_id_capacity &&
-                           model->model_data_c[animation->blend_source_animation] != NULL) {
-                    dwa = NuHGobjEvalDwa2(render_count, render_indices, model->model_data_c[animation->blend_source_animation],
-                                          animation->blend_source_time);
-                } else if (animation->blending == 0 && animation->animation_index >= 0 &&
-                           animation->animation_index < apicharsys->model_id_capacity &&
-                           model->model_data_c[animation->animation_index] != NULL) {
-                    dwa = NuHGobjEvalDwa2(render_count, render_indices, model->model_data_c[animation->animation_index],
-                                          animation->current_time);
-                } else {
-                    dwa = NULL;
-                }
+            if (animation != NULL && drawcharactermodel_nobsa == 0 && drawcharactermodel_restpose == 0 && animation->blending != 0 &&
+                animation->blend_source_animation >= 0 && animation->blend_source_animation < apicharsys->model_id_capacity &&
+                model->model_data_c[animation->blend_source_animation] != NULL && animation->blend_target_animation >= 0 &&
+                animation->blend_target_animation < apicharsys->model_id_capacity &&
+                model->model_data_c[animation->blend_target_animation] != NULL) {
+                dwa = NuHGobjEvalDwaBlend2(render_count, render_indices, model->model_data_c[animation->blend_source_animation],
+                                           animation->blend_source_time, model->model_data_c[animation->blend_target_animation],
+                                           animation->blend_target_time, animation->blend_elapsed / animation->blend_duration);
+            } else if (animation != NULL && drawcharactermodel_nobsa == 0 && drawcharactermodel_restpose == 0 && animation->blending != 0 &&
+                       animation->blend_target_animation >= 0 && animation->blend_target_animation < apicharsys->model_id_capacity &&
+                       model->model_data_c[animation->blend_target_animation] != NULL) {
+                dwa = NuHGobjEvalDwa2(render_count, render_indices, model->model_data_c[animation->blend_target_animation],
+                                      animation->blend_target_time);
+            } else if (animation != NULL && drawcharactermodel_nobsa == 0 && drawcharactermodel_restpose == 0 && animation->blending != 0 &&
+                       animation->blend_source_animation >= 0 && animation->blend_source_animation < apicharsys->model_id_capacity &&
+                       model->model_data_c[animation->blend_source_animation] != NULL) {
+                dwa = NuHGobjEvalDwa2(render_count, render_indices, model->model_data_c[animation->blend_source_animation],
+                                      animation->blend_source_time);
+            } else if (animation != NULL && drawcharactermodel_nobsa == 0 && drawcharactermodel_restpose == 0 && animation->blending == 0 &&
+                       animation->animation_index >= 0 && animation->animation_index < apicharsys->model_id_capacity &&
+                       model->model_data_c[animation->animation_index] != NULL) {
+                dwa =
+                    NuHGobjEvalDwa2(render_count, render_indices, model->model_data_c[animation->animation_index], animation->current_time);
             } else {
                 dwa = NULL;
             }
         }
 
-        evaluated = 0;
-        if (animation != NULL && drawcharactermodel_noani == 0 && drawcharactermodel_restpose == 0) {
-            if (animation->overlay_animation != ACTION_NONE) {
-                if (animation->requested_animation >= 0 && animation->requested_animation < apicharsys->model_id_capacity &&
-                    model->model_data_b[animation->requested_animation] != NULL && animation->overlay_animation >= 0 &&
-                    animation->overlay_animation < apicharsys->model_id_capacity &&
-                    model->model_data_b[animation->overlay_animation] != NULL) {
-                    NuHGobjEvalAnimBlend2(model->hierarchy, model->model_data_b[animation->requested_animation],
-                                          animation->blend_source_time, model->model_data_b[animation->overlay_animation],
-                                          animation->blend_source_time, ((PC_ANIMATION_RENDER_VIEW *)(animation))->overlay_weight,
-                                          joint_override_count, joint_overrides, output_matrices);
-                    evaluated = 1;
-                }
-            } else if (animation->blending != 0 && animation->blend_source_animation >= 0 &&
-                       animation->blend_source_animation < apicharsys->model_id_capacity &&
-                       model->model_data_b[animation->blend_source_animation] != NULL && animation->blend_target_animation >= 0 &&
-                       animation->blend_target_animation < apicharsys->model_id_capacity &&
-                       model->model_data_b[animation->blend_target_animation] != NULL) {
-                if ((model->animation_configs[animation->blend_source_animation]->flags & CHARANIM_TRANSLATE) != 0 ||
-                    (model->animation_configs[animation->blend_target_animation]->flags & CHARANIM_TRANSLATE) != 0) {
-                    NuHGobjEvalAnimBlend2Root(model->hierarchy, model->model_data_b[animation->blend_source_animation],
-                                              animation->blend_source_time, model->model_data_b[animation->blend_target_animation],
-                                              animation->blend_target_time, animation->blend_elapsed / animation->blend_duration,
-                                              joint_override_count, joint_overrides, output_matrices, BlendRootFn, object);
-                } else {
-                    NuHGobjEvalAnimBlend2(model->hierarchy, model->model_data_b[animation->blend_source_animation],
+        if (animation != NULL && drawcharactermodel_noani == 0 && drawcharactermodel_restpose == 0 &&
+            animation->overlay_animation != ACTION_NONE) {
+            if (animation->requested_animation >= 0 && animation->requested_animation < apicharsys->model_id_capacity &&
+                model->model_data_b[animation->requested_animation] != NULL && animation->overlay_animation >= 0 &&
+                animation->overlay_animation < apicharsys->model_id_capacity && model->model_data_b[animation->overlay_animation] != NULL) {
+                NuHGobjEvalAnimBlend2(model->hierarchy, model->model_data_b[animation->requested_animation], animation->blend_source_time,
+                                      model->model_data_b[animation->overlay_animation], animation->blend_source_time,
+                                      ((PC_ANIMATION_RENDER_VIEW *)(animation))->overlay_weight, joint_override_count, joint_overrides,
+                                      output_matrices);
+            } else {
+                NuHGobjEval(model->hierarchy, joint_override_count, joint_overrides, output_matrices);
+            }
+        } else if (animation != NULL && drawcharactermodel_noani == 0 && drawcharactermodel_restpose == 0 && animation->blending != 0 &&
+                   animation->blend_source_animation >= 0 && animation->blend_source_animation < apicharsys->model_id_capacity &&
+                   model->model_data_b[animation->blend_source_animation] != NULL && animation->blend_target_animation >= 0 &&
+                   animation->blend_target_animation < apicharsys->model_id_capacity &&
+                   model->model_data_b[animation->blend_target_animation] != NULL) {
+            if ((model->animation_configs[animation->blend_source_animation]->flags & CHARANIM_TRANSLATE) != 0 ||
+                (model->animation_configs[animation->blend_target_animation]->flags & CHARANIM_TRANSLATE) != 0) {
+                NuHGobjEvalAnimBlend2Root(model->hierarchy, model->model_data_b[animation->blend_source_animation],
                                           animation->blend_source_time, model->model_data_b[animation->blend_target_animation],
                                           animation->blend_target_time, animation->blend_elapsed / animation->blend_duration,
-                                          joint_override_count, joint_overrides, output_matrices);
-                }
-                evaluated = 1;
-            } else if (animation->blending != 0 && animation->blend_target_animation >= 0 &&
-                       animation->blend_target_animation < apicharsys->model_id_capacity &&
-                       model->model_data_b[animation->blend_target_animation] != NULL) {
-                CHARACTERANIM_CONFIG *selected;
-
-                selected = model->animation_configs[animation->blend_target_animation];
-                if ((selected->flags & CHARANIM_TRANSLATE) != 0) {
-                    NuHGobjEvalAnim2Root(model->hierarchy, model->model_data_b[animation->blend_target_animation],
-                                         animation->blend_target_time, joint_override_count, joint_overrides, output_matrices,
-                                         (selected->flags & 0x200) != 0 ? RootFnY : RootFn, object);
-                } else {
-                    NuHGobjEvalAnim2(model->hierarchy, model->model_data_b[animation->blend_target_animation], animation->blend_target_time,
-                                     joint_override_count, joint_overrides, output_matrices);
-                }
-                evaluated = 1;
-            } else if (animation->blending != 0 && animation->blend_source_animation >= 0 &&
-                       animation->blend_source_animation < apicharsys->model_id_capacity &&
-                       model->model_data_b[animation->blend_source_animation] != NULL) {
-                CHARACTERANIM_CONFIG *selected;
-
-                selected = model->animation_configs[animation->blend_source_animation];
-                if ((selected->flags & CHARANIM_TRANSLATE) != 0) {
-                    NuHGobjEvalAnim2Root(model->hierarchy, model->model_data_b[animation->blend_source_animation],
-                                         animation->blend_source_time, joint_override_count, joint_overrides, output_matrices,
-                                         (selected->flags & 0x200) != 0 ? RootFnY : RootFn, object);
-                } else {
-                    NuHGobjEvalAnim2(model->hierarchy, model->model_data_b[animation->blend_source_animation], animation->blend_source_time,
-                                     joint_override_count, joint_overrides, output_matrices);
-                }
-                evaluated = 1;
-            } else if (animation->blending == 0 && animation->animation_index >= 0 &&
-                       animation->animation_index < apicharsys->model_id_capacity &&
-                       model->model_data_b[animation->animation_index] != NULL) {
-                CHARACTERANIM_CONFIG *selected;
-
-                selected = model->animation_configs[animation->animation_index];
-                if ((selected->flags & CHARANIM_TRANSLATE) != 0) {
-                    NuHGobjEvalAnim2Root(model->hierarchy, model->model_data_b[animation->animation_index], animation->current_time,
-                                         joint_override_count, joint_overrides, output_matrices,
-                                         (selected->flags & 0x200) != 0 ? RootFnY : RootFn, object);
-                } else {
-                    NuHGobjEvalAnim2(model->hierarchy, model->model_data_b[animation->animation_index], animation->current_time,
-                                     joint_override_count, joint_overrides, output_matrices);
-                }
-                evaluated = 1;
+                                          joint_override_count, joint_overrides, output_matrices, BlendRootFn, object);
+            } else {
+                NuHGobjEvalAnimBlend2(model->hierarchy, model->model_data_b[animation->blend_source_animation],
+                                      animation->blend_source_time, model->model_data_b[animation->blend_target_animation],
+                                      animation->blend_target_time, animation->blend_elapsed / animation->blend_duration,
+                                      joint_override_count, joint_overrides, output_matrices);
             }
-        }
-        if (!evaluated) {
+        } else if (animation != NULL && drawcharactermodel_noani == 0 && drawcharactermodel_restpose == 0 && animation->blending != 0 &&
+                   animation->blend_target_animation >= 0 && animation->blend_target_animation < apicharsys->model_id_capacity &&
+                   model->model_data_b[animation->blend_target_animation] != NULL) {
+            if ((model->animation_configs[animation->blend_target_animation]->flags & CHARANIM_TRANSLATE) != 0) {
+                NuHGobjEvalAnim2Root(model->hierarchy, model->model_data_b[animation->blend_target_animation], animation->blend_target_time,
+                                     joint_override_count, joint_overrides, output_matrices,
+                                     (model->animation_configs[animation->blend_target_animation]->flags & 0x200) != 0 ? RootFnY : RootFn,
+                                     object);
+            } else {
+                NuHGobjEvalAnim2(model->hierarchy, model->model_data_b[animation->blend_target_animation], animation->blend_target_time,
+                                 joint_override_count, joint_overrides, output_matrices);
+            }
+        } else if (animation != NULL && drawcharactermodel_noani == 0 && drawcharactermodel_restpose == 0 && animation->blending != 0 &&
+                   animation->blend_source_animation >= 0 && animation->blend_source_animation < apicharsys->model_id_capacity &&
+                   model->model_data_b[animation->blend_source_animation] != NULL) {
+            if ((model->animation_configs[animation->blend_source_animation]->flags & CHARANIM_TRANSLATE) != 0) {
+                NuHGobjEvalAnim2Root(model->hierarchy, model->model_data_b[animation->blend_source_animation], animation->blend_source_time,
+                                     joint_override_count, joint_overrides, output_matrices,
+                                     (model->animation_configs[animation->blend_source_animation]->flags & 0x200) != 0 ? RootFnY : RootFn,
+                                     object);
+            } else {
+                NuHGobjEvalAnim2(model->hierarchy, model->model_data_b[animation->blend_source_animation], animation->blend_source_time,
+                                 joint_override_count, joint_overrides, output_matrices);
+            }
+        } else if (animation != NULL && drawcharactermodel_noani == 0 && drawcharactermodel_restpose == 0 && animation->blending == 0 &&
+                   animation->animation_index >= 0 && animation->animation_index < apicharsys->model_id_capacity &&
+                   model->model_data_b[animation->animation_index] != NULL) {
+            if ((model->animation_configs[animation->animation_index]->flags & CHARANIM_TRANSLATE) != 0) {
+                NuHGobjEvalAnim2Root(model->hierarchy, model->model_data_b[animation->animation_index], animation->current_time,
+                                     joint_override_count, joint_overrides, output_matrices,
+                                     (model->animation_configs[animation->animation_index]->flags & 0x200) != 0 ? RootFnY : RootFn, object);
+            } else {
+                NuHGobjEvalAnim2(model->hierarchy, model->model_data_b[animation->animation_index], animation->current_time,
+                                 joint_override_count, joint_overrides, output_matrices);
+            }
+        } else {
             NuHGobjEval(model->hierarchy, joint_override_count, joint_overrides, output_matrices);
         }
         PCStoreModelLocatorCoordinates(model, matrix, output_matrices, locator_positions, locator_matrices);

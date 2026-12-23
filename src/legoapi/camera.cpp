@@ -21,6 +21,9 @@
 #include "nu2api/nu3d/nurndr.h"
 #include "nu2api/numath/numtx.h"
 #include "nu2api/numath/nuvec.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* The SDK's inline NuFabs (nufloat.h): a masked copy of the float bits. */
 static f32 LegoapiCameraFabs(f32 f) {

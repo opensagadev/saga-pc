@@ -1,3 +1,4 @@
+#include <new>
 #include "globals.h"
 #include "legoapi/actions/character/specialmoves.h"
 #include "legoapi/actions/combat/whip.h"
@@ -46,6 +47,9 @@
 #include <string.h>
 #include "gameapi/edtools/edui.h"
 #include "legoapi/characters/motion/camera.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* Private helpers and combo provider. */
 
@@ -521,7 +525,8 @@ void Player_ToggleCharacter(GAMEOBJECT *object, i32 direction, i32 sound) {
             if (left == 0 && right == 0) {
                 object->player.input_toggle_hold_time = TOGGLEHOLDTIME;
             } else {
-                object->player.input_toggle_hold_time -= FRAMETIME;
+                hold_time = object->player.input_toggle_hold_time - FRAMETIME;
+                object->player.input_toggle_hold_time = hold_time;
                 if (object->player.input_toggle_hold_time <= 0.0f) {
                     object->player.input_toggle_hold_time = TOGGLEREPEATTIME;
                 } else {

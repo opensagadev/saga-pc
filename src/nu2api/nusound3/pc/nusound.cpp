@@ -15,17 +15,15 @@
 #include "nu2api/nusound/nusound.h"
 #include "nu2api/nuwin32/d3dCore.h"
 #include "nu2api/wavreader.h"
-/* vorbisfile.h's static seek callback (the OV_CALLBACKS tables use it): each unit including the header carries
- * its own copy; this one is named apart from the other units' copies. */
-// NOLINTNEXTLINE(readability-identifier-naming): vorbisfile.h names the static
-#define _ov_header_fseek_wrap NusoundOvHeaderFseekWrap
 #include "vorbis/vorbisfile.h"
-#undef _ov_header_fseek_wrap
 #include <stdio.h>
 #include <math.h>
 #include <float.h>
 #include <stdarg.h>
 #include <string.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static i32 PCSoundLoopVoiceCount = 0;
 static i32 PCSoundOneShotVoiceCount = 0;
@@ -304,10 +302,8 @@ i32 SoundVoiceManagerPC::LoadWavSample(const char *name, i32 index) {
     PC_DS_BUFFER_DESC descriptor;
     char path[0x104];
     char directory[0x104];
-    void *first;
-    void *second;
-    DWORD first_bytes;
-    DWORD second_bytes;
+    void *data[2];
+    DWORD data_bytes[2];
     u32 read_bytes;
     if (PCSampleLoadEnabled == 0) {
         return -1;
@@ -315,49 +311,53 @@ i32 SoundVoiceManagerPC::LoadWavSample(const char *name, i32 index) {
     if (index > PCSoundSampleLimit) {
         PCSoundAlreadyPlayingHook();
     }
-    if (factory != NULL) {
-        if (NuSoundDat != NULL) {
-            sprintf(path, "%s", name);
-        } else {
-            NuFileGetCurrentDirectory(directory);
-            sprintf(path, "%s%s", directory, name);
+    if (factory == NULL) {
+        samples[index].failed_byte = 1;
+        return 0;
+    }
+    if (NuSoundDat != NULL) {
+        sprintf(path, "%s", name);
+    } else {
+        NuFileGetCurrentDirectory(directory);
+        sprintf(path, "%s%s", directory, name);
+    }
+    if (reader.Open(NuSoundDat, path, &format) >= 0) {
+        memset(&descriptor, 0, sizeof(descriptor));
+        descriptor.size = sizeof(descriptor);
+        descriptor.flags = 0xb8;
+        descriptor.algorithm = PCSampleBufferAlgorithm;
+        descriptor.bytes = reader.GetSize();
+        descriptor.format = &format;
+        if (descriptor.bytes > 0x0fffffff) {
+            PCSoundAlreadyPlayingHook(path, 0x0fffffff);
         }
-        if (reader.Open(NuSoundDat, path, &format) >= 0) {
-            memset(&descriptor, 0, sizeof(descriptor));
-            descriptor.size = sizeof(descriptor);
-            descriptor.flags = 0xb8;
-            descriptor.algorithm = PCSampleBufferAlgorithm;
-            descriptor.bytes = reader.GetSize();
-            descriptor.format = &format;
-            if (descriptor.bytes > 0x0fffffff) {
-                PCSoundAlreadyPlayingHook(path, 0x0fffffff);
-            }
-            if (descriptor.bytes < 4) {
-                PCSoundAlreadyPlayingHook(path, 4);
-            }
-            samples[index].frequency = format.nSamplesPerSec;
-            HRESULT result = factory->CreateSoundBuffer(&descriptor, &samples[index].buffer, NULL);
-            if (result < 0) {
-                PCSoundFailure(path);
-                reader.Close();
-                samples[index].failed_byte = 1;
-                return 0;
-            }
-            result = samples[index].buffer->Lock(0, descriptor.bytes, &first, &first_bytes, &second, &second_bytes, 0);
-            if (result >= 0) {
-                result = reader.Read(first, first_bytes, &read_bytes);
-                if (result < 0 || read_bytes != descriptor.bytes) {
-                    PCSoundFailure(path);
-                    samples[index].failed_byte = 1;
-                }
-                samples[index].buffer->Unlock(first, first_bytes, second, second_bytes);
-                reader.Close();
-                samples[index].valid_byte = 1;
-                return 1;
-            }
+        if (descriptor.bytes < 4) {
+            PCSoundAlreadyPlayingHook(path, 4);
+        }
+        samples[index].frequency = format.nSamplesPerSec;
+        HRESULT result = factory->CreateSoundBuffer(&descriptor, &samples[index].buffer, NULL);
+        if (result < 0) {
             PCSoundFailure(path);
             reader.Close();
+            samples[index].failed_byte = 1;
+            return 0;
         }
+        result = samples[index].buffer->Lock(0, descriptor.bytes, &data[0], &data_bytes[0], &data[1], &data_bytes[1], 0);
+        if (result < 0) {
+            PCSoundFailure(path);
+            reader.Close();
+            samples[index].failed_byte = 1;
+            return 0;
+        }
+        result = reader.Read(data[0], data_bytes[0], &read_bytes);
+        if (result < 0 || read_bytes != descriptor.bytes) {
+            PCSoundFailure(path);
+            samples[index].failed_byte = 1;
+        }
+        samples[index].buffer->Unlock(data[0], data_bytes[0], data[1], data_bytes[1]);
+        reader.Close();
+        samples[index].valid_byte = 1;
+        return 1;
     }
     samples[index].failed_byte = 1;
     return 0;
@@ -722,7 +722,7 @@ extern "C" {
                         continue;
                     }
                     if (requested != 0) {
-                        if (SoundVoiceManager.samples != NULL && SoundVoiceManager.samples[i].failed_byte != 0) {
+                        if (SoundVoiceManager.IsSampleFailed(i)) {
                             continue;
                         }
                         NuFileGetCurrentDirectory(directory);
@@ -732,7 +732,7 @@ extern "C" {
                         }
                         name = PCStereoSampleMetadata[i].filename;
                         SoundVoiceManager.LoadSample(name, i);
-                        if (SoundVoiceManager.samples != NULL && SoundVoiceManager.samples[i].failed_byte != 0) {
+                        if (SoundVoiceManager.IsSampleFailed(i)) {
                             PCSoundFailure(i);
                         }
                     } else if (PCStereoSampleMetadata[i].index >= 0x1000) {
@@ -829,17 +829,11 @@ static void PCSoundScaleVolumes(i32 *left, i32 *right) {
 
 extern "C" void PCSoundPlayUnpositioned(i32 sample_id, i32 volume_index, i32 arg3, i32 arg4, f32 arg5, i32 arg6, f32 arg7, f32 arg8,
                                         i32 arg9) {
-    SoundSamplePC *sample;
     i32 scaled_volume;
     i32 voice_id;
     i32 table_index;
 
-    if (SoundVoiceManager.samples == NULL) {
-        return;
-    }
-
-    sample = &SoundVoiceManager.samples[sample_id];
-    if (sample->valid_byte == 0) {
+    if (!SoundVoiceManager.IsSampleValid(sample_id)) {
         return;
     }
 
@@ -1286,6 +1280,35 @@ extern "C" void NuSound3DestroyStereoStreams(void) {
     NuSound3StereoStreams[1]->~SoundQueue();
 }
 
+void SoundVoiceManagerPC::Release(void) {
+    i32 i;
+    NuSound3ShutdownStreams();
+    for (i = 0; i < 64; i++) {
+        if (voices[i].voice != NULL) {
+            voices[i].voice->Release();
+            voices[i].voice = NULL;
+        }
+    }
+    for (i = 0; i < PCSoundSampleLimit; i++) {
+        if (samples[i].buffer != NULL) {
+            samples[i].buffer->Release();
+            samples[i].buffer = NULL;
+        }
+    }
+    if (PCSoundCommitTarget != NULL) {
+        PCSoundCommitTarget->Release();
+        PCSoundCommitTarget = NULL;
+    }
+    if (primary_buffer != NULL) {
+        primary_buffer->Release();
+        primary_buffer = NULL;
+    }
+    if (factory != NULL) {
+        factory->Release();
+        factory = NULL;
+    }
+}
+
 void SoundVoiceManagerPC::StopAllVoices(void) {
     SoundVoiceSlotPC *slot = voices;
     i32 count = 64;
@@ -1437,4 +1460,8 @@ extern "C" void NuSound3SetSFXPitch(i32 pitch) {
 }
 
 extern "C" void NuSound3CancelCheckStereo(void) {
+}
+
+SoundVoiceManagerPC::~SoundVoiceManagerPC() {
+    Release();
 }

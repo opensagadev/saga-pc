@@ -1,3 +1,4 @@
+#include <new>
 #include "globals.h"
 #include "legoapi/characters/core/character.h"
 #include "legoapi/characters/core/characters.h"
@@ -35,6 +36,9 @@
 #include "nu2api/numath/nuvec.h"
 #include <string.h>
 #include <stdio.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static i32 CustomiserPieceAvailableDefaultPrivate(CUSTOM_PIECE_CONFIG *piece) {
     if ((piece->availability_flags & (CUSTOM_PIECE_100_PERCENT_SIDE_1 | CUSTOM_PIECE_100_PERCENT_SIDE_2)) != 0 &&
@@ -313,7 +317,7 @@ void Customiser_AddPartAccessories(CUSTOMISER_CONFIG *customiser, GAMEOBJECT *ob
         }
         if (category == 0 &&
             ((customiser->piece_sets[1][customiser->save[side].pieces[1]].availability_flags & CUSTOM_PIECE_NO_HAT) != 0 ||
-             (customiser->piece_sets[0][customiser->save[side].pieces[0]].availability_flags & CUSTOM_PIECE_HAT_OFF) != 0)) {
+             (customiser->piece_sets[category][customiser->save[side].pieces[category]].availability_flags & CUSTOM_PIECE_HAT_OFF) != 0)) {
             continue;
         }
         special = &resource->special;
@@ -381,9 +385,9 @@ void Customiser_LoadAll(CUSTOMISER_CONFIG *customiser, WORLDINFO *world) {
     char piece_name[0x80];
     char path[0x80];
     void *texture_pack;
+    i32 size;
     i32 category;
     i32 piece;
-    i32 size;
     if (customiser == NULL) {
         return;
     }
@@ -391,10 +395,9 @@ void Customiser_LoadAll(CUSTOMISER_CONFIG *customiser, WORLDINFO *world) {
     world->giz_buffer.addr = (world->giz_buffer.addr + 3) & ~3u;
     for (category = 0; category < 9; ++category) {
         if (customiser->piece_counts[category] > 0 && customiser->categories[category]->name != NULL) {
-            CUSTOM_ACCESSORY_RESOURCE *resources = (CUSTOM_ACCESSORY_RESOURCE *)world->giz_buffer.void_ptr;
-            world->customiser_resources[category] = resources;
+            world->customiser_resources[category] = (CUSTOM_ACCESSORY_RESOURCE *)world->giz_buffer.void_ptr;
             size = customiser->piece_counts[category] * sizeof(CUSTOM_ACCESSORY_RESOURCE);
-            memset(resources, 0, size);
+            memset(world->customiser_resources[category], 0, size);
             world->giz_buffer.addr += size;
         } else {
             world->customiser_resources[category] = NULL;
@@ -413,9 +416,9 @@ void Customiser_LoadAll(CUSTOMISER_CONFIG *customiser, WORLDINFO *world) {
                 NuGScnRead(&world->giz_buffer, world->buffer_end, customiser->categories[category]->scene_file);
             CustomiserLoadTrace(customiser->categories[category]->scene_file);
         }
-        for (piece = 0; piece < customiser->piece_counts[category]; ++piece) {
+        CUSTOM_ACCESSORY_RESOURCE *resource = resources;
+        for (piece = 0; piece < customiser->piece_counts[category]; ++piece, ++resource) {
             NuStrCpy(piece_name, customiser->piece_sets[category][piece].name);
-            CUSTOM_ACCESSORY_RESOURCE *resource = &resources[piece];
             NuStrCpy(path, "chars\\weirdo\\");
             NuStrCat(path, customiser->categories[category]->name);
             NuStrCat(path, "\\");
@@ -686,14 +689,15 @@ CUSTOMISER_CONFIG *Customiser_Configure(char *filename, VARIPTR *buffer, VARIPTR
         return NULL;
     }
 
-    for (category = 0; category < 9; ++category) {
-        x_offsets[category] = y_offsets[category] = 0.0f;
-        locators[category] = -1;
-        layers[category] = -1;
+    for (i32 i = 0; i < 9; ++i) {
+        x_offsets[i] = 0.0f;
+        y_offsets[i] = 0.0f;
+        locators[i] = -1;
+        layers[i] = -1;
     }
     memset(pieces, 0, sizeof(pieces));
-    names = buffer->char_ptr;
     count = 0;
+    names = buffer->char_ptr;
     while (count < 440) {
         if (NuFParGetLine(parser) == 0) {
             break;
@@ -841,8 +845,8 @@ CUSTOMISER_CONFIG *Customiser_Configure(char *filename, VARIPTR *buffer, VARIPTR
             buffer->addr = (buffer->addr + 0x73) & ~3u;
         }
         for (category = 0; category < 9; ++category) {
-            i32 first_found = 0;
             i32 second_found = 0;
+            i32 first_found = 0;
             for (index = 0; index < customiser->piece_counts[category]; ++index) {
                 if (first_found && second_found) {
                     break;

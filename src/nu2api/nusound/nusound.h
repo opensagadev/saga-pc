@@ -13,8 +13,8 @@ struct numtx_s;
 typedef struct SoundSamplePC {  // size 0x40c
     IDirectSoundBuffer *buffer; // 0x000
     char file_name[0x400];      // 0x004
-    u8 valid_byte;              // 0x404
-    u8 failed_byte;             // 0x405
+    volatile u8 valid_byte;     // 0x404 set by the sample worker thread, read by the game thread
+    volatile u8 failed_byte;    // 0x405 as above
     u8 unknown_406[2];          // 0x406
     u32 frequency;              // 0x408
 } SoundSamplePC;
@@ -85,6 +85,7 @@ typedef struct SoundVoiceManagerPC { // size 0xda8
     u8 IsSampleValid(i32 sample_index);
     u8 IsSampleFailed(i32 sample_index);
     void StartFade(i32 voice_id, i32 sound_key, i32, f32 unknown_1c, f32 unknown_20, i32 volume_index);
+    void Release(void);
 #endif
 } SoundVoiceManagerPC;
 
@@ -113,20 +114,6 @@ typedef struct PC_SOUND_COMMIT {
 #else
 typedef struct PC_SOUND_COMMIT PC_SOUND_COMMIT;
 
-typedef struct PC_SOUND_COMMIT_METHODS {                                                                     // size 0x48
-    void *unknown_00[2];                                                                                     // 0x00
-    ULONG(__stdcall *release)(PC_SOUND_COMMIT *);                                                            // 0x08
-    void *unknown_0c[10];                                                                                    // 0x0c
-    HRESULT(__stdcall *set_orientation)(PC_SOUND_COMMIT *, float, float, float, float, float, float, DWORD); // 0x34
-    HRESULT(__stdcall *set_position)(PC_SOUND_COMMIT *, float, float, float, DWORD);                         // 0x38
-    HRESULT(__stdcall *set_rolloff_factor)(PC_SOUND_COMMIT *, float, DWORD);                                 // 0x3c
-    void *unknown_40;                                                                                        // 0x40
-    HRESULT(__stdcall *commit_deferred_settings)(PC_SOUND_COMMIT *);                                         // 0x44
-} PC_SOUND_COMMIT_METHODS;
-
-struct PC_SOUND_COMMIT {
-    const PC_SOUND_COMMIT_METHODS *vtable;
-};
 #endif
 
 struct nusound_filename_info_s;

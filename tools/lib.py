@@ -167,8 +167,48 @@ def compiled_objects():
         path = object_path(unit)
         if not path.is_file():
             raise ValueError(f"Missing {path.relative_to(ROOT)}; run make build")
-        objects[unit] = COFF(path)
+        objects[unit] = localize_unit_statics(COFF(path), unit)
     return objects
+
+
+_UNIT_STATICS = {}
+
+
+def unit_statics():
+    """Unit-qualified file-local names of config/symbols.csv: {unit: {local name}}.
+
+    A header's static function or data (nuvuvectype.h VuVecSet, the nuvuvec.h constants) is
+    compiled into every including unit under one local COFF name. A row named
+    `legogame/attracto.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z` binds that unit's copy to its own address.
+    """
+    config = ROOT / "config/project.json"
+    path = ROOT / load_json(config).get("symbols", "") if config.is_file() else None
+    if path is None or not path.is_file():
+        return {}
+    stamp = path.stat().st_mtime_ns
+    if _UNIT_STATICS.get("stamp") != stamp:
+        names = {}
+        for record in load_symbols(path):
+            unit, separator, local = record["symbol"].partition(":")
+            if separator and unit.endswith((".c", ".cpp")) and "#" not in unit:
+                names.setdefault("src/" + unit, set()).add(local)
+        _UNIT_STATICS.update(stamp=stamp, names=names)
+    return _UNIT_STATICS["names"]
+
+
+def localize_unit_statics(obj, unit):
+    """Qualify the file-local symbols of one compiled unit that config/symbols.csv names per unit."""
+    unit = Path(unit).as_posix()
+    if not unit.startswith("src/"):
+        unit = "src/" + unit
+    wanted = unit_statics().get(unit)
+    if wanted:
+        prefix = unit[len("src/"):] + ":"
+        for symbol in obj.symbols:
+            if symbol["storage_class"] == 3 and symbol["name"] in wanted:
+                symbol["local_name"] = symbol["name"]
+                symbol["name"] = prefix + symbol["name"]
+    return obj
 
 
 def archive_members(path):

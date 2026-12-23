@@ -1,3 +1,4 @@
+#include <new>
 #include "gameapi/ai/aisys/aiscript_types.h"
 #include "gameapi/ai/aisys/aisys.h"
 #include "gameapi/edptl.h"
@@ -28,6 +29,9 @@
 #include "nu2api/nucore/nustring.h"
 #include "nu2api/numath/nurand.h"
 #include "nu2api/numath/nuvec.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 i32 SpeederBlowupHack(GIZMOBLOWUP *blowup, i32 hit_type) {
     if (blowup != NULL) {
@@ -441,7 +445,4 @@ f32 SpeederChaseATATInOutMul(NUVEC *start, NUVEC *end) {
         multiplier = 0.1f;
     }
     return multiplier;
-}
-
-extern "C" void fun_004c9a30(void) {
 }

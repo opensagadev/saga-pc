@@ -36,6 +36,25 @@
 #include <new>
 #include <stdio.h>
 #include <string.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
+
+extern "C" {
+    /* Endian swap of a loaded light file and the report of a debug menu that could not be made. Both
+     * are compiled out on PC, like bgProcDataOversize; the callers know they preserve all registers. */
+    void rtlSwapSetEndianess(...) {
+        i32 length;
+        i32 *out = &length;
+        *out = 0;
+    }
+
+    void RtlUiCreateFailed(...) {
+        i32 length;
+        i32 *out = &length;
+        *out = 0;
+    }
+}
 
 /* The real-time light unit, one C++ compiland: the light sets, fog volumes and burnouts with their
  * editor, and the EdClassInterface glue for lights (RTLHelper) and fog (FogHelper). The C entry
@@ -195,6 +214,10 @@ FogHelper theFogHelper;
  * (0x80000002 up) instead of a byte offset. */
 class EdRefRTL : public EdRef {
   public:
+    static void *operator new(size_t size) {
+        return theMemoryManager.AllocPool(size, 1);
+    }
+
     EdRefRTL(char *type_name, char *member_name, i32 offset, i32 member_size, i32 member_attributes, EdControl *member_control)
         : EdRef(type_name, member_name, offset, member_size, member_attributes, member_control, 0) {
     }
@@ -217,6 +240,10 @@ extern "C" {
  * vectors, alphas and the low-quality density as 0..1 against 128. */
 class EdRefFog : public EdRef {
   public:
+    static void *operator new(size_t size) {
+        return theMemoryManager.AllocPool(size, 1);
+    }
+
     EdRefFog(char *type_name, char *member_name, i32 offset, i32 member_size, i32 member_attributes, EdControl *member_control)
         : EdRef(type_name, member_name, offset, member_size, member_attributes, member_control, 0) {
     }
@@ -604,6 +631,9 @@ extern "C" {
 
     f32 def_fr = 2.0f;
 
+    /* Unread placeholder names. */
+    char *dat_0080fef8[3] = {"foo", "bar", NULL};
+
     static i32 edrtl_mode = 0;
 
     static u32 ctl[2][8] = {
@@ -631,9 +661,9 @@ extern "C" {
 
     f32 rtl_frametime = 0;
 
-    i32 rtltimer1 = 0;
+    u16 rtltimer1 = 0;
 
-    RTL_INDEX *dbg_rtlindex = 0;
+    static RTL_INDEX *dbg_rtlindex = 0;
 
     // NOLINTNEXTLINE(readability-identifier-naming) -- original public state name.
     static i32 rtl_near_clip_at_cursor = 0;
@@ -752,6 +782,10 @@ static void RtlHelperCopyMtx(NUMTX *dst, const NUMTX *src) {
     dst->m31 = src->m31;
     dst->m32 = src->m32;
     dst->m33 = src->m33;
+}
+
+static void RtlVecMtxTransform(NUVEC *result, const NUVEC *v, const NUMTX *matrix) {
+    NuVecMtxTransform(result, v, matrix);
 }
 
 f32 VuVec::Length() {
@@ -1477,14 +1511,36 @@ extern "C" {
                 *indices = 0;
                 minimum_x = (f32)(column) / grid->scale - grid->offset_x;
                 maximum_x = (f32)(column + 1) / grid->scale - grid->offset_x;
-                for (index = 0, light = set->lights; light->type != 0; ++index, ++light) {
-                    if (light->type == RTL_LIGHT_CAMDIR ||
-                        !(light->position.x + light->outer_radius < minimum_x || light->position.x - light->outer_radius > maximum_x ||
-                          light->position.z + light->outer_radius < minimum_z || light->position.z - light->outer_radius > maximum_z)) {
-                        ++*indices;
-                        indices[*indices] = (i8)index;
-                        ++buffer->addr;
+                light = set->lights;
+                index = 0;
+                while (light->type != 0) {
+                    if (light->type != RTL_LIGHT_CAMDIR) {
+                        if (light->position.x + light->outer_radius < minimum_x) {
+                            ++index;
+                            ++light;
+                            continue;
+                        }
+                        if (light->position.x - light->outer_radius > maximum_x) {
+                            ++index;
+                            ++light;
+                            continue;
+                        }
+                        if (light->position.z + light->outer_radius < minimum_z) {
+                            ++index;
+                            ++light;
+                            continue;
+                        }
+                        if (light->position.z - light->outer_radius > maximum_z) {
+                            ++index;
+                            ++light;
+                            continue;
+                        }
                     }
+                    ++indices[0];
+                    indices[indices[0]] = (i8)index;
+                    ++buffer->addr;
+                    ++index;
+                    ++light;
                 }
             }
         }
@@ -1799,11 +1855,16 @@ extern "C" {
             light = lights->lights;
             grid = RTL_SET_INDEX(lights);
             dbg_rtlindex = grid;
-            if (grid->enabled != 0 && position != NULL && (x = (i32)(grid->scale * (position->x + grid->offset_x))) < grid->width &&
-                x >= 0 && (z = (i32)(grid->scale * (position->z + grid->offset_z))) < grid->depth && z >= 0) {
-                indices = grid->cells[x + grid->width * z];
-                index = 0;
-                light = GetNextRTL(set, light, indices, &index);
+            if (grid->enabled != 0 && position != NULL) {
+                x = (i32)((position->x + grid->offset_x) * grid->scale);
+                if (x < grid->width && x >= 0) {
+                    z = (i32)((position->z + grid->offset_z) * grid->scale);
+                    if (z < grid->depth && z >= 0) {
+                        indices = grid->cells[x + grid->width * z];
+                        index = 0;
+                        light = GetNextRTL(set, light, indices, &index);
+                    }
+                }
             }
         } else {
             light = (RTL_LIGHT *)(NuLstGetNext(rtl_dynamic_pool, NULL));
@@ -1950,9 +2011,6 @@ extern "C" {
                                 lighting_data->cached_value = 0.0000001f;
                             }
                             break;
-                        case RTL_LIGHT_CAMDIR:
-                            InsertLight(light, lighting_data, 2.0f);
-                            break;
                         case RTL_LIGHT_ANTILIGHT:
                             if (position != NULL &&
                                 (distance_sq = ((position->x - light->position.x) * (position->x - light->position.x) +
@@ -1980,6 +2038,9 @@ extern "C" {
                                     InsertAntiLight(light, lighting_data, strength);
                                 }
                             }
+                            break;
+                        case RTL_LIGHT_CAMDIR:
+                            InsertLight(light, lighting_data, 2.0f);
                             break;
                     }
                 }
@@ -4131,8 +4192,8 @@ extern "C" {
                 matrix_copy = *transform;
                 transform = &matrix_copy;
             }
-            NuVecMtxTransform(&first, &first, transform);
-            NuVecMtxTransform(&second, &second, transform);
+            RtlVecMtxTransform(&first, &first, transform);
+            RtlVecMtxTransform(&second, &second, transform);
         }
         NuRndrLine3dDbg(first.x, first.y, first.z, second.x, second.y, second.z, vertices[0].colour);
     }
@@ -4546,8 +4607,7 @@ extern "C" {
     }
 
     void rtlFrameUpdate(f32 frame_time) {
-        /* Only the low 16 bits advance: the timer is an angle that wraps without touching the high half. */
-        *(u16 *)&rtltimer1 += (u16)(i32)(rtltimer1adv * frame_time);
+        rtltimer1 += (u16)(i32)(rtltimer1adv * frame_time);
         NuTimeBarSlotReset(0, 6);
     }
 }
@@ -4864,11 +4924,9 @@ extern "C" {
 
     void InitUI(void) {
         i32 i;
-        eduimenu_s *menu;
         eduiitem_s *created;
         edui_slider_s *fog_start_slider;
         edui_slider_s *fog_end_slider;
-        eduimenu_s *checked_menu;
         u32 colours[4] = {0x80000000, 0x800000ff, 0x80808080, 0x80f0f0f0};
         if (rtl_ui_initialised) {
             return;
@@ -4877,9 +4935,8 @@ extern "C" {
         NuQFntSetScale(system_qfont, edrtl_text_scale, edrtl_text_scale);
         rtl_ui_initialised = 1;
         CreateColourPicker();
-        menu = eduiMenuCreate(100, 70, 180, 300, 0, (void *)&cbCancelSubMenu, "Assoc ID");
-        associd_menu = menu;
-        if (menu == NULL) {
+        associd_menu = eduiMenuCreate(100, 70, 180, 300, 0, (void *)&cbCancelSubMenu, "Assoc ID");
+        if (associd_menu == NULL) {
             RtlUiCreateFailed();
         }
         for (i = 0; i < 16; ++i) {
@@ -4887,9 +4944,8 @@ extern "C" {
             associd_items[i] = eduiMenuAddItem(associd_menu, created);
         }
         eduiMenuFitWidth(associd_menu, 5);
-        menu = eduiMenuCreate(100, 70, 180, 300, 0, (void *)&cbCancelSubMenu, "Exclude ID");
-        excludeid_menu = menu;
-        if (menu == NULL) {
+        excludeid_menu = eduiMenuCreate(100, 70, 180, 300, 0, (void *)&cbCancelSubMenu, "Exclude ID");
+        if (excludeid_menu == NULL) {
             RtlUiCreateFailed();
         }
         for (i = 0; i < 16; ++i) {
@@ -4897,18 +4953,16 @@ extern "C" {
             excludeid_items[i] = eduiMenuAddItem(excludeid_menu, created);
         }
         eduiMenuFitWidth(excludeid_menu, 5);
-        menu = eduiMenuCreate(100, 70, 180, 300, 0, (void *)&cbCancelSubMenu, "User ID");
-        userid_menu = menu;
-        if (menu == NULL) {
+        userid_menu = eduiMenuCreate(100, 70, 180, 300, 0, (void *)&cbCancelSubMenu, "User ID");
+        if (userid_menu == NULL) {
             RtlUiCreateFailed();
         }
         for (i = 0; i < 16; ++i) {
             created = eduiItemCheckCreate(i, colours, 0, 1, cbUserID, userid_names[i]);
             userid_items[i] = eduiMenuAddItem(userid_menu, created);
         }
-        menu = eduiMenuCreate(100, 70, 180, 300, 0, (void *)&cbCancelSubMenu, "Light Type");
-        type_menu = menu;
-        if (menu == NULL) {
+        type_menu = eduiMenuCreate(100, 70, 180, 300, 0, (void *)&cbCancelSubMenu, "Light Type");
+        if (type_menu == NULL) {
             RtlUiCreateFailed();
         }
         created = eduiItemCheckCreate(RTL_LIGHT_POINT, colours, 0, 2, cbLightType, "Point");
@@ -4928,9 +4982,8 @@ extern "C" {
         created = eduiItemCheckCreate(RTL_LIGHT_CAMDIR, colours, 0, 2, cbLightType, "Camdir");
         camdir_item = eduiMenuAddItem(type_menu, created);
         eduiMenuFitWidth(type_menu, 5);
-        menu = eduiMenuCreate(100, 70, 180, 300, 0, (void *)&cbCancelSubMenu, "Modifiers");
-        modifier_menu = menu;
-        if (menu == NULL) {
+        modifier_menu = eduiMenuCreate(100, 70, 180, 300, 0, (void *)&cbCancelSubMenu, "Modifiers");
+        if (modifier_menu == NULL) {
             RtlUiCreateFailed();
         }
         for (i = 0; i < modifier_cnt; ++i) {
@@ -4938,9 +4991,8 @@ extern "C" {
             modifier_items[i] = eduiMenuAddItem(modifier_menu, created);
         }
         eduiMenuFitWidth(modifier_menu, 5);
-        menu = eduiMenuCreate(100, 70, 180, 300, 0, (void *)&cbCancelSubMenu, "Adjust Modifiers");
-        modifier_adj_menu = menu;
-        if (menu == NULL) {
+        modifier_adj_menu = eduiMenuCreate(100, 70, 180, 300, 0, (void *)&cbCancelSubMenu, "Adjust Modifiers");
+        if (modifier_adj_menu == NULL) {
             RtlUiCreateFailed();
         }
         for (i = 0; i < modifier_cnt; ++i) {
@@ -4949,9 +5001,8 @@ extern "C" {
             eduiItemSliderSetGranularity(((edui_slider_s *)modifier_adj_items[i]), 0.1f);
         }
         eduiMenuFitWidth(modifier_adj_menu, 5);
-        menu = eduiMenuCreate(100, 70, 180, 300, 0, (void *)&cbCancelSubMenu, "Flicker Light Options");
-        flicker_menu = menu;
-        if (menu == NULL) {
+        flicker_menu = eduiMenuCreate(100, 70, 180, 300, 0, (void *)&cbCancelSubMenu, "Flicker Light Options");
+        if (flicker_menu == NULL) {
             RtlUiCreateFailed();
         }
         created = eduiItemSelCreate(0, colours, 0, 1, (void *)cbLowColour, "Low Colour...");
@@ -4965,9 +5016,8 @@ extern "C" {
         created = eduiItemSliderCreate(0, colours, 0, (void *)rtlCbRLowTime, 0.0f, 4.0f, 4.0f, "Random Low Time");
         rt_low_item = eduiMenuAddItem(flicker_menu, created);
         eduiMenuFitWidth(flicker_menu, 5);
-        menu = eduiMenuCreate(100, 70, 180, 300, 0, (void *)&cbCancelSubMenu, "Flicker Light Options");
-        jonflicker_menu = menu;
-        if (menu == NULL) {
+        jonflicker_menu = eduiMenuCreate(100, 70, 180, 300, 0, (void *)&cbCancelSubMenu, "Flicker Light Options");
+        if (jonflicker_menu == NULL) {
             RtlUiCreateFailed();
         }
         created = eduiItemSelCreate(0, colours, 0, 1, (void *)cbLowColour, "Low Colour...");
@@ -4979,9 +5029,8 @@ extern "C" {
         created = eduiItemSliderCreate(0, colours, 0, (void *)rtlCbLowTime, 0.0f, 4.0f, 4.0f, "Duration");
         jon_t_low_item = eduiMenuAddItem(jonflicker_menu, created);
         eduiMenuFitWidth(jonflicker_menu, 5);
-        menu = eduiMenuCreate(100, 70, 180, 300, 0, (void *)cbCancelLightProperties, "Light Properties");
-        prop_menu = menu;
-        if (menu == NULL) {
+        prop_menu = eduiMenuCreate(100, 70, 180, 300, 0, (void *)cbCancelLightProperties, "Light Properties");
+        if (prop_menu == NULL) {
             RtlUiCreateFailed();
         }
         created = eduiItemSelCreate((u32)type_menu, colours, 0, 1, (void *)&cbTriggerSubMenu, "Type...");
@@ -5009,9 +5058,8 @@ extern "C" {
         created = eduiItemToggleCreate(0, colours, 0, 3, rtlCbToggleHasSpecular, "Has Specular");
         hasspecular_item = eduiMenuAddItem(prop_menu, created);
         eduiMenuFitWidth(prop_menu, 5);
-        menu = eduiMenuCreate(100, 70, 180, 300, 0, (void *)&cbCancelSubMenu, "Hide Lights");
-        hide_menu = menu;
-        if (menu == NULL) {
+        hide_menu = eduiMenuCreate(100, 70, 180, 300, 0, (void *)&cbCancelSubMenu, "Hide Lights");
+        if (hide_menu == NULL) {
             RtlUiCreateFailed();
         }
         created = eduiItemToggleCreate(RTL_LIGHT_POINT, colours, 0, 1, cbHideType, "Point");
@@ -5029,9 +5077,8 @@ extern "C" {
         created = eduiItemToggleCreate(RTL_LIGHT_CAMDIR, colours, 0, 4, cbHideType, "Camdir");
         hide_camdir_item = eduiMenuAddItem(hide_menu, created);
         eduiMenuFitWidth(hide_menu, 5);
-        menu = eduiMenuCreate(100, 70, 180, 300, 0, (void *)edrtlcbCancelDeleteMenu, "Delete Light?");
-        delete_menu = menu;
-        if (menu == NULL) {
+        delete_menu = eduiMenuCreate(100, 70, 180, 300, 0, (void *)edrtlcbCancelDeleteMenu, "Delete Light?");
+        if (delete_menu == NULL) {
             RtlUiCreateFailed();
         }
         created = eduiItemSelCreate(0, colours, 0, 1, (void *)cbDeleteYes, "Yes");
@@ -5039,16 +5086,14 @@ extern "C" {
         created = eduiItemSelCreate(0, colours, 0, 1, (void *)edrtlcbDeleteNo, "No");
         eduiMenuAddItem(delete_menu, created);
         eduiMenuFitWidth(delete_menu, 5);
-        menu = eduiMenuCreate(100, 70, 180, 300, 0, (void *)edrtlcbCancelDeleteMenu, "Global Change Applied");
-        global_confirm_menu = menu;
-        if (menu == NULL) {
+        global_confirm_menu = eduiMenuCreate(100, 70, 180, 300, 0, (void *)edrtlcbCancelDeleteMenu, "Global Change Applied");
+        if (global_confirm_menu == NULL) {
             RtlUiCreateFailed();
         }
         created = eduiItemSelCreate(0, colours, 0, 1, (void *)&cbCancelSubMenuFromItem, "Okay");
         eduiMenuAddItem(global_confirm_menu, created);
         eduiMenuFitWidth(global_confirm_menu, 5);
-        menu = eduiMenuCreate(100, 70, 180, 300, 0, (void *)&cbCancelSubMenu, "Global Adjustments");
-        global_menu = menu;
+        global_menu = eduiMenuCreate(100, 70, 180, 300, 0, (void *)&cbCancelSubMenu, "Global Adjustments");
         // The original tests prop_menu here (copy of the check above), not the menu just created.
         if (prop_menu == NULL) {
             RtlUiCreateFailed();
@@ -5062,9 +5107,8 @@ extern "C" {
         created = eduiItemSelCreate(0, colours, 0, 1, (void *)cbScaleAllMultipliersDown, "Scale All Multipliers Down");
         eduiMenuAddItem(global_menu, created);
         eduiMenuFitWidth(global_menu, 5);
-        menu = eduiMenuCreate(100, 70, 180, 300, 0, (void *)&cbCancelSubMenu, "Load lights?");
-        load_confirm_menu = menu;
-        if (menu == NULL) {
+        load_confirm_menu = eduiMenuCreate(100, 70, 180, 300, 0, (void *)&cbCancelSubMenu, "Load lights?");
+        if (load_confirm_menu == NULL) {
             RtlUiCreateFailed();
         }
         created = eduiItemSelCreate(0, colours, 0, 1, (void *)cbLoad, "Yes");
@@ -5072,9 +5116,8 @@ extern "C" {
         created = eduiItemSelCreate(0, colours, 0, 1, (void *)&cbCancelSubMenuFromItem, "No");
         eduiMenuAddItem(load_confirm_menu, created);
         eduiMenuFitWidth(delete_menu, 5);
-        menu = eduiMenuCreate(100, 70, 180, 300, 0, (void *)edrtlcbCancelMenu, "Light Editor Options");
-        main_menu = menu;
-        if (menu == NULL) {
+        main_menu = eduiMenuCreate(100, 70, 180, 300, 0, (void *)edrtlcbCancelMenu, "Light Editor Options");
+        if (main_menu == NULL) {
             RtlUiCreateFailed();
         }
         created = eduiItemSelCreate((u32)prop_menu, colours, 0, 1, (void *)cbLightProperties, "Light Properties...");
@@ -5113,9 +5156,8 @@ extern "C" {
         created = eduiItemCheckCreate(0, colours, 0, 4, cbSetControls, "Steve Controls");
         eduiMenuAddItem(main_menu, created);
         eduiMenuFitWidth(main_menu, 5);
-        menu = eduiMenuCreate(100, 70, 180, 300, 0, (void *)&cbCancelSubMenu, "Fog Settings");
-        fog_menu = menu;
-        if (menu == NULL) {
+        fog_menu = eduiMenuCreate(100, 70, 180, 300, 0, (void *)&cbCancelSubMenu, "Fog Settings");
+        if (fog_menu == NULL) {
             RtlUiCreateFailed();
         }
         created = eduiItemSelCreate(0, colours, 0, 1, (void *)cbFogColour, "Fog Colour...");
@@ -5157,14 +5199,11 @@ extern "C" {
         fogadjfar_item = eduiMenuAddItem(fog_menu, created);
         created = eduiItemSliderCreate(0, colours, 0, (void *)cbDOFFStop, 1.0f, 21.0f, 1.0f, "DOF - F-Stop");
         created = eduiMenuAddItem(fog_menu, created);
-        menu = fog_menu;
         ((edui_slider_s *)created)->granularity = 0.1f;
         dof_fstop_item = created;
-        eduiMenuFitWidth(menu, 5);
-        menu = eduiMenuCreate(100, 70, 180, 300, 0, (void *)edrtlcbCancelMenu, "Fog Editor Options");
-        checked_menu = main_menu;
-        fog_main_menu = menu;
-        if (checked_menu == NULL) {
+        eduiMenuFitWidth(fog_menu, 5);
+        fog_main_menu = eduiMenuCreate(100, 70, 180, 300, 0, (void *)edrtlcbCancelMenu, "Fog Editor Options");
+        if (main_menu == NULL) {
             RtlUiCreateFailed();
         }
         created = eduiItemSelCreate((u32)fog_menu, colours, 0, 1, (void *)&cbTriggerSubMenu, "Fog Settings...");

@@ -39,6 +39,20 @@ typedef struct nuvisibilityresult_s {                   // size 0x2c
     u32 flags;                                          // 0x28
 } NUVISIBILITYRESULT;
 
+/* The portal system of a scene: portals, rooms and the frusta of the current frame. */
+typedef struct NUPORTALINFO {                   // size 0x80
+    i32 max_portals;                            // 0x00
+    struct NUPORTAL *portals;                   // 0x04
+    i32 num_rooms;                              // 0x08
+    struct NUGSCNROOM_s *rooms;                 // 0x0c
+    u32 unknown_10[8];                          // 0x10
+    struct NUPORTAL_FRUSTUM *portal_frusta[16]; // 0x30
+    i32 num_portal_frusta;                      // 0x70
+    i32 camera_room;                            // 0x74
+    i32 portal_depth;                           // 0x78
+    u32 unknown_7c;                             // 0x7c
+} NUPORTALINFO;
+
 typedef struct NUGSCN_s {                                      // size 0x20c
     i32 *texture_ids;                                          // 0x000
     i32 texture_count;                                         // 0x004
@@ -67,16 +81,8 @@ typedef struct NUGSCN_s {                                      // size 0x20c
     i32 num_texture_anims;                                     // 0x060
     struct SCENE_INGEST_TEXTURE_ANIMATION *texture_animations; // 0x064
     u16 *texture_anim_ids;                                     // 0x068
-    i32 max_portals;                                           // 0x06c
-    struct NUPORTAL *portals;                                  // 0x070
-    i32 num_rooms;                                             // 0x074
-    struct NUGSCNROOM_s *rooms;                                // 0x078
-    u32 unknown_007c[8];                                       // 0x07c
-    struct NUPORTAL_FRUSTUM *portal_frusta[16];                // 0x09c
-    i32 num_portal_frusta;                                     // 0x0dc
-    i32 camera_room;                                           // 0x0e0
-    i32 portal_depth;                                          // 0x0e4
-    u32 unknown_e8[2];                                         // 0x0e8
+    NUPORTALINFO portal_info;                                  // 0x06c
+    u32 unknown_ec;                                            // 0x0ec
     i32 sphere_count;                                          // 0x0f0
     i32 portal_instance_count;                                 // 0x0f4
     struct NUPORTALSPHERE *portal_spheres;                     // 0x0f8

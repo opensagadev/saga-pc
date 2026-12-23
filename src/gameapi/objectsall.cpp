@@ -74,6 +74,9 @@
 #include "nu2api/nustencilshadows_PC.h"
 #include <float.h>
 #include "gameapi/edbits.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" {
     extern struct eduimenu_s *edpart_varemit_menu;
@@ -164,38 +167,62 @@ extern "C" {
         f32 radius;
         NUVEC movement;
         NUVEC cast_movement;
-        part->active &= ~PART_STATE_IMPACT_PENDING;
+        part->impact_pending = 0;
         part->time_of_impact = time;
-        movement.x = time * part->velocity.x;
-        movement.y = time * time * (0.5 * part->gravity) + time * part->velocity.y;
-        movement.z = time * part->velocity.z;
+        movement.x = part->velocity.x * part->time_of_impact;
+        movement.y = part->velocity.y * part->time_of_impact + 0.5f * part->gravity * (part->time_of_impact * part->time_of_impact);
+        movement.z = part->velocity.z * part->time_of_impact;
         if (part->velocity.y > 0.0f && movement.y <= 0.0f) {
             time = -part->velocity.y / part->gravity;
             part->time_of_impact = time;
-            movement.x = time * part->velocity.x;
-            movement.y = time * time * (0.5 * part->gravity) + time * part->velocity.y;
-            movement.z = time * part->velocity.z;
+            movement.x = part->velocity.x * part->time_of_impact;
+            movement.y = part->velocity.y * part->time_of_impact + 0.5f * part->gravity * (part->time_of_impact * part->time_of_impact);
+            movement.z = part->velocity.z * part->time_of_impact;
         }
         distance = NuVecMagSqr(&movement);
         if (distance < 0.001f || distance > 10000.0f || !_finite(distance) || _isnan(distance)) {
             part->surface_type = -1;
             return;
         }
-        if ((part->active & (PART_STATE_SCALING_UP | PART_STATE_SCALING_DOWN)) == PART_STATE_SCALING_UP) {
-            radius = (part->time_step + time) / PARTSCALEUPTIME * part->radius;
+        if (part->scale_state == 1) {
+            radius = part->radius * ((part->time_step + time) / PARTSCALEUPTIME);
             if (radius > part->radius) {
                 radius = part->radius;
             }
             cast_movement = movement;
             hit = PartRayCast(&part->position, &cast_movement, radius, 0);
-            if (hit == 0) {
+            if (hit != 0) {
+                part->surface_type = NewRayCastGetImpactTerrainType();
+                if ((NewRayCastGetTOFI() > 0.0f || PartImpactNormalPrivate.y > 0.5f) &&
+                    ((part->flags & 0x10000000) == 0 || NewRayCastHitWallSpline() != 4)) {
+                    part->impact_pending = 1;
+                    part->platform_id = PartPlatId();
+                    part->impact_on_platform = part->platform_id != -1;
+                    part->time_of_impact *= NewRayCastGetTOFI();
+                    part->impact_position.x = part->position.x + cast_movement.x;
+                    part->impact_position.y = part->position.y + cast_movement.y;
+                    part->impact_position.z = part->position.z + cast_movement.z;
+                    part->impact_normal = PartImpactNormalPrivate;
+                    return;
+                }
+                if (hit > 0x10) {
+                    part->position.x -= PartImpactNormalPrivate.x * NewRayCastGetEmbedDist() * 1.05f;
+                    part->position.y -= PartImpactNormalPrivate.y * NewRayCastGetEmbedDist() * 1.05f;
+                    part->position.z -= PartImpactNormalPrivate.z * NewRayCastGetEmbedDist() * 1.05f;
+                }
+            } else {
                 part->surface_type = -1;
                 return;
             }
+        }
+        part->scale_state = 0;
+        cast_movement = movement;
+        hit = PartRayCast(&part->position, &cast_movement, part->glow_radius, 0);
+        if (hit != 0) {
             part->surface_type = NewRayCastGetImpactTerrainType();
             if ((NewRayCastGetTOFI() > 0.0f || PartImpactNormalPrivate.y > 0.5f) &&
                 ((part->flags & 0x10000000) == 0 || NewRayCastHitWallSpline() != 4)) {
-                part->active |= PART_STATE_IMPACT_PENDING;
+                part->impact_pending = 1;
                 part->platform_id = PartPlatId();
                 part->impact_on_platform = part->platform_id != -1;
                 part->time_of_impact *= NewRayCastGetTOFI();
@@ -210,54 +237,30 @@ extern "C" {
                 part->position.y -= PartImpactNormalPrivate.y * NewRayCastGetEmbedDist() * 1.05f;
                 part->position.z -= PartImpactNormalPrivate.z * NewRayCastGetEmbedDist() * 1.05f;
             }
-        }
-        part->active &= ~(PART_STATE_SCALING_UP | PART_STATE_SCALING_DOWN);
-        cast_movement = movement;
-        hit = PartRayCast(&part->position, &cast_movement, part->glow_radius, 0);
-        if (hit == 0) {
+        } else {
             part->surface_type = -1;
             return;
         }
-        part->surface_type = NewRayCastGetImpactTerrainType();
-        if ((NewRayCastGetTOFI() > 0.0f || PartImpactNormalPrivate.y > 0.5f) &&
-            ((part->flags & 0x10000000) == 0 || NewRayCastHitWallSpline() != 4)) {
-            part->active |= PART_STATE_IMPACT_PENDING;
-            part->platform_id = PartPlatId();
-            part->impact_on_platform = part->platform_id != -1;
-            part->time_of_impact *= NewRayCastGetTOFI();
-            part->impact_position.x = part->position.x + cast_movement.x;
-            part->impact_position.y = part->position.y + cast_movement.y;
-            part->impact_position.z = part->position.z + cast_movement.z;
-            part->impact_normal = PartImpactNormalPrivate;
-            return;
+        radius = part->radius * ((part->time_step - time) / PARTSCALEUPTIME);
+        if (radius > 0.0f) {
+            part->scale_state = 2;
+            cast_movement = movement;
+            if (PartRayCast(&part->position, &cast_movement, radius, 0) != 0) {
+                part->surface_type = NewRayCastGetImpactTerrainType();
+                if ((part->flags & 0x10000000) == 0 || NewRayCastHitWallSpline() != 4) {
+                    part->impact_pending = 1;
+                    part->platform_id = PartPlatId();
+                    part->impact_on_platform = part->platform_id != -1;
+                    part->time_of_impact *= NewRayCastGetTOFI();
+                    part->impact_position.x = part->position.x + cast_movement.x;
+                    part->impact_position.y = part->position.y + cast_movement.y;
+                    part->impact_position.z = part->position.z + cast_movement.z;
+                    part->impact_normal = PartImpactNormalPrivate;
+                }
+            } else {
+                part->surface_type = -1;
+            }
         }
-        if (hit > 0x10) {
-            part->position.x -= PartImpactNormalPrivate.x * NewRayCastGetEmbedDist() * 1.05f;
-            part->position.y -= PartImpactNormalPrivate.y * NewRayCastGetEmbedDist() * 1.05f;
-            part->position.z -= PartImpactNormalPrivate.z * NewRayCastGetEmbedDist() * 1.05f;
-        }
-        radius = (part->time_step - time) / PARTSCALEUPTIME * part->radius;
-        if (!(radius > 0.0f)) {
-            return;
-        }
-        part->active = (part->active & ~(PART_STATE_SCALING_UP | PART_STATE_SCALING_DOWN)) | PART_STATE_SCALING_DOWN;
-        cast_movement = movement;
-        if (PartRayCast(&part->position, &cast_movement, radius, 0) == 0) {
-            part->surface_type = -1;
-            return;
-        }
-        part->surface_type = NewRayCastGetImpactTerrainType();
-        if ((part->flags & 0x10000000) != 0 && NewRayCastHitWallSpline() == 4) {
-            return;
-        }
-        part->active |= PART_STATE_IMPACT_PENDING;
-        part->platform_id = PartPlatId();
-        part->impact_on_platform = part->platform_id != -1;
-        part->time_of_impact *= NewRayCastGetTOFI();
-        part->impact_position.x = part->position.x + cast_movement.x;
-        part->impact_position.y = part->position.y + cast_movement.y;
-        part->impact_position.z = part->position.z + cast_movement.z;
-        part->impact_normal = PartImpactNormalPrivate;
     }
 
     void edpartRegisterPointerToGameCharLocation(NUVEC *charloc) {
@@ -1730,7 +1733,7 @@ extern "C" {
         i32 emitter;
         i32 sound;
         edpart_soundid_menu = NULL;
-        slot = (u32)item->data >> 16;
+        slot = item->data >> 16;
         value = item->data - (slot << 16);
         if (value == 9999) {
             value = -1;
@@ -1761,7 +1764,7 @@ extern "C" {
         i32 emitter;
         i32 sound;
         edpart_soundcontrol_menu = NULL;
-        slot = (u32)item->data >> 16;
+        slot = item->data >> 16;
         value = item->data - (slot << 16);
         if (edpart_nearest_type != NULL) {
             if (value == 9999) {
@@ -3235,7 +3238,7 @@ extern "C" {
         edpart_nearest = -1;
     }
 
-    void fun_0064a430(void) {
+    void edpartApply(void) {
     }
 
     static i32 PartRaycastsEnabledPrivate = 1;
@@ -4603,7 +4606,6 @@ extern "C" {
         i32 switch_changes[32][2];
         i32 i;
         i32 sound;
-        i32 axis;
         i32 remaining;
         i32 variant;
         PART_EMIT *emitter;
@@ -4618,7 +4620,6 @@ extern "C" {
         f32 previous_distance;
         f32 emission_time;
         f32 pause;
-        f32 range;
         i16 angle_x;
         i16 angle_y;
         i16 angle_z;
@@ -4643,27 +4644,31 @@ extern "C" {
                             emitter->state = 1;
                             break;
                         case 2:
-                            last_switch_change = (last_switch_change + 1) & 31;
                             emitter->state = 2;
-                            switch_changes[last_switch_change][1] = 4;
+                            ++last_switch_change;
+                            last_switch_change &= 31;
                             switch_changes[last_switch_change][0] = emitter->trigger_id;
+                            switch_changes[last_switch_change][1] = 4;
                             break;
                         case 3:
                             emitter->state = 2;
-                            last_switch_change = (last_switch_change + 1) & 31;
-                            switch_changes[last_switch_change][1] = 0;
+                            ++last_switch_change;
+                            last_switch_change &= 31;
                             switch_changes[last_switch_change][0] = emitter->trigger_id;
+                            switch_changes[last_switch_change][1] = 0;
                             break;
                         case 4:
-                            last_switch_change = (last_switch_change + 1) & 31;
-                            switch_changes[last_switch_change][1] = 0;
+                            ++last_switch_change;
+                            last_switch_change &= 31;
                             switch_changes[last_switch_change][0] = emitter->trigger_id;
+                            switch_changes[last_switch_change][1] = 0;
                             break;
                     }
                 }
                 if (emitter->state == 2) {
                     PARTStartOffset(i, 0.0f);
-                    shift = emitter->time_24 - partglobaltime;
+                    shift = emitter->time_24;
+                    shift -= partglobaltime;
                     emitter->time_24 -= shift;
                     emitter->time_28 -= shift;
                     emitter->time_20 = partglobaltime - interval;
@@ -4741,9 +4746,8 @@ extern "C" {
                     NuVecRotateX(&position, &position, emitter->rotation_30);
                     NuVecAdd(&position, &position, &emitter->position);
                     params.position = &position;
-                    velocity.x = 0.0f;
+                    velocity.x = velocity.z = 0.0f;
                     velocity.y = type->speed;
-                    velocity.z = 0.0f;
                     velocity.x += NuRandFloatSeeded(&partseed) * 2.0f * type->velocity_random.x - type->velocity_random.x;
                     velocity.y += NuRandFloatSeeded(&partseed) * 2.0f * type->velocity_random.y - type->velocity_random.y;
                     velocity.z += NuRandFloatSeeded(&partseed) * 2.0f * type->velocity_random.z - type->velocity_random.z;
@@ -4753,7 +4757,6 @@ extern "C" {
                     params.velocity = &velocity;
                     params.gravity = type->gravity;
                     params.bounce = type->bounce;
-                    variant = 0;
                     if (type->variant_count != 0) {
                         if (type->variant_mode == 0) {
                             variant = (i32)(NuRandFloatSeeded(&partseed) * 65535.0f) % type->variant_count;
@@ -4763,7 +4766,11 @@ extern "C" {
                                 emitter->variant = 0;
                             }
                             variant = *(i8 *)&emitter->variant;
+                        } else {
+                            variant = 0;
                         }
+                    } else {
+                        variant = 0;
                     }
                     params.part_id = type->effect_ids[variant];
                     if (type->effect_ids[variant] == 9999 || type->effect_ids[variant] == 9998) {
@@ -4774,16 +4781,18 @@ extern "C" {
                     }
                     params.fade_time = type->lifetime + NuRandFloatSeeded(&partseed) * type->lifetime_random;
                     NuMtxSetIdentity(&matrix);
-                    range = (f32)type->rotation_random[0];
-                    angle_x = (i16)(i32)(NuRandFloatSeeded(&partseed) * 2.0f * range + type->rotation[0] - range);
-                    range = (f32)type->rotation_random[1];
-                    angle_y = (i16)(i32)(NuRandFloatSeeded(&partseed) * 2.0f * range + type->rotation[1] - range);
-                    range = (f32)type->rotation_random[2];
-                    angle_z = (i16)(i32)(NuRandFloatSeeded(&partseed) * 2.0f * range + type->rotation[2] - range);
-                    for (axis = 0; axis < 3; ++axis) {
-                        params.rotation_parameters[axis] = type->rotation[axis];
-                        params.rotation_parameters[axis + 3] = type->rotation_random[axis];
-                    }
+                    angle_x = (i16)(i32)(NuRandFloatSeeded(&partseed) * 2.0f * type->rotation_random[0] + type->rotation[0] -
+                                         type->rotation_random[0]);
+                    angle_y = (i16)(i32)(NuRandFloatSeeded(&partseed) * 2.0f * type->rotation_random[1] + type->rotation[1] -
+                                         type->rotation_random[1]);
+                    angle_z = (i16)(i32)(NuRandFloatSeeded(&partseed) * 2.0f * type->rotation_random[2] + type->rotation[2] -
+                                         type->rotation_random[2]);
+                    params.rotation_parameters[0] = type->rotation[0];
+                    params.rotation_parameters[1] = type->rotation[1];
+                    params.rotation_parameters[2] = type->rotation[2];
+                    params.rotation_parameters[3] = type->rotation_random[0];
+                    params.rotation_parameters[4] = type->rotation_random[1];
+                    params.rotation_parameters[5] = type->rotation_random[2];
                     NuMtxRotateX(&matrix, angle_x);
                     NuMtxRotateY(&matrix, angle_y);
                     NuMtxRotateZ(&matrix, angle_z);
@@ -4858,101 +4867,107 @@ extern "C" {
         }
         end_time = partglobaltime + duration;
         emission_time = PartsFdiv(partglobaltime, interval);
+        count = 0;
         aligned_time = (i32)emission_time * interval;
         emission_time = aligned_time + interval;
-        for (count = 0; end_time >= emission_time && ++count < 100;) {
-            ADDPART params = Default_ADDPART;
-            NUVEC part_position;
-            NUVEC velocity;
-            nuhspecial_s special;
-            NUMTX matrix;
-            f32 range;
-            i16 angle_x;
-            i16 angle_y;
-            i16 angle_z;
-            i32 variant;
-            i32 axis;
-            i32 sound;
-            part_position.x = NuRandFloatSeeded(&partseed) * 2.0f * type->position_random.x - type->position_random.x;
-            part_position.y = NuRandFloatSeeded(&partseed) * 2.0f * type->position_random.y - type->position_random.y;
-            part_position.z = NuRandFloatSeeded(&partseed) * 2.0f * type->position_random.z - type->position_random.z;
-            NuVecMtxTransformVU0(&part_position, &part_position, orientation);
-            NuVecAdd(&part_position, &part_position, position);
-            velocity.x = velocity.z = 0.0f;
-            velocity.y = type->speed;
-            velocity.x += NuRandFloatSeeded(&partseed) * 2.0f * type->velocity_random.x - type->velocity_random.x;
-            velocity.y += NuRandFloatSeeded(&partseed) * 2.0f * type->velocity_random.y - type->velocity_random.y;
-            velocity.z += NuRandFloatSeeded(&partseed) * 2.0f * type->velocity_random.z - type->velocity_random.z;
-            NuVecMtxTransformVU0(&velocity, &velocity, orientation);
-            params.gravity = type->gravity;
-            params.position = &part_position;
-            params.velocity = &velocity;
-            params.bounce = type->bounce;
-            if (type->variant_count == 0) {
-                variant = 0;
-            } else if (type->variant_mode == 0 || type->variant_mode == 1) {
-                variant = (i32)((f64)NuRandFloatSeeded(&partseed) * 65535.0) % type->variant_count;
-            } else {
-                variant = 0;
-            }
-            params.part_id = type->effect_ids[variant];
-            if (type->effect_ids[variant] == 9999) {
-                params.special = NULL;
-            } else if (type->effect_ids[variant] != -1) {
-                params.special = &special;
-                NuGScnGetSpecial(&special, part_scene[type->scene_indices[variant]], params.part_id);
-            }
-            params.fade_time = type->lifetime + NuRandFloatSeeded(&partseed) * type->lifetime_random;
-            NuMtxSetIdentity(&matrix);
-            range = (f32)type->rotation_random[0];
-            angle_x = (i16)(i32)(NuRandFloatSeeded(&partseed) * 2.0f * range + type->rotation[0] - range);
-            range = (f32)type->rotation_random[1];
-            angle_y = (i16)(i32)(NuRandFloatSeeded(&partseed) * 2.0f * range + type->rotation[1] - range);
-            range = (f32)type->rotation_random[2];
-            angle_z = (i16)(i32)(NuRandFloatSeeded(&partseed) * 2.0f * range + type->rotation[2] - range);
-            for (axis = 0; axis < 3; ++axis) {
-                params.rotation_parameters[axis] = type->rotation[axis];
-                params.rotation_parameters[axis + 3] = type->rotation_random[axis];
-            }
-            NuMtxRotateX(&matrix, angle_x);
-            NuMtxRotateY(&matrix, angle_y);
-            NuMtxRotateZ(&matrix, angle_z);
-            matrix.m30 = part_position.x;
-            matrix.m31 = part_position.y;
-            matrix.m32 = part_position.z;
-            params.matrix = &matrix;
-            params.flags = type->flags & ~0x60000;
-            if (type->trail_effects[0] != -1) {
-                params.effect_id_60 = type->trail_effects[0];
-                params.flags |= 0x40000;
-            }
-            if (type->trail_effects[1] != -1) {
-                params.effect_id_64 = type->trail_effects[1];
-                params.flags |= 0x40000;
-            }
-            if (type->attached_effect != -1) {
-                params.effect_id_58 = type->attached_effect;
-                params.flags |= 0x20000;
-            }
-            params.trail_rate_a = type->trail_rates[0];
-            params.trail_rate_b = type->trail_rates[1];
-            params.effect_id_70 = type->impact_effect;
-            if (type->impact_part == -1 && type->impact_part_name[0] != 0) {
-                type->impact_part = PARTLookupType(type->impact_part_name);
-            }
-            params.effect_id_74 = type->impact_part;
-            params.effect_id_78 = type->kill_effect;
-            params.lighting_scale_x = type->lighting_scale.x;
-            params.lighting_scale_y = type->lighting_scale.y;
-            params.lighting_scale_z = type->lighting_scale.z;
-            AddPart(&params);
-            for (sound = 0; sound < 4; ++sound) {
-                if (type->sounds[sound] != -1 && type->sound_modes[sound] == 3) {
-                    PlaySfxById(type->sounds[sound], &part_position);
+        if (emission_time <= end_time) {
+            do {
+                if (++count >= 100) {
+                    break;
                 }
-            }
-            type->last_used_time = emission_time;
-            emission_time += interval;
+                ADDPART params = Default_ADDPART;
+                NUVEC part_position;
+                NUVEC velocity;
+                nuhspecial_s special;
+                NUMTX matrix;
+                i16 angle_x;
+                i16 angle_y;
+                i16 angle_z;
+                i32 variant;
+                i32 sound;
+                part_position.x = NuRandFloatSeeded(&partseed) * 2.0f * type->position_random.x - type->position_random.x;
+                part_position.y = NuRandFloatSeeded(&partseed) * 2.0f * type->position_random.y - type->position_random.y;
+                part_position.z = NuRandFloatSeeded(&partseed) * 2.0f * type->position_random.z - type->position_random.z;
+                NuVecMtxTransformVU0(&part_position, &part_position, orientation);
+                NuVecAdd(&part_position, &part_position, position);
+                params.position = &part_position;
+                velocity.x = velocity.z = 0.0f;
+                velocity.y = type->speed;
+                velocity.x += NuRandFloatSeeded(&partseed) * 2.0f * type->velocity_random.x - type->velocity_random.x;
+                velocity.y += NuRandFloatSeeded(&partseed) * 2.0f * type->velocity_random.y - type->velocity_random.y;
+                velocity.z += NuRandFloatSeeded(&partseed) * 2.0f * type->velocity_random.z - type->velocity_random.z;
+                NuVecMtxTransformVU0(&velocity, &velocity, orientation);
+                params.gravity = type->gravity;
+                params.velocity = &velocity;
+                params.bounce = type->bounce;
+                if (type->variant_count == 0) {
+                    variant = 0;
+                } else if (type->variant_mode == 0 || type->variant_mode == 1) {
+                    variant = (i32)((f64)NuRandFloatSeeded(&partseed) * 65535.0) % type->variant_count;
+                } else {
+                    variant = 0;
+                }
+                params.part_id = type->effect_ids[variant];
+                if (type->effect_ids[variant] == 9999) {
+                    params.special = NULL;
+                } else if (type->effect_ids[variant] != -1) {
+                    params.special = &special;
+                    NuGScnGetSpecial(&special, part_scene[type->scene_indices[variant]], params.part_id);
+                }
+                params.fade_time = type->lifetime + NuRandFloatSeeded(&partseed) * type->lifetime_random;
+                NuMtxSetIdentity(&matrix);
+                angle_x = (i16)(i32)(NuRandFloatSeeded(&partseed) * 2.0f * type->rotation_random[0] + type->rotation[0] -
+                                     type->rotation_random[0]);
+                angle_y = (i16)(i32)(NuRandFloatSeeded(&partseed) * 2.0f * type->rotation_random[1] + type->rotation[1] -
+                                     type->rotation_random[1]);
+                angle_z = (i16)(i32)(NuRandFloatSeeded(&partseed) * 2.0f * type->rotation_random[2] + type->rotation[2] -
+                                     type->rotation_random[2]);
+                params.rotation_parameters[0] = type->rotation[0];
+                params.rotation_parameters[1] = type->rotation[1];
+                params.rotation_parameters[2] = type->rotation[2];
+                params.rotation_parameters[3] = type->rotation_random[0];
+                params.rotation_parameters[4] = type->rotation_random[1];
+                params.rotation_parameters[5] = type->rotation_random[2];
+                NuMtxRotateX(&matrix, angle_x);
+                NuMtxRotateY(&matrix, angle_y);
+                NuMtxRotateZ(&matrix, angle_z);
+                matrix.m30 = part_position.x;
+                matrix.m31 = part_position.y;
+                matrix.m32 = part_position.z;
+                params.matrix = &matrix;
+                params.flags = type->flags & ~0x60000;
+                if (type->trail_effects[0] != -1) {
+                    params.effect_id_60 = type->trail_effects[0];
+                    params.flags |= 0x40000;
+                }
+                if (type->trail_effects[1] != -1) {
+                    params.effect_id_64 = type->trail_effects[1];
+                    params.flags |= 0x40000;
+                }
+                if (type->attached_effect != -1) {
+                    params.effect_id_58 = type->attached_effect;
+                    params.flags |= 0x20000;
+                }
+                params.trail_rate_a = type->trail_rates[0];
+                params.trail_rate_b = type->trail_rates[1];
+                params.effect_id_70 = type->impact_effect;
+                if (type->impact_part == -1 && type->impact_part_name[0] != 0) {
+                    type->impact_part = PARTLookupType(type->impact_part_name);
+                }
+                params.effect_id_74 = type->impact_part;
+                params.effect_id_78 = type->kill_effect;
+                params.lighting_scale_x = type->lighting_scale.x;
+                params.lighting_scale_y = type->lighting_scale.y;
+                params.lighting_scale_z = type->lighting_scale.z;
+                AddPart(&params);
+                for (sound = 0; sound < 4; ++sound) {
+                    if (type->sounds[sound] != -1 && type->sound_modes[sound] == 3) {
+                        PlaySfxById(type->sounds[sound], &part_position);
+                    }
+                }
+                type->last_used_time = emission_time;
+                emission_time += interval;
+            } while (emission_time <= end_time);
         }
     }
 
@@ -4965,9 +4980,6 @@ extern "C" {
         i32 axis;
         i32 angle;
         PART *part;
-        NUVEC velocity;
-        NUVEC direction;
-        NUMTX mtx;
         partglobaltime += time;
         if (partglobaltime > 900.0f) {
             PartTimeSlip();
@@ -4982,25 +4994,25 @@ extern "C" {
             }
             PartRuntimeMatrixCopyPrivate(&part->previous_transform, &part->transform);
             part->scale_time += time;
-            if ((part->active & PART_STATE_STOPPED) == 0) {
+            if (part->stopped == 0) {
                 f32 movement_time = time;
                 if ((part->flags & PART_FLAG_IGNORE_TERRAIN) == 0) {
-                    if (time >= part->time_of_impact) {
+                    if (part->time_of_impact <= movement_time) {
                         if (part->glow_radius < part->radius) {
-                            part->active = (part->active & ~PART_STATE_SCALING_DOWN) | PART_STATE_SCALING_UP;
+                            part->scale_state = 1;
                         } else {
-                            part->active &= ~(PART_STATE_SCALING_UP | PART_STATE_SCALING_DOWN);
+                            part->scale_state = 0;
                         }
-                        if ((part->active & PART_STATE_IMPACT_PENDING) != 0) {
-                            if ((part->flags & 0x80000) != 0 && (part->active & 0x10) != 0 && part_platimpactcnt < 4) {
+                        if (part->impact_pending != 0) {
+                            if ((part->flags & 0x80000) != 0 && part->impact_on_platform != 0 && part_platimpactcnt < 4) {
                                 PartPlatformImpactList[part_platimpactcnt++] = part->platform_id;
                             }
                             if ((part->flags & PART_FLAG_NO_BOUNCE) != 0) {
-                                part->active |= PART_STATE_STOPPED;
+                                part->stopped = 1;
                                 if (part->stop_fn != NULL) {
                                     part->stop_fn(part);
                                 }
-                                if ((part->flags & PART_FLAG_DIE_WHEN_STOPPED) != 0 || (part->active & 0x10) != 0) {
+                                if ((part->flags & PART_FLAG_DIE_WHEN_STOPPED) != 0 || part->impact_on_platform != 0) {
                                     KillPart(part, 0);
                                 }
                             } else {
@@ -5022,20 +5034,21 @@ extern "C" {
                                     if (part->velocity.x * part->velocity.x + part->velocity.y * part->velocity.y +
                                             part->velocity.z * part->velocity.z <
                                         PartStopSpeedSquared) {
-                                        part->active |= PART_STATE_STOPPED;
+                                        part->stopped = 1;
                                         if (part->stop_fn != NULL) {
                                             part->stop_fn(part);
                                         }
-                                        if ((part->flags & PART_FLAG_DIE_WHEN_STOPPED) != 0 || (part->active & 0x10) != 0 ||
-                                            (part->active & PART_STATE_BELOW_CUTOFF) != 0) {
+                                        if ((part->flags & PART_FLAG_DIE_WHEN_STOPPED) != 0 || part->impact_on_platform != 0 ||
+                                            part->below_cutoff != 0) {
                                             KillPart(part, 0);
                                         }
-                                    } else if ((part->active & PART_STATE_BELOW_CUTOFF) != 0) {
+                                    } else if (part->below_cutoff != 0) {
                                         KillPart(part, 0);
                                     }
                                 }
                             }
                             if (part->effect_id_1f0 != -1) {
+                                NUMTX mtx;
                                 i32 key = -1;
                                 PartRuntimeMatrixSetIdentity(&mtx);
                                 NuMtxAlignY(&mtx, &part->impact_normal);
@@ -5053,7 +5066,7 @@ extern "C" {
                         if (PartRaycastsEnabledPrivate != 0) {
                             CastPart(part, PartCollisionInterval);
                         }
-                        if ((part->active & PART_STATE_IMPACT_PENDING) != 0 && part->time_of_impact <= movement_time) {
+                        if (part->impact_pending != 0 && part->time_of_impact <= movement_time) {
                             movement_time = 0.0f;
                         }
                     }
@@ -5069,9 +5082,8 @@ extern "C" {
                         part->position.z += part->velocity.z * movement_time;
                     }
                 }
-                if ((part->active & PART_STATE_BELOW_CUTOFF) == 0 && part->cutoff_height != 2000000.0f &&
-                    part->position.y < part->cutoff_height) {
-                    part->active |= PART_STATE_BELOW_CUTOFF;
+                if (part->below_cutoff == 0 && part->cutoff_height != 2000000.0f && part->position.y < part->cutoff_height) {
+                    part->below_cutoff = 1;
                 }
                 part->collision_min.x = part->position.x - part->radius;
                 part->collision_max.x = part->position.x + part->radius;
@@ -5079,14 +5091,14 @@ extern "C" {
                 part->collision_max.y = part->position.y + part->radius;
                 part->collision_min.z = part->position.z - part->radius;
                 part->collision_max.z = part->position.z + part->radius;
-                if (((part->active >> 5) & 3) == 1) {
+                if (part->scale_state == 1) {
                     part->time_step += time;
                     part->glow_radius = part->time_step / PARTSCALEUPTIME * part->radius;
                     if (part->glow_radius > part->radius) {
                         part->glow_radius = part->radius;
-                        part->active &= ~(PART_STATE_SCALING_UP | PART_STATE_SCALING_DOWN);
+                        part->scale_state = 0;
                     }
-                } else if (((part->active >> 5) & 3) == 2) {
+                } else if (part->scale_state == 2) {
                     part->time_step -= time;
                     if (part->time_step <= 0.0f) {
                         KillPart(part, 0);
@@ -5122,6 +5134,8 @@ extern "C" {
                     }
                 }
                 if ((part->flags & PART_FLAG_FACE_MOVEMENT) != 0) {
+                    NUVEC direction;
+                    NUMTX mtx;
                     direction.x = -part->velocity.x;
                     direction.y = -part->velocity.y;
                     direction.z = -part->velocity.z;
@@ -5147,28 +5161,30 @@ extern "C" {
                 }
             }
             if ((part->flags & 0x20000) != 0 && part->debris_handle != NULL) {
-                velocity = part->velocity;
+                NUMTX mtx;
+                NUVEC velocity;
                 PartRuntimeMatrixSetIdentity(&mtx);
+                velocity = part->velocity;
                 velocity.x = -velocity.x;
                 velocity.y = -velocity.y;
                 velocity.z = -velocity.z;
                 NuMtxLookAtY(&mtx, &velocity);
                 DebrisOrientationMtx(*part->debris_handle, &mtx);
                 DebrisEmitterPos(*part->debris_handle, part->position.x, part->position.y, part->position.z);
-                if (((part->flags & PART_FLAG_DEBRIS_STOPS_WITH_PART) != 0 && (part->active & PART_STATE_STOPPED) != 0) ||
+                if (((part->flags & PART_FLAG_DEBRIS_STOPS_WITH_PART) != 0 && part->stopped != 0) ||
                     (part->flags & PART_FLAG_DISABLE_DRAW) != 0) {
                     DebrisStatusAlwaysOff(part->debris_handle);
                 }
             }
             if (time != 0.0f) {
                 if ((part->flags & 0x40000) != 0 && part->effect_id_1e0 != -1 &&
-                    !((part->flags & PART_FLAG_DEBRIS_STOPS_WITH_PART) != 0 && (part->active & PART_STATE_STOPPED) != 0) &&
+                    !((part->flags & PART_FLAG_DEBRIS_STOPS_WITH_PART) != 0 && part->stopped != 0) &&
                     (part->flags & PART_FLAG_DISABLE_DRAW) == 0) {
                     AddScaledVariableShotDebrisEffect1(part->effect_id_1e0, &part->position, (i32)(part->trail_rate_a), time, 0, 0, NULL,
                                                        part->effect_scale);
                 }
                 if ((part->flags & 0x40000) != 0 && part->effect_id_1e4 != -1 &&
-                    !((part->flags & PART_FLAG_DEBRIS_STOPS_WITH_PART) != 0 && (part->active & PART_STATE_STOPPED) != 0) &&
+                    !((part->flags & PART_FLAG_DEBRIS_STOPS_WITH_PART) != 0 && part->stopped != 0) &&
                     (part->flags & PART_FLAG_DISABLE_DRAW) == 0) {
                     AddScaledVariableShotDebrisEffect1(part->effect_id_1e4, &part->position, (i32)(part->trail_rate_b), time, 0, 0, NULL,
                                                        part->effect_scale);
@@ -5442,4 +5458,7 @@ extern "C" {
         edpartDetermineNearest(1.0f);
         return (pad->digital_buttons_pressed >> 11) & 1;
     }
+
+    ed_module_s edpartdesc = {NULL,        NULL, "PART Editor", edpartInit, edpartClose, edpartEnter,  NULL,
+                              edpartApply, NULL, NULL,          0x74726170, edpartProc,  edpartRender, NULL};
 }

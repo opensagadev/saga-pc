@@ -1,3 +1,4 @@
+#include <new>
 #include "gameapi/ai/aisys/aipath.h"
 #include "gameapi/ai/aisys/aisys.h"
 #include "gameapi/edtools/edfile.h"
@@ -29,6 +30,9 @@
 #include "nu2api/numath/nutrig.h"
 #include "nu2api/numath/nuvec.h"
 #include <string.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" {
 
@@ -216,7 +220,6 @@ void AITriggerSetSysProcess(AITRIGGERSETSYS_s *system) {
     i32 player_count;
     i32 count;
     i8 assigned;
-    GIZMO *gizmo;
     GAMEOBJECT *object;
     if (system == NULL || player == NULL) {
         return;
@@ -235,14 +238,12 @@ void AITriggerSetSysProcess(AITRIGGERSETSYS_s *system) {
             if (assigned != -1) {
                 has_assignments = 1;
             }
-            gizmo = set->gizmos[index];
-            if (gizmo != NULL) {
-                if (gizmo->type_id == lever_gizmotype_id) {
-                    GIZMO_LEVER *lever = (GIZMO_LEVER *)gizmo->object;
-                    if (player->player.character_context == CHARACTER_CONTEXT_PULL_LEVER && player->player.grapple == lever) {
+            if (set->gizmos[index] != NULL) {
+                if (set->gizmos[index]->type_id == lever_gizmotype_id) {
+                    GIZMO_LEVER *lever = (GIZMO_LEVER *)set->gizmos[index]->object;
+                    if (GameObjectUsingLever(player, lever)) {
                         set->occupied |= 1 << index;
-                    } else if (player2 != NULL && player2->player.character_context == CHARACTER_CONTEXT_PULL_LEVER &&
-                               player2->player.grapple == lever) {
+                    } else if (player2 != NULL && GameObjectUsingLever(player2, lever)) {
                         set->occupied |= 1 << index;
                     } else if ((set->occupied & (1 << index)) != 0 && !Lever_BeingPulled(lever)) {
                         set->occupied &= ~(1 << index);
@@ -258,27 +259,28 @@ void AITriggerSetSysProcess(AITRIGGERSETSYS_s *system) {
                             }
                         }
                     }
-                } else if (gizmo->type_id == obstacle_gizmotype_id) {
-                    GIZOBSTACLE *obstacle = (GIZOBSTACLE *)gizmo->object;
-                    if (player == obstacle->triggering_object) {
+                } else if (set->gizmos[index]->type_id == obstacle_gizmotype_id) {
+                    if (player == set->gizmos[index]->obstacle->triggering_object) {
                         set->occupied |= 1 << index;
-                    } else if (player2 != NULL && player2 == obstacle->triggering_object) {
+                    } else if (player2 != NULL && player2 == set->gizmos[index]->obstacle->triggering_object) {
                         set->occupied |= 1 << index;
                     } else if ((set->occupied & (1 << index)) != 0) {
-                        if (obstacle->anim_set != NULL && (obstacle->anim_set->state == GAMEANIMSET_STATE_AT_START ||
-                                                           obstacle->anim_set->state == GAMEANIMSET_STATE_BACKWARD ||
-                                                           obstacle->anim_set->state == GAMEANIMSET_STATE_PART_WAY)) {
+                        if (set->gizmos[index]->obstacle->anim_set != NULL &&
+                            (set->gizmos[index]->obstacle->anim_set->state == GAMEANIMSET_STATE_AT_START ||
+                             set->gizmos[index]->obstacle->anim_set->state == GAMEANIMSET_STATE_BACKWARD ||
+                             set->gizmos[index]->obstacle->anim_set->state == GAMEANIMSET_STATE_PART_WAY)) {
                             set->occupied &= ~(1 << index);
                         }
-                    } else if ((obstacle->progress_flags & OBSTACLE_VISIBLE) == 0 || (obstacle->progress_flags & OBSTACLE_ACTIVE) == 0) {
+                    } else if ((set->gizmos[index]->obstacle->progress_flags & OBSTACLE_VISIBLE) == 0 ||
+                               (set->gizmos[index]->obstacle->progress_flags & OBSTACLE_ACTIVE) == 0) {
                         if (set->trigger_indices[index] != -1) {
                             system->assigned_set[set->trigger_indices[index]] = -1;
                             system->assigned_trigger[set->trigger_indices[index]] = -1;
                             set->trigger_indices[index] = -1;
                         }
                     }
-                } else if (gizmo->type_id == spinner_gizmotype_id) {
-                    GIZSPINNER_s *spinner = gizmo->spinner;
+                } else if (set->gizmos[index]->type_id == spinner_gizmotype_id) {
+                    GIZSPINNER_s *spinner = set->gizmos[index]->spinner;
                     if ((spinner->flags & 6) != 0 || ((spinner->flags & GIZSPINNER_FLAG_SHADOW_MODE_ONLY) != 0 && ShadowMode == 0) ||
                         spinner->progress == 1.0f || (spinner->state_flags & SPINNER_STATE_HALTED) != 0) {
                         set->occupied &= ~(1 << index);
@@ -290,8 +292,8 @@ void AITriggerSetSysProcess(AITRIGGERSETSYS_s *system) {
                     } else if ((set->occupied & (1 << index)) != 0 && spinner->room_index == -1) {
                         set->occupied &= ~(1 << index);
                     }
-                } else if (gizmo->type_id == force_gizmotype_id) {
-                    GIZFORCE *force = (GIZFORCE *)gizmo->object;
+                } else if (set->gizmos[index]->type_id == force_gizmotype_id) {
+                    GIZFORCE *force = (GIZFORCE *)set->gizmos[index]->object;
                     if (GizForce_GameObjUsingForce(player, force)) {
                         set->occupied |= 1 << index;
                     } else if (GizForce_GameObjUsingForce(player2, force)) {
@@ -305,8 +307,8 @@ void AITriggerSetSysProcess(AITRIGGERSETSYS_s *system) {
                             set->trigger_indices[index] = -1;
                         }
                     }
-                } else if (gizmo->type_id == grapple_gizmotype_id) {
-                    void *grapple = gizmo->object;
+                } else if (set->gizmos[index]->type_id == grapple_gizmotype_id) {
+                    void *grapple = set->gizmos[index]->object;
                     object = assigned != -1 ? &Obj[assigned] : NULL;
                     if (player->player.character_context == LEGOCONTEXT_GRAPPLE && player->player.grapple == grapple) {
                         set->occupied |= 1 << index;
@@ -384,12 +386,12 @@ void AITriggerSetSysProcess(AITRIGGERSETSYS_s *system) {
                             continue;
                         }
                         if (FreePlay == 0) {
-                            gizmo = set->gizmos[index];
-                            if (gizmo->type_id == lever_gizmotype_id && (Obj[object_index].flags_ef0 & APIOBJECT_CAN_PULL_LEVERS) == 0) {
+                            if (set->gizmos[index]->type_id == lever_gizmotype_id &&
+                                (Obj[object_index].flags_ef0 & APIOBJECT_CAN_PULL_LEVERS) == 0) {
                                 continue;
                             }
-                            if (gizmo->type_id == force_gizmotype_id) {
-                                GIZFORCE *force = (GIZFORCE *)gizmo->object;
+                            if (set->gizmos[index]->type_id == force_gizmotype_id) {
+                                GIZFORCE *force = (GIZFORCE *)set->gizmos[index]->object;
                                 if ((force->config_flags & GIZFORCE_CONFIG_DARK_SIDE) != 0) {
                                     if (!CharCategory_IsCategory(object, 1)) {
                                         continue;
@@ -400,11 +402,11 @@ void AITriggerSetSysProcess(AITRIGGERSETSYS_s *system) {
                                 } else if (!CharCategory_IsCategory(object, 0)) {
                                     continue;
                                 }
-                            } else if (gizmo->type_id == obstacle_gizmotype_id) {
-                                if (gizmo->obstacle->mode == OBSTACLE_TRIGGER_PUSH_ONLY) {
+                            } else if (set->gizmos[index]->type_id == obstacle_gizmotype_id) {
+                                if (set->gizmos[index]->obstacle->mode == OBSTACLE_TRIGGER_PUSH_ONLY) {
                                     continue;
                                 }
-                            } else if (gizmo->type_id == grapple_gizmotype_id) {
+                            } else if (set->gizmos[index]->type_id == grapple_gizmotype_id) {
                                 if ((object->ai_packet.capabilities & 8) == 0) {
                                     continue;
                                 }

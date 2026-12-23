@@ -1,3 +1,4 @@
+#include <new>
 #include "gameapi/edtools/edui.h"
 #include "gameframework/saveload.h"
 #include "globals.h"
@@ -17,10 +18,16 @@
 #include "legoapi/core/input/gamepads.h"
 #include "editor/aieditor_state.h"
 #include "nu2api/nucore/nustring.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" {
     i32 CHARACTERBUFFERSIZE = 0x02800000;
 }
+
+/* Unread title string. */
+const char *dat_007ef004 = "Lego Starwars";
 
 extern "C" void PcbatmanNuError(void) {
 }

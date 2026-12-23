@@ -1,3 +1,4 @@
+#include <new>
 #include "gameapi/apitext.h"
 #include "gameapi/gui/apimenu.h"
 #include "gameapi/gui/apimenu_internal.h"
@@ -35,6 +36,9 @@
 #include <stdio.h>
 #include <string.h>
 #include "nu2api/nucore/nucore_includes.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static char **TTab_Original = 0;
 char **TTab = 0;
@@ -252,7 +256,6 @@ void Text_LoadAndFixUpStrings(char *path, u8 **buffer, char **table, i32 count) 
     u8 *out = *buffer;
     NUFPAR *parser = NuFParCreate(path);
     i32 index;
-    i32 length;
 
     if (parser != NULL) {
         if (parser->is_utf16 != 0) {
@@ -262,7 +265,7 @@ void Text_LoadAndFixUpStrings(char *path, u8 **buffer, char **table, i32 count) 
                     u16 *word;
                     NuFParGetWordW(parser);
                     word = parser->word_buffer_wide;
-                    length = NuStrLenW(word);
+                    i32 length = NuStrLenW(word);
                     if (length > 0) {
                         table[index] = (char *)out;
                         do {
@@ -281,7 +284,7 @@ void Text_LoadAndFixUpStrings(char *path, u8 **buffer, char **table, i32 count) 
                     if (index > 0 && index < count) {
                         NuFParGetWord(parser);
                         if (Text_IsOtherPlatformWord(parser) == 0) {
-                            length = NuStrLen(parser->word_buffer_ptr);
+                            i32 length = NuStrLen(parser->word_buffer_ptr);
                             table[index] = (char *)out;
                             NuStrCpy((char *)out, parser->word_buffer_ptr);
                             out += length + 1;
@@ -296,7 +299,7 @@ void Text_LoadAndFixUpStrings(char *path, u8 **buffer, char **table, i32 count) 
                     NuFParGetWord(parser);
                     if (Text_IsOtherPlatformWord(parser) == 0) {
                         u8 *word = (u8 *)parser->word_buffer_ptr;
-                        length = NuStrLen((char *)word);
+                        i32 length = NuStrLen((char *)word);
                         if (length > 0) {
                             table[index] = (char *)out;
                             do {
@@ -520,14 +523,20 @@ void TextCrawl_Draw(f32 dt, i32 paragraphs, f32 alpha, char *text) {
             }
             body_text_id = Arcade_TextCrawlID;
             paragraph_count = Arcade_TextCrawlParagraphs;
-        } else if (episode_index != -1) {
-            if (EDataList[episode_index].name_id != -1) {
-                lines[0] = TTab[EDataList[episode_index].name_id];
+        } else {
+            if (episode_index != -1) {
+                if (EDataList[episode_index].name_id != -1) {
+                    lines[0] = TTab[EDataList[episode_index].name_id];
+                }
+                if (EDataList[episode_index].text_id != -1) {
+                    lines[1] = TTab[EDataList[episode_index].text_id];
+                }
+            } else {
+                if (area != NULL && area->name_id != -1) {
+                    lines[3] = TTab[area->name_id];
+                }
             }
-            if (EDataList[episode_index].text_id != -1) {
-                lines[1] = TTab[EDataList[episode_index].text_id];
-            }
-            if (area_index != -1) {
+            if (episode_index != -1 && area_index != -1) {
                 if (area->flags & AREAFLAG_BONUS_AREA) {
                     if (area->flags & AREAFLAG_VEHICLE_AREA) {
                         if (TextCrawlCurrent->vehicle_bonus_text != NULL) {
@@ -547,10 +556,6 @@ void TextCrawl_Draw(f32 dt, i32 paragraphs, f32 alpha, char *text) {
                 if (area->name_id != -1) {
                     lines[3] = TTab[area->name_id];
                 }
-            }
-        } else {
-            if (area != NULL && area->name_id != -1) {
-                lines[3] = TTab[area->name_id];
             }
         }
     }

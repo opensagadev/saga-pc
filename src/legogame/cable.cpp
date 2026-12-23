@@ -1,3 +1,4 @@
+#include <new>
 #include "gameapi/ai/aisys/aisys.h"
 #include "gameapi/ai/aisys/gameaiscript.h"
 #include "gameapi/edptl.h"
@@ -33,6 +34,9 @@
 #include "nu2api/numusic/sfx.h"
 #include <math.h>
 #include <string.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 // The cable code tests the character context flags as a 64-bit field.
 
@@ -75,8 +79,8 @@ CABLE_s *CreateCable(GAMEOBJECT *source, GAMEOBJECT *target, i32 sound) {
     if (source != NULL && target != NULL) {
         cable = cables;
         for (i = 0; i < 8; ++i, ++cable) {
-            if ((cable->flags & 1) == 0) {
-                cable->flags |= 1;
+            if (!cable->active) {
+                cable->active = 1;
                 cable->source = source;
                 cable->target = target;
                 if (source == player || source == player2) {
@@ -103,7 +107,7 @@ void DestroyCable(CABLE_s *cable) {
 
 static void ReleaseCable(CABLE_s *cable, i32 snapped) {
     i32 i;
-    cable->flags |= 4;
+    cable->released = 1;
     if (cable->target != NULL) {
         cable->target->flags_ef4 &= ~APIOBJECT_NO_TIME_BASED_UPDATE;
         cable->target->flags_ef4 &= ~0x200u;
@@ -156,16 +160,13 @@ f32 cable_ground_damping = 20.0f;
 AREA_DATA *HOTHBATTLE_ADATA = 0;
 
 void UpdateCables(void) {
-    f32 length;
     i32 previous;
     i32 next;
-    NUVEC *next_position;
-    NUVEC *previous_position;
     CABLE_s *cable = cables;
     NUVEC closest;
     NUVEC delta;
     NUVEC path[16];
-    NUVEC target_impulse;
+    NUVEC offset;
     NUVEC source_impulse;
     f32 along0;
     f32 along1;
@@ -174,17 +175,17 @@ void UpdateCables(void) {
     for (index = 0; index < 8; ++index, ++cable) {
         GAMEOBJECT *source;
         GAMEOBJECT *target;
-        i32 flags = cable->flags;
         i32 release;
         i32 snapped;
         i32 topple;
         i32 count;
         i32 i;
+        f32 distance;
 
-        if (!(flags & 1)) {
+        if (!cable->active) {
             continue;
         }
-        if (flags & 4) {
+        if (cable->released) {
             i32 grounded = 1;
             cable->total_length = 0.0f;
             for (i = 0; i < cable->point_count; ++i) {
@@ -206,7 +207,7 @@ void UpdateCables(void) {
                     grounded = 0;
                 }
                 if (i < cable->point_count - 1) {
-                    length = NuVecDist(&cable->points[i + 1], &cable->points[i], &delta);
+                    f32 length = NuVecDist(&cable->points[i + 1], &cable->points[i], &delta);
                     cable->segment_lengths[i] = length;
                     cable->total_length = length + cable->total_length;
                 }
@@ -229,16 +230,14 @@ void UpdateCables(void) {
         }
         source = cable->source;
         if (source == NULL || !(source->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) || source->dead != 0 ||
-            (source->player.flags_e20 & APIOBJECT_UPDATE_SKIPPED) ||
-            (target != NULL && target->player.character_context == CHARACTER_CONTEXT_DEACTIVATED) ||
-            ((flags & 2) && source->player.pad->bound_pad != NULL &&
+            (source->player.update_skipped) || (target != NULL && target->player.character_context == CHARACTER_CONTEXT_DEACTIVATED) ||
+            (cable->can_detach && source->player.pad->bound_pad != NULL &&
              (source->player.pad->bound_pad->digital_buttons_pressed & GAMEPAD_SPECIAL))) {
             release = 1;
         } else {
-            flags |= 2;
-            cable->flags = (u16)flags;
-            path[0] = source->collision_position;
+            cable->can_detach = 1;
             count = 1;
+            path[0] = source->collision_position;
             if (target == NULL || !(target->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) || target->dead != 0) {
                 release = 1;
             } else {
@@ -249,7 +248,7 @@ void UpdateCables(void) {
                         f32 nearest = AIPositionUnset;
                         i32 selected = 0;
                         for (i = 0; i < 4; ++i) {
-                            f32 distance = NuVecDistSqr(
+                            distance = NuVecDistSqr(
                                 &path[0], NUMTX_GET_ROW_VEC(&cable->target->player.locator_matrices[atat_locators[i]], 3), &delta);
                             if (distance < nearest) {
                                 nearest = distance;
@@ -274,8 +273,8 @@ void UpdateCables(void) {
                         } else {
                             direction = 1;
                         }
-                        next_position = NUMTX_GET_ROW_VEC(&target->player.locator_matrices[atat_locators[next]], 3);
-                        previous_position = NUMTX_GET_ROW_VEC(&target->player.locator_matrices[atat_locators[previous]], 3);
+                        NUVEC *next_position = NUMTX_GET_ROW_VEC(&target->player.locator_matrices[atat_locators[next]], 3);
+                        NUVEC *previous_position = NUMTX_GET_ROW_VEC(&target->player.locator_matrices[atat_locators[previous]], 3);
                         NuVecSub(&delta, &path[0], last_position);
                         angle = NuAtan2D(delta.x, delta.z);
                         NuVecSub(&delta, next_position, last_position);
@@ -303,10 +302,10 @@ void UpdateCables(void) {
                         }
                     } else {
                         next = (last + 1) % 4;
-                        next_position = NUMTX_GET_ROW_VEC(&target->player.locator_matrices[atat_locators[next]], 3);
+                        NUVEC *next_position = NUMTX_GET_ROW_VEC(&target->player.locator_matrices[atat_locators[next]], 3);
                         NUVEC *opposite_position = NUMTX_GET_ROW_VEC(&target->player.locator_matrices[atat_locators[(last + 2) % 4]], 3);
                         previous = (last + 3) % 4;
-                        previous_position = NUMTX_GET_ROW_VEC(&target->player.locator_matrices[atat_locators[previous]], 3);
+                        NUVEC *previous_position = NUMTX_GET_ROW_VEC(&target->player.locator_matrices[atat_locators[previous]], 3);
                         NUVEC *previous_opposite_position =
                             NUMTX_GET_ROW_VEC(&target->player.locator_matrices[atat_locators[(previous + 3) % 4]], 3);
                         if (XZLinesIntersect(&path[0], last_position, next_position, opposite_position, &along0, &along1)) {
@@ -331,145 +330,145 @@ void UpdateCables(void) {
                     path[1] = cable->target->collision_position;
                     count = 2;
                 }
-                if (release == 0) {
-                    if (!(cable->source->character_data->game_character->flags_090 & CHARACTER_RUNTIME_CAN_DRAG_BOMBS)) {
+            }
+            if (release == 0) {
+                if (!(cable->source->character_data->game_character->flags_090 & CHARACTER_RUNTIME_CAN_DRAG_BOMBS)) {
+                    release = 1;
+                } else {
+                    distance = NuVecDistSqr(&path[0], &path[1], &delta);
+                    if (NewRayCastScaleYMask(&path[1], &delta, 0.0f, 1.0f, 0, GetSurfaceInfoRuntimeMask.word | 0x1f)) {
                         release = 1;
-                    } else {
-                        f32 distance_sq = NuVecDistSqr(&path[0], &path[1], &delta);
-                        if (NewRayCastScaleYMask(&path[1], &delta, 0.0f, 1.0f, 0, GetSurfaceInfoRuntimeMask.word | 0x1f)) {
-                            release = 1;
-                            snapped = 1;
-                        } else {
-                            i32 obstruction = 0;
-                            for (i = 0; i < HIGHGAMEOBJECT; ++i) {
-                                GAMEOBJECT *object = &Obj[i];
-                                f32 line_distance;
-                                f32 squared;
-                                if (!(object->flags_1fc_word & APIOBJECT_FLAG_IN_USE) ||
-                                    !(object->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) || object->dead != 0 ||
-                                    (object->player.flags_e20 & APIOBJECT_UPDATE_SKIPPED) ||
-                                    (object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE)) {
-                                    continue;
+                        snapped = 1;
+                    }
+                }
+            }
+            if (release == 0) {
+                i32 obstruction = 0;
+                for (i = 0; i < HIGHGAMEOBJECT; ++i) {
+                    GAMEOBJECT *object = &Obj[i];
+                    f32 line_distance;
+                    f32 squared;
+                    if (!(object->flags_1fc_word & APIOBJECT_FLAG_IN_USE) || !(object->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) ||
+                        object->dead != 0 || (object->player.update_skipped) || (object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE)) {
+                        continue;
+                    }
+                    if (WORLD->area != NULL && WORLD->area == HOTHBATTLE_ADATA && object->id != id_ATAT && object->id != id_DRAGBOMB &&
+                        object->id != GameObjectRotationAtstId && object->id != id_ATST_LOWRES) {
+                        continue;
+                    }
+                    if (object->cable != NULL && (object->cable->target == cable->target || object->cable->target == cable->source)) {
+                        continue;
+                    }
+                    if (object == cable->source || object == cable->target) {
+                        continue;
+                    }
+                    line_distance = NuLineToPointDistSqrEx(&path[0], &path[1], &object->collision_position, &closest);
+                    squared = object->bounds_half_height + object->bounds_radius;
+                    squared *= squared;
+                    if (line_distance < squared && closest.y < object->collision_position.y + object->bounds_half_height &&
+                        closest.y > object->collision_position.y - object->bounds_half_height) {
+                        offset.x = object->collision_position.x - closest.x;
+                        offset.z = object->collision_position.z - closest.z;
+                        squared = (offset.x * offset.x) + (offset.z * offset.z);
+                        if (squared < object->bounds_radius * object->bounds_radius) {
+                            obstruction = 1;
+                            break;
+                        }
+                    }
+                }
+                if (obstruction) {
+                    release = 1;
+                    snapped = 1;
+                } else {
+                    target = cable->target;
+                    if (target != NULL && (target->flags_1fc_word & APIOBJECT_FLAG_CHARACTER)) {
+                        if (target->id != id_ATAT) {
+                            target->flags_ef4 |= 0x200;
+                            AIScriptSetBaseScriptStateByName(&cable->target->ai_packet.script_processor, "BeingTowed");
+                            cable->target->ai_packet.opponent = (APIOBJECT *)cable->source;
+                            FaceOpponent(cable->target, &cable->source->collision_position);
+                            target = cable->target;
+                            if ((target->flags_ef0 & APIOBJECT_WALK_BACKWARDS) && !(CInfo[target->player.character_context].flags & 1)) {
+                                target->movement_facing_angle += 0x8000;
+                            }
+                            cable->target->ai_packet.goal_speed_mode = 1;
+                            cable->target->flags_ef0 |= APIOBJECT_WALK_BACKWARDS;
+                        }
+                        if (distance > tow_length * tow_length) {
+                            f32 strength = 1.0f;
+                            if (distance > max_cable_length * max_cable_length) {
+                                strength = distance / (max_cable_length * max_cable_length);
+                            }
+                            NuVecScale(&delta, &delta, FRAMETIME);
+                            NuVecScale(&offset, &delta, strength * targetmomf);
+                            NuVecScale(&source_impulse, &delta, strength * ownermomf);
+                            if (cable->max_length == MoveSplineRunSpeedSentinel && cable->target->id != id_ATAT) {
+                                offset.y = 0.0f;
+                                NuVecAdd(&cable->target->velocity, &cable->target->velocity, &offset);
+                                if (cable->total_length > tow_length) {
+                                    cable->pull_time += FRAMETIME;
+                                    cable->target->flags_ef4 |= APIOBJECT_NO_TIME_BASED_UPDATE;
+                                } else {
+                                    cable->pull_time = 0.0f;
                                 }
-                                if (WORLD->area != NULL && WORLD->area == HOTHBATTLE_ADATA && object->id != id_ATAT &&
-                                    object->id != id_DRAGBOMB && object->id != GameObjectRotationAtstId && object->id != id_ATST_LOWRES) {
-                                    continue;
-                                }
-                                if (object->cable != NULL &&
-                                    (object->cable->target == cable->target || object->cable->target == cable->source)) {
-                                    continue;
-                                }
-                                if (object == cable->source || object == cable->target) {
-                                    continue;
-                                }
-                                line_distance = NuLineToPointDistSqrEx(&path[0], &path[1], &object->collision_position, &closest);
-                                squared = object->bounds_half_height + object->bounds_radius;
-                                squared *= squared;
-                                if (line_distance < squared && closest.y < object->collision_position.y + object->bounds_half_height &&
-                                    closest.y > object->collision_position.y - object->bounds_half_height) {
-                                    f32 dx = object->collision_position.x - closest.x;
-                                    f32 dz = object->collision_position.z - closest.z;
-                                    squared = (dx * dx) + (dz * dz);
-                                    if (squared < object->bounds_radius * object->bounds_radius) {
-                                        obstruction = 1;
-                                        break;
-                                    }
+                                if ((cable->target->id == GameObjectRotationAtstId || cable->target->id == id_ATST_LOWRES) &&
+                                    cable->pull_time > 1.0f) {
+                                    topple = 1;
+                                    release = 1;
                                 }
                             }
-                            if (obstruction) {
-                                release = 1;
-                                snapped = 1;
-                            } else {
-                                target = cable->target;
-                                if (target != NULL && (target->flags_1fc_word & APIOBJECT_FLAG_CHARACTER)) {
-                                    if (target->id != id_ATAT) {
-                                        target->flags_ef4 |= 0x200;
-                                        AIScriptSetBaseScriptStateByName(&cable->target->ai_packet.script_processor, "BeingTowed");
-                                        cable->target->ai_packet.opponent = (APIOBJECT *)cable->source;
-                                        FaceOpponent(cable->target, &cable->source->collision_position);
-                                        target = cable->target;
-                                        if ((target->flags_ef0 & APIOBJECT_WALK_BACKWARDS) &&
-                                            !(CInfo[target->player.character_context].flags & 1)) {
-                                            target->movement_facing_angle += 0x8000;
-                                        }
-                                        cable->target->ai_packet.goal_speed_mode = 1;
-                                        cable->target->flags_ef0 |= APIOBJECT_WALK_BACKWARDS;
-                                    }
-                                    if (distance_sq > tow_length * tow_length) {
-                                        f32 strength = 1.0f;
-                                        if (distance_sq > max_cable_length * max_cable_length) {
-                                            strength = distance_sq / (max_cable_length * max_cable_length);
-                                        }
-                                        NuVecScale(&delta, &delta, FRAMETIME);
-                                        NuVecScale(&target_impulse, &delta, strength * targetmomf);
-                                        NuVecScale(&source_impulse, &delta, strength * ownermomf);
-                                        if (cable->max_length == MoveSplineRunSpeedSentinel && cable->target->id != id_ATAT) {
-                                            target_impulse.y = 0.0f;
-                                            NuVecAdd(&cable->target->velocity, &cable->target->velocity, &target_impulse);
-                                            if (cable->total_length > tow_length) {
-                                                cable->pull_time += FRAMETIME;
-                                                cable->target->flags_ef4 |= APIOBJECT_NO_TIME_BASED_UPDATE;
-                                            } else {
-                                                cable->pull_time = 0.0f;
-                                            }
-                                            if ((cable->target->id == GameObjectRotationAtstId || cable->target->id == id_ATST_LOWRES) &&
-                                                cable->pull_time > 1.0f) {
-                                                topple = 1;
-                                                release = 1;
-                                            }
-                                        }
-                                        NuVecSub(&cable->source->velocity, &cable->source->velocity, &source_impulse);
-                                    }
+                            NuVecSub(&cable->source->velocity, &cable->source->velocity, &source_impulse);
+                        }
+                    }
+                    if (release == 0) {
+                        cable->total_length = 0.0f;
+                        if (cable->max_length == MoveSplineRunSpeedSentinel) {
+                            cable->point_count = (u8)count;
+                            for (i = 0; i < count; ++i) {
+                                cable->points[i] = path[i];
+                                if (i < count - 1) {
+                                    f32 length = NuVecDist(&path[i + 1], &path[i], &delta);
+                                    cable->segment_lengths[i] = length;
+                                    cable->total_length = length + cable->total_length;
                                 }
-                                if (release == 0) {
-                                    cable->total_length = 0.0f;
-                                    if (cable->max_length == MoveSplineRunSpeedSentinel) {
-                                        cable->point_count = (u8)count;
-                                        for (i = 0; i < count; ++i) {
-                                            cable->points[i] = path[i];
-                                            if (i < count - 1) {
-                                                length = NuVecDist(&path[i + 1], &path[i], &delta);
-                                                cable->segment_lengths[i] = length;
-                                                cable->total_length = length + cable->total_length;
-                                            }
-                                        }
-                                    } else {
-                                        f32 remaining;
-                                        cable->points[0] = path[0];
-                                        remaining = cable_speed * FRAMETIME + cable->max_length;
-                                        cable->max_length = remaining;
-                                        cable->point_count = 1;
-                                        for (i = 0; i < count - 1; ++i) {
-                                            length = NuVecDist(&path[i + 1], &path[i], &delta);
-                                            if (!(remaining >= length)) {
-                                                cable->segment_lengths[i] = remaining;
-                                                cable->total_length += remaining;
-                                                NuVecScale(&delta, &delta, CableFdiv(remaining, length));
-                                                NuVecAdd(&cable->points[cable->point_count], &cable->points[cable->point_count - 1],
-                                                         &delta);
-                                                ++cable->point_count;
-                                                break;
-                                            }
-                                            cable->segment_lengths[i] = length;
-                                            cable->total_length += length;
-                                            cable->points[cable->point_count] = path[i + 1];
-                                            remaining -= length;
-                                            ++cable->point_count;
-                                            if (i == count - 2) {
-                                                cable->max_length = AIPositionUnset;
-                                                PlaySfx("TowCable_Latch", &path[i + 1]);
-                                            }
-                                        }
-                                    }
-                                    if (cable->source != NULL && cable->target != NULL) {
-                                        for (i = 0; i < cable->point_count; ++i) {
-                                            if (i != 0) {
-                                                cable->velocities[i] = cable->target->velocity;
-                                            } else {
-                                                cable->velocities[i] = cable->source->velocity;
-                                            }
-                                        }
-                                    }
+                            }
+                        } else {
+                            f32 remaining;
+                            i32 reeling_out = 0;
+                            cable->points[0] = path[0];
+                            cable->max_length = cable_speed * FRAMETIME + cable->max_length;
+                            remaining = cable->max_length;
+                            cable->point_count = 1;
+                            for (i = 0; i < count - 1; ++i) {
+                                distance = NuVecDist(&path[i + 1], &path[i], &delta);
+                                if (!(remaining >= distance)) {
+                                    reeling_out = 1;
+                                    break;
+                                }
+                                cable->segment_lengths[i] = distance;
+                                cable->total_length += distance;
+                                cable->points[cable->point_count] = path[i + 1];
+                                remaining -= distance;
+                                ++cable->point_count;
+                                if (i == count - 2) {
+                                    cable->max_length = AIPositionUnset;
+                                    PlaySfx("TowCable_Latch", &path[i + 1]);
+                                }
+                            }
+                            if (reeling_out) {
+                                cable->segment_lengths[i] = remaining;
+                                cable->total_length = remaining + cable->total_length;
+                                NuVecScale(&delta, &delta, CableFdiv(remaining, distance));
+                                NuVecAdd(&cable->points[cable->point_count], &cable->points[cable->point_count - 1], &delta);
+                                ++cable->point_count;
+                            }
+                        }
+                        if (cable->source != NULL && cable->target != NULL) {
+                            for (i = 0; i < cable->point_count; ++i) {
+                                if (i != 0) {
+                                    cable->velocities[i] = cable->target->velocity;
+                                } else {
+                                    cable->velocities[i] = cable->source->velocity;
                                 }
                             }
                         }
@@ -495,8 +494,6 @@ i32 solid_cable = 0;
 
 void DrawCables(void) {
     f32 fraction;
-    f32 start_fraction;
-    f32 end_fraction;
     CABLE_s *cable = cables;
     NURND_VERTEX3D vertices[2];
     NUVEC step;
@@ -506,16 +503,16 @@ void DrawCables(void) {
     vertices[0].colour = 0xff000000;
     vertices[1].colour = 0xff000000;
     for (index = 0; index < 8; ++index, ++cable) {
-        i32 flags = cable->flags;
         f32 y_span;
         f32 distance_along;
         i32 segment;
-        if (!(flags & 1)) {
+        if (!cable->active) {
             continue;
         }
-        y_span = cable->points[cable->point_count - 1].y - cable->points[0].y;
+        y_span = cable->points[cable->point_count - 1].y;
+        y_span -= cable->points[0].y;
         distance_along = 0.0f;
-        if (flags & 4) {
+        if (cable->released) {
             cable->slack += cable_slack * FRAMETIME * slack_factor;
             if (cable->slack > cable_slack) {
                 cable->slack = cable_slack;
@@ -531,15 +528,15 @@ void DrawCables(void) {
         }
         if (cable->slack == 0.0f) {
             for (segment = 0; segment < cable->point_count - 1; ++segment) {
-                start_fraction = CableFdiv(distance_along, cable->total_length);
+                fraction = CableFdiv(distance_along, cable->total_length);
                 vertices[0].position = cable->points[segment];
-                vertices[0].position.y = (start_fraction * y_span) + cable->points[0].y;
+                vertices[0].position.y = (fraction * y_span) + cable->points[0].y;
                 distance_along += cable->segment_lengths[segment];
-                end_fraction = CableFdiv(distance_along, cable->total_length);
+                fraction = CableFdiv(distance_along, cable->total_length);
                 vertices[1].position = cable->points[segment + 1];
-                vertices[1].position.y = y_span * end_fraction + cable->points[0].y;
+                vertices[1].position.y = y_span * fraction + cable->points[0].y;
                 if (solid_cable != 0) {
-                    DrawRopeSingle(&vertices[0].position, &vertices[1].position, 1.0f, ropemtl, end_fraction, end_fraction, 10.0f, 5.0f);
+                    DrawRopeSingle(&vertices[0].position, &vertices[1].position, 1.0f, ropemtl, fraction, fraction, 10.0f, 5.0f);
                 } else {
                     NuRndrLine3d(vertices, ZipUpLineMaterial, NULL);
                 }
@@ -578,18 +575,15 @@ void DrawCables(void) {
                 for (local_distance = 0.0f; local_distance + 0.5f * step_length < cable->segment_lengths[segment];
                      local_distance += step_length) {
                     f32 start_sag;
-                    f32 start_floor;
                     f32 phase;
-                    f32 end_sag;
-                    f32 end_floor;
                     vertices[0].position = cursor;
                     start_sag =
                         cable->slack * NU_SIN_LUT((i32)(CableFdiv(distance_along + local_distance, cable->total_length) * 32768.0f));
                     vertices[0].position.y -= start_sag;
-                    start_fraction = CableFdiv(local_distance, cable->segment_lengths[segment]);
-                    start_floor = start_fraction * ground_end + (1.0f - start_fraction) * ground_start + 0.05f;
-                    if (vertices[0].position.y < start_floor) {
-                        vertices[0].position.y = start_floor;
+                    fraction = CableFdiv(local_distance, cable->segment_lengths[segment]);
+                    fraction = fraction * ground_end + (1.0f - fraction) * ground_start + 0.05f;
+                    if (vertices[0].position.y < fraction) {
+                        vertices[0].position.y = fraction;
                     }
                     NuVecAdd(&cursor, &cursor, &step);
                     vertices[1].position = cursor;
@@ -597,15 +591,15 @@ void DrawCables(void) {
                     if (phase > 1.0f) {
                         phase = 1.0f;
                     }
-                    end_sag = cable->slack * NU_SIN_LUT((i32)(phase * 32768.0f));
-                    vertices[1].position.y -= end_sag;
-                    end_fraction = CableFdiv(local_distance + step_length, cable->segment_lengths[segment]);
-                    end_floor = end_fraction * ground_end + (1.0f - end_fraction) * ground_start + 0.05f;
-                    if (vertices[1].position.y < end_floor) {
-                        vertices[1].position.y = end_floor;
+                    phase = cable->slack * NU_SIN_LUT((i32)(phase * 32768.0f));
+                    vertices[1].position.y -= phase;
+                    fraction = CableFdiv(local_distance + step_length, cable->segment_lengths[segment]);
+                    fraction = fraction * ground_end + (1.0f - fraction) * ground_start + 0.05f;
+                    if (vertices[1].position.y < fraction) {
+                        vertices[1].position.y = fraction;
                     }
                     if (solid_cable != 0) {
-                        DrawRopeSingle(&vertices[0].position, &vertices[1].position, 1.0f, ropemtl, end_sag, end_sag, 10.0f, 5.0f);
+                        DrawRopeSingle(&vertices[0].position, &vertices[1].position, 1.0f, ropemtl, phase, phase, 10.0f, 5.0f);
                     } else {
                         NuRndrLine3d(vertices, ZipUpLineMaterial, NULL);
                     }

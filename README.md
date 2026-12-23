@@ -1,28 +1,20 @@
 # saga-pc
 
 <!-- matching-badge -->
-<img src="docs/badges/fuzzy-code-match.svg" alt="fuzzy code match: 98.279%" width="232" height="28"><!-- /matching-badge --> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/saga-pc/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/saga-pc/actions/workflows/build.yml)
+<img src="docs/badges/fuzzy-code-match.svg" alt="fuzzy match: 99.827%" width="194" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 96.642%" width="194" height="28"><!-- /matching-badge --> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/saga-pc/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/saga-pc/actions/workflows/build.yml)
 
 <!-- mapping-badge -->
+<details>
+<summary>What the numbers mean, and more detail</summary>
 
-| Metric | Coverage&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; |
-| --- | --- |
-| **Code** | |
-| &nbsp;&nbsp;↳ **Fuzzy match**: objdiff's fuzzy match over all original code, by size ([details](docs/mapping/status.md#what-the-readme-numbers-measure)). | <img src="docs/badges/fuzzy.svg" alt="98.279%" width="84" height="28"> |
-| &nbsp;&nbsp;↳ **Exact match**: byte-identical code, with the padding after it. | <img src="docs/badges/exact.svg" alt="77.316%" width="84" height="28"> |
-| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;↳ **Functions**: 14,858 of 15,906 functions byte-identical. | <img src="docs/badges/functions-exact.svg" alt="93.411%" width="84" height="28"> |
-| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;↳ **Instructions**: objdiff's instruction match over the compiled functions, by size. | <img src="docs/badges/instructions.svg" alt="98.617%" width="84" height="28"> |
-| &nbsp;&nbsp;↳ **Mapped**: known code, with the padding between functions (3.3%). | <img src="docs/badges/mapped-code.svg" alt="100.000%" width="92" height="28"> |
-| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;↳ **Named**: mapped functions with real names; 0.3% are `fun_XXXXXXXX`. | <img src="docs/badges/named-code.svg" alt="99.656%" width="84" height="28"> |
-| **Data** | |
-| &nbsp;&nbsp;↳ **Mapped file-backed**: known data in the executable, with its padding. | <img src="docs/badges/mapped-data.svg" alt="98.717%" width="84" height="28"> |
-| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;↳ **Reproduced**: file-backed data we define byte-exactly ([details](docs/mapping/status.md#reproduced-data)). | <img src="docs/badges/reproduced-data.svg" alt="98.107%" width="84" height="28"> |
-| &nbsp;&nbsp;↳ **Mapped zero-fill/BSS**: known zero-initialized storage. | <img src="docs/badges/mapped-bss.svg" alt="99.977%" width="84" height="28"> |
+- **Fuzzy match**: how much of all the code lines up with the original, by size. A function that differs still counts for the part that matches.
+- **Exact match**: how much of the code, by size, sits in functions that are byte-identical (linked libraries included). One differing instruction makes its whole function count as not exact.
+- By count, **14,087 of 14,214 game functions** (99.10%) are byte-identical; 74 still differ and 53 are not written yet. The 1,588 functions of linked libraries are not counted.
+- Identified: **99.99%** of the code (99.75% of it by size under real names; 490 small functions are still `fun_XXXXXXXX`), **98.99%** of the data stored in the executable (98.39% reproduced byte for byte) and **99.97%** of the zero-filled storage.
+- What each number counts exactly, and every byte not yet covered: [docs/mapping/status.md](docs/mapping/status.md).
 
+</details>
 <!-- /mapping-badge -->
-
-What the mapping numbers count, and every byte they do not yet cover, is in
-[docs/mapping/status.md](docs/mapping/status.md).
 
 **saga-pc** is a matching decompilation of the GOG PC release of
 *LEGO Star Wars: The Complete Saga*: C/C++ source that compiles with the original

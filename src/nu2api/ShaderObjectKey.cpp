@@ -16,8 +16,30 @@
 #include "nu2api/nuwin32/pcapi.h"
 #include <string.h>
 #include <new>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" u8 NuShaderKeyHash[16];
+
+i32 PC_SHADER_MATERIAL_FILTER::HasShadowSetLayer(i32 layer) const {
+    if (layer == 0) {
+        return descriptor->shadow_set & 1;
+    }
+    return 0;
+}
+
+i32 PC_SHADER_MATERIAL_FILTER::IsBaseVariant() const {
+    return variant == 0;
+}
+
+u8 PC_SHADER_MATERIAL_FILTER::HasPrelightFx() const {
+    return variant != 0 ? 0 : (descriptor->layer_flags & PC_SHADER_LAYER_PRELIGHT_FX) != 0;
+}
+
+u8 PC_SHADER_MATERIAL_FILTER::HasGlowOutput() const {
+    return variant != 0 ? 0 : descriptor->layer.glow;
+}
 
 void PC_SHADER_MATERIAL_FILTER::Initialize(const NUSHADERMTLDESC *desc, const NUMTL *mtl, i32 input_flags, i32 input_parameter) {
     descriptor = desc;
@@ -81,20 +103,6 @@ bool PC_SHADER_MATERIAL_FILTER::HasDiffuse(i32 which) const {
     }
 }
 
-i32 PC_SHADER_MATERIAL_FILTER::HasTexCoordSets(i32 count) const {
-    if (variant != 0 && descriptor->shadow_set == 0) {
-        return 0;
-    }
-    return (i32)((descriptor->vertex_format >> 9) & 3) >= count;
-}
-
-bool PC_SHADER_MATERIAL_FILTER::HasLayerVertexFlag8(i32 layer) const {
-    if ((variant != 0 && descriptor->shadow_set == 0) || layer != 0) {
-        return false;
-    }
-    return (descriptor->vertex_format >> 8) & 1 ? true : false;
-}
-
 bool PC_SHADER_MATERIAL_FILTER::HasLayer(i32 which) const {
     if (variant != 0) {
         /* HasShadowSetLayer(which), expanded in place */
@@ -104,14 +112,11 @@ bool PC_SHADER_MATERIAL_FILTER::HasLayer(i32 which) const {
 }
 
 u32 PC_SHADER_MATERIAL_FILTER::GetVertexFlags() const {
-    u32 v = descriptor->vertex_format;
     u32 result = 0;
-    u32 colour0;
-    if ((u8)(v >> 18) & 1) {
-        result = 1;
+    if (HasVertexRaw()) {
+        result |= 1;
     }
-    colour0 = (v >> 16) & 1;
-    if ((colour0 || (v & 0x20000)) && !(v & 0x400000)) {
+    if (HasVertexSkin()) {
         result |= 2;
     }
     if (HasTexCoordSets(1)) {
@@ -123,19 +128,19 @@ u32 PC_SHADER_MATERIAL_FILTER::GetVertexFlags() const {
     if (HasTexCoordSets(3)) {
         result |= 0x10;
     }
-    if ((colour0 || (v & 0x20000)) && (v & 0x400000)) {
+    if (HasVertexSkinAlt()) {
         result |= 0x40;
     }
-    if ((u8)(v >> 19) & 1) {
+    if (HasVertexGroup()) {
         result |= 0x80;
     }
-    if ((u8)(v >> 24) & 1) {
+    if (HasWaterCoefAmplitude()) {
         result |= 0x100;
     }
-    if ((u8)(v >> 25) & 1) {
+    if (HasVertexPlant()) {
         result |= 0x400;
     }
-    if (variant == 0 && (u8)(descriptor->layer_flags >> 31)) {
+    if (HasPrelightFx()) {
         result |= 0x800;
     }
     if (HasLayerVertexFlag8(0)) {
@@ -148,19 +153,8 @@ const NUSHADERMTLDESC *PC_SHADER_MATERIAL_FILTER::GetDescriptor() const {
     return descriptor;
 }
 
-const NUMTL *PC_SHADER_MATERIAL_FILTER::GetMaterial() const {
-    return material;
-}
-
 bool PC_SHADER_MATERIAL_FILTER::HasBaseLayer() const {
     return true;
-}
-
-i32 PC_SHADER_MATERIAL_FILTER::HasSpecular() const {
-    if (variant != 0) {
-        return 0;
-    }
-    return descriptor->specular_map_tid > parameter;
 }
 
 bool PC_SHADER_MATERIAL_FILTER::HasBaseLighting() const {
@@ -173,49 +167,6 @@ i32 PC_SHADER_MATERIAL_FILTER::HasFirstPath() const {
 
 i32 PC_SHADER_MATERIAL_FILTER::HasDeferredPath() const {
     return deferred_path != 0;
-}
-
-i32 PC_SHADER_MATERIAL_FILTER::HasLayerFlag20() const {
-    if (variant != 0) {
-        return 0;
-    }
-    return (descriptor->layer_flags & PC_SHADER_LAYER_REFLECTIVITY2) != 0;
-}
-
-i32 PC_SHADER_MATERIAL_FILTER::HasLayerFlag1() const {
-    if (variant != 0) {
-        return 0;
-    }
-    return (descriptor->layer_flags & PC_SHADER_LAYER_PARALLAX_MAP) != 0;
-}
-
-i32 PC_SHADER_MATERIAL_FILTER::HasNormalLayer1() const {
-    return variant == 0 && (descriptor->layer_flags & PC_SHADER_LAYER_PARALLAX_MAP) != 0 && descriptor->lightmap_tids[1] > parameter;
-}
-
-i32 PC_SHADER_MATERIAL_FILTER::HasLayerFlag0() const {
-    if (variant != 0) {
-        return 0;
-    }
-    return (descriptor->layer_flags & PC_SHADER_LAYER_NORMAL_MAP) != 0;
-}
-
-i32 PC_SHADER_MATERIAL_FILTER::HasNormalLayer0() const {
-    return variant == 0 && (descriptor->layer_flags & PC_SHADER_LAYER_NORMAL_MAP) != 0 && descriptor->lightmap_tids[1] > parameter;
-}
-
-i32 PC_SHADER_MATERIAL_FILTER::HasLayerFlag14() const {
-    if (variant != 0) {
-        return 0;
-    }
-    return (descriptor->layer_flags & PC_SHADER_LAYER_VTF_NORMAL_MAP) != 0;
-}
-
-i32 PC_SHADER_MATERIAL_FILTER::HasLayerFlag13() const {
-    if (variant != 0) {
-        return 0;
-    }
-    return (descriptor->layer_flags & PC_SHADER_LAYER_VERTEX_DISPLACEMENT) != 0;
 }
 
 i32 PC_SHADER_MATERIAL_FILTER::HasFlag31With23() const {
@@ -272,21 +223,22 @@ PC_SHADER_KEY_BYTES::PC_SHADER_KEY_BYTES() {
     memset(this, 0, sizeof(*this));
 }
 
-/* The key of a program described by flags alone. No caller. */
-extern "C" void NuShaderObjectKeyGenerate4(u32 *key, u32 flags, i32) {
+/* The key of a program described by its layer word alone. No caller. */
+extern "C" void NuShaderObjectKeyGenerate4(u32 *key, PC_SHADER_LAYER_WORD layers) {
     PC_SHADER_KEY_BLOCK block;
     memset(&block, 0, sizeof(block));
     block.bytes[0x14] = 1;
     block.words.program_hash[0] = ShaderProgramHashPC[0];
     block.words.program_hash[1] = ShaderProgramHashPC[1];
-    block.bytes[4] = (u8)flags;
-    block.bytes[5] = (u8)(flags >> 8);
-    block.bytes[6] = (u8)(flags >> 16);
-    block.bytes[7] = (u8)(flags >> 24);
-    block.bytes[8] = (u8)flags;
-    block.bytes[9] = (u8)(flags >> 8);
-    block.bytes[0xa] = (u8)(flags >> 16);
-    block.bytes[0xb] = (u8)(flags >> 24);
+    const u8 *bytes = reinterpret_cast<const u8 *>(&layers);
+    block.bytes[4] = bytes[0];
+    block.bytes[5] = bytes[1];
+    block.bytes[6] = bytes[2];
+    block.bytes[7] = bytes[3];
+    block.bytes[8] = bytes[0];
+    block.bytes[9] = bytes[1];
+    block.bytes[0xa] = bytes[2];
+    block.bytes[0xb] = bytes[3];
     *key = (i16)CRC16::hashInverse(block.bytes, 104) << 16;
     *key |= (u16)CRC16::hash(block.bytes, 104);
 }

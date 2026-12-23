@@ -41,6 +41,9 @@
 #include "nu2api/nuwin32/pcapi.h"
 #include <string.h>
 #include <stdio.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" {
     /* PC_SPECIAL_SHADOW_LIGHT::SetEnabled, inlined here. */
@@ -54,10 +57,6 @@ extern "C" {
         }
         light->enabled = enabled;
     }
-}
-
-static void LightingLookAtD3D(NUMTX *view, NUVEC *eye, NUVEC *target, NUVEC *up) {
-    NuMtxLookAtD3D(view, eye, target, up);
 }
 
 extern "C" {
@@ -81,26 +80,14 @@ extern "C" {
         PCGlobalLightingState.ambient = *ambient;
         return NuRndrSetAmbientLightPS(ambient);
     }
-
-    static void fun_00595220(NUVEC4 &destination, NUVEC4 &source) {
-        NuVecNorm(&destination.xyz, &source.xyz);
-        destination.w = 1.0f;
-    }
 }
 
-void NUVEC4::SetXYZW(f32 new_x, f32 new_y, f32 new_z, f32 new_w) {
-    x = new_x;
-    y = new_y;
-    z = new_z;
-    w = new_w;
-}
-
-void NUVEC4::NormaliseXYZ() {
+void VuVec::NormaliseXYZ() {
     NuVecNorm(&this->xyz, &this->xyz);
     w = 1.0f;
 }
 
-NUVEC4 &NUVEC4::SetPoint(const NUVEC &v) {
+VuVec &VuVec::SetPoint(const NUVEC &v) {
     f32 new_y = v.y;
     f32 new_z = v.z;
     x = v.x;
@@ -108,14 +95,6 @@ NUVEC4 &NUVEC4::SetPoint(const NUVEC &v) {
     z = new_z;
     w = 1.0f;
     return *this;
-}
-
-void PC_SPECIAL_SHADOW_LIGHT::LookAt(NUVEC *eye, NUVEC *target, NUVEC *up) {
-    light_direction4.SetXYZW(target->x - eye->x, target->y - eye->y, target->z - eye->z, 0.0f);
-    fun_00595220(light_direction4, light_direction4);
-    light_position.SetXYZW(eye->x, eye->y, eye->z, 1.0f);
-    light_position.w = 1.0f;
-    LightingLookAtD3D(&view, eye, target, up);
 }
 
 void PC_SPECIAL_SHADOW_LIGHT::SetOrthoProjection(f32 left, f32 right, f32 bottom, f32 top, f32 near_plane, f32 far_plane) {
@@ -340,7 +319,13 @@ extern "C" {
         i32 index;
         rtlResetEx(&object->lighting_packet, 1);
         rtlApplySetScale(set, &object->lighting_packet, &object->collision_position, NULL, -1, 1.0f);
-        surface_fade = object->floor_height != 2000000.0f && (TerSurface[object->floor_surface].flags & 8) != 0 ? 1.0 : 0.0;
+        if (object->floor_height == 2000000.0f) {
+            surface_fade = 0.0f;
+        } else if ((TerSurface[object->floor_surface].flags & 8) != 0) {
+            surface_fade = 1.0f;
+        } else {
+            surface_fade = 0.0f;
+        }
         if (object->flags_ef0 & 0x80) {
             object->player.surface_flag8_scale = surface_fade;
         } else {

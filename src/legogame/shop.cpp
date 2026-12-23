@@ -1,3 +1,4 @@
+#include <new>
 #include "gameapi/edptl.h"
 #include "gameapi/gui/apimenu.h"
 #include "gamelib/util/Utilities.h"
@@ -50,10 +51,12 @@
 #include "nu2api/numath/nuvec.h"
 #include <stdio.h>
 #include "legoapi/world/levels.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" shopitem_s *CodeItems;
 extern "C" i32 SHOPEXTRACOUNT;
-extern "C" i32 SHOPCUTCOUNT;
 extern "C" i32 oldpicked;
 extern "C" i32 subpicked;
 extern "C" i32 charcheatix;
@@ -476,7 +479,7 @@ extern "C" void UpdateCharacterIDs(void) {
 }
 
 i16 ShopHintIds[24] = {-1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
-extern "C" i32 SHOPCUTCOUNT = 128;
+static i32 SHOPCUTCOUNT = 128;
 extern "C" f32 ShopNativeScale[6] = {0.9f, 0.9f, 0.28f, 0.95f, 0.8f, 0.9f};
 extern "C" f32 ShopNativeBigFactor[6] = {1.6f, 1.6f, 1.6f, 1.65f, 1.6875f, 1.6f};
 extern "C" f32 ShopNativePush[6] = {0.045f, 0.045f, 0.045f, 0.05f, 0.015f, 0.045f};
@@ -487,7 +490,6 @@ void InitShop(WORLDINFO *world) {
     i32 i;
     i32 code_count;
     i32 price;
-    GAMESAVE *save = &Game;
     CharItems = (shopitem_s *)GameBufferAlloc(&world->giz_buffer, &world->buffer_end, 100 * sizeof(shopitem_s));
     HintItems = (shopitem_s *)GameBufferAlloc(&world->giz_buffer, &world->buffer_end, 64 * sizeof(shopitem_s));
     ExtraItems = (shopitem_s *)GameBufferAlloc(&world->giz_buffer, &world->buffer_end, 64 * sizeof(shopitem_s));
@@ -525,14 +527,14 @@ void InitShop(WORLDINFO *world) {
     memset(codelist, 0, sizeof(codelist));
     SHOPCHARCOUNT = 0;
     code_count = 0;
-    for (i = 0; i < ShopCollection.count && i < 100; ++i) {
-        COLLECTID *collect = &ShopCollection.list[i];
+    for (i32 index = 0; index < ShopCollection.count && index < 100; ++index) {
+        COLLECTID *collect = &ShopCollection.list[index];
         if (collect != NULL) {
             i32 character_id = collect->id;
             shopitem_s *item;
             CharItems[SHOPCHARCOUNT].type = SHOP_SHELF_CHARACTERS;
             CharItems[SHOPCHARCOUNT].unlocked = 0;
-            if (((u64)save->character_purchased_bits[SHOPCHARCOUNT / 32] & ((u64)1 << (SHOPCHARCOUNT % 32))) != 0) {
+            if (((u64)Game.character_purchased_bits[SHOPCHARCOUNT / 32] & ((u64)1 << (SHOPCHARCOUNT % 32))) != 0) {
                 CharItems[SHOPCHARCOUNT].unlocked = 1;
             }
             item = &CharItems[SHOPCHARCOUNT];
@@ -550,9 +552,9 @@ void InitShop(WORLDINFO *world) {
     }
     UpdateCharacterIDs();
     charcheatix = code_count;
-    for (i = 0; i < 44; ++i) {
+    for (i32 index = 0; index < 44; ++index) {
         if (code_count < 144) {
-            codelist[code_count++] = SfxNameHash(ExtrasCheats[i].code);
+            codelist[code_count++] = SfxNameHash(ExtrasCheats[index].code);
         }
     }
     extracheatix = code_count;
@@ -574,23 +576,19 @@ void InitShop(WORLDINFO *world) {
     NuSpecialSetVisibility(&arrow4, 0);
     InitExtraList();
     InitAlphaList();
-    for (i = 0; i < SHOPHINTCOUNT; ++i) {
-        HINT *hint = Hint_FindHint(ShopHintIds[i]);
-        HintItems[i].type = SHOP_SHELF_HINTS;
-        HintItems[i].item_id = (u16)i;
-        if (hint != NULL) {
-            HintItems[i].price = hint->price;
-        } else {
-            HintItems[i].price = 0;
+    for (i32 index = 0; index < SHOPHINTCOUNT; ++index) {
+        HINT *hint = Hint_FindHint(ShopHintIds[index]);
+        HintItems[index].type = SHOP_SHELF_HINTS;
+        HintItems[index].item_id = (u16)index;
+        HintItems[index].price = hint != NULL ? hint->price : 0;
+        HintItems[index].unlocked = 0;
+        if (((u64)Game.hint_purchased_bits[index / 32] & ((u64)1 << (index % 32))) != 0) {
+            HintItems[index].unlocked = 1;
         }
-        HintItems[i].unlocked = 0;
-        if (((u64)save->hint_purchased_bits[i / 32] & ((u64)1 << (i % 32))) != 0) {
-            HintItems[i].unlocked = 1;
+        if (HintItems[index].price == 0) {
+            HintItems[index].unlocked = 1;
         }
-        if (HintItems[i].price == 0) {
-            HintItems[i].unlocked = 1;
-        }
-        HintItems[i].special = atoz0to9icon[i];
+        HintItems[index].special = atoz0to9icon[index];
     }
     shopcamspline = NuSplineFind(WORLD->current_gscn, "shop_cam");
     if (shopcamspline != NULL) {
@@ -601,25 +599,29 @@ void InitShop(WORLDINFO *world) {
         shopcamlookat = NULL;
     }
     LoadShelfSplines();
-    for (i = 0; i < 7; ++i) {
-        CharCurPos[i] = SubShelfPos[i];
+    /* Each shelf starts with fresh positions; its item list wraps around with the first item in the middle. */
+    i = 0;
+    for (i32 j = 0; j < 7; ++j) {
+        CharCurPos[j] = SubShelfPos[j];
     }
-    for (i = 0; i < 7; ++i) {
+    for (; i < 7; ++i) {
         CharShelfIds[i] = (SHOPCHARCOUNT + i - 3) % SHOPCHARCOUNT;
     }
     if (SHOPHINTCOUNT > 0) {
-        for (i = 0; i < 7; ++i) {
-            HintCurPos[i] = SubShelfPos[i];
+        i = 0;
+        for (i32 j = 0; j < 7; ++j) {
+            HintCurPos[j] = SubShelfPos[j];
         }
-        for (i = 0; i < 7; ++i) {
+        for (; i < 7; ++i) {
             HintShelfIds[i] = (SHOPHINTCOUNT + i - 3) % SHOPHINTCOUNT;
         }
     }
     if (SHOPEXTRACOUNT > 0) {
-        for (i = 0; i < 7; ++i) {
-            ExtraCurPos[i] = SubShelfPos[i];
+        i = 0;
+        for (i32 j = 0; j < 7; ++j) {
+            ExtraCurPos[j] = SubShelfPos[j];
         }
-        for (i = 0; i < 7; ++i) {
+        for (; i < 7; ++i) {
             ExtraShelfIds[i] = (SHOPEXTRACOUNT + i - 3) % SHOPEXTRACOUNT;
         }
     }
@@ -630,32 +632,33 @@ void InitShop(WORLDINFO *world) {
         BrickItems[i].price = price;
         BrickItems[i].special = TopShelf[4].special;
         BrickItems[i].unlocked = 0;
-        if (((u64)save->gold_brick_purchased_bits[i / 32] & ((u64)1 << (i % 32))) != 0) {
+        if (((u64)Game.gold_brick_purchased_bits[i / 32] & ((u64)1 << (i % 32))) != 0) {
             BrickItems[i].unlocked = 1;
         }
         price += 5000;
     }
-    for (i = 0; i < 7; ++i) {
-        BrickCurPos[i] = SubShelfPos[i];
+    i = 0;
+    for (i32 j = 0; j < 7; ++j) {
+        BrickCurPos[j] = SubShelfPos[j];
     }
-    for (i = 0; i < 7; ++i) {
+    for (; i < 7; ++i) {
         BrickShelfIds[i] = (i + 11) % 14;
     }
     SHOPCUTCOUNT = CutScenePlayCount;
     for (i = 0; i < SHOPCUTCOUNT && i < 128; ++i) {
-        shopitem_s *item = &CutItems[i];
-        item->special = TopShelf[5].special;
-        item->item_id = (u16)i;
-        item->type = SHOP_SHELF_CUTSCENES;
-        item->price = 0;
-        item->unlocked = 0;
+        CutItems[i].item_id = (u16)i;
+        CutItems[i].type = SHOP_SHELF_CUTSCENES;
+        CutItems[i].price = 0;
+        CutItems[i].special = TopShelf[5].special;
+        CutItems[i].unlocked = 0;
     }
     if (shop_from_cutsceneplayer == 0) {
         if (SHOPCUTCOUNT > 0) {
-            for (i = 0; i < 7; ++i) {
-                CutCurPos[i] = SubShelfPos[i];
+            i = 0;
+            for (i32 j = 0; j < 7; ++j) {
+                CutCurPos[j] = SubShelfPos[j];
             }
-            for (i = 0; i < 7; ++i) {
+            for (; i < 7; ++i) {
                 CutShelfIds[i] = (SHOPCUTCOUNT + i - 3) % SHOPCUTCOUNT;
             }
         }
@@ -752,6 +755,7 @@ i32 SelectShopItem(shopitem_s *items, i32 index) {
     HINT *hint;
     i32 id;
     i32 i;
+    i32 bought = 0;
     switch (items[index].type) {
         case SHOP_SHELF_CHARACTERS:
             if (items[index].unlocked == 1) {
@@ -770,12 +774,11 @@ i32 SelectShopItem(shopitem_s *items, i32 index) {
                 CoinTotalScale = 1.5f;
                 return -1;
             }
-            if (AddToCollection(id) == 0) {
-                return 1;
+            bought = AddToCollection(id);
+            if (bought != 0) {
+                AddToCompletionPoints(POINTS_PER_CHARACTER);
             }
-            AddToCompletionPoints(POINTS_PER_CHARACTER);
-            BuyShopItem(items, index, 1);
-            return 1;
+            break;
         case SHOP_SHELF_HINTS:
             id = items[index].item_id;
             if (items[index].unlocked == 1 || items[index].price == 0) {
@@ -790,6 +793,7 @@ i32 SelectShopItem(shopitem_s *items, i32 index) {
             if (hint != NULL) {
                 hint->flags |= 2;
             }
+            bought = 1;
             break;
         case SHOP_SHELF_EXTRAS:
             id = items[index].item_id;
@@ -807,6 +811,7 @@ i32 SelectShopItem(shopitem_s *items, i32 index) {
             }
             save->extra_purchased_bits[id / 32] |= 1u << (id & 31);
             AddToCompletionPoints(POINTS_PER_CHEAT);
+            bought = 1;
             break;
         case SHOP_SHELF_GOLD_BRICKS:
             if (items[index].unlocked == 1 || items[index].price == 0) {
@@ -823,6 +828,7 @@ i32 SelectShopItem(shopitem_s *items, i32 index) {
             }
             AddToCompletionPoints(POINTS_PER_GOLDBRICK);
             AddToGoldBricks();
+            bought = 1;
             break;
         case SHOP_SHELF_CUTSCENES:
             if (CutScenePlayer_CanStart(index) == 0) {
@@ -857,11 +863,13 @@ i32 SelectShopItem(shopitem_s *items, i32 index) {
                 HubForceShopSave = 1;
             }
             CutScenePlayer_Start(index);
-            return 1;
+            break;
         default:
             return -1;
     }
-    BuyShopItem(items, index, 1);
+    if (bought != 0) {
+        BuyShopItem(items, index, 1);
+    }
     return 1;
 }
 
@@ -1272,10 +1280,10 @@ extern "C" i32 DoShopMenu(void *menu) {
 }
 
 extern "C" i32 CodeMenu(void *menu) {
-    i32 down = 0;
-    i32 up = 0;
-    i32 left = 0;
     i32 right = 0;
+    i32 left = 0;
+    i32 up = 0;
+    i32 down = 0;
     i32 confirm = 0;
     i32 cancel = 0;
     SHOP_INPUT input;
@@ -1327,136 +1335,136 @@ extern "C" i32 CodeMenu(void *menu) {
         } else if (input.cancel) {
             cancel = 1;
         }
-        if (down) {
-            ShopCodeRepeatTimer = ShopCodeRepeatInterval;
-            --ShopCodeCharacter;
-            if (ShopCodeCharacter < 0) {
-                ShopCodeCharacter = 35;
-            }
-            ShopCodeValid = 0;
-            ShopUserCode[ShopColumn] = ShopCodeCharacters[ShopCodeCharacter];
-            ShopCodeMoveSfxLock = 1;
-            GameAudio_PlaySfx(0x2f, &CodePos[2], 0, 0);
+    } else {
+        ShopCodeMoveSfxLock = 0;
+    }
+    if (down) {
+        ShopCodeRepeatTimer = ShopCodeRepeatInterval;
+        --ShopCodeCharacter;
+        if (ShopCodeCharacter < 0) {
+            ShopCodeCharacter = 35;
         }
-        if (up) {
-            ShopCodeRepeatTimer = ShopCodeRepeatInterval;
-            ++ShopCodeCharacter;
-            if (ShopCodeCharacter >= 36) {
-                ShopCodeCharacter = 0;
-            }
-            ShopCodeValid = 0;
-            ShopUserCode[ShopColumn] = ShopCodeCharacters[ShopCodeCharacter];
-            ShopCodeMoveSfxLock = 1;
-            GameAudio_PlaySfx(0x2f, &CodePos[2], 0, 0);
-        }
-        if (left) {
-            ShopLastItem = ShopColumn;
-            --ShopColumn;
-            if (ShopColumn < 0) {
-                ShopColumn = 0;
-            }
-            ShopCodeValid = 0;
-            if (!ShopUserCode[ShopColumn]) {
-                ShopCodeCharacter = 0;
-            } else {
-                for (i = 0; i < 36; ++i) {
-                    if (ShopUserCode[ShopColumn] == ShopCodeCharacters[i]) {
-                        ShopCodeCharacter = i;
-                        break;
-                    }
-                }
-            }
-            if (ShopLastItem != ShopColumn) {
-                ShopSlideTimer = 0.125f;
-                if (!ShopCodeMoveSfxLock) {
-                    ShopCodeMoveSfxLock = 1;
-                    GameAudio_PlaySfx(0x2f, &CodePos[2], 0, 0);
-                }
-            }
-        }
-        if (right) {
-            ShopLastItem = ShopColumn;
-            ++ShopColumn;
-            if (ShopColumn >= 6) {
-                ShopColumn = 5;
-            }
-            ShopCodeValid = 0;
-            if (!ShopUserCode[ShopColumn]) {
-                ShopCodeCharacter = 0;
-            } else {
-                for (i = 0; i < 36; ++i) {
-                    if (ShopUserCode[ShopColumn] == ShopCodeCharacters[i]) {
-                        ShopCodeCharacter = i;
-                        break;
-                    }
-                }
-            }
-            if (ShopLastItem != ShopColumn) {
-                ShopSlideTimer = 0.125f;
-                if (!ShopCodeMoveSfxLock) {
-                    ShopCodeMoveSfxLock = 1;
-                    GameAudio_PlaySfx(0x2f, &CodePos[2], 0, 0);
-                }
-            }
-        }
-        if (cancel) {
-            ShopSlideTimer = 0.125f;
-            ShopCodeValid = 0;
+        ShopCodeValid = 0;
+        ShopUserCode[ShopColumn] = ShopCodeCharacters[ShopCodeCharacter];
+        ShopCodeMoveSfxLock = 1;
+        GameAudio_PlaySfx(0x2f, &CodePos[2], 0, 0);
+    }
+    if (up) {
+        ShopCodeRepeatTimer = ShopCodeRepeatInterval;
+        ++ShopCodeCharacter;
+        if (ShopCodeCharacter >= 36) {
             ShopCodeCharacter = 0;
-            ShopEaseSubIn = -1;
-            ShopExit = 1;
-            GameAudio_PlaySfx(0x31, NULL, 0, 0);
         }
-        if (confirm) {
-            ShopUserCode[ShopColumn] = ShopCodeCharacters[ShopCodeCharacter];
-            for (i = 0; i < 6; ++i) {
-                code[i] = ShopUserCode[i];
-            }
-            code[6] = 0;
-            crc = SfxNameHash(code);
-            for (i = 0; i < 144; ++i) {
-                if (codelist[i] && crc == codelist[i]) {
-                    ShopCodeValid = 1;
+        ShopCodeValid = 0;
+        ShopUserCode[ShopColumn] = ShopCodeCharacters[ShopCodeCharacter];
+        ShopCodeMoveSfxLock = 1;
+        GameAudio_PlaySfx(0x2f, &CodePos[2], 0, 0);
+    }
+    if (left) {
+        ShopLastItem = ShopColumn;
+        --ShopColumn;
+        if (ShopColumn < 0) {
+            ShopColumn = 0;
+        }
+        ShopCodeValid = 0;
+        if (!ShopUserCode[ShopColumn]) {
+            ShopCodeCharacter = 0;
+        } else {
+            for (i = 0; i < 36; ++i) {
+                if (ShopUserCode[ShopColumn] == ShopCodeCharacters[i]) {
+                    ShopCodeCharacter = i;
                     break;
                 }
             }
-            if (i >= 144) {
-                PlaySfx("Shop_NotEnufMuny", &SubShelfPos[3]);
-                ShopCheatName = NULL;
-            } else {
-                if (i < charcheatix) {
-                    if (Game_CharacterSave && !(Game_CharacterSave[CharItems[i].item_id] & SAVE_CHARACTER_UNLOCKED)) {
-                        Game_CharacterSave[CharItems[i].item_id] |= SAVE_CHARACTER_UNLOCKED;
-                        AddToCompletionPoints(POINTS_PER_CHARACTER);
-                        PlaySfx("Shop_BuyCheat", &SubShelfPos[3]);
-                    } else {
-                        PlaySfx("Shop_NotEnufMuny", &SubShelfPos[3]);
-                    }
-                    ShopCheatName = TTab[CDataList[CharItems[i].item_id].name_id];
-                } else if (i < extracheatix) {
-                    i -= charcheatix;
-                    if (!(Game.extra_purchased_bits[i / 32] & (1U << (i & 31)))) {
-                        Game.extra_purchased_bits[i / 32] |= 1U << (i & 31);
-                        ExtraItems[i].unlocked = 1;
-                        AddToCompletionPoints(POINTS_PER_CHEAT);
-                        area = ExtrasCheats[i].area_index;
-                        if (area != -1 && !Game.area_save[area].red_brick_collected) {
-                            Game.area_save[area].red_brick_collected = 1;
-                            AddToCompletionPoints(POINTS_PER_REDBRICK);
-                        }
-                        Game.extra_unlocked_bits[i / 32] |= (u32)(1ULL << (i % 32));
-                        PlaySfx("Shop_BuyCheat", &SubShelfPos[3]);
-                    } else {
-                        PlaySfx("Shop_NotEnufMuny", &SubShelfPos[3]);
-                    }
-                    ShopCheatName = ExtrasCheats[i].text_id ? TTab[*ExtrasCheats[i].text_id] : TTab[tUNKNOWN];
-                }
-                ShopPurchasePulse = ShopPurchasePulseDuration;
-                ShopCheatTimer = 3.1499999f;
+        }
+        if (ShopLastItem != ShopColumn) {
+            ShopSlideTimer = 0.125f;
+            if (!ShopCodeMoveSfxLock) {
+                ShopCodeMoveSfxLock = 1;
+                GameAudio_PlaySfx(0x2f, &CodePos[2], 0, 0);
             }
         }
-    } else {
-        ShopCodeMoveSfxLock = 0;
+    }
+    if (right) {
+        ShopLastItem = ShopColumn;
+        ++ShopColumn;
+        if (ShopColumn >= 6) {
+            ShopColumn = 5;
+        }
+        ShopCodeValid = 0;
+        if (!ShopUserCode[ShopColumn]) {
+            ShopCodeCharacter = 0;
+        } else {
+            for (i = 0; i < 36; ++i) {
+                if (ShopUserCode[ShopColumn] == ShopCodeCharacters[i]) {
+                    ShopCodeCharacter = i;
+                    break;
+                }
+            }
+        }
+        if (ShopLastItem != ShopColumn) {
+            ShopSlideTimer = 0.125f;
+            if (!ShopCodeMoveSfxLock) {
+                ShopCodeMoveSfxLock = 1;
+                GameAudio_PlaySfx(0x2f, &CodePos[2], 0, 0);
+            }
+        }
+    }
+    if (cancel) {
+        ShopSlideTimer = 0.125f;
+        ShopCodeValid = 0;
+        ShopCodeCharacter = 0;
+        ShopEaseSubIn = -1;
+        ShopExit = 1;
+        GameAudio_PlaySfx(0x31, NULL, 0, 0);
+    }
+    if (confirm) {
+        ShopUserCode[ShopColumn] = ShopCodeCharacters[ShopCodeCharacter];
+        for (i = 0; i < 6; ++i) {
+            code[i] = ShopUserCode[i];
+        }
+        code[6] = 0;
+        crc = SfxNameHash(code);
+        for (i = 0; i < 144; ++i) {
+            if (codelist[i] && crc == codelist[i]) {
+                ShopCodeValid = 1;
+                break;
+            }
+        }
+        if (i >= 144) {
+            PlaySfx("Shop_NotEnufMuny", &SubShelfPos[3]);
+            ShopCheatName = NULL;
+        } else {
+            if (i < charcheatix) {
+                if (Game_CharacterSave && !(Game_CharacterSave[CharItems[i].item_id] & SAVE_CHARACTER_UNLOCKED)) {
+                    Game_CharacterSave[CharItems[i].item_id] |= SAVE_CHARACTER_UNLOCKED;
+                    AddToCompletionPoints(POINTS_PER_CHARACTER);
+                    PlaySfx("Shop_BuyCheat", &SubShelfPos[3]);
+                } else {
+                    PlaySfx("Shop_NotEnufMuny", &SubShelfPos[3]);
+                }
+                ShopCheatName = TTab[CDataList[CharItems[i].item_id].name_id];
+            } else if (i < extracheatix) {
+                i -= charcheatix;
+                if (!(Game.extra_purchased_bits[i / 32] & (1U << (i & 31)))) {
+                    Game.extra_purchased_bits[i / 32] |= 1U << (i & 31);
+                    ExtraItems[i].unlocked = 1;
+                    AddToCompletionPoints(POINTS_PER_CHEAT);
+                    area = ExtrasCheats[i].area_index;
+                    if (area != -1 && !Game.area_save[area].red_brick_collected) {
+                        Game.area_save[area].red_brick_collected = 1;
+                        AddToCompletionPoints(POINTS_PER_REDBRICK);
+                    }
+                    Game.extra_unlocked_bits[i / 32] |= (u32)(1ULL << (i % 32));
+                    PlaySfx("Shop_BuyCheat", &SubShelfPos[3]);
+                } else {
+                    PlaySfx("Shop_NotEnufMuny", &SubShelfPos[3]);
+                }
+                ShopCheatName = ExtrasCheats[i].text_id ? TTab[*ExtrasCheats[i].text_id] : TTab[tUNKNOWN];
+            }
+            ShopPurchasePulse = ShopPurchasePulseDuration;
+            ShopCheatTimer = 3.1499999f;
+        }
     }
 
     if (ShopSlideTimer >= 0.0f) {
@@ -1506,12 +1514,12 @@ extern "C" i32 CodeMenu(void *menu) {
         ShopLastItem = -1;
     }
     if (ShopExit && ShopSlideTimer < 0.0f) {
-        ShopExit = 0;
-        ShopEaseSubIn = -1;
-        ShopLastItem = -1;
         subpush[1] = ShopCodeExitPush;
         ShopSlideTimer = 0.125f;
+        ShopExit = 0;
         ShopNameAlpha = 0.0f;
+        ShopEaseSubIn = -1;
+        ShopLastItem = -1;
         GameCam_Blend(GameCam, 1.0f, 0.0f, 1);
         return 6;
     }
@@ -1704,8 +1712,8 @@ void DrawSubItems(void) {
     f32 item_scale;
     f32 normal_push;
     f32 scale;
-    f32 ypush;
-    shopitem_s *items;
+    f32 ypush = 0.0f;
+    shopitem_s *items = NULL;
     shopitem_s *item;
     NUVEC *positions;
     i32 *shelf_ids;
@@ -2106,11 +2114,10 @@ static i32 Shop_CanSelect(void) {
     GAMESAVE *save = &Game;
     i32 id;
     i32 index;
-
     switch (picked) {
         case SHOP_SHELF_CHARACTERS:
             if (Game.coins < (u32)CharItems[CharShelfIds[3]].price) {
-                break;
+                return 0;
             }
             item = &CharItems[CharShelfIds[3]];
             if (Shop_CharacterUnlocked(item->item_id) != 0 && item->unlocked != 1) {
@@ -2125,12 +2132,12 @@ static i32 Shop_CanSelect(void) {
             break;
         case SHOP_SHELF_EXTRAS:
             if (Game.coins < (u32)ExtraItems[ExtraShelfIds[3]].price) {
-                break;
+                return 0;
             }
             item = &ExtraItems[ExtraShelfIds[3]];
             id = item->item_id;
             if (id >= 8 && ExtrasCheats[id].area_index != -1 && Game.area_save[ExtrasCheats[id].area_index].red_brick_collected == 0) {
-                break;
+                return 0;
             }
             if ((save->extra_purchased_bits[id / 32] & (1u << (id & 31))) == 0 && item->unlocked != 1) {
                 return 1;
@@ -2275,10 +2282,10 @@ extern "C" i32 ItemMenu(void *menu) {
         picked = ShopLastItem;
         ShopSlideTimer = 0.125f;
         ShopSubMenu = 0;
-        ShopEaseSubIn = 1;
-        ++ShopMenuLevel;
-        ShopMenuParent[ShopMenuLevel] = menuptr;
         if (TopShelf[ShopLastItem].type == SHOP_SHELF_CODES) {
+            ShopEaseSubIn = 1;
+            ++ShopMenuLevel;
+            ShopMenuParent[ShopMenuLevel] = menuptr;
             memset(ShopUserCode, 'A', sizeof(ShopUserCode));
             ShopMenu = 11;
             ShopColumn = 0;
@@ -2290,6 +2297,9 @@ extern "C" i32 ItemMenu(void *menu) {
             ShopDrawPanelFn = DrawCodeMenu;
             drawptr = DrawCodeMenu3D;
         } else {
+            ShopEaseSubIn = 1;
+            ++ShopMenuLevel;
+            ShopMenuParent[ShopMenuLevel] = menuptr;
             menuptr = SubItemMenu;
             ++ShopDrawLevel;
             ShopDrawParent[ShopDrawLevel] = ShopDrawPanelFn;

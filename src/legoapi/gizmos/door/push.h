@@ -13,3 +13,13 @@ struct PUSHPROGRESS {           // size 0x24c
     NUVEC positions[16];        // 0x00c
     NUVEC end_positions[2][16]; // 0x0cc
 };
+
+struct addgizmotype_s;
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+    struct addgizmotype_s *Push_RegisterGizmo(i32 type_id);
+#ifdef __cplusplus
+}
+#endif

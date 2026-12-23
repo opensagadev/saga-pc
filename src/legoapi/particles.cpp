@@ -1,3 +1,4 @@
+#include <new>
 #include "gameapi/edptl.h"
 #include "legoapi/items/base/apiobject.h"
 #include "legoapi/items/collect/bolt.h"
@@ -13,6 +14,9 @@
 #include "nu2api/nufile/nufile.h"
 #include "nu2api/numath/nuvec.h"
 #include <stdio.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 i32 DEBPAGE_GENERAL = -1;
 i32 DEBPAGE_CHARACTER = -1;

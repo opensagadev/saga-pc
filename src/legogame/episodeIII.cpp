@@ -51,6 +51,9 @@
 #include "nu2api/numath/numath_includes.h"
 #include "nu2api/numath/numtx.h"
 #include "nu2api/numath/nuvec.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" NUVEC boulder_old_pos[2];
 extern "C" f32 boulder_wait;

@@ -1,3 +1,4 @@
+#include <new>
 #include "gameapi/ai/aisys/aipath.h"
 #include "gameapi/ai/aisys/aisys.h"
 #include "gameapi/edptl.h"
@@ -37,6 +38,9 @@
 #include "nu2api/numath/nuvec.h"
 #include <string.h>
 #include "legoapi/menus/screens/gamestatus_lsw.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* A copy of the 33-DWORD script cohort (script processor plus takeover link), without extending the
    packet. Held as words so the copy is one block move and the local is not treated as a /GS buffer. */
@@ -147,46 +151,42 @@ i16 id_BIGGUN = -1;
 i16 id_TROOPERCANNON = -1;
 
 static void TakeOver_SetAction(GAMEOBJECT *rider, GAMEOBJECT *vehicle) {
-    i32 action;
+    i32 action = -1;
     if (vehicle->id == GameObjectRotationBuggyId) {
         action = ACTION_RIDE2;
     } else if (vehicle->id == id_GYROCOPTER) {
         action = ACTION_RIDE3;
-    } else if (StartupGameFlag1 == 0) {
-        rider->player.context_animation = ACTION_RIDE;
-        return;
-    } else if (vehicle->character_data->game_character->variant == CHARVARIANT_LUKE) {
-        if (CurrentAnim(&vehicle->anim_packet) == 3 || CurrentAnim(&vehicle->anim_packet) == 0x17) {
-            action = ACTION_RIDE10;
-        } else {
-            action = ACTION_RIDE9;
-        }
-    } else if (vehicle->id == id_BANTHA || vehicle->id == id_BOMARRMONK) {
-        action = ACTION_RIDE2;
-    } else if (vehicle->id == id_DEWBACK) {
-        action = ACTION_RIDE3;
-    } else if (vehicle->id == id_LANDSPEEDER || vehicle->id == id_FLASHSPEEDER) {
-        action = ACTION_RIDE4;
-    } else if (vehicle->id == id_TAUNTAUN) {
-        action = ACTION_RIDE5;
-    } else if (vehicle->id == id_SPEEDERBIKE) {
-        action = ACTION_RIDE6;
-    } else if (vehicle->id == id_HEAVYREPEATINGCANNON || vehicle->id == id_BIGGUN) {
-        action = ACTION_RIDE7;
-    } else if (vehicle->id == id_TROOPERCANNON) {
-        action = ACTION_RIDE8;
-        if (rider->character_model->action_animations[0xc2] == NULL) {
+    } else if (StartupGameFlag1 != 0) {
+        if (vehicle->character_data->game_character->variant == CHARVARIANT_LUKE) {
+            if (CurrentAnim(&vehicle->anim_packet) == 3 || CurrentAnim(&vehicle->anim_packet) == 0x17) {
+                action = ACTION_RIDE10;
+            } else {
+                action = ACTION_RIDE9;
+            }
+        } else if (vehicle->id == id_BANTHA || vehicle->id == id_BOMARRMONK) {
+            action = ACTION_RIDE2;
+        } else if (vehicle->id == id_DEWBACK) {
+            action = ACTION_RIDE3;
+        } else if (vehicle->id == id_LANDSPEEDER || vehicle->id == id_FLASHSPEEDER) {
+            action = ACTION_RIDE4;
+        } else if (vehicle->id == id_TAUNTAUN) {
+            action = ACTION_RIDE5;
+        } else if (vehicle->id == id_SPEEDERBIKE) {
+            action = ACTION_RIDE6;
+        } else if (vehicle->id == id_HEAVYREPEATINGCANNON || vehicle->id == id_BIGGUN) {
             action = ACTION_RIDE7;
+        } else if (vehicle->id == id_TROOPERCANNON) {
+            action = ACTION_RIDE8;
+            if (rider->character_model->action_animations[0xc2] == NULL) {
+                action = ACTION_RIDE7;
+            }
+        } else if (vehicle->id == id_STAP2) {
+            action = ACTION_RIDE7;
+        } else if (vehicle->id == id_CLONEWALKER) {
+            action = ACTION_RIDE6;
         }
-    } else if (vehicle->id == id_STAP2) {
-        action = ACTION_RIDE7;
-    } else if (vehicle->id == id_CLONEWALKER) {
-        action = ACTION_RIDE6;
-    } else {
-        rider->player.context_animation = ACTION_RIDE;
-        return;
     }
-    if (rider->character_model->action_animations[action] != NULL) {
+    if (action != -1 && rider->character_model->action_animations[action] != NULL) {
         rider->player.context_animation = (i16)action;
     } else {
         rider->player.context_animation = ACTION_RIDE;
@@ -436,37 +436,44 @@ i32 TagCode(GAMEOBJECT *source, GAMEOBJECT *destination, i32 takeover, i32 blend
 
 i32 TagCharacter(GAMEOBJECT *source, GAMEOBJECT *target, i32 mode) {
     i32 index;
+    i32 found;
+    GAMEOBJECT *candidate;
     u32 source_active;
     u32 target_active;
     i32 result;
-    if (!(target != NULL && (target->flags_1fc_word & 1) != 0 && (target->flags_1fc_word & 0x1000) != 0 && target != source &&
-          target->dead == 0 && (target->flags_1fc_word & 0x80) == 0 && (target->player.tag_flags & APIOBJECT_TAG_DISABLED) == 0)) {
-        for (index = 0;; ++index) {
-            if (index >= 8) {
-                return 0;
-            }
-            target = Player[index];
-            if (target != NULL && (target->flags_1fc_word & 1) != 0 && (target->flags_1fc_word & 0x1000) != 0 && target != source &&
-                target->dead == 0 && (target->flags_1fc_word & 0x80) == 0 && (target->player.tag_flags & APIOBJECT_TAG_DISABLED) == 0) {
+    found = 0;
+    if (target != NULL && (target->flags_1fc_word & 1) != 0 && (target->flags_1fc_word & 0x1000) != 0 && target != source &&
+        target->dead == 0 && (target->flags_1fc_word & 0x80) == 0 && (target->player.tag_flags & APIOBJECT_TAG_DISABLED) == 0) {
+        found = 1;
+    } else {
+        for (index = 0; index < 8; ++index) {
+            candidate = Player[index];
+            if (candidate != NULL && (candidate->flags_1fc_word & 1) != 0 && (candidate->flags_1fc_word & 0x1000) != 0 &&
+                candidate != source && candidate->dead == 0 && (candidate->flags_1fc_word & 0x80) == 0 &&
+                (candidate->player.tag_flags & APIOBJECT_TAG_DISABLED) == 0) {
+                target = candidate;
+                found = 1;
                 break;
             }
         }
     }
-    target_active = target->player_controlled;
-    source_active = source->player_controlled;
-    result = TagCode(source, target, 0, 0, mode);
-    if (result == 2) {
-        source->player.tag_flags = (source->player.tag_flags & ~APIOBJECT_TAG_PENDING_TAKEOVER) | APIOBJECT_TAG_PENDING;
-        source->player.pending_tag_target = target;
-        source->player.tag_cooldown = 3.0f;
-        return 0;
+    if (found != 0) {
+        source_active = source->player_controlled;
+        target_active = target->player_controlled;
+        result = TagCode(source, target, 0, 0, mode);
+        if (result == 2) {
+            source->player.tag_cooldown = 3.0f;
+            source->player.pending_tag_target = target;
+            source->player.tag_flags = (source->player.tag_flags & ~APIOBJECT_TAG_PENDING_TAKEOVER) | APIOBJECT_TAG_PENDING;
+            return 0;
+        }
+        if (result != 0) {
+            target->player_controlled = source_active;
+            source->player_controlled = target_active;
+            return 1;
+        }
     }
-    if (result == 0) {
-        return 0;
-    }
-    target->player_controlled = source_active;
-    source->player_controlled = target_active;
-    return 1;
+    return 0;
 }
 
 TAG_DRAW_ICON Tag_DrawIconFn = 0;
@@ -725,9 +732,9 @@ f32 TakeOverATATJumpScale = 0.75f;
 
 void TakeOverCode(GAMEOBJECT *object, i32 tag_pressed) {
     GAMEOBJECT *target;
+    NUVEC destination;
     if (object->player.character_context == CHARACTER_CONTEXT_GET_IN) {
         f32 fraction;
-        NUVEC destination;
         f32 height;
         f64 phase;
         target = object->player.force_target;
@@ -842,7 +849,6 @@ void TakeOverCode(GAMEOBJECT *object, i32 tag_pressed) {
         GAMEOBJECT *nearest = NULL;
         GAMEOBJECT *candidate;
         i32 index;
-        NUVEC delta;
         f32 range;
         f32 range_squared;
         f32 distance;
@@ -871,10 +877,10 @@ void TakeOverCode(GAMEOBJECT *object, i32 tag_pressed) {
                 continue;
             }
             range = (f64)candidate->bounds_radius * 2.0 + object->bounds_radius;
-            delta.x = candidate->collision_position.x - object->collision_position.x;
-            delta.z = candidate->collision_position.z - object->collision_position.z;
-            if (object->facing_direction.x * delta.x + object->facing_direction.z * delta.z > 0.0f) {
-                distance = delta.x * delta.x + delta.z * delta.z;
+            destination.x = candidate->collision_position.x - object->collision_position.x;
+            destination.z = candidate->collision_position.z - object->collision_position.z;
+            if (object->facing_direction.x * destination.x + object->facing_direction.z * destination.z > 0.0f) {
+                distance = destination.x * destination.x + destination.z * destination.z;
                 range_squared = range * range;
                 if (distance < range_squared && nearest_distance > distance) {
                     nearest_distance = distance;

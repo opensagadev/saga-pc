@@ -1,3 +1,4 @@
+#include <new>
 #include "batman.h"
 #include "gameapi/edtools/edgra.h"
 #include "gameapi/edtools/edui.h"
@@ -45,6 +46,29 @@
 #include "nu2api/nuwin32/pcapi.h"
 
 #include <stdio.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
+
+FADETYPE_VALUE Fade::GetFadeType() const {
+    return FADE_TYPE_SCREEN;
+}
+
+FADETYPE_VALUE FadeWipe::GetFadeType() const {
+    return FADE_TYPE_WIPE;
+}
+
+FADETYPE_VALUE FadeStillWipe::GetFadeType() const {
+    return FADE_TYPE_STILL_WIPE;
+}
+
+FADETYPE_VALUE FadeStill::GetFadeType() const {
+    return FADE_TYPE_STILL;
+}
+
+extern "C" void fun_005644b0() {
+}
+
 static NUMTL *pause_rndr_mtl = 0;
 static i32 pause_rt = 0;
 extern "C" {
@@ -430,12 +454,9 @@ extern "C" {
 
 extern "C" void GameDisplaySettings(LEVEL_DISPLAY *display, i32 *colours) {
     CUTINFO *cut = CutStopInfo;
-    i32 top_r;
-    i32 top_g;
-    i32 top_b;
-    i32 bottom_r;
-    i32 bottom_g;
-    i32 bottom_b;
+    i32 red[2];
+    i32 green[2];
+    i32 blue[2];
     f32 alpha;
 
     if (cut != NULL && cut->camera_near_clip != 0.0f) {
@@ -456,26 +477,26 @@ extern "C" void GameDisplaySettings(LEVEL_DISPLAY *display, i32 *colours) {
         return;
     }
     BackDrop_UpdateColours(0);
-    top_r = (i32)RenderBackdropTopR;
-    top_g = (i32)RenderBackdropTopG;
-    top_b = (i32)RenderBackdropTopB;
-    bottom_r = (i32)RenderBackdropBottomR;
-    bottom_g = (i32)RenderBackdropBottomG;
-    bottom_b = (i32)RenderBackdropBottomB;
+    red[0] = (i32)RenderBackdropTopR;
+    green[0] = (i32)RenderBackdropTopG;
+    blue[0] = (i32)RenderBackdropTopB;
+    red[1] = (i32)RenderBackdropBottomR;
+    green[1] = (i32)RenderBackdropBottomG;
+    blue[1] = (i32)RenderBackdropBottomB;
     alpha = 1.0f;
     if (RenderBackdropAlphaFn != NULL) {
         RenderBackdropAlphaFn(&alpha);
         if (alpha != 1.0f) {
-            top_r = (i32)(top_r * alpha);
-            top_g = (i32)(top_g * alpha);
-            top_b = (i32)(top_b * alpha);
-            bottom_r = (i32)(bottom_r * alpha);
-            bottom_g = (i32)(bottom_g * alpha);
-            bottom_b = (i32)(bottom_b * alpha);
+            red[0] = (i32)(red[0] * alpha);
+            green[0] = (i32)(green[0] * alpha);
+            blue[0] = (i32)(blue[0] * alpha);
+            red[1] = (i32)(red[1] * alpha);
+            green[1] = (i32)(green[1] * alpha);
+            blue[1] = (i32)(blue[1] * alpha);
         }
     }
-    colours[0] = (((0xffff8000 | (top_b & 0xff)) << 8 | (top_g & 0xff)) << 8) | (top_r & 0xff);
-    colours[1] = (((0xffff8000 | (bottom_b & 0xff)) << 8 | (bottom_g & 0xff)) << 8) | (bottom_r & 0xff);
+    colours[0] = (((0xffff8000 | (blue[0] & 0xff)) << 8 | (green[0] & 0xff)) << 8) | (red[0] & 0xff);
+    colours[1] = (((0xffff8000 | (blue[1] & 0xff)) << 8 | (green[1] & 0xff)) << 8) | (red[1] & 0xff);
 }
 
 extern "C" void WidescreenCode(i32 widescreen) {
@@ -787,6 +808,7 @@ extern "C" void DrawFadeScreenWipe(void) {
     i32 height;
     i32 gradient_position;
     i32 skip_solid;
+    i32 from_end;
     f32 edge;
     u32 colours[4];
 
@@ -798,22 +820,19 @@ extern "C" void DrawFadeScreenWipe(void) {
         if ((FadeSys.direction & 1) != 0) {
             if (FadeSys.rate > 0.0f) {
                 edge = FadeSys.fade;
-                colours[0] = 0x80000000u;
-                colours[1] = 0;
-                colours[2] = 0x80000000u;
                 colours[3] = 0;
+                colours[1] = 0;
                 x = 0;
-                width = (i32)(edge * 10240.0f);
-                gradient_position = (i32)(edge * 10240.0f);
+                colours[0] = 0x80000000u;
+                colours[2] = 0x80000000u;
+                from_end = 0;
             } else {
                 edge = 1.0f - FadeSys.fade;
                 colours[0] = 0;
                 colours[1] = 0x80000000u;
                 colours[2] = 0;
                 colours[3] = 0x80000000u;
-                x = (i32)(edge * 10240.0f);
-                width -= x;
-                gradient_position = (i32)(edge * 10240.0f - 1024.0f);
+                from_end = 1;
             }
         } else {
             if (FadeSys.rate > 0.0f) {
@@ -822,41 +841,43 @@ extern "C" void DrawFadeScreenWipe(void) {
                 colours[1] = 0x80000000u;
                 colours[2] = 0;
                 colours[3] = 0x80000000u;
-                x = (i32)(edge * 10240.0f);
-                width -= x;
-                gradient_position = (i32)(edge * 10240.0f - 1024.0f);
+                from_end = 1;
             } else {
                 edge = FadeSys.fade;
-                colours[0] = 0x80000000u;
-                colours[1] = 0;
-                colours[2] = 0x80000000u;
                 colours[3] = 0;
+                colours[1] = 0;
                 x = 0;
-                width = (i32)(edge * 10240.0f);
-                gradient_position = (i32)(edge * 10240.0f);
+                colours[0] = 0x80000000u;
+                colours[2] = 0x80000000u;
+                from_end = 0;
             }
+        }
+        if (from_end != 0) {
+            x = (i32)(edge * 10240.0f);
+            width -= x;
+            gradient_position = (i32)(edge * 10240.0f - 1024.0f);
+        } else {
+            width = (i32)(edge * 10240.0f);
+            gradient_position = width;
         }
         NuRndrGradRect2di(gradient_position - 0x10, -0x10, 0x410, 0xe10, colours, FadeMtl2);
     } else if ((FadeSys.direction & 0xc) != 0) {
         if ((FadeSys.direction & 4) != 0) {
             if (FadeSys.rate > 0.0f) {
+                y = 0;
                 edge = FadeSys.fade;
+                colours[3] = 0;
+                colours[2] = 0;
                 colours[0] = 0x80000000u;
                 colours[1] = 0x80000000u;
-                colours[2] = 0;
-                colours[3] = 0;
-                y = 0;
-                height = (i32)(edge * 3584.0f);
-                gradient_position = (i32)(edge * 3584.0f);
+                from_end = 0;
             } else {
                 edge = 1.0f - FadeSys.fade;
                 colours[0] = 0;
                 colours[1] = 0;
                 colours[2] = 0x80000000u;
                 colours[3] = 0x80000000u;
-                y = (i32)(edge * 3584.0f);
-                height -= y;
-                gradient_position = (i32)(edge * 3584.0f - 358.0f);
+                from_end = 1;
             }
         } else {
             if (FadeSys.rate > 0.0f) {
@@ -865,19 +886,24 @@ extern "C" void DrawFadeScreenWipe(void) {
                 colours[1] = 0;
                 colours[2] = 0x80000000u;
                 colours[3] = 0x80000000u;
-                y = (i32)(edge * 3584.0f);
-                height -= y;
-                gradient_position = (i32)(edge * 3584.0f - 358.0f);
+                from_end = 1;
             } else {
+                y = 0;
                 edge = FadeSys.fade;
+                colours[3] = 0;
+                colours[2] = 0;
                 colours[0] = 0x80000000u;
                 colours[1] = 0x80000000u;
-                colours[2] = 0;
-                colours[3] = 0;
-                y = 0;
-                height = (i32)(edge * 3584.0f);
-                gradient_position = (i32)(edge * 3584.0f);
+                from_end = 0;
             }
+        }
+        if (from_end != 0) {
+            y = (i32)(edge * 3584.0f);
+            height -= y;
+            gradient_position = (i32)(edge * 3584.0f - 358.0f);
+        } else {
+            height = (i32)(edge * 3584.0f);
+            gradient_position = height;
         }
         NuRndrGradRect2di(-0x10, gradient_position - 0x10, 0x2810, 0x176, colours, FadeMtl2);
     }

@@ -37,6 +37,9 @@
 #include "nu2api/nuvport_gen.h"
 #include <string.h>
 #include <stdio.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 void DebrisKillPlayers(void) {
     i32 i;
@@ -254,22 +257,16 @@ void AddSurfaceRipples(GAMEOBJECT *object) {
     NUVEC seed;
     NUVEC velocity;
     NUMTX matrix;
-    f32 rate;
-    f32 size;
-    f32 swap_y;
-    f32 swap_x;
-    i32 count;
-    i32 i;
     if (WORLD->ripple_effects == NULL || object->dead != 0) {
         return;
     }
     if (object->contact_count == 1) {
         if (object->contact_material[0] == 13 || object->contact_material[0] == 12) {
-            rate = object->player.pad->input_magnitude / object->character_data->game_character->run_speed * ForceFieldRippleRate;
+            f32 rate = object->player.pad->input_magnitude / object->character_data->game_character->run_speed * ForceFieldRippleRate;
             if (rate < .5f) {
                 rate = .5f;
             }
-            count = ParticlesPerSecond(rate, FRAMETIME);
+            i32 count = ParticlesPerSecond(rate, FRAMETIME);
             if (count > 0) {
                 position = object->contact_position;
                 normal = object->contact_normal;
@@ -278,12 +275,12 @@ void AddSurfaceRipples(GAMEOBJECT *object) {
                 seed.x = FRAMETIME * seed.x;
                 seed.y = FRAMETIME * seed.y;
                 seed.z = FRAMETIME * seed.z;
-                swap_y = seed.y;
+                f32 swap_y = seed.y;
                 seed.y = -seed.z;
-                swap_x = seed.x;
+                f32 swap_x = seed.x;
                 seed.x = swap_y;
                 seed.z = -swap_x;
-                for (i = 0; i < count; ++i) {
+                for (i32 i = 0; i < count; ++i) {
                     u16 angle = (u16)qrand();
                     velocity = seed;
                     VecRotateAxis(&velocity, angle, &normal);
@@ -308,11 +305,11 @@ void AddSurfaceRipples(GAMEOBJECT *object) {
         if (object->water_intersects == 0 || object->model_draw_result == 0) {
             return;
         }
-        rate = (f32)(object->player.pad->input_magnitude / object->character_data->game_character->run_speed * 20.0);
+        f32 rate = (f32)(object->player.pad->input_magnitude / object->character_data->game_character->run_speed * 20.0);
         if (rate < 1.0f) {
             rate = 1.0f;
         }
-        count = ParticlesPerSecond(rate, FRAMETIME);
+        i32 count = ParticlesPerSecond(rate, FRAMETIME);
         if (count <= 0) {
             return;
         }
@@ -320,8 +317,8 @@ void AddSurfaceRipples(GAMEOBJECT *object) {
         position.y = 0.0f;
         position.z = 0.0f;
         BuildRippleMtx(&matrix, &v010, &position, 0, 0);
-        size = (f32)(object->bounds_radius * .5);
-        for (i = 0; i < count; ++i) {
+        f32 size = (f32)(object->bounds_radius * .5);
+        for (i32 i = 0; i < count; ++i) {
             matrix.m30 = (f32)(((f64)qrand() * (f64)(1.0f / 65535.0f) - .5) * RipplePerturbation + object->collision_position.x);
             matrix.m31 = (f32)(object->water_height + (f64).001f);
             matrix.m32 = (f32)(((f64)qrand() * (f64)(1.0f / 65535.0f) - .5) * RipplePerturbation + object->collision_position.z);

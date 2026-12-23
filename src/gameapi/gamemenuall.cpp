@@ -98,6 +98,9 @@
 #include "nu2api/nuwin32/d3dCalls.h"
 #include <math.h>
 #include <stdlib.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" i32 saveload_slotused[];
 #ifdef __cplusplus
@@ -1708,6 +1711,9 @@ char *apitxt_AUTOSAVE_ENABLED = "Autosave will now use Game %i";
 char *apitxt_FORMATTINGCOMPLETE = "Formatting complete";
 char *apitxt_DELETECOMPLETE = "Delete complete";
 char *apitxt_NOTENOUGHSPACE = "Insufficient drive space to save games.";
+char *apitxt_AUTOSAVE_CANCEL1 = " ";
+char *apitxt_AUTOSAVE_CANCEL2 = " ";
+char *apitxt_AUTOSAVE_CANCEL3 = " ";
 char *apitxt_SELECT = "Select";
 char *apitxt_BACK = "Back";
 char *apiGameName = "Game";
@@ -1741,6 +1747,7 @@ char *apitxt_TIMEPLAYED = "Time Played: %s";
 char *apitxt_CONTROLLERREMOVED =
     "The controller in controller port %i has been removed. Please insert a controller into controller port %i to "
     "continue with the game.";
+char *apitxt_PRESSSTART = "Press START";
 char *apitxt_PCPRESSSTARTFE = "FE Start?";
 char *apitxt_PCPRESSSTARTP1 = "P1 ?";
 char *apitxt_PCPRESSSTARTP2 = "P2 ?";
@@ -2021,10 +2028,6 @@ void UpdateSaveSlots(void) {
             if (savesuccessfn != NULL) {
                 savesuccessfn();
             }
-            if (memcard_autosavestarted != 0) {
-                memcard_autosavestarted = 0;
-                memcard_autosavepostdelay = 1.0f;
-            }
         } else {
             memcard_savefailed = 1;
             if (saveload_autosave != -1) {
@@ -2035,6 +2038,10 @@ void UpdateSaveSlots(void) {
             }
             memcard_autosavestarted = 0;
             memcard_autosaveinprogress = 0;
+        }
+        if (memcard_autosavestarted != 0) {
+            memcard_autosavestarted = 0;
+            memcard_autosavepostdelay = 1.0f;
         }
     }
 
@@ -2487,8 +2494,8 @@ void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 z_s
                     x += TextPrintSubstring(fragment, x, y, z, x_scale, y_scale, current_rgba, button_font);
                     count = 0;
                 }
-                fragment[count++] = decoded[i++];
                 button_font = 1;
+                fragment[count++] = decoded[i++];
                 while (decoded[i] >= 0x80 && decoded[i] <= 0xbf) {
                     fragment[count++] = decoded[i++];
                 }
@@ -2498,8 +2505,8 @@ void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 z_s
                     x += TextPrintSubstring(fragment, x, y, z, button_scale, button_scale, current_rgba, button_font);
                     count = 0;
                 }
-                fragment[count++] = decoded[i++];
                 button_font = 0;
+                fragment[count++] = decoded[i++];
                 while (decoded[i] >= 0x80 && decoded[i] <= 0xbf) {
                     fragment[count++] = decoded[i++];
                 }
@@ -2519,7 +2526,7 @@ void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 z_s
 
 VUFNT *QFont2DLower = 0;
 
-void Text3DEx2(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, u32 alignment, u32 red, u32 green, u32 blue, u8 alpha) {
+void Text3DEx2(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, u32 alignment, u8 red, u8 green, u8 blue, u8 alpha) {
     if (QFont2DLower != NULL) {
         VUFNT *saved_font = SmartTextFont;
         SmartTextFont = QFont2DLower;
@@ -2760,7 +2767,6 @@ void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 
     i32 end;
     i32 length;
     i32 next;
-    i32 pos;
     unsigned char decoded[512];
     u16 encoded[512];
     unsigned char candidate[512];
@@ -2791,16 +2797,16 @@ void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 
     }
 
     explicit_breaks = 0;
-    for (pos = 0; decoded[pos] != '\0';) {
-        if (decoded[pos] == '\\') {
-            ++pos;
-            if (decoded[pos] == 'n') {
+    for (line = 0; decoded[line] != '\0';) {
+        if (decoded[line] == '\\') {
+            ++line;
+            if (decoded[line] == 'n') {
                 ++explicit_breaks;
             }
         }
-        ++pos;
-        while (decoded[pos] >= 0x80 && decoded[pos] <= 0xbf) {
-            ++pos;
+        ++line;
+        while (decoded[line] >= 0x80 && decoded[line] <= 0xbf) {
+            ++line;
         }
     }
     last_line = (i32)(width / max_width);
@@ -2819,7 +2825,7 @@ void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 
     bytes = NuStrLen((char *)(decoded));
     longest = 0.0f;
     if (explicit_breaks > 0) {
-        for (line = 0; line <= explicit_breaks; ++line) {
+        for (line = 0, end = 0; line <= explicit_breaks; ++line) {
             begin = line == 0 ? 0 : end + 3;
             while (decoded[begin] == ' ') {
                 ++begin;
@@ -2846,43 +2852,41 @@ void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 
         last_line = explicit_breaks;
     } else if (last_line > 0) {
         if ((alignment & 10) != 0 && constrained == 0) {
-            end = 0;
-            for (line = 0; line <= last_line; ++line) {
+            for (line = 0, end = 0; line <= last_line; ++line) {
+                f64 break_width = 0.0;
                 begin = line == 0 ? 0 : end + 1;
                 while (decoded[begin] == ' ') {
                     ++begin;
                 }
+                next = begin;
                 if (line == last_line) {
                     end = bytes - 1;
                 } else {
-                    f64 limit = max_width;
-                    if (limit > 0.0) {
-                        next = begin;
-                        do {
-                            end = next;
+                    while (break_width < max_width) {
+                        end = next;
+                        ++next;
+                        while (decoded[next] == ' ') {
                             ++next;
-                            while (decoded[next] == ' ') {
-                                ++next;
-                            }
-                            if (next == bytes) {
-                                end = next - 1;
-                                break;
-                            }
-                            next = FindNextBreak(decoded, next);
-                            if (decoded[next] != '-' && decoded[next] != '.' && decoded[next] != ',') {
-                                --next;
-                            }
-                            while (decoded[next] == ' ') {
-                                --next;
-                            }
-                            length = next - begin + 1;
-                            if (length > 511) {
-                                length = 511;
-                            }
-                            PCByteCopy(candidate, decoded + begin, length);
-                            candidate[length] = '\0';
-                            Text3DStringEncodeFont(candidate, encoded, (SmartTextFont != NULL ? SmartTextFont : QFont2D));
-                        } while (NuQFntPrintLenW((SmartTextFont != NULL ? SmartTextFont : QFont2D), encoded) < limit);
+                        }
+                        if (next == bytes) {
+                            end = next - 1;
+                            break;
+                        }
+                        next = FindNextBreak(decoded, next);
+                        if (decoded[next] != '-' && decoded[next] != '.' && decoded[next] != ',') {
+                            --next;
+                        }
+                        while (decoded[next] == ' ') {
+                            --next;
+                        }
+                        length = next - begin + 1;
+                        if (length > 511) {
+                            length = 511;
+                        }
+                        PCByteCopy(candidate, decoded + begin, length);
+                        candidate[length] = '\0';
+                        Text3DStringEncodeFont(candidate, encoded, (SmartTextFont != NULL ? SmartTextFont : QFont2D));
+                        break_width = NuQFntPrintLenW((SmartTextFont != NULL ? SmartTextFont : QFont2D), encoded);
                     }
                 }
                 length = end - begin + 1;
@@ -3520,11 +3524,11 @@ void MenuSmartTextEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, u3
     SmartTextEx(text, x, y, z, sx, sy, sz, alignment, red, green, blue, max_width, max_lines, box, suppress, alpha);
 }
 
-void MenuText3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, u32 alignment, u32 red, u32 green, u32 blue, i32 alpha) {
+void MenuText3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, u32 alignment, u8 red, u8 green, u8 blue, u8 alpha) {
     if (MenuDrawDropShadows != 0) {
         f32 shadow_x = (f32)((f64)x + (f64)sx * (f64)0.015f);
         f32 shadow_y = y - sy * 0.015f;
-        Text3DEx2(text, shadow_x, shadow_y, z, sx, sy, sz, alignment, 0, 0, 0, (u8)alpha >> 2);
+        Text3DEx2(text, shadow_x, shadow_y, z, sx, sy, sz, alignment, 0, 0, 0, alpha >> 2);
     }
     Text3DEx(text, x, y, z, sx, sy, sz, alignment, red, green, blue, alpha);
 }
@@ -3620,7 +3624,7 @@ void DrawMenuEntryEx(MENU *menu, char *text, u8 alpha) {
     dme_sy = 1.0f;
 }
 
-void DrawMenuButtonPromptsEx(i32 confirm, i32 cancel, i32 flags, i32 enabled, u32 red, u32 green, u32 blue, u32 alpha) {
+void DrawMenuButtonPromptsEx(i32 confirm, i32 cancel, i32 flags, i32 enabled, u8 red, u8 green, u8 blue, u8 alpha) {
     char accept_text[128];
     char cancel_text[128];
     char axes_text[128];
@@ -3689,7 +3693,7 @@ void DrawMenuButtonPromptsEx(i32 confirm, i32 cancel, i32 flags, i32 enabled, u3
     }
 }
 
-void DrawMenuButtonPrompts(i32 confirm, i32 cancel, i32 enabled, u32 red, u32 green, u32 blue, u32 alpha) {
+void DrawMenuButtonPrompts(i32 confirm, i32 cancel, i32 enabled, u8 red, u8 green, u8 blue, u8 alpha) {
     DrawMenuButtonPromptsEx(confirm, cancel, 0, enabled, red, green, blue, alpha);
 }
 
@@ -3775,7 +3779,7 @@ void APIMenuDrawGameState(f32 x, f32 y, i32 highlight, i32 slot) {
         blue = MENUFLASH1B;
     }
     sprintf(label, "%s %i", apitxt_SLOT, slot + 1);
-    MenuText3DEx(label, x, y, 1.0f, MenuTextScale, MenuTextScale, MenuTextScale, 0, red, green, blue, (u8)MenuA);
+    MenuText3DEx(label, x, y, 1.0f, MenuTextScale, MenuTextScale, MenuTextScale, 0, red, green, blue, MenuA);
     if (saveload_slotused[slot] != 0) {
         MenuSmartTextEx(apitxt_PRESENT, x, (f32)(y + MenuTextScale * 0.5), 1.0f, MenuTextScale, MenuTextScale, MenuTextScale, 0,
                         MENUNORMALR, MENUNORMALG, MENUNORMALB, 0.4f, 2, NULL, 0, MenuA);
@@ -3814,6 +3818,11 @@ void APIMenuDrawMemCardSlots(MENU *menu, f32 y) {
             }
             lastslot = menu->selected_column;
         }
+    }
+    if (SAVESLOTS <= 3) {
+        first = 0;
+        last = SAVESLOTS - 1;
+    } else {
         first = menu->selected_column - 1;
         if (slideleft != 0) {
             --first;
@@ -3822,22 +3831,18 @@ void APIMenuDrawMemCardSlots(MENU *menu, f32 y) {
         if (slideright != 0) {
             ++last;
         }
-    } else {
-        first = 0;
-        last = SAVESLOTS - 1;
     }
     if (SAVESLOTS <= 6) {
         count = SAVESLOTS;
     } else {
         count = memcard_slotsused;
     }
-    slot = first;
     if (SAVESLOTS <= 3) {
         x = (SAVESLOTS - 1) * -0.25;
     } else {
         x = 0.0 - (menu->selected_column - first) * 0.5 - slideright * 0.5 / 10.0 + slideleft * 0.5 / 10.0;
     }
-    for (; slot <= last; ++slot, x += 0.5) {
+    for (slot = first; slot <= last; ++slot, x += 0.5) {
         highlight = menu->selected_row == menu->first_row && menu->selected_column == slot && slideleft == 0 && slideright == 0;
         if (slot < 0 || slot > menu->last_column) {
             continue;
@@ -3866,7 +3871,7 @@ void APIMenuDrawMemCardSlots(MENU *menu, f32 y) {
                 blue = MENUENTRYB;
             }
             MenuText3DEx(apitxt_NEWSAVE, x, y, 1.0f, (f32)(MenuTextScale * (f64)0.85f), (f32)(MenuTextScale * (f64)0.85f), MenuTextScale, 0,
-                         red, green, blue, (u8)MenuA);
+                         red, green, blue, MenuA);
         }
     }
     if (menu->selected_row == 0) {
@@ -3892,10 +3897,10 @@ void APIMenuDrawMemCardSlots(MENU *menu, f32 y) {
     scale = MenuTextScale + MenuTextScale;
     if (slideleft == 0 && slideright == 0) {
         if (first > 0) {
-            MenuText3DEx("<", -0.8f, y, 1.0f, scale, scale, scale, 0, red, green, blue, (u8)MenuA);
+            MenuText3DEx("<", -0.8f, y, 1.0f, scale, scale, scale, 0, red, green, blue, MenuA);
         }
         if (last < menu->last_column) {
-            MenuText3DEx(">", 0.8f, y, 1.0f, scale, scale, scale, 0, red, green, blue, (u8)MenuA);
+            MenuText3DEx(">", 0.8f, y, 1.0f, scale, scale, scale, 0, red, green, blue, MenuA);
         }
     }
 }
@@ -4281,7 +4286,7 @@ void MenuDrawLoadConfirm(MENU *menu) {
     header_g = MENUHEADERG;
     header_b = MENUHEADERB;
     MenuText3DEx(apitxt_CONFIRMLOAD, 0.0f, -0.3f, 1.0f, MenuTextScale, MenuTextScale, MenuTextScale, 0, MENUNORMALR, MENUNORMALG,
-                 MENUNORMALB, (u8)MenuA);
+                 MENUNORMALB, MenuA);
     menu->draw_y = MENUBOTY - MENUDY;
     DrawMenuEntryEx(menu, apitxt_YES, (u8)MenuA);
     DrawMenuEntryEx(menu, apitxt_NO, (u8)MenuA);

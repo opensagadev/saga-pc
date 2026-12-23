@@ -15,7 +15,7 @@ The rules for the source you write are in [source-rules.md](source-rules.md).
    `python3 tools/matching/whyline.py NuRand` the source lines behind each
    difference; `make -j"$(nproc)" diff FUNC=NuRand` the objdiff view.
    `fingerprint.py --next` picks the next function. The loop and the order of
-   fixes are in [the matching skill](../.agents/skills/saga-pc-decomp/SKILL.md); the technique is in
+   fixes are in [the matching skill](../.claude/skills/saga-pc-decomp/SKILL.md); the technique is in
    [docs/compiler/README.md](compiler/README.md) and
    [docs/compiler/idioms.md](compiler/idioms.md).
 4. Write what you tried and your lead into the function's row of
@@ -76,8 +76,9 @@ updated `matching.json` shows no change. Run the same report locally with
 `matching.json` records, per function, exact equality and objdiff
 similarity. The fuzzy badge is the objdiff-weighted coverage of the whole
 original `.text` (unimplemented code counts as zero); the exact badge counts
-byte-identical functions plus the alignment padding that follows an exact
-function. Non-exact functions also get a `diff_class`, `diff_hunks` and
+the bytes of byte-identical functions plus the alignment padding that follows an
+exact function, and the row under it counts game functions, once per address
+([what each number counts](mapping/status.md#what-the-readme-numbers-measure)). Non-exact functions also get a `diff_class`, `diff_hunks` and
 `idioms` (with capstone; [docs/tools.md](tools.md) explains them). A data
 row is only `exact` or `different`; `tools/datadiff.py` says why
 ([docs/codebase/data.md](codebase/data.md)). The mapping badges and every

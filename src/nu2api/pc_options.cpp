@@ -9,6 +9,9 @@
 #include <stdio.h>
 #include <shlobj.h>
 #include <string.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 GRAPHICS_DISPLAY_MODE *PC_DEVICE_BACKEND::GetDesktopMode() {
     return &desktop_mode;

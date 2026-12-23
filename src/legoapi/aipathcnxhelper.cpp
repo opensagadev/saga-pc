@@ -1,3 +1,4 @@
+#include <new>
 #include "gameapi/ai/aisys/aipath.h"
 #include "gameapi/ai/aisys/aisys.h"
 #include "legoapi/ai/game/aipathcnxhelper.h"
@@ -6,6 +7,9 @@
 #include "legoapi/world/world_shared.h"
 
 #include <float.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 void *AIPathCnxHelperSysCreate(VARIPTR *buffer, VARIPTR *end, i32 count) {
     AI_HELPER_SYSTEM *system = NULL;

@@ -1,3 +1,4 @@
+#include <new>
 #include "gameapi/edtools/edfile.h"
 #include "legoapi/characters/motion.h"
 #include "legoapi/characters/motion/move.h"
@@ -16,6 +17,9 @@
 #include "nu2api/numath/numtx.h"
 #include "nu2api/numath/nuvec.h"
 #include "legoapi/gizmos/traps/attracto.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" void ShardNuError(void) {
 }

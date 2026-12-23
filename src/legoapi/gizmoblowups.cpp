@@ -1,3 +1,4 @@
+#include <new>
 #include "gameapi/edtools/edfile.h"
 #include "gamelib/util/Utilities.h"
 #include "globals.h"
@@ -51,6 +52,9 @@
 #include "nu2api/numath/numtx.h"
 #include "nu2api/numath/nutrig.h"
 #include "nu2api/numath/nuvec.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" void GizmoblowupsNuError(void) {
 }
@@ -707,7 +711,8 @@ i32 GizmoBlowupBlowup(GIZMOBLOWUP *blowup, i32 effects, i32 hit_type, i32 damage
     if (damage == -1 || (i8)blowup->remaining_health <= 0) {
         destroyed = 1;
         blowup->remaining_health = 0;
-        if ((type->animation_flags & GIZMOBLOWUPTYPE_AT_SPECIAL) != 0 && (blowup->draw_flags & BLOWUP_OPTION_SPECIAL_ANIMATION) != 0) {
+        if ((blowup->type->animation_flags & GIZMOBLOWUPTYPE_AT_SPECIAL) != 0 &&
+            (blowup->draw_flags & BLOWUP_OPTION_SPECIAL_ANIMATION) != 0) {
             NuSpecialSetVisibility(&type->animated_special, 0);
         }
         blowup->status_flags = (blowup->status_flags & 0xfe733fff) | BLOWUP_STATUS_BLOWN_UP;
@@ -769,10 +774,10 @@ i32 GizmoBlowupBlowup(GIZMOBLOWUP *blowup, i32 effects, i32 hit_type, i32 damage
             GameAntinode_UnregisterAntiNode(WORLD->game_antinode_sys, blowup->anti_node);
             blowup->anti_node = NULL;
         }
-    } else {
-        pending = (blowup->status_flags >> 21) & 1;
+    } else if (((blowup->status_flags >> 21) & 1) != 0) {
+        pending = 1;
     }
-    if (!destroyed && !pending) {
+    if (!destroyed && ((blowup->status_flags >> 21) & 1) == 0) {
         effect_flags = BLOWUP_EFFECT_DEBRIS;
     }
     if (destroyed || pending) {
@@ -2218,6 +2223,9 @@ extern "C" void GizmoBlowupBurstDraw(void *world_pointer, void *data, f32 frame_
     WORLDINFO *world = (WORLDINFO *)world_pointer;
     GIZMOBLOWUP *blowup = world->gizmo_blowups;
     GIZMOBLOWUPTYPE *type;
+    GIZMOBLOWUP *decal_blowup = NULL;
+    GIZMOBLOWUP *shadow_blowup = NULL;
+    GIZMOBLOWUP *burst_blowup = NULL;
     nuhspecial_s *special;
     NUINSTANIM *animation;
     NUMTX animated_matrix;
@@ -2230,9 +2238,9 @@ extern "C" void GizmoBlowupBurstDraw(void *world_pointer, void *data, f32 frame_
     for (type_index = 0; type_index < world->gizmo_blowup_type_count; ++type_index) {
         type = blowup->type;
         if (type != NULL) {
-            GIZMOBLOWUP *decal_blowup = blowup;
-            GIZMOBLOWUP *shadow_blowup = blowup;
-            GIZMOBLOWUP *burst_blowup = blowup;
+            decal_blowup = blowup;
+            shadow_blowup = blowup;
+            burst_blowup = blowup;
             for (instance_index = 0; instance_index < type->instance_count; ++instance_index, ++blowup) {
                 if (blowup->draw_flags & BLOWUP_OPTION_SPECIAL_ANIMATION) {
                     blowup->status_flags |= BLOWUP_STATUS_DRAWN;
@@ -2267,7 +2275,6 @@ extern "C" void GizmoBlowupBurstDraw(void *world_pointer, void *data, f32 frame_
                         } else {
                             EvalAnim(special, blowup->animation_time, &animated_matrix, 0);
                         }
-
                         NuMtxMulVU0(&animated_matrix, &animated_matrix, &blowup->transform);
                     }
                     blowup->drawn = NuSpecialDrawAt(special, &animated_matrix);
@@ -2306,7 +2313,7 @@ extern "C" void GizmoBlowupBurstDraw(void *world_pointer, void *data, f32 frame_
             }
             if (NuSpecialExistsFn(&type->shadow_special)) {
                 for (instance_index = 0; instance_index < type->instance_count; ++instance_index, ++shadow_blowup) {
-                    if (shadow_blowup->active && !(shadow_blowup->draw_flags & BLOWUP_OPTION_NO_SHADOW)) {
+                    if ((shadow_blowup->status_flags & BLOWUP_STATUS_ACTIVE) && !(shadow_blowup->draw_flags & BLOWUP_OPTION_NO_SHADOW)) {
                         GizmoBlowupGenShadowMatrix(shadow_blowup, &animated_matrix);
                         NuSpecialDrawAt(&type->decal_special, &animated_matrix);
                     }

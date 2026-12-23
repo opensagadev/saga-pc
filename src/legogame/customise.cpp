@@ -1,3 +1,4 @@
+#include <new>
 #include <stdio.h>
 #include <string.h>
 #include "gameapi/edptl.h"
@@ -55,6 +56,9 @@
 #include "legoapi/core/startup/text.h"
 #include "legoapi/gizmo/base/gizmo.h"
 #include "legoapi/ai/game/creature.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 typedef struct customiser_game_setting_s {
     char *name;
@@ -82,21 +86,13 @@ static void CustomiseVuVecCopy(NUVEC4 *destination, const NUVEC4 *source) {
     destination->w = source->w;
 }
 
-static NUVEC4 CustomiseVuVecMake(f32 x, f32 y, f32 z, f32 w) {
-    NUVEC4 v;
-    v.x = x;
-    v.y = y;
-    v.z = z;
-    v.w = w;
-    return v;
-}
-
 static void CustomiserMtxSetRotateZ(NUMTX *matrix, i32 angle) {
     const f32 cosine = NuTrigTable[((angle + 0x4000) >> 1) & 0x7fff];
     const f32 sine = NuTrigTable[(angle >> 1) & 0x7fff];
-    NUVEC4 row;
-    row = CustomiseVuVecMake(cosine, sine, 0.0f, 0.0f);
-    CustomiseVuVecCopy(&matrix->rows[0], &row);
+    matrix->m00 = cosine;
+    matrix->m01 = sine;
+    matrix->m02 = 0.0f;
+    matrix->m03 = 0.0f;
     matrix->m10 = -sine;
     matrix->m11 = cosine;
     matrix->m12 = 0.0f;
@@ -236,28 +232,33 @@ void Customiser_InitNames(CUSTOMISER_CONFIG *customiser) {
 extern "C" void Customiser_SetNameAndIcon(CUSTOMISER_CONFIG *customiser, i32 index) {
     i32 best = -1;
     i32 side;
+    GAME_CUSTOMISER_START *start;
     i32 category;
     i32 group;
     if (customiser == NULL) {
         return;
     }
-    for (side = 0; side < 2; ++side) {
+    start = Game.customiser_start;
+    for (side = 0; side < 2; ++side, ++start) {
         i32 counts[11];
 
-        struct {
+        struct NAME_PART {
             char name[64];
             CUSTOM_PIECE_CONFIG *piece;
-        } parts[2];
+        };
+
+        NAME_PART first;
+        NAME_PART second;
 
         CUSTOM_PIECE_CONFIG *third;
-        const u16 *selection = Game.customiser_start[side].pieces;
+        const u16 *selection = start->pieces;
         if (index != -1 && side != index) {
             continue;
         }
         customiser->display_names[side][0] = 0;
         third = NULL;
-        parts[1].piece = NULL;
-        parts[0].piece = NULL;
+        second.piece = NULL;
+        first.piece = NULL;
         for (group = 0; group < 11; ++group) {
             counts[group] = 0;
         }
@@ -278,10 +279,10 @@ extern "C" void Customiser_SetNameAndIcon(CUSTOMISER_CONFIG *customiser, i32 ind
             if (piece->bonus_group != -1) {
                 counts[piece->bonus_group] += (i8)customiser->categories[category]->material_indices[0];
             }
-            if (parts[0].piece == NULL && piece->part_slots[0] != 0) {
-                parts[0].piece = piece;
-            } else if (parts[1].piece == NULL && piece->part_slots[1] != 0) {
-                parts[1].piece = piece;
+            if (first.piece == NULL && piece->part_slots[0] != 0) {
+                first.piece = piece;
+            } else if (second.piece == NULL && piece->part_slots[1] != 0) {
+                second.piece = piece;
             } else if (third == NULL && piece->part_slots[2] != 0) {
                 third = piece;
             }
@@ -292,7 +293,7 @@ extern "C" void Customiser_SetNameAndIcon(CUSTOMISER_CONFIG *customiser, i32 ind
             }
         }
         sprintf(customiser->display_names[side], "%s %i", TTab[dat_00880fa0], side + 1);
-        CDataList[customiser->character_ids[side]].icon_model = (i16)Customiser_GetIcon(customiser, &Game.customiser_start[side], side);
+        CDataList[customiser->character_ids[side]].icon_model = (i16)Customiser_GetIcon(customiser, start, side);
     }
 }
 
@@ -560,8 +561,8 @@ u8 rightrepeatcount[2] = {0};
 /* 00424810..004252bc: PC control returns its quit decision to the wrapper. */
 i32 CustomiserMenu_Update(void) {
     i32 quit = 0;
-    i32 cancel_name = 0;
     i32 toggle = 0;
+    i32 cancel_name = 0;
     CUSTOMISER_CONFIG *customiser = CharacterCustomiser;
     i32 active_index;
     i32 active_count;
@@ -641,10 +642,10 @@ i32 CustomiserMenu_Update(void) {
                 f32 repeat_delay = old_mode == 1 ? 0.1f : 0.25f;
                 i32 category = CustomiseMenuY[side];
                 i32 piece_count = customiser->piece_counts[category];
-                i32 old_piece = Game.customiser_start[side].pieces[category];
+                i32 next_piece = Game.customiser_start[side].pieces[category];
                 u16 *slot = &Game.customiser_start[side].pieces[category];
                 i32 old_category = category;
-                i32 next_piece = old_piece;
+                i32 old_piece = next_piece;
                 i32 up;
                 i32 up_held;
                 i32 down;
@@ -653,13 +654,13 @@ i32 CustomiserMenu_Update(void) {
                 i32 left_held;
                 i32 right;
                 i32 right_held;
-                up_held = held & GAMEPAD_DUP;
-                down_held = held & GAMEPAD_DDOWN;
-                down = pressed & GAMEPAD_DDOWN;
-                left_held = held & GAMEPAD_DLEFT;
-                left = pressed & GAMEPAD_DLEFT;
-                right = pressed & GAMEPAD_DRIGHT;
                 up = pressed & GAMEPAD_DUP;
+                up_held = held & GAMEPAD_DUP;
+                down = pressed & GAMEPAD_DDOWN;
+                down_held = held & GAMEPAD_DDOWN;
+                left = pressed & GAMEPAD_DLEFT;
+                left_held = held & GAMEPAD_DLEFT;
+                right = pressed & GAMEPAD_DRIGHT;
                 right_held = held & GAMEPAD_DRIGHT;
                 if (up != 0 && down != 0) {
                     up = down = 0;
@@ -681,27 +682,25 @@ i32 CustomiserMenu_Update(void) {
                     i32 old_x = CustomiseNameX[side];
                     i32 old_y = CustomiseNameY[side];
                     if (left != 0) {
-                        if (old_x > 0) {
-                            Game.customiser_start[side].name[old_x] = CustomiseLetter[old_y];
-                            CustomiseNameX[side] = old_x - 1;
+                        if (CustomiseNameX[side] > 0) {
+                            Game.customiser_start[side].name[CustomiseNameX[side]] = CustomiseLetter[CustomiseNameY[side]];
+                            CustomiseNameX[side]--;
                             CustomiseNameY[side] = Customise_FindLetter(Game.customiser_start[side].name[CustomiseNameX[side]]);
                         }
                     } else if (right != 0) {
-                        i32 x;
                         NuStrLen(Game.customiser_start[side].name);
-                        x = CustomiseNameX[side];
-                        if (x < 14) {
-                            Game.customiser_start[side].name[x] = CustomiseLetter[CustomiseNameY[side]];
-                            CustomiseNameX[side] = x + 1;
-                            CustomiseNameY[side] = Customise_FindLetter(Game.customiser_start[side].name[x + 1]);
+                        if (CustomiseNameX[side] < 14) {
+                            Game.customiser_start[side].name[CustomiseNameX[side]] = CustomiseLetter[CustomiseNameY[side]];
+                            CustomiseNameX[side]++;
+                            CustomiseNameY[side] = Customise_FindLetter(Game.customiser_start[side].name[CustomiseNameX[side]]);
                         }
                     } else if (up != 0) {
-                        CustomiseNameY[side] = old_y + 1;
+                        CustomiseNameY[side]++;
                         if (CustomiseNameY[side] == 38) {
                             CustomiseNameY[side] = 0;
                         }
                     } else if (down != 0) {
-                        CustomiseNameY[side] = old_y - 1;
+                        CustomiseNameY[side]--;
                         if (CustomiseNameY[side] == -1) {
                             CustomiseNameY[side] = 37;
                         }
@@ -730,9 +729,9 @@ i32 CustomiserMenu_Update(void) {
                             ++category;
                         }
                     } else if (left != 0) {
-                        next_piece = Customiser_NextPieceLeft(customiser, old_piece, piece_count, side, category);
+                        next_piece = Customiser_NextPieceLeft(customiser, next_piece, piece_count, side, category);
                     } else if (right != 0) {
-                        next_piece = Customiser_NextPieceRight(customiser, old_piece, piece_count, side, category);
+                        next_piece = Customiser_NextPieceRight(customiser, next_piece, piece_count, side, category);
                     }
                     *slot = (u16)next_piece;
                     CustomiseMenuY[side] = category;
@@ -758,12 +757,11 @@ i32 CustomiserMenu_Update(void) {
                     CustomiseNameLetterBlipScale[side] = 1.0f;
                 } else if (old_mode == 1) {
                     if (cancel_name == 0) {
-                        i32 last = 14;
+                        i32 last;
                         Game.customiser_start[side].name[CustomiseNameX[side]] = CustomiseLetter[CustomiseNameY[side]];
-                        if (Game.customiser_start[side].name[last] == ' ') {
-                            do {
-                                --last;
-                            } while (Game.customiser_start[side].name[last] == ' ');
+                        last = 14;
+                        while (Game.customiser_start[side].name[last] == ' ') {
+                            --last;
                         }
                         if (last < 0) {
                             i16 text_id = side == 0 ? dat_00880894 : dat_00880898;
@@ -982,9 +980,7 @@ void Customiser_Update(CUSTOMISER_CONFIG *customiser, WORLDINFO *world) {
                                                                            : -1;
         u32 torso_flags;
         CHARACTER_MODEL_LAYERS *model;
-        ANIMPACKET *packet;
         i32 saber_colour;
-        i32 intro;
         u16 angle;
         f32 no_hat;
         CustomiseRotY[side] += rotation_step;
@@ -1023,10 +1019,9 @@ void Customiser_Update(CUSTOMISER_CONFIG *customiser, WORLDINFO *world) {
         if (customiser->animation_state[side] > 0) {
             --customiser->animation_state[side];
         }
-        packet = &customiser->animation_packets[side].packet;
-        if (customiser->animation_active[side] == 0 && model->model_data_b[intro = saber_colour == -1 ? 0x62 : 0x61] != NULL) {
+        if (customiser->animation_active[side] == 0 && model->model_data_b[saber_colour == -1 ? 0x62 : 0x61] != NULL) {
             if (customiser->animation_values[side] == 0.0f) {
-                customiser->animation_values[side] = AnimDuration(model->model_id, intro, 0.0f, 0.0f, 1);
+                customiser->animation_values[side] = AnimDuration(model->model_id, saber_colour == -1 ? 0x62 : 0x61, 0.0f, 0.0f, 1);
             } else {
                 customiser->animation_values[side] -= FRAMETIME;
                 if (customiser->animation_values[side] <= 0.0f) {
@@ -1036,25 +1031,25 @@ void Customiser_Update(CUSTOMISER_CONFIG *customiser, WORLDINFO *world) {
         } else {
             customiser->animation_active[side] = 1;
         }
-        packet->previous_animation = packet->animation_index;
+        customiser->animation_packets[side].packet.previous_animation = customiser->animation_packets[side].packet.animation_index;
         if (saber_colour != -1) {
-            packet->requested_animation = customiser->animation_active[side] == 0 ? 0x61 : 0xbe;
+            customiser->animation_packets[side].packet.requested_animation = customiser->animation_active[side] == 0 ? 0x61 : 0xbe;
         } else {
-            packet->requested_animation = customiser->animation_active[side] == 0 ? 0x62 : 0x63;
+            customiser->animation_packets[side].packet.requested_animation = customiser->animation_active[side] == 0 ? 0x62 : 0x63;
         }
-        UpdateAnimPacket(model, packet, (f64)FRAMETIME * 30.0, 0.0f, FRAMETIME, 0.0f);
+        UpdateAnimPacket(model, &customiser->animation_packets[side].packet, (f64)FRAMETIME * 30.0, 0.0f, FRAMETIME, 0.0f);
         angle = CustomiseYRot[side] + 0xc000;
         for (category = 0; category < 9; ++category) {
             i32 locator;
-            CUSTOM_ACCESSORY_RESOURCE *resources;
+            CUSTOM_ACCESSORY_RESOURCE *resource;
             i32 material;
             if (category == CustomiseMenuY[side] && GetMenuID() == MENU_CUSTOMISER && customiser_quit == 0 &&
                 (active_count == 2 || side == preview_side) && control_side != -1 &&
                 (locator = customiser->locator_indices[category]) != -1 && model->points_of_interest[locator] != NULL) {
                 NUVEC position;
-                position = customiser->joint_matrices[side][locator].translation;
                 message.text = InitAsciiLeft;
                 message.slot_flags = 2;
+                position = customiser->joint_matrices[side][locator].translation;
                 if (customiser->locator_x_offsets[category] != 0.0f) {
                     position.x += NuTrigTable[(angle >> 1) & 0x7fff] * customiser->locator_x_offsets[category];
                     position.z += NuTrigTable[((angle + 0x4000) >> 1) & 0x7fff] * customiser->locator_x_offsets[category];
@@ -1070,20 +1065,19 @@ void Customiser_Update(CUSTOMISER_CONFIG *customiser, WORLDINFO *world) {
                 message.flags = GAMEMSG_WORLD_POSITION | GAMEMSG_FOLLOW | GAMEMSG_WORLD_SCALE | GAMEMSG_ONE_FRAME;
                 AddGameMsg(&message);
             }
-            resources = world->customiser_resources[category];
-            if (resources == NULL || customiser->piece_counts[category] <= 0) {
+            if (world->customiser_resources[category] == NULL || customiser->piece_counts[category] <= 0) {
                 continue;
             }
             if (customiser->categories[category]->uses_special != 0 || customiser->categories[category]->material_tag == -1) {
                 continue;
             }
-            resources += Game.customiser_start[side].pieces[category];
-            if (resources->texture_id == 0) {
+            resource = &world->customiser_resources[category][Game.customiser_start[side].pieces[category]];
+            if (resource->texture_id == 0) {
                 continue;
             }
             for (material = 0; material < model->hierarchy->material_count; ++material) {
                 if (model->hierarchy->materials[material]->override_slot == customiser->categories[category]->material_tag) {
-                    model->hierarchy->materials[material]->texture_id = (u16)resources->texture_id;
+                    model->hierarchy->materials[material]->texture_id = (u16)resource->texture_id;
                     NuMtlUpdate(model->hierarchy->materials[material]);
                 }
             }
@@ -1102,7 +1096,9 @@ void Customiser_Draw3D(CUSTOMISER_CONFIG *input) {
     i32 active_side;
     i32 active_count;
     i32 preview_side;
+    NUMTX matrix;
     i32 side;
+    GAME_CUSTOMISER_START *start;
     if (customiser == NULL || world->camera_splines[18] == NULL) {
         return;
     }
@@ -1111,17 +1107,17 @@ void Customiser_Draw3D(CUSTOMISER_CONFIG *input) {
     if (active_count == 1) {
         preview_side = MissionMenuPacket.customise_other_player[active_side] != 0 ? active_side == 0 : active_side;
     }
-    for (side = 0; side < 2; ++side) {
+    start = Game.customiser_start;
+    for (side = 0; side < 2; ++side, ++start) {
         i32 character_id = customiser->character_ids[side];
         CHARACTER_MODEL_LAYERS *model = APICharacterLoaded(character_id);
-        GAME_CUSTOMISER_START *save = &Game.customiser_start[side];
         PLAYERCHARACTERCONFIG *character;
         i32 helmet;
         i32 selected;
         i32 category;
         RTL_DATA light_data;
-        NUMTX matrix;
         u32 mask;
+        const u16 *pieces;
         if (model == NULL || customiser->animation_state[side] > 0) {
             continue;
         }
@@ -1131,10 +1127,11 @@ void Customiser_Draw3D(CUSTOMISER_CONFIG *input) {
             helmet = -1;
         }
         selected = CustomiseMenuY[side];
+        pieces = start->pieces;
         rtlResetEx(&light_data, 1);
         rtlApplySetScale(world->rtl_set, &light_data, &CustomisePos[side], NULL, -1, 1.0f);
         SetLights_RTLDATA(&light_data, 1.0f);
-        mask = CustomiserPreviewLayerMask(customiser, save->pieces, selected, character);
+        mask = CustomiserPreviewLayerMask(customiser, pieces, selected, character);
         NuMtxSetRotationY(&matrix, CustomiseYRot[side] + 0x8000);
         NuMtxTranslate(&matrix, &CustomisePos[side]);
         if (GameDrawCharacterModel(model, &customiser->animation_packets[side].packet, &matrix, NULL, NULL,
@@ -1146,14 +1143,16 @@ void Customiser_Draw3D(CUSTOMISER_CONFIG *input) {
                 CUSTOM_ACCESSORY_RESOURCE *resources = world->customiser_resources[category];
                 CUSTOM_ACCESSORY_RESOURCE *resource;
                 CUSTOM_PIECE_CONFIG *piece;
+                i32 index;
                 if (resources == NULL || customiser->piece_counts[category] <= 0 || customiser->categories[category]->uses_special == 0) {
                     continue;
                 }
-                resource = &resources[save->pieces[category]];
+                index = pieces[category];
+                resource = &resources[index];
                 if (NuSpecialExistsFn(&resource->special) == 0) {
                     continue;
                 }
-                piece = &customiser->piece_sets[category][save->pieces[category]];
+                piece = &customiser->piece_sets[category][index];
                 if (GetMenuID() == MENU_CUSTOMISER && customiser_quit == 0 && category == selected &&
                     (active_count == 2 || side == preview_side)) {
                     NuFmod(CustomiseMenuTime[side], 0.3f);
@@ -1170,30 +1169,23 @@ void Customiser_Draw3D(CUSTOMISER_CONFIG *input) {
         if (customiser->piece_counts[2] > 0) {
             i32 hand = character->weapon_joints[0];
             CUSTOM_PIECE_CONFIG *weapon;
-            LEVEL_OBJECT_RUNTIME *object;
             if (hand == -1 || model->points_of_interest[hand] == NULL) {
                 continue;
             }
-            weapon = &customiser->piece_sets[2][save->pieces[2]];
+            weapon = &customiser->piece_sets[2][pieces[2]];
             if (weapon->weapon_model == -1) {
                 continue;
             }
-            object = &world->level_objects[weapon->weapon_model];
-            if (object->active != 0) {
+            if (world->level_objects[weapon->weapon_model].active != 0) {
                 i32 blade;
-                nuhspecial_s *special;
                 matrix = customiser->joint_matrices[side][hand];
-                NuSpecialDrawAt(&object->special, &matrix);
+                NuSpecialDrawAt(&world->level_objects[weapon->weapon_model].special, &matrix);
                 if (LightSabre_ColourFromObj(weapon->weapon_model, &blade) != -1) {
-                    if (blade != -1) {
-                        special = &world->level_objects[blade].special;
-                        if (special != NULL) {
-                            NuSpecialDrawAt(special, &matrix);
-                        }
+                    if (blade != -1 && &world->level_objects[blade].special != NULL) {
+                        NuSpecialDrawAt(&world->level_objects[blade].special, &matrix);
                     }
-                    special = &world->level_objects[17].special;
-                    if (special != NULL) {
-                        NuSpecialDrawAt(special, &matrix);
+                    if (&world->level_objects[17].special != NULL) {
+                        NuSpecialDrawAt(&world->level_objects[17].special, &matrix);
                     }
                 }
             }
@@ -1245,6 +1237,7 @@ void MenuDrawCustomiser(MENU *menu) {
     i32 action[2];
     i32 cancel[2];
     i32 toggle[2];
+    i32 navigate;
     i32 colour;
     f32 x;
     f32 y;
@@ -1261,22 +1254,25 @@ void MenuDrawCustomiser(MENU *menu) {
     select[0] = select[1] = active_count == 1 ? dat_00880750 : -1;
     action[0] = action[1] = dat_00880758;
     toggle[0] = toggle[1] = -1;
+    navigate = dat_00880eac;
     if (GAMEDEMO != 0) {
         if (MissionMenuPacket.active_player[0] != 0 && MissionMenuPacket.active_player[1] != 0) {
             if (MissionMenuPacket.selected[0] != 0) {
-                select[0] = action[0] = -1;
+                select[0] = -1;
+                action[0] = -1;
                 cancel[0] = dat_00880890;
             } else {
                 cancel[0] = dat_00880760;
             }
             if (MissionMenuPacket.selected[1] != 0) {
-                select[1] = action[1] = -1;
+                select[1] = -1;
+                action[1] = -1;
                 cancel[1] = dat_00880890;
             } else {
                 cancel[1] = dat_00880760;
             }
         } else {
-            cancel[1] = cancel[0] = dat_00880858;
+            cancel[0] = cancel[1] = dat_00880858;
         }
     } else {
         for (player = 0; player < 2; ++player) {
@@ -1300,8 +1296,8 @@ void MenuDrawCustomiser(MENU *menu) {
             }
         }
     }
-    DrawPlayerIconPrompts(MissionMenuPacket.active_player[0], select[0], 1.0f, action[0], cancel[0], toggle[0], dat_00880eac,
-                          MissionMenuPacket.active_player[1], select[1], 1.0f, action[1], cancel[1], toggle[1], dat_00880eac);
+    DrawPlayerIconPrompts(MissionMenuPacket.active_player[0], select[0], 1.0f, action[0], cancel[0], toggle[0], navigate,
+                          MissionMenuPacket.active_player[1], select[1], 1.0f, action[1], cancel[1], toggle[1], navigate);
     x = -ICONX;
     colour = menu_flash == 0 ? 255 : 191;
     for (player = 0; player < 2; ++player) {

@@ -1,3 +1,4 @@
+#include <new>
 #include "gameapi/edtools/edui.h"
 #include "globals.h"
 #include "legoapi/actions/combat/hits.h"
@@ -24,6 +25,9 @@
 #include "nu2api/numath/nutrig.h"
 #include "nu2api/numath/nuvec.h"
 #include <string.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 EXPLOSION Explosions[8] = {0};
 static i32 i_explosion = 0;
@@ -82,8 +86,8 @@ void UpdateExplosion_Generic(EXPLOSION *explosion) {
     i32 i;
     i32 count;
     i32 hit_character = 0;
-    i32 vulnerable;
     i32 damage;
+    i32 vulnerable;
     u32 hit_type;
     NUVEC position;
     NUVEC maximum;
@@ -102,9 +106,14 @@ void UpdateExplosion_Generic(EXPLOSION *explosion) {
         vertical_offset = (f64)progress * TerrainScanMargin10;
         for (i = 0; i < 5; ++i) {
             count = ParticlesPerSecond(40.0f, FRAMETIME);
-            position.x = radius * NU_SIN_LUT(angle) + explosion->position.x;
-            position.y = vertical_offset + explosion->position.y;
-            position.z = radius * NU_COS_LUT(angle) + explosion->position.z;
+            f32 centre_x = explosion->position.x;
+            f32 centre_y = explosion->position.y;
+            f32 centre_z = explosion->position.z;
+            f64 rim_x = radius * NU_SIN_LUT(angle) + centre_x;
+            f64 rim_z = radius * NU_COS_LUT(angle) + centre_z;
+            position.x = rim_x;
+            position.y = vertical_offset + centre_y;
+            position.z = rim_z;
             AddGameDebrisRot(WORLD->game_debris_sys, explosion->effect_id, &position, count, 0, 0);
             angle += 0x3333;
         }
@@ -172,12 +181,11 @@ void UpdateExplosion_Generic(EXPLOSION *explosion) {
             if (object->player_index != -1 && !(target->vehicle_hit_timer <= 0.0f) && (explosion->flags & EXPLOSION_HITS_FLICKERING) == 0) {
                 continue;
             }
-            if (explosion->owner != NULL && !(Arcade_GetMode(NULL) == 0 && (explosion->flags & 0x10010) != 0)) {
-                if (((object->player_index != -1 || explosion->owner->player_index == -1) &&
-                     (object->player_index == -1 || (explosion->owner->player_index != -1 && target->player.shield_scale != 1.0f)) &&
-                     ((explosion->owner->flags_1f8 ^ object->flags_1f8) & 1) == 0)) {
-                    continue;
-                }
+            if (explosion->owner != NULL && (Arcade_GetMode(NULL) != 0 || (explosion->flags & 0x10010) == 0) &&
+                (object->player_index != -1 || explosion->owner->player_index == -1) &&
+                (object->player_index == -1 || (explosion->owner->player_index != -1 && target->player.shield_scale != 1.0f)) &&
+                ((explosion->owner->flags_1f8 ^ object->flags_1f8) & 1) == 0) {
+                continue;
             }
             explosion->hit_identity_mask[0] |= object->collision_identity_mask[0];
             explosion->hit_identity_mask[1] |= object->collision_identity_mask[1];
@@ -188,7 +196,7 @@ void UpdateExplosion_Generic(EXPLOSION *explosion) {
                     vulnerable = 0;
                 }
             }
-            if (vulnerable != 0 && CannotKill(target) == 0) {
+            if (vulnerable && !CannotKill(target)) {
                 if ((object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 && Player_HasInvincibility(target)) {
                     damage = 0;
                 } else if ((explosion->flags & EXPLOSION_KILLS_NON_BOSS) != 0 && (target->portal_flags & APIOBJECT_BOSS) == 0) {

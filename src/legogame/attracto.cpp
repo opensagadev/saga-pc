@@ -1,3 +1,4 @@
+#include <new>
 #include "gameapi/edtools/edfile.h"
 #include "globals.h"
 #include "legoapi/actions/character/suit.h"
@@ -33,6 +34,9 @@
 #include "nu2api/numath/nuvec.h"
 #include <stdio.h>
 #include "legoapi/items/collect/batarang.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" void AttractoNuError(void) {
 }
@@ -154,10 +158,9 @@ static void AttractoInitRecord(ATTRACTO *attracto) {
 extern "C" void Attractos_Reset(WORLDINFO *world, void *unused, ATTRACTO_PROGRESS *progress) {
     ATTRACTO *attracto;
     i32 index;
-    if (world == NULL || world->attractos == NULL) {
+    if (world == NULL || (attracto = world->attractos) == NULL) {
         return;
     }
-    attracto = world->attractos;
     for (index = 0; index < world->attracto_count; ++index, ++attracto) {
         AttractoInitRecord(attracto);
         if (progress != NULL && index < 32) {
@@ -522,68 +525,69 @@ void Attracto_MoveCode(WORLDINFO *world, GAMEOBJECT *object) {
                 object->player.character_context = CHARACTER_CONTEXT_NONE;
             }
         }
-        return;
-    }
-    if (object->player.character_context == CHARACTER_CONTEXT_ATTRACTO_TARGET) {
+    } else {
         i32 red;
         i32 green;
         i32 blue;
-        if ((object->player.pad->buttons_held & GAMEPAD_SPECIAL) == 0 && !(object->player.context_timer < 0.3f)) {
-            object->player.character_context = CHARACTER_CONTEXT_NONE;
-            return;
-        }
-        if (object->character_model->action_animations[object->player.context_animation] == NULL ||
-            AnimPlaying(&object->anim_packet, object->player.context_animation, 1, 0) != NULL) {
-            f32 x;
-            f32 y;
-            SHARD_s *nearest;
-            object->player.context_timer = (f64)object->player.context_timer + (f64)FRAMETIME;
-            x = (f64)object->player.pad->input_direction_z * 1.25;
-            y = (f64)object->player.pad->input_direction_x * 1.25;
-            if (object->player.context_timer < 0.25f) {
-                f32 ramp = (f64)object->player.context_timer * 4.0;
-                x = (f64)x * (f64)ramp;
-                y = (f64)y * (f64)ramp;
-            }
-            object->player.launch_origin.x = SeekValF(object->player.launch_origin.x, x, 10.0f);
-            object->player.launch_origin.y = SeekValF(object->player.launch_origin.y, y, 10.0f);
-            object->player.external_force.x = (f64)object->player.external_force.x + (f64)object->player.launch_origin.x * (f64)FRAMETIME;
-            object->player.external_force.y = (f64)object->player.external_force.y + (f64)object->player.launch_origin.y * (f64)FRAMETIME;
-            nearest = AttractoSelectShard(world, object);
-            if (nearest != NULL) {
-                object->movement_facing_angle = NuAtan2D((f64)nearest->position.x - (f64)object->collision_position.x,
-                                                         (f64)nearest->position.z - (f64)object->collision_position.z);
-                if (ParticlesPerSecond(3.0f, FRAMETIME) > 0) {
-                    Shard_Collect(nearest, object);
-                } else {
-                    nearest->state_flags |= SHARD_RANDOM_OFFSET;
-                    NewRumble(object->player.pad->bound_pad, (f64)qrand() * (f64)(1.0f / 65535.0f) * (f64)0.4f, 0);
-                }
-            }
-        }
-        KeepPointOnScreen(&object->player.external_force, &object->player.launch_origin);
-        Batarang_GetSightInfo(object->id, &red, &green, &blue, NULL);
-        AddGameMessage("[  ]", &object->player.external_force, 1.0f, NULL, 0.0f, red, green, blue, GAMEMSG_ONE_FRAME | GAMEMSG_KEEP, 0.0f);
-        return;
-    }
-    if (available && object->ground_flags != 0 && ObjLandReady(object)) {
-        f32 radius = (f64)object->bounds_radius + 0.25;
-        f32 distance;
-        ATTRACTO *attracto = Attracto_FindNearest(world, &object->lower_position, object, &distance);
-        if (attracto != NULL) {
-            radius = (f64)radius * (f64)radius;
-            if (distance < radius && object->attract_count > 0 && (object->player.pad->buttons_pressed & GAMEPAD_SPECIAL) != 0) {
-                object->player.character_context = CHARACTER_CONTEXT_ATTRACTO_DEPOSIT;
-                object->player.context_timer = 0.0f;
-                object->player.grapple = attracto;
-                object->player.context_animation = ACTION_TRANSFER;
-                object->movement_facing_angle = attracto->angle;
+        if (object->player.character_context == CHARACTER_CONTEXT_ATTRACTO_TARGET) {
+            if ((object->player.pad->buttons_held & GAMEPAD_SPECIAL) == 0 && !(object->player.context_timer < 0.3f)) {
+                object->player.character_context = CHARACTER_CONTEXT_NONE;
                 return;
             }
-        }
-        if (object->model_draw_result != 0 && object->player.camera_screen_position.z > 0.0f &&
-            (object->player.pad->buttons_held & GAMEPAD_SPECIAL) != 0) {
-            AttractoStartSuction(object);
+            if (object->character_model->action_animations[object->player.context_animation] == NULL ||
+                AnimPlaying(&object->anim_packet, object->player.context_animation, 1, 0) != NULL) {
+                f32 x;
+                f32 y;
+                SHARD_s *nearest;
+                object->player.context_timer = (f64)object->player.context_timer + (f64)FRAMETIME;
+                x = (f64)object->player.pad->input_direction_z * 1.25;
+                y = (f64)object->player.pad->input_direction_x * 1.25;
+                if (object->player.context_timer < 0.25f) {
+                    f32 ramp = (f64)object->player.context_timer * 4.0;
+                    x = (f64)x * (f64)ramp;
+                    y = (f64)y * (f64)ramp;
+                }
+                object->player.launch_origin.x = SeekValF(object->player.launch_origin.x, x, 10.0f);
+                object->player.launch_origin.y = SeekValF(object->player.launch_origin.y, y, 10.0f);
+                object->player.external_force.x =
+                    (f64)object->player.external_force.x + (f64)object->player.launch_origin.x * (f64)FRAMETIME;
+                object->player.external_force.y =
+                    (f64)object->player.external_force.y + (f64)object->player.launch_origin.y * (f64)FRAMETIME;
+                nearest = AttractoSelectShard(world, object);
+                if (nearest != NULL) {
+                    object->movement_facing_angle = NuAtan2D((f64)nearest->position.x - (f64)object->collision_position.x,
+                                                             (f64)nearest->position.z - (f64)object->collision_position.z);
+                    if (ParticlesPerSecond(3.0f, FRAMETIME) > 0) {
+                        Shard_Collect(nearest, object);
+                    } else {
+                        nearest->state_flags |= SHARD_RANDOM_OFFSET;
+                        NewRumble(object->player.pad->bound_pad, (f64)qrand() * (f64)(1.0f / 65535.0f) * (f64)0.4f, 0);
+                    }
+                }
+            }
+            KeepPointOnScreen(&object->player.external_force, &object->player.launch_origin);
+            Batarang_GetSightInfo(object->id, &red, &green, &blue, NULL);
+            AddGameMessage("[  ]", &object->player.external_force, 1.0f, NULL, 0.0f, red, green, blue, GAMEMSG_ONE_FRAME | GAMEMSG_KEEP,
+                           0.0f);
+        } else if (available && object->ground_flags != 0 && ObjLandReady(object)) {
+            f32 radius = (f64)object->bounds_radius + 0.25;
+            f32 distance;
+            ATTRACTO *attracto = Attracto_FindNearest(world, &object->lower_position, object, &distance);
+            if (attracto != NULL) {
+                radius = (f64)radius * (f64)radius;
+                if (distance < radius && object->attract_count > 0 && (object->player.pad->buttons_pressed & GAMEPAD_SPECIAL) != 0) {
+                    object->player.character_context = CHARACTER_CONTEXT_ATTRACTO_DEPOSIT;
+                    object->player.context_timer = 0.0f;
+                    object->player.grapple = attracto;
+                    object->player.context_animation = ACTION_TRANSFER;
+                    object->movement_facing_angle = attracto->angle;
+                    return;
+                }
+            }
+            if (object->model_draw_result != 0 && object->player.camera_screen_position.z > 0.0f &&
+                (object->player.pad->buttons_held & GAMEPAD_SPECIAL) != 0) {
+                AttractoStartSuction(object);
+            }
         }
     }
 }

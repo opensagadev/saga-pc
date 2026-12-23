@@ -15,6 +15,9 @@
 #include <string.h>
 #include <float.h>
 #include <stdarg.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static NuMusic *the_music_player = 0;
 
@@ -675,15 +678,13 @@ void NuMusic::Process(f32 delta) {
         Track *track = voice[index].tracks[voice[index].track_index];
         if (track != NULL && voice[index].status == NUMUSIC_VOICE_PLAYING) {
             duck_gain = MIN(duck_gain, track->duck_volume);
-            duck_rate = 1.0f / track->duck_fade > duck_rate ? 1.0f / track->duck_fade : duck_rate;
+            duck_rate = MAX(1.0f / track->duck_fade, duck_rate);
         }
     }
     if (duck_gain < duck_current) {
-        f64 current = duck_current - duck_rate * delta;
-        duck_current = current < duck_gain ? duck_gain : current;
+        duck_current = MAX(duck_gain, duck_current - duck_rate * delta);
     } else if (duck_gain > duck_current) {
-        f64 current = duck_rate * delta + duck_current;
-        duck_current = current > duck_gain ? duck_gain : current;
+        duck_current = MIN(duck_gain, duck_rate * delta + duck_current);
     }
     for (i32 index = 0; index < 2; ++index, ++voice) {
         Track *current_track = voice->tracks[voice->track_index];

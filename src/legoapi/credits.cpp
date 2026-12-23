@@ -1,3 +1,4 @@
+#include <new>
 #include "batman.h"
 #include "gameapi/gui/apimenu.h"
 #include "gamelib/util/Utilities.h"
@@ -19,6 +20,9 @@
 #include "nu2api/numusic/numusic.h"
 #include <stdio.h>
 #include "nu2api/nusound/nusound.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 struct credit_record_s { // size 0x18
     char *text;          // 0x00

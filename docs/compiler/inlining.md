@@ -76,14 +76,16 @@ argument. Do not try `inline`, `static` or moving the definition.
   former `for` loop with an inner `if (name == NULL) ... return;` they weighed 0.625 and 0.3125. Only
   `while (count < 12 && setup->name != NULL)` with `if (Find(...) && Exists(...))` and direct calls
   gives 9 x 1/4 = 2.25 (cost 62) and 1.125 (cost 74).
-- `NuDeferredFilterGen::render` (open): retail inlines `NuShaderProgramMakeCurrent` (net 95) in the
-  light loop, calls it after the loop, and inlines `Nu3dIncludesBindEffectTexture` (net 55) in a
-  quarter-weight block after the loop. That needs an after-loop weight in (1.17, 2.97]; our three
-  `for` loops give 5, all-`while` loops give 1 (call set equal to retail, 93.9 to 96.2 percent, but
-  the texture bind is then called). 2.5 fits: the `for` loops plus one halving of the whole function.
-- `DebrisDraw` / `CameraEmitterDistance`: cost 70 at weight 1/13; retail calls, so its weight is at
-  most 0.0718. Retail's loop is a `while` with `chunk = chunk->next; continue;` and its `pass`,
-  `chunk` and `drawn` live in memory; the loop is not solved.
+- `NuDeferredFilterGen::render` (exact by this): retail inlines `NuShaderProgramMakeCurrent` (net 95) in
+  the light loop, calls it from both arms of the test after the loop, and inlines
+  `Nu3dIncludesBindEffectTexture` (net 55) in a later arm. After the `for` loops the weight is 5, so
+  `if (a && b) A; else B;` gives its arms 1.25 and 3.75 and inlines the call in B. With the condition in a
+  `bool` first (`bool copy = a && b; if (copy) A; else B;`) both arms weigh 2.5 and both calls stay, and
+  VC8 still tests `a` and `b` with direct jumps.
+- `DebrisDraw` / `CameraEmitterDistance`: retail calls, so the weight is at most 0.0718; a second test of the
+  same field nested in the first (`if (p == NULL) { make(); if (p == NULL) continue; }`) gave 1/13 and the call was
+  inlined. As a test of its own behind the block (`if (p == NULL) { make(); } if (p != NULL) { ... }`) it halves the
+  weight of all code after it and leaves the call; the jumps are the same because VC8 threads them.
 - `ScanTerrain` / `TerrainDivideNonzeroPC`: one site costs 72 (weight 0.1989); retail calls it.
 - `eduiAddTextPickEntEx` / `eduiMenuAttach`: weight 1, cost 53 + 13 = 66; retail calls. Not explained
   (the callee is exact, so only its loop share or the benefit can differ).
@@ -129,6 +131,10 @@ the local's register. These shapes in retail therefore name something the origin
      (`NetChangedReplicator::CheckSumObject`);
   3. a value stored into a field and read back: `info.connection = &path->...;
      connection = info.connection;` (`Action_GoToOriginalPath`).
+  4. a field tested through a pointer to the sub-structure and then read into a local through the enclosing
+     object: `player = &object->player; if (player->buildit == NULL || ...) return; buildit =
+     object->player.buildit;` tests `EAX` and copies it to `EBX` behind the guards. Read through one and the
+     same pointer both times, the copy is gone (`GizDrawBuildItPiece`).
   An ours-only copy is the reverse. About 40 copies next to calls are argument set-up for a static
   callee with register arguments ([Variables: priority, then a fixed register order](registers.md#variables-priority-then-a-fixed-register-order)), not this rule.
 - **A value loaded into a scratch register, tested, and copied to a callee-saved register only inside
@@ -160,6 +166,12 @@ the local's register. These shapes in retail therefore name something the origin
 - **A strength-reduced row pointer set up behind the loop's guard** (`cmp count; jle; lea edx, [base]`)
   where ours sets it up in front: the row was indexed inside the body
   (`bindings = auxiliary_bindings[other];` under the test), not stepped in the `for` header.
+  For an array of 4-byte items at offset 0 the loop's own index stays an index (`[base + i*4]`); a second index
+  that is used only as the subscript is replaced by the walked pointer (`_make_words` in `sharedbook.c`:
+  `r[count++]` walks, `l[i]` does not). It must step in another block than the loop's index: stepped together in the
+  `for` header the two merge into one again. Where the index has another use in the body (`1 << i`) and retail
+  steps both at the end (`add ecx, 1; add edx, 4`), the base is the full chain, read again at each use:
+  `force->group->forces[i]` walks, `group->forces[i]` with `group` a local stays indexed (`GizForces_Update`, exact).
   A load retail does ahead of an `if` test in the loop body was written ahead of it
   (`port = auxiliary_ports[other]; if (other != bank) ...`, `BindingAvailable`).
 - **A 16-bit global kept in a register and passed with `push`**, where ours reads it with `movzx` at

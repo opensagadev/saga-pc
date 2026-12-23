@@ -1,5 +1,9 @@
+#include <new>
 #include "gamelib/util/Utilities.h"
 #include "nu2api/nucore/nutime.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* Frame timing helpers. */
 

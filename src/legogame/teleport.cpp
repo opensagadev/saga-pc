@@ -1,3 +1,4 @@
+#include <new>
 #include "gameapi/edptl.h"
 #include "legoapi/ai/core/gameai.h"
 #include "legoapi/audio/audio.h"
@@ -31,6 +32,9 @@
 #include "nu2api/numath/numtx.h"
 #include "nu2api/numath/nutrig.h"
 #include "nu2api/numath/nuvec.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" void TeleportNuError(void) {
 }
@@ -486,14 +490,16 @@ extern "C" void Teleport_MoveCode(GAMEOBJECT *object, i32 start_immediately) {
                     TeleportGetSegment(object, &start_index, &end_index);
                     Teleport_SetCrawlTime(object, start_index, end_index);
                     object->player.context_timer = object->player.context_duration;
-                    NUVEC *segment_start = &object->player.teleport->path->pts[start_index];
-                    NUVEC *segment_end = &object->player.teleport->path->pts[end_index];
+                    NUVEC *points = object->player.teleport->path->pts;
+                    NUVEC *segment_start = &points[start_index];
+                    NUVEC *segment_end = &points[end_index];
                     object->movement_facing_angle = object->facing_angle = object->movement_angle =
                         NuAtan2D(segment_end->x - segment_start->x, segment_end->z - segment_start->z);
-                    object->floor_height = GameShadow(NULL, &object->position, 5.0f, -1);
+                    f32 height = GameShadow(NULL, &object->position, 5.0f, -1);
+                    object->floor_height = height;
                     landed = 1;
-                    shadow_height = object->floor_height;
-                    GetSurfaceInfo(object, object->floor_height != 2000000.0, object->floor_height);
+                    shadow_height = height;
+                    GetSurfaceInfo(object, height != 2000000.0, height);
                 } else {
                     progress = 1.0f - object->player.context_timer * 0.5;
                 }

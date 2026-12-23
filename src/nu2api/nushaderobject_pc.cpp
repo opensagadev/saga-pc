@@ -23,6 +23,17 @@
 #include "nu2api/nuwin32/d3dCalls.h"
 #include "nu2api/nuwin32/d3dCore.h"
 #include "nu2api/nu3d/nushaderobjectbase.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
+
+/* Releases a Direct3D object and clears the pointer to it. */
+template <class T> static void SafeRelease(T *&object) {
+    if (object != NULL) {
+        object->Release();
+        object = NULL;
+    }
+}
 
 void PC_SHADER_PARAMETER_LOCAL::SetClassValues(i32 first_element, i32 count, const f32 *values) {
     switch ((i32)(metadata << 4) >> 28) {
@@ -80,83 +91,43 @@ void PCShaderObjectInitHLSLPc(NuShaderObject *shader, const u32 *key, i32 index,
     result = D3DXCompileShader(vertex_source, vertex_length, NULL, NULL, "vertexProgram", vertex_profile, flags, &vertex_code, &errors,
                                &vertex_constants);
     if (result != 0) {
-        errors->methods->get_buffer_pointer(errors);
-        if (vertex_code != NULL) {
-            vertex_code->methods->release(vertex_code);
-            vertex_code = NULL;
-        }
-        if (errors != NULL) {
-            errors->methods->release(errors);
-            errors = NULL;
-        }
-        if (vertex_constants != NULL) {
-            vertex_constants->Release();
-        }
+        errors->GetBufferPointer();
+        SafeRelease(vertex_code);
+        SafeRelease(errors);
+        SafeRelease(vertex_constants);
         return;
     }
     if (pixel_source != NULL) {
         result = D3DXCompileShader(pixel_source, pixel_length, NULL, NULL, "fragmentProgram", pixel_profile, flags, &pixel_code, &errors,
                                    &pixel_constants);
         if (result != 0) {
-            errors->methods->get_buffer_pointer(errors);
-            if (vertex_code != NULL) {
-                vertex_code->methods->release(vertex_code);
-                vertex_code = NULL;
-            }
-            if (pixel_code != NULL) {
-                pixel_code->methods->release(pixel_code);
-                pixel_code = NULL;
-            }
-            if (errors != NULL) {
-                errors->methods->release(errors);
-                errors = NULL;
-            }
-            if (pixel_constants != NULL) {
-                pixel_constants->Release();
-            }
+            errors->GetBufferPointer();
+            SafeRelease(vertex_code);
+            SafeRelease(pixel_code);
+            SafeRelease(errors);
+            SafeRelease(pixel_constants);
             /* Native failure tail skips releasing vertex_constants. */
             return;
         }
     }
-    PCDeviceCreateVertexShader((const DWORD *)vertex_code->methods->get_buffer_pointer(vertex_code), &shader->vertex_shader);
+    PCDeviceCreateVertexShader((const DWORD *)vertex_code->GetBufferPointer(), &shader->vertex_shader);
     if (pixel_source != NULL) {
         if (bgProcIsBgThread() && PCFrameLoadingYieldEnabled()) {
             Sleep(10);
         }
-        PCDeviceCreatePixelShader((const DWORD *)pixel_code->methods->get_buffer_pointer(pixel_code), &shader->pixel_shader);
+        PCDeviceCreatePixelShader((const DWORD *)pixel_code->GetBufferPointer(), &shader->pixel_shader);
     }
     PCShaderProbeHLSLConstants(shader, vertex_constants, pixel_constants);
-    if (vertex_code != NULL) {
-        vertex_code->methods->release(vertex_code);
-        vertex_code = NULL;
-    }
-    if (pixel_code != NULL) {
-        pixel_code->methods->release(pixel_code);
-        pixel_code = NULL;
-    }
-    if (errors != NULL) {
-        errors->methods->release(errors);
-        errors = NULL;
-    }
-    if (vertex_constants != NULL) {
-        vertex_constants->Release();
-        vertex_constants = NULL;
-    }
-    if (pixel_constants != NULL) {
-        pixel_constants->Release();
-        pixel_constants = NULL;
-    }
+    SafeRelease(vertex_code);
+    SafeRelease(pixel_code);
+    SafeRelease(errors);
+    SafeRelease(vertex_constants);
+    SafeRelease(pixel_constants);
 }
 
 void PCShaderNativeUnInit(NuShaderObject *shader) {
-    if (shader->vertex_shader != NULL) {
-        shader->vertex_shader->methods->release(shader->vertex_shader);
-        shader->vertex_shader = NULL;
-    }
-    if (shader->pixel_shader != NULL) {
-        shader->pixel_shader->methods->release(shader->pixel_shader);
-        shader->pixel_shader = NULL;
-    }
+    SafeRelease(shader->vertex_shader);
+    SafeRelease(shader->pixel_shader);
     NuShaderObjectUnInit(shader);
 }
 

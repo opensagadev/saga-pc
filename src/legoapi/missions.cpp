@@ -1,3 +1,4 @@
+#include <new>
 #include "legoapi/characters/core/character.h"
 #include "legoapi/core/input/timer.h"
 #include "legoapi/items/base/apiobject.h"
@@ -10,6 +11,9 @@
 #include "legogame/game.h"
 #include "nu2api/nucore/nustring.h"
 #include "nu2api/nufile/nufpar.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 MISSIONSYS *Missions_Configure(char *file, VARIPTR *buffer_start, VARIPTR *buffer_end, MISSION_SAVE_READER *save) {
     NUFPAR *parser;

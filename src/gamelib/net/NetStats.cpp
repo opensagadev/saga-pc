@@ -1,9 +1,13 @@
+#include <new>
 #include "gamelib/util/Utilities.h"
 #include "gamelib/util/gamelib_util_types.h"
 #include "nu2api/nu3d/nuprim.h"
 #include "nu2api/nu3d/nuqfnt.h"
 #include "nu2api/nucore/nucore_includes.h"
+#include "nu2api/nucore/nuvuvec.h"
 #include "nu2api/nustencilshadows_PC.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* Network statistics overlays: NetSmallStats::Draw and NetStats::Draw. */
 
@@ -169,21 +173,21 @@ void NetStats::Draw(f32 x, f32 y, f32 width, f32 height, eInfo info) {
     NetPrimPosition(x + half_width, y - height + byte_scale * 4352.0, 0.0f);
     NuPrim2DEnd();
 
-    f32 sample_x;
-    f32 sample_y;
+    f32 draw_x;
+    f32 draw_y;
     NuPrim2DBegin(0xf, 5, NULL);
     i32 sample = history_index + 1;
     for (i32 i = 0; i < 30; ++i) {
         if (sample >= 30) {
             sample = 0;
         }
-        sample_x = x + (f32)i * x_step;
+        draw_x = x + (f32)i * x_step;
         switch (info) {
             case INFO_BYTES:
-                sample_y = y - height + (f32)history[sample].values[0] * byte_scale;
+                draw_y = y - height + (f32)history[sample].values[0] * byte_scale;
                 break;
             case INFO_PACKETS:
-                sample_y = y - height + (f32)history[sample].values[2] * packet_scale;
+                draw_y = y - height + (f32)history[sample].values[2] * packet_scale;
                 break;
         }
         if (NuPrimNeedsOverbrightening != 0) {
@@ -191,7 +195,7 @@ void NetStats::Draw(f32 x, f32 y, f32 width, f32 height, eInfo info) {
         } else {
             NuPrimStreamBufferPointer->vertex_ptr->colour = 0x80004000;
         }
-        NetPrimPosition(sample_x, sample_y, 0.0f);
+        NetPrimPosition(draw_x, draw_y, 0.0f);
         ++sample;
     }
     NuPrim2DEnd();
@@ -202,13 +206,13 @@ void NetStats::Draw(f32 x, f32 y, f32 width, f32 height, eInfo info) {
         if (sample >= 30) {
             sample = 0;
         }
-        sample_x = x + (f32)i * x_step;
+        draw_x = x + (f32)i * x_step;
         switch (info) {
             case INFO_BYTES:
-                sample_y = y - height + (f32)history[sample].values[1] * byte_scale;
+                draw_y = y - height + (f32)history[sample].values[1] * byte_scale;
                 break;
             case INFO_PACKETS:
-                sample_y = y - height + (f32)history[sample].values[3] * packet_scale;
+                draw_y = y - height + (f32)history[sample].values[3] * packet_scale;
                 break;
         }
         if (NuPrimNeedsOverbrightening != 0) {
@@ -216,7 +220,7 @@ void NetStats::Draw(f32 x, f32 y, f32 width, f32 height, eInfo info) {
         } else {
             NuPrimStreamBufferPointer->vertex_ptr->colour = 0x80404000;
         }
-        NetPrimPosition(sample_x, sample_y, 0.0f);
+        NetPrimPosition(draw_x, draw_y, 0.0f);
         ++sample;
     }
     NuPrim2DEnd();
@@ -227,32 +231,32 @@ void NetStats::Draw(f32 x, f32 y, f32 width, f32 height, eInfo info) {
     NuQFntPushPrintMode(NUQFNT_MODE_2D);
     VUFNT *font = system_qfont;
     f32 font_height = NuQFntHeight(font);
-    f32 right = x + half_width;
+    draw_x = x + half_width;
     NuQFntSetColour(font, 0x80808080);
     NuQFntSetScale(font, 0.75f, 0.75f);
 
-    f32 text_y = y + font_height;
-    NuQFntMove(font, right, text_y, 0.0f);
+    draw_y = y + font_height;
+    NuQFntMove(font, draw_x, draw_y, 0.0f);
     NuQFntPrintU(font, (char *)name);
 
     char text[128];
-    text_y += font_height;
-    NuQFntMove(font, right, text_y, 0.0f);
+    draw_y += font_height;
+    NuQFntMove(font, draw_x, draw_y, 0.0f);
     NuSPrintf(text, "bps %d : %d", history[history_index].values[0], history[history_index].values[1]);
     NuQFntPrintU(font, text);
 
-    text_y += font_height;
-    NuQFntMove(font, right, text_y, 0.0f);
+    draw_y += font_height;
+    NuQFntMove(font, draw_x, draw_y, 0.0f);
     NuSPrintf(text, "pps %d : %d", history[history_index].values[2], history[history_index].values[3]);
     NuQFntPrintU(font, text);
 
-    text_y += font_height;
-    NuQFntMove(font, right, text_y, 0.0f);
+    draw_y += font_height;
+    NuQFntMove(font, draw_x, draw_y, 0.0f);
     NuSPrintf(text, "max bps %d : %d", peak.values[0], peak.values[1]);
     NuQFntPrintU(font, text);
 
-    text_y += font_height;
-    NuQFntMove(font, right, text_y, 0.0f);
+    draw_y += font_height;
+    NuQFntMove(font, draw_x, draw_y, 0.0f);
     NuSPrintf(text, "max pps %d : %d", peak.values[2], peak.values[3]);
     NuQFntPrintU(font, text);
 

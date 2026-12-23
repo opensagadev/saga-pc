@@ -20,6 +20,20 @@ if (p->fl & 0x80) k(p);        /* je                                         */
 So a test retail has early and we have late names a barrier our source has and the original did not:
 `AddPart`'s five zero stores were a loop in ours; written as five statements the test moves up.
 
+**A calculation sinks past an early return.** Values that only the code behind `if (!p) return NULL;`
+uses (sums, masks, even a call of a static helper without side effects) are calculated behind the
+return. They stay in front when paths meet between the calculation and the return: retail's
+`RadFmvCreateTiled` calculates everything before `malloc`, and does so with a clear that has its own test,
+`if (image) { memset(...); } if (!image) { return NULL; }`; the two tests become one jump. A remainder
+and its quotient were never moved.
+
+**Order of a run of field stores.** After such a function has its registers, the emitted order of the
+stores says little about the source; two other things do. Spilled values of equal count get their slots by
+their last reference ([stack-frames.md](stack-frames.md)), so the slots list the source order of the stores
+that read them. Loads that all go through one scratch register follow each other in the source, and a value
+that stays live in it (one tested afterwards) ends the run. Both together gave the 14 stores of
+`RadFmvCreateTiled`, mostly the order of the structure.
+
 **Two bitfield stores merge late.** `p->b13 = 0; p->b15 = 0;` becomes one `and` placed after the first
 instruction of the next statement (`fld [eax+12] / and [eax+16], 0xffff5fff / fadd G`); the mask form
 `p->flags &= 0xffff5fff;` gives the `and` first. A multi-bit `and`/`or` behind one instruction of the
@@ -101,6 +115,32 @@ merged afterwards (both forms end in one `call` and one store), so the reload is
 (`NuQFntDuplicate`, exact by this). Separate pushes in each arm are the other mark of two calls in an
 `if`/`else`; a ternary argument becomes one selected value.
 
+## A field loaded twice in one block, with no store to it in between
+
+`movzx eax, [esi+58h]` / `movzx ecx, [esi+58h]` side by side for two reads that our build does with one load and
+a `mov`: the field was the **middle of a chained assignment** earlier in the function. In `a = b = c = v;` the
+member `b` is also read as a value, and after that VC8 no longer shares two later loads of `b`, although the
+scheduler still moves both loads up over the stores between them. Loads of the outermost target `a` stay shared.
+The chain itself compiles to the same stores as separate statements.
+
+```c
+object->movement_angle = object->facing_angle = object->movement_facing_angle = (u16)starts[player_index].angle;
+...
+object->velocity.x = NuTrigTable[object->facing_angle >> 1] * object->player.speed_boost;   /* two loads */
+```
+
+`ResetPlayer` is exact with it; `MovePlayer_DIRECTIONAL` has the same double loads of `movement_facing_angle`
+from its chain in the vehicle arm. The second load frees a register for one block, which can tip a priority tie
+of two constants. A very long function (about 96 different `object + offset` addresses) also stops sharing
+loads, but there the second load stays behind the first store.
+
+The same limit decides whether a load may move up over stores: a field that is first named behind it keeps its
+load behind every store before it. Two union members at one offset count as two addresses when their widths
+differ. `MovePlayer_DIRECTIONAL` read the object flags as `flags_1fc` and `flags_1fc_word` and the context flags as
+`context_flags` and `context_variant_flags`; with one member for each word the load of `wall_run_state` stands at
+the top of its block, as in the original, and the function is exact. Either change alone is not enough. So when
+the only difference in a very long function is a load that comes too late, read each word through one member.
+
 ## An argument read before the other arguments of an inlined helper
 
 The arguments of an inlined helper are evaluated in the order of the source expressions. Retail reading
@@ -135,6 +175,22 @@ The last two cannot be told apart by the code. The structure was taken: every ot
 function is written through the full path and reloads both pointers, the second word starts exactly where
 a run of bit-fields overflows the first (`alpha_test : 3`, `alpha_ref : 8`, then `alpha_fail : 2` at bit 0
 of the next word). `NUMTLATTRIB` is now the 8-byte pair of attribute words of a material.
+
+## Stores before and after a block copy stay on their side of it
+
+Retail finishes every store to the object that stands in front of a `memcpy`, then stores the copied words, then
+everything behind it; ours moves a store such as `existing->flags = ...` past the whole copy. The original gave
+the copy its destination through a pointer variable of its own:
+
+```c
+f32 *event_frames = existing->event_frames;
+...
+memcpy(event_frames, animation.event_frames, sizeof(animation.event_frames));
+```
+
+The addresses in the code are the same (`[eax+0x28]`), but the scheduler no longer moves stores through `existing`
+across the copy. With `memcpy(existing->event_frames, ...)` or a struct copy it does, whatever the order of
+the statements (`CC_anim_start`, exact).
 
 ## A load or store moved together with another change
 
@@ -257,6 +313,5 @@ has the same two lines.
   (`newCharactersCollected`).
 - What the scheduler does not explain (looked at, left open): `fmul st(0), st(0)` one instruction early in
   `x * x + y * y` sums (`TakeOverCode`, `NearestFacingPushBlock`), a constant register loaded in another block
-  (`ParaphernaliaCommunicate`, `Episode_CountOpenAreas`), a callee-saved `pop` on the other side of a `jcc`
-  (`NuTexAnimEnvProc`), the merged bitfield `and` of `bgPostRequest` against two parameter loads (the
+  (`ParaphernaliaCommunicate`, `Episode_CountOpenAreas`), the merged bitfield `and` of `bgPostRequest` against two parameter loads (the
   `volatile` marks of `BGPROCINFO` do not move it).

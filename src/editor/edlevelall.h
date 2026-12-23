@@ -56,7 +56,7 @@ extern "C" {
     void EdDrawLineSegment(NUVEC *a, NUVEC *b, i32 colour);
     void EdDrawLineSphere(NUVEC *center, f32 radius, f32 scale, i32 colour);
     void EdDrawMtx(NUMTX *matrix);
-    void EdDrawPolyArrow(NUVEC *from, NUVEC *to, i32 segments, i32 colour, f32 min_radius, f32 max_radius, f32 radius_scale,
+    void EdDrawPolyArrow(struct VuVec *from, struct VuVec *to, i32 segments, i32 colour, f32 min_radius, f32 max_radius, f32 radius_scale,
                          f32 radius_bias);
     void EdDrawPolyAxis(NUMTX *transform, f32 size, i32 opacity);
     void EdDrawPolyCylinderEx(struct VuVec *start, struct VuVec *end, i32 sides, i32 colour, i32 cap_colour, f32 radius, f32 limit,
@@ -220,6 +220,7 @@ template <class T> class CSList {
     }
 
     T *First();
+    T *First() const;
     T *Last();
     void Clear();
     void InsertBefore(T *entry, T *position);
@@ -233,6 +234,10 @@ template <class T> class CSList {
 };
 
 template <class T> T *CSList<T>::First() {
+    return first;
+}
+
+template <class T> T *CSList<T>::First() const {
     return first;
 }
 
@@ -449,6 +454,11 @@ class EdStream { // size 0x20
 
     EdStream(MemoryBuffer *buffer);
     i32 GetMode();
+
+    i32 GetVersion() {
+        return version;
+    }
+
     i32 HasFlags(i32 mask);
     void SetMemoryBuffer(MemoryBuffer *buffer);
     i32 SerialiseInt32(i32 &value);
@@ -754,8 +764,10 @@ class Placeable { // size 0x18
     void SetParams(const char *value);
 };
 
-/* A selection list node: the list link, then the selected ClassObject (0x08). */
-struct ClassObjectListEntry : public CSListLink<ClassObjectListEntry>, public ClassObject { // size 0x14
+/* A selection list node. */
+struct ClassObjectListEntry : public CSListLink<ClassObjectListEntry> { // size 0x14
+    ClassObject item;                                                   // 0x08
+
     static void *operator new(size_t size);
     static void operator delete(void *memory);
 
@@ -788,9 +800,7 @@ class EdTool : public CSListLink<EdTool> { // size 0xc
     virtual void Initialise(variptr_u &, variptr_u &, i32) {
     }
 
-    virtual char const *GetName() {
-        return "";
-    }
+    virtual char const *GetName();
 
     virtual i32 Process(struct EdInputContext &) {
         return 0;
@@ -808,9 +818,7 @@ class BaseEditor : public CSListLink<BaseEditor> { // size 0x10
         this->id = id;
     }
 
-    virtual char const *GetName() {
-        return "";
-    }
+    virtual char const *GetName();
 
     virtual i32 ReadBlock(DATAPTR *) {
         return 0;

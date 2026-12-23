@@ -65,7 +65,6 @@ extern "C" {
     void oneAtOnce_SetInitDistPerRow(f32);
     void GameAIProcess(void);
     extern f32 draw_attention_distance;
-    extern f32 GameAiPartyFollowSpacing;
     extern i32 drop_in_teleport;
     extern i32 teleport_all_freeplay_modes;
     extern f32 DEFENDTIME;

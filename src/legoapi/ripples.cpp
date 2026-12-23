@@ -1,3 +1,4 @@
+#include <new>
 #include "legoapi/items/fx/ripples.h"
 #include "legoapi/legoapi_types.h"
 #include "legoapi/misc/gamemain.h"
@@ -12,6 +13,9 @@
 #include "nu2api/numath/numtx.h"
 #include "nu2api/numath/nuvec.h"
 #include <string.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" void RipplesNuError(void) {
 }
@@ -71,16 +75,17 @@ struct ripple_node_s { // size 0x80
 };
 
 static RIPPLE_NODE *RippleAlloc(RIPPLE_SET *set) {
-    RIPPLE_NODE *node = set->free_head;
+    RIPPLE_NODE *next_free = set->free_head;
     RIPPLE_NODE *newest = set->newest;
-    RIPPLE_NODE *next_free;
+    RIPPLE_NODE *node;
     if (set->active_count < set->capacity) {
-        if (node->next == node) {
+        node = next_free;
+        if (next_free->next == next_free) {
             next_free = NULL;
         } else {
-            node->next->previous = node->previous;
-            node->previous->next = node->next;
-            next_free = node->next;
+            next_free->next->previous = next_free->previous;
+            next_free->previous->next = next_free->next;
+            next_free = next_free->next;
         }
         if (newest != NULL) {
             node->next = newest->next;
@@ -102,7 +107,7 @@ static RIPPLE_NODE *RippleAlloc(RIPPLE_SET *set) {
     return NULL;
 }
 
-void AddRipple(RIPPLE_SET *set, NUMTX *matrix, f32 size, f32 growth, f32 lifetime, f32 delay, u32 start_color, u32 end_color, i32 flags,
+void AddRipple(RIPPLE_SET *set, NUMTX *matrix, f32 size, f32 growth, f32 lifetime, f32 delay, RGBA start_color, RGBA end_color, i32 flags,
                NUMTL *material, NUVEC *velocity) {
     RIPPLE_NODE *node;
     if (material == NULL || set == NULL) {
@@ -125,9 +130,9 @@ void AddRipple(RIPPLE_SET *set, NUMTX *matrix, f32 size, f32 growth, f32 lifetim
         node->lifetime = lifetime;
         node->delay = delay;
         node->flags = (u16)flags;
-        node->start_color = node->color = start_color;
+        node->start_color = node->color = start_color.value;
         node->material = material;
-        node->end_color = end_color;
+        node->end_color = end_color.value;
         if (velocity != NULL) {
             node->velocity = *velocity;
         } else {
@@ -163,17 +168,17 @@ static void RippleLife(NUFPAR *parser) {
 }
 
 static void RippleStartColour(NUFPAR *parser) {
-    RippleEffectsCurrent->start_rgba[0] = (u8)NuFParGetInt(parser);
-    RippleEffectsCurrent->start_rgba[1] = (u8)NuFParGetInt(parser);
-    RippleEffectsCurrent->start_rgba[2] = (u8)NuFParGetInt(parser);
-    RippleEffectsCurrent->start_rgba[3] = (u8)NuFParGetInt(parser);
+    RippleEffectsCurrent->start_color.r = (u8)NuFParGetInt(parser);
+    RippleEffectsCurrent->start_color.g = (u8)NuFParGetInt(parser);
+    RippleEffectsCurrent->start_color.b = (u8)NuFParGetInt(parser);
+    RippleEffectsCurrent->start_color.a = (u8)NuFParGetInt(parser);
 }
 
 static void RippleEndColour(NUFPAR *parser) {
-    RippleEffectsCurrent->end_rgba[0] = (u8)NuFParGetInt(parser);
-    RippleEffectsCurrent->end_rgba[1] = (u8)NuFParGetInt(parser);
-    RippleEffectsCurrent->end_rgba[2] = (u8)NuFParGetInt(parser);
-    RippleEffectsCurrent->end_rgba[3] = (u8)NuFParGetInt(parser);
+    RippleEffectsCurrent->end_color.r = (u8)NuFParGetInt(parser);
+    RippleEffectsCurrent->end_color.g = (u8)NuFParGetInt(parser);
+    RippleEffectsCurrent->end_color.b = (u8)NuFParGetInt(parser);
+    RippleEffectsCurrent->end_color.a = (u8)NuFParGetInt(parser);
 }
 
 static void RippleTextureName(NUFPAR *parser) {
@@ -239,14 +244,14 @@ void RippleEffects_Configure(WORLDINFO *world, char *config) {
             effect->initial_size = 0;
             effect->texture_name[0] = 0;
             effect->end_size = 1.0f;
-            effect->start_rgba[0] = 0x40;
-            effect->start_rgba[1] = 0x40;
-            effect->start_rgba[2] = 0x40;
-            effect->start_rgba[3] = 0xff;
-            effect->end_rgba[0] = 0;
-            effect->end_rgba[1] = 0;
-            effect->end_rgba[2] = 0;
-            effect->end_rgba[3] = 0;
+            effect->start_color.r = 0x40;
+            effect->start_color.g = 0x40;
+            effect->start_color.b = 0x40;
+            effect->start_color.a = 0xff;
+            effect->end_color.r = 0;
+            effect->end_color.g = 0;
+            effect->end_color.b = 0;
+            effect->end_color.a = 0;
             effect->material = NULL;
         }
     }
@@ -325,13 +330,13 @@ void InitRipples(RIPPLE_SET **result, VARIPTR *buffer, VARIPTR *unused_end, i32 
 }
 
 void ResetRippleSet(RIPPLE_SET *set) {
+    u16 count = set->capacity;
     RIPPLE_NODE *nodes = set->nodes;
-    i32 count = set->capacity;
-    memset(nodes, 0, count * sizeof(*nodes));
+    memset(set->nodes, 0, set->capacity * sizeof(*set->nodes));
     memset(set, 0, sizeof(*set));
     set->nodes = nodes;
     set->capacity = count;
-    SetupMainPoolPtrs(nodes, count);
+    SetupMainPoolPtrs(set->nodes, set->capacity);
     set->free_head = set->nodes;
 }
 

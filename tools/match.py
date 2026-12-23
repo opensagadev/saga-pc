@@ -78,26 +78,29 @@ def padding_runs(functions, target, read, externals=()):
     address where the next mapped extent starts, and holds only fillers. It is
     exact when every function ending where it starts is exact: the compiler and
     linker emit this fill deterministically after that function. Padding after
-    import glue is classified but never exact.
+    import glue is classified but never exact; such a run carries "glue".
     """
     start, total = number(target["text_va"]), number(target["text_size"])
     extents = []
     for row in functions:
         if row.get("target_size"):
-            extents.append((number(row["address"]), row["target_size"], bool(row["exact_match"])))
+            extents.append((number(row["address"]), row["target_size"], bool(row["exact_match"]), False))
     for row in externals:
         if row["kind"] == "import thunk":
-            extents.append((number(row["address"]), row["size"], False))
+            extents.append((number(row["address"]), row["size"], False, True))
     runs, end, before = [], None, []
-    for address, size, exact in sorted(extents):
+    for address, size, exact, glue in sorted(extents):
         gap = address - end if end is not None else 0
         if pads_to(address, gap) \
                 and start <= end and address <= start + total and is_padding(read(end, gap)):
-            runs.append({"address": end, "size": gap, "exact": bool(before) and all(before)})
+            run = {"address": end, "size": gap, "exact": bool(before) and all(e for e, _ in before)}
+            if before and all(g for _, g in before):
+                run["glue"] = True
+            runs.append(run)
         if end is None or address + size > end:
-            end, before = address + size, [exact]
+            end, before = address + size, [(exact, glue)]
         elif address + size == end:
-            before.append(exact)
+            before.append((exact, glue))
     return runs
 
 
@@ -334,14 +337,45 @@ def text_coverage(functions, target, externals=(), padding=(), data=()):
     }
 
 
-def progress(functions, target, padding=(), data=()):
+def function_counts(functions):
+    """Functions counted once per address, split into game code and linked library code.
+
+    A map row is not a function: an alias shares its address with the function it names, and a row
+    without a size (an alias such as a `??_E` destructor, or a label inside runtime assembler) has no
+    extent of its own. An address counts once, when a row with a size sits on it, and it is exact when one
+    of its rows is. Library code is what the units under lib/ provide (the compiler's runtime, the SDK
+    objects, Ogg/Vorbis): linked or built from its own source, not decompiled.
+    """
+    addresses = {}
+    for row in functions:
+        entry = addresses.setdefault(number(row["address"]), {"sized": False, "exact": False, "library": False,
+                                                              "compiled": False})
+        entry["sized"] |= bool(row["target_size"])
+        entry["exact"] |= bool(row["exact_match"])
+        entry["compiled"] |= bool(row.get("units"))
+        entry["library"] |= any(unit.startswith("lib/") for unit in row.get("units") or ())
+    sized = [entry for entry in addresses.values() if entry["sized"]]
+    game = [entry for entry in sized if not entry["library"]]
+    library = [entry for entry in sized if entry["library"]]
+    return {"functions": len(sized), "exact_functions": sum(entry["exact"] for entry in sized),
+            "game_functions": len(game), "exact_game_functions": sum(entry["exact"] for entry in game),
+            "differing_game_functions": sum(entry["compiled"] and not entry["exact"] for entry in game),
+            "unwritten_game_functions": sum(not entry["compiled"] for entry in game),
+            "library_functions": len(library), "exact_library_functions": sum(entry["exact"] for entry in library)}
+
+
+def progress(functions, target, padding=(), data=(), externals=()):
     """Exact and fuzzy code progress over the original .text.
 
     fuzzy_coverage_percent = sum(objdiff fuzzy% x size of each original function) / fuzzy_denominator_bytes,
     fuzzy_denominator_bytes = .text - identified alignment padding - identified data stored in .text.
     Unported and unidentified code stay in the denominator at 0%: the definition of objdiff's whole-binary
-    fuzzy_match_percent, where padding and data belong to no function symbol. The exact percentages count
-    byte-identical functions (and the alignment padding after them) over all of .text.
+    fuzzy_match_percent, where padding and data belong to no function symbol. matching_percent and
+    matching_with_padding_percent count byte-identical functions (and the alignment padding after them)
+    over all of .text. exact_match_percent is the number the README shows: it also credits the exact data
+    stored in .text and leaves the import thunks and the padding after them out of the total (the linker
+    writes them from the import libraries, no object of ours holds them), so that it reads 100 when
+    nothing differs.
     """
     total = number(target["text_size"])
     start = number(target["text_va"])
@@ -380,20 +414,31 @@ def progress(functions, target, padding=(), data=()):
         previous = address
     matched_padding = sum(run["size"] for run in padding if run["exact"])
     padding_bytes = sum(run["size"] for run in padding)
-    text_data = covered_bytes((number(row["address"]), row["target_size"]) for row in data
-                              if row.get("target_size") and start <= number(row["address"]) < start + total)
+    in_text = [row for row in data
+               if row.get("target_size") and start <= number(row["address"]) < start + total]
+    text_data = covered_bytes((number(row["address"]), row["target_size"]) for row in in_text)
+    matched_text_data = covered_bytes((number(row["address"]), row["target_size"]) for row in in_text
+                                      if row.get("exact_match"))
+    glue = covered_bytes((number(row["address"]), row["size"]) for row in externals
+                         if row["kind"] == "import thunk" and row.get("size")) \
+        + sum(run["size"] for run in padding if run.get("glue"))
     denominator = total - padding_bytes - text_data
+    exact_bytes = matched + matched_padding + matched_text_data
     return {"text_bytes": total, "mapped_code_bytes": mapped,
             "matched_code_bytes": matched, "matching_percent": 100 * matched / total,
             "padding_bytes": padding_bytes,
             "matched_padding_bytes": matched_padding,
             "matched_code_with_padding_bytes": matched + matched_padding,
             "matching_with_padding_percent": 100 * (matched + matched_padding) / total,
+            "import_thunk_bytes": glue, "matched_text_data_bytes": matched_text_data,
+            "exact_match_bytes": exact_bytes, "exact_match_total_bytes": total - glue,
+            "exact_match_percent": 100 * exact_bytes / (total - glue) if total > glue else 0.0,
             "fuzzy_text_data_bytes": text_data,
             "fuzzy_denominator_bytes": denominator,
             "fuzzy_coverage_percent": 100 * fuzzy_bytes / denominator if denominator else 0.0,
             "mapped_functions": len(functions),
-            "matched_functions": sum(r["exact_match"] for r in functions)}
+            "matched_functions": sum(r["exact_match"] for r in functions),
+            **function_counts(functions)}
 
 
 def stored_comparisons(cache, fresh, partial):
@@ -510,7 +555,7 @@ def badge_color(value):
     The colour runs through BADGE_STOPS (flat before the first and after the last), with
     the chroma reduced where the interpolation leaves the sRGB gamut.
     """
-    shown = min(max(float(f"{value:.3f}"), 0), 100)
+    shown = min(max(shown_percent(value), 0), 100)
     if shown <= BADGE_STOPS[0][0]:
         return BADGE_STOPS[0][1]
     for (low, low_color), (high, high_color) in zip(BADGE_STOPS, BADGE_STOPS[1:]):
@@ -538,6 +583,12 @@ VERDANA_10PX_WIDTHS = {
         6.84, 6.86, 6.98, 7.71, 6.32, 5.75, 7.75, 7.51, 4.21, 4.55, 6.93, 5.57, 8.43,
         7.48, 7.87, 6.03, 7.87, 6.95, 6.84, 6.16, 7.32, 6.84, 9.89, 6.85, 6.15, 6.85))),
 }
+
+
+def shown_percent(value):
+    """A percentage as the badges show it: three decimals, and 100.000 only when nothing is missing
+    (99.9996 reads 99.999, not 100.000)."""
+    return min(float(f"{value:.3f}"), 99.999) if value < 100 else 100.0
 
 
 def svg_number(value):
@@ -580,85 +631,73 @@ def badge_svg(message, color, label=""):
 BADGE_DIR = "docs/badges"
 
 
+def brief_percent(value):
+    """A percentage for a README sentence: two decimals, cut off, so that the text never says more than
+    the badge."""
+    return f"{math.floor(value * 100 + 1e-9) / 100:.2f}%"
+
+
 def render_badges(stats, content):
-    """The README text with its badge blocks for `stats`, and {repository path: SVG text}."""
+    """The README text with its badge blocks for `stats`, and {repository path: SVG text}.
+
+    The matching block is the two headline badges, fuzzy and exact. The mapping block is a folded
+    section for interested readers: what the two numbers mean, the function count, and what is identified.
+    A sentence or a part of one is left out when the report does not carry its numbers.
+    """
     svgs = {}
 
-    def image(field, name, label=""):
-        # Table cells carry no label text, only the percentage.
-        message = f"{stats[field]:.3f}%"
+    def image(field, name, label):
+        message = f"{shown_percent(stats[field]):.3f}%"
         svg = badge_svg(message, badge_color(stats[field]), label)
         path = f"{BADGE_DIR}/{name}.svg"
         svgs[path] = svg
         width = re.match(r'<svg [^>]*width="([^"]+)"', svg).group(1)
-        alt = f"{label}: {message}" if label else message
-        return f'<img src="{path}" alt="{alt}" width="{width}" height="28">'
+        return f'<img src="{path}" alt="{label}: {message}" width="{width}" height="28">'
 
-    badge = ("<!-- matching-badge -->\n"
-             + image("fuzzy_coverage_percent", "fuzzy-code-match", "fuzzy code match")
-             + "<!-- /matching-badge -->")
-    # The exact row counts alignment padding after exact functions when the report has it;
-    # matching_percent stays the strict function-only number.
-    exact = ("matching_with_padding_percent", "byte-identical code, with the padding after it.") \
-        if "matching_with_padding_percent" in stats else ("matching_percent", "byte-identical code.")
-    # The mapped rows count proven alignment padding between known extents when the
-    # report has it; mapping_<kind>_percent stays the symbol-only number.
-    padded = "mapping_code_with_padding_percent" in stats
-    # Mapped code counts the padding; the named figures do not. Show named as a share of
-    # the mapped function bytes alone so that it and the address-named rest add up to 100 %.
-    padding = stats["mapping_code_with_padding_percent"] - stats["mapping_code_percent"] if padded else 0
+    exact = next(field for field in ("exact_match_percent", "matching_with_padding_percent", "matching_percent")
+                 if field in stats)
+    badge = ("<!-- matching-badge -->\n" + image("fuzzy_coverage_percent", "fuzzy-code-match", "fuzzy match")
+             + " " + image(exact, "exact", "exact match") + "<!-- /matching-badge -->")
+
+    libraries = " (linked libraries included)" if stats.get("library_functions") else ""
+    lines = ["**Fuzzy match**: how much of all the code lines up with the original, by size. A function that "
+             "differs still counts for the part that matches.",
+             f"**Exact match**: how much of the code, by size, sits in functions that are byte-identical{libraries}. "
+             "One differing instruction makes its whole function count as not exact."]
+    # The exact number is byte weighted and all or nothing per function: one differing instruction in a
+    # 6 KB function costs all 6 KB. The count, of the functions we wrote only, is the finer view.
+    if stats.get("game_functions"):
+        rest = [f"{stats[field]:,} {words}" for field, words in (
+            ("differing_game_functions", "still differ"), ("unwritten_game_functions", "are not written yet"))
+            if stats.get(field)]
+        share = brief_percent(100 * stats["exact_game_functions"] / stats["game_functions"])
+        lines.append(f"By count, **{stats['exact_game_functions']:,} of {stats['game_functions']:,} game functions** "
+                     f"({share}) are byte-identical"
+                     + (f"; {' and '.join(rest)}" if rest else "") + "."
+                     + (f" The {stats['library_functions']:,} functions of linked libraries are not counted."
+                        if stats.get("library_functions") else ""))
+    # The mapped numbers count proven alignment padding between known extents when the report has it;
+    # mapping_<kind>_percent stays the symbol-only number.
+    def mapped(kind):
+        return stats.get(f"mapping_{kind}_with_padding_percent", stats[f"mapping_{kind}_percent"])
+    code = f"**{brief_percent(mapped('code'))}** of the code"
     if "mapping_code_named_percent" in stats:
+        # Named is a share of the mapped function bytes alone, padding left out, so that it and the
+        # address-named rest add up to 100 %.
         named, address_named = stats["mapping_code_named_percent"], stats["mapping_code_address_named_percent"]
-        stats = {**stats, "mapping_code_named_share_percent": 100 * named / (named + address_named)
-                 if named + address_named else 0}
-    # (depth, name, field, badge file, meaning); a row without a field is a group heading.
-    # The meanings stay short: GitHub squeezes the badge column when the first column's
-    # text is long, which scales the badges down. docs/mapping/status.md has the details.
-    rows = [(0, "Code", None, None, None),
-            (1, "Fuzzy match", "fuzzy_coverage_percent", "fuzzy",
-             "objdiff's fuzzy match over all original code, by size "
-             "([details](docs/mapping/status.md#what-the-readme-numbers-measure))."),
-            (1, "Exact match", exact[0], "exact", exact[1])]
-    # The exact badge is byte weighted and all or nothing per function: one differing instruction in a
-    # 6 KB function costs all 6 KB. Two finer views of the same state sit under it.
-    if stats.get("mapped_functions") and "matched_functions" in stats:
-        stats = {**stats, "functions_exact_percent": 100 * stats["matched_functions"] / stats["mapped_functions"]}
-        rows.append((2, "Functions", "functions_exact_percent", "functions-exact",
-                     f"{stats['matched_functions']:,} of {stats['mapped_functions']:,} functions byte-identical."))
-    if "objdiff_fuzzy_percent" in stats:
-        rows.append((2, "Instructions", "objdiff_fuzzy_percent", "instructions",
-                     "objdiff's instruction match over the compiled functions, by size."))
-    rows.append((1, "Mapped", "mapping_code_with_padding_percent" if padded else "mapping_code_percent", "mapped-code",
-                 f"known code, with the padding between functions ({padding:.1f}%)." if padded
-                 else "known code extents."))
-    if "mapping_code_named_percent" in stats:
-        share = stats["mapping_code_named_share_percent"]
-        rows.append((2, "Named", "mapping_code_named_share_percent", "named-code",
-                     f"mapped functions with real names; {100 - share:.1f}% are `fun_XXXXXXXX`."))
-    rows += [(0, "Data", None, None, None),
-             (1, "Mapped file-backed", "mapping_file_backed_data_with_padding_percent" if padded
-              else "mapping_file_backed_data_percent", "mapped-data",
-              "known data in the executable, with its padding." if padded
-              else "known data in the executable.")]
+        share = 100 * named / (named + address_named) if named + address_named else 0
+        count = stats.get("mapping_code_address_named_functions")
+        code += (f" ({brief_percent(share)} of it by size under real names"
+                 + (f"; {count:,} small functions are still `fun_XXXXXXXX`" if count else "") + ")")
+    data = f"**{brief_percent(mapped('file_backed_data'))}** of the data stored in the executable"
     if "reproduced_file_backed_data_percent" in stats:
-        rows.append((2, "Reproduced", "reproduced_file_backed_data_percent", "reproduced-data",
-                     "file-backed data we define byte-exactly "
-                     "([details](docs/mapping/status.md#reproduced-data))."))
-    rows.append((1, "Mapped zero-fill/BSS", "mapping_zero_fill_data_percent", "mapped-bss",
-                 "known zero-initialized storage."))
-
-    def row(depth, name, field, badge_name, meaning):
-        if field is None:
-            return f"| **{name}** | |"
-        indent = "&nbsp;" * (4 * depth - 2) + "↳ "
-        return f"| {indent}**{name}**: {meaning} | {image(field, badge_name)} |"
-
-    # The non-breaking spaces give the badge column a minimum width that GitHub's table
-    # layout keeps; images can shrink below their width attribute.
-    table = ("<!-- mapping-badge -->\n\n| Metric | Coverage" + "&nbsp;" * 10 + " |\n"
-             "| --- | --- |\n"
-             + "\n".join(row(*entry) for entry in rows)
-             + "\n\n<!-- /mapping-badge -->")
+        data += f" ({brief_percent(stats['reproduced_file_backed_data_percent'])} reproduced byte for byte)"
+    lines.append(f"Identified: {code}, {data} and "
+                 f"**{brief_percent(stats['mapping_zero_fill_data_percent'])}** of the zero-filled storage.")
+    table = ("<!-- mapping-badge -->\n<details>\n<summary>What the numbers mean, and more detail</summary>\n\n"
+             + "\n".join(f"- {line}" for line in lines)
+             + "\n- What each number counts exactly, and every byte not yet covered: "
+             "[docs/mapping/status.md](docs/mapping/status.md).\n\n</details>\n<!-- /mapping-badge -->")
     for metric, replacement in (("matching", badge), ("mapping", table)):
         content, count = re.subn(f"<!-- {metric}-badge -->.*?<!-- /{metric}-badge -->",
                                 lambda _: replacement, content, flags=re.S)
@@ -979,7 +1018,7 @@ def main():
         result["code_components"] = code_components
     if not args.function:
         padding = padding_runs(functions, target, pe.read_va, externals.values())
-        result["progress"] = progress(functions, target, padding, data)
+        result["progress"] = progress(functions, target, padding, data, externals.values())
         result["text_coverage"] = text_coverage(functions, target, externals.values(), padding, data)
         result["progress"].update(objdiff_progress(report, functions))
         member_ranges = [(number(r["address"]), r["target_size"]) for r in members
@@ -1023,6 +1062,13 @@ def main():
         print(f"Exact code with padding: {stats['matched_code_with_padding_bytes']}/{stats['text_bytes']} bytes "
               f"({stats['matching_with_padding_percent']:.3f}%; {stats['matched_padding_bytes']} of "
               f"{stats['padding_bytes']} alignment padding bytes follow exact functions)")
+        print(f"Exact match (README): {stats['exact_match_bytes']}/{stats['exact_match_total_bytes']} bytes "
+              f"({stats['exact_match_percent']:.3f}%; with exact text data, without {stats['import_thunk_bytes']} "
+              "bytes of import thunks and their padding)")
+        print(f"Functions by address: {stats['exact_functions']}/{stats['functions']} exact; game "
+              f"{stats['exact_game_functions']}/{stats['game_functions']} "
+              f"({stats['differing_game_functions']} differ, {stats['unwritten_game_functions']} unwritten), "
+              f"library {stats['exact_library_functions']}/{stats['library_functions']}")
         for kind, label in (("code", "code"), ("file_backed_data", "file-backed data"),
                             ("zero_fill_data", "zero-fill/BSS")):
             print(f"Mapped {label}: {stats[f'mapping_{kind}_bytes']}/"

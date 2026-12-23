@@ -1,9 +1,13 @@
+#include <new>
 #include "legoapi/characters/core/playeritems.h"
 #include "legoapi/characters/core/players.h"
 #include "legoapi/items/collect/bolt.h"
 #include "legoapi/world/level.h"
 #include "legoapi/world/world.h"
 #include <string.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static PLAYER_ITEM_TYPE_RESET *PlayerItemType = 0;
 static i32 PlayerItemTypeCount = 0;

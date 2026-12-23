@@ -81,7 +81,7 @@ class ShaderCompilerParser { // size 0x45c
   public:
     char include_directories[0x100];             // 0x000
     std::vector<ShaderParserInclude *> includes; // 0x100
-    u8 lexical_state;                            // 0x110
+    ShaderLexicalReader lexer;                   // 0x110
     u8 reserved_111[3];                          // 0x111
     ShaderParserNode *head;                      // 0x114
     ShaderParserNode **tail;                     // 0x118

@@ -1,3 +1,4 @@
+#include <new>
 #include "batman.h"
 #include "gameapi/edptl.h"
 #include "gameapi/edtools/edfile.h"
@@ -55,6 +56,9 @@
 #include "nu2api/numath/nutrig.h"
 #include "nu2api/numath/nuvec.h"
 #include "gameapi/ai/aisys/gameaiscript.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" void GizmopickupsNuError(void) {
 }
@@ -64,18 +68,6 @@ static void GizmopickupsVuVecCopy(NUVEC4 *destination, const NUVEC4 *source) {
     destination->y = source->y;
     destination->z = source->z;
     destination->w = source->w;
-}
-
-extern "C" {
-
-    static NUVEC4 GizmopickupsVuVecMake(f32 x, f32 y, f32 z, f32 w) {
-        NUVEC4 v;
-        v.x = x;
-        v.y = y;
-        v.z = z;
-        v.w = w;
-        return v;
-    }
 }
 
 typedef struct PICKUP_RESET_PROGRESS { // size 0x100
@@ -104,14 +96,15 @@ static NUMTX *PickupSetRotationX(NUMTX *matrix, i32 angle) {
 static NUMTX *PickupSetRotationY(NUMTX *matrix, i32 angle) {
     f32 cosine = NuTrigTable[((angle + 0x4000) >> 1) & 0x7fff];
     f32 sine = NuTrigTable[(angle >> 1) & 0x7fff];
-    NUVEC4 row;
     matrix->m00 = cosine;
     matrix->m01 = 0.0f;
     matrix->m02 = -sine;
     matrix->m03 = 0.0f;
     GizmopickupsVuVecCopy(&matrix->rows[1], &ANI3_EVAL_IDENTITY_MATRIX.rows[1]);
-    row = GizmopickupsVuVecMake(sine, 0.0f, cosine, 0.0f);
-    GizmopickupsVuVecCopy(&matrix->rows[2], &row);
+    matrix->m20 = sine;
+    matrix->m21 = 0.0f;
+    matrix->m22 = cosine;
+    matrix->m23 = 0.0f;
     GizmopickupsVuVecCopy(&matrix->rows[3], &ANI3_EVAL_IDENTITY_MATRIX.rows[3]);
     return matrix;
 }
@@ -765,10 +758,10 @@ static GIZMOPICKUP *GizmoPickups_CollideList(GAMEOBJECT *object, GIZMOPICKUP *pi
         type = &GizmoPickupSys->types[pickup->type_index];
         if ((type->flags & 0x10) != 0 || (pickup->flags & GIZMOPICKUP_STATE_ACTIVE) == 0 ||
             (pickup->flags & GIZMOPICKUP_STATE_COLLECTED) != 0 || (pickup->flags & GIZMOPICKUP_STATE_ENABLED) == 0 ||
-            ((pickup->flags & GIZMOPICKUP_STATE_DRAWN) == 0 && (pickup->type_flags[1] & 4) == 0)) {
+            (pickup->state_drawn == 0 && (pickup->type_flags[1] & 4) == 0)) {
             continue;
         }
-        if ((pickup->flags & GIZMOPICKUP_STATE_ALTERNATE_TYPE) != 0 && GizmoPickupSys->alternate_type != -1) {
+        if (pickup->state_alternate_type != 0 && GizmoPickupSys->alternate_type != -1) {
             type = &GizmoPickupSys->types[GizmoPickupSys->alternate_type];
         }
         if (type->disabled != 0) {
@@ -779,10 +772,18 @@ static GIZMOPICKUP *GizmoPickups_CollideList(GAMEOBJECT *object, GIZMOPICKUP *pi
         }
         if (type->score > 0) {
             radius_x = type->shadow_extent_x * scaled_pickup;
-            radius_y = coin_magnet ? type->shadow_extent_z * scaled_pickup : type->shadow_radius_z * scaled_pickup;
+            if (coin_magnet) {
+                radius_y = type->shadow_extent_z * scaled_pickup;
+            } else {
+                radius_y = type->shadow_radius_z * scaled_pickup;
+            }
         } else {
             radius_x = type->shadow_extent_x * normal_pickup;
-            radius_y = coin_magnet ? type->shadow_extent_z * normal_pickup : type->shadow_radius_z * normal_pickup;
+            if (coin_magnet) {
+                radius_y = type->shadow_extent_z * normal_pickup;
+            } else {
+                radius_y = type->shadow_radius_z * normal_pickup;
+            }
         }
         if (object->collision_min.x > pickup->position.x + radius_x || object->collision_max.x < pickup->position.x - radius_x ||
             object->collision_min.z > pickup->position.z + radius_x || object->collision_max.z < pickup->position.z - radius_x) {

@@ -25,6 +25,9 @@
 #include <stdio.h>
 #include <math.h>
 #include <stdlib.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" {
     CPU_VENDOR_WORDS CpuVendorAmd = {0x68747541u, 0x69746e65u, 0x444d4163u, {0}};
@@ -403,30 +406,30 @@ extern "C" void PCDeviceCreateEffect(const void *data, u32 size, const D3DXMACRO
 }
 
 extern "C" void PCDeviceReleaseResource(PC_TEXTURE_RESOURCE *resource) {
-    PCDeviceLastResult = static_cast<HRESULT>(resource->methods->release(resource));
+    PCDeviceLastResult = static_cast<HRESULT>(resource->Release());
 }
 
 extern "C" void PCDeviceReleaseTexture(PC_TEXTURE_RESOURCE **texture) {
     if (*texture != NULL) {
-        (*texture)->methods->release(*texture);
+        (*texture)->Release();
         *texture = NULL;
     }
 }
 
 extern "C" void PCDeviceLockVertexBuffer(u32 offset, u32 size, void **data, u32 flags, PC_BUFFER_RESOURCE *resource) {
-    PCDeviceLastResult = resource->methods->lock(resource, offset, size, data, flags);
+    PCDeviceLastResult = resource->Lock(offset, size, data, flags);
 }
 
 extern "C" HRESULT PCDeviceUnlockVertexBuffer(PC_BUFFER_RESOURCE *resource) {
-    return resource->methods->unlock(resource);
+    return resource->Unlock();
 }
 
 extern "C" void PCDeviceLockIndexBuffer(u32 offset, u32 size, void **data, u32 flags, PC_BUFFER_RESOURCE *resource) {
-    PCDeviceLastResult = resource->methods->lock(resource, offset, size, data, flags);
+    PCDeviceLastResult = resource->Lock(offset, size, data, flags);
 }
 
 extern "C" HRESULT PCDeviceUnlockIndexBuffer(PC_BUFFER_RESOURCE *resource) {
-    return resource->methods->unlock(resource);
+    return resource->Unlock();
 }
 
 extern "C" void fun_006e5c10(void) {
@@ -474,12 +477,12 @@ extern "C" void PCDeviceSaveSurfaceBmp(const char *prefix, PC_SURFACE *surface) 
     i32 y;
 
     NudxFw_D3DBeginCriticalSection();
-    surface->methods->get_desc(surface, &desc);
+    surface->GetDesc(&desc);
     width = desc.width;
     height = desc.height;
     device = PCDeviceBackend.device;
-    PCDeviceLastResult = device->CreateTexture(width, height, 1, 0, desc.format, 2, reinterpret_cast<RADFMV_TEXTURE **>(&texture), NULL);
-    texture->methods->get_surface_level(texture, 0, reinterpret_cast<PC_TEXTURE_RESOURCE **>(&copy));
+    PCDeviceLastResult = device->CreateTexture(width, height, 1, 0, desc.format, 2, &texture, NULL);
+    texture->GetSurfaceLevel(0, reinterpret_cast<PC_TEXTURE_RESOURCE **>(&copy));
     index = 0;
     sprintf(path, "%s_pc%03d.bmp", prefix, index++);
     while (NuFileSize(path) > 0) {
@@ -504,7 +507,7 @@ extern "C" void PCDeviceSaveSurfaceBmp(const char *prefix, PC_SURFACE *surface) 
     info_header.biYPelsPerMeter = 1;
     info_header.biClrUsed = 0;
     info_header.biClrImportant = 0;
-    copy->methods->lock_rect(copy, &locked, NULL, 0x10);
+    copy->LockRect(&locked, NULL, 0x10);
     file = NuFileOpen(path, 1);
     NuFileWrite(file, &file_header, sizeof(file_header));
     NuFileWrite(file, &info_header, sizeof(info_header));
@@ -515,13 +518,13 @@ extern "C" void PCDeviceSaveSurfaceBmp(const char *prefix, PC_SURFACE *surface) 
         row -= pitch;
     }
     NuFileClose(file);
-    copy->methods->unlock_rect(copy);
+    copy->UnlockRect();
     if (texture != NULL) {
-        texture->methods->release(texture);
+        texture->Release();
         texture = NULL;
     }
     if (copy != NULL) {
-        copy->methods->release(copy);
+        copy->Release();
         copy = NULL;
     }
     NudxFw_D3DEndCriticalSection();

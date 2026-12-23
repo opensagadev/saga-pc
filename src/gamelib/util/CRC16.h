@@ -254,6 +254,19 @@ struct ShaderCompilerBufferAllocator { // size 0x10
 #endif
 #ifdef __cplusplus
 
+struct ShaderLexicalReader { // size 0x1
+
+    ShaderLexicalReader() {
+        ShaderLexicalClassesInit();
+    }
+
+    bool IsDigitChar(char c);
+    bool Next(ShaderCompilerBufferAllocator *input, i32 *cursor, struct ShaderLexicalSlice *slice);
+    i32 IsWordChar(u8 c);
+    i32 IsTokenChar(u8 c);
+    i32 IsSpecialToken(const char *token);
+};
+
 struct ShaderCompilerDictionary {                  // size 0x9a4
     ShaderMacroDefinition *programs[300];          // 0x000
     i32 program_count;                             // 0x4b0
@@ -283,7 +296,7 @@ struct ShaderCompilerDictionary {                  // size 0x9a4
 
     ShaderCompilerBufferAllocator *active_output; // 0x99c
 
-    u32 unknown_9a0; // 0x9a0
+    ShaderLexicalReader lexer; // 0x9a0
     ShaderCompilerDictionary(VirtualStackAllocator &, i32);
     ~ShaderCompilerDictionary();
     void SetProfile(i32, i32, i32);
@@ -341,13 +354,6 @@ struct ShaderLexicalSlice { // size 0x8
     const char *GetBegin();
     const char *At(i32 offset);
     bool NotEquals(const char *text);
-};
-
-struct ShaderLexicalReader {
-    bool Next(ShaderCompilerBufferAllocator *input, i32 *cursor, ShaderLexicalSlice *slice);
-    i32 IsWordChar(u8 c);
-    i32 IsTokenChar(u8 c);
-    i32 IsSpecialToken(const char *token);
 };
 
 #endif

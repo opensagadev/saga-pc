@@ -1,3 +1,4 @@
+#include <new>
 #include "gameapi/gui/apimenu.h"
 #include "globals.h"
 #include "legoapi/actions/character/legoapi_tag.h"
@@ -33,6 +34,9 @@
 #include "nu2api/numath/nutrig.h"
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/nusound/nusound.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" void CheckForPlayersTurnedOff(void) {
     i32 source_index;
@@ -114,15 +118,13 @@ f32 DropInOutScale(GAMEOBJECT *object) {
 
 void DropInOutCode(GAMEOBJECT *object) {
     u8 context = (u8)object->player.character_context;
-    GAMEOBJECT *other;
     if (context != CHARACTER_CONTEXT_DROP_IN && context != CHARACTER_CONTEXT_DROP_OUT) {
         return;
     }
     object->player.context_timer += FRAMETIME;
     if (object->player.context_timer >= object->player.context_duration) {
         if (context == CHARACTER_CONTEXT_DROP_OUT) {
-            other = object == Player[0] ? Player[1] : Player[0];
-            object->position = other->position;
+            object->position = object == Player[0] ? Player[1]->position : Player[0]->position;
         }
         object->player.character_context = CHARACTER_CONTEXT_NONE;
         if ((object->character_data->model_flags & CHARACTER_MODEL_VEHICLE) == 0) {
@@ -130,22 +132,23 @@ void DropInOutCode(GAMEOBJECT *object) {
             object->velocity.y = -0.1f;
         }
     } else if (WORLD->current_level == PODSPRINTA_LDATA) {
-        other = object == Player[0] ? Player[1] : Player[0];
-        object->position = other->position;
+        object->position = object == Player[0] ? Player[1]->position : Player[0]->position;
     }
 }
 
 extern "C" void StartDropIn(GAMEOBJECT *object) {
-    i16 animation;
     if (WORLD->current_level == PODSPRINTA_LDATA || (PODRACE_ADATA != NULL && WORLD->area == PODRACE_ADATA)) {
         return;
     }
 
     object->player.character_context = CHARACTER_CONTEXT_DROP_IN;
-    animation = (object->character_data->model_flags & CHARACTER_MODEL_VEHICLE) == 0 ? 5 : 1;
+    if (object->character_data->model_flags & CHARACTER_MODEL_VEHICLE) {
+        object->player.context_animation = 1;
+    } else {
+        object->player.context_animation = 5;
+    }
     object->player.context_timer = 0.0f;
     object->player.context_duration = 0.5f;
-    object->player.context_animation = animation;
 }
 
 extern "C" void StartDropOut(GAMEOBJECT *object) {
@@ -249,7 +252,7 @@ i32 PlayersDropInOut(void) {
                     continue;
                 }
                 if (object->flags_ef0 & 0x200000) {
-                    if (FreePlay_DropInToPlayerPos(object) || Player[index]->player.camera_screen_position.z < 1.0f) {
+                    if (FreePlay_DropInToPlayerPos(Player[index]) || Player[index]->player.camera_screen_position.z < 1.0f) {
                         force_join = 1;
                     }
                     break;
@@ -350,7 +353,8 @@ i32 PlayersDropInOut(void) {
                 (force_join || object->ground_flags != 0 || object->id == id_SPEEDERBIKE ||
                  (object->player.jump_variant_state == 1 && object->character_data->game_character->hover_height > 0.0f))) {
                 join = 1;
-            } else if (force_join) {
+            }
+            if (!join && force_join) {
                 join = 1;
             }
         }
@@ -437,15 +441,12 @@ i32 PlayersDropInOut(void) {
                             Player[clear_index]->flags_ef0 &= ~0x200000;
                         }
                     }
+                } else if (object->player.keep_time >= 2.0f) {
                     continue;
-                }
-                if (object->player.keep_time >= 2.0f) {
-                    continue;
-                }
-                if ((object->model_draw_result != 0 ||
-                     (object->player.camera_screen_position.x < -1.0f || object->player.camera_screen_position.x > 1.0f ||
-                      object->player.camera_screen_position.y < -1.0f || object->player.camera_screen_position.y > 1.0f)) &&
-                    !(object->player.tag_flags & APIOBJECT_TAG_DISABLED) && !(object->portal_flags & APIOBJECT_CANNOT_DROP_IN)) {
+                } else if (!(object->model_draw_result == 0 &&
+                             (object->player.camera_screen_position.x < -1.0f || object->player.camera_screen_position.x > 1.0f ||
+                              object->player.camera_screen_position.y < -1.0f || object->player.camera_screen_position.y > 1.0f)) &&
+                           !(object->player.tag_flags & APIOBJECT_TAG_DISABLED) && !(object->portal_flags & APIOBJECT_CANNOT_DROP_IN)) {
                     drop_back_in_timer = 0.000001f;
                 }
             } else if (Player[0] != NULL && (Player[0]->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) && Player[1] != NULL &&

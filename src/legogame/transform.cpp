@@ -1,3 +1,4 @@
+#include <new>
 #include "globals.h"
 #include "legoapi/actions/character/transform.h"
 #include "legoapi/characters/core/character.h"
@@ -22,6 +23,9 @@
 #include "nu2api/numath/numtx.h"
 #include "nu2api/numath/nutrig.h"
 #include "nu2api/numath/nuvec.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 // The target draw keeps a private copy of this numtx-style Z rotation.
 static void RotateTargetMatrix(NUMTX *matrix, i32 angle) {

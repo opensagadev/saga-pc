@@ -1,3 +1,4 @@
+#include <new>
 #include "batman.h"
 #include "gameapi/edtools/edfile.h"
 #include "globals.h"
@@ -45,6 +46,9 @@
 #include "nu2api/numath/numtx.h"
 #include "nu2api/numath/nutrig.h"
 #include "nu2api/numath/nuvec.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* One saved entry per spinner; the gizmo progress block holds eight of them. */
 typedef struct SpinnerProgressEntry { // size 0x8
@@ -93,29 +97,18 @@ static void GizspinnerVuVecCopy(NUVEC4 *destination, const NUVEC4 *source) {
     destination->w = source->w;
 }
 
-extern "C" {
-
-    static NUVEC4 GizspinnerVuVecMake(f32 x, f32 y, f32 z, f32 w) {
-        NUVEC4 v;
-        v.x = x;
-        v.y = y;
-        v.z = z;
-        v.w = w;
-        return v;
-    }
-}
-
 static void SpinnerMatrixSetRotationY(NUMTX *matrix, i32 angle) {
     f32 cosine = NuTrigTable[(((i32)((u32)angle + 0x4000u)) >> 1) & 0x7fff];
     f32 sine = NuTrigTable[(angle >> 1) & 0x7fff];
-    NUVEC4 row;
     matrix->m00 = cosine;
     matrix->m01 = 0.0f;
     matrix->m02 = -sine;
     matrix->m03 = 0.0f;
     GizspinnerVuVecCopy(&matrix->rows[1], &ANI3_EVAL_IDENTITY_MATRIX.rows[1]);
-    row = GizspinnerVuVecMake(sine, 0.0f, cosine, 0.0f);
-    GizspinnerVuVecCopy(&matrix->rows[2], &row);
+    matrix->m20 = sine;
+    matrix->m21 = 0.0f;
+    matrix->m22 = cosine;
+    matrix->m23 = 0.0f;
     GizspinnerVuVecCopy(&matrix->rows[3], &ANI3_EVAL_IDENTITY_MATRIX.rows[3]);
 }
 
@@ -527,23 +520,20 @@ extern "C" i32 GizSpinner_GetNumOutputs(void *gizmo) {
 }
 
 static i32 GizSpinner_WithinOutput(GIZSPINNER_s *spinner) {
-    GAMEANIMOBJ *object;
     NUINSTANIM *instance;
-    if (spinner == NULL || spinner->anim_set == NULL || (object = spinner->primary_anim_obj) == NULL ||
-        (instance = object->instance_animation) == NULL) {
-        return -1;
-    }
-    f32 length = (f64)object->end_frame - object->start_frame + 1.0;
-    f32 margin = length / 40.0;
-    i32 last = spinner->output_count - 1;
-    for (i32 output = 0; output < last; ++output) {
-        f32 point = spinner->animation_points[output + 1];
-        if (instance->ltime < (f64)point + margin && instance->ltime > (f64)point - margin) {
-            return output;
+    if (spinner != NULL && spinner->anim_set != NULL && spinner->primary_anim_obj != NULL &&
+        (instance = spinner->primary_anim_obj->instance_animation) != NULL) {
+        f32 length = (f64)spinner->primary_anim_obj->end_frame - spinner->primary_anim_obj->start_frame + 1.0;
+        f32 margin = length / 40.0;
+        for (i32 output = 0; output < spinner->output_count - 1; ++output) {
+            f32 point = spinner->animation_points[output + 1];
+            if (instance->ltime < (f64)point + margin && instance->ltime > (f64)point - margin) {
+                return output;
+            }
         }
-    }
-    if (instance->ltime < (f64)length + margin && instance->ltime > (f64)length - margin) {
-        return last;
+        if (instance->ltime < (f64)length + margin && instance->ltime > (f64)length - margin) {
+            return spinner->output_count - 1;
+        }
     }
     return -1;
 }
@@ -613,9 +603,9 @@ extern "C" void GizSpinner_PushFail(GAMEOBJECT *object, GIZSPINNER_s *) {
 extern "C" i32 GizSpinner_Push(GIZSPINNER_s *spinner, i32 context) {
     f32 frame_time = FRAMETIME;
     i32 rotation_step = (i32)((f64)frame_time * 5461.0);
+    i32 result = 0;
     spinner->state_flags &= ~(SPINNER_STATE_NUDGE_POSITIVE | SPINNER_STATE_NUDGE_NEGATIVE);
 
-    i32 result = 0;
     if ((spinner->state_flags & SPINNER_STATE_HALTED) != 0) {
         spinner->state_flags &= ~SPINNER_STATE_HALTED;
     } else {
@@ -624,22 +614,32 @@ extern "C" i32 GizSpinner_Push(GIZSPINNER_s *spinner, i32 context) {
         u32 flags = spinner->state_flags;
         i32 clear_context = 0;
         i32 stop = 0;
+        i32 at_limit = 0;
         u32 end_flag = flags & SPINNER_STATE_RELEASE_AT_END;
 
         if (context == 0x1e) {
             if ((flags & SPINNER_STATE_REVERSED) != 0) {
                 if (at_start != 0) {
-                    if (spinner->anim_set->object_count != 0) {
-                        stop = 1;
-                    }
+                    at_limit = 1;
                 } else if (at_end && end_flag != 0) {
                     clear_context = 1;
                     stop = 1;
                 }
-            } else if (at_end && spinner->anim_set->object_count != 0) {
+            } else if (at_end) {
+                at_limit = 1;
+            }
+            if (at_limit && spinner->anim_set->object_count != 0) {
                 stop = 1;
             }
-            if (stop) {
+            if (!stop) {
+                if ((flags & SPINNER_STATE_POSITIVE) != 0) {
+                    spinner->rotation += rotation_step;
+                } else {
+                    spinner->rotation -= rotation_step;
+                }
+                spinner->state_flags = flags | SPINNER_STATE_PUSHED;
+                result = 1;
+            } else {
                 flags &= ~SPINNER_STATE_PUSHED;
                 spinner->state_flags = flags;
                 if ((flags & SPINNER_STATE_POSITIVE) != 0) {
@@ -647,25 +647,34 @@ extern "C" i32 GizSpinner_Push(GIZSPINNER_s *spinner, i32 context) {
                 } else {
                     flags |= SPINNER_STATE_NUDGE_NEGATIVE;
                 }
-            } else if ((flags & SPINNER_STATE_POSITIVE) != 0) {
-                spinner->rotation += rotation_step;
-            } else {
-                spinner->rotation -= rotation_step;
+                spinner->state_flags = flags;
+                if (clear_context != 0) {
+                    context = -1;
+                }
             }
         } else {
             if ((flags & SPINNER_STATE_REVERSED) != 0) {
-                if (at_end && spinner->anim_set->object_count != 0) {
-                    stop = 1;
+                if (at_end) {
+                    at_limit = 1;
                 }
             } else if (at_start != 0) {
-                if (spinner->anim_set->object_count != 0) {
-                    stop = 1;
-                }
+                at_limit = 1;
             } else if (at_end && end_flag != 0) {
                 clear_context = 1;
                 stop = 1;
             }
-            if (stop) {
+            if (at_limit && spinner->anim_set->object_count != 0) {
+                stop = 1;
+            }
+            if (!stop) {
+                if ((flags & SPINNER_STATE_POSITIVE) != 0) {
+                    spinner->rotation -= rotation_step;
+                } else {
+                    spinner->rotation += rotation_step;
+                }
+                spinner->state_flags = flags | SPINNER_STATE_PUSHED;
+                result = 1;
+            } else {
                 flags &= ~SPINNER_STATE_PUSHED;
                 spinner->state_flags = flags;
                 if ((flags & SPINNER_STATE_POSITIVE) != 0) {
@@ -673,20 +682,11 @@ extern "C" i32 GizSpinner_Push(GIZSPINNER_s *spinner, i32 context) {
                 } else {
                     flags |= SPINNER_STATE_NUDGE_POSITIVE;
                 }
-            } else if ((flags & SPINNER_STATE_POSITIVE) != 0) {
-                spinner->rotation -= rotation_step;
-            } else {
-                spinner->rotation += rotation_step;
+                spinner->state_flags = flags;
+                if (clear_context != 0) {
+                    context = -1;
+                }
             }
-        }
-        if (stop) {
-            spinner->state_flags = flags;
-            if (clear_context != 0) {
-                context = -1;
-            }
-        } else {
-            spinner->state_flags = flags | SPINNER_STATE_PUSHED;
-            result = 1;
         }
     }
 
@@ -1064,7 +1064,7 @@ extern "C" i32 *GizSpinner_GetBestBoltTarget(GIZMOSET *, f32 *, NUVEC *result_po
     for (i32 index = 0; index < set->count; ++index, set = &world->gizmo_sys->sets[spinner_gizmotype_id]) {
         GIZMO *gizmo = &set->gizmos[index];
         GIZSPINNER_s *spinner = &world->spinners[index];
-        if (spinner->flags == 0 ||
+        if (((!spinner->flags) & GIZSPINNER_FLAG_VALID) != 0 ||
             (spinner->flags & (GIZSPINNER_FLAG_INACTIVE | GIZSPINNER_FLAG_HIDDEN | GIZSPINNER_FLAG_INVISIBLE)) != 0 ||
             (spinner->state_flags & SPINNER_STATE_PUSHABLE) != 0 || spinner->position.x < minimum.x || spinner->position.x > maximum.x ||
             spinner->position.z < minimum.z || spinner->position.z > maximum.z) {
@@ -1081,14 +1081,14 @@ extern "C" i32 *GizSpinner_GetBestBoltTarget(GIZMOSET *, f32 *, NUVEC *result_po
             tangent.x = NuTrigTable[tangent_angle >> 1];
             tangent.z = NuTrigTable[((tangent_angle + 0x4000) >> 1) & 0x7fff];
             NUVEC facing;
-            f32 absolute_dot;
+            f32 alignment;
             if (directional == 0) {
                 NuVecRotateY(&facing, &v001, NuAtan2D(spinner->position.x - position->x, spinner->position.z - position->z));
-                absolute_dot = SpinnerFabs(facing.z * tangent.z + facing.x * tangent.x);
+                alignment = SpinnerFabs(facing.z * tangent.z + facing.x * tangent.x);
             } else {
-                absolute_dot = SpinnerFabs(direction->z * tangent.z + direction->x * tangent.x);
+                alignment = SpinnerFabs(direction->z * tangent.z + direction->x * tangent.x);
             }
-            if (!(absolute_dot > NuTrigTable[0x3000])) {
+            if (!(alignment > NuTrigTable[0x3000])) {
                 continue;
             }
             NUVEC delta;
@@ -1115,7 +1115,7 @@ extern "C" i32 *GizSpinner_GetBestBoltTarget(GIZMOSET *, f32 *, NUVEC *result_po
                 continue;
             }
             NuVecRotateY(&delta, &v001, NuAtan2D(target_position.x - position->x, target_position.z - position->z));
-            f32 alignment = delta.x * aim.x + delta.z * aim.z;
+            alignment = delta.x * aim.x + delta.z * aim.z;
             if (!(alignment > best_alignment)) {
                 continue;
             }
@@ -1356,14 +1356,12 @@ extern "C" void GizSpinners_Update(WORLDINFO *world_pointer, void *unused, f32 u
         NuMtxRotateY(&matrix, spinner->initial_rotation + spinner->rotation);
         NuMtxTranslate(&matrix, &spinner->position);
         spinner->matrix = matrix;
-        i32 angle = 0;
         for (i32 arm = 0; arm < spinner->type; ++arm) {
             NuMtxSetRotationY(&matrix, 0);
             NuMtxRotateY(&matrix, spinner->initial_rotation + spinner->rotation);
-            NuMtxRotateY(&matrix, angle);
+            NuMtxRotateY(&matrix, arm * step);
             NuMtxTranslate(&matrix, &spinner->position);
             spinner->arms[arm].matrix = matrix;
-            angle += step;
         }
         if (GameAnimSet_GetVisibility(spinner->anim_set) == 0) {
             spinner->flags |= GIZSPINNER_FLAG_INVISIBLE;

@@ -1,3 +1,4 @@
+#include <new>
 #include "globals.h"
 #include "legoapi/characters/core/character.h"
 #include "legoapi/characters/core/players.h"
@@ -25,6 +26,9 @@
 #include "nu2api/numath/nutrig.h"
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/numath/numath_includes.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" void DoorsNuError(void) {
 }
@@ -142,10 +146,17 @@ void *Door_FindByIndex(WORLDINFO *world, i32 area, i32 level, NUVEC *position) {
     nearest_distance = 1000000.0f;
     nearest = NULL;
     for (index = 0; index < world->door_count; ++index, ++door) {
-        if ((door->flags & DOOR_FLAG_DO_NOT_USE) == 0 && door->level != -1 &&
-            ((level != -1 && door->level == level) || (area != -1 && LDataList[door->level].area_index == area))) {
-            if (position == NULL) {
-                return door;
+        if ((door->flags & DOOR_FLAG_DO_NOT_USE) == 0 && door->level != -1) {
+            if (level != -1 && door->level == level) {
+                if (position == NULL) {
+                    return door;
+                }
+            } else if (area != -1 && LDataList[door->level].area_index == area) {
+                if (position == NULL) {
+                    return door;
+                }
+            } else {
+                continue;
             }
             distance = NuVecDistSqr(position, &door->pos, NULL);
             if (distance < nearest_distance) {

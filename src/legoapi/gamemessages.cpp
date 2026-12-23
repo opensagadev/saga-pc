@@ -18,6 +18,9 @@
 #include "nu2api/numath/nuvec.h"
 
 #include <string.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* Out-of-line copies of the SDK's static float helpers (nufloat.h). */
 static f32 GameMessagesFabs(f32 f) {
@@ -98,10 +101,7 @@ found:
         if (!NuSpecialExistsFn((nuhspecial_s *)message->special)) {
             return NULL;
         }
-    } else {
-        if (message->text == NULL) {
-            return NULL;
-        }
+    } else if (message->text != NULL) {
         length = NuStrLen(message->text);
         if (message->flags & GAMEMSG_TEXT_POINTER) {
             if (length < 1) {
@@ -116,6 +116,8 @@ found:
                 return NULL;
             }
         }
+    } else {
+        return NULL;
     }
     slot->text_buffer[text_index] = 0;
     slot->parameter_d4 = 0.0f;

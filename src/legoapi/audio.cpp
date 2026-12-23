@@ -31,6 +31,9 @@
 #include "nu2api/nusound/nusound.h"
 #include <string.h>
 #include <stdio.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" void (*ExtraDieSfxFn)(GAMEOBJECT *);
 extern "C" {

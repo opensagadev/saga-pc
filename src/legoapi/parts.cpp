@@ -68,6 +68,9 @@
 #include <string.h>
 #include <float.h>
 #include "gameapi/edbits.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static i32 PartVectorSpreadDegrees = 30;
 i32 MAXPARTS = 32;
@@ -246,14 +249,14 @@ PART *FindIncomingPart(void *owner, NUVEC *position, f32 radius, u32 flags, f32 
 
 void MakePartVector(NUVEC *velocity, NUVEC *direction, f32 scale) {
     if (direction != NULL) {
-        i32 divisor;
+        i32 spread;
         u16 z_random;
         u16 x_random;
         FindAnglesZX(direction, NULL, NULL);
         *velocity = v010;
-        divisor = 65535 / (((PartVectorSpreadDegrees * 2 + 1) << 16) / 360) + 1;
-        z_random = (u16)(qrand() / divisor - ((PartVectorSpreadDegrees << 16) / 360));
-        x_random = (u16)(qrand() / divisor - ((PartVectorSpreadDegrees << 16) / 360));
+        spread = PartVectorSpreadDegrees * 2 + 1;
+        z_random = (u16)(qrand() / (65535 / ((spread << 16) / 360) + 1) - ((PartVectorSpreadDegrees << 16) / 360));
+        x_random = (u16)(qrand() / (65535 / ((spread << 16) / 360) + 1) - ((PartVectorSpreadDegrees << 16) / 360));
         NuVecRotateZ(velocity, velocity, (u16)(z_random + temp_xrot));
         NuVecRotateX(velocity, velocity, (u16)(x_random + temp_zrot));
         NuVecScale(velocity, velocity, scale);
@@ -327,7 +330,7 @@ PART *TargetPart(GAMEOBJECT *object, NUVEC *position, NUVEC *direction, f32 radi
         if (!(dot > NuTrigTable[((angle + 0x4000) >> 1) & 0x7fff]) || !(nearest_distance > distance)) {
             continue;
         }
-        if (part == object->player.collision_target) {
+        if (part == (PART *)object->player.collision_target) {
             previous = part;
         } else {
             nearest_distance = distance;
@@ -356,8 +359,8 @@ PART *Part_FindFromHSpecial(nuhspecial_s *special) {
 }
 
 /* The SDK NuFabs; this unit keeps its own out-of-line copy. */
-void fun_0064fd90(void) {
+extern "C" void fun_0064fd90(void) {
 }
 
-void fun_0064fda0(void) {
+extern "C" void fun_0064fda0(void) {
 }

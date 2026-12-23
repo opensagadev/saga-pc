@@ -1,3 +1,4 @@
+#include <new>
 #include <stdio.h>
 #include "gameapi/ai/aisys/aipath.h"
 #include "gameapi/ai/aisys/aiscript_types.h"
@@ -64,6 +65,9 @@
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/numath/nuvec4.h"
 #include <math.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" f32 sebulba_goal_ahead_vals[4];
 extern "C" f32 sebulba_fallback_lerpf;
@@ -129,14 +133,7 @@ extern "C" f32 sebulba_goal_ahead = 10.0f;
 extern "C" void EpisodeINuError(void) {
 }
 
-/* The engine's VuVec helpers; this unit carries its own copies. */
-static void EpisodeIVuVecSet(NUVEC4 *out, f32 x, f32 y, f32 z, f32 w) {
-    out->x = x;
-    out->y = y;
-    out->z = z;
-    out->w = w;
-}
-
+/* The engine's other VuVec helpers; this unit carries its own copies. */
 static void EpisodeIVuVecSetOrigin(NUVEC4 *v) {
     v->x = 0.0f;
     v->y = 0.0f;
@@ -195,7 +192,7 @@ static void EpisodeIVuVecInvMtxRotate(NUVEC4 *destination, NUVEC4 *v, NUMTX *mat
 
 extern "C" GUNGAN_A gungan_a = {0};
 i16 id_KAADU = -1;
-i16 dat_007f19b0 = -1;
+i16 id_GUNGAN = -1;
 i16 id_FALUMPASET = -1;
 
 void GunganA_Init(WORLDINFO *world) {
@@ -204,9 +201,9 @@ void GunganA_Init(WORLDINFO *world) {
     if (netclient == 0) {
         memset(&gungan_a, 0, sizeof(gungan_a));
         gungan_a.models[0] = id_KAADU;
-        gungan_a.models[1] = dat_007f19b0;
+        gungan_a.models[1] = id_GUNGAN;
         gungan_a.models[2] = id_FALUMPASET;
-        gungan_a.models[3] = dat_007f19b0;
+        gungan_a.models[3] = id_GUNGAN;
         for (i = 0; i < 32; i++) {
             sprintf(name, "origin_%d", i);
             gungan_a.origins[i] = AIPathFindLocator(world->ai_sys, name);
@@ -667,7 +664,10 @@ static void RacePodAlignPrivate(RACEPOD_RESOURCE *pod, NUVEC4 *direction, f32 bl
     direction_yaw = NuAtan2D(direction->x, direction->z);
     NuVecRotateY(&axis.xyz, &direction->xyz, -direction_yaw);
     direction_pitch = NuAtan2D(axis.y, axis.z);
-    EpisodeIVuVecSet(&axis, 1.0f, 0.0f, 0.0f, 0.0f);
+    axis.x = 1.0f;
+    axis.y = 0.0f;
+    axis.z = 0.0f;
+    axis.w = 0.0f;
     NuVecRotateZ(&axis.xyz, &axis.xyz, (i16)(i32)pod->previous_position.w + 0x4000);
     NuVecRotateX(&axis.xyz, &axis.xyz, -direction_pitch);
     NuVecRotateY(&axis.xyz, &axis.xyz, direction_yaw);
@@ -715,11 +715,10 @@ static i32 PodRaceUpdatePod(RACEPOD_RESOURCE *pod, WORLDINFO *world) {
     NUMTX matrix;
     ADDPART part;
     GAMEOBJECT *object;
-    f32 length_sq;
+    f32 value;
     f32 dot;
     f32 length;
     f32 ratio;
-    f32 speed;
     f32 distance_sq;
     NUVEC4 *point;
     if (pod->spline == NULL) {
@@ -732,50 +731,46 @@ static i32 PodRaceUpdatePod(RACEPOD_RESOURCE *pod, WORLDINFO *world) {
     }
     if (!(ActivePodRace->lap_countdown > 0.0f)) {
         point = &pod->previous_position;
-        direction.x = point->x - pod->matrix.m30;
-        direction.y = point->y - pod->matrix.m31;
-        direction.z = point->z - pod->matrix.m32;
-        length_sq = EpisodeIVuVecLengthSq(&direction);
-        dot = EpisodeIVuVecDot(&direction, (NUVEC4 *)&pod->matrix.m20);
+        EpisodeIVuVecSub(&direction, point, &pod->matrix.rows[3]);
+        value = EpisodeIVuVecLengthSq(&direction);
+        f64 facing = EpisodeIVuVecDot(&direction, &pod->matrix.rows[2]);
+        dot = facing;
         if (!(pod->start >= 1.0f)) {
-            while (length_sq < 1.0f || dot < 0.0f) {
+            while (value < 1.0f || dot < 0.0f) {
                 pod->start = pod->start + PodRaceSplineIncrement;
                 if (pod->start > 1.0f) {
                     pod->start = 1.0f;
                     break;
                 }
                 CalcSplinePoint(pod->spline, point, pod->start);
-                direction.x = point->x - pod->matrix.m30;
-                direction.y = point->y - pod->matrix.m31;
-                direction.z = point->z - pod->matrix.m32;
-                length_sq = direction.x * direction.x + direction.y * direction.y + direction.z * direction.z;
-                dot = direction.y * pod->matrix.m21 + direction.x * pod->matrix.m20 + direction.z * pod->matrix.m22;
+                EpisodeIVuVecSub(&direction, point, &pod->matrix.rows[3]);
+                value = EpisodeIVuVecLengthSq(&direction);
+                dot = EpisodeIVuVecDot(&direction, &pod->matrix.rows[2]);
             }
         }
-        length = NuFsqrt(length_sq);
+        length = NuFsqrt(value);
         if (pod->start >= 1.0f) {
             EpisodeIVuVecScale(&direction, &pod->previous_axis, FRAMETIME);
             EpisodeIVuVecAdd(&pod->matrix.rows[3], &pod->matrix.rows[3], &direction);
             RacePodAlignPrivate(pod, &direction, (f32)(length / 5.0), 0);
             pod->previous_displacement = direction;
         } else if (length != 0.0f) {
+            value = pod->speed;
             ratio = ActivePodRace->mushroom_timer / ActivePodRace->previous_lap_display;
-            speed = pod->speed;
             if (ratio > 1.0f) {
                 ratio = 1.0f;
             }
             if (WORLD->current_level == PODRACEB_LDATA && Lap == 1) {
-                speed = (f32)(speed / (f64)0.995f);
+                value = (f32)(value / (f64)0.995f);
                 if (ratio < 0.01f) {
-                    speed = (f32)(speed * ratio / (f64)0.01f);
+                    value = (f32)(value * ratio / (f64)0.01f);
                 } else {
-                    speed = (f32)(speed * 1.5 - (ratio - (f64)0.01f) * speed);
+                    value = (f32)(value * 1.5 - (ratio - (f64)0.01f) * value);
                 }
             } else {
-                speed = (f32)(speed * 1.5 - ratio * speed);
+                value = (f32)(value * 1.5 - ratio * value);
             }
-            speed = speed / length;
-            EpisodeIVuVecScale(&pod->previous_axis, &direction, speed);
+            EpisodeIVuVecScale(&pod->previous_axis, &direction, value / length);
             EpisodeIVuVecScale(&direction, &pod->previous_axis, FRAMETIME);
             EpisodeIVuVecAdd(&pod->matrix.rows[3], &pod->matrix.rows[3], &direction);
             RacePodAlignPrivate(pod, &direction, (f32)(length / 5.0), 0);
@@ -785,13 +780,14 @@ static i32 PodRaceUpdatePod(RACEPOD_RESOURCE *pod, WORLDINFO *world) {
             NuSpecialExistsFn(&minesys.mine_special) != 0) {
             pod->object->special_move_timer -= FRAMETIME;
             if (pod->object->special_move_timer < 0.0f) {
+                GAMEOBJECT *heading_player;
                 object = pod->object;
                 origin.x = object->position.x;
                 origin.y = (f32)(object->position.y + 1.0);
                 origin.z = object->position.z;
-                if (player != NULL) {
-                    GAMEOBJECT *heading_player = player;
-                    distance_sq = NuVecDistSqr(&player->collision_position, &object->collision_position, &difference);
+                heading_player = player;
+                if (heading_player != NULL) {
+                    distance_sq = NuVecDistSqr(&heading_player->collision_position, &object->collision_position, &difference);
                     if (distance_sq > 4.0 * PodSebulbaThrowAhead * PodSebulbaThrowAhead) {
                         target.x = PodSebulbaThrowSpread - (PodSebulbaThrowSpread + PodSebulbaThrowSpread) * NuRandFloat();
                         target.y = 0.0f;
@@ -829,11 +825,8 @@ static i32 PodRaceUpdatePod(RACEPOD_RESOURCE *pod, WORLDINFO *world) {
                     part.time_step = FRAMETIME;
                     part.fade_time = 5.0f;
                     AddPart(&part);
-                    {
-                        const f64 random = NuRandFloat();
-                        pod->object->special_move_timer =
-                            (PodSebulbaThrowJitter + PodSebulbaThrowJitter) * random + (PodSebulbaThrowTime - PodSebulbaThrowJitter);
-                    }
+                    pod->object->special_move_timer =
+                        NuRandFloat() * (PodSebulbaThrowJitter * 2.0f) + (PodSebulbaThrowTime - PodSebulbaThrowJitter);
                 }
             }
         }
@@ -1199,7 +1192,7 @@ void PodRaceBUpdate(WORLDINFO *world) {
                 }
                 break;
             case PODRACE_MUSHROOM_FALLING:
-                if (mushroom0_cut != NULL && (mushroom0_cut->instance->flags_88 & NUGCUTSCENE_INST_ENDED) != 0) {
+                if (mushroom0_cut != NULL && mushroom0_cut->instance->ended != 0) {
                     NewCutScene(NULL, world->cutscene_sys, "EP1_PODRACE_MUSHROOM1", 1);
                     mushroom_countdown = mushroom_time_available;
                     LevFlag.podrace.mushroom_state = PODRACE_MUSHROOM_COUNTDOWN;
@@ -1247,7 +1240,7 @@ void PodRaceCUpdate(WORLDINFO *world) {
     PodRaceSnipersUpdate();
     if (LevFlag.podrace.state == PODRACE_STEP_START) {
         CUTINFO *cutscene = CutScene_Find(world->cutscene_sys, "Ep1_Podrace_TuskenRaiders");
-        if (cutscene != NULL && (cutscene->instance->flags_88 & NUGCUTSCENE_INST_ENDED) != 0) {
+        if (cutscene != NULL && cutscene->instance->ended != 0) {
             LevFlag.podrace.state = PODRACE_STEP_TRIGGERED;
         }
     }
@@ -1545,11 +1538,8 @@ float PodSprint_RollMul(GAMEOBJECT *object) {
 }
 
 static void PodSprint_InitAISpline(WORLDINFO *world, PODSPRINT_AI *ai, char *name) {
-    NUGSPLINE *line;
-    NUVEC *pts;
-    i16 *vals;
     i32 count;
-    i32 i = 0;
+    i32 i;
     if (world == NULL || ai == NULL || name == NULL) {
         return;
     }
@@ -1559,19 +1549,22 @@ static void PodSprint_InitAISpline(WORLDINFO *world, PODSPRINT_AI *ai, char *nam
         return;
     }
     count = 0;
-    vals = ai->vals;
-    for (; i < ai->spline->length - 1; i++) {
-        if (count >= 6) {
-            break;
-        }
-        pts = &ai->spline->pts[i];
-        line = podsprint.finish_line;
-        if ((count & 1) == 0) {
-            line = podsprint.halfway;
-        }
-        if (XZLinesIntersect(&pts[0], &pts[1], &line->pts[0], &line->pts[1], NULL, NULL) != 0) {
-            count++;
-            *vals++ = (i16)i;
+    for (i = 0; i < ai->spline->length - 1 && count < 6; i++) {
+        NUVEC *next = &ai->spline->pts[i + 1];
+        NUVEC *line;
+        NUVEC *line_end;
+        if ((count & 1) != 0) {
+            line = &podsprint.finish_line->pts[0];
+            line_end = &podsprint.finish_line->pts[1];
+            if (XZLinesIntersect(&ai->spline->pts[i], next, line, line_end, NULL, NULL)) {
+                ai->vals[count++] = (i16)i;
+            }
+        } else {
+            line = &podsprint.halfway->pts[0];
+            line_end = &podsprint.halfway->pts[1];
+            if (XZLinesIntersect(&ai->spline->pts[i], next, line, line_end, NULL, NULL)) {
+                ai->vals[count++] = (i16)i;
+            }
         }
     }
     if (ai->vals[5] == 0) {

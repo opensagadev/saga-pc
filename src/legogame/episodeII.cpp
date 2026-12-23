@@ -1,3 +1,4 @@
+#include <new>
 #include "gameapi/ai/aisys/aipath.h"
 #include "gameapi/ai/aisys/aisys.h"
 #include "gameapi/edptl.h"
@@ -59,6 +60,9 @@
 #include <stdio.h>
 #include <math.h>
 #include "gameapi/ai/aisys/gameaiscript.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* The Factory B paint puzzle state shared with the network partner (SetLevelHack(4)). */
 typedef struct factoryb_netpacket_s { // size 0x4
@@ -285,10 +289,10 @@ static i32 JediBInitLocator(WORLDINFO *world, NUVEC *position, i32 angle, AILOCA
                     f32 dist_sqr = dx * dx + dz * dz;
                     f32 r = node->radius + 1.0f;
                     if (dist_sqr < r * r) {
-                        f32 scale = (node->radius + 1.0f) / NuFsqrt(dist_sqr);
-                        dx *= scale;
+                        dist_sqr = NuFsqrt(dist_sqr);
+                        dx *= r / dist_sqr;
                         position->x = dx + node->position.x;
-                        dz *= scale;
+                        dz *= r / dist_sqr;
                         position->z = dz + node->position.z;
                         break;
                     }
@@ -995,8 +999,8 @@ void FactoryB_Reset(WORLDINFO *world) {
     ResetPaintPuzzle(world);
     factoryb_cut = NewCutScene(NULL, world->cutscene_sys, "ep2_droidfactory_conveyor", 0);
     if (factoryb_cut != NULL && factoryb_cut->instance != NULL) {
-        factoryb_cut->instance->flags_88 |= NUGCUTSCENE_INST_PLAYING;
-        factoryb_cut->instance->flags_88 |= NUGCUTSCENE_INST_LOOP;
+        factoryb_cut->instance->playing = 1;
+        factoryb_cut->instance->loop = 1;
     }
     factoryb_conveyor_stopped_msg = CheckGizAIMessage(gizaimessagesys, "conveyor_stop", NULL);
 }
@@ -1012,7 +1016,7 @@ void FactoryB_Update(WORLDINFO *world) {
     message = factoryb_conveyor_stopped_msg;
     if (message != NULL && message->value != 0.0f && factoryb_cut->previous_frame > 50.0 && factoryb_cut->previous_frame < 54.0) {
         factoryb_cut->instance->current_frame = 0.0f;
-        factoryb_cut->instance->flags_88 &= ~NUGCUTSCENE_INST_PLAYING;
+        factoryb_cut->instance->playing = 0;
         world->current_level->conveyor_x_speed = 0.0f;
         world->current_level->conveyor_z_speed = 0.0f;
     } else if (factoryb_cut->instance->current_frame > FactoryBConveyorStopFrame) {
@@ -1118,7 +1122,7 @@ void FactoryG_Update(WORLDINFO *world) {
         CompleteLevel(WORLD);
     } else {
         CUTINFO *cut = NewCutScene(NULL, world->cutscene_sys, "ep2_factory_outro", 1);
-        cut->instance->flags_88 |= NUGCUTSCENE_INST_PLAYING;
+        cut->instance->playing = 1;
     }
 }
 

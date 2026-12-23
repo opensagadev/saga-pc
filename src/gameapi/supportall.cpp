@@ -1,3 +1,4 @@
+#include <new>
 #include "MechInputTouch/MechInputTouch_types.h"
 #include "gameapi/edpart.h"
 #include "gameapi/edtools/edui.h"
@@ -8,8 +9,14 @@
 #include "nu2api/nu3d/nuqfnt.h"
 #include "nu2api/nu3d/nutimebar_plain.h"
 #include <string.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" void SupportallNuError(void) {
+}
+
+memorymanager_s::memorymanager_s() : start_anchor(NULL), end_anchor(NULL), allocated_bytes(0), size(0) {
 }
 
 /* ThingManager's unit. */
@@ -55,7 +62,7 @@ extern "C" {
 /* Editor "Timings" menu: per-pass time bars, globally or per thing. */
 static eduimenu_s *edTimingMenu = NULL;
 extern "C" {
-    MEMORYMANAGER theMemoryManager = {0};
+    MEMORYMANAGER theMemoryManager;
 }
 static u32 EdAttr[4] = {0x80000000, 0x80ff0000, 0x80808080, 0x80404040};
 
@@ -81,12 +88,13 @@ ThingManager::ThingManager(i32 max_things) {
 }
 
 /* Appends at count; a pending AddThingAfterThis reservation is folded in. */
-void ThingManager::AddThing(BaseThing *thing) {
+BaseThing *ThingManager::AddThing(BaseThing *thing) {
     if (thing != NULL && count < max_things) {
         things[count++] = thing;
     }
     count += pending;
     pending = 0;
+    return thing;
 }
 
 /* Reserves the slot after the tail; the next AddThing folds it into count. */
@@ -257,17 +265,19 @@ void ThingManager::cbEdTrackCancel(eduimenu_s *menu, eduimenu_s *) {
 void ThingManager::cbEdTimingSelect(eduimenu_s *menu, eduiitem_s *item, u32) {
     theThingManager->timing_state = item->data;
     theThingManager->timing_thing = item->data - 3;
-    if ((u32)item->data < 4) {
+    if (item->data < 4) {
         i32 enabled = item->data == 3;
         for (i32 i = 0; i < theThingManager->count; i++) {
             theThingManager->things[i]->profiling = enabled;
         }
-        if ((u32)item->data < 2) {
+        if (item->data < 2) {
             eduiMenuDestroy(menu);
             edTimingMenu = NULL;
         } else {
             i32 index = 0;
-            for (eduiitem_s *entry = menu->first->next; entry != NULL; entry = entry->next) {
+            eduiitem_s *entry = menu->first;
+            while (entry->next != NULL) {
+                entry = entry->next;
                 if (index++ > 2) {
                     entry->highlighted = enabled;
                 } else {
@@ -275,10 +285,10 @@ void ThingManager::cbEdTimingSelect(eduimenu_s *menu, eduiitem_s *item, u32) {
                 }
             }
         }
-        NuTimeBarEnable((u32)item->data > 0);
+        NuTimeBarEnable(item->data > 0);
     } else {
-        BaseThing *thing = theThingManager->things[item->data - 4];
-        thing->profiling ^= 1;
+        u32 index = item->data;
+        theThingManager->things[index - 4]->profiling ^= 1;
     }
 }
 
@@ -310,4 +320,22 @@ i32 ThingManager::edTimingProc(f32 delta_time, FRAME_PAD *pad) {
 
 void ThingManager::edTimingRender() {
     eduiMenuRender(edTimingMenu);
+}
+
+/* The timings editor module. Nothing registers it in the PC build. */
+extern "C" {
+    ed_module_s edTimingDesc = {NULL,
+                                NULL,
+                                "Timings",
+                                ThingManager::edTimingInit,
+                                NULL,
+                                ThingManager::edTimingEnter,
+                                NULL,
+                                NULL,
+                                NULL,
+                                NULL,
+                                0x656d6974,
+                                ThingManager::edTimingProc,
+                                ThingManager::edTimingRender,
+                                NULL};
 }

@@ -34,6 +34,9 @@
 #include "nu2api/numath/numtx.h"
 #include "nu2api/numath/nutrig.h"
 #include "nu2api/numath/nuvec.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static i32 SuperCarry_TurnBlowupBackOn(GIZMOBLOWUP *blowup, NUVEC *position, u16 angle, i32 keep_matrix) {
     CARRY_PLUG *plug;
@@ -328,6 +331,7 @@ void SuperCarry_MoveCode(WORLDINFO *world, struct gameobject_s *object) {
     }
     if (object->player.character_context == LEGOCONTEXT_SUPERCARRY) {
         f32 *frame = NULL;
+        f32 marker;
         if (object->character_model->model_data_b[object->player.context_animation] != NULL) {
             frame = AnimPlaying(&object->anim_packet, object->player.context_animation, 1, 0);
             if (frame == NULL) {
@@ -338,12 +342,13 @@ void SuperCarry_MoveCode(WORLDINFO *world, struct gameobject_s *object) {
             case SUPERCARRY_PICKUP: {
                 i32 event = 0;
                 if ((object->player.context_variant_flags & APIOBJECT_CONTEXT_EVENT_DONE) == 0) {
-                    GIZMOBLOWUP *blowup = (GIZMOBLOWUP *)object->player.grapple;
+                    GIZMOBLOWUP *blowup = object->player.carried_blowup;
                     object->movement_facing_angle = NuAtan2D(blowup->mid_position.x - object->collision_position.x,
                                                              blowup->mid_position.z - object->collision_position.z);
                     if (frame != NULL) {
-                        f32 marker = AnimListFrame(object->character_model, object->player.context_animation, 0);
-                        if (marker >= 1.0f && *frame >= marker) {
+                        marker = AnimListFrame(object->character_model, object->player.context_animation, 0);
+                        f32 current = *frame;
+                        if (marker >= 1.0f && current >= marker) {
                             event = 1;
                         }
                     }
@@ -358,7 +363,7 @@ void SuperCarry_MoveCode(WORLDINFO *world, struct gameobject_s *object) {
                 }
                 if (event) {
                     object->player.context_variant_flags |= APIOBJECT_CONTEXT_EVENT_DONE;
-                    GizmoBlowupBlowup((GIZMOBLOWUP *)object->player.grapple, 0, BLOWUP_HIT_CARRIED, -1, NULL, 1);
+                    GizmoBlowupBlowup(object->player.carried_blowup, 0, BLOWUP_HIT_CARRIED, -1, NULL, 1);
                     NewBuzzFrames(object->player.pad->bound_pad, 1, 0);
                 }
                 return;
@@ -367,8 +372,9 @@ void SuperCarry_MoveCode(WORLDINFO *world, struct gameobject_s *object) {
                 i32 event = 0;
                 if ((object->player.context_variant_flags & APIOBJECT_CONTEXT_EVENT_DONE) == 0) {
                     if (frame != NULL) {
-                        f32 marker = AnimListFrame(object->character_model, object->player.context_animation, 0);
-                        if (marker >= 1.0f && *frame >= marker) {
+                        marker = AnimListFrame(object->character_model, object->player.context_animation, 0);
+                        f32 current = *frame;
+                        if (marker >= 1.0f && current >= marker) {
                             event = 1;
                         }
                     } else if (SuperCarry_PutDownDrop != 0) {
@@ -383,19 +389,16 @@ void SuperCarry_MoveCode(WORLDINFO *world, struct gameobject_s *object) {
                     }
                 }
                 if (event) {
-                    struct GIZMOBLOWUP *blowup;
-                    NUVEC *drop;
                     object->player.context_variant_flags |= APIOBJECT_CONTEXT_EVENT_DONE;
                     NewBuzzFrames(object->player.pad->bound_pad, 1, 0);
-                    blowup = (GIZMOBLOWUP *)object->player.grapple;
-                    drop = &object->player.supercarry.drop_position;
                     if (SuperCarry_PutDownDrop != 0) {
-                        if (!SuperCarry_TurnBlowupBackOn(blowup, drop, object->player.takeover_start_angle + object->movement_facing_angle,
-                                                         1)) {
+                        if (!SuperCarry_TurnBlowupBackOn(object->player.carried_blowup, &object->player.supercarry.drop_position,
+                                                         object->player.takeover_start_angle + object->movement_facing_angle, 1)) {
                             SuperCarry_Throw(object, 2);
                         }
                     } else {
-                        SuperCarry_TurnBlowupBackOn(blowup, drop, object->player.takeover_start_angle + object->movement_facing_angle, 0);
+                        SuperCarry_TurnBlowupBackOn(object->player.carried_blowup, &object->player.supercarry.drop_position,
+                                                    object->player.takeover_start_angle + object->movement_facing_angle, 0);
                     }
                 }
                 return;
@@ -404,7 +407,7 @@ void SuperCarry_MoveCode(WORLDINFO *world, struct gameobject_s *object) {
             case SUPERCARRY_WALK: {
                 i32 throw_object = 0;
                 i32 put_down = 0;
-                object->player.context_timer = object->player.context_timer + FRAMETIME;
+                object->player.context_timer += FRAMETIME;
                 if (object->ground_flags != 0) {
                     if (SuperCarry_UseActionButton != 0) {
                         if ((object->player.pad->buttons_pressed & GAMEPAD_ACTION) != 0) {
@@ -456,7 +459,7 @@ void SuperCarry_MoveCode(WORLDINFO *world, struct gameobject_s *object) {
                             }
                             return;
                         }
-                        blowup = (GIZMOBLOWUP *)object->player.grapple;
+                        blowup = object->player.carried_blowup;
                         if (put_down && (blowup->secondary_flags & 4) != 0 && LEGOACT_SUPERCARRY_PUTDOWN != -1 &&
                             object->character_model->model_data_b[LEGOACT_SUPERCARRY_PUTDOWN] != NULL &&
                             object->floor_height != 2000000.0f && object->lower_position.y - object->floor_height < 0.1f) {
@@ -468,12 +471,14 @@ void SuperCarry_MoveCode(WORLDINFO *world, struct gameobject_s *object) {
                             if (object->player.context_timer <= 0.0f) {
                                 object->player.context_timer = 0.5f;
                             }
-                            object->player.supercarry.drop_position.x = object->lower_position.x;
+                            f32 x = object->lower_position.x;
+                            f32 z = object->lower_position.z;
+                            object->player.supercarry.drop_position.x = x;
                             object->player.supercarry.drop_position.y = object->floor_height;
-                            object->player.supercarry.drop_position.z = object->lower_position.z;
+                            object->player.supercarry.drop_position.z = z;
                             NuVecRotateY(&offset, &object->player.supercarry.basis[0], object->movement_angle);
-                            object->player.supercarry.drop_position.x = object->player.supercarry.drop_position.x + offset.x;
-                            object->player.supercarry.drop_position.z = object->player.supercarry.drop_position.z + offset.z;
+                            object->player.supercarry.drop_position.x += offset.x;
+                            object->player.supercarry.drop_position.z += offset.z;
                             return;
                         }
                     }
@@ -514,7 +519,8 @@ void SuperCarry_MoveCode(WORLDINFO *world, struct gameobject_s *object) {
                 event = 0;
                 if (frame != NULL && (object->player.context_variant_flags & APIOBJECT_CONTEXT_EVENT_DONE) == 0) {
                     f32 marker = AnimListFrame(object->character_model, object->player.context_animation, 0);
-                    if (marker >= 1.0f && *frame >= marker) {
+                    f32 current = *frame;
+                    if (marker >= 1.0f && current >= marker) {
                         event = 1;
                     }
                 }
@@ -543,7 +549,8 @@ void SuperCarry_MoveCode(WORLDINFO *world, struct gameobject_s *object) {
                 event = 0;
                 if (frame != NULL && (object->player.context_variant_flags & APIOBJECT_CONTEXT_EVENT_DONE) == 0) {
                     f32 marker = AnimListFrame(object->character_model, object->player.context_animation, 0);
-                    if (marker >= 1.0f && *frame >= marker) {
+                    f32 current = *frame;
+                    if (marker >= 1.0f && current >= marker) {
                         event = 1;
                     }
                 }
@@ -569,7 +576,7 @@ void SuperCarry_MoveCode(WORLDINFO *world, struct gameobject_s *object) {
                     struct GIZMOBLOWUP *blowup;
                     i32 effect;
                     SuperCarry_GetObjectPos(object, &position, NULL);
-                    blowup = (GIZMOBLOWUP *)object->player.grapple;
+                    blowup = object->player.carried_blowup;
                     effect = BLOWUP_EFFECT_DEBRIS | BLOWUP_EFFECT_PARTICLES;
                     if (blowup->effect_delay > 0.0f) {
                         effect = BLOWUP_EFFECT_DEBRIS | BLOWUP_EFFECT_PARTICLES | BLOWUP_EFFECT_EXPLOSION;

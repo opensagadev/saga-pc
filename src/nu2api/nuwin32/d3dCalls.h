@@ -65,21 +65,28 @@ struct PC_TEXTURE_RESOURCE;
 #define D3DTS_PROJECTION 3
 #define D3DTS_WORLD 256
 
-/* IDirect3DSurface9 methods used by the BMP dump; the shared resource table models textures. */
 typedef struct PC_SURFACE PC_SURFACE;
 
-typedef struct PC_SURFACE_METHODS {                                                   // size 0x3c
-    void *unknown_0000[2];                                                            // 0x00
-    ULONG(__stdcall *release)(PC_SURFACE *);                                          // 0x08
-    void *unknown_000c[9];                                                            // 0x0c
-    HRESULT(__stdcall *get_desc)(PC_SURFACE *, PC_TEXTURE_LEVEL_DESC *);              // 0x30
-    HRESULT(__stdcall *lock_rect)(PC_SURFACE *, PC_LOCKED_RECT *, const RECT *, u32); // 0x34
-    HRESULT(__stdcall *unlock_rect)(PC_SURFACE *);                                    // 0x38
-} PC_SURFACE_METHODS;
-
+#ifdef __cplusplus
+// IDirect3DSurface9 as d3d9.h declares it for C++, methods in table order; the shared resource table models textures.
 struct PC_SURFACE {
-    const PC_SURFACE_METHODS *methods;
+    virtual HRESULT STDMETHODCALLTYPE QueryInterface(const IID *, void **) = 0;                 // 0x00
+    virtual ULONG STDMETHODCALLTYPE AddRef() = 0;                                               // 0x04
+    virtual ULONG STDMETHODCALLTYPE Release() = 0;                                              // 0x08
+    virtual HRESULT STDMETHODCALLTYPE GetDevice(struct PC_D3D9_DEVICE **) = 0;                  // 0x0c
+    virtual HRESULT STDMETHODCALLTYPE SetPrivateData(const GUID *, const void *, u32, u32) = 0; // 0x10
+    virtual HRESULT STDMETHODCALLTYPE GetPrivateData(const GUID *, void *, u32 *) = 0;          // 0x14
+    virtual HRESULT STDMETHODCALLTYPE FreePrivateData(const GUID *) = 0;                        // 0x18
+    virtual u32 STDMETHODCALLTYPE SetPriority(u32) = 0;                                         // 0x1c
+    virtual u32 STDMETHODCALLTYPE GetPriority() = 0;                                            // 0x20
+    virtual void STDMETHODCALLTYPE PreLoad() = 0;                                               // 0x24
+    virtual i32 STDMETHODCALLTYPE GetType() = 0;                                                // 0x28
+    virtual HRESULT STDMETHODCALLTYPE GetContainer(const IID *, void **) = 0;                   // 0x2c
+    virtual HRESULT STDMETHODCALLTYPE GetDesc(PC_TEXTURE_LEVEL_DESC *) = 0;                     // 0x30
+    virtual HRESULT STDMETHODCALLTYPE LockRect(PC_LOCKED_RECT *, const RECT *, u32) = 0;        // 0x34
+    virtual HRESULT STDMETHODCALLTYPE UnlockRect() = 0;                                         // 0x38
 };
+#endif
 
 #ifdef __cplusplus
 extern "C" {

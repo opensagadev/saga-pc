@@ -36,6 +36,9 @@
 #include "nu2api/numusic/numusic.h"
 #include "nu2api/nusound/nusound.h"
 #include <string.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* The area list report. Its print is compiled out of the shipped build; what is left stores through a pointer to its own local,
  * which emits nothing but keeps every call. */
@@ -673,26 +676,30 @@ extern "C" void Area_Configure(i32 area, i32 param, AREA_EXTRA_MODEL *models, i1
                 }
             }
         } else if (NuStrICmp(fp->word_buffer_ptr, "streaming") == 0) {
-            i32 story_token;
+            i32 token_read;
             if (LevelLoadCount >= 12 || NuFParGetWord(fp) == 0) {
                 continue;
             }
-            story_token = 0;
+            token_read = 0;
             if (NuStrICmp(fp->word_buffer_ptr, "story_only") == 0) {
                 LevelLoad[LevelLoadCount].flags = (LevelLoad[LevelLoadCount].flags & ~2) | 1;
                 if (NuFParGetWord(fp) != 0) {
-                    story_token = 1;
+                    token_read = 1;
                 }
             }
             if (NuStrICmp(fp->word_buffer_ptr, "freeplay_only") == 0) {
                 LevelLoad[LevelLoadCount].flags = (LevelLoad[LevelLoadCount].flags & ~1) | 2;
-                if (NuFParGetWord(fp) == 0 && story_token == 0) {
-                    continue;
+                if (NuFParGetWord(fp) != 0) {
+                    token_read = 1;
                 }
             } else {
                 // The reference applies both bits after a lone story_only
                 // token; retain that sequential token-processing behavior.
                 LevelLoad[LevelLoadCount].flags |= 3;
+                token_read = 1;
+            }
+            if (token_read == 0) {
+                continue;
             }
             Level_FindByName(fp->word_buffer_ptr, &level_index);
             if (level_index == -1 || LDataList[level_index].area_index != area) {

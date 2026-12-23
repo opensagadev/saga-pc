@@ -24,6 +24,9 @@
 #include "nu2api/nustencilshadows_PC.h"
 
 #include <string.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" {
     i32 PauseMenus_Align = 0;
@@ -46,14 +49,13 @@ i32 GetMenuID(void) {
 }
 
 i32 GetParentMenuID(void) {
-    i16 menu;
-    i32 parent = GameMenuLevel - 1;
-    if (parent < 1) {
+    i32 level = GameMenuLevel;
+    if (level <= 1) {
         return -1;
     }
-    menu = GameMenu[parent].menu;
-    if (menu == -1) {
+    --level;
+    if (GameMenu[level].menu == -1) {
         return -1;
     }
-    return MenuInfo[menu].id;
+    return MenuInfo[GameMenu[level].menu].id;
 }

@@ -113,16 +113,17 @@ enum {
 
 typedef struct terrain_surface_s { // size 0xc
     f32 movement_scale;            // 0x0
-    u32 flags;                     // 0x4
 
     union { // size 0x4
-        u32 unknown_08;
+        u32 flags;
 
-        struct {                          // size 0x4
-            u16 object_id;                // 0x8
-            u16 unknown_object_high_word; // 0xa
+        struct {                // size 0x4
+            u32 deadly : 1;     // 0x4:0 TERSURFACE_DEADLY
+            u32 reflective : 1; // 0x4:1 TERSURFACE_REFLECTIVE
         };
-    }; // 0x8
+    }; // 0x4
+
+    u16 object_id; // 0x8
 } TERRAIN_SURFACE;
 
 struct bolt_s;
@@ -456,10 +457,11 @@ struct minisnowtrooper_s { // size 0x20
         u8 state_flags;
 
         struct {               // size 0x1
-            u8 state_low : 2;  // 0x01:0
+            u8 : 2;            // 0x01:0
             u8 step_frame : 2; // 0x01:2
             u8 slot : 2;       // 0x01:4
-            u8 state_high : 2; // 0x01:6
+            u8 stopped : 1;    // 0x01:6
+            u8 aligned : 1;    // 0x01:7
         };
     }; // 0x01
 
@@ -729,7 +731,6 @@ struct GIZBUILDITANIMDATA_s { // size 0xc8
     u8 wobble_axis;           // 0xc4
     u8 pad_c5;                // 0xc5
     u8 was_drawn;             // 0xc6
-    u8 pad_c7;                // 0xc7
 };
 
 typedef struct TERRAIN_INDEX_LEVEL {   // size 0x80c
@@ -801,11 +802,24 @@ typedef struct nuinstanim_s { // size 0x60
     f32 first_frame;          // 0x44
     f32 interval;             // 0x48
     f32 ltime;                // 0x4c
-    u32 flags;                // 0x50
-    f32 fparam1;              // 0x54
-    f32 prev_eval_time;       // 0x58
-    u16 animation_index;      // 0x5c
-    u16 instance_index;       // 0x5e
+
+    union { // size 0x4
+        u32 flags;
+
+        struct {               // size 0x4
+            u32 playing : 1;   // 0x50:0
+            u32 backwards : 1; // 0x50:1
+            u32 waiting : 1;   // 0x50:2
+            u32 repeating : 1; // 0x50:3
+            u32 oscillate : 1; // 0x50:4
+            u32 unused : 27;   // 0x50:5
+        };
+    }; // 0x50
+
+    f32 fparam1;         // 0x54
+    f32 prev_eval_time;  // 0x58
+    u16 animation_index; // 0x5c
+    u16 instance_index;  // 0x5e
 } NUINSTANIM;
 
 #ifdef __cplusplus
@@ -1257,9 +1271,6 @@ struct FADER_s {                         // size 0x18
     struct nuhspecial_s while_animating; // 0x0c
 };
 
-/* minitrooperteam_s.packed_state: the team_side bit as a mask. */
-#define MINITROOPER_TEAM_SIDE 0x2000000
-
 struct minitrooperteam_s { // size 0x54
     f32 origin_x;          // 0x00
     f32 origin_z;          // 0x04
@@ -1347,11 +1358,22 @@ struct gameanimobjpool_s {     // size 0x14
     void *object_data;         // 0x10
 };
 
-struct gameanimset_s {            // size 0x1c
-    NULISTLNK links;              // 0x00
-    u8 object_count;              // 0x08
-    u8 animated_object_count;     // 0x09
-    u16 flags;                    // 0x0a
+struct gameanimset_s {        // size 0x1c
+    NULISTLNK links;          // 0x00
+    u8 object_count;          // 0x08
+    u8 animated_object_count; // 0x09
+
+    union { // size 0x2
+        u16 flags;
+
+        struct {                    // size 0x2
+            u16 playing : 1;        // 0x0a:0
+            u16 stopped : 1;        // 0x0a:1
+            u16 in_active_list : 1; // 0x0a:2
+            u16 unused : 13;        // 0x0a:3
+        };
+    }; // 0x0a
+
     i32 state;                    // 0x0c
     GAMEANIMOBJPOOL *object_pool; // 0x10
     GAMEANIMSYS *system;          // 0x14
@@ -1532,7 +1554,6 @@ struct gizforce_s {                    // size 0xa4
     i8 group_index;                    // 0x7c
     u8 collision_mask;                 // 0x7d
     u8 activation_mode;                // 0x7e
-    u8 unknown_07f;                    // 0x7f
     i16 room_id;                       // 0x80
     i16 process_sfx;                   // 0x82
     i16 complete_sfx;                  // 0x84
@@ -1554,7 +1575,8 @@ struct gizforce_s {                    // size 0xa4
             u32 reward_released : 1;     // 0xa0:9
             u32 runtime_bit_10 : 1;      // 0xa0:10
             u32 socket_hidden : 1;       // 0xa0:11
-            u32 runtime_bits_12_13 : 2;  // 0xa0:12
+            u32 shake_offset : 1;        // 0xa0:12
+            u32 : 1;                     // 0xa0:13
             u32 completion_released : 1; // 0xa0:14
             u32 completion_pending : 1;  // 0xa0:15
             u32 destroyed : 1;           // 0xa0:16
@@ -1656,8 +1678,9 @@ struct CABLE_s {                 // size 0x1ec
     u8 wrap_indices[15];         // 0x1d8
     u8 point_count;              // 0x1e7
     u8 wrap_count;               // 0x1e8
-    u8 unused_1e9;               // 0x1e9
-    u16 flags;                   // 0x1ea
+    u16 active : 1;              // 0x1ea:0
+    u16 can_detach : 1;          // 0x1ea:1 the special button of the source releases the cable
+    u16 released : 1;            // 0x1ea:2 let go: it falls to the ground and is destroyed there
 };
 
 /* STATUS_STAGE_s.step: StatusStage_Reset sets STATUS_STEP_WAITING until the status background starts the stage
@@ -1775,11 +1798,11 @@ struct STATUSPACKET_s {                                                         
     u32 unknown_98;                                                                          // 0x098
 
     union { // size 0x4
-        u16 player_models[2];
+        i16 player_models[2];
 
         struct {               // size 0x4
-            u16 player0_model; // 0x09c
-            u16 player1_model; // 0x09e
+            i16 player0_model; // 0x09c
+            i16 player1_model; // 0x09e
         };
     }; // 0x09c
 
@@ -2168,26 +2191,28 @@ struct pushblock_s { // size 0xd4
     union { // size 0x4
         u32 packed_state_flags;
 
-        struct {                  // size 0x4
-            u8 runtime_flags_0c8; // 0xc8
-            u8 runtime_flags_0c9; // 0xc9
-            u8 flags_0ca;         // 0xca
-            u8 flags_0cb;         // 0xcb
+        struct {               // size 0x4
+            u8 state_flags[4]; // 0xc8
         };
 
         struct {                           // size 0x4
             u32 flag_000 : 1;              // 0xc8:0
-            u32 unknown_flags_001_005 : 5; // 0xc8:1
+            u32 flag_001 : 1;              // 0xc8:1
+            u32 flag_002 : 1;              // 0xc8:2
+            u32 : 2;                       // 0xc8:3
+            u32 flag_005 : 1;              // 0xc8:5
             u32 flag_006 : 1;              // 0xc8:6
             u32 flag_007 : 1;              // 0xc8:7
-            u32 unknown_flags_008_011 : 4; // 0xc8:8
+            u32 snapped : 1;               // 0xc8:8
+            u32 snapping : 1;              // 0xc8:9
+            u32 blocked : 1;               // 0xc8:10
+            u32 landed : 1;                // 0xc8:11
             u32 animation_positions : 3;   // 0xc8:12
             u32 snap_index : 3;            // 0xc8:15
             u32 push_visible : 1;          // 0xc8:18
             u32 unknown_flags_019_023 : 5; // 0xc8:19
             u32 push_active : 1;           // 0xc8:24
             u32 progress_state : 1;        // 0xc8:25
-            u32 unknown_flags_026_031 : 6; // 0xc8:26
         };
     }; // 0xc8
 
@@ -2195,7 +2220,6 @@ struct pushblock_s { // size 0xd4
     u8 completed_snap_positions; // 0xd0
     u8 end_position_count;       // 0xd1
     u8 output_count;             // 0xd2
-    u8 unknown_0d3;              // 0xd3
 };
 
 struct GIZTURRETSYS_s {                  // size 0x10
@@ -2346,7 +2370,7 @@ class ThingManager { // size 0x24
         theMemoryManager.FreePool(memory, sizeof(ThingManager));
     }
 
-    virtual void AddThing(BaseThing *thing);
+    virtual BaseThing *AddThing(BaseThing *thing);
     virtual BaseThing *AddThingAfterThis(BaseThing *thing);
     virtual void RemoveTemporaryThings();
     virtual i32 RemoveDependanciesThings(ThingRemoveData *data);

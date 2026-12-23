@@ -23,12 +23,3 @@ extern "C" {
         NuPrimStreamBufferPointer->addr += sizeof(NULGTVERTEX);                                                                            \
         ++NuPrimVertexCount;                                                                                                               \
     } while (0)
-
-#define POST_SHADOW_FAR_CORNER(corners, far_scale, i)                                                                                      \
-    do {                                                                                                                                   \
-        __declspec(align(16)) NUVEC4 scaled;                                                                                               \
-        scaled.x = corners[i].x * far_scale;                                                                                               \
-        scaled.y = corners[i].y * far_scale;                                                                                               \
-        scaled.z = corners[i].z * far_scale;                                                                                               \
-        OccluderVertexSet(&corners[(i) + 4], scaled.x, scaled.y, scaled.z, scaled.w);                                                      \
-    } while (0)

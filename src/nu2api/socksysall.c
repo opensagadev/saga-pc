@@ -2295,7 +2295,9 @@ i32 SockSysCamera(SOCKSYS *sock_sys, NUVEC *fallback_camera_position, i32 socket
             }
 
             if (sock->camera_vertical_ratio != 0.0f && (sock->flags & SOCK_FLAG_PROJECT_CAMERA_FROM_PLAYER) == 0) {
-                displacement.y = (f64)sock->camera_vertical_ratio * ((f64)average_camera_position.y - candidate->midpoint.y);
+                f32 vertical_ratio = sock->camera_vertical_ratio;
+
+                displacement.y = (f64)vertical_ratio * ((f64)average_camera_position.y - candidate->midpoint.y);
                 candidate_camera.y += displacement.y;
             }
 
@@ -2341,10 +2343,10 @@ i32 SockSysCamera(SOCKSYS *sock_sys, NUVEC *fallback_camera_position, i32 socket
                     NuVecSub(&scratch, camera_target, &candidate_camera);
                 }
                 NuVecNorm(&scratch, &scratch);
-                candidate_camera.x = (f64)camera_target->x - (f64)scratch.x * sock->camera_distance_to_target;
-                candidate_camera.z = (f64)camera_target->z - (f64)scratch.z * sock->camera_distance_to_target;
+                candidate_camera.x = camera_target->x - scratch.x * sock->camera_distance_to_target;
+                candidate_camera.z = camera_target->z - scratch.z * sock->camera_distance_to_target;
                 if ((sock->flags & SOCK_FLAG_CAMERA_DISTANCE_XZ) == 0) {
-                    candidate_camera.y = (f64)camera_target->y - (f64)scratch.y * sock->camera_distance_to_target;
+                    candidate_camera.y = camera_target->y - scratch.y * sock->camera_distance_to_target;
                 }
             } else {
                 if (sock->camera_pullback_ratio != 0.0f) {
@@ -2354,7 +2356,7 @@ i32 SockSysCamera(SOCKSYS *sock_sys, NUVEC *fallback_camera_position, i32 socket
                 }
             }
 
-            if (!(sock->look_ratio_xz == 1.0f && sock->look_ratio_y == 1.0f && sock->look_ahead_segments == 0)) {
+            if (sock->look_ratio_xz != 1.0f || sock->look_ratio_y != 1.0f || sock->look_ahead_segments != 0) {
                 if (sock->look != NULL) {
                     SockSysPointAlongSpline(&look_position, sock->look, candidate->segment, candidate->next_segment, candidate->ratio);
                 } else {
