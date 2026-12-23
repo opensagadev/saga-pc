@@ -143,6 +143,13 @@ The allocator runs before identical code is merged, and its counts are those of 
   with its own `pak = NULL;`, the piece gets no register and the function is exact, tail merges included.
   VC8 merges the two clears afterwards, so only the registers show the second one. Look for it when a
   value that has a default is in a register in ours and in memory in retail.
+- **A call result passed straight on is no candidate; through a named local it is one.** `InitStatusScreen`:
+  `AddStatusStage(p, stage, AddGoldBrickMessage(p, n))` in two arms against `gold = AddGoldBrickMessage(p, n);
+  AddStatusStage(p, stage, gold);`, as the sibling blocks write it. With the local each arm adds a candidate
+  (benefit 2, `EAX`), and `area`, which only lives through those arms, drops by 2. That is enough to
+  change registers in the whole function, from the prologue on: the nested form gives 0 `EBP` and -1 `EBX`,
+  retail and the local form the reverse. Look for it when the long-lived values have the wrong registers
+  and one block nests a call that its siblings store first.
 - **A zero in `EBX` while `EDI` is never saved: another constant held `EDI` and lost it.** A constant with
   a benefit of 1 is coloured, costs more than the `push`/`pop` it needs, and goes back to immediates; the
   constant 0, coloured after it, keeps `EBX`. `StarFighterTarget`: -1 is stored twice (the first arm and the
