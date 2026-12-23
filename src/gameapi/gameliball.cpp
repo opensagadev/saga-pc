@@ -13911,18 +13911,25 @@ extern "C" {
                 GetSurfaceInfoWaterNormal.y = eroof_normal.y;
                 GetSurfaceInfoWaterNormal.z = eroof_normal.z;
             }
-        } else if (!(efloor_y > -2000000.0) || (floor_y > -2000000.0 && floor_y > efloor_y)) {
+        } else if (efloor_y > -2000000.0) {
+            if (floor_y > -2000000.0 && floor_y > efloor_y) {
+                TerrainWaterCastIndex = 3;
+                EShadPoly = NULL;
+                EShadY = 2000000.0f;
+                GetSurfaceInfoWaterNormal.y = 1.0f;
+            } else {
+                EShadY = efloor_y;
+                TerrainWaterCastIndex = 2;
+                GetSurfaceInfoWaterNormal.x = efloor_normal.x;
+                EShadPoly = efloor_poly;
+                GetSurfaceInfoWaterNormal.y = efloor_normal.y;
+                GetSurfaceInfoWaterNormal.z = efloor_normal.z;
+            }
+        } else {
             TerrainWaterCastIndex = 3;
             EShadPoly = NULL;
             EShadY = 2000000.0f;
             GetSurfaceInfoWaterNormal.y = 1.0f;
-        } else {
-            EShadY = efloor_y;
-            TerrainWaterCastIndex = 2;
-            GetSurfaceInfoWaterNormal.x = efloor_normal.x;
-            EShadPoly = efloor_poly;
-            GetSurfaceInfoWaterNormal.y = efloor_normal.y;
-            GetSurfaceInfoWaterNormal.z = efloor_normal.z;
         }
 
         if (roof_y < 2000000.0 && roof_normal.y < 0.0f && roof_y < position->y + roof_range) {
