@@ -2303,13 +2303,9 @@ NUDATHDR *NuDatOpenEx(const char *filepath, VARIPTR *arena, i32 *size_out, i16 m
     i64 metadata_pos;
     char formatted_name[256];
     i32 name_len;
-    i32 name_storage;
     i32 allocation_size;
     NUDATHDR *header;
-    u8 *metadata;
-    u8 *cursor;
-    u8 *hashes_start;
-    char *hash;
+    VARIPTR data;
     i32 index;
 
     if (file != 0) {
@@ -2322,9 +2318,10 @@ NUDATHDR *NuDatOpenEx(const char *filepath, VARIPTR *arena, i32 *size_out, i16 m
             NuFileSeek(file, datsys_offset, 0);
         }
         while (NuFileRead(file, locator, sizeof(locator)) < 0) {
-            do {
+            NuFileRetry();
+            while (NuFileSeek(file, datsys_offset, 0) < 0) {
                 NuFileRetry();
-            } while (NuFileSeek(file, datsys_offset, 0) < 0);
+            }
         }
         if (mode == NUFILE_READ_ASYNC) {
             while (NuFileStatus(file) != 0) {
@@ -2345,9 +2342,8 @@ NUDATHDR *NuDatOpenEx(const char *filepath, VARIPTR *arena, i32 *size_out, i16 m
         }
 
         default_device->format_name_fn(default_device, formatted_name, (char *)filepath, sizeof(formatted_name));
-        name_len = NuStrLen(formatted_name);
-        name_storage = (name_len + 16) & ~15;
-        allocation_size = sizeof(NUDATHDR) + name_storage + locator[1];
+        name_len = (NuStrLen(formatted_name) + 16) & ~15;
+        allocation_size = sizeof(NUDATHDR) + name_len + locator[1];
 
         if (arena != NULL) {
             header = arena->void_ptr;
@@ -2357,69 +2353,65 @@ NUDATHDR *NuDatOpenEx(const char *filepath, VARIPTR *arena, i32 *size_out, i16 m
             }
             header->owns_allocation = 0;
             header->name = (char *)(header + 1);
-            metadata = (u8 *)(header + 1) + name_storage;
+            data.char_ptr = (char *)(header + 1) + name_len;
             NuStrCpy(header->name, formatted_name);
-            while (NuFileRead(file, metadata, locator[1]) < 0) {
-                do {
+            while (NuFileRead(file, data.void_ptr, locator[1]) < 0) {
+                NuFileRetry();
+                while (NuFileSeek(file, metadata_pos, 0) < 0) {
                     NuFileRetry();
-                } while (NuFileSeek(file, metadata_pos, 0) < 0);
+                }
             }
             if (mode == NUFILE_READ_ASYNC) {
                 while (NuFileStatus(file) != 0) {
                 }
             }
 
-            header->version = ((i32 *)metadata)[0];
-            header->file_count = ((i32 *)metadata)[1];
-            header->file_info = (NUDATFINFO *)(metadata + 8);
-            cursor = (u8 *)(header->file_info + header->file_count);
-            header->tree_node_count = *(i32 *)cursor;
-            cursor += sizeof(i32);
-            header->file_tree = (NUDFNODE *)cursor;
-            cursor += header->tree_node_count * sizeof(NUDFNODE);
-            header->leaf_names_len = *(i32 *)cursor;
-            cursor += sizeof(i32);
-            header->leaf_names = (char *)cursor;
+            header->version = data.i32_ptr[0];
+            header->file_count = data.i32_ptr[1];
+            data.i32_ptr += 2;
+            header->file_info = (NUDATFINFO *)data.void_ptr;
+            data.char_ptr += header->file_count * sizeof(NUDATFINFO);
+            header->tree_node_count = *data.i32_ptr++;
+            header->file_tree = (NUDFNODE *)data.void_ptr;
+            data.char_ptr += header->tree_node_count * sizeof(NUDFNODE);
+            header->leaf_names_len = *data.i32_ptr++;
+            header->leaf_names = data.char_ptr;
             for (index = 0; index < header->tree_node_count; ++index) {
-                header->file_tree[index].name = header->leaf_names + (u32)header->file_tree[index].name;
+                header->file_tree[index].name = data.char_ptr + (u32)header->file_tree[index].name;
             }
             header->file_tree[0].name = NULL;
-            cursor += header->leaf_names_len;
+            data.char_ptr += header->leaf_names_len;
 
             header->hash_idxs = NULL;
             header->hash_count = 0;
             header->hashes_len = 0;
             header->hashes = NULL;
             if (header->version <= -2) {
-                header->hash_idxs = (u32 *)cursor;
-                cursor += header->file_count * sizeof(u32);
-                header->hash_count = *(i32 *)cursor;
-                cursor += sizeof(i32);
-                header->hashes_len = *(i32 *)cursor;
-                cursor += sizeof(i32);
-                header->hashes = (char *)cursor;
+                header->hash_idxs = (u32 *)data.void_ptr;
+                data.char_ptr += header->file_count * sizeof(u32);
+                header->hash_count = *data.i32_ptr++;
+                header->hashes_len = *data.i32_ptr++;
+                header->hashes = data.char_ptr;
                 /* On PC the hash entries are walked without an endian swap. */
-                hash = header->hashes;
                 for (index = 0; index < header->hash_count; ++index) {
-                    name_len = NuStrLen(hash);
-                    hash += name_len + 1;
-                    if (((u32)hash & 1) != 0) {
-                        hash++;
+                    data.char_ptr += NuStrLen(data.char_ptr) + 1;
+                    if ((data.addr & 1) != 0) {
+                        data.char_ptr++;
                     }
-                    hash += 2;
+                    data.char_ptr += 2;
                 }
-                hashes_start = (u8 *)header->file_tree;
-                PCByteCopy(hashes_start, header->hash_idxs, header->file_count * sizeof(u32));
-                header->hash_idxs = (u32 *)hashes_start;
-                cursor = hashes_start + header->file_count * sizeof(u32);
+                data.void_ptr = header->file_tree;
+                PCByteCopy(data.void_ptr, header->hash_idxs, header->file_count * sizeof(u32));
+                header->hash_idxs = (u32 *)data.void_ptr;
+                data.char_ptr += header->file_count * sizeof(u32);
                 if (header->hashes_len != 0) {
-                    header->hashes = (char *)cursor;
-                    PCByteCopy(cursor, cursor, header->hashes_len);
-                    cursor += header->hashes_len;
+                    header->hashes = data.char_ptr;
+                    PCByteCopy(data.void_ptr, data.void_ptr, header->hashes_len);
+                    data.char_ptr += header->hashes_len;
                 }
-                arena->void_ptr = cursor;
-                header->tree_node_count = 0;
+                arena->void_ptr = data.void_ptr;
                 header->file_tree = NULL;
+                header->tree_node_count = 0;
                 header->leaf_names_len = 0;
                 header->leaf_names = NULL;
             }
