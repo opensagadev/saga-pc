@@ -1349,10 +1349,12 @@ extern "C" void GizForces_Update(void *world_pointer, void *system_pointer, f32 
     GIZMO *gizmo;
     i32 index;
     i32 group_index;
+    GIZMOSYS *gizmo_sys;
     if (world == NULL || system == NULL) {
         return;
     }
-    if (world->gizmo_sys == NULL || world->gizmo_sys->sets == NULL) {
+    gizmo_sys = world->gizmo_sys;
+    if (gizmo_sys == NULL || gizmo_sys->sets == NULL) {
         return;
     }
     for (group_index = 0; group_index < 8; ++group_index) {
@@ -1360,7 +1362,7 @@ extern "C" void GizForces_Update(void *world_pointer, void *system_pointer, f32 
     }
     system->visible_force_count = 0;
     system->hit_test_gizmo_count = 0;
-    set = &world->gizmo_sys->sets[force_gizmotype_id];
+    set = &gizmo_sys->sets[force_gizmotype_id];
     gizmo = set->gizmos;
     for (index = 0; index < set->count; ++index, ++gizmo) {
         GIZFORCE *force = (GIZFORCE *)gizmo->object;
@@ -1599,10 +1601,12 @@ extern "C" void GizForces_Update(void *world_pointer, void *system_pointer, f32 
                     if ((data->glow_flags & GIZFORCEANIMDATA_GLOW_ACTIVE) != 0 || !NuSpecialExistsFn(&object->special)) {
                         continue;
                     }
+                    NUMTX *mtx;
                     radius = 0.0f;
                     NuSpecialGetRadius(&object->special, &centre, &radius);
                     radius = (f64)force->horizontal_range * (f64)1.2f * radius;
-                    NuVecMtxTransformVU0(&centre, &centre, NuSpecialGetDrawMtx(&object->special));
+                    mtx = NuSpecialGetDrawMtx(&object->special);
+                    NuVecMtxTransformVU0(&centre, &centre, mtx);
                     particle_offset.x = 0.0f;
                     if (radius == 0.0f) {
                         particle_offset.y = 0.0f;
