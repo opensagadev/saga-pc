@@ -6532,10 +6532,10 @@ address,symbol,size,ctype
 0x5a3cc0,_DrawStreaks,1036,void __cdecl(void)
 0x5a40d0,_ResetStreaks,143,void __cdecl(void)
 0x5a4160,_InitStreaks,558,"void __cdecl(VARIPTR *,VARIPTR,char *)"
-0x5a4390,legoapi/pushblocks.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
+0x5a4390,legoapi/hub.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x5a43b0,_PushblocksNuError,1,
 0x5a43c0,_PushblocksFabs,18,
-0x5a43e0,_fun_005a43e0,28,
+0x5a43e0,legoapi/pushblocks.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x5a4400,_KnockPushBlock,79,"void __cdecl(PUSH_BLOCK*,NUVEC*)"
 0x5a4450,_ResetSinglePushBlock,233,
 0x5a4540,_ResetPushProgress,638,
@@ -39867,17 +39867,17 @@ address,symbol,size,ctype
 0x8059c0,legoapi/streaks.cpp:_VuVec_Up,16,const VuVec
 0x8059d0,legoapi/streaks.cpp:_VuVec_Down,16,const VuVec
 0x8059e0,legoapi/streaks.cpp:_VuVec_Zero,16,const VuVec
-0x8059f0,_dat_008059f0,4,const char *
+0x8059f0,legoapi/hub.cpp:__bad_alloc_Message,4,const char *
 0x8059f4,_hub_from_superstory,4,i32
 0x8059f8,_hub_from_mission,4,i32
 0x8059fc,_hub_startoutsidebonusdoor_area,4,i32
 0x00805a00,_hub_from_arcade,4,i32
-0x805a10,_dat_00805a10,16,f32[4]
-0x805a20,_dat_00805a20,16,f32[4]
-0x805a30,_dat_00805a30,16,f32[4]
-0x805a40,_dat_00805a40,16,f32[4]
-0x805a50,_dat_00805a50,16,f32[4]
-0x805a60,_dat_00805a60,16,f32[4]
+0x805a10,legoapi/hub.cpp:_VuVec_X,16,const VuVec
+0x805a20,legoapi/hub.cpp:_VuVec_Y,16,const VuVec
+0x805a30,legoapi/hub.cpp:_VuVec_Z,16,const VuVec
+0x805a40,legoapi/hub.cpp:_VuVec_Up,16,const VuVec
+0x805a50,legoapi/hub.cpp:_VuVec_Down,16,const VuVec
+0x805a60,legoapi/hub.cpp:_VuVec_Zero,16,const VuVec
 0x805a70,legoapi/pushblocks.cpp:__bad_alloc_Message,4,const char *
 0x805a74,_PushBlockGapEpsilon,4,f32
 0x805a78,?dat_00805a78@@3PAPBDA,8,const char *[2]

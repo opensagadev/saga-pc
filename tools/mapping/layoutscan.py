@@ -208,6 +208,9 @@ REVIEW = {
                    why="CreditsFindType, CreditsReadColour and CreditsInitCredit are called only by "
                    "Credits_Load, so credits starts with them; pushing ends with ReleasePush"),
     0x59cd50: dict(name="credits", join=True, why="continues 0x59cb90"),
+    0x5a4390: dict(name="hub", conf="medium",
+                   why="a lone vector-set copy whose .data (bad_alloc pointer, the hub_from_* globals, one constant "
+                   "set) sits between streaks and pushblocks; Batman legoapi/hub.cpp defines those globals"),
     0x5ab2d0: dict(name="gizturret", conf="medium",
                    why="GizTurretClear and GizTurretReadAnimSetData (no Batman counterpart) are called only "
                    "by GizTurrets_Load; no marker at 0x5ab2d0 or 0x5ab3d0, so gizturret starts here"),
