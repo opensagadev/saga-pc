@@ -3518,32 +3518,26 @@ extern "C" {
 /* NuDynamicLight shadow helpers; unreferenced but kept by the linker. */
 extern "C" i32 rawClip(const NUVEC4 *input, NUVEC4 *output, i32, const NUVEC4 *plane) {
     i32 count = 0;
-    NUVEC4 *out = output;
     NUVEC4 *dst;
     for (i32 edge = 0; edge < 12; ++edge) {
         const NUVEC4 *a = &input[cubeEdgeIndices[edge][0]];
         const NUVEC4 *b = &input[cubeEdgeIndices[edge][1]];
-        f32 dot_a = a->x * plane->x + a->y * plane->y + a->z * plane->z;
-        f32 da = dot_a + plane->w;
-        f32 dot_b = plane->x * b->x + plane->y * b->y + b->z * plane->z;
-        f32 db = dot_b + plane->w;
+        f32 da = NuGeometryPlaneDistance(plane, &a->xyz);
+        f32 db = NuGeometryPlaneDistance(plane, &b->xyz);
         if (da > 0.0f) {
-            dst = out++;
+            dst = &output[count++];
             dst->x = a->x;
             dst->y = a->y;
             dst->z = a->z;
             dst->w = a->w;
-            ++count;
             if (db > 0.0f) {
-                ++count;
-                dst = out++;
+                dst = &output[count++];
                 dst->x = b->x;
                 dst->y = b->y;
                 dst->z = b->z;
                 dst->w = b->w;
             } else {
-                ++count;
-                dst = out++;
+                dst = &output[count++];
                 f32 t = da / (da - db);
                 NUVEC4 point = *a + (*b - *a) * t;
                 dst->x = point.x;
@@ -3552,14 +3546,12 @@ extern "C" i32 rawClip(const NUVEC4 *input, NUVEC4 *output, i32, const NUVEC4 *p
                 dst->w = point.w;
             }
         } else if (db > 0.0f) {
-            dst = out++;
+            dst = &output[count++];
             dst->x = b->x;
             dst->y = b->y;
             dst->z = b->z;
             dst->w = b->w;
-            ++count;
-            ++count;
-            dst = out++;
+            dst = &output[count++];
             f32 t = -da / (db - da);
             NUVEC4 point = *a + (*b - *a) * t;
             dst->x = point.x;
