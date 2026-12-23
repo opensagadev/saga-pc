@@ -6432,6 +6432,7 @@ i32 Action_SetScaleOverride(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET 
         }
         object->collision_scale_override += processor->action_data_5 * processor->action_data_4;
         processor->action_data_4 = 0.0f;
+        return 1;
     }
     return 1;
 }
