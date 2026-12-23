@@ -9257,9 +9257,11 @@ extern "C" {
             }
             vertices[7].w = 1.0f;
             NuVec4MtxTransformVU0(&vertices[4], &vertices[6], &clip_matrix);
-            NuVec4ScaleXYZVU0(&vertices[4], &vertices[4], 1.0f / vertices[4].w);
+            width_scale = 1.0f / vertices[4].w;
+            NuVec4ScaleXYZVU0(&vertices[4], &vertices[4], width_scale);
             NuVec4MtxTransformVU0(&vertices[5], &vertices[7], &clip_matrix);
-            NuVec4ScaleXYZVU0(&vertices[5], &vertices[5], 1.0f / vertices[5].w);
+            width_scale = 1.0f / vertices[5].w;
+            NuVec4ScaleXYZVU0(&vertices[5], &vertices[5], width_scale);
             if (vertices[4].x < -1.0f && vertices[5].x < -1.0f) {
                 continue;
             }
@@ -9374,7 +9376,9 @@ extern "C" {
                 vertices[2].y = vertices[5].y + offset.y + wobble_y;
                 vertices[0].z = vertices[5].z;
                 vertices[2].z = vertices[5].z;
-                NuPrimPushCoordinateSystem2(1);
+                /* Unlike the push helpers, this one overwrites the current entry before it steps the position. */
+                NuPrimSetCoordinateSystem(1);
+                ++NuPrimCSPos;
                 NuPrim2DBegin(13, 7, NuLgtArcMtl[0].material);
                 for (k = 0; k < 4; ++k) {
                     NuLgtSetVertexColor((alphas[1 - (k & 1)] << 24) | ((blues[1 - (k & 1)] & 0xff) << 16) |
