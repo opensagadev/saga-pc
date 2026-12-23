@@ -360,7 +360,7 @@ address,name,tried,lead
 0x005f6c60,?render@NuDeferredFilterGen@@UAEXXZ,"The light loop as a while loop (so the code after it is not weighted as after a for loop): 93.89 to 93.53, both NuShaderProgramMakeCurrent sites still inlined.","Retail inlines NuShaderProgramMakeCurrent inside the light loop and calls it (program in esi) at the final program choice after the loop; ours inlines both. Find what spends the caller's inline budget before the second site, or what makes that site colder."
 0x005f81f0,PCGraphicsInitRenderTexture,,
 0x005f83a0,PCGraphicsRenderTextureFromTexture,"height stored before width: loads follow (height into cx first), same percent; the same with a (u16) cast on width or on height: no change","Retail loads description.width into cx and height into dx, then stores height (+6) before width (+4); ours stores in load order whichever comes first in the source. Retail kept the loads in width, height order with the stores reversed, so the two values reached the stores through another form (a pair of locals read in width, height order, or a helper taking both)"
-0x005f9130,NuTexLoadBmp,,
+0x005f9130,NuTexLoadBmp,"The mip loop as while (--levels != 0), and as u32 levels with > 0: both give retail's jne but VC8 then folds the decrement into sub [levels], 1 and keeps levels on the stack with size in edi; retail keeps levels in ebp (sub ebp, 1 ... test ebp, ebp / jne) and size on the stack. 99.81 to 93.76, reverted.","Retail tests levels for nonzero (jne) while it keeps levels in a register; also retail loads info_header.height straight into edi and stores it, where ours goes through eax. Some loop form with a nonzero test that does not let the decrement go to memory."
 0x005f9740,fun_005f9740,"vertex buffer locked into a void *locked and copied into vertices (as index copies indices): group C to D, retail's pointer walk over the vertices (edi += 0x24) loaded after the loop guard, 96.47 to 95.96; a walking vertex pointer copied before the loop: D but six spots (load before the guard)","Order only: retail loads x and z (fld [edi] / fstp / fld [edi+8]) before the fnstcw of the first float-to-int conversion, ours loads z inside it. Statement order of the x and z reads or of the two conversions"
 0x005fac80,NuQFntCreateFromBmp,,
 0x005fb450,PCGraphicsResizePostEffectTextures,,
@@ -393,7 +393,7 @@ address,name,tried,lead
 0x00613f40,?ReceiveReplicaMessage@NetworkObjectManager@@QAEXAAUNETMESSAGE@@ABVV2Peer@@@Z,,
 0x006148b0,?RemoteCall@NetworkObjectManager@@QAEHHUNETMESSAGE@@PBVV2Peer@@@Z,,
 0x00614a30,?ObjectCall@NetworkObjectManager@@QAEHPAXHUNETMESSAGE@@PBVV2Peer@@@Z,,
-0x00614c30,?ObjectOwnerCall@NetworkObjectManager@@QAEHPAXHUNETMESSAGE@@@Z,,
+0x00614c30,?ObjectOwnerCall@NetworkObjectManager@@QAEHPAXHUNETMESSAGE@@@Z,,"Scheduling inside the second Prepend8 only: retail forms GetBytes() + read_offset with lea eax, [edi + esi] and stores the decremented read_offset after the pushes, keeping esi; ours stores read_offset first and adds in place (add esi, edi). The first Prepend8 and both Prepend16 match."
 0x006160b0,?ConstructObject@NetworkObjectManager@@QAEXPAUNetworkObject@@PAUNetPeerPush@1@@Z,,
 0x00616230,?Push@NetworkObjectManager@@QAEHPBUNetworkObject@@PAVNetReplicator@@AAUReplicatorData@@PAUNetPeerPush@1@@Z,,
 0x006165f0,?Receive@NetworkObjectManager@@UAEXUNETMESSAGE@@EABVV2Peer@@@Z,,
