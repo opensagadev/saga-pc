@@ -56,6 +56,9 @@
 #include "nu2api/numath/numtx.h"
 #include "nu2api/numath/nutrig.h"
 #include "nu2api/numath/nuvec.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 typedef struct grab_config_data_s { // size 0x4c
     f32 level_y_offset;             // 0x00
@@ -69,24 +72,16 @@ static void GrabberVuVecCopy(NUVEC4 *destination, const NUVEC4 *source) {
     destination->w = source->w;
 }
 
-static NUVEC4 GrabberVuVecMake(f32 x, f32 y, f32 z, f32 w) {
-    NUVEC4 v;
-    v.x = x;
-    v.y = y;
-    v.z = z;
-    v.w = w;
-    return v;
-}
-
 static void GrabberMtxSetRotationZ(NUMTX *m, NUANG a) {
     f32 cosz;
     f32 sinz;
-    NUVEC4 row;
 
     cosz = NU_COS_LUT(a);
     sinz = NU_SIN_LUT(a);
-    row = GrabberVuVecMake(cosz, sinz, 0.0f, 0.0f);
-    GrabberVuVecCopy(&m->rows[0], &row);
+    m->m00 = cosz;
+    m->m01 = sinz;
+    m->m02 = 0.0f;
+    m->m03 = 0.0f;
     m->m10 = -sinz;
     m->m11 = cosz;
     m->m12 = 0.0f;

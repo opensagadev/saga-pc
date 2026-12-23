@@ -1413,7 +1413,7 @@ address,symbol,size,ctype
 0x46ff00,_GizTorp_GetNumOutputs,6,i32 __cdecl(GIZMO *)
 0x46ff10,_GizTorpMachine_RegisterGizmo,254,
 0x470010,?GrabberVuVecCopy@@YAXPAUNUVEC4@@PBU1@@Z,23,
-0x470030,?GrabberVuVecMake@@YA?AUNUVEC4@@MMMM@Z,28,
+0x470030,legogame/grabber.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x470050,?GrabberMtxSetRotationZ@@YAXPAUnumtx_s@@H@Z,160,"static void (NUMTX *, NUANG)"
 0x4700f0,?GrabberMtxRotateX@@YAXPAUnumtx_s@@H@Z,217,"static void (NUMTX *, NUANG)"
 0x4701d0,?Grab_radius@@YAXPAUnufpar_s@@@Z,26,
@@ -37771,7 +37771,12 @@ address,symbol,size,ctype
 0x7f91a0,legogame/giztorpedo.cpp:_VuVec_Zero,16,const VuVec
 0x7f91b0,legogame/grabber.cpp:__bad_alloc_Message,4,const char *
 0x7f91b4,_GrabConfigData,76,
-0x7f9200,_dat_007f9200,96,u8[96]
+0x7f9200,legogame/grabber.cpp:_VuVec_X,16,const VuVec
+0x7f9210,legogame/grabber.cpp:_VuVec_Y,16,const VuVec
+0x7f9220,legogame/grabber.cpp:_VuVec_Z,16,const VuVec
+0x7f9230,legogame/grabber.cpp:_VuVec_Up,16,const VuVec
+0x7f9240,legogame/grabber.cpp:_VuVec_Down,16,const VuVec
+0x7f9250,legogame/grabber.cpp:_VuVec_Zero,16,const VuVec
 0x7f9260,legogame/hatmachine.cpp:__bad_alloc_Message,4,const char *
 0x7f9264,_dat_007f9264,8,u8[8]
 0x7f926c,_hatmachine_gizmotype_id,4,i32
