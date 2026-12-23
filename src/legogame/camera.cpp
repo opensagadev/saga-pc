@@ -648,7 +648,9 @@ void MoveGameCamera(GAMECAMERA *camera) {
                     NuVecSub(&(*pullback_direction), &position, &target);
                     (*pullback_direction).y = 0.0f;
                     NuVecNorm(&(*pullback_direction), &(*pullback_direction));
-                    if (vehicle_count > 0) {
+                    if (vehicle_count <= 0) {
+                        pullback = 0.0f;
+                    } else {
                         if (player_count == 2) {
                             if (vehicle_player[0] && vehicle_player[1]) {
                                 heading = player_yaw[0] + RotDiff(player_yaw[0], player_yaw[1]) / player_count;
@@ -669,8 +671,6 @@ void MoveGameCamera(GAMECAMERA *camera) {
                             abs(i) > 0x4000) {
                             pullback = (abs(i) - 0x4000) * (1.0f / 16384.0f);
                         }
-                    } else {
-                        pullback = 0.0f;
                     }
                     camera->pullback_target = SeekLinearF(camera->pullback_target, pullback, FRAMETIME);
                     camera->pullback = SeekValF(camera->pullback, camera->pullback_target, 3.0f);
