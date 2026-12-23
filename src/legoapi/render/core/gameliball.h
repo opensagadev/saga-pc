@@ -626,12 +626,10 @@ typedef struct TERRAIN_PLATFORM { // size 0x6c
             u32 rotating : 1;            // 0x4c:0
             u32 collided : 1;            // 0x4c:1
             u32 display_list_backed : 1; // 0x4c:2
-            u32 : 29;                    // 0x4c:3
         };
     }; // 0x4c
 
     i16 bounce_frames;   // 0x50
-    u8 pad_52[2];        // 0x52
     f32 bounce_impulse;  // 0x54
     f32 bounce_offset;   // 0x58
     f32 bounce_velocity; // 0x5c
