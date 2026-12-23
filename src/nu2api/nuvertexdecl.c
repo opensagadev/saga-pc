@@ -1,6 +1,0 @@
-#include "legoapi/items/collect/bolts.h"
-#include "nu2api/PCInput.h"
-#include "nu2api/VertexDeclarations.h"
-#include "nu2api/nu3d/nuvertexformat.h"
-#include "nu2api/nustencilshadows_PC.h"
-#include "nu2api/nuwin32/d3dCore.h"
