@@ -10571,15 +10571,17 @@ void ClassEditor::AddMenuItems(eduimenu_s *menu) {
 i32 CursorTool::Process(EdInputContext &input) {
     char name[128];
     char text[128];
+    VuVec &start = input.ray_start;
+    VuVec &direction = input.ray_direction;
     ClassObject hover;
     i32 extend = static_cast<i32>(input.GetHold(16)) != 0;
     __declspec(align(16)) VuVec end;
-    end.x = input.ray_direction.x + input.ray_start.x;
-    end.y = input.ray_direction.y + input.ray_start.y;
-    end.z = input.ray_direction.z + input.ray_start.z;
+    end.x = direction.x + start.x;
+    end.y = direction.y + start.y;
+    end.z = direction.z + start.z;
     i32 colour = NuRandInt();
     EdDrawBegin(0);
-    EdDrawLineSegment(&input.ray_start.xyz, &end.xyz, colour);
+    EdDrawLineSegment(&start.xyz, &end.xyz, colour);
     if (NewPrim != EDDRAW_PRIM_NONE) {
         if (NewPrim == EDDRAW_PRIM_LINES || NewPrim == EDDRAW_PRIM_TRIANGLES) {
             NuPrim3DEnd();
@@ -10591,12 +10593,15 @@ i32 CursorTool::Process(EdInputContext &input) {
     }
     ClassObject after;
     if (theClassEditor.selected_objects.count > 0) {
-        after = *theClassEditor.selected_objects.first;
+        ClassObjectListEntry *first = theClassEditor.selected_objects.first;
+        after.ed_class = first->ed_class;
+        after.object = first->object;
+        after.reference = first->reference;
     }
-    if (theClassEditor.FindNearestObject(input.ray_start, input.ray_direction, hover, 1)) {
+    if (theClassEditor.FindNearestObject(start, direction, hover, 1)) {
         theClassEditor.current_object = hover;
         if (input.GetPress(3) != 0.0f) {
-            theClassEditor.FindNearestObject(input.ray_start, input.ray_direction, hover, after, 1);
+            theClassEditor.FindNearestObject(start, direction, hover, after, 1);
             theClassEditor.SelectObject(hover, extend);
         }
         if (hover.GetAttributeData(2, EdType_String, name, sizeof(name))) {

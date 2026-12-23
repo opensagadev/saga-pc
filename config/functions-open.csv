@@ -515,7 +515,7 @@ address,name,tried,lead
 0x006d0240,?Save@LevelEditor@@QAEHXZ,,"Registers: retail keeps this in ebp, ours in ebx (registers.md, EBX against EBP), and the other callee-saved roles follow; every this access differs by register only"
 0x006d0a40,?ProcessMenu@PropertyTool@@QAEHAAUEdInputContext@@@Z,,
 0x006d0fe0,?SerialiseObjects@EdRegistry@@QAEXAAVEdStream@@PAU1@@Z,,
-0x006d2a20,?Process@CursorTool@@UAEHAAUEdInputContext@@@Z,,
+0x006d2a20,?Process@CursorTool@@UAEHAAUEdInputContext@@@Z,"Ray fields through VuVec references declared first (distance 15->7, then 0); after copied member by member (13; the struct copy or a ClassObject reference null-checks the base conversion, 6); one AddInfoText call on a chosen text (14, but worse once the rest fit: the two calls cross-jump). 97.87.",Only the after initialisation: retail stores reference=0 before the count test and sinks the ed_class/object zeros into the else path (jmp over it); ours stores all three zeros first.
 0x006d2cd0,?Process@ClassEditor@@UAEXAAUEdInputContext@@@Z,,
 0x006d3150,PcConfigureInputGraphicsCaps,,
 0x006d4070,?ExportConfig@PC_INPUT_RUNTIME@@QAEXHPAUPC_INPUT_CONFIG@@HHH@Z,"button kinds as nine == tests in retail order (2,3,1,7,4,5,6,12,13) instead of kind >= 1 && kind <= 7: 83.68 to 90.20; active == 3 stores kind == JOYSTICK_AXIS ? 2 : 3 and kind == MOUSE_AXIS ? 5 : 6 (retail setne/add): 92.56, both kept; active declared before axis: 92.55","Distance 0, same count. Retail loads button, active, axis before kind is tested and keeps button in a slot; ours loads active and axis after kind. Retail places the KEY arm after the joystick-button arm and cross-jumps it into the button arm's active test; ours the reverse"
