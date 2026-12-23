@@ -14021,7 +14021,6 @@ extern "C" {
         for (queued = 0; queued < PCDisplayMaterialDeleteCount; ++queued) {
             NUMTL *material = PCDisplayMaterialDeleteQueue[queued];
             NUDISPLAYLISTITEM *items;
-            NUSORTPRI *sort;
             i32 index;
             i32 key;
             i32 sort_index;
@@ -14081,19 +14080,7 @@ extern "C" {
                 }
             }
             if (--scene->sort_pris[sort_index].nmtls == 0) {
-                NUSORTPRI *previous = NULL;
-                NUSORTPRI *current = sort_list;
-                sort = &scene->sort_pris[sort_index];
-                while (current != sort) {
-                    previous = current;
-                    current = current->sys_next;
-                }
-                if (previous == NULL) {
-                    sort_list = sort->sys_next;
-                } else {
-                    previous->sys_next = sort->sys_next;
-                }
-                --nused_sort_pris;
+                DisplayRemoveSortPC(&scene->sort_pris[sort_index]);
                 for (i = sort_index; i < scene->sort_count - 1; ++i) {
                     scene->sort_pris[i] = scene->sort_pris[i + 1];
                 }
