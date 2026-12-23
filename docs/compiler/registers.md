@@ -933,6 +933,15 @@ where retail compares with an immediate and loads zero one block later: the `0x4
 one of the two places zero starts in retail's block. So look at every constant that is split in the same pass,
 not only at the uses of the misplaced one.
 
+**The order of several loads in one reload block** (`fldz` against `fld1` first, `fld [size]` before or after them)
+is the ascending candidate number of the pieces. The pieces are numbered in the order of the candidates they were cut
+from (function-scope locals, globals, block-scope locals, temporaries, constants), but each takes a number from the
+list of freed candidates first, last freed first, and a new number only when that list is empty. Freed before the
+first cut are the temporaries that were folded into their one use. `Hub_DrawFreePlaySelect` has five of them, the first
+five pieces use them up, and the loop-top loads come as size, dy, 0.0f, 1.0f; the original has 0.0f first. A
+longer list would allow that (not reproduced; open). Moving the constant in the source does not change this order,
+and naming a value once more (`selected`, `item`) adds no entry.
+
 ### Zero in a register: three sources, and what decides (round 81)
 
 A zero in a register comes from one of three places, and retail shows which:
