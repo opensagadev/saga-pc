@@ -1038,8 +1038,9 @@ void MoveGameCamera(GAMECAMERA *camera) {
 
         case GAMECAM_MODE_GUNSHIP: {
             f32 ahead_position;
+            LEVFLAG *flags = &LevFlag;
             // Start time on the gunship spline, then the position along it.
-            if (LevFlag.gunship.progress == GUNSHIP_PROGRESS_LATE) {
+            if (flags->gunship.progress == GUNSHIP_PROGRESS_LATE) {
                 scratch_value = CamTitlesBonusTime;
             } else {
                 scratch_value = 6.0f;
@@ -1047,7 +1048,7 @@ void MoveGameCamera(GAMECAMERA *camera) {
             scratch_value = (GamePlayTimer.time_elapsed + scratch_value) / 100.0f;
             ahead_position = scratch_value;
             if (scratch_value > CamTitlesSplineEnd) {
-                LevFlag.gunship.secondary = 1;
+                flags->gunship.secondary = 1;
                 scratch_value = CamTitlesSplineEnd;
             }
 
