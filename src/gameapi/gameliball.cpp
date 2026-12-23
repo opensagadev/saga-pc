@@ -12423,6 +12423,22 @@ extern "C" {
         }
     }
 
+    static void TerrainVuVecCopy(NUVEC4 &destination, const NUVEC4 &source) {
+        destination.x = source.x;
+        destination.y = source.y;
+        destination.z = source.z;
+        destination.w = source.w;
+    }
+
+    static NUVEC4 TerrainVuVecMake(f32 x, f32 y, f32 z, f32 w) {
+        NUVEC4 v;
+        v.x = x;
+        v.y = y;
+        v.z = z;
+        v.w = w;
+        return v;
+    }
+
     NUVEC *TerrainSkin(NUVEC *result, const TERRAIN_SKIN_INFO *info, const NUVEC *position, f32 weight, i32 mode) {
         NUVEC4 point;
         NUMTX matrix;
@@ -12445,18 +12461,15 @@ extern "C" {
                 if (weight > 1.0f) {
                     weight = 1.0f;
                 }
-                point.x = position->x;
-                point.y = position->y;
                 rows = info->sample_rows;
                 if (rows != NULL) {
                     // NOLINTNEXTLINE(bugprone-incorrect-roundings): snaps the weight to eighths.
                     weight = (i32)(weight * 8.0 + 0.5) * 0.125;
                 } else {
                     // NOLINTNEXTLINE(bugprone-incorrect-roundings): snaps the weight to tenths.
-                    weight = (i32)(weight * 10.0 + 0.5) / 10.0;
+                    weight = (f32)(i32)(weight * 10.0 + 0.5) / 10.0;
                 }
-                point.z = position->z - info->scale * weight;
-                point.w = 1.0f;
+                TerrainVuVecCopy(point, TerrainVuVecMake(position->x, position->y, position->z - info->scale * weight, 1.0f));
                 if (rows != NULL) {
                     i32 sample = (i32)(weight * -8.0);
                     matrix.m00 = rows[-sample].x;
