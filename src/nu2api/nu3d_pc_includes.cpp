@@ -867,13 +867,13 @@ static void fun_005f74c0(PC_GEOMETRY_BASIS_VECTOR &output, f32 x, f32 y, f32 z, 
     output.w = w;
 }
 
-static void fun_005f74e0(NUVEC &result, const NUVEC &a, const NUVEC &b) {
+static void fun_005f74e0(PC_GEOMETRY_BASIS_VECTOR &result, const PC_GEOMETRY_BASIS_VECTOR &a, const PC_GEOMETRY_BASIS_VECTOR &b) {
     result.x = a.x + b.x;
     result.y = a.y + b.y;
     result.z = a.z + b.z;
 }
 
-static void fun_005f7520(NUVEC &product, const NUVEC &a, f32 scale) {
+static void fun_005f7520(PC_GEOMETRY_BASIS_VECTOR &product, const PC_GEOMETRY_BASIS_VECTOR &a, f32 scale) {
     product.x = a.x * scale;
     product.y = a.y * scale;
     product.z = a.z * scale;
@@ -885,13 +885,13 @@ inline PC_GEOMETRY_BASIS_VECTOR::PC_GEOMETRY_BASIS_VECTOR(const NUVEC4 &vector) 
 
 inline PC_GEOMETRY_BASIS_VECTOR operator+(const PC_GEOMETRY_BASIS_VECTOR &a, const PC_GEOMETRY_BASIS_VECTOR &b) {
     PC_GEOMETRY_BASIS_VECTOR sum;
-    fun_005f74e0(sum.xyz, a.xyz, b.xyz);
+    fun_005f74e0(sum, a, b);
     return sum;
 }
 
 inline PC_GEOMETRY_BASIS_VECTOR operator*(const PC_GEOMETRY_BASIS_VECTOR &a, f32 scale) {
     PC_GEOMETRY_BASIS_VECTOR product;
-    fun_005f7520(product.xyz, a.xyz, scale);
+    fun_005f7520(product, a, scale);
     return product;
 }
 
@@ -929,13 +929,12 @@ extern "C" {
         NuVecMtxTransform(result, v, matrix);
     }
 
-    static void fun_005f76a0(NUVEC *output, const NUVEC *input, const NUMTX *matrix) {
-        f32 x = input->x * matrix->m00 + input->y * matrix->m10 + input->z * matrix->m20;
-        f32 y = input->x * matrix->m01 + input->y * matrix->m11 + input->z * matrix->m21;
-        f32 z = input->x * matrix->m02 + input->y * matrix->m12 + input->z * matrix->m22;
-        output->z = z;
-        output->x = x;
-        output->y = y;
+    static void fun_005f76a0(PC_GEOMETRY_BASIS_VECTOR &output, const PC_GEOMETRY_BASIS_VECTOR &input, const NUMTX &matrix) {
+        f32 x = (input.x * matrix.m00) + (input.y * matrix.m10) + (input.z * matrix.m20);
+        f32 y = (input.x * matrix.m01) + (input.y * matrix.m11) + (input.z * matrix.m21);
+        output.z = (input.x * matrix.m02) + (input.y * matrix.m12) + (input.z * matrix.m22);
+        output.x = x;
+        output.y = y;
     }
 
     static void PCSpecialTransposeMatrix(NUMTX *out, NUMTX *matrix) {
@@ -8569,28 +8568,32 @@ extern "C" {
             PC_GEOMETRY_BASIS_VECTOR point = input->rows[0];
             for (i32 j = 0; j < morph_count; ++j) {
                 NUVEC delta;
-                NuVecScale(&delta, &source->morph_deltas[j].vectors[i].xyz, morph->weight_words[j + 2]);
+                PC_GEOMETRY_BASIS_VECTOR *target = source->morph_deltas[j].vectors;
+                f32 weight = morph->weight_words[j + 2];
+                NuVecScale(&delta, &target[i].xyz, weight);
                 NuVecAdd(&point.xyz, &point.xyz, &delta);
             }
             NUMTX *matrices[3];
             matrices[0] = input->bones[0] < 0xff ? &palette[input->bones[0]] : &identity;
             matrices[1] = input->bones[1] < 0xff ? &palette[input->bones[1]] : &identity;
             matrices[2] = input->bones[2] < 0xff ? &palette[input->bones[2]] : &identity;
+            const NUVEC &weights = input->weights;
+            const PC_GEOMETRY_BASIS_VECTOR *rows = input->rows;
             PC_GEOMETRY_BASIS_VECTOR t0;
             PC_GEOMETRY_BASIS_VECTOR t1;
             PC_GEOMETRY_BASIS_VECTOR t2;
             NuVecMtxTransform(&t0.xyz, &point.xyz, matrices[0]);
             NuVecMtxTransform(&t1.xyz, &point.xyz, matrices[1]);
             NuVecMtxTransform(&t2.xyz, &point.xyz, matrices[2]);
-            PcGeometryTransforms[i].rows[0] = t0 * input->weights.x + t1 * input->weights.y + t2 * input->weights.z;
-            fun_005f76a0(&t0.xyz, &input->rows[1].xyz, matrices[0]);
-            fun_005f76a0(&t1.xyz, &input->rows[1].xyz, matrices[1]);
-            fun_005f76a0(&t2.xyz, &input->rows[1].xyz, matrices[2]);
-            PcGeometryTransforms[i].rows[1] = t0 * input->weights.x + t1 * input->weights.y + t2 * input->weights.z;
-            fun_005f76a0(&t0.xyz, &input->rows[2].xyz, matrices[0]);
-            fun_005f76a0(&t1.xyz, &input->rows[2].xyz, matrices[1]);
-            fun_005f76a0(&t2.xyz, &input->rows[2].xyz, matrices[2]);
-            PcGeometryTransforms[i].rows[2] = t0 * input->weights.x + t1 * input->weights.y + t2 * input->weights.z;
+            PcGeometryTransforms[i].rows[0] = t0 * weights.x + t1 * weights.y + t2 * weights.z;
+            fun_005f76a0(t0, rows[1], *matrices[0]);
+            fun_005f76a0(t1, rows[1], *matrices[1]);
+            fun_005f76a0(t2, rows[1], *matrices[2]);
+            PcGeometryTransforms[i].rows[1] = t0 * weights.x + t1 * weights.y + t2 * weights.z;
+            fun_005f76a0(t0, rows[2], *matrices[0]);
+            fun_005f76a0(t1, rows[2], *matrices[1]);
+            fun_005f76a0(t2, rows[2], *matrices[2]);
+            PcGeometryTransforms[i].rows[2] = t0 * weights.x + t1 * weights.y + t2 * weights.z;
         }
         return 1;
     }
