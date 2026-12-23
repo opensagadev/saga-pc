@@ -367,16 +367,6 @@
    "kind": "function"
   },
   {
-   "unit": "src/nu2api/nu3d_pc_includes.cpp",
-   "symbol": "??D@YA?AUPC_GEOMETRY_BASIS_VECTOR@@ABU0@M@Z",
-   "kind": "function"
-  },
-  {
-   "unit": "src/nu2api/nu3d_pc_includes.cpp",
-   "symbol": "??H@YA?AUPC_GEOMETRY_BASIS_VECTOR@@ABU0@0@Z",
-   "kind": "function"
-  },
-  {
    "unit": "src/nu2api/nu3d_includes.cpp",
    "symbol": "?VuVecSet@@YAXPAUVuVec@@MMMM@Z",
    "kind": "function"

@@ -234,16 +234,16 @@ extern "C" {
     };
 
     struct PC_GEOMETRY_BASIS_INPUT_RECORD { // size 0x40
-        PC_GEOMETRY_BASIS_VECTOR rows[3];   // 0x00
+        VuVec rows[3];                      // 0x00
         NUVEC weights;                      // 0x30
         u8 bones[3];                        // 0x3c
         u8 unknown_3f;                      // 0x3f
     };
 
-    struct PC_GEOMETRY_MORPH_DELTA {       // size 0xc
-        u32 unknown_00;                    // 0x0
-        u32 unknown_04;                    // 0x4
-        PC_GEOMETRY_BASIS_VECTOR *vectors; // 0x8
+    struct PC_GEOMETRY_MORPH_DELTA { // size 0xc
+        u32 unknown_00;              // 0x0
+        u32 unknown_04;              // 0x4
+        VuVec *vectors;              // 0x8
     };
 
     struct PC_GEOMETRY_MORPH_WEIGHTS { // size 0x4
@@ -289,7 +289,7 @@ extern "C" {
     } PC_GEOMETRY_GROUP;
 
     typedef struct PC_GEOMETRY_BASIS_MATRIX {
-        PC_GEOMETRY_BASIS_VECTOR rows[4];
+        VuVec rows[4];
     } PC_GEOMETRY_BASIS_MATRIX;
 }
 extern "C" PC_GEOMETRY_BASIS_MATRIX *PcGeometryTransforms;
@@ -868,13 +868,13 @@ static void fun_005f74c0(PC_GEOMETRY_BASIS_VECTOR &output, f32 x, f32 y, f32 z, 
     output.w = w;
 }
 
-static void fun_005f74e0(PC_GEOMETRY_BASIS_VECTOR &result, const PC_GEOMETRY_BASIS_VECTOR &a, const PC_GEOMETRY_BASIS_VECTOR &b) {
+static void fun_005f74e0(VuVec &result, const VuVec &a, const VuVec &b) {
     result.x = a.x + b.x;
     result.y = a.y + b.y;
     result.z = a.z + b.z;
 }
 
-static void fun_005f7520(PC_GEOMETRY_BASIS_VECTOR &product, const PC_GEOMETRY_BASIS_VECTOR &a, f32 scale) {
+static void fun_005f7520(VuVec &product, const VuVec &a, f32 scale) {
     product.x = a.x * scale;
     product.y = a.y * scale;
     product.z = a.z * scale;
@@ -884,15 +884,15 @@ inline PC_GEOMETRY_BASIS_VECTOR::PC_GEOMETRY_BASIS_VECTOR(const NUVEC4 &vector) 
     fun_005f74c0(*this, vector.x, vector.y, vector.z, vector.w);
 }
 
-inline PC_GEOMETRY_BASIS_VECTOR operator+(const PC_GEOMETRY_BASIS_VECTOR &a, const PC_GEOMETRY_BASIS_VECTOR &b) {
-    PC_GEOMETRY_BASIS_VECTOR sum;
-    fun_005f74e0(sum, a, b);
+inline VuVec VuVec::operator+(const VuVec &other) const {
+    VuVec sum;
+    fun_005f74e0(sum, *this, other);
     return sum;
 }
 
-inline PC_GEOMETRY_BASIS_VECTOR operator*(const PC_GEOMETRY_BASIS_VECTOR &a, f32 scale) {
-    PC_GEOMETRY_BASIS_VECTOR product;
-    fun_005f7520(product, a, scale);
+inline VuVec VuVec::operator*(f32 scale) const {
+    VuVec product;
+    fun_005f7520(product, *this, scale);
     return product;
 }
 
@@ -930,7 +930,7 @@ extern "C" {
         NuVecMtxTransform(result, v, matrix);
     }
 
-    static void fun_005f76a0(PC_GEOMETRY_BASIS_VECTOR &output, const PC_GEOMETRY_BASIS_VECTOR &input, const NUMTX &matrix) {
+    static void fun_005f76a0(VuVec &output, const VuVec &input, const NUMTX &matrix) {
         f32 x = (input.x * matrix.m00) + (input.y * matrix.m10) + (input.z * matrix.m20);
         f32 y = (input.x * matrix.m01) + (input.y * matrix.m11) + (input.z * matrix.m21);
         output.z = (input.x * matrix.m02) + (input.y * matrix.m12) + (input.z * matrix.m22);
@@ -3583,18 +3583,17 @@ extern "C" {
             for (u32 element = 0; element < group->element_count; ++element) {
                 PC_GEOMETRY_INPUT *input = &mesh->elements[group->first_element + element];
                 PC_GEOMETRY_OUTPUT *output = &PcGeometryOutput[*output_index];
-                PC_GEOMETRY_BASIS_VECTOR row0 = basis0->rows[0] * input->basis_weights.x + basis1->rows[0] * input->basis_weights.y +
-                                                basis2->rows[0] * input->basis_weights.z;
-                PC_GEOMETRY_BASIS_VECTOR row1 = basis0->rows[1] * input->basis_weights.x + basis1->rows[1] * input->basis_weights.y +
-                                                basis2->rows[1] * input->basis_weights.z;
-                PC_GEOMETRY_BASIS_VECTOR row2 = basis0->rows[2] * input->basis_weights.x + basis1->rows[2] * input->basis_weights.y +
-                                                basis2->rows[2] * input->basis_weights.z;
-                PC_GEOMETRY_BASIS_VECTOR cross;
-                i32 corner;
+                VuVec row0 = basis0->rows[0] * input->basis_weights.x + basis1->rows[0] * input->basis_weights.y +
+                             basis2->rows[0] * input->basis_weights.z;
+                VuVec row1 = basis0->rows[1] * input->basis_weights.x + basis1->rows[1] * input->basis_weights.y +
+                             basis2->rows[1] * input->basis_weights.z;
+                VuVec row2 = basis0->rows[2] * input->basis_weights.x + basis1->rows[2] * input->basis_weights.y +
+                             basis2->rows[2] * input->basis_weights.z;
+                VuVec cross;
                 PcVecCross(&cross.xyz, &row1.xyz, &row2.xyz);
                 if (input->skin_indices[0] >= 0 && geometry->matrix_count > 1) {
                     output->corners[0] = input->corners[0];
-                    for (corner = 1; corner < 4; ++corner) {
+                    for (i32 corner = 1; corner < 4; ++corner) {
                         NUVEC delta;
                         NuVecSub(&delta, &input->corners[corner].position, &input->corners[corner - 1].position);
                         output->corners[corner] = output->corners[corner - 1];
@@ -3609,20 +3608,20 @@ extern "C" {
                         }
                     }
                 } else {
-                    for (corner = 0; corner < 4; ++corner) {
+                    for (i32 corner = 0; corner < 4; ++corner) {
                         output->corners[corner] = input->corners[corner];
                     }
                 }
                 PC_GEOMETRY_TRANSFORM transform(row2.x, row2.y, row2.z, 0.0f, cross.x, cross.y, cross.z, 0.0f, row1.x, row1.y, row1.z, 0.0f,
                                                 row0.x, row0.y, row0.z, 1.0f);
-                for (corner = 0; corner < 4; ++corner) {
+                for (i32 corner = 0; corner < 4; ++corner) {
                     NuVecMtxTransform(&output->corners[corner].position, &output->corners[corner].position, &transform);
                 }
                 output->basis_axis.x = row1.x;
                 output->basis_axis.y = row1.y;
                 output->basis_axis.z = row1.z;
                 output->distance_squared = 0;
-                for (corner = 0; corner < 4; ++corner) {
+                for (i32 corner = 0; corner < 4; ++corner) {
                     output->corners[corner].w = input->output_w[corner];
                 }
                 ++*output_index;
@@ -8580,15 +8579,16 @@ extern "C" {
         for (u32 i = 0; i < (u32)source->record_count; ++i) {
             PC_GEOMETRY_BASIS_INPUT_RECORD *input = &source->records[i];
             if (morph_count == 0 && input->bones[0] == 0xff && input->bones[1] == 0xff && input->bones[2] == 0xff) {
-                PcGeometryTransforms[i].rows[0] = input->rows[0];
-                PcGeometryTransforms[i].rows[1] = input->rows[1];
-                PcGeometryTransforms[i].rows[2] = input->rows[2];
+                /* The rows are stored as plain vectors: VuVec has its own operator=. */
+                PcGeometryTransforms[i].rows[0].NUVEC4::operator=(input->rows[0]);
+                PcGeometryTransforms[i].rows[1].NUVEC4::operator=(input->rows[1]);
+                PcGeometryTransforms[i].rows[2].NUVEC4::operator=(input->rows[2]);
                 continue;
             }
-            PC_GEOMETRY_BASIS_VECTOR point = input->rows[0];
+            VuVec point = input->rows[0];
             for (i32 j = 0; j < morph_count; ++j) {
                 NUVEC delta;
-                PC_GEOMETRY_BASIS_VECTOR *target = source->morph_deltas[j].vectors;
+                VuVec *target = source->morph_deltas[j].vectors;
                 f32 weight = morph->weight_words[j + 2];
                 NuVecScale(&delta, &target[i].xyz, weight);
                 NuVecAdd(&point.xyz, &point.xyz, &delta);
@@ -8598,22 +8598,22 @@ extern "C" {
             matrices[1] = input->bones[1] < 0xff ? &palette[input->bones[1]] : &identity;
             matrices[2] = input->bones[2] < 0xff ? &palette[input->bones[2]] : &identity;
             const NUVEC &weights = input->weights;
-            const PC_GEOMETRY_BASIS_VECTOR *rows = input->rows;
-            PC_GEOMETRY_BASIS_VECTOR t0;
-            PC_GEOMETRY_BASIS_VECTOR t1;
-            PC_GEOMETRY_BASIS_VECTOR t2;
+            const VuVec *rows = input->rows;
+            VuVec t0;
+            VuVec t1;
+            VuVec t2;
             NuVecMtxTransform(&t0.xyz, &point.xyz, matrices[0]);
             NuVecMtxTransform(&t1.xyz, &point.xyz, matrices[1]);
             NuVecMtxTransform(&t2.xyz, &point.xyz, matrices[2]);
-            PcGeometryTransforms[i].rows[0] = t0 * weights.x + t1 * weights.y + t2 * weights.z;
+            PcGeometryTransforms[i].rows[0].NUVEC4::operator=(t0 * weights.x + t1 * weights.y + t2 * weights.z);
             fun_005f76a0(t0, rows[1], *matrices[0]);
             fun_005f76a0(t1, rows[1], *matrices[1]);
             fun_005f76a0(t2, rows[1], *matrices[2]);
-            PcGeometryTransforms[i].rows[1] = t0 * weights.x + t1 * weights.y + t2 * weights.z;
+            PcGeometryTransforms[i].rows[1].NUVEC4::operator=(t0 * weights.x + t1 * weights.y + t2 * weights.z);
             fun_005f76a0(t0, rows[2], *matrices[0]);
             fun_005f76a0(t1, rows[2], *matrices[1]);
             fun_005f76a0(t2, rows[2], *matrices[2]);
-            PcGeometryTransforms[i].rows[2] = t0 * weights.x + t1 * weights.y + t2 * weights.z;
+            PcGeometryTransforms[i].rows[2].NUVEC4::operator=(t0 * weights.x + t1 * weights.y + t2 * weights.z);
         }
         return 1;
     }
