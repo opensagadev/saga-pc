@@ -14051,7 +14051,7 @@ address,symbol,size,ctype
 0x6e683c,??0out_of_range@std@@QAE@ABV01@@Z,24,
 0x6e6854,?_Xinvarg@_String_base@std@@SAXXZ,63,
 0x6e6893,??0invalid_argument@std@@QAE@ABV01@@Z,24,
-0x6e68ab,_fun_006e68ab,1,
+0x6e68ab,__fpclear,1,
 0x6e68ac,__cfltcvt_init,96,
 0x6e690c,___setfflag,16,
 0x6e691c,__fpmath,30,
@@ -14070,7 +14070,8 @@ address,symbol,size,ctype
 0x6e6b46,__scprintf_p,17,
 0x6e6b57,__scprintf_l,22,
 0x6e6b6d,__scprintf_p_l,22,
-0x006e6b90,__ftol2_sse,28,
+0x006e6b90,__ftol2_sse,9,
+0x6e6b99,__ftol2_pentium4,19,
 0x6e6bac,__ftol2_sse_excpt,26,
 0x6e6bc6,__ftol2,117,
 0x6e6c40,_ceil,64,double __cdecl ceil(double value)
@@ -14096,7 +14097,12 @@ address,symbol,size,ctype
 0x006e7633,_free,142,void __cdecl (void *)
 0x6e76c1,_realloc,539,"void *__cdecl (void *, size_t); supplied pinned static CRT"
 0x6e78dc,__recalloc,121,
-0x6e7955,_printf,281,
+0x6e7955,_printf,175,
+0x6e7a04,__printf_l,22,
+0x6e7a1a,__printf_s_l,22,
+0x6e7a30,_printf_s,20,
+0x6e7a44,__printf_p_l,22,
+0x6e7a5a,__printf_p,20,
 0x6e7a6e,__set_printf_count_output,37,
 0x6e7a93,__get_printf_count_output,22,
 0x6e7aa9,__vsprintf_l,124,
@@ -14160,7 +14166,8 @@ address,symbol,size,ctype
 0x006e8e11,_srand,13,void __cdecl (unsigned int)
 0x006e8e1e,_rand,34,i32 __cdecl (void)
 0x6e8e40,_sin,64,
-0x006e8e80,__CIsin,79,f64 (x87 ST0 -> ST0)
+0x006e8e80,__CIsin,59,f64 (x87 ST0 -> ST0)
+0x6e8ebb,__CIsin_default,20,
 0x6e8ecf,__sin_default,154,
 0x6e8f70,_exp,60,
 0x6e8fac,__CIexp,59,
@@ -14178,8 +14185,8 @@ address,symbol,size,ctype
 0x6e92e0,__CIpow,59,CRT x87 double exponent/base inputs
 0x6e931b,__CIpow_default,25,
 0x6e9334,__pow_default,502,
-0x006e9530,__CIsqrt,20,f32 __cdecl (f64)
-0x6e9544,_fun_006e9544,166,
+0x006e9530,__CIsqrt,186,f32 __cdecl (f64)
+0x6e9544,_sqrt,,
 0x6e95f0,libcmt#00392:_swap,40,
 0x6e9620,libcmt#00392:_shortsort,135,
 0x6e96b0,_qsort,679,"void __cdecl (void *, size_t, size_t, int (__cdecl *)(const void *, const void *))"
@@ -14515,8 +14522,7 @@ address,symbol,size,ctype
 0x6f3d0c,libcmt#00583:_write_string,74,
 0x6f3d56,__output_s_l,2480,
 0x6f4706,__fcloseall,159,
-0x6f47b0,_fun_006f47b0,5,
-0x6f47b5,_fun_006f47b5,11,
+0x6f47b0,libcmt#00601:$$000000,16,
 0x6f47c0,_strchr,190,
 0x6f47c6,___from_strstr_to_strchr,,
 0x6f487e,?_Type_info_dtor@type_info@@CAXPAV1@@Z,112,
@@ -14583,7 +14589,7 @@ address,symbol,size,ctype
 0x6f6b07,__startOneArgErrorHandling,60,
 0x6f6b50,__CIexp_pentium4,704,
 0x6f6b68,__exp_pentium4,,
-0x6f6e10,_fun_006f6e10,17,
+0x6f6e10,libcmt#00860:$$000000,17,
 0x6f6e21,__fFEXP,103,
 0x6f6e88,__rtinfpopse,2,
 0x6f6e8a,__rtinfnpopse,16,
@@ -14682,8 +14688,8 @@ address,symbol,size,ctype
 0x6fa9f1,__getmbcp,60,
 0x6faa2d,__setmbcp,410,
 0x6fabc7,___initmbctable,30,
-0x6fabe5,_fun_006fabe5,6,
-0x6fabeb,_fun_006fabeb,6,
+0x6fabe5,____setlc_active_func,6,
+0x6fabeb,____unguarded_readlc_active_add_func,6,
 0x6fabf1,___freetlocinfo,320,
 0x6fad31,___addlocaleref,134,
 0x6fadb7,___removelocaleref,140,
@@ -36658,8 +36664,10 @@ address,symbol,size,ctype
 0x7ecf00,libcmt#00467:__sehtable$___tmainCRTStartup,40,
 0x7ecf28,libcmt#00158:__sehtable$_V6_HeapAlloc,28,
 0x7ecf44,_dat_007ecf44,4,u8[4]
+0x7ecf48,libcmt#00149:__sehtable$_free,,
 0x7ecf68,libcmt#00160:__sehtable$_realloc,28,
 0x7ecf84,_dat_007ecf84,4,u8[4]
+0x7ecf88,libcmt#00522:__sehtable$_printf,,
 0x7ecfa8,libcmt#00549:__sehtable$_vfprintf_helper,28,
 0x7ecfc8,libcmt#00483:__sehtable$_fputc,28,
 0x7ecfe8,libcmt#00483:__sehtable$_putc,28,
@@ -36668,6 +36676,7 @@ address,symbol,size,ctype
 0x7ed048,libcmt#00509:__sehtable$_fseek,28,
 0x7ed068,libcmt#00504:__sehtable$__fsopen,28,
 0x7ed084,_dat_007ed084,4,u8[4]
+0x7ed088,libcmt#00515:__sehtable$_fwrite,,
 0x7ed0a8,libcmt#00502:__sehtable$_flsall,40,
 0x7ed0d0,libcmt#00502:__sehtable$_fflush,28,
 0x7ed0f0,libcmt#00512:__sehtable$_ftell,28,
@@ -41077,6 +41086,7 @@ address,symbol,size,ctype
 0x829860,__half,8,
 0x829868,libcmt#00893:POW_name,4,
 0x82986c,_dat_0082986c,4,u8[4]
+0x829870,libcmt#00894:_NAME_,,
 0x829878,_dat_00829878,4,const char *
 0x0082987c,??_R0?AVbad_cast@std@@@8,27,
 0x00829898,??_R0?AVbad_typeid@std@@@8,29,
@@ -45826,6 +45836,8 @@ address,symbol,size,ctype
 0x29a99c8,_APITrans_Mtl,8,NUMTL *[2]
 0x029a99d0,_APIObjPlaySfxByIdFn,4,"void (__cdecl *)(i32, NUVEC *)"
 0x29a99e0,_NuFmvTexture,96,NU_FMV_TEXTURE
+0x29a9b20,___setlc_active,,
+0x29a9b24,___unguarded_readlc_active,,
 0x29a9b28,__debugger_hook_dummy,,u32[1]
 0x29a9b30,___sbh_cntHeaderList,,
 0x29a9b34,___sbh_pHeaderList,,

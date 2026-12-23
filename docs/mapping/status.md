@@ -77,7 +77,7 @@ Every row that bounded or named a previously unmapped `.text` range is recorded 
 | Class | Evidence |
 | --- | --- |
 | owner extension | the mapped function's own branches or jump tables reach past its mapped end (`unmapped.py --functions`, `--write owner-extents`) |
-| `libmatch` | masked bytes of a pinned runtime member, placed by object order, by tiling between placed neighbours of the same member, or where its relocations point at names the map already binds; byte-exact after relocation |
+| `libmatch` | masked bytes of a pinned runtime member, placed by object order, by tiling between placed neighbours of the same member (or from the mapped code before its first one), or where its relocations point at names the map already binds; byte-exact after relocation |
 | `copy` | byte-identical (near calls masked) to a known header-static helper (`VuVecMake`, `Fabs`, `VuVecCopy`, `NuFdiv`, ...); named per compiland |
 | `compiler` | `.CRT$XC` initializers and the `atexit` destructors they register; `??__E`/`??__F` names where the stub passes its object as `this` |
 | `sibling` | the sibling build has one function of that name between the same named neighbours of the same file, and at least one content signal agrees; C++ compilands get proposals only |
