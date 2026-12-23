@@ -50,6 +50,13 @@ So more `ret` in retail than in ours means an enclosing `if` with one return whe
 returns, and fewer means the reverse (sharpens I17 and I58; `Action_SetPath` exact at the first
 compile).
 
+The one return behind a loop also decides the constant at the loop's latch. Retail ends the loop with
+`mov eax, 1 / sub [count], eax / jne top`, returns 1 without loading it again, and sends the failed guards
+and the loop's entry test to a separate `mov eax, 1 / jmp` that enters the same epilogue. That is one
+`return 1;` with **every** guard, the first one included, nested around the loop: the copy behind the latch
+then shares a constant piece with the `sub`. With only the first or only the second guard nested the latch
+stays `sub [count], 1` (`Action_CreateSplineCreatures`, exact).
+
 A `bool` function that returns `xor eax, eax` / `mov eax, 1` (and its callers test `al`) returns the
 value of an `&&`, `||` or comparison, which VC8 types `int`; `return true;` / `return false;` give
 `xor al, al` / `mov al, 1`. A search loop with `if (...) { if (x == K) break; return true; }` was a
