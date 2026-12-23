@@ -13719,29 +13719,29 @@ extern "C" {
             TERRAIN_SCAN_WORD *entry = scan + 1;
             for (i = scan->header.shape_count; i > 0; --i, ++entry) {
                 TERRAIN_POLYGON_INFO *surface = entry->shape;
+                facing = 0;
                 if (surface->normals[1].y > 65535.0) {
                     /* Triangle: a single plane. */
                     if (surface->normals[0].y > 0.0f) {
-                        if (!InsideLineF(x, z, surface->vertices[1].x, surface->vertices[1].z, surface->vertices[0].x,
-                                         surface->vertices[0].z) ||
-                            !InsideLineF(x, z, surface->vertices[0].x, surface->vertices[0].z, surface->vertices[2].x,
-                                         surface->vertices[2].z) ||
-                            !InsideLineF(x, z, surface->vertices[2].x, surface->vertices[2].z, surface->vertices[1].x,
-                                         surface->vertices[1].z)) {
-                            continue;
+                        if (InsideLineF(x, z, surface->vertices[1].x, surface->vertices[1].z, surface->vertices[0].x,
+                                        surface->vertices[0].z) &&
+                            InsideLineF(x, z, surface->vertices[0].x, surface->vertices[0].z, surface->vertices[2].x,
+                                        surface->vertices[2].z) &&
+                            InsideLineF(x, z, surface->vertices[2].x, surface->vertices[2].z, surface->vertices[1].x,
+                                        surface->vertices[1].z)) {
+                            facing = 1;
                         }
-                        facing = 1;
                     } else if (surface->normals[0].y < 0.0f) {
-                        if (!InsideLineF(x, z, surface->vertices[0].x, surface->vertices[0].z, surface->vertices[1].x,
-                                         surface->vertices[1].z) ||
-                            !InsideLineF(x, z, surface->vertices[2].x, surface->vertices[2].z, surface->vertices[0].x,
-                                         surface->vertices[0].z) ||
-                            !InsideLineF(x, z, surface->vertices[1].x, surface->vertices[1].z, surface->vertices[2].x,
-                                         surface->vertices[2].z)) {
-                            continue;
+                        if (InsideLineF(x, z, surface->vertices[0].x, surface->vertices[0].z, surface->vertices[1].x,
+                                        surface->vertices[1].z) &&
+                            InsideLineF(x, z, surface->vertices[2].x, surface->vertices[2].z, surface->vertices[0].x,
+                                        surface->vertices[0].z) &&
+                            InsideLineF(x, z, surface->vertices[1].x, surface->vertices[1].z, surface->vertices[2].x,
+                                        surface->vertices[2].z)) {
+                            facing = 2;
                         }
-                        facing = 2;
-                    } else {
+                    }
+                    if (facing == 0) {
                         continue;
                     }
                     /* The height of the chosen plane under the point; keep the nearest floor below and roof above. */
@@ -13778,38 +13778,35 @@ extern "C" {
                     if (surface->normals[0].y > 0.0f) {
                         side = InsideLineF(x, z, surface->vertices[2].x, surface->vertices[2].z, surface->vertices[1].x,
                                            surface->vertices[1].z);
-                        if (side != 0) {
-                            if (!InsideLineF(x, z, surface->vertices[1].x, surface->vertices[1].z, surface->vertices[0].x,
-                                             surface->vertices[0].z) ||
-                                !InsideLineF(x, z, surface->vertices[0].x, surface->vertices[0].z, surface->vertices[2].x,
-                                             surface->vertices[2].z)) {
-                                continue;
-                            }
-                        } else if (!InsideLineF(x, z, surface->vertices[3].x, surface->vertices[3].z, surface->vertices[1].x,
-                                                surface->vertices[1].z) ||
-                                   !InsideLineF(x, z, surface->vertices[2].x, surface->vertices[2].z, surface->vertices[3].x,
-                                                surface->vertices[3].z)) {
-                            continue;
+                        if ((side != 0 &&
+                             InsideLineF(x, z, surface->vertices[1].x, surface->vertices[1].z, surface->vertices[0].x,
+                                         surface->vertices[0].z) &&
+                             InsideLineF(x, z, surface->vertices[0].x, surface->vertices[0].z, surface->vertices[2].x,
+                                         surface->vertices[2].z)) ||
+                            (side == 0 &&
+                             InsideLineF(x, z, surface->vertices[3].x, surface->vertices[3].z, surface->vertices[1].x,
+                                         surface->vertices[1].z) &&
+                             InsideLineF(x, z, surface->vertices[2].x, surface->vertices[2].z, surface->vertices[3].x,
+                                         surface->vertices[3].z))) {
+                            facing = 1;
                         }
-                        facing = 1;
                     } else if (surface->normals[0].y < 0.0f) {
                         side = InsideLineF(x, z, surface->vertices[1].x, surface->vertices[1].z, surface->vertices[2].x,
                                            surface->vertices[2].z);
-                        if (side != 0) {
-                            if (!InsideLineF(x, z, surface->vertices[0].x, surface->vertices[0].z, surface->vertices[1].x,
-                                             surface->vertices[1].z) ||
-                                !InsideLineF(x, z, surface->vertices[2].x, surface->vertices[2].z, surface->vertices[0].x,
-                                             surface->vertices[0].z)) {
-                                continue;
-                            }
-                        } else if (!InsideLineF(x, z, surface->vertices[1].x, surface->vertices[1].z, surface->vertices[3].x,
-                                                surface->vertices[3].z) ||
-                                   !InsideLineF(x, z, surface->vertices[3].x, surface->vertices[3].z, surface->vertices[2].x,
-                                                surface->vertices[2].z)) {
-                            continue;
+                        if ((side != 0 &&
+                             InsideLineF(x, z, surface->vertices[0].x, surface->vertices[0].z, surface->vertices[1].x,
+                                         surface->vertices[1].z) &&
+                             InsideLineF(x, z, surface->vertices[2].x, surface->vertices[2].z, surface->vertices[0].x,
+                                         surface->vertices[0].z)) ||
+                            (side == 0 &&
+                             InsideLineF(x, z, surface->vertices[1].x, surface->vertices[1].z, surface->vertices[3].x,
+                                         surface->vertices[3].z) &&
+                             InsideLineF(x, z, surface->vertices[3].x, surface->vertices[3].z, surface->vertices[2].x,
+                                         surface->vertices[2].z))) {
+                            facing = 2;
                         }
-                        facing = 2;
-                    } else {
+                    }
+                    if (facing == 0) {
                         continue;
                     }
                     /* The height of the chosen plane under the point; keep the nearest floor below and roof above. */
