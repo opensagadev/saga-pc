@@ -430,9 +430,10 @@ void GameAnimSet_JumpToAnimPos(GAMEANIMSET *set, f32 position) {
     for (object = set->objects; object != NULL; object = object->next) {
         if (object->instance_animation != NULL && object->animation != NULL) {
             object->instance_animation->playing = 0;
-            object->instance_animation->ltime = (object->end_frame - object->start_frame) * position + object->start_frame;
+            f64 frame = (object->end_frame - object->start_frame) * position + object->start_frame;
+            object->instance_animation->ltime = frame;
             direction = object->start_frame > object->end_frame ? -1.0f : 1.0f;
-            if (object->end_frame * direction < object->instance_animation->ltime * direction) {
+            if (object->instance_animation->ltime * direction > object->end_frame * direction) {
                 object->instance_animation->ltime = object->end_frame;
             }
             if (object->instance_animation->ltime * direction < object->start_frame * direction) {
