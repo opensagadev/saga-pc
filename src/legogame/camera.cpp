@@ -813,7 +813,6 @@ void MoveGameCamera(GAMECAMERA *camera) {
                     }
                     GameCam_Blend(GameCam, 0.75f, 0.0f, 0);
                 } else {
-                    i32 near_walker = 0;
                     if ((SPEEDERCHASEA_LDATA != NULL && WORLD->current_level == SPEEDERCHASEA_LDATA) ||
                         (ENDORBATTLEC_LDATA != NULL && WORLD->current_level == ENDORBATTLEC_LDATA)) {
                         Players_AveragePos(&scratch, NULL);
@@ -844,10 +843,9 @@ void MoveGameCamera(GAMECAMERA *camera) {
                             position.y += scratch_value * landspeeder_lookahead;
                             position.x += mode_scratch.x;
                             position.z += mode_scratch.z;
-                            near_walker = landspeeder_lookahead != 0.0f;
                         }
                     }
-                    if (!near_walker && id_DEWBACK != -1) {
+                    if (landspeeder_lookahead == 0.0f && id_DEWBACK != -1) {
                         if (FindNearestGameObject(&position, NULL, 0, CamWalkerRadius, 0.0f, -1, id_DEWBACK, -1, &walker_distance_sq, 0,
                                                   NULL) != NULL) {
                             scratch_value = 1.0f - NuFsqrt(walker_distance_sq) / CamDewbackRadius;
@@ -867,13 +865,13 @@ void MoveGameCamera(GAMECAMERA *camera) {
                     NuVecSub(&mode_scratch, &rail_position, &scratch);
                     magnitude = NuVecMagSqr(&mode_scratch);
                     // How far the camera has left the rail.
-                    if (player2 == NULL) {
+                    if (player2 != NULL) {
+                        scratch_value = 0.0f;
+                    } else {
                         scratch_value = magnitude / 125.0f;
                         if (scratch_value > 0.75f) {
                             scratch_value = 0.6f;
                         }
-                    } else {
-                        scratch_value = 0.0f;
                     }
                     scale = 1.0f + NU_SIN_LUT(((i32)(scratch_value * 16384.0f + 32768.0f + 16384.0f)));
                     NuVecScale(&mode_scratch, &mode_scratch, scale);
@@ -961,7 +959,7 @@ void MoveGameCamera(GAMECAMERA *camera) {
             f32 speed;
             f32 distance;
             distance = CameraFabs(ViewCam.distance);
-            speed = distance * testmovef * FRAMETIME;
+            speed = testmovef * distance * FRAMETIME;
             if (ViewCam.gamepad != NULL) {
                 offset.x = (left_x * 127.5f) * speed;
                 offset.y = ((f32)(((u32)(ViewCam.gamepad->bound_pad->analog_l1)))) * speed;
@@ -1072,7 +1070,7 @@ void MoveGameCamera(GAMECAMERA *camera) {
                     ++shared_count;
                     scratch.x = Player[i]->collision_position.x - target.x;
                     scratch.z = Player[i]->collision_position.z - target.z;
-                    projection = scratch.z * direction.z + scratch.x * direction.x;
+                    projection = direction.z * scratch.z + direction.x * scratch.x;
                     mode_scratch.x = direction.x * projection + mode_scratch.x;
                     mode_scratch.z = projection * direction.z + mode_scratch.z;
                 }
