@@ -2301,10 +2301,12 @@ extern "C" {
                 levels = mips + 1;
                 size = 0;
                 do {
-                    size += NuTexPixelBits(bitmap->type) * height * width / 8;
+                    i32 level_size = NuTexImageSize(bitmap->type, height, width);
                     width >>= 1;
                     height >>= 1;
-                } while (--levels > 0);
+                    levels--;
+                    size += level_size;
+                } while (levels != 0);
                 bitmap->data = (u8 *)NuAlloc(size, "d:\\projects\\game_saga\\nu2api.saga\\nu3d\\pc\\nutex_pc.cpp", 0x195);
                 if (palette_size != 0) {
                     bitmap->palette = (u8 *)NuAlloc(palette_size, "d:\\projects\\game_saga\\nu2api.saga\\nu3d\\pc\\nutex_pc.cpp", 0x198);
