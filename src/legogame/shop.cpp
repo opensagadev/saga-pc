@@ -1713,8 +1713,8 @@ void DrawSubItems(void) {
     f32 item_scale;
     f32 normal_push;
     f32 scale;
-    f32 ypush;
-    shopitem_s *items;
+    f32 ypush = 0.0f;
+    shopitem_s *items = NULL;
     shopitem_s *item;
     NUVEC *positions;
     i32 *shelf_ids;
