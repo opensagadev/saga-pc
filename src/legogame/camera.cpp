@@ -1108,19 +1108,20 @@ void MoveGameCamera(GAMECAMERA *camera) {
         position.z += 0.05f * NU_SIN_LUT(((u16)(((i32)(NuFmod(GameTimer.time_elapsed, 7.183f) / 7.183f * 65536.0f)))));
     }
     if (camera->mode == previous_mode) {
-        if (previous_sock_position.sock_index == -1 || camera->sock_position.sock_index == -1) {
-            if (previous_sock_position.sock_index != camera->sock_position.sock_index && WORLD->current_level != DOGFIGHTA_LDATA) {
-                GameCam_Blend(camera, 1.0f, 0.0f, 1);
-            }
-        } else if (camera->sock_position.candidate_count != previous_sock_position.candidate_count ||
-                   camera->sock_position.sock_index != previous_sock_position.sock_index) {
+        if (previous_sock_position.sock_index != -1 && camera->sock_position.sock_index != -1 &&
+            (camera->sock_position.candidate_count != previous_sock_position.candidate_count ||
+             camera->sock_position.sock_index != previous_sock_position.sock_index)) {
             GameCam_Blend(camera, blend_duration, 0.0f, 1);
+        } else if (camera->sock_position.sock_index != previous_sock_position.sock_index &&
+                   (WORLD->current_level != DOGFIGHTA_LDATA ||
+                    (previous_sock_position.sock_index != -1 && camera->sock_position.sock_index != -1))) {
+            GameCam_Blend(camera, 1.0f, 0.0f, 1);
         }
     }
     if (camera->reset_blend != 0) {
         camera->blend_destination_position = position;
-        camera->reset_blend = 0;
         camera->blend_destination_target = target;
+        camera->reset_blend = 0;
     }
     blend = 0.0f, angle_blend = 0.0f;
     if (camera->blend_time < camera->blend_duration) {
