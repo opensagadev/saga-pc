@@ -1023,11 +1023,12 @@ void NuMtxPreScaleU(NUMTX *m, f32 s) {
     m->m22 *= s;
 }
 
-NUVEC *NuMtxGetScale(NUVEC *out, NUMTX *matrix) {
-    out->x = NuFsqrt(matrix->m00 * matrix->m00 + matrix->m01 * matrix->m01 + matrix->m02 * matrix->m02);
-    out->y = NuFsqrt(matrix->m10 * matrix->m10 + matrix->m11 * matrix->m11 + matrix->m12 * matrix->m12);
-    out->z = NuFsqrt(matrix->m20 * matrix->m20 + matrix->m21 * matrix->m21 + matrix->m22 * matrix->m22);
-    return out;
+NUVEC NuMtxGetScale(NUMTX *matrix) {
+    NUVEC scale;
+    scale.x = NuFsqrt(matrix->m00 * matrix->m00 + matrix->m01 * matrix->m01 + matrix->m02 * matrix->m02);
+    scale.y = NuFsqrt(matrix->m10 * matrix->m10 + matrix->m11 * matrix->m11 + matrix->m12 * matrix->m12);
+    scale.z = NuFsqrt(matrix->m20 * matrix->m20 + matrix->m21 * matrix->m21 + matrix->m22 * matrix->m22);
+    return scale;
 }
 
 void NuMtxPreScale(NUMTX *m, NUVEC *s) {
@@ -2650,6 +2651,10 @@ extern "C" {
         *output = *input;
     }
 
+    static void fun_005b2f90(__m128 *output, const __m128 *input) {
+        *output = _mm_sub_ps(_mm_setzero_ps(), *input);
+    }
+
     static f32 fun_005b2fb0(const __m128 *left, const __m128 *right) {
         __m128 products = _mm_mul_ps(*right, *left);
         __m128 sum = _mm_add_ps(_mm_shuffle_ps(products, products, 0x4e), products);
@@ -2685,7 +2690,7 @@ void VuQuatSlerpFast(NUQUAT *out, NUQUAT *from, NUQUAT *to, f32 t) {
 
     if (dot < 0.0f) {
         dot = -dot;
-        end = _mm_sub_ps(_mm_setzero_ps(), target);
+        fun_005b2f90(&end, &target);
     } else {
         fun_005b2f80(&end, &target);
     }

@@ -1,3 +1,4 @@
+#include <new>
 #include "gameapi/edtools/edfile.h"
 #include "legoapi/gizmo/base/gizactions.h"
 #include "legoapi/gizmo/base/gizflow.h"
@@ -19,6 +20,9 @@
 #include "nu2api/numath/nuvec.h"
 #include <stdio.h>
 #include "legoapi/menus/screens/gamestatus_lsw.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* The gizmo type name report. Its print is compiled out of the shipped build; what is left stores through a pointer to its own local,
  * which emits nothing but keeps every call. */
@@ -973,8 +977,12 @@ void LoadGizmoSys(void *system_ptr, void *world, char *config_file) {
                 GizmoNameDiagnostic(gizmo_name);
                 data_length = EdFileReadInt();
                 type_id = GizmoGetTypeIDByName(system, gizmo_name);
-                if (type_id >= 0 && data_length > 0 && type_id < gizmotypes->count && gizmotypes->types[type_id].fns.load_fn != NULL &&
-                    gizmotypes->types[type_id].fns.load_fn(world, system->sets[type_id].data) != 0) {
+                i32 loaded = 0;
+                if (type_id >= 0 && data_length > 0 && type_id < gizmotypes->count && gizmotypes->types[type_id].fns.load_fn != NULL) {
+                    GIZMOSET *set = &system->sets[type_id];
+                    loaded = gizmotypes->types[type_id].fns.load_fn(world, set->data);
+                }
+                if (loaded != 0) {
                     GizmoNameDiagnostic(gizmo_name);
                 } else {
                     GizmoNameDiagnostic(gizmo_name);

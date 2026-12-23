@@ -35,6 +35,9 @@
 #include "legoapi/legoapi_types.h"
 #include "legoapi/world/levels/levels.h"
 #include "nu2api/nucore/nuerror.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" {
     /* PC-only state for the critical-section wrappers; their higher-level names
@@ -285,11 +288,11 @@ extern "C" {
     }
 
     NULSTHDR *bgproc_procinfo_pool = 0;
-    static BGPROCINFO *bgproc_active = 0;
+    static volatile BGPROCINFO *bgproc_active = 0;
 
     BGPROCINFO *bgGetProcActive(void) {
         if (bgproc_active != NULL) {
-            return bgproc_active;
+            return (BGPROCINFO *)bgproc_active;
         }
         return (BGPROCINFO *)NuLstGetNext(bgproc_procinfo_pool, NULL);
     }
@@ -303,9 +306,10 @@ extern "C" {
         EnterCriticalSection(&bgproc_critical_section);
         info = (BGPROCINFO *)NuLstAllocTail(bgproc_procinfo_pool);
         if (info != NULL) {
-            info->work_finished = info->work_started = 0;
             info->do_fn = do_fn;
             info->ack_fn = ack_fn;
+            info->work_started = 0;
+            info->work_finished = 0;
             var = (BGVAR *)info->data;
             info->vars = var;
             string_end = (u8 *)&info->vars;
@@ -362,10 +366,10 @@ extern "C" {
         EnterCriticalSection(&bgproc_critical_section);
         info = (BGPROCINFO *)NuLstAllocTail(bgproc_procinfo_pool);
         if (info != NULL) {
-            info->work_started = 0;
-            info->work_finished = 0;
             info->do_fn = do_fn;
             info->ack_fn = ack_fn;
+            info->work_started = 0;
+            info->work_finished = 0;
             info->vars = NULL;
             info->var_count = 0;
             if (data != NULL && data_size != 0) {
@@ -397,10 +401,10 @@ extern "C" {
             if (bgproc_active != NULL) {
                 bgproc_active->work_started = 1;
                 if (bgproc_active->do_fn != NULL) {
-                    bgproc_active->do_fn(bgproc_active);
+                    bgproc_active->do_fn((BGPROCINFO *)bgproc_active);
                 }
                 if (bgproc_active->ack_fn != NULL) {
-                    bgproc_active->ack_fn(bgproc_active);
+                    bgproc_active->ack_fn((BGPROCINFO *)bgproc_active);
                 }
             }
             EnterCriticalSection(&bgproc_critical_section);
@@ -862,15 +866,14 @@ extern "C" {
 
     void NuTimeGetTicksPS(u32 *low, i32 *high) {
         LARGE_INTEGER counter;
-        i64 elapsed;
         QueryPerformanceCounter(&counter);
         if (counter.QuadPart > NuTime_TickBase) {
-            elapsed = counter.QuadPart - NuTime_TickBase;
+            counter.QuadPart -= NuTime_TickBase;
         } else {
-            elapsed = (counter.QuadPart - NuTime_TickBase) + 0x7fffffffffffffffLL;
+            counter.QuadPart += 0x7fffffffffffffffLL - NuTime_TickBase;
         }
-        *low = (u32)elapsed;
-        *high = (i32)(elapsed >> 32);
+        *low = (u32)counter.QuadPart;
+        *high = (i32)(counter.QuadPart >> 32);
     }
 
     i64 NuTime_PerformanceFrequency = 0;

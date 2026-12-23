@@ -42,7 +42,6 @@ extern "C" {
     extern i16 id_ANAKINJEDI;
     extern const char ShieldHitSfx[9];
     extern const char ShieldFlickerSfx[13];
-    extern i32 KillPartsPreviousVariant;
     extern f32 KillPartsTieTrailScale;
     extern NUVEC KillPartsTieSpinTranslation;
     extern NUVEC GAMEOBJECT_ROTATION_BUGGY_OFFSETS[4];

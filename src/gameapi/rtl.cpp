@@ -36,6 +36,25 @@
 #include <new>
 #include <stdio.h>
 #include <string.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
+
+extern "C" {
+    /* Endian swap of a loaded light file and the report of a debug menu that could not be made. Both
+     * are compiled out on PC, like bgProcDataOversize; the callers know they preserve all registers. */
+    void rtlSwapSetEndianess(...) {
+        i32 length;
+        i32 *out = &length;
+        *out = 0;
+    }
+
+    void RtlUiCreateFailed(...) {
+        i32 length;
+        i32 *out = &length;
+        *out = 0;
+    }
+}
 
 /* The real-time light unit, one C++ compiland: the light sets, fog volumes and burnouts with their
  * editor, and the EdClassInterface glue for lights (RTLHelper) and fog (FogHelper). The C entry
@@ -195,6 +214,10 @@ FogHelper theFogHelper;
  * (0x80000002 up) instead of a byte offset. */
 class EdRefRTL : public EdRef {
   public:
+    static void *operator new(size_t size) {
+        return theMemoryManager.AllocPool(size, 1);
+    }
+
     EdRefRTL(char *type_name, char *member_name, i32 offset, i32 member_size, i32 member_attributes, EdControl *member_control)
         : EdRef(type_name, member_name, offset, member_size, member_attributes, member_control, 0) {
     }
@@ -217,6 +240,10 @@ extern "C" {
  * vectors, alphas and the low-quality density as 0..1 against 128. */
 class EdRefFog : public EdRef {
   public:
+    static void *operator new(size_t size) {
+        return theMemoryManager.AllocPool(size, 1);
+    }
+
     EdRefFog(char *type_name, char *member_name, i32 offset, i32 member_size, i32 member_attributes, EdControl *member_control)
         : EdRef(type_name, member_name, offset, member_size, member_attributes, member_control, 0) {
     }
@@ -604,6 +631,9 @@ extern "C" {
 
     f32 def_fr = 2.0f;
 
+    /* Unread placeholder names. */
+    char *dat_0080fef8[3] = {"foo", "bar", NULL};
+
     static i32 edrtl_mode = 0;
 
     static u32 ctl[2][8] = {
@@ -631,9 +661,9 @@ extern "C" {
 
     f32 rtl_frametime = 0;
 
-    i32 rtltimer1 = 0;
+    u16 rtltimer1 = 0;
 
-    RTL_INDEX *dbg_rtlindex = 0;
+    static RTL_INDEX *dbg_rtlindex = 0;
 
     // NOLINTNEXTLINE(readability-identifier-naming) -- original public state name.
     static i32 rtl_near_clip_at_cursor = 0;
@@ -752,6 +782,10 @@ static void RtlHelperCopyMtx(NUMTX *dst, const NUMTX *src) {
     dst->m31 = src->m31;
     dst->m32 = src->m32;
     dst->m33 = src->m33;
+}
+
+static void RtlVecMtxTransform(NUVEC *result, const NUVEC *v, const NUMTX *matrix) {
+    NuVecMtxTransform(result, v, matrix);
 }
 
 f32 VuVec::Length() {
@@ -1799,11 +1833,16 @@ extern "C" {
             light = lights->lights;
             grid = RTL_SET_INDEX(lights);
             dbg_rtlindex = grid;
-            if (grid->enabled != 0 && position != NULL && (x = (i32)(grid->scale * (position->x + grid->offset_x))) < grid->width &&
-                x >= 0 && (z = (i32)(grid->scale * (position->z + grid->offset_z))) < grid->depth && z >= 0) {
-                indices = grid->cells[x + grid->width * z];
-                index = 0;
-                light = GetNextRTL(set, light, indices, &index);
+            if (grid->enabled != 0 && position != NULL) {
+                x = (i32)((position->x + grid->offset_x) * grid->scale);
+                if (x < grid->width && x >= 0) {
+                    z = (i32)((position->z + grid->offset_z) * grid->scale);
+                    if (z < grid->depth && z >= 0) {
+                        indices = grid->cells[x + grid->width * z];
+                        index = 0;
+                        light = GetNextRTL(set, light, indices, &index);
+                    }
+                }
             }
         } else {
             light = (RTL_LIGHT *)(NuLstGetNext(rtl_dynamic_pool, NULL));
@@ -1950,9 +1989,6 @@ extern "C" {
                                 lighting_data->cached_value = 0.0000001f;
                             }
                             break;
-                        case RTL_LIGHT_CAMDIR:
-                            InsertLight(light, lighting_data, 2.0f);
-                            break;
                         case RTL_LIGHT_ANTILIGHT:
                             if (position != NULL &&
                                 (distance_sq = ((position->x - light->position.x) * (position->x - light->position.x) +
@@ -1980,6 +2016,9 @@ extern "C" {
                                     InsertAntiLight(light, lighting_data, strength);
                                 }
                             }
+                            break;
+                        case RTL_LIGHT_CAMDIR:
+                            InsertLight(light, lighting_data, 2.0f);
                             break;
                     }
                 }
@@ -4131,8 +4170,8 @@ extern "C" {
                 matrix_copy = *transform;
                 transform = &matrix_copy;
             }
-            NuVecMtxTransform(&first, &first, transform);
-            NuVecMtxTransform(&second, &second, transform);
+            RtlVecMtxTransform(&first, &first, transform);
+            RtlVecMtxTransform(&second, &second, transform);
         }
         NuRndrLine3dDbg(first.x, first.y, first.z, second.x, second.y, second.z, vertices[0].colour);
     }
@@ -4546,8 +4585,7 @@ extern "C" {
     }
 
     void rtlFrameUpdate(f32 frame_time) {
-        /* Only the low 16 bits advance: the timer is an angle that wraps without touching the high half. */
-        *(u16 *)&rtltimer1 += (u16)(i32)(rtltimer1adv * frame_time);
+        rtltimer1 += (u16)(i32)(rtltimer1adv * frame_time);
         NuTimeBarSlotReset(0, 6);
     }
 }

@@ -19,6 +19,10 @@
 #include "nu2api/nu3d/nushadermanager_gen.h"
 #include "nu2api/nu3d/nushaderobject.h"
 #include "nu2api/nuwin32/d3dCalls.h"
+#include "nu2api/nu3d/nushaderobject_access.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 template <> bool ShaderManagerTemplate<NuShaderObject>::CreateShader(const PC_SHADER_MATERIAL_FILTER *, bool, NuShaderObject *, i32);
 template <> void ShaderManagerTemplate<NuShaderObject>::AdaptDescriptor(const NUSHADERMTLDESC *, const NUMTL *);
@@ -38,9 +42,9 @@ extern "C" void NuShaderManagerInit(VARIPTR *arena, VARIPTR arena_end) {
     arena->addr += allocator.cursor - allocator.base;
 }
 
-extern "C" void NuShaderManagerBuildPrecompiledShader(i32 flags, i32 selector, const char *vertex_text, i32 vertex_length,
+extern "C" void NuShaderManagerBuildPrecompiledShader(PC_SHADER_LAYER_WORD layers, const char *vertex_text, i32 vertex_length,
                                                       const char *pixel_text, i32 pixel_length) {
-    PCShaderSlots->BuildPrecompiledShader(flags, selector, vertex_text, vertex_length, pixel_text, pixel_length);
+    PCShaderSlots->BuildPrecompiledShader(layers, vertex_text, vertex_length, pixel_text, pixel_length);
 }
 
 extern "C" void NuShaderManagerSetfv(i32 semantic, const f32 *values) {
@@ -72,14 +76,14 @@ extern "C" void NuShaderManagerSetShaderSaveFolder(const char *folder) {
 }
 
 template <> void ShaderManagerTemplate<NuShaderObject>::ReleaseShader(NuShaderObject *slot) {
-    --slot->ref_count;
+    slot->DecRefCount();
 }
 
 template <> void ShaderManagerTemplate<NuShaderObject>::DestroyShaders() {
     NuShaderObject *slot = slots;
     for (i32 i = 0; i < 400; ++i, ++slot) {
-        if (slot->marker >= 0) {
-            PCShaderNativeUnInit(slot);
+        if (slot->HasMarker()) {
+            slot->ShaderUnInit();
         }
     }
 }
@@ -106,8 +110,7 @@ template <> void ShaderManagerTemplate<NuShaderObject>::BindShader(NuShaderObjec
     }
     bound_slot = slot;
     if (slot != NULL) {
-        PCDeviceSetVertexShader(slot->vertex_shader);
-        PCDeviceSetPixelShader(slot->pixel_shader);
+        slot->BindShaders();
     }
 }
 
@@ -125,28 +128,7 @@ template <> f32 ShaderManagerTemplate<NuShaderObject>::GetShininessFactor() {
 
 template <> NuShaderObject *ShaderManagerTemplate<NuShaderObject>::FindShader(const u32 *key) {
     for (i32 i = 0; i < 400; ++i) {
-        if (*key == slots[i].key) {
-            return &slots[i];
-        }
-    }
-    return NULL;
-}
-
-template <> NuShaderObject *ShaderManagerTemplate<NuShaderObject>::AllocateSlot(i32 *index) {
-    i32 i;
-    for (i = last_allocated + 1; i < 400; ++i) {
-        if (slots[i].ref_count <= 0) {
-            last_allocated = i;
-            PCShaderNativeUnInit(&slots[i]);
-            *index = i;
-            return &slots[i];
-        }
-    }
-    for (i = 0; i < last_allocated; ++i) {
-        if (slots[i].ref_count <= 0) {
-            last_allocated = i;
-            PCShaderNativeUnInit(&slots[i]);
-            *index = i;
+        if (*key == *slots[i].GetKeyAddress()) {
             return &slots[i];
         }
     }
@@ -159,7 +141,7 @@ extern "C" void NuShaderManagerDestroy(void) {
 }
 
 void NuShaderManagerReleaseShader(NuShaderObject *shader) {
-    --shader->ref_count;
+    shader->DecRefCount();
 }
 
 extern "C" void NuShaderManagerDestroyShaders(void) {
@@ -187,8 +169,7 @@ extern "C" void NuShaderManagerBindShader(NuShaderObject *shader) {
     if (manager->bound_slot != shader) {
         manager->bound_slot = shader;
         if (shader != NULL) {
-            PCDeviceSetVertexShader(shader->vertex_shader);
-            PCDeviceSetPixelShader(shader->pixel_shader);
+            shader->BindShaders();
         }
     }
 }
@@ -213,10 +194,10 @@ NuShaderObject *ShaderManagerTemplate<NuShaderObject>::Retrieve(const NUSHADERMT
     key = 0;
     NuShaderObjectKeyGenerate3(&key, &filter, pixel_stage != 0);
     for (i32 i = 0; i < 400; ++i) {
-        if (key == slots[i].key) {
+        if (key == *slots[i].GetKeyAddress()) {
             shader = &slots[i];
             if (shader != NULL) {
-                ++shader->ref_count;
+                shader->IncRefCount();
                 return shader;
             }
             break;
@@ -224,7 +205,7 @@ NuShaderObject *ShaderManagerTemplate<NuShaderObject>::Retrieve(const NUSHADERMT
     }
     shader = AllocateSlot(&index);
     if (CreateShader(&filter, pixel_stage, shader, index)) {
-        ++shader->ref_count;
+        shader->IncRefCount();
         return shader;
     }
     return NULL;

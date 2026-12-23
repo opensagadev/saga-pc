@@ -1,3 +1,4 @@
+#include <new>
 #include "gameapi/ai/aisys/aipath.h"
 #include "gameapi/ai/aisys/aisys.h"
 #include "globals.h"
@@ -27,6 +28,9 @@
 #include "nu2api/numath/nuvec.h"
 #include "gameapi/ai/aisys/gameaiscript.h"
 #include "legoapi/world/levels/episodeV.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" f32 StarWarsJumpDistance[3];
 

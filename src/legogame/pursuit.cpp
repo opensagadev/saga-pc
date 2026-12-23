@@ -1,3 +1,4 @@
+#include <new>
 #include "gameapi/ai/aisys/gameaiscript.h"
 #include "globals.h"
 #include "legoapi/characters/motion/gameanim.h"
@@ -24,6 +25,9 @@
 #include "nu2api/numath/nutrig.h"
 #include "nu2api/numath/nuvec.h"
 #include <string.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* Bounty hunter pursuit level callbacks (original pursuit.cpp). */
 

@@ -5,20 +5,15 @@
 #include <string.h>
 #include "legoapi/ai/core/aisysall.h"
 
-struct PC_PLATFORM_POLICY;
-
-struct PC_PLATFORM_POLICY_METHODS {                                // size 0x1c
-    void *unknown_00;                                              // 0x00
-    void *unknown_04;                                              // 0x04
-    ULONG(__stdcall *release)(PC_PLATFORM_POLICY *);               // 0x08
-    void *unknown_0c;                                              // 0x0c
-    void *unknown_10;                                              // 0x10
-    void *unknown_14;                                              // 0x14
-    HRESULT(__stdcall *check)(PC_PLATFORM_POLICY *, BSTR, BOOL *); // 0x18
-};
-
+// IGameExplorer as gameux.h declares it for C++, methods in table order.
 struct PC_PLATFORM_POLICY {
-    PC_PLATFORM_POLICY_METHODS *methods;
+    virtual HRESULT STDMETHODCALLTYPE QueryInterface(const IID *, void **) = 0; // 0x00
+    virtual ULONG STDMETHODCALLTYPE AddRef() = 0;                               // 0x04
+    virtual ULONG STDMETHODCALLTYPE Release() = 0;                              // 0x08
+    virtual HRESULT STDMETHODCALLTYPE AddGame(BSTR, BSTR, i32, GUID *) = 0;     // 0x0c
+    virtual HRESULT STDMETHODCALLTYPE RemoveGame(GUID) = 0;                     // 0x10
+    virtual HRESULT STDMETHODCALLTYPE UpdateGame(GUID) = 0;                     // 0x14
+    virtual HRESULT STDMETHODCALLTYPE VerifyAccess(BSTR, BOOL *) = 0;           // 0x18
 };
 
 extern "C" {
@@ -35,7 +30,7 @@ extern "C" i32 PcPlatformPolicy(u8 report_error) {
         WCHAR executable[260] = {0};
         MultiByteToWideChar(0, 0, PcExecutableFilename, 260, executable, 260);
         BSTR name = SysAllocString(executable);
-        HRESULT check_result = policy->methods->check(policy, name, &allowed);
+        HRESULT check_result = policy->VerifyAccess(name, &allowed);
         if (name != NULL) {
             SysFreeString(name);
         }
@@ -46,7 +41,7 @@ extern "C" i32 PcPlatformPolicy(u8 report_error) {
         allowed = TRUE;
     }
     if (policy != NULL) {
-        policy->methods->release(policy);
+        policy->Release();
     }
     if (initialized_com) {
         CoUninitialize();

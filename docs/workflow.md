@@ -15,7 +15,7 @@ The rules for the source you write are in [source-rules.md](source-rules.md).
    `python3 tools/matching/whyline.py NuRand` the source lines behind each
    difference; `make -j"$(nproc)" diff FUNC=NuRand` the objdiff view.
    `fingerprint.py --next` picks the next function. The loop and the order of
-   fixes are in [the matching skill](../.agents/skills/saga-pc-decomp/SKILL.md); the technique is in
+   fixes are in [the matching skill](../.claude/skills/saga-pc-decomp/SKILL.md); the technique is in
    [docs/compiler/README.md](compiler/README.md) and
    [docs/compiler/idioms.md](compiler/idioms.md).
 4. Write what you tried and your lead into the function's row of

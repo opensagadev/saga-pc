@@ -25,6 +25,9 @@
 #include "nu2api/nuwin32/pcapi.h"
 #include "nu2api/pc_fmv_native.h"
 #include "legoapi/core/input/gamepads.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* The D3DX matrix type with its sixteen-float constructor (only the parts used here). */
 struct D3DXMATRIX { // size 0x40
@@ -407,24 +410,24 @@ extern "C" void PcSetGammaContrast(f32 gamma) {
 
 extern "C" void PCTextureLock(PC_TEXTURE_RESOURCE *texture, u32 level, const void *rect, u32 flags, PC_LOCKED_RECT *locked) {
     if (texture != NULL) {
-        texture->methods->lock_rect(texture, level, locked, rect, flags);
+        texture->LockRect(level, locked, rect, flags);
     }
 }
 
 extern "C" void PCTextureUnlock(PC_TEXTURE_RESOURCE *texture, u32 level) {
     if (texture != NULL) {
-        texture->methods->unlock_rect(texture, level);
+        texture->UnlockRect(level);
     }
 }
 
 extern "C" void PCTextureGetSurface(PC_TEXTURE_RESOURCE *texture, u32 level, PC_TEXTURE_RESOURCE **surface) {
     if (texture != NULL) {
-        texture->methods->get_surface_level(texture, level, surface);
+        texture->GetSurfaceLevel(level, surface);
     }
 }
 
 extern "C" u32 PCTextureGetLevelCount(PC_TEXTURE_RESOURCE *texture) {
-    return texture->methods->get_level_count(texture);
+    return texture->GetLevelCount();
 }
 
 extern "C" void PCTextureCreate(i32 format, u32 width, u32 height, u32 levels, i32 render_target, PC_TEXTURE_RESOURCE **texture) {
@@ -438,7 +441,7 @@ extern "C" void PCTextureCreate(i32 format, u32 width, u32 height, u32 levels, i
 extern "C" PC_TEXTURE_LEVEL_DESC *PCTextureGetLevelDesc(PC_TEXTURE_RESOURCE *texture, u32 level) {
     static PC_TEXTURE_LEVEL_DESC description;
     if (texture != NULL) {
-        return FAILED(texture->methods->get_level_desc(texture, level, &description)) ? NULL : &description;
+        return FAILED(texture->GetLevelDesc(level, &description)) ? NULL : &description;
     }
     return NULL;
 }
@@ -449,6 +452,10 @@ extern "C" u32 PCDeviceGetEnabledOption0(void) {
 
 extern "C" u32 PCDeviceGetEnabledOption1(void) {
     return PCDeviceBackend.enabled_option_1;
+}
+
+extern "C" void fun_006dfd10(void) {
+    nu_keyboard_owner.fun_006d5940();
 }
 
 extern "C" void fun_006dfd20(void) {

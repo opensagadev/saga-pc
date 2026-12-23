@@ -28,11 +28,8 @@ typedef struct ID3DXEffectCompiler ID3DXEffectCompiler;
 typedef struct ID3DXConstantTable ID3DXConstantTable;
 typedef struct IDirectSound8 IDirectSound8;
 typedef struct IDirectSound8 *LPDIRECTSOUND8;
-typedef struct IDirectSound8Vtbl IDirectSound8Vtbl;
 typedef struct IDirectSoundBuffer IDirectSoundBuffer;
-typedef struct IDirectSoundBufferVtbl IDirectSoundBufferVtbl;
 typedef struct IDirectSound3DBuffer IDirectSound3DBuffer;
-typedef struct IDirectSound3DBufferVtbl IDirectSound3DBufferVtbl;
 
 typedef void *DSOUND_OPAQUE_METHOD;
 
@@ -112,77 +109,103 @@ struct IDirectSound3DBuffer {
     virtual HRESULT STDMETHODCALLTYPE SetPosition(float, float, float, DWORD) = 0;        // 0x4c
     virtual HRESULT STDMETHODCALLTYPE SetVelocity(float, float, float, DWORD) = 0;        // 0x50
 };
-#else
-struct IDirectSound8 {
-    const IDirectSound8Vtbl *vtable;
+#endif
+
+#ifdef __cplusplus
+// ID3DXBaseEffect as d3dx9effect.h declares it for C++, methods in table order; a handle is a name string.
+struct ID3DXBaseEffect {
+    virtual HRESULT STDMETHODCALLTYPE QueryInterface(const IID *, void **) = 0;                                    // 0x00
+    virtual ULONG STDMETHODCALLTYPE AddRef() = 0;                                                                  // 0x04
+    virtual ULONG STDMETHODCALLTYPE Release() = 0;                                                                 // 0x08
+    virtual HRESULT STDMETHODCALLTYPE GetDesc(void *) = 0;                                                         // 0x0c
+    virtual HRESULT STDMETHODCALLTYPE GetParameterDesc(const char *, void *) = 0;                                  // 0x10
+    virtual HRESULT STDMETHODCALLTYPE GetTechniqueDesc(const char *, void *) = 0;                                  // 0x14
+    virtual HRESULT STDMETHODCALLTYPE GetPassDesc(const char *, void *) = 0;                                       // 0x18
+    virtual HRESULT STDMETHODCALLTYPE GetFunctionDesc(const char *, void *) = 0;                                   // 0x1c
+    virtual const char *STDMETHODCALLTYPE GetParameter(const char *, UINT) = 0;                                    // 0x20
+    virtual const char *STDMETHODCALLTYPE GetParameterByName(const char *, const char *) = 0;                      // 0x24
+    virtual const char *STDMETHODCALLTYPE GetParameterBySemantic(const char *, const char *) = 0;                  // 0x28
+    virtual const char *STDMETHODCALLTYPE GetParameterElement(const char *, UINT) = 0;                             // 0x2c
+    virtual const char *STDMETHODCALLTYPE GetTechnique(UINT) = 0;                                                  // 0x30
+    virtual const char *STDMETHODCALLTYPE GetTechniqueByName(const char *) = 0;                                    // 0x34
+    virtual const char *STDMETHODCALLTYPE GetPass(const char *, UINT) = 0;                                         // 0x38
+    virtual const char *STDMETHODCALLTYPE GetPassByName(const char *, const char *) = 0;                           // 0x3c
+    virtual const char *STDMETHODCALLTYPE GetFunction(UINT) = 0;                                                   // 0x40
+    virtual const char *STDMETHODCALLTYPE GetFunctionByName(const char *) = 0;                                     // 0x44
+    virtual const char *STDMETHODCALLTYPE GetAnnotation(const char *, UINT) = 0;                                   // 0x48
+    virtual const char *STDMETHODCALLTYPE GetAnnotationByName(const char *, const char *) = 0;                     // 0x4c
+    virtual HRESULT STDMETHODCALLTYPE SetValue(const char *, const void *, UINT) = 0;                              // 0x50
+    virtual HRESULT STDMETHODCALLTYPE GetValue(const char *, void *, UINT) = 0;                                    // 0x54
+    virtual HRESULT STDMETHODCALLTYPE SetBool(const char *, BOOL) = 0;                                             // 0x58
+    virtual HRESULT STDMETHODCALLTYPE GetBool(const char *, BOOL *) = 0;                                           // 0x5c
+    virtual HRESULT STDMETHODCALLTYPE SetBoolArray(const char *, const BOOL *, UINT) = 0;                          // 0x60
+    virtual HRESULT STDMETHODCALLTYPE GetBoolArray(const char *, BOOL *, UINT) = 0;                                // 0x64
+    virtual HRESULT STDMETHODCALLTYPE SetInt(const char *, INT) = 0;                                               // 0x68
+    virtual HRESULT STDMETHODCALLTYPE GetInt(const char *, INT *) = 0;                                             // 0x6c
+    virtual HRESULT STDMETHODCALLTYPE SetIntArray(const char *, const INT *, UINT) = 0;                            // 0x70
+    virtual HRESULT STDMETHODCALLTYPE GetIntArray(const char *, INT *, UINT) = 0;                                  // 0x74
+    virtual HRESULT STDMETHODCALLTYPE SetFloat(const char *, FLOAT) = 0;                                           // 0x78
+    virtual HRESULT STDMETHODCALLTYPE GetFloat(const char *, FLOAT *) = 0;                                         // 0x7c
+    virtual HRESULT STDMETHODCALLTYPE SetFloatArray(const char *, const FLOAT *, UINT) = 0;                        // 0x80
+    virtual HRESULT STDMETHODCALLTYPE GetFloatArray(const char *, FLOAT *, UINT) = 0;                              // 0x84
+    virtual HRESULT STDMETHODCALLTYPE SetVector(const char *, const struct NUVEC4 *) = 0;                          // 0x88
+    virtual HRESULT STDMETHODCALLTYPE GetVector(const char *, struct NUVEC4 *) = 0;                                // 0x8c
+    virtual HRESULT STDMETHODCALLTYPE SetVectorArray(const char *, const struct NUVEC4 *, UINT) = 0;               // 0x90
+    virtual HRESULT STDMETHODCALLTYPE GetVectorArray(const char *, struct NUVEC4 *, UINT) = 0;                     // 0x94
+    virtual HRESULT STDMETHODCALLTYPE SetMatrix(const char *, const D3DXMATRIX *) = 0;                             // 0x98
+    virtual HRESULT STDMETHODCALLTYPE GetMatrix(const char *, D3DXMATRIX *) = 0;                                   // 0x9c
+    virtual HRESULT STDMETHODCALLTYPE SetMatrixArray(const char *, const D3DXMATRIX *, UINT) = 0;                  // 0xa0
+    virtual HRESULT STDMETHODCALLTYPE GetMatrixArray(const char *, D3DXMATRIX *, UINT) = 0;                        // 0xa4
+    virtual HRESULT STDMETHODCALLTYPE SetMatrixPointerArray(const char *, const D3DXMATRIX **, UINT) = 0;          // 0xa8
+    virtual HRESULT STDMETHODCALLTYPE GetMatrixPointerArray(const char *, D3DXMATRIX **, UINT) = 0;                // 0xac
+    virtual HRESULT STDMETHODCALLTYPE SetMatrixTranspose(const char *, const D3DXMATRIX *) = 0;                    // 0xb0
+    virtual HRESULT STDMETHODCALLTYPE GetMatrixTranspose(const char *, D3DXMATRIX *) = 0;                          // 0xb4
+    virtual HRESULT STDMETHODCALLTYPE SetMatrixTransposeArray(const char *, const D3DXMATRIX *, UINT) = 0;         // 0xb8
+    virtual HRESULT STDMETHODCALLTYPE GetMatrixTransposeArray(const char *, D3DXMATRIX *, UINT) = 0;               // 0xbc
+    virtual HRESULT STDMETHODCALLTYPE SetMatrixTransposePointerArray(const char *, const D3DXMATRIX **, UINT) = 0; // 0xc0
+    virtual HRESULT STDMETHODCALLTYPE GetMatrixTransposePointerArray(const char *, D3DXMATRIX **, UINT) = 0;       // 0xc4
+    virtual HRESULT STDMETHODCALLTYPE SetString(const char *, const char *) = 0;                                   // 0xc8
+    virtual HRESULT STDMETHODCALLTYPE GetString(const char *, const char **) = 0;                                  // 0xcc
+    virtual HRESULT STDMETHODCALLTYPE SetTexture(const char *, struct PC_TEXTURE_RESOURCE *) = 0;                  // 0xd0
+    virtual HRESULT STDMETHODCALLTYPE GetTexture(const char *, struct PC_TEXTURE_RESOURCE **) = 0;                 // 0xd4
+    virtual HRESULT STDMETHODCALLTYPE GetPixelShader(const char *, void **) = 0;                                   // 0xd8
+    virtual HRESULT STDMETHODCALLTYPE GetVertexShader(const char *, void **) = 0;                                  // 0xdc
+    virtual HRESULT STDMETHODCALLTYPE SetArrayRange(const char *, UINT, UINT) = 0;                                 // 0xe0
 };
 
-struct IDirectSound8Vtbl {                                                 // size 0x24
-    HRESULT(__stdcall *query_interface)(IDirectSound8 *, REFIID, void **); // 0x00
-    ULONG(__stdcall *add_ref)(IDirectSound8 *);                            // 0x04
-    ULONG(__stdcall *release)(IDirectSound8 *);                            // 0x08
-    HRESULT(__stdcall *create_sound_buffer)                                // 0x0c
-    (IDirectSound8 *, const PC_DS_BUFFER_DESC *, IDirectSoundBuffer **, IUnknown *);
-    HRESULT(__stdcall *get_caps)(IDirectSound8 *, PC_DS_CAPS *);                                              // 0x10
-    HRESULT(__stdcall *duplicate_sound_buffer)(IDirectSound8 *, IDirectSoundBuffer *, IDirectSoundBuffer **); // 0x14
-    HRESULT(__stdcall *set_cooperative_level)(IDirectSound8 *, HWND, DWORD);                                  // 0x18
-    void *compact;                                                                                            // 0x1c
-    HRESULT(__stdcall *get_speaker_config)(IDirectSound8 *, DWORD *);                                         // 0x20
+// ID3DXEffect as d3dx9effect.h declares it for C++.
+struct ID3DXEffect : ID3DXBaseEffect {
+    virtual HRESULT STDMETHODCALLTYPE GetPool(ID3DXEffectPool **) = 0;                          // 0xe4
+    virtual HRESULT STDMETHODCALLTYPE SetTechnique(const char *) = 0;                           // 0xe8
+    virtual const char *STDMETHODCALLTYPE GetCurrentTechnique() = 0;                            // 0xec
+    virtual HRESULT STDMETHODCALLTYPE ValidateTechnique(const char *) = 0;                      // 0xf0
+    virtual HRESULT STDMETHODCALLTYPE FindNextValidTechnique(const char *, const char **) = 0;  // 0xf4
+    virtual BOOL STDMETHODCALLTYPE IsParameterUsed(const char *, const char *) = 0;             // 0xf8
+    virtual HRESULT STDMETHODCALLTYPE Begin(UINT *, DWORD) = 0;                                 // 0xfc
+    virtual HRESULT STDMETHODCALLTYPE BeginPass(UINT) = 0;                                      // 0x100
+    virtual HRESULT STDMETHODCALLTYPE CommitChanges() = 0;                                      // 0x104
+    virtual HRESULT STDMETHODCALLTYPE EndPass() = 0;                                            // 0x108
+    virtual HRESULT STDMETHODCALLTYPE End() = 0;                                                // 0x10c
+    virtual HRESULT STDMETHODCALLTYPE GetDevice(struct PC_D3D9_DEVICE **) = 0;                  // 0x110
+    virtual HRESULT STDMETHODCALLTYPE OnLostDevice() = 0;                                       // 0x114
+    virtual HRESULT STDMETHODCALLTYPE OnResetDevice() = 0;                                      // 0x118
+    virtual HRESULT STDMETHODCALLTYPE SetStateManager(void *) = 0;                              // 0x11c
+    virtual HRESULT STDMETHODCALLTYPE GetStateManager(void **) = 0;                             // 0x120
+    virtual HRESULT STDMETHODCALLTYPE BeginParameterBlock() = 0;                                // 0x124
+    virtual const char *STDMETHODCALLTYPE EndParameterBlock() = 0;                              // 0x128
+    virtual HRESULT STDMETHODCALLTYPE ApplyParameterBlock(const char *) = 0;                    // 0x12c
+    virtual HRESULT STDMETHODCALLTYPE DeleteParameterBlock(const char *) = 0;                   // 0x130
+    virtual HRESULT STDMETHODCALLTYPE CloneEffect(struct PC_D3D9_DEVICE *, ID3DXEffect **) = 0; // 0x134
+    virtual HRESULT STDMETHODCALLTYPE SetRawValue(const char *, const void *, UINT, UINT) = 0;  // 0x138
 };
 
-struct IDirectSoundBuffer {
-    const IDirectSoundBufferVtbl *vtable;
-};
-
-struct IDirectSoundBufferVtbl {                                                                              // size 0x54
-    HRESULT(__stdcall *query_interface)(IDirectSoundBuffer *, REFIID, void **);                              // 0x00
-    ULONG(__stdcall *add_ref)(IDirectSoundBuffer *);                                                         // 0x04
-    ULONG(__stdcall *release)(IDirectSoundBuffer *);                                                         // 0x08
-    DSOUND_OPAQUE_METHOD get_caps;                                                                           // 0x0c
-    HRESULT(__stdcall *get_current_position)(IDirectSoundBuffer *, DWORD *, DWORD *);                        // 0x10
-    DSOUND_OPAQUE_METHOD get_format;                                                                         // 0x14
-    HRESULT(__stdcall *get_volume)(IDirectSoundBuffer *, LONG *);                                            // 0x18
-    DSOUND_OPAQUE_METHOD get_pan;                                                                            // 0x1c
-    DSOUND_OPAQUE_METHOD get_frequency;                                                                      // 0x20
-    HRESULT(__stdcall *get_status)(IDirectSoundBuffer *, DWORD *);                                           // 0x24
-    DSOUND_OPAQUE_METHOD initialize;                                                                         // 0x28
-    HRESULT(__stdcall *lock)(IDirectSoundBuffer *, DWORD, DWORD, void **, DWORD *, void **, DWORD *, DWORD); // 0x2c
-    HRESULT(__stdcall *play)(IDirectSoundBuffer *, DWORD, DWORD, DWORD);                                     // 0x30
-    HRESULT(__stdcall *set_current_position)(IDirectSoundBuffer *, DWORD);                                   // 0x34
-    HRESULT(__stdcall *set_format)(IDirectSoundBuffer *, const WAVEFORMATEX *);                              // 0x38
-    HRESULT(__stdcall *set_volume)(IDirectSoundBuffer *, LONG);                                              // 0x3c
-    DSOUND_OPAQUE_METHOD set_pan;                                                                            // 0x40
-    HRESULT(__stdcall *set_frequency)(IDirectSoundBuffer *, DWORD);                                          // 0x44
-    HRESULT(__stdcall *stop)(IDirectSoundBuffer *);                                                          // 0x48
-    HRESULT(__stdcall *unlock)(IDirectSoundBuffer *, void *, DWORD, void *, DWORD);                          // 0x4c
-    HRESULT(__stdcall *restore)(IDirectSoundBuffer *);                                                       // 0x50
-};
-
-struct IDirectSound3DBuffer {
-    const IDirectSound3DBufferVtbl *vtable;
-};
-
-struct IDirectSound3DBufferVtbl {                                                         // size 0x50
-    HRESULT(__stdcall *query_interface)(IDirectSound3DBuffer *, REFIID, void **);         // 0x00
-    ULONG(__stdcall *add_ref)(IDirectSound3DBuffer *);                                    // 0x04
-    ULONG(__stdcall *release)(IDirectSound3DBuffer *);                                    // 0x08
-    DSOUND_OPAQUE_METHOD get_all_parameters;                                              // 0x0c
-    DSOUND_OPAQUE_METHOD get_cone_angles;                                                 // 0x10
-    DSOUND_OPAQUE_METHOD get_cone_orientation;                                            // 0x14
-    DSOUND_OPAQUE_METHOD get_cone_outside_volume;                                         // 0x18
-    DSOUND_OPAQUE_METHOD get_max_distance;                                                // 0x1c
-    DSOUND_OPAQUE_METHOD get_min_distance;                                                // 0x20
-    DSOUND_OPAQUE_METHOD get_mode;                                                        // 0x24
-    DSOUND_OPAQUE_METHOD get_position;                                                    // 0x28
-    DSOUND_OPAQUE_METHOD get_velocity;                                                    // 0x2c
-    DSOUND_OPAQUE_METHOD set_all_parameters;                                              // 0x30
-    DSOUND_OPAQUE_METHOD set_cone_angles;                                                 // 0x34
-    DSOUND_OPAQUE_METHOD set_cone_orientation;                                            // 0x38
-    DSOUND_OPAQUE_METHOD set_cone_outside_volume;                                         // 0x3c
-    HRESULT(__stdcall *set_max_distance)(IDirectSound3DBuffer *, float, DWORD);           // 0x40
-    HRESULT(__stdcall *set_min_distance)(IDirectSound3DBuffer *, float, DWORD);           // 0x44
-    HRESULT(__stdcall *set_mode)(IDirectSound3DBuffer *, DWORD, DWORD);                   // 0x48
-    HRESULT(__stdcall *set_position)(IDirectSound3DBuffer *, float, float, float, DWORD); // 0x4c
+// ID3DXEffectCompiler as d3dx9effect.h declares it for C++.
+struct ID3DXEffectCompiler : ID3DXBaseEffect {
+    virtual HRESULT STDMETHODCALLTYPE SetLiteral(const char *, BOOL) = 0;                       // 0xe4
+    virtual HRESULT STDMETHODCALLTYPE GetLiteral(const char *, BOOL *) = 0;                     // 0xe8
+    virtual HRESULT STDMETHODCALLTYPE CompileEffect(DWORD, ID3DXBuffer **, ID3DXBuffer **) = 0; // 0xec
+    virtual HRESULT STDMETHODCALLTYPE CompileShader(const char *, const char *, DWORD, ID3DXBuffer **, ID3DXBuffer **,
+                                                    ID3DXConstantTable **) = 0; // 0xf0
 };
 #endif
 

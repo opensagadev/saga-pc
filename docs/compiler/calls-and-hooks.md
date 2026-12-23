@@ -304,10 +304,11 @@ now dead, goes with it: no instruction of the test survives. `DebrisDrawGlassEx(
   deleted (empty hook, inline function with an early return), `do { } while (0)`, a one-trip `for`, an unused
   label, `goto next; next:`, a `switch` with only `default`, a dead ternary, a block scope with declarations,
   a dead store to a local, array or `static`.
+- `Ledges_Draw` (exact with `if ((ledge->flags & 1) != 0)` around two equal `NuSpecialDrawAt` calls): the
+  siblings in `build/reference` still have both arms and name the field that is tested. The same test on
+  `state_flags` moved the base of the ledge pointer.
 - Open cases with the same trace, where the test is not known: `FmvFrame` (between `FmvDecode` and `FmvDraw`;
-  any side-effect-free test around `FmvDraw(movie)` gives the retail bytes), `Ledges_Draw` (between
-  `NuMtxTranslate` and `NuSpecialDrawAt`; the tests tried move the base of the ledge pointer or a register)
-  and `MenuUpdateButtonHistory` (four `NuKeyboard_db` calls popped one by one and an unused 4-byte slot
+  any side-effect-free test around `FmvDraw(movie)` gives the retail bytes) and `MenuUpdateButtonHistory` (four `NuKeyboard_db` calls popped one by one and an unused 4-byte slot
   allocated with `push ecx`).
 
 The reverse also holds: pops joined in retail and separate in ours mean our source has a join there that the
@@ -335,6 +336,10 @@ array in its `if` arm). An early `return` does not matter.
 - Retail `call` where ours ends in `jmp`: an address-taken local (a matrix, a vector) that we declared in a
   loop or arm was declared at function scope (`Levers_Draw`, `DebrisDraw`: moving the matrices up removes
   the tail call and lowers the diff).
+- A small wrapper that calls and returns with no frame at all, although its last statement passes the
+  arguments on: a variadic wrapper that reads the last one with `va_arg` does this (`NuMtxMulnVU0`). The
+  original declaration is not known, nothing calls it; an address-taken local that leaves no code is the
+  other possible cause.
 - Retail `jmp` where ours calls: the array lived in a narrower scope. `DrawMessageBox` (four
   `NuRndrGradRectUV2di` calls, then `NuRndrEndScene`) is exact with each edge drawn through a unit macro
   `DRAW_MESSAGE_EDGE` whose `do { u32 colours[4]; ... } while (0)` body gives each array its own scope; a

@@ -1,3 +1,4 @@
+#include <new>
 #include "gameapi/edtools/edfile.h"
 #include "globals.h"
 #include "legoapi/actions/movement/jumping.h"
@@ -20,6 +21,9 @@
 #include "nu2api/numath/numtx.h"
 #include "nu2api/numath/nutrig.h"
 #include "nu2api/numath/nuvec.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" void LedgeNuError(void) {
 }
@@ -447,7 +451,11 @@ extern "C" {
             if ((ledge->state_flags & 2) != 0 && world->level_objects[LedgePiece[ledge->type_index].object_id].active != 0) {
                 NuMtxSetRotationY(&matrix, ledge->y_rotation);
                 NuMtxTranslate(&matrix, &ledge->position);
-                NuSpecialDrawAt(&world->level_objects[LedgePiece[ledge->type_index].object_id].special, &matrix);
+                if ((ledge->flags & 1) != 0) {
+                    NuSpecialDrawAt(&world->level_objects[LedgePiece[ledge->type_index].object_id].special, &matrix);
+                } else {
+                    NuSpecialDrawAt(&world->level_objects[LedgePiece[ledge->type_index].object_id].special, &matrix);
+                }
             }
         }
     }

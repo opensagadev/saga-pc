@@ -1,3 +1,4 @@
+#include <new>
 #include <stdio.h>
 #include "batman.h"
 #include "gameapi/edptl.h"
@@ -62,6 +63,9 @@
 #include <float.h>
 #include "legoapi/gizmos/object/gizobstacle.h"
 #include "legoapi/gizmos/traps/gizturret.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 PICKUP_TYPE_SYSTEM GizmoPickupSys_Game = {GizmoPickupType, CoinTab, 10, 4, 4, 2, 0, 0};
 
@@ -338,9 +342,7 @@ void GizmoPickup_CollectCoin(WORLDINFO *world, NUVEC *position, i32 type_index, 
     i32 multiplier;
     NUVEC target;
     f32 target_scale;
-    u32 score;
     ADD_GAME_MESSAGE message;
-    char text[8];
     if (object != NULL) {
         player_index = object->player_index;
     } else {
@@ -394,32 +396,27 @@ void GizmoPickup_CollectCoin(WORLDINFO *world, NUVEC *position, i32 type_index, 
     if (model_id == -1 || world->level_objects[model_id].active == 0) {
         return;
     }
-    score = GizmoPickupType[type_index].score;
+    multiplier = 0;
     message = AddGameMsg_Default;
     message.icon = (i16)model_id;
     message.special = &world->level_objects[message.icon];
     message.player_index = (i8)player_index;
-    message.score = score;
-    multiplier = 0;
+    message.score = GizmoPickupType[type_index].score;
     if (object != NULL && object->player.coin_packet != NULL) {
         if (DoubleScore & (1 << player_index)) {
             if (StartupGameFlag1) {
-                score += score;
-                message.score = score;
+                message.score *= 2;
             } else {
                 multiplier = object->player.coin_packet->multiplier;
-                score *= multiplier;
-                message.score = score;
+                message.score *= object->player.coin_packet->multiplier;
                 if (object->player.coin_packet->multiplier < PLAYER_COIN_MAX_MULTIPLIER) {
                     ++object->player.coin_packet->multiplier;
                 }
                 object->player.coin_packet->multiplier_time = 0.5f;
-                score = message.score;
             }
         }
         if (object->player.powerup_time > 0.0f) {
-            score += score;
-            message.score = score;
+            message.score *= 2;
         }
     }
     if (main_total) {
@@ -435,6 +432,7 @@ void GizmoPickup_CollectCoin(WORLDINFO *world, NUVEC *position, i32 type_index, 
     message.end_fn = EndScoreMessage;
     AddGameMsg(&message);
     if (multiplier > 0) {
+        char text[8];
         sprintf(text, "x%i", multiplier);
         message = AddGameMsg_Default;
         message.target_scale = message.scale = 2.0f;

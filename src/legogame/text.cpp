@@ -1,3 +1,4 @@
+#include <new>
 #include "gameapi/apitext.h"
 #include "gameapi/gui/apimenu.h"
 #include "globals.h"
@@ -13,6 +14,9 @@
 #include <stdio.h>
 #include <string.h>
 #include "legoapi/text_tables.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" void TextNuError(void) {
 }
@@ -58,6 +62,7 @@ char *apitxt_ITALIAN = (char *)"Italiano";
 char *apitxt_SPANISH = (char *)("Espa\xc3\xb1"
                                 "ol");
 char *apitxt_DANISH = (char *)"Dansk";
+char *apitxt_DUTCH = (char *)"Nederlands";
 char *txt_NULL = (char *)"?";
 char *txt_UNKNOWN = (char *)"?";
 i16 tNULL = 0;

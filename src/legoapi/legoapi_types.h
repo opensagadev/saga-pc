@@ -801,11 +801,24 @@ typedef struct nuinstanim_s { // size 0x60
     f32 first_frame;          // 0x44
     f32 interval;             // 0x48
     f32 ltime;                // 0x4c
-    u32 flags;                // 0x50
-    f32 fparam1;              // 0x54
-    f32 prev_eval_time;       // 0x58
-    u16 animation_index;      // 0x5c
-    u16 instance_index;       // 0x5e
+
+    union { // size 0x4
+        u32 flags;
+
+        struct {               // size 0x4
+            u32 playing : 1;   // 0x50:0
+            u32 backwards : 1; // 0x50:1
+            u32 waiting : 1;   // 0x50:2
+            u32 repeating : 1; // 0x50:3
+            u32 oscillate : 1; // 0x50:4
+            u32 unused : 27;   // 0x50:5
+        };
+    }; // 0x50
+
+    f32 fparam1;         // 0x54
+    f32 prev_eval_time;  // 0x58
+    u16 animation_index; // 0x5c
+    u16 instance_index;  // 0x5e
 } NUINSTANIM;
 
 #ifdef __cplusplus
@@ -1347,11 +1360,22 @@ struct gameanimobjpool_s {     // size 0x14
     void *object_data;         // 0x10
 };
 
-struct gameanimset_s {            // size 0x1c
-    NULISTLNK links;              // 0x00
-    u8 object_count;              // 0x08
-    u8 animated_object_count;     // 0x09
-    u16 flags;                    // 0x0a
+struct gameanimset_s {        // size 0x1c
+    NULISTLNK links;          // 0x00
+    u8 object_count;          // 0x08
+    u8 animated_object_count; // 0x09
+
+    union { // size 0x2
+        u16 flags;
+
+        struct {                    // size 0x2
+            u16 playing : 1;        // 0x0a:0
+            u16 stopped : 1;        // 0x0a:1
+            u16 in_active_list : 1; // 0x0a:2
+            u16 unused : 13;        // 0x0a:3
+        };
+    }; // 0x0a
+
     i32 state;                    // 0x0c
     GAMEANIMOBJPOOL *object_pool; // 0x10
     GAMEANIMSYS *system;          // 0x14
@@ -1775,11 +1799,11 @@ struct STATUSPACKET_s {                                                         
     u32 unknown_98;                                                                          // 0x098
 
     union { // size 0x4
-        u16 player_models[2];
+        i16 player_models[2];
 
         struct {               // size 0x4
-            u16 player0_model; // 0x09c
-            u16 player1_model; // 0x09e
+            i16 player0_model; // 0x09c
+            i16 player1_model; // 0x09e
         };
     }; // 0x09c
 
@@ -2346,7 +2370,7 @@ class ThingManager { // size 0x24
         theMemoryManager.FreePool(memory, sizeof(ThingManager));
     }
 
-    virtual void AddThing(BaseThing *thing);
+    virtual BaseThing *AddThing(BaseThing *thing);
     virtual BaseThing *AddThingAfterThis(BaseThing *thing);
     virtual void RemoveTemporaryThings();
     virtual i32 RemoveDependanciesThings(ThingRemoveData *data);

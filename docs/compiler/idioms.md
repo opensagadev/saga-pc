@@ -99,6 +99,19 @@ object = &Obj[i]; ... }`; VC8 rotates and strength-reduces the loop itself (`Con
 
 **I13: explicit `(f64)` casts change negation folding.** `(f32)(-(f64)value * 0.25)` emits `fld; fchs;
 fmul`; `-value * 0.25` folds the sign into the constant (`fmul [-0.25]`) (`ConfigureComplexShadow`).
+A negated `(f64)` quotient moves the sign after the divide: `-(f64)n / x` gives `fild; fdiv; fchs`,
+while `-(f32)n / x` keeps `fild; fchs; fdiv` (`NuVpUpdate` offset Y). Retail `fidivr [int]` (no `fild`)
+for an int divided by a constant = a float divisor: `(i32)(w * 10.0 + 0.5) / 10.0f`; with `/ 10.0`
+VC8 loads the int with `fild` and uses `fdivrp` (`TerrainSkin`).
+Inside one expression VC8 folds negated product terms into subtractions: `-a * x + -b * y + c * z` becomes
+`c * z - a * x - b * y` with no `fchs`. Retail `fld a; fchs; fmul x` per term means the negated values were
+locals (`const f32 start_x = -v.x;` and then `start_x * x + ...`) (`CheckCylinder`). A NaN-aware test
+`!(a >= n)` gives `test ah, 0x41; jnp` for the first operand and `test ah, 1; je` after `fcompp`, where
+`a < n` gives `jne` and `test ah, 5; jp` (`CheckCylinder` start-overlap rejects, Android form). The
+same holds for other tests: where retail has `test ah, 1` or `test ah, 0x41; jnp` and ours `test ah, 5`
+or `test ah, 0x41; jne` at the same compare, try the negated or the reversed operator (`!(t >= 0.5f)`,
+`!((f64)w < 0.1)`, `d * d <= m`, `!(d < r)`) and keep the one that gives retail's mask and jump
+(`LoadAreaCharacters`, `HitWallSpline`); only the constant-first spelling is ruled out.
 
 **I14: a NULL guard that retail does not have.** An extra `test/je` pair and a shifted block layout.
 Remove the guard only when the callers show the pointer cannot be NULL (`Plugs_AddGizmos`).
@@ -159,6 +172,49 @@ field or a bitfield of a smaller unit. Signature only; more in I81.
 
 **I28: one loop clearing two arrays instead of two `memset`s.** Interleaved `mov [a+4k], eax` / `mov
 [b+4k], eax` is one unrolled loop `for (i = 0; i < 8; ++i) { a[i] = 0; b[i] = 0; }` (`ParticleReset`).
+A copy loop `for (i = 0; i < 3; i++) { d[i].x = s[i].x; ... }` with float element expressions is NOT
+unrolled: fingerprint "field +0x18 write retail 4 ours 1" for each element field means retail wrote the
+elements out one by one (`ScanTerrain` scan-shape macro, 82.4 -> 88.7, Android form).
+The reverse: ours unrolls a constant-count loop (x4) where retail keeps it rolled when the loop body
+stores a ternary (`x = k ? v : 0;`, a branch-free select); an `if (k) x = v; else x = 0;` keeps the
+branches and the loop stays rolled (`AssignBinding` remap loop, 34.0 -> 68.9).
+An inner loop also keeps the outer one rolled: a long constant-count loop (`i < 512`) that VC8 unrolls when its
+body copies four elements one by one stays rolled, with the array walked by a pointer against a constant end and
+a signed `jl`, when the source copies them with `for (k = 0; k < 4; ++k)`. The inner loop itself is fully unrolled
+and leaves no trace (`edppFindAllSounds`, 84.7 -> exact).
+An unrolled 4-float copy loop where the offset-0 field goes through the plain stepping pointers and the
+other fields through a second pointer pair set up before the loop (`lea eax, [edx+0x18]; lea ecx,
+[esi+0x18]`) is a copy through element pointer locals: `NUVEC4 *target = out++; const NUVEC4 *source =
+in++; target->x = source->x; ...` in a `while (in < end)` loop (`PostShadowCopyVectors`), or `const
+NUVEC4 *source = &other.planes[i]; NUVEC4 *target = &planes[i];` in an index loop, source declared first
+(`nurndrlightrecord_s::operator=`; target first swaps the two pointer increments). Field copies straight
+through `out->x` / `planes[i].x` give one pointer per side. NUVEC4 cannot take a user `operator=`
+(it is a member of unions such as `numtx_s::rows`), so `*out++ = *in++` is not the source.
+A rolled count-down loop over a run-time count with `test r, r; jle` before it and `sub r, 1; ...;
+test r, r; jg` at its bottom (32-bit register, decrement after the body's stores) is `if (count > 0) {
+do { ...; ++p; } while (--count > 0); }`. VC8 unrolls `while (count > 0) { ...; --count; }` and every
+`for (; count > 0; --count)` form x4 (`shr r, 2` trip count set-up); `while (count-- > 0)` stays rolled but
+moves the `sub` to the loop top; an `i16` counter stays rolled with `test di, di` (`NewScanHandelFull`,
+`NewScanRot` polygon and scan-word loops).
+A step written in every arm of an if/else chain (`curve_types += 3;` in each skip arm) is hoisted by VC8
+into one add before the chain. Retail `add [slot], 6` at the end of each arm is the step written once after
+the chain; VC8 copies it back into each arm when it duplicates the join. With two steps, their order
+after the chain also counts (`out += 4; curve_types += 3;` in `ANI_SimpleAni3PlayerV4Joint_Blend_EulerQuat`,
+C -> D, and `_Blend_Quat3`).
+An identical call at the head of both if/else arms is hoisted whole (pushes and call) above the branch.
+Retail pushes hoisted above the `je` with a separate `call` in each arm means the arms differed for that
+pass: the result is used in one arm (`if (Sfx(...)) ...`), or one arm has a store before its call; an unused
+result, a dead `r = Sfx(...)` local, `(void *)0` against `0`, a `return` in one arm or a /GS frame still
+hoist the call (micro tests). `HubUpdateSelectMode` keeps two `GameAudio_PlaySfx(0x30, ...)` calls; which
+of these differences it had is not known.
+Store-then-overwrite vs if/else: retail `mov [x], K1; jg skip; mov [x], K2` is `x = K1; if (c) x = K2;`, while
+`jle else; mov [x], K1; jmp; else: mov [x], K2` is an if/else with the K1 arm first (`NuGetVertexDeclaration`
+hardware tests: each site read from the retail branch, 87.7 -> 97.4).
+A pointer tested in each arm of a pick and again after the join (`cmp dword [table+slot*4], 0; je skip`
+in one arm, `test eax, eax; je skip; test eax, eax; je skip` in the other) is `p = NULL; if (a) { if
+(table[slot] != NULL) p = table[slot]; } else if (forced != NULL) { p = forced; } if (p != NULL) ...`:
+the NULL sides thread to the skip, the stored sides keep the test after the join. A plain
+`p = a ? table[slot] : forced;` gives one test (`NuDisplayListRndrSpecial`, A7 -> A3).
 
 **I29: two guards instead of one `||` guard.** `if (a == NULL || a->x == 0) return 0;` jumps both tests
 to one return at the end; two guards keep the first return inline and send the second test back to it.
@@ -173,10 +229,39 @@ default:` or no `case 0` gives a decrement chain (`GizSpecial_GetOutputName`, `P
 case that returns (`case 0: return;`) where the others break also gives the `sub eax, 0; je` step
 (`EdFileFillBuffer`).
 
+Large tables, measured: VC8 picks the table form from the case targets that exist when it lowers
+the switch, before identical case bodies are merged. Labels stacked on one body (`case A: case B:
+va_arg(args, i32); break;`) count as one target and give a byte index table (`movzx edx, byte ptr
+[eax + T]` then `jmp [edx*4 + J]`); the same labels each with their own copy of the body give a direct
+`jmp [eax*4 + J]` table, and the copies are merged later, so the table entries still share targets.
+The table starts at the lowest case value (`lea eax, [ecx - 4]`) unless a case 0 survives to the
+lowering: `case 0: break;` is dropped as a default, `case END: continue;` in a `do { } while (tag !=
+END)` loop is kept and makes a table from 0 with no subtraction (`NuInitHardware`).
+
+A retail table whose entries for some cases point straight at the code after the switch (table from
+-1 in `BuildDefaultPoolResources`: -1 and 2 go to the `textures[i]` test) means those labels had a body
+at lowering that left no code: a call to the unit's empty hook (`case -1: case 2: fun_006e2160();
+break;`). VC8 deletes the call to the visible empty function after the switch is lowered, so the
+labels stay in the table, and the hook keeps its uncalled one-byte copy. A `break`-only label is
+dropped and the remaining three cases give a compare chain.
+
+A table in which one label of a shared case body has its own entry that sets a value and jumps
+into the body: the source set that value in the label and fell through, with the other value
+assigned before the switch (`i32 required = condition->threshold;` ... `case 1: required = 1; /* fall
+through */ case 3: case 5:`); `required = op == 1 ? 1 : threshold` inside the shared body keeps one
+entry and a compare. The block after the switch follows the case written last: retail placing it
+right after the first case's code means that case came last in the source (`ProcessConditionFlowBox`
+A3 -> B1).
+
 **I31: parentheses steer x87 operand order.** A parenthesised sub-expression is evaluated as written:
 `det = (a * A) - (b * B) + (c * C);` made `NuMtxInvRSSH` exact. Redundant parentheses around casts also
 move code, but nothing in the source would explain them, so they were not kept. Rule in `idiomfix.py
 I31`.
+Each grouped product adds one entry to the operand table, so grouping every product of a formula alike
+(`(v.x * m00) + (v.y * m10) + (v.z * m20)`) shifts the later pairs step by step: solve the wanted
+residues from `c2trace.py operands` first, then write the whole helper that way (`VuMtxRotateVec`, inlined
+in `EdManipulator::SelectAxis` and `GetAxisLocators`). Vector operators written as members instead of free
+functions shift the pairs of inlined sums as well (`GetAxisLocators`, `EdManMove::Process`).
 
 **I32: a file-static global lets VC8 move loads above its store.** `ed_curr = module; if
 (module->reserved == NULL)`: retail tests through `module` before the store to `ed_curr`, which VC8 does
@@ -238,7 +323,9 @@ or argument list gets another register than the same value held in a local. Reta
 local (`ForceGroupPop`, `GoingForwardsAlongNarrowSock`, `edbriDetermineNearest`, `Detonators_Update`
 re-reading `timer` after a call) and sometimes not (`CalcSplinePointFromDist` reads
 `cumulative_distances[index]` twice). Try both forms; a parameter copied into a local is allowed too
-([source rules](../source-rules.md)).
+([source rules](../source-rules.md)). Retail `fld [global]; fst [slot]` with the value kept on x87 for a
+following select means the select read the global again, not the saved copy (`NuQFntPrintJustifiedRSW`
+space width: the copy-local select stores and reloads).
 
 **I42: operand order of an integer compare between two variables.** `a != b` and `b != a` swap the `cmp`
 operands and the register of the loaded global (`ObjLandReady`: `context != ZipUpLandCombatRollContext`,
@@ -280,7 +367,50 @@ constructor the unit called: `mov eax, [ecx]; ret` after a `CSListLink<T>` const
 copy without changing the inlined callers. An empty `ret` heading a unit or a named debug routine with
 external linkage is emitted unreferenced; a `static` copy needs a real call. Before writing one, check
 whether our build already emits it under a name `config/symbols.csv` lacks
-(`??0ReplicatorList@NetworkObjectManager@@QAE@XZ` only needed its row).
+(`??0ReplicatorList@NetworkObjectManager@@QAE@XZ` only needed its row). The `NUVEC4` members in
+`nu3d_includes.cpp` show it well: `operator/=`, `Set` and unary `operator-` copies appeared once
+`PostShadowComputeClippingPlanes`, `PostShadowComputeFrustumCube` and `PostShadowComputePlanes` used them,
+`NUVEC4::Cross` (0x5c1c50) once the clipping planes called `left->Cross(near_up, depth_left)`, and
+`operator-=` once `OcclusionManager::AddOccluder(center, radius)` wrote its corner offsets as
+`corners[0] -= right;`, and `operator*(i32)` once `ComputeShadowMatrix` scaled the light direction by an
+integer literal (`light_direction4 * 200`; the inlined code is the same as with `200.0f`).
+A new member changes the class's symbol count, which can cost fragile functions in other units.
+Two runs of byte-identical uncalled member copies in one unit are two instantiations of a class
+template: the post data ports (`PC_POST_DATA_PORT<PC_FRAMEBUFFER *>` and
+`PC_POST_DATA_PORT<PC_POST_BUFFER_PROXY *>`, Android `NuDataPort<T>`) each leave a constructor, `Set`,
+`Get`, `Release`, destructor and `Attach`. An inline constructor that only stores constants does not
+make a global dynamic: VC8 still initialises the object in `.data` and its `??__E` only registers the
+destructor, so `{-1, NULL}` aggregate initialisers in place of a constructor hide the copy. Keep such a
+template in a header that only its users include (`nucore/NuDataPortManager.h`, as in Android), so
+other units do not see its extra types. An array of such objects is different: it gets a dynamic
+initialiser, so retail's statically initialised `PostProxyBuffers` were five separate objects
+(Android's `proxyColorBuffer`, ...), and their constructor is the uncalled copy. A cursor bump followed
+by `object ? new (object) T : NULL` is `new (allocator) T` through an `operator new(size,
+VirtualStackAllocator &)` that calls the allocator's inline `Alloc`; the NULL test is the one VC8 adds
+after every operator new, and both helpers leave copies. An uncalled `std::vector` iterator copy that
+copies `*this` to a hidden result, checks the container and steps the pointer (`ret 8`) is the postfix
+`operator++(int)`: the loop was written `it++`, which inlines to the same loop code as `++it`. A register-argument copy that pushes
+`(n + 3) / 4` (signed `cdq; and edx,3`) as the count of `PCDeviceSet*ShaderConstantsF` is a static
+counterpart of Android's `NuShaderProgramSetVertexParamfv`/`SetFragmentParamfv`: callers pass the count
+in floats (16 for a matrix, 4 for a vector) and the call inlines to the register count. Tiny eax-argument
+copies `add [eax+4],-1` and `mov eax,[eax]` in a unit that handles `NuShaderObject`s are static
+reference-count and marker helpers on it. A 16-byte copy with eax and ecx arguments that pushes a
+stack argument, ecx and eax for `NuVecMtxTransform` is the unit's own static transform wrapper
+(`Nu3dIncludesVecMtxTransform`, `RtlVecMtxTransform`, `EdtoolsallVecMtxTransform`), used by the line-draw
+helper that transforms both end points. An uncalled `AllocPool(size, 1)` copy among a unit's editor
+classes is a class-scope `operator new` of a class the unit allocates (`EdRefRTL`, `EdRefFog`), even
+when its base already has one. `mov eax, ANI3_EVAL_IDENTITY_MATRIX; jmp <unit matrix copy>` is a
+unit-static set-identity wrapper over that unit's register-argument matrix copy (`PcGeometrySetIdentity`,
+`NuAnimMtxSetIdentityPrivate`, `DebrisMtxSetIdentityPrivate`); its users are the copies from the identity
+matrix. An uncalled scalar deleting destructor around a single store, next to an uncalled copy of that
+store, is a destructor that a `delete p` in the unit inlined (`PC_INPUT_RUNTIME`: `delete nu_input_state`
+in `NuKeyboardOwner::Shutdown`). A hand-written `p->field = 0; operator delete(p);` gives the same caller
+code but leaves neither copy. An explicit destructor call (`this->~FtpFile();`) also leaves the scalar
+deleting destructor: with no inlined `operator delete` call anywhere near, that is the source
+(`FtpFile::Close` destroys its message that way). A 25-byte one around an empty body is an empty
+destructor called that way (VC8 emits nothing for a pseudo-destructor call on a class with no declared
+destructor): retail lays it out just before its first user, so `TPool::Allocate` destroys the old
+`MessageData` before reusing the slot, and the light pool frees through `light->~PC_SPECIAL_SHADOW_LIGHT()`.
 
 **I49: `fabs` on a float in a C++ unit is the float overload.** Under C++ `<math.h>` adds inline `float
 fabs(float)` and `fabsf`, which leave COMDATs (`?fabs@@YAMM@Z`, `_fabsf`). Retail's uncalled `NuFabs`
@@ -309,7 +439,9 @@ the `??2X@@SAPAXI@Z` copy retail keeps.
 a `switch` lays out the case blocks in source order. Retail's display-list `SetOp` lists `case CALL`
 first. Callers that pass a constant fold the switch, so only the copy shows it.
 `NuDisplayListCreateMtlDlist` became exact once its items were written with the `Init` helper instead of
-three stores.
+three stores. The same holds in any function: the order of the bodies a retail jump table points at is
+the case order of the source (`rtlApplySetScaleLoop`: `case RTL_LIGHT_ANTILIGHT` before `case
+RTL_LIGHT_CAMDIR`). Comparing the sorted table targets of retail and ours finds such swaps.
 
 **I55: a static helper's parameter order picks its argument registers.** `SockAngleDifference(u16 to,
 u16 from)` zero-extended `ax` before `cx`; declaring `(u16 from, u16 to)` and swapping the call sites
@@ -350,6 +482,16 @@ writes `dest[i] = '\0'`, not `dest[info->len]` (`NuFileExtGetExt`).
 keeps one pointer to a field and addresses the others from it, picking the field the source reads most.
 Caching one field in a local moves the base and every displacement (`MenuUpdateMissions`,
 `UpdateStatusScreen`, `AITriggerSetSysProcess`).
+
+- Retail recomputing a 2D index each iteration (`shl`/`add` of row and index, then `[reg*8+array]`)
+  where ours walks a pointer: the read before the loop uses the literal `[row][0]`, not the index
+  variable. With `[row][index]` before the loop VC8 strength-reduces the in-loop read
+  (`oneAtOnce_GetHoldRange`).
+- A loop that only stores fields of `array[i]` (micro test, four- and five-field records): the base is the
+  field of the second store in source order (`force, anim, dist` gives `anim`; `anim, force` gives
+  `force`). Writing the stores in another order moves the base, but it also moves the registers
+  (`GizForce_FindBestForceTarget`: base right, distance worse). An element pointer local, an
+  `++element` cursor and a direct `array[i].field` give the same object (`edgraCalculatePage`).
 
 **I64: conversion targets are visible in the code.**
 
@@ -404,7 +546,8 @@ a scratch register and moved into the variable with the last step is `n = a + b 
 & 0xfd) == 57` and `count <= 1` are what clang made of two flag tests, of `context == 59 || context ==
 57` and of `count < 2`; VC8 compiles each source test as written. Write the tests one by one
 (`LightSabreStreakCode`, `UpdateGameObjects`). The mask form is right where retail has the `and`/`cmp`
-pair (`TightRope_InRange`).
+pair (`TightRope_InRange`). Retail `test al, al; je; cmp al, 1; je` on one byte where ours has `cmp [m], 1; jbe` is
+`x == 0 || x == 1`, not `(u8)x <= 1` (`MoveGameCamera` sock index).
 
 **I71: stack slots name variables.** Replaced by the stack-slot algorithm in [Stack slots and frame size](stack-frames.md)
 (the old wording, slots ordered by reference count, was incomplete). Its examples still hold:
@@ -469,6 +612,13 @@ in a local of its own, `Action_FaceLocator`; an expression more in front of the 
 - A `return result;` read from the stack slot inside a switch or loop: the branch set a flag (`lost =
   true; break;`), the rest sits under `if (!lost)`, and there is one `return result;`
   (`NuNetEmu::SendTo`).
+- A search loop whose `break` jumps straight into the found arm, where ours re-tests the loop bound
+  after the loop (`cmp eax, ebx; jae`): a flag set before the `break` (`shared = 1; break;` then
+  `if (shared)`), not `if (other < end)`. VC8 threads the constant flag but not the bound
+  (`instNuGCutSceneCleanUp`).
+- `f(...)->field = value;` evaluates `value` before the call (the float goes through a stack slot);
+  retail loading it after the call is a result local and a second statement (`instance = f(...);
+  instance->field = value;`, `instNuGCutSceneCleanUp`).
 - Exit-block shapes of result variables: [Returns, guards and loops](control-flow.md).
 
 **I78: inline string and memory intrinsics.**
@@ -546,10 +696,31 @@ in a local of its own, `Action_FaceLocator`; an expression more in front of the 
   `d->bit = s->bit` is `mov r, [s]; xor r, [d]; and r, mask; xor [d], r` (`GameCreatureInteraction2D`,
   `antinode_clockwise`); an `int` stored into bit 0, `p->rotating = group->platform_flags`, is the same
   with no shift (`TerrainInitEx`).
+- `movzx eax, word [p+N]; test al, 1; ...; test al, 8` where ours reads `mov al, byte [p+N]` is two
+  members of one `u16` bitfield in one condition (`path_info->on_path && !path_info->narrow_path`); the
+  mask tests of a `u8` view (`(flags & 1) != 0 && (flags & 8) == 0`) load the byte (`TerrainPlayer`).
+- `mov eax, [m]; shr eax, N; and eax, 1; je` (or `shr eax, 0x1f; test al, al`) where ours has
+  `test [m], mask` is a flag read as a value: `(u8)(filter->variant == 0 ? (flags >> N) & 1 : 0)`
+  (`PC_SHADER_FILTER_LAYER_BIT`), not `filter->variant == 0 && (flags & mask)`; a 1-bit bitfield member
+  still gives the mask test. The ternary also has no `&&`, so calls after it keep a higher inline site
+  weight (`ShaderBuilderGen::Configure`: the last `HasLayerFlag4` site inlines only with the value form).
 - `fld`/`fstp` against our `mov` for a float member is member-wise float assignment against a struct or
   integer copy, and the reverse.
 - `mov r, [m]; mov [esp+N], r; fild [esp+N]` against our `fild [m]`: the integer was read into a local
   first, or the member is volatile; no plain member type gives it.
+- Retail's unsigned conversion (`test r, r; jge; fadd [2^32]`) of a `u32` that only holds a byte
+  (`(u8)v`, `v & 0xff`) against our plain `fild`: retail writes the `(f32)value` conversion inline at
+  every use. With `f32 next = (f32)value1;` in the same block VC8 sees the zero extension and drops the
+  test (the five `ANI_SimpleAni3PlayerV4Joint_*` group-1 key pairs, as exact `Blend_EulerQuat`).
+- An integer store (`xor esi, esi`, `movzx esi, word [global]`) that retail places after the `ftol` call
+  of a float expression, where ours has it before: the scheduler does not move integer stores across
+  that call, so in source the integer assignment comes after the float statement. In a
+  switch over steps, put each arm's angle assignments after its blend expression (`RedBrick_Alt_Draw`).
+  A value copied to several floats with no `blend` local is assigned to the first target and the others
+  copy that target (`title_alpha = ...; cheat_alpha = title_alpha; ...`).
+- A constant vector global (`v000`) whose components retail keeps in ESI/EDI/EBP for several by-value
+  calls, in the reverse order to ours (z in ESI): the global is passed directly at each call, with no
+  local copy (`GameCameraMakeMiniCut3`).
 - `movzx eax, byte; and eax, 1; je; ... mov eax, 1` is an int-returning helper expanded in place (`which
   == 0 ? descriptor->shadow_set & 1 : 0`), not `(x & 1) != 0` (`test byte, 1`).
 - A byte field stored from `mov eax, 1 / xor eax, eax` then `mov byte [field], al` (ours `mov al, 1`) is
@@ -594,6 +765,10 @@ in a local of its own, `Action_FaceLocator`; an expression more in front of the 
 - Float sums stored and reloaded as `f32` after every term, starting with `+ 0.0`, were accumulated in
   place (`r.x = 0.0; r.x += a; r.x += b;`), with double terms computed row by row (`VecRotateAxis`,
   closer but not exact).
+- A loop-invariant sum computed before the loop's entry test (`lea ecx, [eax+0x10]` above the first `je`),
+  where ours adds it after that test, is a named local assigned before the loop (`needed = size + 16;`
+  then `GetSize(block) > needed`); the same sum written in the loop condition is hoisted only into the
+  guarded preheader (`NuAllocManagerAllocate`).
 
 **I84: vector and array locals.** Several same-typed vector locals in ascending address order (first at
 the lowest slot) were one array (`NUVEC4 corners[4]`); separate locals come out descending. Three
@@ -615,11 +790,71 @@ destructor used: retail keeps `MessageData::DropReference` next to `~NETMESSAGE`
 **I86: shape differences that show in the call, branch and access counts.** Each of these was found
 from `fingerprint.py` before any register work, on a function of 2 KB or more.
 
+- Retail compares with the register of a tested value (`cmp byte [p+1], bl`) where ours compares with the
+  literal: VC8 propagates a tested constant only into the variable that was tested. Retail tested another
+  expression of the same value (`*p == '&'`) and compared the variable (`p[1] == token`)
+  (`ShaderLexicalReader::Next`; the arms then become identical and merge, so it is not landed there).
+- Retail forms an element address with its own `lea r, [base + index*4]` and reads `[r + disp]` where ours
+  folds it into one operand: the element went through a pointer or reference local, even one used once
+  (micro test). VC8 computes it where the local is assigned, so the place of the assignment shows in the
+  schedule (`LoadGizmoSys`: retail forms it after the guard tests, not landed).
+- Retail stores a field, stores it again and re-reads the source of the second store where ours forwards
+  the value and drops the first store: the second store's source is read through another pointer that may
+  alias. In `DogfightResetCrosses` (exact) that pointer is the reference parameter of an inlined vector
+  helper: the matrix rows are filled with `ChrisVuVecSet` and `ChrisVuVecSetOrigin`, and only then
+  `rows[1].z = rows[0].z`. Look for the unit's small vector helpers behind any run of component stores;
+  they also move the base of the loop pointer and the x87 operand keys (`DogfightResetSpace` exact with
+  `ChrisVuVecSub`, `Scale`, `Add` and `Length` in place of the written-out components).
+  The same helpers with the matrix rows passed directly (`ChrisVuVecDot(fighter->matrix.rows[2], offset)`),
+  and no row pointer locals, made `ProcessFlightGroup`, `CollideBoltStarFighter` and `StarFighterFire` exact.
+- Declare vector locals in the block that uses them when retail schedules stores freely around them and
+  gives them shared slots (`ProcessStarFighter`: `direction` per block); declare them at function scope
+  when retail holds a load back until after the store before it (`ChrisAnakinCUpdate`: `position` copied
+  to a matrix row). A scalar that is used once goes straight into the helper's argument: every extra
+  `f32` local shifts the x87 operand keys (`CalcSplinePoint`, `fraction * fraction` passed to the scale
+  helper; `ChrisVuVecAdd(d, v, v)` gives the `fadd st, st` of a doubled vector).
+- The end of a scope decides slot sharing for address-taken locals: they block the slot until their scope
+  ends. Retail keeps the slots of `&red, &green, &blue` out of reach of a later arm's locals: declare them
+  in the block that holds both arms (`else { i32 red; ...; if (...) {...} else if (...) {...} }`,
+  `Attracto_MoveCode` exact), not in the arm that uses them.
+- Two registers swapped between a pointer or index local and a parameter: assign the pointer inside the
+  guard, `if (world == NULL || (attracto = world->attractos) == NULL)` (`Attractos_Reset` exact).
+- A run of zero stores that retail keeps as one unit, with other constant stores (`or edx, -1`) placed in
+  front of it: a `memset` over adjacent members, not single assignments (`ResetPlayerAI` exact).
+- `return` guard or enclosing `if`: the condition compiles to the same branch, but the blocks count
+  differently for register priority, shared constants and the order of the return blocks. Try the other form
+  when only registers, a constant in a register or the epilogue copies differ (all exact):
+  `Action_SetDoomedEscapeLocator` (`if (first_time) { ... } return 1;` gives `name` its register),
+  `Action_SnapToLocator` (`if (object == NULL) return 1;` stops a register for the constant 1),
+  `Action_MoveForward` (one `&&` chain around the body, no early return 0), `Action_SetRunSpeed`
+  (`return 1;` inside the arm and `return 0;` behind it).
+- Retail forms a pointer and jumps on the flags of that very `add` (`add eax, 0x30; lea edx, [esi+0x60];
+  jne`), with one arm's code behind the jump: the arms only set the pointer, one of them to NULL, and
+  one `if (target_position == NULL)` after the chain holds that arm's code. VC8 threads the arms with a
+  known value past the test (`StarFighterFire`: also the order of the blocks).
+- One shared `return 0` block at the very end of a function that ours places between the arms: the arms
+  set a flag and the common code sits in `if (hit != 0) { ...; return 1; } return 0;`, not behind early
+  `return 0;` guards (`CollideBoltStarFighter`; the threaded flag leaves no trace).
+- Retail `add [field], -1; cmp [field], 0; je` where ours branches on the flags of the `add`: the
+  decrement goes through a second pointer (`i32 *remaining = &spline->remaining; --*remaining;`) and the
+  test reads the member (`ProcessFlightSpline` exact; micro test: both through the same pointer, a `u32`,
+  a `switch` or an inlined helper all use the flags).
+- A compare that retail schedules above a run of stores while its branch stays behind them, with an
+  if/else of two stores that ours turns into `sbb; and`: the whole run is written in both arms and VC8
+  hoists it above the branch (`DogfightResetWorldRecords` exact). Float stores that retail keeps behind
+  integer stores of another member: the integer stores go through a pointer local (same function,
+  `formation = &space->formation`), which stops the scheduler from moving them past each other.
+
 - One more `cmp reg, -1` in retail after a chain of validity or index tests: the value was selected into
   an `int` by `if / else if / else x = -1` (or a copy set to -1 inside nested ifs) and tested against -1
   once (`Bolt_Shoot`, `Grapple_MoveCode`).
 - One more `lea base+index` in retail before a branch: no cached pointer local, the full member chain is
   written at each read (`Bolt_Shoot`).
+- A count that runs in the parameter's home slot (`mov [esp+x], n` / `sub [esp+x], 1`) next to a byte
+  offset that steps by the element pair: the loop had a second index (`for (i = 0, component = 0; i < count;
+  ++i, component += 2)`, `NuRndrLineStrip2di`, `NuRndrTriStrip2di`).
+- An `fld` / `fmul` in retail above a `rep movsd` whose product is only converted below it: the product was
+  assigned to an `f64` local before the struct copy (`NuHGobjEval`).
 - Retail tests again a value our build threads through, and reloads it after a call inside a branch: the
   field was read at every test, not copied into a local first (`JumpCode`).
 - A missing dword read where ours has a byte read a few bytes higher: the test is on the dword member with
@@ -655,6 +890,12 @@ from `fingerprint.py` before any register work, on a function of 2 KB or more.
 - A down-counter with stepping pointers and no branch on the index: array indexing on the loop variable,
   not swapped pointers; a frame smaller than ours: one local reused across unrelated blocks
   (`GameObjectStuffAfterAnimation`).
+- `cmp a, b; jge; sub b, a; je; mov r, b-a` then a loop ending in `sub r, 1; jne`, where ours steps the
+  index and compares with a bound reloaded from the stack: the bound is its own local, not an
+  address-taken one (`&section_size` passed to a read keeps it in memory), and the loop counts up to
+  the difference inside a range test: `total = size + 4; if (read < total) for (n = 0; n != total - read;
+  ++n)` (`NuGScnUploadGfxDataFromFilePS`, the Android form). A zero stored to a slot before a loop and
+  passed by address inside it: the out-parameter local is set once before the loop.
 - A merged or unmerged return tail can be the effect of a register shift earlier in the function, since
   tail merging runs after register allocation (`SuperCarry_MoveCode`).
 - Retail tests a value again right after testing it: a condition that our source repeats in several arms
@@ -665,6 +906,206 @@ from `fingerprint.py` before any register work, on a function of 2 KB or more.
   guards, not one `||` guard (`PlatformChecks`).
 - A guard that reads the global directly, with the local copy of that global assigned after the guard,
   keeps a field address out of a saved register (`PlatformChecks`).
+- The same element address computed again (field and index re-read, even back to back) for groups of
+  one call's arguments, where ours computes it once: some arguments are small structs passed by value
+  (Android's `RGBA` colour union), and each by-value copy ends the address reuse (`AddSurfaceRipples`).
+- A colour store in each arm of the overbright test instead of one store after it: this caller inlines a
+  helper that stores in each arm (Android `NuRndrPrimSetColour`), not the converted-local form
+  (`NuRndrSphereMtx`, not landed: the shared helper is right for the other callers).
+- `movzx r32, byte [field]` for an argument where ours reads the whole field and masks it with `and 0xff`:
+  the argument is a `(u8)` cast, not `& 255`; a `movzx` of a byte register after a ternary is the cast
+  of the whole ternary (`(u8)(i < 32 ? 1 : i)`) (`NuQFntWrite`).
+- `lea r, [items - 0x10]` after the cursor step where ours keeps the old cursor (`lea r, [items]`): the
+  step comes first and the element is taken back from it, `list->items++; first = list->items - 1;`, not
+  `first = list->items++;` (`NuDisplayListBurstRndrSpecial`, as its sibling `DisplayListProcessGeomPC`).
+- `fst [slot]; fld [slot]` of the same x87 value before each inlined operator call, where ours keeps it
+  on the stack: the argument of the inlined by-value `f32` parameter is an expression, written again at
+  each call (`v * (1.0f - t)`; VC8 computes it once but stores each copy to the parameter's slot), not a
+  local computed once (`f32 complement = 1.0f - t;`); a plain variable argument such as `t` is not stored
+  (`BezierLineLength` with t 75 -> 94, `BezierLinePos` 80 -> 97; `VuVecMake(s0 * scale, ...)` rather than
+  `top_s` locals in `EdDrawPolyCylinder`, 88 -> 94).
+- Two `if (type == 7)` / `if (type == 8)` tests on one register without the jump from the first arm past
+  the second test (ours threads that jump): the type is the field read twice (`item->type`), which VC8
+  loads once but does not thread, not an `i32 type` local. A register copy of a pointer (`mov edx, ecx`)
+  in one arm can be that arm reading the pointer field again (`picker->selected_stage->hue`) instead of
+  the local that holds it (`cbgpcfgCopy` exact, the same form as its exact sibling `cbgpcfgPaste`).
+- `fmul [0.25]; fmul [-65536.0]` where ours has `fmul [-0.25]; fmul [65536.0]`: VC8 moves the sign of a
+  negative constant factor onto the first constant of a product chain, in every one-expression form
+  (`x * 0.25 * -65536.0`, `-(x * 0.25 * 65536.0)`, `x / 4.0 * -65536.0` all give the same code). Retail's
+  order comes from the first product held in a local, `f64 turn = NuFmod(t, 4.0f) * 0.25;` then
+  `turn * -65536.0`; the local takes no slot (`DrawPlayerHud` group B 4 -> D 0).
+- `test byte [field + 1], 1` where ours has `test word [field], 0x100`: the flag is a bitfield member of
+  the u16 (`lever->hide_base == 0`), not a mask test on the whole word; VC8 narrows a member test to its
+  byte, a mask test it keeps at the field's width (`Levers_Draw` exact; GIZMO_LEVER has both forms).
+- `mov eax, [field]; cmp eax, imm` where ours compares memory directly and eax is dead after the jump:
+  the value was tested a second time in source and the arms of that test were identical, so VC8 merged
+  them after it had given the value a register. Write the second test with its two copied arms, as the
+  sibling that needs different arms does (`MenuUpdateFormatConfirm` exact: `id == MENU_SAVE` with both
+  arms `BackupMenuNoFn(); NewMenu(MENU_FORMAT_CANCEL, 1, -1);`, like `MenuUpdateFileCorrupt`).
+- `neg / sbb / and reg, K` followed by `test reg, reg` where ours has `test reg, K`: the value comes from
+  an if/else that assigns two constants, not from a `c ? K : 0` ternary. VC8 folds a ternary into the
+  later `> 0` test but turns the if/else into the select only after that. A literal at a later use
+  (retail `push 0xa`) means the source passed the constant, not the variable (`Hub_LoadAndFixUpMiniKits`
+  exact: `if (flags & AREAFLAG_MINIKIT) piece_count = 10; else piece_count = 0;` and
+  `MiniKit_InitPieces(..., 10, ...)` as in Android).
+- `movzx eax, ax` twice in a row on a call result before it is passed on: the result was stored to a
+  u16 local and the local passed (`u16 angle = qrand(); NuVecRotateY(..., angle);`); a `(u16)` cast at
+  the argument gives one `movzx` (`GizForces_Update` B 3 -> 2; `Text_LoadAndFixUpStrings` C -> D with
+  `u16 character = *word;` for a u8 byte passed to a u16 parameter: `movzx ax, al; movzx eax, ax`).
+- A 16-bit load into a register (`mov dx, word ptr [...]`) that is then tested (`test dx, di`) where ours
+  tests memory (`test word ptr [...], di`) or zero-extends (`movzx edx, word ptr`): a volatile u16 read.
+  VC8 never folds a volatile load into the test; `& (u16)mask` makes the test 16-bit
+  (`PCSoundSampleWorker`, the bit array shared with the mixer thread: 98.64 -> 99.20 with
+  `((volatile u16 *)PCSoundMixDestination)[i / 16] & (u16)(1 << (i & 15))`, not landed because the
+  volatile ceilings are full).
+- Retail `fcomp qword ptr [zero constant]` + `test ah, 0x41` where ours has `fldz; fcompp` +
+  `test ah, 5`: the comparison was written with the constant first (`0.0 < x`). `x > 0.0`, `x > 0` and
+  `x > 0.0f` all load the zero with `fldz` (`SmartTextEx` B 2 -> 1 with `if (0.0 < limit)`). Products on
+  both sides do not follow source order (`GameAnimSet_JumpToAnimPos` got worse when swapped).
+- Retail walks a buffer with a pointer register (`mov edi, [buffer]` in the loop preheader, `add edi, size`)
+  where ours reloads the base each iteration (`mov eax, [esp+x]; fld [edi + eax]`): the buffer pointer had
+  its address taken (a lock or alloc out-parameter) and the source copied it to a plain local before the
+  loop (`fun_005f9740` C -> D with `vertex = vertices;` after `PCDeviceLockVertexBuffer(..., &vertices, ...)`).
+- Retail `movzx eax, word ptr [...]; cmp eax, 0xffff` and the index taken from `eax` where ours has
+  `cmp ax, 0xffff` and a second `movzx`: the u16 field was read into an `i32` local first
+  (`NuGScnUpdate`, `i32 special_index = instance->instance_index;`).
+- Retail `fstp dword ptr [slot]; fld dword ptr [slot]` on a sum right before `fmul [scale global]` and
+  the `ftol` call, where ours multiplies the sum on the stack: the sum went through an inlined helper's
+  f32 parameter (`eduicbRenderProp`, `points[0] = EduiScaledX(button_x + button_size * 0.1f)` through
+  the unit's existing `i32 EduiScaledX(f32 x)`, whose retail copy is at 0x617fe0: 91.2 -> 95.8). Look
+  for the helper's out-of-line copy first; a new helper with no retail copy fails `make check-objects`.
+- Retail `movzx eax, word ptr [p]; movzx eax, ax; cmp eax, K` (two `movzx` in a row, then a 32-bit
+  compare) where ours has `cmp ax, K`: the u16 value was the operand of a `switch`, which promotes it
+  to int (micro test: `switch (type) { case 6: ... default: ... }` gives exactly this; an `if`, an
+  `(i32)` cast, an i32/u32 local or an inlined helper parameter do not). The ANI players were
+  `switch (type) { case ANI3_KEY_BYTE_BLEND: ... default: ... }` like the exact sibling
+  `ANI_SimpleAni3PlayerV4Joint_Blend` (`EulerQuat` 86.8 -> 95.7, `Quat3`, `Quat3W` up).
+- Retail `movzx eax, byte ptr [field]; sub eax, 1; je` where ours has `cmp byte ptr [field], 1`: a
+  `switch` on the byte with a `case 1:` (micro test: an `if (x != 1)` gives the byte compare, a switch
+  with one case and a default gives `movzx; sub; je`). `TerrainComputeScanBounds` switches on
+  `TerI->scan_result` (ScanWallSplineTerrain, ScanTerrain).
+- `fstp [slot]; fld [slot]; fst [vertex.z]` and the value kept on the x87 stack for the next products,
+  where retail stores straight to the vertex and reads it back (`fstp [esi+0x18]` ... `fmul [esi+0x18]`):
+  the products read the edge vectors through pointers. Written on the array (`vertices[1].z`) VC8
+  forwards the stored value; through `const NUVEC4 *edge_b = &vertices[1];` it reloads it
+  (`NewScanRot` A 16 -> 12, as in its sibling `TerrainPlatformEmbedded`).
+- Retail falls from the first true `&&` pair of an `a || b` test into a short block that pops the x87
+  stack and jumps to the body, and tests the second pair after it: the source had two `if`s with copied
+  bodies, which VC8 tail-merged (`LevelComplete_Alt_Update` exact: two `if (previous < T && time >= T)`
+  blocks, each ending in `return;`). Ternaries: retail `test ah, 0x44; jnp` with the division arm falling
+  through is `length != 0.0f ...`; `== 0.0f ? 0.0f : ...` gives `jp` (`NewScanRot`,
+  `TerrainPlatformEmbedded`). When retail loads the zero twice (`fldz; fld st(0)`) before the compare
+  and the zero arm only pops the length (`fstp st(0)`, no second `fldz`), the source was `if (length !=
+  0.0f) { inverse = 1.0f / length; } else { inverse = 0.0f; }`: the ternary reloads the zero in its else
+  arm (`fstp st(0); fldz`). Same terrain normal blocks in `NewScanHandelFull`, `ScanTerrainPlatform`,
+  `ScanTerrain`, `TerrainSkinPrepareGroup` (92.1 -> 96.4).
+- Nested float tests whose failed arms all run the same release code: retail chains them into one copy,
+  each failure entering after the pops of the deeper ones (`fstp st(0)` x2, then x1, then the code),
+  where ours keeps two copies. The outer failure was written as the first arm with the test the other
+  way round: `if (MAX(first, second) >= lifetime) { release } else { ... if (interval > K) ... else
+  { release } }` (`DebrisProcessControlChunks` B1 -> C0).
+- Retail storing the same float constant from two places in a loop body (`fld1` kept on the x87 stack
+  across the loop, two `fst`s) where ours has one store after an `a && b` test: the source tested `!a`
+  first with its own copy of the store, `if (!a) x = K; else if (b) x = f(); else x = K;`
+  (`HothBattleE_Panel` 93.5 -> 98.4). The same for a float set from an `a && b ? 1.0 : 0.0` test:
+  retail's `fldz` before the first test with an `fst` for its arm is `if (!a) x = 0.0f; else if (b)
+  x = 1.0f; else x = 0.0f;` (`LightGameObject` exact).
+- Retail `mov [esp+N], -1` or `or reg, -1` right before a search loop means the source set the
+  sentinel there (`index = -1;` before each loop), not in the declaration: `i32 index = -1, insert = -1;`
+  at the top gives -1 a register for the whole block (`DisplayListLinkDynamicMtls` 84.5 -> 94.3).
+  Retail reloading a union field after a store to another field of the same struct means the union was
+  written through a pointer local (`VARIPTR *buffer = &world->giz_buffer;`, micro-tested;
+  `GizmoPushBlockInitAndReset`).
+- Retail `fstp dword [esp+N]; fld dword [esp+N]` on a call result right before the epilogue means the
+  returned float is one variable assigned in both arms of an `if`/`else` and returned once after the
+  join; an early `return length;` in the first arm keeps the result in st(0) (`BezierLineLength` exact).
+- `add reg, -1` against `sub reg, 1` (micro-tested): a decrement of a field through a pointer
+  (`s->n--`, `if (d->references > 1) d->references--;`, even when kept in a register) or of a stack
+  parameter (`return x - 1;` with `x` a parameter) gives `add reg, -1`; `local - 1`, `--local`,
+  `local -= 1`, `field - 1` into a local, a global decrement and an inlined helper all give `sub reg, 1`.
+- Retail compares against `st(n)` (`fcomp st(5)`) through several loops where ours reads `[esp+N]`, and the
+  six values lie apart in retail's frame: they are plain `f32` locals. A struct local reached through a
+  pointer (`Bounds *const scan = &bounds;`) is address-taken and never goes onto the x87 stack
+  (`NewScanHandelFull`, 65.2 -> 98.0 together with the next two).
+- A tested flag laid out as `mov eax, [p]; and eax, 2; test eax, eax; je` in one arm and `test byte [p], 1;
+  jne` in the other is a flag local set in both arms and tested once: `i32 visible = 1; if (p != NULL) { if
+  (backed) visible = *p & 2; else if ((*p & 1) == 0) visible = 0; } if (visible) {...}`. A `?:` of the two
+  masks in the condition gives `and; jmp; and; test`. With the flag form the guarded loop body moved behind
+  the function's `ret`, as in retail (`NewScanHandelFull`, the same test as in `NewScan`).
+- The six `local_*` values of two sibling loops that use the same six slots in retail, and an index and
+  pointer that keep their slot from one loop to the next, are one function-scope variable each
+  (`NewScanHandelFull`: frame 0x70 with retail's sharing for all but two values).
+- A rolled count-down loop `sub r, 1; jne` behind `cmp first, end; jge; sub end, first` is a plain
+  `for (i = first; i < end; ++i)` when the pointer set-up stands before the copy of the count
+  (`NewScanHandelFull` wall loop). In `ScanTerrain` the plain `for` over the same points is unrolled x4 where
+  the original is rolled, so its `do {} while (--count != 0)` stays; what decides it is not known.
+- A rolled count-down that tests a 32-bit register (`sub r,1; test r,r; jg`) where ours tests 16 bits
+  (`movzx`, `test dx,dx`) has no `i16` counter: the loop counts the batch `count` itself down, `if (count > 0)
+  { do {...; ++shape; } while (--count > 0); }`; the same loop as a `for` unrolls x4 (`NewScanRot` last
+  platform loop). A loop entry that tests the carried count (`movzx edx, word [eax]; test dx,dx`) is
+  `count = entry->count; while (count > 0) {...; count = entry->count; }` (`NewScanRot` entry loops).
+- A pointer stored through `[cursor-4]` after the increment, with the store sunk below the float stores,
+  where ours stores through `[cursor]` early: the block has no pointer local for the scaled shape. Every
+  access is `ScaleTerrain[count].field` and the last statement is `(cursor++)->shape = &ScaleTerrain[count];`
+  (`NewScanRot` rotating-platform block; the global is then also re-read after each call as in retail).
+- The order in which float locals are loaded onto the x87 stack before a loop follows their first
+  reference in source order. `ScanTerrain` loads `max_x, max_z, min_x, min_z` because the general case,
+  which assigns the maxima first, is written before `case 1` (`switch` with `default:` first; retail
+  `movzx; sub eax,1; je`).
+- A global stored only at the exit of a call-free loop, and not at all when the loop is skipped, is
+  used directly in the loop (`if (WallSplCount < 64) {...; ++WallSplCount; }`): VC8 keeps it in a register
+  there. A local copy written back after the loop stores on every path (`ScanTerrain` wall loop). Two
+  `add r,1` instead of `add r,2` are two indexed stores `List[n]...; ++n;`, not a walking pointer.
+- `fld a; fld st(1); fmulp st(2); fcompp` after the store of `a`: the compare has `a` on the left,
+  `a < b * b`, so the product is evaluated after `a` is read (`ScanTerrain`, `NewScanRot` reach test).
+- The base of the pointer VC8 walks through an unrolled loop follows how the elements are named: `a = &p[i]`,
+  `b = &p[i + 1]` pointer locals base it on the last member read, `p[i].x` / `p[i + 1].x` written directly
+  base it on `p[i]` (`ScanWallSplineTerrain`, 98.85 -> 99.90).
+- A pointer local that is dereferenced at offset 0 (`edge_b->x`) sorts by its own symbol number, which
+  follows its first reference, while every other member sorts as an address temporary. Retail loading
+  `b.x` first in every product of several cross products means one pair of function-scope pointers,
+  assigned `edge_b` first (`TerrainPlatformEmbedded`, 97.7 -> 99.4). Block-local pointers get a new
+  number per block, so only some products agree.
+- All normalisations of a function sharing one retail slot, with the factor reloaded after the first
+  member (`fld [x]; fld [inverse]`), are one function-scope `length` and `inverse`, not block locals
+  (`TerrainPlatformEmbedded`). Two 12-byte temporaries used alternately in retail are two vectors.
+- A block repeated at the end of every arm of a loop body, where retail has one copy that the skip
+  paths also jump into, was written once after the arms (`if (shape_count != 0) { ... }` before
+  `handle = ...` in `ScanTerrainHandel`). Three written copies merge to the same code only later, and
+  their extra references give the counter a register that retail leaves in memory.
+- A float constant that retail loads at the top of every loop iteration although only one arm uses it
+  is a literal (`* 0.5`); a named `extern const` is loaded where it is used (`ScanTerrainHandel`).
+- A pointer that retail keeps in a slot and never updates, with the walk done in a register and the
+  skip computed from the base (`lea ebx, [edi + ecx*4 + 4]`), wants the skip written from the base
+  (`shapes = (T *)handle + handle[0] + 1`), not `shapes += n` (`ScanTerrainHandel`).
+- A second loop that walks retail's parameter register in place (`add edi, 4`) uses the parameter
+  itself with a cast per access; a typed copy takes another register (`ScanTerrainHandel` wall loop).
+  The same for a stream header and the records behind it: one record pointer, the header read through
+  a cast, gives `movsx count; add edi, 0x14` where a header pointer plus a record pointer gives `lea`
+  and a copy back (`ScanTerrainPlatform`).
+- A pointer to an element that retail spills as a temporary (`mov [esp+N], eax` once, one later read)
+  was not a local: the element is indexed again by a kept index (`platforms[scene_index].flags`), and
+  a pointer local takes the scratch register the hoisted global wants (`ScanTerrainHandel`).
+- A search loop whose hit path uses the walking pointer at several offsets (`[ebx+0xc0]`, `[ebx+0xc4]`,
+  `ebx+0x40`) and later reloads the array through its owner has a pointer local set in the loop, the
+  work on the hit inside the loop, and a found flag tested after it; what follows the loop indexes the
+  array again. A zeroed stack slot between global resets is a local initialised there
+  (`TerrainInitEx`: 83.2 to 94.2 with these and pointer walks in its group loops).
+- `char text[N] = "";` stores an immediate 0 when a function is the first user of `""` in the unit, and loads
+  the byte from the literal (`mov cl, [""]`) when the first user is a data initialiser
+  (`char *apiGameSubTitle = "";`). A load in retail therefore proves that a table naming `""` stood above in
+  the same source file and that no header before it had an inline function returning `""`: the key name
+  tables belong to PCInput.cpp (`PC_INPUT_RUNTIME::ButtonName`), and `EdTool::GetName` and
+  `BaseEditor::GetName` are defined in edlevelall.cpp (`TextButtonString`).
+- `cmp [mem], 0; mov [p], K; je`, where our store comes first: the tested value was read into a local
+  before the store (`callback = TextInputNameCallback; *destination = 0; if (callback != NULL)` in
+  `PC_INPUT_RUNTIME::ButtonName`). One value kept both in a register and in a slot, and stored to the slot
+  again in only one arm, was assigned the same expression again in that arm.
+- A field compared in memory and loaded again for the next use (`cmp [esi+0x100], ebx; je; mov edx,
+  [esi+0x100]`), where ours loads it once, was reached through an inline getter written at each use
+  (`filter->GetMaterial()->shader.normal_map_tid` in `NuShaderObjectKeyGenerate3`). An inlined predicate
+  that ends in `mov eax, 1 / xor eax, eax` and is then compared as a byte returns `u8` through `? 1 : 0`; a
+  plain `u8` return of the condition gives `mov al, 1`.
 
 ## Unexplained
 
@@ -720,7 +1161,8 @@ Shapes where no natural source change was found, or only an unnatural one. Entri
   exactly that (`if (packet == NULL || packet->owner == NULL) return 0.0f; return 0.0f;`), so the
   original probably had a guard in front of code that the PC build compiled out; the body is not known.
 - U23 `~FtpFileArray` destroys no elements in retail although `FtpFile` has a destructor there (0x6176d0
-  releases the message at +0x9c, 0x617700 is its scalar deleting destructor), and `~NetFtpManager`
+  releases the message at +0x9c, 0x617700 is its scalar deleting destructor, left by the explicit
+  destructor call in `Close`), and `~NetFtpManager`
   destroys nothing after calling it. With `FtpFile items[32]` VC8 adds a second, backward loop over the
   element destructors. How the original held the 32 transfers is not known.
 - U24 `DrawMessageBox` ends in `jmp NuRndrEndScene` in retail, so its `colours[4]` was out of scope at that

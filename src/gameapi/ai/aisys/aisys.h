@@ -200,7 +200,7 @@ extern "C" {
     extern const char AIScriptKeywordSource[7];
     extern const char AIScriptKeywordScript[7];
     extern NULISTHDR global_aiscripts;
-    void *AISysBufferAlloc(VARIPTR *cursor, VARIPTR *end, u32 size);
+    void *AISysBufferAlloc(VARIPTR *cursor, VARIPTR *end, i32 size);
     extern NULISTHDR *aiscript_load_refs;
     extern NULISTHDR *aiscript_load_conditions;
     extern NULISTHDR *aiscript_load_actions;

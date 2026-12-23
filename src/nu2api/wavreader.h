@@ -34,7 +34,6 @@ class WavReader { // size 0x40
     u32 unknown_00c;     // 0x0c
     i64 base_position;   // 0x10
     WAVEFORMATEX format; // 0x18
-    u8 unknown_02a[2];   // 0x2a
     i32 first_sample;    // 0x2c
     i32 end_sample;      // 0x30
     i32 current_sample;  // 0x34

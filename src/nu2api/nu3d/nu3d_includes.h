@@ -154,7 +154,7 @@ typedef struct ANI3_HEADER {  // size 0x3c
 
 typedef union DWA_CURVE_CELL { // size 0x4
     f32 constant;
-    void *encoded;
+    struct PCCurveBlock *encoded;
 } DWA_CURVE_CELL;
 
 typedef struct NUANIM_TIME2 { // size 0x18
@@ -275,7 +275,6 @@ extern "C" {
     extern const f64 NuTimeBarRight;
     extern const f64 NuTimeBarNameMargin;
     extern const f32 NuTimeBarHalfFontScale;
-    extern const f64 NuTimeBarLinesPerSecond;
     extern i32 NuTimeBarPeakResetInterval;
     extern i32 NuTimeBarRenderPeakReset;
     extern i32 NuTimeBarHorizontalPeakReset;
@@ -468,49 +467,6 @@ struct NU_POST_BLOOM_PARAMETERS { // size 0x54
     f32 unknown_50;               // 0x50
 };
 
-#ifdef __cplusplus
-struct PC_POST_DATA_PORT_ENTRY { // size 0x28
-    void *data;                  // 0x00
-    char name[32];               // 0x04
-    i32 references;              // 0x24
-
-    bool NameEquals(const char *other);
-    void AssignPort(const char *other, void *value);
-    void PortReleaseReference();
-    i32 PortReferenceCount();
-    void SetData(void *value);
-    void *GetData();
-};
-
-struct PC_POST_DATA_PORT_MANAGER {        // size 0x2800
-    PC_POST_DATA_PORT_ENTRY entries[256]; // 0x0000
-    PC_POST_DATA_PORT_MANAGER();
-    PC_POST_DATA_PORT_ENTRY *ReleaseEntry(i32 index);
-    void *GetEntryData(i32 index);
-    ~PC_POST_DATA_PORT_MANAGER();
-    i32 Register(const char *name, void *data);
-};
-
-struct PC_POST_DATA_PORT {              // size 0x8
-    i32 index;                          // 0x0
-    PC_POST_DATA_PORT_MANAGER *manager; // 0x4
-
-    ~PC_POST_DATA_PORT() {
-        if (index >= 0) {
-            PC_POST_DATA_PORT_ENTRY *entry = &manager->entries[index];
-            --entry->references;
-        }
-    }
-};
-
-extern "C" PC_POST_DATA_PORT PostPortOutFramebuffer;
-extern "C" PC_POST_DATA_PORT PostPortColorBuffer;
-extern "C" PC_POST_DATA_PORT PostPortNormalBuffer;
-extern "C" PC_POST_DATA_PORT PostPortVelocityBuffer;
-extern "C" PC_POST_DATA_PORT PostPortDepthRTBuffer;
-extern "C" PC_POST_DATA_PORT PostPortDepthBuffer;
-#endif
-
 typedef struct NU_POST_DOF_PARAMETERS { // size 0x18
     i32 enabled;                        // 0x00
     f32 strength;                       // 0x04
@@ -654,7 +610,7 @@ typedef struct nudisplay_special_s {      // size 0xd0
     char *name;                           // 0xb4
     u32 flags;                            // 0xb8
     f32 *clip_range;                      // 0xbc
-    u32 instance_ix;                      // 0xc0
+    i32 instance_ix;                      // 0xc0
 
     union { // size 0x4
         struct nuinstanim_s *instance_animation;
@@ -807,7 +763,6 @@ extern "C" {
     extern NUMTX NuCameraScissorProjectionScratch;
     i32 NuSpecialDrawAt(nuhspecial_s *, NUMTX *);
     void NuSpecialBurstDrawAt(nuhspecial_s *special, u32 count, NUMTX *matrices, i32 clip);
-    void __fastcall NuQuatMulAligned(const NUQUAT *parent, const NUQUAT *rotation, NUQUAT *out);
     void NuSpecialSetDrawMtx(nuhspecial_s *special, NUMTX *matrix);
     extern NUMTX VisibilityPrimaryPlaneMatrix;
     extern NUMTX VisibilityAlternatePlaneMatrix;
@@ -848,7 +803,6 @@ typedef struct NUANIMDATA2_SKELETAL { // size 0x18
 #ifdef __cplusplus
 extern "C" {
 #endif
-    extern NUCAMERA *NuPortalCamera;
     extern NUCAMERA NuPortalDebugCamera;
     extern NUCAMERA NuPortalRestoreCamera;
     void NuAnimData2CalcTime(NUANIMDATA2 *, f32, NUANIM_TIME2 *);
@@ -901,7 +855,7 @@ typedef struct nudisplay_list_s {            // size 0x90
     u8 *clip_used[2];                        // 0x30
     u8 unknown_0038[0xc];                    // 0x38
     NUVEC4 *clip_bounds;                     // 0x44
-    u8 *visibility_flags;                    // 0x48
+    i8 *visibility_flags;                    // 0x48
     u32 material_count;                      // 0x4c
     NUMTL **display_materials;               // 0x50
     struct nudisplaylist_s **material_lists; // 0x54
@@ -915,17 +869,17 @@ typedef struct nudisplay_list_s {            // size 0x90
     union { // size 0x4
         u32 render_flags;
 
-        struct {                            // size 0x4
-            u8 unknown_0074_76[0x2];        // 0x74
-            u8 instance_visibility_enabled; // 0x76
-            u8 unknown_0077[0x1];           // 0x77
-        };
-
-        struct {                          // size 0x4
-            u32 : 5;                      // 0x74:0
-            u32 material_layer_mask : 8;  // 0x74:5
-            u32 : 1;                      // 0x74:13
-            u32 center_extent_bounds : 1; // 0x74:14 portal boxes hold centre and half extent, not minimum and maximum
+        struct {                               // size 0x4
+            u32 used_this_frame : 1;           // 0x74:0
+            u32 dynamic_used_this_frame : 1;   // 0x74:1 a material of the scene was given dynamic geometry
+            u32 scene_used_this_frame : 1;     // 0x74:2 the visible instances were clipped this frame
+            u32 sorted_this_frame : 1;         // 0x74:3
+            u32 scene_supports_instancing : 1; // 0x74:4
+            u32 material_layer_mask : 8;       // 0x74:5
+            u32 is_a_clone : 1;                // 0x74:13
+            u32 center_extent_bounds : 1;      // 0x74:14 portal boxes hold centre and half extent, not minimum and maximum
+            u32 buffer : 1;                    // 0x74:15 index of the material_used and clip_used pair in use
+            u32 scene_specials : 1;            // 0x74:16 the specials are not drawn with the scene
         };
     }; // 0x74
     struct NUGSCN_s *gscene;                          // 0x78
@@ -1027,7 +981,6 @@ extern "C" {
 #endif
     extern NUMTL **PCSpecialForcedMaterialTable;
     extern NUMTL *PCSpecialForcedMaterial;
-    extern NUMTL *PCMaterialPool;
     void NuRndrRectUV2diZ(i32 x, i32 y, i32 width, i32 height, f32 u0, f32 v0, f32 u1, f32 v1, i32 colour, NUMTL *material, i32 z);
 
     typedef struct NUQFNT_LEGACY_FONT { // size 0x1520
@@ -1279,6 +1232,13 @@ typedef struct PC_POST_BUFFER_PROXY { // size 0xc
     u8 resolved;                      // 0x9
     u8 unknown_0a[2];                 // 0xa
 #ifdef __cplusplus
+    PC_POST_BUFFER_PROXY() {
+        texture = NULL;
+        kind = 0;
+        enabled = true;
+        resolved = true;
+    }
+
     void SetProxy(GRAPHICS_RENDER_TEXTURE *texture, i32 kind, u8 enabled, u8 resolved);
     u8 IsResolved();
     void Resolve();
@@ -1289,7 +1249,11 @@ typedef struct PC_POST_BUFFER_PROXY { // size 0xc
 #ifdef __cplusplus
 extern "C" {
 #endif
-    extern PC_POST_BUFFER_PROXY PostProxyBuffers[5];
+    extern PC_POST_BUFFER_PROXY PostProxyColorBuffer;
+    extern PC_POST_BUFFER_PROXY PostProxyNormalBuffer;
+    extern PC_POST_BUFFER_PROXY PostProxyVelocityBuffer;
+    extern PC_POST_BUFFER_PROXY PostProxyDepthRTBuffer;
+    extern PC_POST_BUFFER_PROXY PostProxyDepthBuffer;
 #ifdef __cplusplus
 }
 #endif
@@ -1339,6 +1303,10 @@ struct PC_SPECIAL_SHADOW_LIGHT {      // size 0x828
     i32 used_on_specials; // 0x824
 #ifdef __cplusplus
     PC_SPECIAL_SHADOW_LIGHT();
+
+    ~PC_SPECIAL_SHADOW_LIGHT() {
+    }
+
     void LookAt(NUVEC *, NUVEC *, NUVEC *);
     void SetupCustomCameraFrustum(NUCAMERA *, const f32 *, i32);
     void RenderSceneShadow(NUGSCN *scene);

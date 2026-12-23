@@ -45,6 +45,9 @@
 #include <stdio.h>
 #include <math.h>
 #include <stdlib.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" HRESULT PCDeviceTestCooperativeLevel();
 
@@ -398,32 +401,32 @@ u16 PC_DEVICE_BACKEND::GetSimultaneousRenderTargets() {
 
 void PC_DEVICE_BACKEND::ReleaseDefaultPoolResources() {
     if (back_buffer != NULL) {
-        back_buffer->methods->release(back_buffer);
+        back_buffer->Release();
         back_buffer = NULL;
     }
     if (depth_surface != NULL) {
-        depth_surface->methods->release(depth_surface);
+        depth_surface->Release();
         depth_surface = NULL;
     }
     if (quad_buffer != NULL) {
-        quad_buffer->methods->release(quad_buffer);
+        quad_buffer->Release();
         quad_buffer = NULL;
     }
     if (grid_vertex_buffer != NULL) {
-        grid_vertex_buffer->methods->release(grid_vertex_buffer);
+        grid_vertex_buffer->Release();
         grid_vertex_buffer = NULL;
     }
     if (grid_index_buffer != NULL) {
-        grid_index_buffer->methods->release(grid_index_buffer);
+        grid_index_buffer->Release();
         grid_index_buffer = NULL;
     }
     if (triangle_buffer != NULL) {
-        triangle_buffer->methods->release(triangle_buffer);
+        triangle_buffer->Release();
         triangle_buffer = NULL;
     }
     for (i32 i = 0; i != 4; ++i) {
         if (target_surfaces[i] != NULL) {
-            target_surfaces[i]->methods->release(target_surfaces[i]);
+            target_surfaces[i]->Release();
             target_surfaces[i] = NULL;
         }
         PCGraphicsDestroyRenderTexture(textures[i]);
@@ -695,23 +698,23 @@ u32 PC_DEVICE_BACKEND::CaptureScreenshot(u32 width, u32 height, void **data) {
                 buffer = NULL;
                 if (SUCCEEDED(
                         D3DXSaveSurfaceToFileInMemory(&buffer, D3DXIFF_BMP, reinterpret_cast<IDirect3DSurface9 *>(copy), NULL, NULL))) {
-                    *data = NuAlloc(buffer->methods->get_buffer_size(buffer), ".\\d3dCore.cpp", 0x989);
-                    PCByteCopy(*data, buffer->methods->get_buffer_pointer(buffer), buffer->methods->get_buffer_size(buffer));
-                    size = buffer->methods->get_buffer_size(buffer);
+                    *data = NuAlloc(buffer->GetBufferSize(), ".\\d3dCore.cpp", 0x989);
+                    PCByteCopy(*data, buffer->GetBufferPointer(), buffer->GetBufferSize());
+                    size = buffer->GetBufferSize();
                 }
             }
         }
     }
     if (target != NULL) {
-        target->methods->release(target);
+        target->Release();
         target = NULL;
     }
     if (copy != NULL) {
-        copy->methods->release(copy);
+        copy->Release();
         copy = NULL;
     }
     if (buffer != NULL) {
-        buffer->methods->release(buffer);
+        buffer->Release();
     }
     return size;
 }
@@ -735,9 +738,9 @@ void PC_DEVICE_BACKEND::InitializeFactory() {
     if (factory == NULL) {
         PCGraphicsFatalDiagnostic(&PCNativeWarningDebugState, "Failed to initialize DirectX");
     }
-    factory->methods->get_device_caps(factory, 0, 1, &caps);
-    factory->methods->get_adapter_identifier(factory, 0, 0, &identifier);
-    factory->methods->get_adapter_display_mode(factory, 0, &desktop_mode);
+    factory->GetDeviceCaps(0, 1, &caps);
+    factory->GetAdapterIdentifier(0, 0, &identifier);
+    factory->GetAdapterDisplayMode(0, &desktop_mode);
     aspect_mode = FindAspect(desktop_mode.width, desktop_mode.height);
     aspect = (f32)desktop_mode.width / (f32)desktop_mode.height;
     active_aspect_mode = aspect_mode;
@@ -751,11 +754,11 @@ void PC_DEVICE_BACKEND::Shutdown() {
     }
     ReleaseDefaultPoolResources();
     if (position_uv_declaration != NULL) {
-        position_uv_declaration->methods->release(position_uv_declaration);
+        position_uv_declaration->Release();
         position_uv_declaration = NULL;
     }
     if (screen_colour_uv_declaration != NULL) {
-        screen_colour_uv_declaration->methods->release(screen_colour_uv_declaration);
+        screen_colour_uv_declaration->Release();
         screen_colour_uv_declaration = NULL;
     }
     if (device != NULL) {
@@ -763,7 +766,7 @@ void PC_DEVICE_BACKEND::Shutdown() {
         device = NULL;
     }
     if (factory != NULL) {
-        factory->methods->release(factory);
+        factory->Release();
         factory = NULL;
     }
 }
@@ -778,27 +781,27 @@ void PC_DEVICE_BACKEND::RequestDisplayMode(u32 width, u32 height, u32 refresh) {
 
 void PC_DEVICE_BACKEND::BuildDefaultPoolResources() {
     if (back_buffer != NULL) {
-        back_buffer->methods->release(back_buffer);
+        back_buffer->Release();
         back_buffer = NULL;
     }
     if (depth_surface != NULL) {
-        depth_surface->methods->release(depth_surface);
+        depth_surface->Release();
         depth_surface = NULL;
     }
     if (quad_buffer != NULL) {
-        quad_buffer->methods->release(quad_buffer);
+        quad_buffer->Release();
         quad_buffer = NULL;
     }
     if (grid_vertex_buffer != NULL) {
-        grid_vertex_buffer->methods->release(grid_vertex_buffer);
+        grid_vertex_buffer->Release();
         grid_vertex_buffer = NULL;
     }
     if (grid_index_buffer != NULL) {
-        grid_index_buffer->methods->release(grid_index_buffer);
+        grid_index_buffer->Release();
         grid_index_buffer = NULL;
     }
     if (triangle_buffer != NULL) {
-        triangle_buffer->methods->release(triangle_buffer);
+        triangle_buffer->Release();
         triangle_buffer = NULL;
     }
     PC_D3D9_DEVICE *view = device;
@@ -808,7 +811,7 @@ void PC_DEVICE_BACKEND::BuildDefaultPoolResources() {
     ConfigureTargetKinds();
     for (i32 i = 0; i != 4; ++i) {
         if (target_surfaces[i] != NULL) {
-            target_surfaces[i]->methods->release(target_surfaces[i]);
+            target_surfaces[i]->Release();
             target_surfaces[i] = NULL;
         }
         PCGraphicsDestroyRenderTexture(textures[i]);
@@ -823,6 +826,7 @@ void PC_DEVICE_BACKEND::BuildDefaultPoolResources() {
         switch (target_kinds[i]) {
             case -1:
             case 2:
+                fun_006e2160();
                 break;
             case 0:
             case 1:
@@ -833,8 +837,7 @@ void PC_DEVICE_BACKEND::BuildDefaultPoolResources() {
                 break;
         }
         if (textures[i] != NULL) {
-            PC_TEXTURE_RESOURCE *texture = textures[i]->resource;
-            texture->methods->get_surface_level(texture, 0, &target_surfaces[i]);
+            textures[i]->resource->GetSurfaceLevel(0, &target_surfaces[i]);
         }
     }
     PC_GRAPHICS_SCREEN_VERTEX triangle[3] = {{0.0f, 0.0f, 0.0f, 0.0f},
@@ -1009,11 +1012,13 @@ void PC_DEVICE_BACKEND::ResetTargets() {
 }
 
 void PC_DEVICE_BACKEND::SetSurfaceRenderTarget(PC_EFFECT_SURFACE *target, u32 index) {
-    if (target == NULL || target->surface == NULL) {
-        if (index != 0) {
-            SetRenderTarget((i32)index, NULL);
-            return;
+    if (target != NULL && target->surface != NULL) {
+        SetRenderTarget((i32)index, target->surface);
+        if (index == 0) {
+            PS2_REZ_W = target->width;
+            PS2_REZ_H = target->height;
         }
+    } else if (index == 0) {
         if (multisample_index != 0) {
             SetRenderTarget(0, back_buffer);
             PCDeviceSetRenderState(D3DRS_COLORWRITEENABLE, 0);
@@ -1024,18 +1029,13 @@ void PC_DEVICE_BACKEND::SetSurfaceRenderTarget(PC_EFFECT_SURFACE *target, u32 in
         }
         PS2_REZ_W = parameters.width;
         PS2_REZ_H = parameters.height;
+    } else {
+        SetRenderTarget((i32)index, NULL);
+    }
+    if (index == 0) {
         PS2_VCNTR_X = PS2_REZ_W / 2;
         PS2_VCNTR_Y = PS2_REZ_H / 2;
         ResetViewport();
-    } else {
-        SetRenderTarget((i32)index, target->surface);
-        if (index == 0) {
-            PS2_REZ_W = target->width;
-            PS2_REZ_H = target->height;
-            PS2_VCNTR_X = PS2_REZ_W / 2;
-            PS2_VCNTR_Y = PS2_REZ_H / 2;
-            ResetViewport();
-        }
     }
 }
 
@@ -1066,14 +1066,9 @@ extern "C" {
 
 void PC_DEVICE_BACKEND::CreateOrResetDevice(i32 reposition_window) {
     NudxFw_D3DBeginCriticalSection();
-    saved_windowed = parameters.windowed == 1;
-    saved_mode = active_mode;
-    saved_feature = active_feature;
-    saved_multisample = multisample_index;
-    saved_target_count = target_count;
-    saved_aspect = PcWindowOptions.aspect_mode;
+    SaveSettings();
     bool rebuild_resources = true;
-    factory->methods->get_device_caps(factory, 0, 1, &caps);
+    factory->GetDeviceCaps(0, 1, &caps);
     parameters.window = PCInputInstance;
     parameters.windowed = requested_windowed;
     parameters.enable_depth = 1;
@@ -1099,8 +1094,7 @@ void PC_DEVICE_BACKEND::CreateOrResetDevice(i32 reposition_window) {
         }
         MoveWindow(PCInputInstance, x, y, width, height, TRUE);
     }
-    if (PCDeviceBackend.factory->methods->check_device_type(PCDeviceBackend.factory, 0, 1, modes[requested_mode].format, 21,
-                                                            parameters.windowed) < 0) {
+    if (PCDeviceBackend.factory->CheckDeviceType(0, 1, modes[requested_mode].format, 21, parameters.windowed) < 0) {
         parameters.format = modes[requested_mode].format;
     } else {
         parameters.format = 21;
@@ -1131,17 +1125,17 @@ void PC_DEVICE_BACKEND::CreateOrResetDevice(i32 reposition_window) {
     }
     device_type = 1;
     adapter = 0;
-    factory->methods->get_adapter_identifier(factory, 0, 0, &identifier);
+    factory->GetAdapterIdentifier(0, 0, &identifier);
     PCGraphicsPrepareVendor();
     if (multisample_tested == 0) {
         for (i32 i = 0; i != 5; ++i) {
             u32 colour_quality = 0;
             u32 depth_quality = 0;
             bool supported = true;
-            if (factory->methods->check_multisample(factory, adapter, device_type, parameters.format, parameters.windowed,
+            if (factory->CheckDeviceMultiSampleType(adapter, device_type, parameters.format, parameters.windowed,
                                                     PCGraphicsMultisampleTypes[i], &colour_quality) < 0) {
                 supported = false;
-            } else if (factory->methods->check_multisample(factory, adapter, device_type, parameters.depth_format, parameters.windowed,
+            } else if (factory->CheckDeviceMultiSampleType(adapter, device_type, parameters.depth_format, parameters.windowed,
                                                            PCGraphicsMultisampleTypes[i], &depth_quality) < 0) {
                 supported = false;
             }
@@ -1161,21 +1155,20 @@ void PC_DEVICE_BACKEND::CreateOrResetDevice(i32 reposition_window) {
     parameters.multisample_quality = quality[multisample_index] < 0 ? 0 : quality[multisample_index];
     if (device == NULL) {
         SAGA_SKIN_CALL(skin_trace_invalidate, 0);
-        PCDeviceLastResult = PCDeviceBackend.factory->methods->create_device(PCDeviceBackend.factory, adapter, device_type,
-                                                                             parameters.window, creation_flags, &parameters, &device);
+        PCDeviceLastResult =
+            PCDeviceBackend.factory->CreateDevice(adapter, device_type, parameters.window, creation_flags, &parameters, &device);
         i32 retries = 15;
         while (PCDeviceLastResult < 0 && retries != 0) {
             Sleep(500);
             --retries;
-            PCDeviceLastResult = PCDeviceBackend.factory->methods->create_device(PCDeviceBackend.factory, adapter, device_type,
-                                                                                 parameters.window, creation_flags, &parameters, &device);
+            PCDeviceLastResult =
+                PCDeviceBackend.factory->CreateDevice(adapter, device_type, parameters.window, creation_flags, &parameters, &device);
         }
         if (device == NULL) {
             parameters.width = 640;
             parameters.height = 480;
             parameters.refresh_rate = 60;
-            PCDeviceLastResult =
-                factory->methods->create_device(factory, adapter, device_type, parameters.window, creation_flags, &parameters, &device);
+            PCDeviceLastResult = factory->CreateDevice(adapter, device_type, parameters.window, creation_flags, &parameters, &device);
             if (device == NULL) {
                 switch (PCDeviceLastResult) {
                     case static_cast<HRESULT>(0x8876017c):
@@ -1254,8 +1247,11 @@ void PC_DEVICE_BACKEND::CreateOrResetDevice(i32 reposition_window) {
     active_aspect_mode = FindAspect(parameters.width, parameters.height);
     active_aspect = (f32)parameters.width / (f32)parameters.height;
     nuapi.video_aspect = GetAspectMode();
-    u32 refresh = parameters.windowed != 0 ? modes[requested_mode].refresh_rate : parameters.refresh_rate;
-    active_mode = FindMode(parameters.width, parameters.height, refresh);
+    if (parameters.windowed != 0) {
+        active_mode = FindMode(parameters.width, parameters.height, modes[requested_mode].refresh_rate);
+    } else {
+        active_mode = FindMode(parameters.width, parameters.height, parameters.refresh_rate);
+    }
     PC_D3D9_DEVICE *view = device;
     view->GetDeviceCaps(&caps);
     if (rebuild_resources) {
@@ -1353,7 +1349,7 @@ static PC_VERTEX_ELEMENT PCGraphicsScreenColourUvDeclaration[4] = {
     {0, 0, 3, 0, 9, 0}, {0, 16, 4, 0, 10, 0}, {0, 20, 1, 0, 5, 0}, {255, 0, 17, 0, 0, 0}};
 
 void PC_DEVICE_BACKEND::InitializeAdapter() {
-    u32 total = PCDeviceBackend.factory->methods->get_adapter_mode_count(PCDeviceBackend.factory, 0, 22);
+    u32 total = PCDeviceBackend.factory->GetAdapterModeCount(0, 22);
     GRAPHICS_DISPLAY_MODE *all_modes = new GRAPHICS_DISPLAY_MODE[total];
     u32 minimum_width = 640;
     u32 minimum_height = 480;
@@ -1364,7 +1360,7 @@ void PC_DEVICE_BACKEND::InitializeAdapter() {
 
     mode_count = 0;
     for (u32 i = 0; i != total; ++i) {
-        factory->methods->enum_adapter_modes(factory, 0, 22, i, &all_modes[i]);
+        factory->EnumAdapterModes(0, 22, i, &all_modes[i]);
         if (all_modes[i].width >= minimum_width && all_modes[i].height >= minimum_height && all_modes[i].refresh_rate >= 40 &&
             all_modes[i].refresh_rate <= 85) {
             ++mode_count;

@@ -32,8 +32,8 @@ extern "C" {
     extern f32 text3d_width;
     void SetQFont2D(void);
 
-    void Text3DEx2(char *, f32, f32, f32, f32, f32, f32, u32, u32, u32, u32, u8);
-    void MenuText3DEx(char *, f32, f32, f32, f32, f32, f32, u32, u32, u32, u32, i32);
+    void Text3DEx2(char *, f32, f32, f32, f32, f32, f32, u32, u8, u8, u8, u8);
+    void MenuText3DEx(char *, f32, f32, f32, f32, f32, f32, u32, u8, u8, u8, u8);
 
     void SmartTextEx(char *, f32, f32, f32, f32, f32, f32, u32, u8, u8, u8, f32, i32, void *, i32, i32);
     void SmartTextEx2(char *, f32, f32, f32, f32, f32, f32, u32, u8, u8, u8, f32, i32, void *, i32, u32);

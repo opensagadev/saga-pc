@@ -2,7 +2,7 @@
 
 [CONTRIBUTING.md](../CONTRIBUTING.md) is the entry point; AI agents also follow
 [AGENTS.md](../AGENTS.md) and, for matching,
-[the matching skill](../.agents/skills/saga-pc-decomp/SKILL.md). [source-rules.md](source-rules.md) owns the
+[the matching skill](../.claude/skills/saga-pc-decomp/SKILL.md). [source-rules.md](source-rules.md) owns the
 rules for how source is written.
 
 ## Getting started

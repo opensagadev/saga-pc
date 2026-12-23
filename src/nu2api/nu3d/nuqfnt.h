@@ -148,20 +148,6 @@ extern "C" {
 }
 #endif
 
-#define QFONT_VERTEX(colour, X, Y, Z, U, V)                                                                                                \
-    do {                                                                                                                                   \
-        NULGTVERTEX *vertex;                                                                                                               \
-        NuRndrPrimSetColourPrivate((i32)(colour));                                                                                         \
-        vertex = NuPrimStreamBufferPointer->vertex_ptr;                                                                                    \
-        vertex->u = (U);                                                                                                                   \
-        vertex->v = (V);                                                                                                                   \
-        vertex->x = (X);                                                                                                                   \
-        vertex->y = (Y);                                                                                                                   \
-        vertex->z = (Z);                                                                                                                   \
-        NuPrimStreamBufferPointer->addr += sizeof(*vertex);                                                                                \
-        ++NuPrimVertexCount;                                                                                                               \
-    } while (0)
-
 #define NUQFNT_ATLAS_MAP_SIZE 808
 
 #define NUQFNT_ATLAS_GLYPH_SIZE 750

@@ -1,3 +1,4 @@
+#include <new>
 #include "batman.h"
 #include "gameapi/edptl.h"
 #include "gameapi/edtools/edfile.h"
@@ -43,6 +44,9 @@
 #include "nu2api/numath/nutrig.h"
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/numusic/sfx.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" void GizpanelNuError(void) {
 }
@@ -468,8 +472,16 @@ void GizPanel_Draw(void *world_pointer, void *unused, f32 unused_time) {
         }
         switch (panel->model_variant) {
             case PANEL_VARIANT_ASTROMECH:
-                base = (panel->draw_flags & PANEL_ALT_BASE) | 0x106;
-                animated = ((u32)panel->flags >> 7) | 0x108;
+                if ((panel->draw_flags & PANEL_ALT_BASE) != 0) {
+                    base = 0x107;
+                } else {
+                    base = 0x106;
+                }
+                if ((panel->flags & PANEL_ALT_ANIMATED) != 0) {
+                    animated = 0x109;
+                } else {
+                    animated = 0x108;
+                }
                 transition = 0x10a;
                 state_on = 0x10b;
                 state_off = 0x10c;
@@ -752,6 +764,10 @@ void GizPanel_MoveCode(WORLDINFO *world, GAMEOBJECT *object, i32 use) {
     if (object->player.character_context == CHARACTER_CONTEXT_INTERFACE && object->player.grapple != NULL) {
         if (object->character_model->model_data_b[object->player.context_animation] == NULL ||
             AnimPlaying(&object->anim_packet, object->player.context_animation, 1, 0) != NULL) {
+            i32 activated = 0;
+            if ((object->player.flags_e20 & 0x1000) == 0) {
+                activated = 1;
+            }
             object->player.context_hover_target_y += FRAMETIME;
             if (object->player.context_hover_target_y > 1.0f) {
                 object->player.context_hover_target_y = 1.0f;
@@ -762,8 +778,11 @@ void GizPanel_MoveCode(WORLDINFO *world, GAMEOBJECT *object, i32 use) {
                 object->player.panel->flags &= (u8)~PANEL_IN_USE;
                 object->player.panel->flags |= PANEL_USED;
                 object->player.grapple = NULL;
+                if ((object->player.flags_e20 & 0x1000) == 0) {
+                    activated = 1;
+                }
             }
-            if ((object->player.flags_e20 & 0x1000) == 0) {
+            if (activated != 0) {
                 object->player.flags_e20 |= 0x1000;
             }
         } else {

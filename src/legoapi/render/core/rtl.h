@@ -179,10 +179,9 @@ extern "C" {
     extern NUVEC RtlUnitDirectionYPc;
     extern NUVEC RtlUnitDirectionZPc;
     extern f32 *modifiers;
-    extern i32 rtltimer1;
+    extern u16 rtltimer1;
     extern f32 rtltimer1adv;
     void rtlFrameUpdate(f32 frame_time);
-    extern struct RTL_INDEX *dbg_rtlindex;
     extern const char RtlSearchTimebarName[];
     i32 rtlDynamicEnable(i32 id, i32 enabled);
     extern NULSTHDR *rtl_dynamic_pool;
@@ -198,7 +197,6 @@ extern "C" {
     i32 rtlDynamicSetDirection(i32, NUVEC *);
     void IndexLights(RTL_SET *, VARIPTR *, i32);
     void rtlProcessLights(void *, f32);
-    void rtlSwapSetEndianess(void *);
     RTL_SET *rtlLoadSet(char *, VARIPTR *, VARIPTR);
     i32 rtlInitDynamic(VARIPTR *, VARIPTR, i32);
 
@@ -244,7 +242,6 @@ extern "C" {
     void fogFree(RTL_FOG_MIGRATION *fog);
     void rtlFree(RTL_LIGHT *light);
     void cbModifierAdjust(struct eduimenu_s *menu, struct eduiitem_s *item, u32 buttons);
-    void RtlUiCreateFailed(void);
 #ifdef __cplusplus
 }
 #endif

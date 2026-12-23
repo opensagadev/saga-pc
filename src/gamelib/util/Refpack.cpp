@@ -1,6 +1,10 @@
+#include <new>
 #include "gamelib/util/Refpack.h"
 #include "globals.h"
 #include "legoapi/items/collect/bolts.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* Linear allocation from the memory manager's arena. */
 void *memorymanager_s::AllocLinear(u32 bytes, u32 alignment, i32 clear) {
@@ -85,52 +89,45 @@ extern "C" i32 refpack(u8 *source, i32 source_size, u8 *destination) {
         u32 command_size = 2;
         u32 maximum = source_size < 0x404 ? (u32)source_size : 0x404u;
         u32 hash = RefpackHashString(input);
-        i32 initial_candidate = RefpackHashTable[hash];
-        i32 candidate_index = initial_candidate;
-        i32 input_index = input - source;
-        i32 chain_limit = input_index - 0x3fff > 0 ? input_index - 0x3fff : 0;
+        i32 candidate_index = RefpackHashTable[hash];
+        i32 chain_limit = input - source - 0x3fff > 0 ? input - source - 0x3fff : 0;
 
-        if (candidate_index >= chain_limit) {
-            do {
-                u8 *candidate = source + candidate_index;
-                if (input[match_length] == candidate[match_length]) {
-                    u32 length = RefpackGetMatchLength(input, candidate, maximum);
-                    if (length > match_length) {
-                        u32 offset = (u32)(input - candidate) - 1u;
-                        u32 size;
-                        if (offset < 0x400u && length <= 0xau) {
-                            size = 2;
-                        } else if (offset < 0x4000u && length <= 0x43u) {
-                            size = 3;
-                        } else {
-                            size = 4;
-                        }
-                        if (length + 4u - size > match_length + 4u - command_size) {
-                            match_length = length;
-                            match_offset = offset;
-                            command_size = size;
-                            if (length >= 0x404u) {
-                                break;
-                            }
+        while (candidate_index >= chain_limit) {
+            u8 *candidate = source + candidate_index;
+            if (input[match_length] == candidate[match_length]) {
+                u32 length = RefpackGetMatchLength(input, candidate, maximum);
+                if (length > match_length) {
+                    u32 offset = (u32)(input - candidate) - 1u;
+                    u32 size;
+                    if (offset < 0x400u && length <= 0xau) {
+                        size = 2;
+                    } else if (offset < 0x4000u && length <= 0x43u) {
+                        size = 3;
+                    } else {
+                        size = 4;
+                    }
+                    if (length + 4u - size > match_length + 4u - command_size) {
+                        match_length = length;
+                        command_size = size;
+                        match_offset = offset;
+                        if (length >= 0x404u) {
+                            break;
                         }
                     }
                 }
-                candidate_index = RefpackLinkArray[(u32)candidate_index & 0x3fffu];
-            } while (candidate_index >= chain_limit);
+            }
+            candidate_index = RefpackLinkArray[(u32)candidate_index & 0x3fffu];
         }
 
         if (command_size >= match_length) {
-            RefpackLinkArray[(u32)input_index & 0x3fffu] = initial_candidate;
-            RefpackHashTable[hash] = input_index;
-            ++input;
-            source_size = (i32)((u32)source_size - 1u);
+            RefpackLinkArray[(u32)(input - source) & 0x3fffu] = RefpackHashTable[hash];
+            RefpackHashTable[hash] = input - source;
             ++literal_count;
+            ++input;
+            --source_size;
         } else {
             while (literal_count > 3u) {
-                u32 count = literal_count & ~3u;
-                if (count > 0x70u) {
-                    count = 0x70u;
-                }
+                u32 count = MIN(0x70u, literal_count & ~3u);
                 literal_count -= count;
                 *output++ = (u8)((count >> 2) - 0x21u);
                 PCByteCopy(output, literal_start, count);
@@ -156,19 +153,16 @@ extern "C" i32 refpack(u8 *source, i32 source_size, u8 *destination) {
                 output += literal_count;
                 literal_count = 0;
             }
-            RefpackLinkArray[(u32)input_index & 0x3fffu] = RefpackHashTable[hash];
-            RefpackHashTable[hash] = input_index;
+            RefpackLinkArray[(u32)(input - source) & 0x3fffu] = RefpackHashTable[hash];
+            RefpackHashTable[hash] = input - source;
             input += match_length;
-            source_size = (i32)((u32)source_size - match_length);
+            source_size -= match_length;
             literal_start = input;
         }
     }
 
     while (literal_count > 3u) {
-        u32 count = literal_count & ~3u;
-        if (count > 0x70u) {
-            count = 0x70u;
-        }
+        u32 count = MIN(0x70u, literal_count & ~3u);
         literal_count -= count;
         *output++ = (u8)((count >> 2) - 0x21u);
         PCByteCopy(output, literal_start, count);

@@ -1,3 +1,4 @@
+#include <new>
 #include "gameapi/edpart.h"
 #include "gameapi/edptl.h"
 #include "gameapi/edtools/edanim_internal.h"
@@ -23,6 +24,9 @@
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/numusic/sfx.h"
 #include <stdio.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" {
 

@@ -1,3 +1,4 @@
+#include <new>
 #include "MechInputTouch/MechInputTouch_types.h"
 #include "gameapi/edpart.h"
 #include "gameapi/edtools/edui.h"
@@ -8,6 +9,9 @@
 #include "nu2api/nu3d/nuqfnt.h"
 #include "nu2api/nu3d/nutimebar_plain.h"
 #include <string.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" void SupportallNuError(void) {
 }
@@ -81,12 +85,13 @@ ThingManager::ThingManager(i32 max_things) {
 }
 
 /* Appends at count; a pending AddThingAfterThis reservation is folded in. */
-void ThingManager::AddThing(BaseThing *thing) {
+BaseThing *ThingManager::AddThing(BaseThing *thing) {
     if (thing != NULL && count < max_things) {
         things[count++] = thing;
     }
     count += pending;
     pending = 0;
+    return thing;
 }
 
 /* Reserves the slot after the tail; the next AddThing folds it into count. */
@@ -310,4 +315,22 @@ i32 ThingManager::edTimingProc(f32 delta_time, FRAME_PAD *pad) {
 
 void ThingManager::edTimingRender() {
     eduiMenuRender(edTimingMenu);
+}
+
+/* The timings editor module. Nothing registers it in the PC build. */
+extern "C" {
+    ed_module_s edTimingDesc = {NULL,
+                                NULL,
+                                "Timings",
+                                ThingManager::edTimingInit,
+                                NULL,
+                                ThingManager::edTimingEnter,
+                                NULL,
+                                NULL,
+                                NULL,
+                                NULL,
+                                0x656d6974,
+                                ThingManager::edTimingProc,
+                                ThingManager::edTimingRender,
+                                NULL};
 }

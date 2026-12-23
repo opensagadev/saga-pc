@@ -51,6 +51,9 @@
 #include <stdlib.h>
 #include "legoapi/menus/core/text.h"
 #include "legoapi/menus/screens/gamestatus_lsw.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static f32 UtilitiesFabs(f32 value);
 
@@ -995,9 +998,9 @@ void MoveSplinePosition(SPLINEPOS *position, f32 distance) {
 
 void GetNearestSplinePos(NUVEC *origin, SPLINEPOS *result, NUGSPLINE *spline, i32 looping, i16 first_point, i16 last_point) {
     f32 nearest = 1000000000.0f;
-    i16 point_count;
     i32 logical_count;
     i32 index;
+    i32 stride;
     NUVEC *point;
     NUVEC *current;
     NUVEC *next;
@@ -1013,7 +1016,6 @@ void GetNearestSplinePos(NUVEC *origin, SPLINEPOS *result, NUGSPLINE *spline, i3
     result->spline = spline;
     result->looping = (i8)looping;
     logical_count = result->looping ? spline->length + 1 : spline->length;
-    point_count = spline->length;
     if (first_point >= 0) {
         index = first_point;
         if (index >= logical_count) {
@@ -1022,8 +1024,10 @@ void GetNearestSplinePos(NUVEC *origin, SPLINEPOS *result, NUGSPLINE *spline, i3
     } else {
         index = 0;
     }
-    if (last_point < 0 || last_point > point_count) {
-        last_point = point_count;
+    if (last_point < 0) {
+        last_point = spline->length;
+    } else if (last_point > spline->length) {
+        last_point = spline->length;
     }
     point = (NUVEC *)((u8 *)(spline)->pts + index * (spline)->pt_size);
     do {
@@ -1037,8 +1041,9 @@ void GetNearestSplinePos(NUVEC *origin, SPLINEPOS *result, NUGSPLINE *spline, i3
     } while (index < last_point);
 
     spline = result->spline;
-    current = (NUVEC *)((u8 *)(spline)->pts + result->segment * (spline)->pt_size);
-    next = (NUVEC *)((u8 *)(spline)->pts + ((result->segment + 1) % spline->length) * (spline)->pt_size);
+    stride = spline->pt_size;
+    current = (NUVEC *)((u8 *)spline->pts + result->segment * stride);
+    next = (NUVEC *)((u8 *)spline->pts + ((result->segment + 1) % spline->length) * stride);
     result->segment_distance = 0.0f;
     result->segment_length = NuVecDist(next, current, &offset);
     result->position = *current;
@@ -1058,8 +1063,7 @@ extern "C" void EvaluateSplineXZIntersection(NUGSPLINE *first, i32 first_looping
     NUVEC *first_start;
     NUVEC *first_end;
     NUVEC *second_start;
-    NUVEC *current;
-    NUVEC *next;
+    NUVEC *second_end;
     f32 distance;
     f32 first_fraction;
     f32 second_fraction;
@@ -1091,8 +1095,8 @@ extern "C" void EvaluateSplineXZIntersection(NUGSPLINE *first, i32 first_looping
         for (j = 0; j < second_count; ++j) {
             second_segment = j % second->length;
             second_start = &second->pts[second_segment];
-            distance = XZLinesClosest(first_start, first_end, second_start, &second->pts[(j + 1) % second->length], &first_fraction,
-                                      &second_fraction);
+            second_end = &second->pts[(j + 1) % second->length];
+            distance = XZLinesClosest(first_start, first_end, second_start, second_end, &first_fraction, &second_fraction);
             if (distance < closest) {
                 closest = distance;
                 first_position->segment = (i16)first_segment;
@@ -1105,14 +1109,14 @@ extern "C" void EvaluateSplineXZIntersection(NUGSPLINE *first, i32 first_looping
             }
         }
     }
-    current = &first->pts[first_position->segment];
-    next = &first->pts[(first_position->segment + 1) % first->length];
-    first_position->segment_length = NuVecDist(next, current, &direction);
+    first_start = &first->pts[first_position->segment];
+    first_end = &first->pts[(first_position->segment + 1) % first->length];
+    first_position->segment_length = NuVecDist(first_end, first_start, &direction);
     first_position->segment_distance *= first_position->segment_length;
     MoveSplinePosition(first_position, 0.00001f);
-    current = &second->pts[second_position->segment];
-    next = &second->pts[(second_position->segment + 1) % second->length];
-    second_position->segment_length = NuVecDist(next, current, &direction);
+    second_start = &second->pts[second_position->segment];
+    second_end = &second->pts[(second_position->segment + 1) % second->length];
+    second_position->segment_length = NuVecDist(second_end, second_start, &direction);
     second_position->segment_distance *= second_position->segment_length;
     MoveSplinePosition(second_position, 0.00001f);
 }
@@ -1131,14 +1135,15 @@ i32 OutSideSplineArea(NUVEC *position, NUGSPLINE *spline, NUVEC *edge_end, NUVEC
         NUVEC ray_start;
         NUVEC ray_end;
         NUVEC end;
+        f32 start_y;
         f32 end_y;
         i32 intersections;
         i32 odd;
         ray_end = *position;
         ray_start = *position;
-        end_y = ray_start.y;
+        start_y = ray_start.y;
         ray_start.y = -ray_start.z;
-        ray_start.z = end_y;
+        ray_start.z = start_y;
         ray_end.z = ray_end.y;
         ray_end.y = 100000.0f;
         end = spline->pts[0];
@@ -1148,10 +1153,11 @@ i32 OutSideSplineArea(NUVEC *position, NUGSPLINE *spline, NUVEC *edge_end, NUVEC
         intersections = 0;
         for (i = 1; i < spline->length; ++i) {
             NUVEC start = end;
+            f32 next_y;
             end = spline->pts[i];
-            end_y = end.y;
+            next_y = end.y;
             end.y = -end.z;
-            end.z = end_y;
+            end.z = next_y;
             intersections += LineIntersectXY(&ray_start, &ray_end, &start, &end, NULL, NULL);
         }
         odd = intersections & 1;
@@ -1182,14 +1188,11 @@ i32 OutSideSplineArea(NUVEC *position, NUGSPLINE *spline, NUVEC *edge_end, NUVEC
     {
         NUVEC next_point;
         NUVEC previous_point;
-        NUVEC end_point;
         NUVEC start_point;
         i32 previous;
         i32 next;
-        f32 ax;
-        f32 az;
-        f32 bx;
-        f32 bz;
+        NUVEC to_next;
+        NUVEC to_previous;
         f32 next_distance;
         f32 previous_distance;
         if (closest_index == 0) {
@@ -1204,21 +1207,20 @@ i32 OutSideSplineArea(NUVEC *position, NUGSPLINE *spline, NUVEC *edge_end, NUVEC
         }
         next_point = spline->pts[next];
         previous_point = spline->pts[previous];
-        ax = next_point.x - position->x;
-        az = next_point.z - position->z;
-        bx = previous_point.x - position->x;
-        bz = previous_point.z - position->z;
-        next_distance = ax * ax + az * az;
-        previous_distance = bx * bx + bz * bz;
-        if (previous_distance <= next_distance) {
-            end_point = closest;
-            start_point = previous_point;
-        } else {
-            end_point = next_point;
+        to_next.x = next_point.x - position->x;
+        to_next.z = next_point.z - position->z;
+        to_previous.x = previous_point.x - position->x;
+        to_previous.z = previous_point.z - position->z;
+        next_distance = to_next.x * to_next.x + to_next.z * to_next.z;
+        previous_distance = to_previous.x * to_previous.x + to_previous.z * to_previous.z;
+        if (next_distance < previous_distance) {
             start_point = closest;
+            closest = next_point;
+        } else {
+            start_point = previous_point;
         }
         if (edge_end != NULL) {
-            *edge_end = end_point;
+            *edge_end = closest;
         }
         if (edge_start != NULL) {
             *edge_start = start_point;
@@ -1231,41 +1233,21 @@ void VecRotateAxis(NUVEC *vector, u16 angle, NUVEC *axis) {
     f32 cosine;
     f32 sine;
     NUVEC result;
-    f64 complement;
-    f64 tx;
-    f64 ty;
-    f64 tz;
-    f64 xy;
-    f64 xz;
-    f64 yz;
-    f64 sx;
-    f64 sy;
-    f64 sz;
     NuVecNorm(axis, axis);
     cosine = NuTrigTable[((angle + 0x4000) >> 1) & 0x7fff];
     sine = NuTrigTable[angle >> 1];
-    complement = 1.0 - cosine;
-    tx = axis->x * complement;
-    xy = axis->y * tx;
-    sz = axis->z * sine;
-    xz = axis->z * tx;
-    sy = sine * axis->y;
-    result.x = 0.0;
-    result.x += (axis->x * tx + cosine) * vector->x;
-    result.x += (xy - sz) * vector->y;
-    result.x += (sy + xz) * vector->z;
-    ty = axis->y * complement;
-    yz = axis->z * ty;
-    sx = axis->x * sine;
-    result.y = 0.0;
-    result.y += (xy + sz) * vector->x;
-    result.y += (axis->y * ty + cosine) * vector->y;
-    result.y += (yz - sx) * vector->z;
-    tz = axis->z * complement;
-    result.z = 0.0;
-    result.z += (xz - sy) * vector->x;
-    result.z += (sx + yz) * vector->y;
-    result.z += (axis->z * tz + cosine) * vector->z;
+    result.x = 0.0f;
+    result.x += ((1.0f - cosine) * axis->x * axis->x + cosine) * vector->x;
+    result.x += ((1.0f - cosine) * axis->x * axis->y - axis->z * sine) * vector->y;
+    result.x += ((1.0f - cosine) * axis->x * axis->z + axis->y * sine) * vector->z;
+    result.y = 0.0f;
+    result.y += ((1.0f - cosine) * axis->x * axis->y + axis->z * sine) * vector->x;
+    result.y += ((1.0f - cosine) * axis->y * axis->y + cosine) * vector->y;
+    result.y += ((1.0f - cosine) * axis->y * axis->z - axis->x * sine) * vector->z;
+    result.z = 0.0f;
+    result.z += ((1.0f - cosine) * axis->x * axis->z - axis->y * sine) * vector->x;
+    result.z += ((1.0f - cosine) * axis->y * axis->z + axis->x * sine) * vector->y;
+    result.z += ((1.0f - cosine) * axis->z * axis->z + cosine) * vector->z;
     vector->x = result.x;
     vector->y = result.y;
     vector->z = result.z;

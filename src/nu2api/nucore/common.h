@@ -74,6 +74,7 @@ typedef union variptr_u { // size 0x4
     struct nulgtvertex_s *vertex_ptr;      // NuPrim stream vertices
     struct nudisplaylistitem_s *dlist_ptr; // display list stream items
     u32 addr;
+    i32 int_addr;
 } VARIPTR;
 
 typedef struct level_script_progress_s { // size 0x20

@@ -13,6 +13,9 @@
 #include "nu2api/nuwin32/pcapi.h"
 #include "pc_fmv_native.h"
 #include <string.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 extern "C" {
     PC_FMV_MOVIE FmvMovie = {0};          // 0x02913198
     i32 FmvInitialized = 0;               // 0x029131e0
@@ -155,7 +158,7 @@ extern "C" i32 FmvDecode(PC_FMV_MOVIE *movie, RADFMV_IMAGE *image, u32 unused) {
 extern "C" i32 FmvInitialize(HWND window, GRAPHICS_FACTORY *factory, PC_D3D9_DEVICE *device, IDirectSound8 *sound) {
     GRAPHICS_DISPLAY_MODE mode;
     FmvInitializeFormats();
-    factory->methods->get_adapter_display_mode(factory, 0, &mode);
+    factory->GetAdapterDisplayMode(0, &mode);
     FmvContext = (RADFMV_CONTEXT *)NuAlloc(sizeof(RADFMV_CONTEXT), ".\\pc\\Bink\\dsplay_bink.cpp", 0x173);
     if (FmvContext == NULL) {
         return 0;
@@ -223,24 +226,7 @@ extern "C" i32 FmvOpen(PC_FMV_MOVIE *movie, const char *path, i32 render_to_text
         FmvSurface.Reset();
         movie->target = NULL;
         f32 ratio = (f32)movie->bink->width / movie->bink->height;
-        f32 display_ratio;
-        switch (PcWindowOptions.aspect_mode) {
-            case PC_ASPECT_16_9:
-                display_ratio = 1.7777778f;
-                break;
-            case PC_ASPECT_16_10:
-                display_ratio = 1.6f;
-                break;
-            case PC_ASPECT_AUTO:
-                display_ratio = PCDeviceBackend.active_aspect;
-                break;
-            case PC_ASPECT_4_3:
-                display_ratio = 1.3333334f;
-                break;
-            default:
-                display_ratio = 1.3333334f;
-                break;
-        }
+        f32 display_ratio = PCDeviceBackend.GetActiveAspect();
         f32 x_ratio = MIN(1.0f, ratio / display_ratio);
         f32 y_ratio = MIN(1.0f, display_ratio / ratio);
         f32 width = (f32)movie->width;

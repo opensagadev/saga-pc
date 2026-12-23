@@ -34,6 +34,7 @@ typedef struct NuKeyboardOwner { // size 0x44
     i32 SetMouseCooperative(i32 value);
     void RescanDevices();
     void Setup(HWND window, HINSTANCE instance);
+    void fun_006d5940();
     void ScheduleRescan(f32 interval, i32 repetitions);
     void Shutdown();
     i32 GetMouseCaps(i32 *axes, i32 *buttons);
@@ -239,40 +240,43 @@ struct PC_DI_INSTANCE {      // size 0x244
     u8 unknown_230[0x14];    // 0x230
 };
 
-struct PC_DI_DEVICE_METHODS {                                                                     // size 0x68
-    void *unknown_00;                                                                             // 0x00
-    void *unknown_04;                                                                             // 0x04
-    ULONG(__stdcall *release)(NuKeyboardDevice *);                                                // 0x08
-    HRESULT(__stdcall *get_caps)(NuKeyboardDevice *, PC_DI_CAPS *);                               // 0x0c
-    void *unknown_10;                                                                             // 0x10
-    void *unknown_14;                                                                             // 0x14
-    HRESULT(__stdcall *set_property)(NuKeyboardDevice *, REFGUID, const PC_DI_PROPERTY_HEADER *); // 0x18
-    HRESULT(__stdcall *acquire)(NuKeyboardDevice *);                                              // 0x1c
-    HRESULT(__stdcall *unacquire)(NuKeyboardDevice *);                                            // 0x20
-    HRESULT(__stdcall *get_state)(NuKeyboardDevice *, DWORD, void *);                             // 0x24
-    void *unknown_28;                                                                             // 0x28
-    HRESULT(__stdcall *set_format)(NuKeyboardDevice *, const PC_DI_DATA_FORMAT *);                // 0x2c
-    void *unknown_30;                                                                             // 0x30
-    HRESULT(__stdcall *set_cooperative_level)(NuKeyboardDevice *, HWND, DWORD);                   // 0x34
-    void *unknown_38_60[11];                                                                      // 0x38
-    HRESULT(__stdcall *poll)(NuKeyboardDevice *);                                                 // 0x64
-};
-
+// IDirectInputDevice8A as dinput.h declares it for C++, methods in table order.
 struct NuKeyboardDevice {
-    PC_DI_DEVICE_METHODS *methods;
+    virtual HRESULT STDMETHODCALLTYPE QueryInterface(const IID *, void **) = 0;                     // 0x00
+    virtual ULONG STDMETHODCALLTYPE AddRef() = 0;                                                   // 0x04
+    virtual ULONG STDMETHODCALLTYPE Release() = 0;                                                  // 0x08
+    virtual HRESULT STDMETHODCALLTYPE GetCapabilities(PC_DI_CAPS *) = 0;                            // 0x0c
+    virtual HRESULT STDMETHODCALLTYPE EnumObjects(void *, void *, DWORD) = 0;                       // 0x10
+    virtual HRESULT STDMETHODCALLTYPE GetProperty(REFGUID, PC_DI_PROPERTY_HEADER *) = 0;            // 0x14
+    virtual HRESULT STDMETHODCALLTYPE SetProperty(REFGUID, const PC_DI_PROPERTY_HEADER *) = 0;      // 0x18
+    virtual HRESULT STDMETHODCALLTYPE Acquire() = 0;                                                // 0x1c
+    virtual HRESULT STDMETHODCALLTYPE Unacquire() = 0;                                              // 0x20
+    virtual HRESULT STDMETHODCALLTYPE GetDeviceState(DWORD, void *) = 0;                            // 0x24
+    virtual HRESULT STDMETHODCALLTYPE GetDeviceData(DWORD, void *, DWORD *, DWORD) = 0;             // 0x28
+    virtual HRESULT STDMETHODCALLTYPE SetDataFormat(const PC_DI_DATA_FORMAT *) = 0;                 // 0x2c
+    virtual HRESULT STDMETHODCALLTYPE SetEventNotification(HANDLE) = 0;                             // 0x30
+    virtual HRESULT STDMETHODCALLTYPE SetCooperativeLevel(HWND, DWORD) = 0;                         // 0x34
+    virtual HRESULT STDMETHODCALLTYPE GetObjectInfo(void *, DWORD, DWORD) = 0;                      // 0x38
+    virtual HRESULT STDMETHODCALLTYPE GetDeviceInfo(PC_DI_INSTANCE *) = 0;                          // 0x3c
+    virtual HRESULT STDMETHODCALLTYPE RunControlPanel(HWND, DWORD) = 0;                             // 0x40
+    virtual HRESULT STDMETHODCALLTYPE Initialize(HINSTANCE, DWORD, REFGUID) = 0;                    // 0x44
+    virtual HRESULT STDMETHODCALLTYPE CreateEffect(REFGUID, const void *, void **, IUnknown *) = 0; // 0x48
+    virtual HRESULT STDMETHODCALLTYPE EnumEffects(void *, void *, DWORD) = 0;                       // 0x4c
+    virtual HRESULT STDMETHODCALLTYPE GetEffectInfo(void *, REFGUID) = 0;                           // 0x50
+    virtual HRESULT STDMETHODCALLTYPE GetForceFeedbackState(DWORD *) = 0;                           // 0x54
+    virtual HRESULT STDMETHODCALLTYPE SendForceFeedbackCommand(DWORD) = 0;                          // 0x58
+    virtual HRESULT STDMETHODCALLTYPE EnumCreatedEffectObjects(void *, void *, DWORD) = 0;          // 0x5c
+    virtual HRESULT STDMETHODCALLTYPE Escape(void *) = 0;                                           // 0x60
+    virtual HRESULT STDMETHODCALLTYPE Poll() = 0;                                                   // 0x64
 };
 
-struct PC_DI_FACTORY_METHODS {                                                                    // size 0x14
-    void *unknown_00;                                                                             // 0x00
-    void *unknown_04;                                                                             // 0x04
-    ULONG(__stdcall *release)(PC_DI_FACTORY *);                                                   // 0x08
-    HRESULT(__stdcall *create_device)(PC_DI_FACTORY *, REFGUID, NuKeyboardDevice **, IUnknown *); // 0x0c
-    HRESULT(__stdcall *enum_devices)                                                              // 0x10
-    (PC_DI_FACTORY *, DWORD, BOOL(__stdcall *)(const PC_DI_INSTANCE *, void *), void *, DWORD);
-};
-
+// IDirectInput8A as dinput.h declares it for C++, up to the last method the game calls.
 struct PC_DI_FACTORY {
-    PC_DI_FACTORY_METHODS *methods;
+    virtual HRESULT STDMETHODCALLTYPE QueryInterface(const IID *, void **) = 0;                                                 // 0x00
+    virtual ULONG STDMETHODCALLTYPE AddRef() = 0;                                                                               // 0x04
+    virtual ULONG STDMETHODCALLTYPE Release() = 0;                                                                              // 0x08
+    virtual HRESULT STDMETHODCALLTYPE CreateDevice(REFGUID, NuKeyboardDevice **, IUnknown *) = 0;                               // 0x0c
+    virtual HRESULT STDMETHODCALLTYPE EnumDevices(DWORD, BOOL(__stdcall *)(const PC_DI_INSTANCE *, void *), void *, DWORD) = 0; // 0x10
 };
 
 extern const GUID PcDirectInput8AId;
@@ -495,6 +499,7 @@ struct PC_INPUT_RUNTIME {          // size 0x68b4
     PC_INPUT_COMMAND commands[32]; // 0x67f0
     u8 *keyboard_state;            // 0x68b0
     PC_INPUT_RUNTIME();
+    ~PC_INPUT_RUNTIME();
     i32 ButtonName(i32 device, i32 button, char *destination, i32 custom, i32 custom_index, i32 use_callback, i32 alternate_labels,
                    char *delimiters);
     i32 ButtonNameDefault(i32 device, i32 button, char *destination, i32 custom, i32 custom_index);
@@ -575,7 +580,6 @@ struct PC_INPUT_RUNTIME {          // size 0x68b4
     void SetActionKeysActive(i32 port, u8 value);
     void SetCapturedPort(i32 port);
     i32 GetCapturedPort();
-    void ResetShutdownState();
     void SetThresholds(f32 threshold, i32 motion, f32 ramp);
     void SetMouseAxisModes(u8 x_mode, u8 y_mode, u8 wheel_mode);
     void ClearResetPairs();
@@ -599,8 +603,6 @@ struct PC_INPUT_RUNTIME {          // size 0x68b4
 
 // Add public declarations in C++ context (PC_INPUT_CONFIG type is C++ only).
 typedef i32 (*PC_INPUT_COMMAND_FILTER)(i32, i32);
-extern u8 PcInputAxisRemap[16];
-extern u32 PcInputAxisRemapInitialized;
 extern "C" const char PCKeyboardMouse2Name[16];
 extern "C" i32 dat_00824fb8;
 extern "C" u8 PcInput_MappingIsGood(i32 port, i32 player_index);
@@ -726,7 +728,7 @@ extern "C" {
     i32 GamePadReadBackend(struct FRAME_PAD *pad, i32 ignored);
     i32 NuPadReadOutputs(i32 port, u8 *, u8 *, u8 *, u8 *, u8 *, u8 *, u8 *, u8 *, u32 *, u8 *, i32 *);
     void PcInputEndFrame(void);
-    extern u8 PcInputPovBits[8];
+    extern char PcInputPovBits[8];
     extern u8 PcMouseAxisModes[8];
     u32 NuMouseButtonDown(i32 button);
     extern f32 PcMouseAxisIdle[3];

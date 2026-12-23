@@ -1,3 +1,4 @@
+#include <new>
 #include "legoapi/gizmo/base/gizmo.h"
 #include "legoapi/gizmos/transport/gizportal.h"
 #include "legoapi/world/world.h"
@@ -6,6 +7,9 @@
 #include <string.h>
 
 #include <stdio.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" void GizportalNuError(void) {
 }
@@ -20,7 +24,7 @@ static i32 Portal_GetMaxGizmos(void *world_ptr) {
     if (world == NULL || world->current_gscn == NULL) {
         return 0;
     }
-    return world->current_gscn->max_portals;
+    return world->current_gscn->portal_info.max_portals;
 }
 
 static void Portal_AddGizmos(void *system, i32 type_id, void *world_ptr, void *data) {
@@ -29,9 +33,9 @@ static void Portal_AddGizmos(void *system, i32 type_id, void *world_ptr, void *d
     if (world == NULL || world->current_gscn == NULL) {
         return;
     }
-    for (index = 0; index < world->current_gscn->max_portals; ++index) {
-        if (world->current_gscn->portals[index].id != 0) {
-            AddGizmo(system, type_id, NULL, &world->current_gscn->portals[index]);
+    for (index = 0; index < world->current_gscn->portal_info.max_portals; ++index) {
+        if (world->current_gscn->portal_info.portals[index].id != 0) {
+            AddGizmo(system, type_id, NULL, &world->current_gscn->portal_info.portals[index]);
         }
     }
 }
@@ -104,10 +108,10 @@ static void Portals_StoreProgress(void *world_ptr, void *data, void *progress_pt
         return;
     }
     bit_index = 0;
-    for (index = 0; index < world->current_gscn->max_portals; ++index) {
-        if (world->current_gscn->portals[index].id != 0 && bit_index < 32) {
+    for (index = 0; index < world->current_gscn->portal_info.max_portals; ++index) {
+        if (world->current_gscn->portal_info.portals[index].id != 0 && bit_index < 32) {
             i32 word = bit_index / 32;
-            if ((world->current_gscn->portals[index].flags & NUPORTAL_FLAG_ACTIVE) != 0) {
+            if ((world->current_gscn->portal_info.portals[index].flags & NUPORTAL_FLAG_ACTIVE) != 0) {
                 progress[word] |= 1u << (bit_index & 31);
             }
             ++bit_index;
@@ -125,14 +129,14 @@ static void Portals_Reset(void *world_ptr, void *data, void *progress_ptr) {
     }
     PortalDoors_Reset(world);
     bit_index = 0;
-    for (index = 0; index < world->current_gscn->max_portals; ++index) {
-        if (world->current_gscn->portals[index].id == 0) {
+    for (index = 0; index < world->current_gscn->portal_info.max_portals; ++index) {
+        if (world->current_gscn->portal_info.portals[index].id == 0) {
             continue;
         }
-        NuPortalSetActiveDirect(&world->current_gscn->portals[index], 1);
+        NuPortalSetActiveDirect(&world->current_gscn->portal_info.portals[index], 1);
         if (progress != NULL && bit_index < 32) {
             i32 word = bit_index / 32;
-            if ((world->current_gscn->portals[index].flags & NUPORTAL_FLAG_ACTIVE) != 0) {
+            if ((world->current_gscn->portal_info.portals[index].flags & NUPORTAL_FLAG_ACTIVE) != 0) {
                 progress[word] |= 1u << (bit_index & 31);
             }
         }

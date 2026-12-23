@@ -12,11 +12,6 @@
    "kind": "data"
   },
   {
-   "unit": "src/nu2api/shader_compiler.cpp",
-   "symbol": "__bad_alloc_Message",
-   "kind": "data"
-  },
-  {
    "unit": "src/nu2api/shader_lexical.cpp",
    "symbol": "__bad_alloc_Message",
    "kind": "data"
@@ -60,11 +55,6 @@
    "unit": "src/nu2api/shader_parser.cpp",
    "symbol": "?length@?$char_traits@D@std@@SAIPBD@Z",
    "kind": "function"
-  },
-  {
-   "unit": "src/nu2api/shader_parser.cpp",
-   "symbol": "__bad_alloc_Message",
-   "kind": "data"
   },
   {
    "unit": "src/legogame/episodeV.cpp",
@@ -114,16 +104,6 @@
   {
    "unit": "src/nu2api/nu3d_pc_includes.cpp",
    "symbol": "??$_Destroy@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@YAXPAUPOST_PIXEL_SHADER_CACHE_ENTRY@@@Z",
-   "kind": "function"
-  },
-  {
-   "unit": "src/nu2api/nu3d_pc_includes.cpp",
-   "symbol": "??D?$_Vector_iterator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@std@@QBEAAUPOST_PIXEL_SHADER_CACHE_ENTRY@@XZ",
-   "kind": "function"
-  },
-  {
-   "unit": "src/nu2api/nu3d_pc_includes.cpp",
-   "symbol": "??C?$_Vector_iterator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@std@@QBEPAUPOST_PIXEL_SHADER_CACHE_ENTRY@@XZ",
    "kind": "function"
   },
   {
@@ -242,11 +222,6 @@
    "kind": "function"
   },
   {
-   "unit": "src/nu2api/nu3d_includes.cpp",
-   "symbol": "?PostFilterBindProgram@@YAXPBUPOST_SHADER_PROGRAM@@@Z",
-   "kind": "function"
-  },
-  {
    "unit": "src/nu2api/nu3d_pc_includes.cpp",
    "symbol": "_PCGraphicsAllocRenderTexture",
    "kind": "function"
@@ -267,19 +242,9 @@
    "kind": "function"
   },
   {
-   "unit": "src/gamelib/net/NetworkObjectManager.cpp",
-   "symbol": "?Prepend8@NETMESSAGE@@QAEXE@Z",
-   "kind": "function"
-  },
-  {
    "unit": "src/editor/edlevelall.cpp",
    "symbol": "??2@YAPAXIPAX@Z",
    "kind": "function"
-  },
-  {
-   "unit": "src/editor/edlevelall.cpp",
-   "symbol": "__bad_alloc_Message",
-   "kind": "data"
   },
   {
    "unit": "src/editor/edlevelall.cpp",
@@ -298,32 +263,12 @@
   },
   {
    "unit": "src/gameapi/rtl.cpp",
-   "symbol": "__bad_alloc_Message",
-   "kind": "data"
-  },
-  {
-   "unit": "src/gameapi/rtl.cpp",
    "symbol": "??0?$EdValueControl@H@@QAE@XZ",
    "kind": "function"
   },
   {
    "unit": "src/gameapi/rtl.cpp",
    "symbol": "??0?$EdValueControl@M@@QAE@XZ",
-   "kind": "function"
-  },
-  {
-   "unit": "src/gameapi/rtl.cpp",
-   "symbol": "??1?$EdValueControl@H@@UAE@XZ",
-   "kind": "function"
-  },
-  {
-   "unit": "src/gameapi/rtl.cpp",
-   "symbol": "??1?$EdValueControl@M@@UAE@XZ",
-   "kind": "function"
-  },
-  {
-   "unit": "src/editor/edlevelall.cpp",
-   "symbol": "??1?$EdValueControl@M@@UAE@XZ",
    "kind": "function"
   },
   {
@@ -377,11 +322,6 @@
    "kind": "function"
   },
   {
-   "unit": "src/nu2api/ShaderObjectKey_pc.cpp",
-   "symbol": "?LayerBit@PC_SHADER_MATERIAL_FILTER@@QBEEH@Z",
-   "kind": "function"
-  },
-  {
    "unit": "src/nu2api/nu3d_pc_includes.cpp",
    "symbol": "_PCGraphicsSetTextureFilter",
    "kind": "function"
@@ -393,7 +333,7 @@
   },
   {
    "unit": "src/nu2api/VertexDeclarations.cpp",
-   "symbol": "_PCVertexElementSet",
+   "symbol": "??0PC_VERTEX_DECL_ENTRY@@QAE@XZ",
    "kind": "function"
   },
   {
@@ -404,16 +344,6 @@
   {
    "unit": "src/nu2api/shader_parser.cpp",
    "symbol": "?CopyToArena@ShaderCompilerParser@@QAEPADPBD@Z",
-   "kind": "function"
-  },
-  {
-   "unit": "src/gameapi/gameliball.cpp",
-   "symbol": "?TerrainComputeScanBounds@@YAMAAM00000@Z",
-   "kind": "function"
-  },
-  {
-   "unit": "src/gameapi/gameliball.cpp",
-   "symbol": "?TerrainFinishScanGroup@@YAXAAPAEAAPAPAUTERRAIN_POLYGON_INFO@@AAHH@Z",
    "kind": "function"
   },
   {
@@ -445,6 +375,46 @@
    "unit": "src/nu2api/nu3d_pc_includes.cpp",
    "symbol": "__bad_alloc_Message",
    "kind": "data"
+  },
+  {
+   "unit": "src/editor/edlevelall.cpp",
+   "symbol": "??4VuMtx@@QAEAAU0@ABU0@@Z",
+   "kind": "function"
+  },
+  {
+   "unit": "src/nu2api/nu3d_pc_includes.cpp",
+   "symbol": "??D@YA?AUPC_GEOMETRY_BASIS_VECTOR@@ABU0@M@Z",
+   "kind": "function"
+  },
+  {
+   "unit": "src/nu2api/nu3d_pc_includes.cpp",
+   "symbol": "??H@YA?AUPC_GEOMETRY_BASIS_VECTOR@@ABU0@0@Z",
+   "kind": "function"
+  },
+  {
+   "unit": "src/editor/edlevelall.cpp",
+   "symbol": "??DVuVec@@QBE?AU0@M@Z",
+   "kind": "function"
+  },
+  {
+   "unit": "src/editor/edlevelall.cpp",
+   "symbol": "??GVuVec@@QBE?AU0@ABU0@@Z",
+   "kind": "function"
+  },
+  {
+   "unit": "src/editor/edlevelall.cpp",
+   "symbol": "??HVuVec@@QBE?AU0@ABU0@@Z",
+   "kind": "function"
+  },
+  {
+   "unit": "src/editor/edlevelall.cpp",
+   "symbol": "??YVuVec@@QAEAAU0@ABU0@@Z",
+   "kind": "function"
+  },
+  {
+   "unit": "src/nu2api/nu3d_includes.cpp",
+   "symbol": "?VuVecSet@@YAXPAUVuVec@@MMMM@Z",
+   "kind": "function"
   }
  ]
 }

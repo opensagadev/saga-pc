@@ -500,8 +500,8 @@ def scan(rows):
 
 def explain(name):
     from tools.binary import COFF, relocate_function
-    from tools.lib import (DefinitionIndex, bindings_for, compiled_objects, load_symbols, object_path, project,
-                           retail)
+    from tools.lib import (DefinitionIndex, bindings_for, compiled_objects, load_symbols, localize_unit_statics,
+                           object_path, project, retail)
     records = [r for r in load_symbols() if r["address"] and name in
                (whyline.display_name(r["symbol"]), r["symbol"], f"0x{r['address']:08x}")]
     if len(records) != 1:
@@ -510,7 +510,7 @@ def explain(name):
     known = [r for r in json.loads((ROOT / "matching.json").read_text())["functions"]
              if r["symbol"] == record["symbol"] and r.get("units")]
     if known:  # one object is enough (and other objects may be rebuilding)
-        obj = COFF(object_path(known[0]["units"][0]))
+        obj = localize_unit_statics(COFF(object_path(known[0]["units"][0])), known[0]["units"][0])
     else:
         definitions = DefinitionIndex(compiled_objects()).definitions_for(record["symbol"])
         if not definitions:

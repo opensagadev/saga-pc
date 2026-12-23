@@ -18,6 +18,9 @@
 #include <shellapi.h>
 #include <stdlib.h>
 #include <string.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static i32 PcArgc = 1; // not address-exposed: kept in a register across the tokenizer
 
@@ -528,14 +531,18 @@ extern "C" void PcCreateCursorMaterial(void) {
     NuMtlUpdate(PcCursorMaterial);
 }
 
+static void NuPrimPushCoordinateSystem(i32 system) {
+    ++NuPrimCSPos;
+    NuPrimSetCoordinateSystem(system);
+}
+
 extern "C" void PcDrawMouseCursor(f32 size) {
     f32 x = PcInputMouseX();
     f32 y = PcInputMouseY();
     f32 width;
     size *= NuTimeBarSlotWidth;
     width = size / PcInputAspectRatio();
-    ++NuPrimCSPos;
-    NuPrimSetCoordinateSystem(2);
+    NuPrimPushCoordinateSystem(2);
     NuRndrRectUV2dNoScale(x, y, 0.0f, width, size, 0.0f, 0.0f, 1.0f, 1.0f, -1, PcCursorMaterial);
     NuPrimSetCoordinateSystem(NuPrimCoordSystemStack[--NuPrimCSPos]);
 }

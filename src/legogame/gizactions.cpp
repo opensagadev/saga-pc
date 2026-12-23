@@ -1,3 +1,4 @@
+#include <new>
 #include "gameapi/ai/aisys/aiscript_types.h"
 #include "gameapi/ai/aisys/aisys.h"
 #include "gameapi/ai/aisys/gameaiscript.h"
@@ -39,6 +40,9 @@
 #include "legoapi/ai/core/aisysall.h"
 #include "legoapi/ai/game/creature.h"
 #include "legoapi/gizmo/object/gizbuildit.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" i32 turret_gizmotype_id;
 

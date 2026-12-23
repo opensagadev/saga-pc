@@ -1,3 +1,4 @@
+#include <new>
 #include "batman.h"
 #include "globals.h"
 #include "legoapi/characters/core/players.h"
@@ -17,6 +18,9 @@
 #include "legoapi/world/world.h"
 #include "nu2api/numath/nufloat.h"
 #include "nu2api/numath/nutrig.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 void ResetFrameCounters(void) {
     MainFrameCounters.warmup_frame = 0;

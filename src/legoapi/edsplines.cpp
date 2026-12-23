@@ -1,3 +1,4 @@
+#include <new>
 #include "gameapi/edtools/edfile.h"
 #include "legoapi/render/fx/edsplines.h"
 #include "legoapi/world/world_shared.h"
@@ -5,6 +6,9 @@
 #include "nu2api/nu3d/nuspline.h"
 #include "nu2api/nucore/nustring.h"
 #include "nu2api/numath/nuvec.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" void fun_005b1ea0(void) {
 }

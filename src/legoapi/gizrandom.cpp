@@ -1,3 +1,4 @@
+#include <new>
 #include "legoapi/characters/motion/move.h"
 #include "legoapi/core/input/qrand.h"
 #include "legoapi/gizmo/base/gizmo.h"
@@ -8,6 +9,9 @@
 #include "legoapi/world/world.h"
 #include "nu2api/nu3d/nugscn.h"
 #include "nu2api/nucore/nustring.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" void GizrandomNuError(void) {
 }

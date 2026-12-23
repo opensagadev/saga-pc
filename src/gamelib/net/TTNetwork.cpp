@@ -1,3 +1,4 @@
+#include <new>
 #include "MechInputTouch/MechInputTouch_types.h"
 #include "editor/edlevelall.h"
 #include "gameapi/edtools/edui.h"
@@ -10,7 +11,10 @@
 #include "legoapi/legoapi_types.h"
 #include "nu2api/nucore/NuNetEmu.h"
 #include "nu2api/nucore/nustring.h"
+#include "nu2api/nucore/nuvuvec.h"
 #include "nu2api/nufile/nufile.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 NetSessionManager *theNetSessionManager;
 
@@ -249,7 +253,7 @@ void TTNetwork::Broadcast(NETMESSAGE message, u8 channel) {
     if (message.GetSize() > 0) {
         PCByteCopy(message.data->bytes + --message.read_offset, &channel, 1);
         RecordSent(message, channel);
-        for (V2Peer *peer = V2SessionManager::GetInstance()->GetFirstPeer(); peer != NULL; peer = peer->next) {
+        for (V2Peer *peer = V2SessionManager::GetInstance()->GetFirstPeer(); peer != NULL; peer = peer->Next()) {
             message.MakeUnique();
             peer->Send(message);
         }
@@ -260,7 +264,7 @@ void TTNetwork::BroadcastEx(NETMESSAGE message, u8 channel) {
     if (message.GetSize() > 0) {
         PCByteCopy(message.data->bytes + --message.read_offset, &channel, 1);
         RecordSent(message, channel);
-        for (V2Peer *peer = V2SessionManager::GetInstance()->GetFirstPeer(); peer != NULL; peer = peer->next) {
+        for (V2Peer *peer = V2SessionManager::GetInstance()->GetFirstPeer(); peer != NULL; peer = peer->Next()) {
             message.MakeUnique();
             peer->SendEx(message, 0, 0);
         }
@@ -400,7 +404,7 @@ void TTNetwork::Display(ThingRenderData *data) {
         stats = session_manager->GetStats();
     }
     if (stats == NULL) {
-        for (V2Peer *peer = session_manager->GetFirstPeer(); peer != NULL; peer = peer->next) {
+        for (V2Peer *peer = session_manager->GetFirstPeer(); peer != NULL; peer = peer->Next()) {
             if (display_page == page++) {
                 stats = peer->GetStats();
                 break;

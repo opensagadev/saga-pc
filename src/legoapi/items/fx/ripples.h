@@ -12,7 +12,7 @@
 extern "C" {
 #endif
     void DestroyRippleMtls(WORLDINFO *);
-    void AddRipple(RIPPLE_SET *, NUMTX *, f32, f32, f32, f32, u32, u32, i32, NUMTL *, NUVEC *);
+    void AddRipple(RIPPLE_SET *, NUMTX *, f32, f32, f32, f32, RGBA, RGBA, i32, NUMTL *, NUVEC *);
     i32 LookupRippleEffectIndex(char *);
     void InitRipples(RIPPLE_SET **, VARIPTR *, VARIPTR *, i32);
     void ResetRippleSet(RIPPLE_SET *);

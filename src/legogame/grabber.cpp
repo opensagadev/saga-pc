@@ -1,3 +1,4 @@
+#include <new>
 #include "gameapi/ai/aisys/aisys.h"
 #include "gameapi/edptl.h"
 #include "globals.h"
@@ -55,6 +56,9 @@
 #include "nu2api/numath/numtx.h"
 #include "nu2api/numath/nutrig.h"
 #include "nu2api/numath/nuvec.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 typedef struct grab_config_data_s { // size 0x4c
     f32 level_y_offset;             // 0x00
@@ -68,24 +72,16 @@ static void GrabberVuVecCopy(NUVEC4 *destination, const NUVEC4 *source) {
     destination->w = source->w;
 }
 
-static NUVEC4 GrabberVuVecMake(f32 x, f32 y, f32 z, f32 w) {
-    NUVEC4 v;
-    v.x = x;
-    v.y = y;
-    v.z = z;
-    v.w = w;
-    return v;
-}
-
 static void GrabberMtxSetRotationZ(NUMTX *m, NUANG a) {
     f32 cosz;
     f32 sinz;
-    NUVEC4 row;
 
     cosz = NU_COS_LUT(a);
     sinz = NU_SIN_LUT(a);
-    row = GrabberVuVecMake(cosz, sinz, 0.0f, 0.0f);
-    GrabberVuVecCopy(&m->rows[0], &row);
+    m->m00 = cosz;
+    m->m01 = sinz;
+    m->m02 = 0.0f;
+    m->m03 = 0.0f;
     m->m10 = -sinz;
     m->m11 = cosz;
     m->m12 = 0.0f;
@@ -602,6 +598,7 @@ void Grabber_Update(WORLDINFO *world) {
     NUVEC *position;
     NUVEC next;
     NUVEC previous;
+    NUVEC scale;
     NUMTX matrix;
     f32 *frame;
     f32 value;
@@ -760,7 +757,6 @@ void Grabber_Update(WORLDINFO *world) {
         NuMtxPreRotateY(&matrix, grabber->yaw);
     }
     if (grabber->scale != 1.0f) {
-        NUVEC scale;
         scale.x = scale.y = scale.z = grabber->scale;
         NuMtxPreScale(&matrix, &scale);
     }
@@ -768,10 +764,7 @@ void Grabber_Update(WORLDINFO *world) {
     NuSpecialSetDrawMtx(&grabber->special, &matrix);
     NuSpecialUpdate(&grabber->special);
     switch (grabber->state) {
-        case 1: {
-            NUVEC low;
-            NUVEC high;
-
+        case 1:
             frame = AnimPlaying(&grabber->animation, ACTION_PICKUP, 1, 0);
             if (frame == NULL) {
                 break;
@@ -791,47 +784,48 @@ void Grabber_Update(WORLDINFO *world) {
                 break;
             }
             value = AnimListFrame(grabber->character_model, ACTION_PICKUP, 0);
-            if (!(value > 0.0f) || !(*frame >= value)) {
-                break;
-            }
-            grabber->flags |= GRABBER_LIFTED;
-            position = Grabber_GetGrabPos(grabber, NULL);
-            low.x = position->x - 0.5f;
-            high.x = position->x + 0.5f;
-            low.y = position->y - 0.5f;
-            high.y = position->y + 0.5f;
-            low.z = position->z - 0.5f;
-            high.z = position->z + 0.5f;
-            pickup = GizmoPickup_InBox(world, 4, &low, &high);
-            if (pickup != NULL) {
-                pickup->flags = (pickup->flags & 0xf9) | GIZMOPICKUP_STATE_COLLECTED;
-                if ((pickup->flags & GIZMOPICKUP_STATE_ALTERNATE_TYPE) != 0) {
-                    Pup_CollectCoin(world, pickup, 2, control, 1);
+            if (value > 0.0f && *frame >= value) {
+                NUVEC low;
+                NUVEC high;
+
+                grabber->flags |= GRABBER_LIFTED;
+                position = Grabber_GetGrabPos(grabber, NULL);
+                low.x = position->x - 0.5f;
+                high.x = position->x + 0.5f;
+                low.y = position->y - 0.5f;
+                high.y = position->y + 0.5f;
+                low.z = position->z - 0.5f;
+                high.z = position->z + 0.5f;
+                pickup = GizmoPickup_InBox(world, 4, &low, &high);
+                if (pickup != NULL) {
+                    pickup->flags = (pickup->flags & 0xf9) | GIZMOPICKUP_STATE_COLLECTED;
+                    if ((pickup->flags & GIZMOPICKUP_STATE_ALTERNATE_TYPE) != 0) {
+                        Pup_CollectCoin(world, pickup, 2, control, 1);
+                    } else {
+                        CollectMinikit(&pickup->position, "m_pup1", 1);
+                    }
                 } else {
-                    CollectMinikit(&pickup->position, "m_pup1", 1);
+                    grabber->victim = FindNearestGameObject(position, NULL, 0, 0.5f, 0.0f, -1, -1, -1, NULL, 0, IsGrabbable);
+                    if (grabber->victim != NULL) {
+                        GrabberGrabVictim(grabber->victim);
+                        goto grabbed;
+                    }
+                    grabber->carried_blowup = FindNearestGizmoBlowUp(world, position, 0.25f);
+                    if (grabber->carried_blowup == NULL) {
+                        goto lifted;
+                    }
+                    grabber->carried_matrix = grabber->carried_blowup->transform;
+                    GizmoBlowupBlowup(grabber->carried_blowup, 0, -1, -1, NULL, 1);
+                    grabber->carried_height_offset = grabber->carried_blowup->transform.m31 - grabber->carried_blowup->mid_position.y;
                 }
-            } else {
-                grabber->victim = FindNearestGameObject(position, NULL, 0, 0.5f, 0.0f, -1, -1, -1, NULL, 0, IsGrabbable);
-                if (grabber->victim != NULL) {
-                    GrabberGrabVictim(grabber->victim);
-                    goto grabbed;
-                }
-                grabber->carried_blowup = FindNearestGizmoBlowUp(world, position, 0.25f);
-                if (grabber->carried_blowup == NULL) {
-                    goto lifted;
-                }
-                grabber->carried_matrix = grabber->carried_blowup->transform;
-                GizmoBlowupBlowup(grabber->carried_blowup, 0, -1, -1, NULL, 1);
-                grabber->carried_height_offset = grabber->carried_blowup->transform.m31 - grabber->carried_blowup->mid_position.y;
+                NewRumbleAllPlayers(0.0f, 0.1f, 0, 0);
+                Hint_SetComplete(0x28b);
+            grabbed:
+                PlaySfx("env_grabber_down", position);
+            lifted:
+                PlaySfx("env_grabber_up", position);
             }
-            NewRumbleAllPlayers(0.0f, 0.1f, 0, 0);
-            Hint_SetComplete(0x28b);
-        grabbed:
-            PlaySfx("env_grabber_down", position);
-        lifted:
-            PlaySfx("env_grabber_up", position);
             break;
-        }
         case 3:
             frame = AnimPlaying(&grabber->animation, ACTION_DROP, 1, 0);
             if (frame == NULL) {

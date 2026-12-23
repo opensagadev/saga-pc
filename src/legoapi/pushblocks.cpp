@@ -1,3 +1,4 @@
+#include <new>
 #include "gameapi/edtools/edfile.h"
 #include "globals.h"
 #include "legoapi/actions/combat/shovesys.h"
@@ -38,6 +39,9 @@
 #include "nu2api/numath/numtx.h"
 #include "nu2api/numath/nutrig.h"
 #include "nu2api/numath/nuvec.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" void PushblocksNuError(void) {
 }
@@ -46,6 +50,7 @@ extern "C" {
     i32 PushBlockHintId = -1;
 }
 static f32 PushBlockGapEpsilon = 0.00999999978f;
+const char *dat_00805a78[2] = {"Snap Radius", "Radius = "};
 
 extern "C" ADDGIZMOTYPE Default_ADDGIZMOTYPE;
 extern "C" char *PushBlocksName;
@@ -351,6 +356,7 @@ extern "C" {
         }
         for (i = 0; i < world->push_block_count; ++i) {
             PUSH_BLOCK *other;
+            NUVEC *other_position;
             NUVEC offset;
             NUVEC minimum;
             NUVEC maximum;
@@ -369,10 +375,11 @@ extern "C" {
             if (NuSpecialGetVisibilityFn(&other->special) == 0) {
                 continue;
             }
+            other_position = other->position;
             offset = *position;
-            offset.x -= other->position->x;
-            offset.y -= other->position->y;
-            offset.z -= other->position->z;
+            offset.x -= other_position->x;
+            offset.y -= other_position->y;
+            offset.z -= other_position->z;
             minimum = other->bounds_min;
             maximum = other->bounds_max;
             minimum.x -= block->bounds_max.x;
@@ -428,24 +435,28 @@ extern "C" {
         WORLDINFO *world = opaque_world;
         PUSH_BLOCK *block = opaque_block;
         NUVEC *position;
-        PUSH_BOUNDS box;
+        NUVEC box_min;
+        NUVEC box_max;
         i32 index;
         if ((block->packed_state_flags & 0x400u) != 0) {
             return;
         }
         position = block->position;
-        box = block->bounds;
-        box.min.x = position->x + box.min.x;
-        box.min.y += position->y;
-        box.min.z = position->z + box.min.z;
-        box.max.x = position->x + box.max.x;
-        box.max.y += position->y;
-        box.max.z = position->z + box.max.z;
+        box_min = block->bounds_min;
+        box_max = block->bounds_max;
+        box_min.x = position->x + box_min.x;
+        box_min.y += position->y;
+        box_min.z = position->z + box_min.z;
+        box_max.x = position->x + box_max.x;
+        box_max.y += position->y;
+        box_max.z = position->z + box_max.z;
         for (index = 0; index < world->push_block_count; ++index) {
             PUSH_BLOCK *other;
             NUVEC *other_position;
-            PUSH_BOUNDS other_box;
-            PUSH_BOUNDS test;
+            NUVEC other_min;
+            NUVEC other_max;
+            NUVEC test_min;
+            NUVEC test_max;
             if (index == excluded) {
                 continue;
             }
@@ -457,20 +468,22 @@ extern "C" {
             if (other_position->y <= position->y) {
                 continue;
             }
-            other_box = other->bounds;
-            test = box;
-            test.min.x -= other_box.max.x;
-            test.min.z -= other_box.max.z;
-            test.max.x -= other_box.min.x;
-            test.max.z -= other_box.min.z;
+            other_min = other->bounds_min;
+            other_max = other->bounds_max;
+            test_min = box_min;
+            test_max = box_max;
+            test_min.x -= other_max.x;
+            test_min.z -= other_max.z;
+            test_max.x -= other_min.x;
+            test_max.z -= other_min.z;
             if (PushBlockGapEpsilon > 0.0f) {
-                test.min.x = PushBlockGapEpsilon + test.min.x;
-                test.min.z += PushBlockGapEpsilon;
-                test.max.x = test.max.x - PushBlockGapEpsilon;
-                test.max.z = test.max.z - PushBlockGapEpsilon;
+                test_min.x = PushBlockGapEpsilon + test_min.x;
+                test_min.z += PushBlockGapEpsilon;
+                test_max.x = test_max.x - PushBlockGapEpsilon;
+                test_max.z = test_max.z - PushBlockGapEpsilon;
             }
-            if (!(other_position->x >= test.min.x) || !(other_position->x <= test.max.x) || !(other_position->z >= test.min.z) ||
-                !(other_position->z <= test.max.z)) {
+            if (!(other_position->x >= test_min.x) || !(other_position->x <= test_max.x) || !(other_position->z >= test_min.z) ||
+                !(other_position->z <= test_max.z)) {
                 continue;
             }
             other->snap_origin = *other_position;
@@ -621,7 +634,8 @@ extern "C" {
                 continue;
             }
             other = &world->push_blocks[i];
-            if ((other->packed_state_flags & 0x02000300u) == 0) {
+            if ((other->packed_state_flags & 0x100u) == 0 && (other->packed_state_flags & 0x200u) == 0 &&
+                (other->packed_state_flags & PUSHBLOCK_PROGRESS_STATE) == 0) {
                 continue;
             }
             x = other->position->x - position->x;
@@ -1109,7 +1123,10 @@ i32 PushBlock_GetOutput(PUSH_BLOCK *block, i32 output_index) {
         if (output_index == 0) {
             return block->completed_snap_positions != 0;
         }
-        return (block->completed_snap_positions & (u8)(1 << output_index)) != 0;
+        if ((block->completed_snap_positions & (u8)(1 << output_index)) != 0) {
+            return 1;
+        }
+        return 0;
     }
     return -1;
 }
@@ -1124,14 +1141,8 @@ static char *GizPush_GetGizmoName(GIZMO *gizmo) {
 static i32 GizPush_GetOutput(GIZMO *gizmo, i32 output_index, i32) {
     PUSH_BLOCK *block = gizmo->push_block;
     if (block != NULL) {
-        if (output_index == 0) {
-            if (block->completed_snap_positions == 0) {
-                return 0;
-            }
-        } else if ((block->completed_snap_positions & (1 << output_index)) == 0) {
-            return 0;
-        }
-        return 1;
+        return (output_index == 0 && block->completed_snap_positions != 0) ||
+               (output_index != 0 && (block->completed_snap_positions & (1 << output_index)) != 0);
     }
     return 0;
 }
@@ -1417,11 +1428,12 @@ extern "C" void GizmoPushBlockInitAndReset(WORLDINFO *opaque, void *progress) {
     world->push_block_position_count = 0;
     RunOutOfPosTabSpace = 0;
     pushposincrease = 0;
-    world->push_block_positions = static_cast<NUVEC *>(world->giz_buffer.void_ptr);
-    world->giz_buffer.addr = (world->giz_buffer.addr + world->current_level->max_pushblock_endpos * sizeof(NUVEC) + 3) & ~3u;
+    VARIPTR *buffer = &world->giz_buffer;
+    world->push_block_positions = static_cast<NUVEC *>(buffer->void_ptr);
+    world->giz_buffer.addr = (buffer->addr + world->current_level->max_pushblock_endpos * sizeof(NUVEC) + 3) & ~3u;
     PUSH_BLOCK *block = world->push_blocks;
     ResetPushProgress(opaque, progress);
-    for (i32 index = 0; index < world->push_block_count; ++index, ++block) {
+    for (i32 index = 0; index < world->push_block_count; ++block, ++index) {
         block->animation_positions = 0;
         NUINSTANIM *animation = static_cast<NUINSTANIM *>(NuSpecialGetInstAnim(&block->special));
         if (animation != NULL) {
@@ -1495,7 +1507,7 @@ extern "C" void GizmoPushBlockInitAndReset(WORLDINFO *opaque, void *progress) {
         block->terrain_info[3] = static_cast<i8>(ShadowInfo());
         block->extra_terrain_info.bytes[3] = static_cast<i8>(EShadowInfo());
         PlatOnOff(block->platform_id, 1);
-        if (height1 == height0 && height0 == height3 && height3 == height2) {
+        if (height0 == height1 && height1 == height2 && height2 == height3) {
             NewTerrPlatformsOff();
             centre.y = GameShadow(NULL, &centre, 5.0f, -1);
             if (centre.y == 2000000.0) {
@@ -1503,7 +1515,7 @@ extern "C" void GizmoPushBlockInitAndReset(WORLDINFO *opaque, void *progress) {
             }
             block->ground_height = centre.y;
         } else {
-            block->ground_height = (height3 + (height1 + height0 + height2)) * 0.25;
+            block->ground_height = (height0 + height1 + height2 + height3) * 0.25;
         }
         block->previous_extra_terrain_info = block->extra_terrain_info.word;
     }

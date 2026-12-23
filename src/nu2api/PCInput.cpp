@@ -36,6 +36,10 @@
 #include "nu2api/nu3d/nuqfnt.h"
 #include "nu2api/nu3d/nurndr.h"
 #include "pc_fmv_native.h"
+#include "nu2api/nucore/nuvuvec.h"
+#include "nu2api/input_key_names.inc"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* C view of PC_INPUT_RUNTIME (a C++ class): devices[].action_keys_active and captured_port. */
 typedef struct NuKeyboardActionRecord { // size 0x17c
@@ -62,7 +66,7 @@ extern "C" char TextInputActionLabelBuffer[128]; /*2975970..29759ef*/
 extern const GUID PcWbemClassId = {0x4590f811, 0x1d3a, 0x11d0, {0x89, 0x1f, 0x00, 0xaa, 0x00, 0x4b, 0x2e, 0x24}};
 extern const GUID PcWbemInterfaceId = {0xdc12a687, 0x737f, 0x11cf, {0x88, 0x4d, 0x00, 0xaa, 0x00, 0x4b, 0x2e, 0x24}};
 extern "C" {
-    u8 PcInputPovBits[8] = {1, 3, 2, 6, 4, 12, 8, 9};
+    char PcInputPovBits[8] = {1, 3, 2, 6, 4, 12, 8, 9};
 }
 
 struct PC_DI_JOYSTICK_STATE { // size 0x110
@@ -445,7 +449,7 @@ i32 PC_INPUT_RUNTIME::GetCapturedPort() {
     return captured_port;
 }
 
-void PC_INPUT_RUNTIME::ResetShutdownState() {
+PC_INPUT_RUNTIME::~PC_INPUT_RUNTIME() {
     shutdown_state = 0;
 }
 
@@ -698,10 +702,10 @@ void PC_INPUT_RUNTIME::ExportConfig(i32 port, PC_INPUT_CONFIG *config, i32 auxil
         config->buttons[i][1] = 0;
     }
     for (i32 action = 0; action < shutdown_state; ++action) {
-        i32 button = commands[action].button;
-        i32 axis = commands[action].axis;
-        i32 active = commands[action].active;
         i32 kind = bindings[action].kind;
+        i32 active = commands[action].active;
+        i32 axis = commands[action].axis;
+        i32 button = commands[action].button;
         if (!kind) {
             continue;
         }
@@ -715,7 +719,7 @@ void PC_INPUT_RUNTIME::ExportConfig(i32 port, PC_INPUT_CONFIG *config, i32 auxil
                 config->all_axes[axis][1] = (u8)bindings[action].value;
                 config->all_axes[axis][2] = (u8)bindings[action].value;
                 if (active == 3) {
-                    config->all_axes[axis][0] = (u8)kind;
+                    config->all_axes[axis][0] = kind == PC_BINDING_JOYSTICK_AXIS ? 2 : 3;
                 } else if ((active == 2 && kind == PC_BINDING_JOYSTICK_AXIS) ||
                            (active == 1 && kind == PC_BINDING_JOYSTICK_AXIS_REVERSED)) {
                     config->all_axes[axis][0] = 2;
@@ -726,7 +730,7 @@ void PC_INPUT_RUNTIME::ExportConfig(i32 port, PC_INPUT_CONFIG *config, i32 auxil
                 config->all_axes[axis][1] = (u8)bindings[action].value;
                 config->all_axes[axis][2] = (u8)bindings[action].value;
                 if (active == 3) {
-                    config->all_axes[axis][0] = (u8)kind;
+                    config->all_axes[axis][0] = kind == PC_BINDING_MOUSE_AXIS ? 5 : 6;
                 } else if ((active == 2 && kind == PC_BINDING_MOUSE_AXIS) || (active == 1 && kind == PC_BINDING_MOUSE_AXIS_REVERSED)) {
                     config->all_axes[axis][0] = 5;
                 } else {
@@ -748,7 +752,9 @@ void PC_INPUT_RUNTIME::ExportConfig(i32 port, PC_INPUT_CONFIG *config, i32 auxil
                 }
             }
         }
-        if (button >= 0 && (kind >= 1 && kind <= 7 || kind == 12 || kind == 13)) {
+        if (button >= 0 && (kind == PC_BINDING_JOYSTICK_AXIS || kind == PC_BINDING_JOYSTICK_AXIS_REVERSED ||
+                            kind == PC_BINDING_JOYSTICK_BUTTON || kind == PC_BINDING_KEY || kind == PC_BINDING_MOUSE_BUTTON ||
+                            kind == PC_BINDING_MOUSE_AXIS || kind == PC_BINDING_MOUSE_AXIS_REVERSED || kind == 12 || kind == 13)) {
             config->buttons[button][0] = (u8)kind;
             config->buttons[button][1] = (u8)bindings[action].value;
         }
@@ -1556,10 +1562,10 @@ void PC_INPUT_RUNTIME::NormalizeAxisPair(i16 *x, i16 *y) {
     f32 square = ax * ax + ay * ay;
     f32 magnitude = NuFsqrt(square);
     f32 ratio;
-    if (ax > ay) {
-        ratio = (f32)(32767.0 / ax);
-    } else if (ay != 0.0f) {
+    if (ay > ax) {
         ratio = (f32)(32767.0 / ay);
+    } else if (ax != 0.0f) {
+        ratio = (f32)(32767.0 / ax);
     } else {
         ratio = 1.0f;
     }
@@ -1604,18 +1610,19 @@ i32 PC_INPUT_RUNTIME::FindAxisCommand(i32 axis, i32 active) {
 /* Clears the pad direction bits that the first four bindings map to joystick buttons 0x80-0x83. */
 u32 PC_INPUT_RUNTIME::fun_006d4a80(i32 port, u32 buttons) {
     PC_INPUT_BINDING *binding = devices[port].bindings;
-    for (i32 i = 0; i < 4; ++i, ++binding) {
-        if (binding->kind == PC_BINDING_JOYSTICK_BUTTON) {
-            if (binding->value == 0x80) {
+    for (i32 i = 0; i < 4; ++i) {
+        i32 value = binding[i].value;
+        if (binding[i].kind == PC_BINDING_JOYSTICK_BUTTON) {
+            if (value == 0x80) {
                 buttons &= ~0x1000;
             }
-            if (binding->value == 0x82) {
+            if (value == 0x82) {
                 buttons &= ~0x4000;
             }
-            if (binding->value == 0x83) {
+            if (value == 0x83) {
                 buttons &= ~0x8000;
             }
-            if (binding->value == 0x81) {
+            if (value == 0x81) {
                 buttons &= ~0x2000;
             }
         }
@@ -2089,13 +2096,13 @@ i32 NuKeyboardOwner::SetMouseCooperative(i32 value) {
     }
     mouse_cooperative = value;
     if (mouse != NULL) {
-        mouse->methods->unacquire(mouse);
+        mouse->Unacquire();
         if (value) {
-            mouse->methods->set_cooperative_level(mouse, PCInputInstance, 5);
+            mouse->SetCooperativeLevel(PCInputInstance, 5);
         } else {
-            mouse->methods->set_cooperative_level(mouse, PCInputInstance, 6);
+            mouse->SetCooperativeLevel(PCInputInstance, 6);
         }
-        mouse->methods->acquire(mouse);
+        mouse->Acquire();
     }
     return previous;
 }
@@ -2114,15 +2121,15 @@ const PC_DI_MOUSE_STATE *NuKeyboardOwner::PollMouse() {
     if ((nu_keyboard_device_flags & 1) || mouse == NULL || !mouse_enabled) {
         return NULL;
     }
-    if (mouse->methods->poll(mouse) < 0) {
-        mouse->methods->acquire(mouse);
+    if (mouse->Poll() < 0) {
+        mouse->Acquire();
         i32 old = mouse_cooperative;
         mouse_cooperative = old == 0;
         SetMouseCooperative(old);
         return NULL;
     }
     PcMouseSampleIndex ^= 1;
-    mouse->methods->get_state(mouse, 20, &PcMouseSamples[PcMouseSampleIndex]);
+    mouse->GetDeviceState(20, &PcMouseSamples[PcMouseSampleIndex]);
     return &PcMouseSamples[PcMouseSampleIndex];
 }
 
@@ -2201,60 +2208,59 @@ u8 *NuKeyboardOwner::PollKeyboard() {
     i8 page_index;
     i32 i;
     i32 next_key_index;
-    i32 key_index;
-    i32 key_count;
     i32 pressed;
 
     poll_status = 0;
     if ((nu_keyboard_device_flags & 2) == 0 && device != 0) {
         poll_status = 1;
-        if (device->methods->poll(device) < 0) {
-            if (device->methods->acquire(device) < 0) {
+        if (device->Poll() < 0) {
+            if (device->Acquire() < 0) {
                 memset(nu_keyboard_pages + nu_keyboard_page_index * 0x100, 0, nu_keyboard_owner.key_count);
                 return nu_keyboard_pages + nu_keyboard_page_index * 0x100;
             }
-            device->methods->poll(device);
+            device->Poll();
         }
 
         nu_keyboard_page_index ^= 1;
-        if (device->methods->get_state(device, 0x100, nu_keyboard_pages + nu_keyboard_page_index * 0x100) == 0) {
-            page_index = nu_keyboard_page_index;
-            key_index = nu_keyboard_key_index;
-            nu_keyboard_previous_key_index = key_index;
-            next_key_index = 0;
-            pressed = 0;
-            for (i = 0; i < nu_keyboard_owner.key_count; ++i) {
-                if (nu_keyboard_pages[page_index * 0x100 + i] != 0 && key_index != i) {
-                    next_key_index = i;
-                    break;
-                }
-            }
-
-            if (nu_keyboard_repeat_countdown != 0) {
-                --nu_keyboard_repeat_countdown;
-                if (next_key_index != 0) {
-                    nu_keyboard_repeat_countdown = 6;
-                }
-                memset(nu_keyboard_pages + page_index * 0x100, 0, nu_keyboard_owner.key_count);
-            } else if (next_key_index != 0) {
-                nu_keyboard_key_index = key_index = next_key_index;
-                pressed = 1;
-            }
-            if (!pressed && key_index != 0 && nu_keyboard_pages[page_index * 0x100 + key_index] == 0) {
-                nu_keyboard_key_index = key_index = 0;
-            }
-            if (key_index == 0) {
-                nu_keyboard_no_key_state = 0;
-            }
-            return nu_keyboard_pages + page_index * 0x100;
+        if (device->GetDeviceState(0x100, nu_keyboard_pages + nu_keyboard_page_index * 0x100) != 0) {
+            memset(nu_keyboard_pages + nu_keyboard_page_index * 0x100, 0, nu_keyboard_owner.key_count);
+            return nu_keyboard_pages + nu_keyboard_page_index * 0x100;
         }
+        page_index = nu_keyboard_page_index;
+        nu_keyboard_previous_key_index = nu_keyboard_key_index;
+        next_key_index = 0;
+        pressed = 0;
+        for (i = 0; i < nu_keyboard_owner.key_count; ++i) {
+            if (nu_keyboard_pages[page_index * 0x100 + i] != 0 && nu_keyboard_key_index != i) {
+                next_key_index = i;
+                break;
+            }
+        }
+
+        if (nu_keyboard_repeat_countdown != 0) {
+            --nu_keyboard_repeat_countdown;
+            if (next_key_index != 0) {
+                nu_keyboard_repeat_countdown = 6;
+            }
+            memset(nu_keyboard_pages + page_index * 0x100, 0, nu_keyboard_owner.key_count);
+        } else if (next_key_index != 0) {
+            nu_keyboard_key_index = next_key_index;
+            pressed = 1;
+        }
+        if (!pressed && nu_keyboard_key_index != 0 && nu_keyboard_pages[page_index * 0x100 + nu_keyboard_key_index] == 0) {
+            nu_keyboard_key_index = 0;
+        }
+        if (nu_keyboard_key_index == 0) {
+            nu_keyboard_no_key_state = 0;
+        }
+        return nu_keyboard_pages + page_index * 0x100;
     }
 
     memset(nu_keyboard_pages + nu_keyboard_page_index * 0x100, 0, nu_keyboard_owner.key_count);
     return nu_keyboard_pages + nu_keyboard_page_index * 0x100;
 }
 
-extern "C" void fun_006d5940(void) {
+void NuKeyboardOwner::fun_006d5940() {
 }
 
 extern "C" f32 PcMouseGetAccumulatedX(void) {
@@ -3113,8 +3119,11 @@ i32 PC_INPUT_RUNTIME::ResolveAuxiliaryConflicts(i32 auxiliary_index, i32 bank_co
     i8 *order = PcInputActionOrder;
     i32 command;
     while ((command = *order++) >= 0) {
-        if ((PcInputCommandFilter == NULL || PcInputCommandFilter(auxiliary_ports[auxiliary_index], command)) &&
-            bindings[command].kind == PC_BINDING_NONE) {
+        i32 allowed = 1;
+        if (PcInputCommandFilter != NULL) {
+            allowed = PcInputCommandFilter(auxiliary_ports[auxiliary_index], command);
+        }
+        if (allowed && bindings[command].kind == PC_BINDING_NONE) {
             missing = 1;
             break;
         }
@@ -3160,9 +3169,8 @@ u8 PC_INPUT_RUNTIME::InstallDropInConfiguration(i32 port, i32 player_index) {
         auxiliary_ports[bank] = linked_port;
         PCByteCopy(auxiliary_bindings[bank], devices[linked_port].bindings, 0x80);
     }
-    i32 key = player_index;
     PC_INPUT_CONFIG *config = NULL;
-    i32 search_key = key;
+    i32 search_key = player_index;
     for (i32 attempt = 0; attempt < 3; ++attempt) {
         config = FindConfig(3, port, search_key);
         if (config != NULL) {
@@ -3239,21 +3247,21 @@ i32 PC_INPUT_RUNTIME::SampleDevice(i32 port, PC_INPUT_RAW_SAMPLE *sample) {
                 InitXInputCaps(&caps, &devices[port]);
             }
         }
-        sample->buttons[7] = (u8)((state.gamepad.buttons >> 4) & 1);
-        sample->buttons[6] = (u8)((state.gamepad.buttons >> 5) & 1);
+        sample->buttons[7] = (state.gamepad.buttons & 0x10) != 0;
+        sample->buttons[6] = (state.gamepad.buttons & 0x20) != 0;
         devices[port].back_pressed = sample->buttons[6];
         sample->buttons[128] = (u8)(state.gamepad.buttons & 1);
-        sample->buttons[130] = (u8)((state.gamepad.buttons >> 1) & 1);
-        sample->buttons[131] = (u8)((state.gamepad.buttons >> 2) & 1);
-        sample->buttons[129] = (u8)((state.gamepad.buttons >> 3) & 1);
-        sample->buttons[3] = (u8)((state.gamepad.buttons >> 15) & 1);
-        sample->buttons[1] = (u8)((state.gamepad.buttons >> 13) & 1);
-        sample->buttons[0] = (u8)((state.gamepad.buttons >> 12) & 1);
-        sample->buttons[5] = (u8)((state.gamepad.buttons >> 9) & 1);
-        sample->buttons[2] = (u8)((state.gamepad.buttons >> 14) & 1);
-        sample->buttons[4] = (u8)((state.gamepad.buttons >> 8) & 1);
-        sample->buttons[8] = (u8)((state.gamepad.buttons >> 6) & 1);
-        sample->buttons[9] = (u8)((state.gamepad.buttons >> 7) & 1);
+        sample->buttons[130] = (state.gamepad.buttons & 0x2) != 0;
+        sample->buttons[131] = (state.gamepad.buttons & 0x4) != 0;
+        sample->buttons[129] = (state.gamepad.buttons & 0x8) != 0;
+        sample->buttons[3] = (state.gamepad.buttons & 0x8000) != 0;
+        sample->buttons[1] = (state.gamepad.buttons & 0x2000) != 0;
+        sample->buttons[0] = (state.gamepad.buttons & 0x1000) != 0;
+        sample->buttons[2] = (state.gamepad.buttons & 0x4000) != 0;
+        sample->buttons[4] = (state.gamepad.buttons & 0x100) != 0;
+        sample->buttons[5] = (state.gamepad.buttons & 0x200) != 0;
+        sample->buttons[8] = (state.gamepad.buttons & 0x40) != 0;
+        sample->buttons[9] = (state.gamepad.buttons & 0x80) != 0;
         sample->axes[0] = state.gamepad.thumb_lx;
         if (state.gamepad.thumb_ly == -32768) {
             state.gamepad.thumb_ly = -32767;
@@ -3273,12 +3281,12 @@ i32 PC_INPUT_RUNTIME::SampleDevice(i32 port, PC_INPUT_RAW_SAMPLE *sample) {
         if (device == NULL) {
             return 0;
         }
-        if (device->methods->poll(device) < 0) {
-            device->methods->acquire(device);
+        if (device->Poll() < 0) {
+            device->Acquire();
             return 0;
         }
         PC_DI_JOYSTICK_STATE state;
-        if (device->methods->get_state(device, 0x110, &state) != 0) {
+        if (device->GetDeviceState(0x110, &state) != 0) {
             return 0;
         }
         /* Each DIJOYSTATE2 axis field is copied by name. */
@@ -3318,9 +3326,9 @@ i32 PC_INPUT_RUNTIME::SampleDevice(i32 port, PC_INPUT_RAW_SAMPLE *sample) {
         if (state.pov[0] >= 0) {
             i32 direction = state.pov[0] / 4500;
             sample->buttons[128] = PcInputPovBits[direction] & 1;
-            sample->buttons[129] = (PcInputPovBits[direction] >> 1) & 1;
-            sample->buttons[130] = (PcInputPovBits[direction] >> 2) & 1;
-            sample->buttons[131] = (PcInputPovBits[direction] >> 3) & 1;
+            sample->buttons[129] = (PcInputPovBits[direction] & 2) != 0;
+            sample->buttons[130] = (PcInputPovBits[direction] & 4) != 0;
+            sample->buttons[131] = (PcInputPovBits[direction] & 8) != 0;
         } else {
             sample->buttons[131] = 0;
             sample->buttons[130] = 0;
@@ -3424,6 +3432,7 @@ extern "C" {
 i32 PC_INPUT_RUNTIME::TranslateBindings(i32 port, PC_INPUT_SAMPLE *out, i32 valid, PC_INPUT_RAW_SAMPLE *raw, PC_INPUT_MOUSE_RUNTIME *motion,
                                         u8 **keys) {
     u8 *key_state = *keys;
+    u32 buttons = 0;
     i32 step;
     if (ramp_seconds == 0.0f) {
         step = 32768;
@@ -3439,14 +3448,13 @@ i32 PC_INPUT_RUNTIME::TranslateBindings(i32 port, PC_INPUT_SAMPLE *out, i32 vali
     }
     i16 sums[8];
     memset(sums, 0, sizeof(sums));
-    u32 buttons = 0;
     for (i32 n = 0; n < shutdown_state; ++n) {
         PC_INPUT_BINDING *binding = &devices[port].bindings[n];
         PC_INPUT_COMMAND *command = &commands[n];
         i16 *retained = (i16 *)&devices[port].reset_pairs[n].first;
         i32 index = binding->value;
-        u8 pressed = 0;
         u8 digital = 1;
+        u8 pressed = 0;
         if (index >= 0) {
             i32 value;
             switch (binding->kind) {
@@ -3463,6 +3471,12 @@ i32 PC_INPUT_RUNTIME::TranslateBindings(i32 port, PC_INPUT_SAMPLE *out, i32 vali
                             }
                             pressed = value > 0;
                             value *= 8;
+                            if (value > 32767) {
+                                value = 32767;
+                            }
+                            if (value < -32767) {
+                                value = -32767;
+                            }
                         } else {
                             if (PcMouseAxisModes[index] == 2) {
                                 if (motion->accumulated[index] > 256.0f) {
@@ -3502,17 +3516,17 @@ i32 PC_INPUT_RUNTIME::TranslateBindings(i32 port, PC_INPUT_SAMPLE *out, i32 vali
                             } else {
                                 value = 0;
                             }
-                        }
-                        if (value > 32767) {
-                            value = 32767;
-                        }
-                        if (value < -32767) {
-                            value = -32767;
+                            if (value > 32767) {
+                                value = 32767;
+                            }
+                            if (value < -32767) {
+                                value = -32767;
+                            }
                         }
                         if (command->active == 2 || command->active == 3) {
-                            *retained = value > 0 ? (i16)value : 0;
+                            *retained = (i16)(value > 0 ? value : 0);
                         } else {
-                            *retained = value < 0 ? (i16)value : 0;
+                            *retained = (i16)(value < 0 ? value : 0);
                         }
                         digital = 0;
                     }
@@ -3538,9 +3552,9 @@ i32 PC_INPUT_RUNTIME::TranslateBindings(i32 port, PC_INPUT_SAMPLE *out, i32 vali
                             value = 32767;
                         }
                         if (command->active == 2 || command->active == 3) {
-                            *retained = value > 0 ? (i16)value : 0;
+                            *retained = (i16)(value > 0 ? value : 0);
                         } else {
-                            *retained = value < 0 ? (i16)value : 0;
+                            *retained = (i16)(value < 0 ? value : 0);
                         }
                         i32 magnitude = abs(*retained);
                         pressed = magnitude > axis_threshold;
@@ -3548,36 +3562,47 @@ i32 PC_INPUT_RUNTIME::TranslateBindings(i32 port, PC_INPUT_SAMPLE *out, i32 vali
                     }
                     break;
             }
-            if (command->button >= 0) {
-                if (pressed || (!digital && (*retained > axis_threshold || *retained < -axis_threshold))) {
-                    buttons |= 1u << command->button;
+            i8 button = command->button;
+            if (button >= 0) {
+                if (pressed) {
+                    buttons |= 1u << button;
+                } else if (!digital) {
+                    if (*retained > axis_threshold) {
+                        buttons |= 1u << button;
+                    }
+                    if (*retained < -axis_threshold) {
+                        buttons |= 1u << button;
+                    }
                 }
             }
         }
         if (command->axis >= 0) {
             if (digital) {
-                i32 value = *retained;
+                i32 value;
                 if (pressed) {
                     if (command->active == 2 || command->active == 3) {
-                        value += step;
+                        value = *retained + step;
                         if (value > 32767) {
                             value = 32767;
                         }
                     } else {
-                        value -= step;
+                        value = *retained - step;
                         if (value < -32768) {
                             value = -32768;
                         }
                     }
-                } else if (value < 0) {
-                    value += step;
-                    if (value > 0) {
-                        value = 0;
-                    }
                 } else {
-                    value -= step;
+                    value = *retained;
                     if (value < 0) {
-                        value = 0;
+                        value += step;
+                        if (value > 0) {
+                            value = 0;
+                        }
+                    } else {
+                        value -= step;
+                        if (value < 0) {
+                            value = 0;
+                        }
                     }
                 }
                 *retained = (i16)value;
@@ -3585,12 +3610,14 @@ i32 PC_INPUT_RUNTIME::TranslateBindings(i32 port, PC_INPUT_SAMPLE *out, i32 vali
             sums[command->axis] = (i16)((u16)sums[command->axis] + (u16)*retained);
         }
     }
-    for (i32 axis = 0; axis < 4; ++axis) {
-        out->analog[axis] = (u8)((sums[axis] + 32768) >> 8);
-    }
-    for (i32 axis = 4; axis < 8; ++axis) {
-        out->analog[axis] = (u8)(sums[axis] >> 7);
-    }
+    out->analog[0] = (u8)((sums[0] + 32768) >> 8);
+    out->analog[1] = (u8)((sums[1] + 32768) >> 8);
+    out->analog[2] = (u8)((sums[2] + 32768) >> 8);
+    out->analog[3] = (u8)((sums[3] + 32768) >> 8);
+    out->analog[4] = (u8)(sums[4] >> 7);
+    out->analog[5] = (u8)(sums[5] >> 7);
+    out->analog[6] = (u8)(sums[6] >> 7);
+    out->analog[7] = (u8)(sums[7] >> 7);
     out->buttons = buttons;
     return 1;
 }
@@ -3646,28 +3673,29 @@ u32 PC_INPUT_RUNTIME::CombineUiButtons(i32 port, u32 buttons) {
     if (nu_keyboard_pages[nu_keyboard_page_index * 256 + 0x3b]) {
         buttons |= PAD_BUTTON_SQUARE;
     }
+    u32 result = buttons;
     if (nu_keyboard_pages[nu_keyboard_page_index * 256 + 0x3c]) {
-        buttons |= PAD_BUTTON_TRIANGLE;
+        result |= PAD_BUTTON_TRIANGLE;
     }
     if (nu_keyboard_pages[nu_keyboard_page_index * 256 + 0xcd]) {
-        buttons |= PAD_BUTTON_RIGHT;
+        result |= PAD_BUTTON_RIGHT;
     }
     if (nu_keyboard_pages[nu_keyboard_page_index * 256 + 0xcb]) {
-        buttons |= PAD_BUTTON_LEFT;
+        result |= PAD_BUTTON_LEFT;
     }
     if (nu_keyboard_pages[nu_keyboard_page_index * 256 + 0xd0]) {
-        buttons |= PAD_BUTTON_DOWN;
+        result |= PAD_BUTTON_DOWN;
     }
     if (mouse.delta[2] < 0.0f) {
-        buttons |= PAD_BUTTON_DOWN;
+        result |= PAD_BUTTON_DOWN;
     }
     if (nu_keyboard_pages[nu_keyboard_page_index * 256 + 0xc8]) {
-        buttons |= PAD_BUTTON_UP;
+        result |= PAD_BUTTON_UP;
     }
     if (mouse.delta[2] > 0.0f) {
-        buttons |= PAD_BUTTON_UP;
+        result |= PAD_BUTTON_UP;
     }
-    return buttons;
+    return result;
 }
 
 void PC_INPUT_RUNTIME::CaptureBinding(i32 port) {
@@ -3709,6 +3737,7 @@ void PC_INPUT_RUNTIME::CaptureBinding(i32 port) {
                     break;
                 }
             }
+            i16 *value = captures[10].value;
             i32 x = (i32)mouse.accumulated[0];
             i32 y = (i32)mouse.accumulated[1];
             i32 z = (i32)mouse.accumulated[2];
@@ -3716,28 +3745,28 @@ void PC_INPUT_RUNTIME::CaptureBinding(i32 port) {
                 if (abs(x) > motion_threshold) {
                     if (x > 0) {
                         captures[10].kind[2] = PC_BINDING_MOUSE_AXIS;
-                        captures[10].value[2] = 0;
+                        value[2] = 0;
                     } else {
                         captures[10].kind[2] = PC_BINDING_MOUSE_AXIS_REVERSED;
-                        captures[10].value[2] = 0;
+                        value[2] = 0;
                     }
                 }
             } else if (abs(y) > motion_threshold) {
                 if (y > 0) {
                     captures[10].kind[2] = PC_BINDING_MOUSE_AXIS;
-                    captures[10].value[2] = 1;
+                    value[2] = 1;
                 } else {
                     captures[10].kind[2] = PC_BINDING_MOUSE_AXIS_REVERSED;
-                    captures[10].value[2] = 1;
+                    value[2] = 1;
                 }
             }
             if (z) {
                 if (z > 0) {
                     captures[10].kind[2] = PC_BINDING_MOUSE_AXIS;
-                    captures[10].value[2] = 2;
+                    value[2] = 2;
                 } else {
                     captures[10].kind[2] = PC_BINDING_MOUSE_AXIS_REVERSED;
-                    captures[10].value[2] = 2;
+                    value[2] = 2;
                 }
             }
         }
@@ -3808,7 +3837,7 @@ i32 PC_INPUT_RUNTIME::ButtonName(i32 device, i32 button, char *destination, i32 
                                  i32 alternate_labels, char *delimiters) {
     i32 open = 0;
     i32 close = 0;
-    char name[5];
+    char name[16];
     if (button >= 256) {
         if (TextInputNameCallback != NULL) {
             TextInputNameCallback(button, destination);
@@ -3817,10 +3846,7 @@ i32 PC_INPUT_RUNTIME::ButtonName(i32 device, i32 button, char *destination, i32 
         }
         return 1;
     }
-    TEXT_INPUT_LABELS *labels = TextInputDefaultLabels;
-    if (alternate_labels != 0) {
-        labels = TextInputAlternateLabels;
-    }
+    TEXT_INPUT_LABELS *labels = alternate_labels == 0 ? TextInputDefaultLabels : TextInputAlternateLabels;
     i32 simple = device < 4;
     if (delimiters != NULL && delimiters[0] != 0 && delimiters[1] != 0) {
         open = delimiters[0];
@@ -3835,6 +3861,7 @@ i32 PC_INPUT_RUNTIME::ButtonName(i32 device, i32 button, char *destination, i32 
         type = auxiliary_bindings[custom_index][button].kind;
         value = auxiliary_bindings[custom_index][button].value;
     } else {
+        simple = device < 4;
         type = devices[device].bindings[button].kind;
         value = devices[device].bindings[button].value;
     }
@@ -3882,13 +3909,17 @@ i32 PC_INPUT_RUNTIME::ButtonName(i32 device, i32 button, char *destination, i32 
             }
             if (simple != 0 && value < 8) {
                 char text[5] = "";
-                value = value * 2 + (command->active == expected);
+                value *= 2;
+                if (command->active == expected) {
+                    ++value;
+                }
+                void (*callback)(i32, char *) = TextInputNameCallback;
                 *destination = 0;
-                if (TextInputNameCallback != NULL) {
+                if (callback != NULL) {
                     if (value == 13 || value == 14) {
-                        TextInputNameCallback(11, text);
+                        callback(11, text);
                     } else if (value == 15 || value == 12) {
-                        TextInputNameCallback(10, text);
+                        callback(10, text);
                     }
                     if (text[0] != 0) {
                         if (open != 0) {
@@ -3988,12 +4019,16 @@ void PC_INPUT_RUNTIME::AddInputRecord(i32 unknown_00, i32 field_01, i32 unknown_
     }
 }
 
-u8 PcInputAxisRemap[16] = {0};
-u32 PcInputAxisRemapInitialized = 0;
-
 void PC_INPUT_RUNTIME::AssignBinding(i32 action, i32 port, i32 kind, i32 value, i32 unused, i32 auxiliary, i32 bank, u32 excluded) {
-    PC_INPUT_BINDING *bindings = auxiliary ? auxiliary_bindings[bank] : devices[port].bindings;
-    i32 simple = (u32)port <= 3;
+    PC_INPUT_BINDING *bindings;
+    i32 simple;
+    if (auxiliary) {
+        simple = (u32)port <= 3;
+        bindings = auxiliary_bindings[bank];
+    } else {
+        simple = (u32)port <= 3;
+        bindings = devices[port].bindings;
+    }
     i32 active = commands[action].active;
     i32 positive;
     i32 negative;
@@ -4004,15 +4039,9 @@ void PC_INPUT_RUNTIME::AssignBinding(i32 action, i32 port, i32 kind, i32 value, 
         positive = PC_BINDING_JOYSTICK_AXIS;
         negative = PC_BINDING_JOYSTICK_AXIS_REVERSED;
     }
-    if (!(PcInputAxisRemapInitialized & 1)) {
-        PcInputAxisRemapInitialized |= 1;
-        PcInputAxisRemap[10] = (u8)positive;
-        PcInputAxisRemap[11] = (u8)positive;
-        PcInputAxisRemap[12] = (u8)negative;
-        PcInputAxisRemap[13] = (u8)negative;
-        PcInputAxisRemap[14] = 0;
-        PcInputAxisRemap[15] = 0;
-    }
+    static u8 axis_remap[16] = {
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, (u8)positive, (u8)positive, (u8)negative, (u8)negative, 0, 0,
+    };
     if (kind != positive && kind != negative) {
         for (i32 i = 0; i < 32; ++i) {
             if (bindings[i].kind == kind && bindings[i].value == value && !(excluded & (1u << i))) {
@@ -4028,13 +4057,12 @@ void PC_INPUT_RUNTIME::AssignBinding(i32 action, i32 port, i32 kind, i32 value, 
         bindings[action].kind = (u8)kind;
         bindings[action].value = (u16)value;
         for (i32 i = 0; i < 32; ++i) {
-            i32 other_kind = bindings[i].kind;
-            if (i != action && (other_kind == positive || other_kind == negative) && bindings[i].value == value) {
+            if (i != action && (bindings[i].kind == positive || bindings[i].kind == negative) && bindings[i].value == value) {
                 i32 index = 0;
                 if (kind == positive) {
                     index = 4;
                 }
-                if (other_kind == positive) {
+                if (bindings[i].kind == positive) {
                     index += 2;
                 }
                 if (commands[i].active == 2) {
@@ -4043,16 +4071,17 @@ void PC_INPUT_RUNTIME::AssignBinding(i32 action, i32 port, i32 kind, i32 value, 
                 if (commands[i].active == 3) {
                     index += 8;
                 }
-                u8 remapped_kind = PcInputAxisRemap[index];
-                bindings[i].kind = remapped_kind;
-                bindings[i].value = (u16)(remapped_kind ? value : 0);
+                bindings[i].kind = axis_remap[index];
+                if (bindings[i].kind != PC_BINDING_NONE) {
+                    bindings[i].value = (u16)value;
+                } else {
+                    bindings[i].value = 0;
+                }
             }
         }
         return;
     }
-    if (kind == positive && active == 2) {
-        kind = positive;
-    } else if (kind == negative && active == 1) {
+    if ((kind == positive && active == 2) || (kind == negative && active == 1)) {
         kind = positive;
     } else {
         kind = negative;
@@ -4088,9 +4117,9 @@ void NuKeyboardOwner::Shutdown() {
     }
     PC_INPUT_DEVICE *devices = nu_input_state->devices;
     if (device != NULL) {
-        device->methods->unacquire(device);
+        device->Unacquire();
         if (device != NULL) {
-            device->methods->release(device);
+            device->Release();
             device = NULL;
         }
     }
@@ -4099,9 +4128,9 @@ void NuKeyboardOwner::Shutdown() {
     }
     for (i32 index = 4; index < 14; ++index) {
         if (devices[index].device != NULL) {
-            devices[index].device->methods->unacquire(devices[index].device);
+            devices[index].device->Unacquire();
             if (devices[index].device != NULL) {
-                devices[index].device->methods->release(devices[index].device);
+                devices[index].device->Release();
                 devices[index].device = NULL;
             }
         }
@@ -4109,57 +4138,57 @@ void NuKeyboardOwner::Shutdown() {
         devices[index].capabilities_valid = 0;
     }
     if (mouse != NULL) {
-        mouse->methods->unacquire(mouse);
-        mouse->methods->release(mouse);
+        mouse->Unacquire();
+        mouse->Release();
         mouse = NULL;
     }
     if (factory != NULL) {
-        factory->methods->release(factory);
+        factory->Release();
         factory = NULL;
     }
-    PC_INPUT_RUNTIME *released = nu_input_state;
-    if (released != NULL) {
-        released->shutdown_state = 0;
-        ::operator delete(released);
-    }
+    delete nu_input_state;
 }
 
 extern "C" i32 PcInput_ScanForAnyInput(u32 excluded, u8 kinds, i32 *kind, i32 *value, i32 skip_active) {
     PC_INPUT_RUNTIME *runtime = nu_input_state;
     runtime->action_mask = (u32)-1;
-    for (i32 port = 0; port < 14; ++port) {
+    i32 selected_kind = 0;
+    i32 selected_value;
+    i32 port;
+    for (port = 0; port < 14; ++port) {
         if ((skip_active && runtime->mouse.port_activity[port]) || (excluded & (1u << port))) {
             continue;
         }
-        i32 selected_kind;
-        i32 selected_value;
         if ((u32)(port - 10) <= 3) {
             if ((kinds & 16) && runtime->staged_capture[port].kind[0]) {
                 selected_kind = runtime->staged_capture[port].kind[0];
                 selected_value = runtime->staged_capture[port].value[0];
-            } else if ((kinds & 8) && runtime->staged_capture[port].kind[1]) {
+                break;
+            }
+            if ((kinds & 8) && runtime->staged_capture[port].kind[1]) {
                 selected_kind = runtime->staged_capture[port].kind[1];
                 selected_value = runtime->staged_capture[port].value[1];
-            } else if ((kinds & 4) && runtime->staged_capture[port].kind[2]) {
+                break;
+            }
+            if ((kinds & 4) && runtime->staged_capture[port].kind[2]) {
                 selected_kind = runtime->staged_capture[port].kind[2];
                 selected_value = runtime->staged_capture[port].value[2];
-            } else {
-                continue;
+                break;
             }
         } else {
             if ((kinds & 2) && runtime->staged_capture[port].kind[0]) {
                 selected_kind = runtime->staged_capture[port].kind[0];
                 selected_value = runtime->staged_capture[port].value[0];
-            } else if ((kinds & 1) && runtime->staged_capture[port].kind[2]) {
+                break;
+            }
+            if ((kinds & 1) && runtime->staged_capture[port].kind[2]) {
                 selected_kind = runtime->staged_capture[port].kind[2];
                 selected_value = runtime->staged_capture[port].value[2];
-            } else {
-                continue;
+                break;
             }
         }
-        if (!selected_kind) {
-            return -1;
-        }
+    }
+    if (selected_kind) {
         if (kind != NULL) {
             *kind = selected_kind;
         }
@@ -4475,8 +4504,8 @@ extern "C" BOOL __stdcall InputEnumDevices(const PC_DI_INSTANCE *instance, void 
     PC_INPUT_DEVICE *devices = state->devices;
     NuKeyboardDevice *device;
     if (IsXInputProduct(&instance->product)) {
-        i32 port = PcXInputDeviceCount;
-        PcInputSelectedPort = port;
+        PcInputSelectedPort = PcXInputDeviceCount;
+        i32 port = PcInputSelectedPort;
         devices[port].product = instance->product;
         i32 length = (i32)strlen(instance->product_name);
         if (length > 63) {
@@ -4510,60 +4539,56 @@ extern "C" BOOL __stdcall InputEnumDevices(const PC_DI_INSTANCE *instance, void 
         if (type - 20 > 1) {
             return TRUE;
         }
-        if (factory->methods->create_device(factory, instance->instance, &device, NULL) < 0) {
+        if (factory->CreateDevice(instance->instance, &device, NULL) < 0) {
             return TRUE;
         }
         i32 port;
         for (port = 4; port < 10; ++port) {
             if (devices[port].kind == PC_INPUT_DEVICE_NONE) {
+                if (PcInputSelectedPort == -1) {
+                    PcInputSelectedPort = port;
+                }
+                PC_DI_CAPS caps;
+                caps.size = sizeof(caps);
+                devices[port].capabilities_valid = device->GetCapabilities(&caps) == 0;
+                devices[port].button_count = (i8)caps.buttons;
+                devices[port].pov_count = (u8)caps.povs;
+                devices[port].axis_count = (u8)caps.axes;
+                devices[port].device = device;
+                devices[port].deadzone = 32;
+                devices[port].kind = PC_INPUT_DEVICE_DIRECTINPUT;
+                devices[port].config_dirty = 1;
+                devices[port].product = instance->product;
+                i32 length = (i32)strlen(instance->product_name);
+                if (length > 63) {
+                    length = 63;
+                }
+                memset(devices[port].name, 0, 63);
+                PCByteCopy(devices[port].name, instance->product_name, length);
+                if (NuStrIStr((char *)instance->product_name, "Saitek") != NULL &&
+                    (NuStrIStr((char *)instance->product_name, "P2600") != NULL ||
+                     NuStrIStr((char *)instance->product_name, "P2900") != NULL)) {
+                    devices[port].button_count -= 2;
+                }
+                device->SetDataFormat(&PcJoystickDataFormat);
+                device->SetCooperativeLevel(PCInputInstance, 9);
+                device->Acquire();
+                ConfigureJoystickRanges(device);
+                state->BindPreferredConfig(7, port);
+                ++nu_keyboard_owner.device_count;
                 break;
             }
         }
-        if (port >= 10) {
-            return TRUE;
-        }
-        PC_INPUT_DEVICE *record = &devices[port];
-        if (PcInputSelectedPort == -1) {
-            PcInputSelectedPort = port;
-        }
-        PC_DI_CAPS caps;
-        caps.size = sizeof(caps);
-        HRESULT result = device->methods->get_caps(device, &caps);
-        record->button_count = (i8)caps.buttons;
-        record->capabilities_valid = result == 0;
-        record->pov_count = (u8)caps.povs;
-        record->device = device;
-        record->axis_count = (u8)caps.axes;
-        record->deadzone = 32;
-        record->kind = PC_INPUT_DEVICE_DIRECTINPUT;
-        record->config_dirty = 1;
-        record->product = instance->product;
-        i32 length = (i32)strlen(instance->product_name);
-        if (length > 63) {
-            length = 63;
-        }
-        memset(record->name, 0, 63);
-        PCByteCopy(record->name, instance->product_name, length);
-        if (NuStrIStr((char *)instance->product_name, "Saitek") != NULL &&
-            (NuStrIStr((char *)instance->product_name, "P2600") != NULL || NuStrIStr((char *)instance->product_name, "P2900") != NULL)) {
-            record->button_count -= 2;
-        }
-        device->methods->set_format(device, &PcJoystickDataFormat);
-        device->methods->set_cooperative_level(device, PCInputInstance, 9);
-        device->methods->acquire(device);
-        ConfigureJoystickRanges(device);
-        state->BindPreferredConfig(7, port);
-        ++nu_keyboard_owner.device_count;
         return TRUE;
     }
-    if (factory->methods->create_device(factory, PcSystemKeyboardId, &nu_keyboard_owner.device, NULL) != 0) {
+    if (factory->CreateDevice(PcSystemKeyboardId, &nu_keyboard_owner.device, NULL) != 0) {
         return TRUE;
     }
     PcKeyboardCapabilities.size = sizeof(PcKeyboardCapabilities);
-    nu_keyboard_owner.device->methods->set_cooperative_level(nu_keyboard_owner.device, PCInputInstance, 22);
-    nu_keyboard_owner.device->methods->set_format(nu_keyboard_owner.device, &PcKeyboardDataFormat);
-    nu_keyboard_owner.device->methods->acquire(nu_keyboard_owner.device);
-    nu_keyboard_owner.device->methods->get_caps(nu_keyboard_owner.device, &PcKeyboardCapabilities);
+    nu_keyboard_owner.device->SetCooperativeLevel(PCInputInstance, 22);
+    nu_keyboard_owner.device->SetDataFormat(&PcKeyboardDataFormat);
+    nu_keyboard_owner.device->Acquire();
+    nu_keyboard_owner.device->GetCapabilities(&PcKeyboardCapabilities);
     state->InitKeyboardProfiles();
     devices[10].device = nu_keyboard_owner.device;
     devices[10].button_count = (i16)PcKeyboardCapabilities.buttons;
@@ -4599,9 +4624,9 @@ void NuKeyboardOwner::RescanDevices() {
     for (i32 port = 4; port < 10; ++port) {
         PC_INPUT_DEVICE *record = &devices[port];
         if (record->device != NULL) {
-            record->device->methods->unacquire(record->device);
+            record->device->Unacquire();
             if (record->device != NULL) {
-                record->device->methods->release(record->device);
+                record->device->Release();
                 record->device = NULL;
             }
         }
@@ -4609,9 +4634,9 @@ void NuKeyboardOwner::RescanDevices() {
         record->capabilities_valid = 0;
     }
     if (nu_keyboard_owner.device != NULL) {
-        nu_keyboard_owner.device->methods->unacquire(nu_keyboard_owner.device);
+        nu_keyboard_owner.device->Unacquire();
         if (nu_keyboard_owner.device != NULL) {
-            nu_keyboard_owner.device->methods->release(nu_keyboard_owner.device);
+            nu_keyboard_owner.device->Release();
             nu_keyboard_owner.device = NULL;
         }
         for (i32 port = 10; port < 14; ++port) {
@@ -4622,9 +4647,9 @@ void NuKeyboardOwner::RescanDevices() {
     }
     device_count = 0;
     PcXInputDeviceCount = 0;
-    factory->methods->enum_devices(factory, 3, InputEnumDevices, NULL, 1);
-    factory->methods->enum_devices(factory, 2, InputEnumDevices, NULL, 1);
-    factory->methods->enum_devices(factory, 4, InputEnumDevices, NULL, 1);
+    factory->EnumDevices(3, InputEnumDevices, NULL, 1);
+    factory->EnumDevices(2, InputEnumDevices, NULL, 1);
+    factory->EnumDevices(4, InputEnumDevices, NULL, 1);
 }
 
 extern "C" void PcInputSavePlayerConfig(i32 player) {
@@ -4722,13 +4747,8 @@ PC_INPUT_RUNTIME::PC_INPUT_RUNTIME() {
     mouse.custom_bindings_active = 0;
     suppress_key_1 = 0;
     blocked_keys[0] = '\xff';
-    for (i32 i = 0; i < 14; ++i) {
-        for (i32 j = 0; j < 32; ++j) {
-            devices[i].reset_pairs[j].first = 0;
-            devices[i].reset_pairs[j].second = 0;
-        }
-    }
-    ramp_seconds = PCKeyboardDefaultValue;
+    ClearResetPairs();
+    ramp_seconds = 0.1f;
     axis_threshold = 0x1fff;
     motion_threshold = 32;
     read_mask = 0;
@@ -4894,7 +4914,7 @@ i32 PC_INPUT_RUNTIME::ReadSample(i32 port, u8 *lx, u8 *ly, u8 *rx, u8 *ry, u8 *l
             if (PcInput_PortIsKeyboard(port)) {
                 sample->buttons = 0;
             }
-            i32 linked = NuPadGetPort(TextInputLastDeviceIndex);
+            i32 linked = NuPadGetPort(PcInput_GetCtrlStringPlayer());
             if (port == linked || (linked == -1 && PcInput_PortIsKeyboard(port))) {
                 sample->buttons = CombineUiButtons(port, sample->buttons);
             }
@@ -4928,29 +4948,29 @@ i32 PC_INPUT_RUNTIME::ReadSample(i32 port, u8 *lx, u8 *ly, u8 *rx, u8 *ry, u8 *l
 
 void NuKeyboardOwner::Setup(HWND window, HINSTANCE instance) {
     DirectInput8Create(instance, 0x800, PcDirectInput8AId, (void **)&factory, NULL);
-    factory->methods->create_device(factory, PcSystemMouseId, &mouse, NULL);
+    factory->CreateDevice(PcSystemMouseId, &mouse, NULL);
     PC_DI_CAPS capabilities;
     capabilities.size = sizeof(capabilities);
-    mouse->methods->get_caps(mouse, &capabilities);
+    mouse->GetCapabilities(&capabilities);
     if (capabilities.flags & 1) {
         mouse_axes = capabilities.axes;
         mouse_buttons = capabilities.buttons;
-        mouse->methods->set_cooperative_level(mouse, window, 5);
-        mouse->methods->set_format(mouse, &PcMouseDataFormat);
+        mouse->SetCooperativeLevel(window, 5);
+        mouse->SetDataFormat(&PcMouseDataFormat);
         PC_DI_PROPERTY property;
         property.header.header_size = 16;
         property.header.size = 20;
         property.header.how = 0;
         property.header.object = 0;
         property.data = 0;
-        mouse->methods->set_property(mouse, *(const GUID *)2, &property.header);
+        mouse->SetProperty(*(const GUID *)2, &property.header);
         property.header.size = 20;
         property.header.header_size = 16;
         property.header.object = 0;
         property.header.how = 0;
         property.data = 16;
-        mouse->methods->set_property(mouse, *(const GUID *)1, &property.header);
-        mouse->methods->acquire(mouse);
+        mouse->SetProperty(*(const GUID *)1, &property.header);
+        mouse->Acquire();
     } else {
         mouse_axes = 0;
         mouse_buttons = 0;
@@ -4959,9 +4979,9 @@ void NuKeyboardOwner::Setup(HWND window, HINSTANCE instance) {
     PcInput_EnableKeyboards(NULL, 0);
     device_count = 0;
     PcXInputDeviceCount = 0;
-    factory->methods->enum_devices(factory, 3, InputEnumDevices, NULL, 1);
-    factory->methods->enum_devices(factory, 2, InputEnumDevices, NULL, 1);
-    factory->methods->enum_devices(factory, 4, InputEnumDevices, NULL, 1);
+    factory->EnumDevices(3, InputEnumDevices, NULL, 1);
+    factory->EnumDevices(2, InputEnumDevices, NULL, 1);
+    factory->EnumDevices(4, InputEnumDevices, NULL, 1);
     nu_keyboard_owner.rescan_interval = 0.2f;
     nu_keyboard_owner.rescan_timer = 0.2f;
     PcInputSelectedPort = -1;

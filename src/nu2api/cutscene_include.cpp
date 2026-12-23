@@ -44,6 +44,10 @@
 #include "nu2api/nucore/nuhgobj.h"
 #include "nu2api/numath/nutrig.h"
 #include "nu2api/numath/nuvec4.h"
+#include "nu2api/nucore/NuDynamicLight.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 typedef struct CUT_LOOKAT_LOCATOR_INFO { // size 0x60
     u8 unknown_00[0x5b];                 // 0x00
@@ -226,7 +230,7 @@ extern "C" {
         return a / b;
     }
 
-    static void CutMatrixAssignPrivate(NUMTX *destination, NUMTX *source) {
+    static void CutMatrixAssignPrivate(NUMTX *destination, const NUMTX *source) {
         destination->m00 = source->m00;
         destination->m01 = source->m01;
         destination->m02 = source->m02;
@@ -244,7 +248,13 @@ extern "C" {
         destination->m32 = source->m32;
         destination->m33 = source->m33;
     }
+}
 
+inline VuMtx::VuMtx(const NUMTX *other) {
+    CutMatrixAssignPrivate(&matrix, other);
+}
+
+extern "C" {
     static void CutSceneSetPrimitiveColour(i32 colour) {
         i32 converted;
         if (NuPrimNeedsOverbrightening != 0) {
@@ -664,16 +674,16 @@ extern "C" {
             CutSceneStreamDiagnostic(instance->scene->filename);
             return 0;
         }
-        if (instance->pending_stream != NULL) {
+        if (instance->load_buffer.void_ptr != NULL) {
             CutSceneStreamDiagnostic(instance->scene->filename);
             return 0;
         }
         if ((instance->flags_88 & NUGCUTSCENE_INST_STREAM_BUFFER_1) != 0) {
             instance->flags_88 &= ~NUGCUTSCENE_INST_STREAM_BUFFER_1;
-            instance->pending_stream = instance->stream_buffer_1;
+            instance->load_buffer.void_ptr = instance->stream_buffer_1;
         } else {
             instance->flags_88 |= NUGCUTSCENE_INST_STREAM_BUFFER_1;
-            instance->pending_stream = instance->stream_buffer_0;
+            instance->load_buffer.void_ptr = instance->stream_buffer_0;
         }
         CutSceneStreamDiagnostic(instance->scene->filename);
         return 1;
@@ -1327,7 +1337,6 @@ extern "C" {
         NUANIM_TIME2 time;
         f32 scale = 0.0f;
         NUMTX matrix;
-        __declspec(align(16)) NUMTX aligned_matrix;
         if (effect < 0 || TriggerLocatorVfxFn == NULL || ReleaseLocatorVfxFn == NULL) {
             return;
         }
@@ -1342,11 +1351,11 @@ extern "C" {
             if (parent != NULL) {
                 NuMtxMul(&matrix, &matrix, parent);
             }
-            CutMatrixAssignPrivate(&aligned_matrix, &matrix);
+            VuMtx aligned_matrix(&matrix);
             if (instance->effect.index >= 0 && UpdateLocatorVfxFn != NULL) {
-                UpdateLocatorVfxFn(instance->effect.index, &aligned_matrix);
+                UpdateLocatorVfxFn(instance->effect.index, &aligned_matrix.matrix);
             } else {
-                instance->effect.index = TriggerLocatorVfxFn(effect, &aligned_matrix);
+                instance->effect.index = TriggerLocatorVfxFn(effect, &aligned_matrix.matrix);
             }
         } else {
             if (instance->effect.index >= 0) {
@@ -1878,7 +1887,6 @@ extern "C" {
         f32 *values = NuAnimCurveExtractAllNodeCurves_3(animation, 0, frame, NULL);
         u32 flags = animation->node_flags[0];
         NUVEC scale;
-        NUVEC base_scale;
         NUANGVEC angle;
         if (animation->curve_count > 6) {
             *visible = (i32)(values[6] < 0.0f ? values[6] - 0.5 : values[6] + 0.5);
@@ -1931,7 +1939,7 @@ extern "C" {
         matrix->m21 = -matrix->m21;
         matrix->m23 = -matrix->m23;
         matrix->m32 = -matrix->m32;
-        scale = *NuMtxGetScale(&base_scale, &character->base_matrix);
+        scale = NuMtxGetScale(&character->base_matrix);
         NuMtxPreScale(matrix, &scale);
         if (animation_rate != NULL) {
             if (animation->curve_count > 9) {
@@ -1958,6 +1966,7 @@ extern "C" {
         NUVEC translation;
         NUVEC scale;
         NUVEC rotation;
+        NUANGVEC angle;
         if (character->animation != NULL) {
             if (character->animation->prefix.header.magic >= 0x414e4934 && character->animation->prefix.header.magic <= 0x414e4935) {
                 PCCutCharacterAni3((CUT_CHARACTER_ANIMATION *)character, frame, matrix, visible, animation_index, animation_rate,
@@ -2010,7 +2019,6 @@ extern "C" {
                 }
             }
             if (flags & 1) {
-                NUANGVEC angle;
                 rotation.x = types[3] == 0 ? curves[3].constant : NuAnimCurve2CalcValEx(&curves[3], &time, (types)[3]);
                 rotation.y = types[4] == 0 ? curves[4].constant : NuAnimCurve2CalcValEx(&curves[4], &time, (types)[4]);
                 rotation.z = types[5] == 0 ? curves[5].constant : NuAnimCurve2CalcValEx(&curves[5], &time, (types)[5]);
@@ -2031,7 +2039,7 @@ extern "C" {
             matrix->m21 = -matrix->m21;
             matrix->m23 = -matrix->m23;
             matrix->m32 = -matrix->m32;
-            scale = *NuMtxGetScale(&scale, &character->matrix);
+            scale = NuMtxGetScale(&character->matrix);
             NuMtxPreScale(matrix, &scale);
             if (animation_rate != NULL) {
                 if (character->animation->prefix.curve_count > 9) {
@@ -2899,23 +2907,30 @@ extern "C" {
         CUT_TRIGGER_BOX *box;
         CUT_TRIGGER_CYLINDER *cylinder;
         f32 dist;
+        f64 edge;
         i32 i;
-        if (pos->x - radius > entry->max.x) {
+        edge = pos->x - radius;
+        if (edge > entry->max.x) {
             return 0;
         }
-        if (pos->x + radius < entry->min.x) {
+        edge = pos->x + radius;
+        if (edge < entry->min.x) {
             return 0;
         }
-        if (pos->y - radius > entry->max.y) {
+        edge = pos->y - radius;
+        if (edge > entry->max.y) {
             return 0;
         }
-        if (pos->y + radius < entry->min.y) {
+        edge = pos->y + radius;
+        if (edge < entry->min.y) {
             return 0;
         }
-        if (pos->z - radius > entry->max.z) {
+        edge = pos->z - radius;
+        if (edge > entry->max.z) {
             return 0;
         }
-        if (pos->z + radius < entry->min.z) {
+        edge = pos->z + radius;
+        if (edge < entry->min.z) {
             return 0;
         }
         extent.x = extent.y = extent.z = radius;
@@ -3316,7 +3331,7 @@ extern "C" {
             if (scene->version >= 2 && (scene->flags & CUTSCENE_STREAMED) != 0) {
                 instance->stream_buffer_0 = scene->stream_buffer_0;
                 instance->stream_buffer_1 = scene->stream_buffer_1;
-                instance->pending_stream = scene->stream_buffer_1;
+                instance->load_buffer.void_ptr = scene->stream_buffer_1;
                 instance->flags_88 &= ~NUGCUTSCENE_INST_STREAM_BUFFER_1;
                 instance->stream_index = 0;
             }
@@ -3591,8 +3606,8 @@ extern "C" {
         *dot++ = (char)('0' + units);
         NuStrCpy(dot, extension);
         instance = (INSTNUGCUTSCENE *)CutSceneLoadingInstance;
-        buffer.void_ptr = instance->pending_stream;
-        instance->pending_stream = NULL;
+        buffer = const_cast<VARIPTR &>(instance->load_buffer);
+        instance->load_buffer.void_ptr = NULL;
         if (buffer.void_ptr == NULL) {
             return;
         }
@@ -3641,9 +3656,9 @@ extern "C" {
         } else {
             instance->stream_index = (u8)(instance->scene->last_stream - 1);
             if ((instance->flags_88 & NUGCUTSCENE_INST_STREAM_BUFFER_1) != 0) {
-                instance->pending_stream = instance->stream_buffer_0;
+                instance->load_buffer.void_ptr = instance->stream_buffer_0;
             } else {
-                instance->pending_stream = instance->stream_buffer_1;
+                instance->load_buffer.void_ptr = instance->stream_buffer_1;
             }
             CutSceneLoadingInstance = instance;
         }
@@ -3794,11 +3809,17 @@ extern "C" {
         translation = CutSceneCameraMatrix.translation;
         look_at = CutSceneCameraMatrix;
         NuMtxLookAtZ(&look_at, target->target);
-        blend = 1.0f;
         if (duration > 0.01f) {
             blend = (frame - target->start_frame) / duration;
+            if (blend > 1.0f) {
+                reverse = 1;
+            } else if (blend < 0.0f) {
+                reverse = 0;
+            }
+        } else {
+            blend = 1.0f;
         }
-        if (blend > 1.0f || (!(blend < 0.0f) && reverse)) {
+        if (reverse) {
             blend = 1.0f - blend;
         }
         NuMtxToQuat(&look_at, &target_rotation);
@@ -3815,17 +3836,16 @@ extern "C" {
         NUMTL *eye_material;
         CUT_LOAD_CHARACTER *character;
         CUT_LOAD_CHARACTER_INSTANCE *character_instance;
-        NUHGOBJ_TEXTURE_ANIM *texture;
         NUMTL *material;
-        NUMTX locator_matrix;
         NUMTX character_matrix;
         NUMTX joint_offset;
         NUMTX joint_world;
         NUMTX inverse;
-        NUMTX joints[256];
+        NUMTX matrices[256];
         NUVEC4 direction;
         NUVEC4 local_direction;
         f32 *values;
+        NUVEC4 position;
         f32 x = 0.0f;
         f32 y = 0.0f;
         f32 amount;
@@ -3851,15 +3871,20 @@ extern "C" {
             return;
         }
         hierarchy = state->hierarchy;
-        values = NuGCutLocatorCalcMtx(locator, frame, &locator_matrix, NULL);
+        values = NuGCutLocatorCalcMtx(locator, frame, matrices, NULL);
         if ((locator->flags & CUTLOC_PIVOT) != 0) {
-            NuMtxPreTranslate(&locator_matrix, &locator->pivot);
+            NuMtxPreTranslate(matrices, &locator->pivot);
         }
         if (parent != NULL) {
-            NuMtxMul(&locator_matrix, &locator_matrix, parent);
+            NuMtxMul(matrices, matrices, parent);
         }
-        first = (i32)(values[3] < 0.0f ? (f64)values[3] - 0.5 : (f64)values[3] + 0.5);
-        second = (i32)(values[4] < 0.0f ? (f64)values[4] - 0.5 : (f64)values[4] + 0.5);
+        position.x = matrices[0].m30;
+        position.y = matrices[0].m31;
+        position.z = matrices[0].m32;
+        // NOLINTNEXTLINE(bugprone-incorrect-roundings): rounds half away from zero.
+        first = values[3] < 0.0f ? (i32)((f64)values[3] - 0.5) : (i32)((f64)values[3] + 0.5);
+        // NOLINTNEXTLINE(bugprone-incorrect-roundings): rounds half away from zero.
+        second = values[4] < 0.0f ? (i32)((f64)values[4] - 0.5) : (i32)((f64)values[4] + 0.5);
         if (state->secondary_material != 0) {
             if (first != 0) {
                 character = &owner->scene->character_system->characters[state->character - 1];
@@ -3869,13 +3894,13 @@ extern "C" {
                 if (visible == 0) {
                     return;
                 }
-                NuHGobjEvalAnim2(hierarchy, character->face_animation, character_instance->frame_a, 0, NULL, joints);
+                NuHGobjEvalAnim2(hierarchy, character->face_animation, character_instance->frame_a, 0, NULL, matrices);
                 CutGetJointOverrideMatrix(hierarchy, state->joint - 1, &joint_offset);
-                NuMtxMulVU0(&joint_world, &joint_offset, &joints[state->joint - 1]);
+                NuMtxMulVU0(&joint_world, &joint_offset, &matrices[state->joint - 1]);
                 NuMtxMulVU0(&joint_world, &joint_world, &character_matrix);
-                direction.x = joint_world.m30 - locator_matrix.m30;
-                direction.y = joint_world.m31 - locator_matrix.m31;
-                direction.z = joint_world.m32 - locator_matrix.m32;
+                direction.x = joint_world.m30 - position.x;
+                direction.y = joint_world.m31 - position.y;
+                direction.z = joint_world.m32 - position.z;
                 direction.w = 0.0f;
                 NuMtxTranspose(&inverse, &joint_world);
                 NuVec4MtxRotateVU0(&local_direction, &direction, &inverse);
@@ -3883,6 +3908,9 @@ extern "C" {
                 if ((f64)local_direction.z > 0.10000000149011612) {
                     x = local_direction.x * 0.5;
                     y = local_direction.y * 0.5;
+                } else {
+                    y = 0.0f;
+                    x = 0.0f;
                 }
             }
             eye_material = hierarchy->materials[state->secondary_material - 1];
@@ -3930,9 +3958,8 @@ extern "C" {
             selected_frame = minimum_frame;
         }
         material = hierarchy->materials[state->material - 1];
-        texture = &hierarchy->textures[state->texture - 1];
-        if (selected_frame < texture->frame_count) {
-            material->texture_id = texture->frames[selected_frame];
+        if (selected_frame < hierarchy->textures[state->texture - 1].frame_count) {
+            material->texture_id = hierarchy->textures[state->texture - 1].frames[selected_frame];
             NuMtlUpdate(material);
         }
     }
@@ -4409,15 +4436,18 @@ extern "C" {
 
         for (entry = DefragCutSceneListBase; entry < end; ++entry) {
             CUT_SCENE_LOAD *scene;
+            i32 shared;
             if ((entry->flags & 1) != 0) {
                 continue;
             }
+            shared = 0;
             for (other = entry; other < end; ++other) {
                 if ((other->flags & 1) != 0 && entry->scene == other->scene) {
+                    shared = 1;
                     break;
                 }
             }
-            if (other < end) {
+            if (shared) {
                 for (other = entry; other < end; ++other) {
                     if ((other->flags & 1) != 0 && entry->scene == other->scene) {
                         other->flags |= 1;
@@ -4464,7 +4494,8 @@ extern "C" {
         }
         for (entry = DefragCutSceneListBase; entry < end; ++entry) {
             if (entry->flags != 0) {
-                DefragCreateInstFn(entry->handle, entry->scene, &cursor)->accumulated_duration = entry->accumulated_duration;
+                INSTNUGCUTSCENE *instance = DefragCreateInstFn(entry->handle, entry->scene, &cursor);
+                instance->accumulated_duration = entry->accumulated_duration;
             } else {
                 DefragInstDestroyedFn(entry->handle);
             }
@@ -4576,13 +4607,11 @@ extern "C" {
                                 instance->flags_88 |= NUGCUTSCENE_INST_ADVANCING;
                                 instance->current_frame += overflow;
                             } else if (instance->chained_instance != NULL) {
-                                INSTNUGCUTSCENE *next;
                                 overflow = 1.0f - instance->current_frame;
                                 instNuGCutSceneEndFirstFrame(instance);
                                 instNuGCutSceneStart(instance->chained_instance);
-                                next = instance->chained_instance;
-                                next->current_frame += overflow;
-                                instNuGCutSceneClipTest(next);
+                                instance->chained_instance->current_frame += overflow;
+                                instNuGCutSceneClipTest(instance->chained_instance);
                                 instNuGCutSceneUpdate(instance->chained_instance, 0, skip, elapsed);
                                 instance->chained_instance = NULL;
                                 return;
@@ -4659,16 +4688,14 @@ extern "C" {
                                 instance->flags_88 |= NUGCUTSCENE_INST_ADVANCING;
                                 instance->current_frame += overflow;
                             } else if (instance->chained_instance != NULL) {
-                                INSTNUGCUTSCENE *next;
                                 overflow = instance->current_frame - ((f64)scene->duration - 1.0);
                                 if (overflow > scene->duration) {
                                     overflow = 0.0f;
                                 }
                                 instNuGCutSceneEnd(instance);
                                 instNuGCutSceneStart(instance->chained_instance);
-                                next = instance->chained_instance;
-                                next->current_frame += overflow;
-                                instNuGCutSceneClipTest(next);
+                                instance->chained_instance->current_frame += overflow;
+                                instNuGCutSceneClipTest(instance->chained_instance);
                                 instNuGCutSceneUpdate(instance->chained_instance, 0, skip, elapsed);
                                 instance->chained_instance = NULL;
                                 return;

@@ -1,3 +1,4 @@
+#include <new>
 #include "gameapi/apitext.h"
 #include "gameapi/edtools/edgra.h"
 #include "gameapi/gui/apimenu.h"
@@ -90,6 +91,12 @@
 #include "legogame/gamestatus.h"
 #include "nu2api/nucore/nucore_includes.h"
 #include "legoapi/world/areas.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
+
+extern "C" void fun_004c9a30(void) {
+}
 
 extern "C" char *lsw_memcard_objname;
 extern "C" void Alt_registerStatusScreen(void);
@@ -421,7 +428,7 @@ extern "C" {
             {const_cast<char *>("millenniumfalcon"), &id_MILLENNIUMFALCON},
             {const_cast<char *>("speederbikesnow"), &id_SPEEDERBIKESNOW},
             {const_cast<char *>("Kaadu"), &id_KAADU},
-            {const_cast<char *>(AreaFixUpName_Gungan), &dat_007f19b0},
+            {const_cast<char *>(AreaFixUpName_Gungan), &id_GUNGAN},
             {const_cast<char *>("Falumpaset"), &id_FALUMPASET},
             {const_cast<char *>("Stap"), &id_STAP},
             {const_cast<char *>("Stap2"), &id_STAP2},
@@ -1036,10 +1043,8 @@ extern "C" {
             f32 ready_timer;
             f32 intro_timer;
             f32 tail_timer;
-            f32 menu_alpha;
+            f32 alpha;
             f32 menu_timer;
-            f32 legal_alpha;
-            f32 intro_alpha;
             f32 aspect;
             f32 half;
             f32 frame_time;
@@ -1074,7 +1079,7 @@ extern "C" {
                 LoadPerm_LanguageSelect = 3;
             }
             menu_timer = 0.0f;
-            menu_alpha = 0.0f;
+            alpha = 0.0f;
             ready_timer = 0.0f;
             legal_timer = 0.0f;
             intro_timer = 0.0f;
@@ -1166,14 +1171,14 @@ extern "C" {
                 NuRndrGradClear(0xf00, (i32)0x80000000, (i32)0x80000000, 1.0f);
 
                 if (tail_timer == 0.2f) {
-                    menu_alpha = LoadPermFadeAlpha(language_timer, 2.5f);
-                    if (menu_alpha > 0.0f) {
-                        NuSpecialDrawAtAlpha(&special, &scale, menu_alpha);
+                    alpha = LoadPermFadeAlpha(language_timer, 2.5f);
+                    if (alpha > 0.0f) {
+                        NuSpecialDrawAtAlpha(&special, &scale, alpha);
                     }
                     DrawMenu(0);
 
-                    legal_alpha = LoadPermFadeAlpha(legal_timer, 5.0f);
-                    if (legal_alpha > 0.0f) {
+                    alpha = LoadPermFadeAlpha(legal_timer, 5.0f);
+                    if (alpha > 0.0f) {
                         switch (PcWindowOptions.aspect_mode) {
                             case PC_ASPECT_4_3:
                                 aspect = 1.3333334f;
@@ -1195,19 +1200,19 @@ extern "C" {
                         NuRndrClear(0xb00, 0, 1.0f);
                         StartupPushCoordinateSystem(2);
                         NuPrim2DBegin(0x10, 7, legal_mtl);
-                        NuPrim2DSetColor(((i32)(legal_alpha * 255.0) << 24) | 0x808080);
+                        NuPrim2DSetColor(((i32)(alpha * 255.0) << 24) | 0x808080);
                         NuPrim2DSetUV(0.0f, 0.0f);
                         NuPrim2DAddXYZ(half + 0.0f, 0.0f, 0.0f);
-                        NuPrim2DSetColor(((i32)(legal_alpha * 255.0) << 24) | 0x808080);
+                        NuPrim2DSetColor(((i32)(alpha * 255.0) << 24) | 0x808080);
                         NuPrim2DSetUV(1.0f, 1.0f);
                         NuPrim2DAddXYZ(1.0f - half, 1.0f, 0.0f);
                         NuPrim2DEnd();
                         StartupPopCoordinateSystem();
                     }
 
-                    intro_alpha = LoadPermFadeAlpha(intro_timer, 3.0f);
-                    if (intro_alpha > 0.0f && StartupGameFlag1 != 0) {
-                        IntroText_Draw(intro_alpha);
+                    alpha = LoadPermFadeAlpha(intro_timer, 3.0f);
+                    if (alpha > 0.0f && StartupGameFlag1 != 0) {
+                        IntroText_Draw(alpha);
                     }
                 }
 

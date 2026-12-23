@@ -1,3 +1,4 @@
+#include <new>
 #include "gameapi/ai/aisys/gameaiscript.h"
 #include "gameapi/edtools/edfile.h"
 #include "globals.h"
@@ -33,6 +34,9 @@
 #include "nu2api/numath/numtx.h"
 #include "nu2api/numath/nutrig.h"
 #include "nu2api/numath/nuvec.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* The techno target reports (one function in the shipped build). Its print is compiled out of the shipped build; what is left stores
  * through a pointer to its own local, which emits nothing but keeps every call. */

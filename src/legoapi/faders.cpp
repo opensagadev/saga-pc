@@ -1,3 +1,4 @@
+#include <new>
 #include "gamelib/util/Utilities.h"
 #include "globals.h"
 #include "legoapi/legoapi_types.h"
@@ -12,6 +13,9 @@
 #include "nu2api/nufile/nufpar.h"
 #include "nu2api/numath/numtx.h"
 #include "nu2api/numath/nuvec.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" void FadersNuError(void) {
 }

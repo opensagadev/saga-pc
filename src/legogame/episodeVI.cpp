@@ -1,3 +1,4 @@
+#include <new>
 #include "gameapi/ai/aisys/aipath.h"
 #include "gameapi/ai/aisys/aisys.h"
 #include "gameapi/ai/aisys/gameaiscript.h"
@@ -59,6 +60,9 @@
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/numusic/sfx.h"
 #include <stdio.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 typedef struct SARLACC_DISCO {      // size 0x400
     AIAREA *area;                   // 0x000
@@ -468,6 +472,7 @@ extern "C" {
         NUVEC hands[2];
         NUVEC end;
         NUVEC delta;
+        f32 distance;
 
         if (LevGameObject[0] == NULL) {
             LevGameObject[0] = FindGameObject(id_THEEMPEROR, APIOBJECT_SIDE_BADDIE, 1, 0, 0);
@@ -539,7 +544,6 @@ extern "C" {
             end.x = (f32)(((f64)0.2f - (f64)NuRandFloat() * (f64)0.4f) + (f64)end.x);
             end.z = (f32)(((f64)0.2f - (f64)NuRandFloat() * (f64)0.4f) + (f64)end.z);
             for (i = 0; i < 2; ++i) {
-                f32 distance;
                 if ((f64)hands[i].y == 1000000000.0) {
                     continue;
                 }
@@ -577,7 +581,6 @@ extern "C" {
                     GAMEOBJECT *jitter_player;
                     f32 height;
                     i32 random_integer;
-                    f32 distance;
                     player = Player[i];
                     if (player->dead || !(player->invulnerable_timer <= 0.0f) || !(emperorfighta_netpacket->player_floor_mask & (1 << i))) {
                         continue;
@@ -684,7 +687,7 @@ extern "C" {
         }
 
         if (!netclient && routemask_efloor_on && routemask_efloor_off) {
-            i32 changed = 1;
+            i32 changed = 0;
             if (emperorfighta_netpacket->enabled || (floor_active && !EmperorFloorRouteOn)) {
                 emperorfighta_netpacket->enabled = 0;
                 EmperorFloorRouteOn = 1;
@@ -697,6 +700,7 @@ extern "C" {
                         world->ai_sys->path_sys->active_path->connections[i].traversal_flags[1] |= AIPATHCNX_TEMPORARY_BLOCK;
                     }
                 }
+                changed = 1;
             } else if (!floor_active && EmperorFloorRouteOn) {
                 EmperorFloorRouteOn = 0;
                 for (i = 0; i < world->ai_sys->path_sys->active_path->connection_count; ++i) {
@@ -708,8 +712,7 @@ extern "C" {
                         world->ai_sys->path_sys->active_path->connections[i].traversal_flags[1] &= ~AIPATHCNX_TEMPORARY_BLOCK;
                     }
                 }
-            } else {
-                changed = 0;
+                changed = 1;
             }
             if (changed) {
                 GAMEOBJECT *boss;
@@ -831,11 +834,14 @@ extern "C" {
             } else {
                 for (i = 0; i < 8; ++i) {
                     player = Player[i];
-                    if (player != NULL &&
-                        ((LevArea[0] != NULL && (U64_PAIR(player->ai_area_mask) & (1 << (LevArea[0] - world->ai_sys->areas)))) ||
-                         (LevArea[1] != NULL && (U64_PAIR(player->ai_area_mask) & (1 << (LevArea[1] - world->ai_sys->areas)))) ||
-                         (LevArea[2] != NULL && (U64_PAIR(player->ai_area_mask) & (1 << (LevArea[2] - world->ai_sys->areas)))))) {
-                        LevGameObject[0]->excluded_opponents |= (u64)1 << player->object_id;
+                    if (player != NULL) {
+                        if (LevArea[0] != NULL && (U64_PAIR(player->ai_area_mask) & (1 << (LevArea[0] - world->ai_sys->areas)))) {
+                            LevGameObject[0]->excluded_opponents |= (u64)1 << player->object_id;
+                        } else if (LevArea[1] != NULL && (U64_PAIR(player->ai_area_mask) & (1 << (LevArea[1] - world->ai_sys->areas)))) {
+                            LevGameObject[0]->excluded_opponents |= (u64)1 << player->object_id;
+                        } else if (LevArea[2] != NULL && (U64_PAIR(player->ai_area_mask) & (1 << (LevArea[2] - world->ai_sys->areas)))) {
+                            LevGameObject[0]->excluded_opponents |= (u64)1 << player->object_id;
+                        }
                     }
                 }
             }
@@ -1309,14 +1315,16 @@ extern "C" {
             LevFlag.bytes[0] = 1;
         }
         if (LevFlag.bytes[0] != 0) {
+            NUVEC position;
             sarlacc_engine_timer -= FRAMETIME;
             if (sarlacc_engine_timer <= 0.0f) {
                 sarlacc_engine_timer = 0.1f;
             }
-            NuSpecialGetDrawPos(&LevHSpecial[0])->z =
+            position.z =
                 (f32)((1.0 - ((f64)NuTrigTable[((i32)((f64)sarlacc_engine_timer * 10.0 * 32768.0 + 16384.0) >> 1) & 0x7fff] + 1.0) * 0.5) *
                           (f64)0.01f -
                       (f64)0.005f + (f64)sarlacc_lump_position.z);
+            NuSpecialGetDrawPos(&LevHSpecial[0])->z = position.z;
             PlaySfx("env_curtain_lp", NuSpecialGetDrawPos(&LevHSpecial[0]));
         }
         SarlaccPitB_SpecialUpdate(world);

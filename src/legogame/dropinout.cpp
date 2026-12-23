@@ -1,3 +1,4 @@
+#include <new>
 #include "gameapi/gui/apimenu.h"
 #include "globals.h"
 #include "legoapi/actions/character/legoapi_tag.h"
@@ -33,6 +34,9 @@
 #include "nu2api/numath/nutrig.h"
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/nusound/nusound.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" void CheckForPlayersTurnedOff(void) {
     i32 source_index;
@@ -114,15 +118,13 @@ f32 DropInOutScale(GAMEOBJECT *object) {
 
 void DropInOutCode(GAMEOBJECT *object) {
     u8 context = (u8)object->player.character_context;
-    GAMEOBJECT *other;
     if (context != CHARACTER_CONTEXT_DROP_IN && context != CHARACTER_CONTEXT_DROP_OUT) {
         return;
     }
     object->player.context_timer += FRAMETIME;
     if (object->player.context_timer >= object->player.context_duration) {
         if (context == CHARACTER_CONTEXT_DROP_OUT) {
-            other = object == Player[0] ? Player[1] : Player[0];
-            object->position = other->position;
+            object->position = object == Player[0] ? Player[1]->position : Player[0]->position;
         }
         object->player.character_context = CHARACTER_CONTEXT_NONE;
         if ((object->character_data->model_flags & CHARACTER_MODEL_VEHICLE) == 0) {
@@ -130,22 +132,23 @@ void DropInOutCode(GAMEOBJECT *object) {
             object->velocity.y = -0.1f;
         }
     } else if (WORLD->current_level == PODSPRINTA_LDATA) {
-        other = object == Player[0] ? Player[1] : Player[0];
-        object->position = other->position;
+        object->position = object == Player[0] ? Player[1]->position : Player[0]->position;
     }
 }
 
 extern "C" void StartDropIn(GAMEOBJECT *object) {
-    i16 animation;
     if (WORLD->current_level == PODSPRINTA_LDATA || (PODRACE_ADATA != NULL && WORLD->area == PODRACE_ADATA)) {
         return;
     }
 
     object->player.character_context = CHARACTER_CONTEXT_DROP_IN;
-    animation = (object->character_data->model_flags & CHARACTER_MODEL_VEHICLE) == 0 ? 5 : 1;
+    if (object->character_data->model_flags & CHARACTER_MODEL_VEHICLE) {
+        object->player.context_animation = 1;
+    } else {
+        object->player.context_animation = 5;
+    }
     object->player.context_timer = 0.0f;
     object->player.context_duration = 0.5f;
-    object->player.context_animation = animation;
 }
 
 extern "C" void StartDropOut(GAMEOBJECT *object) {

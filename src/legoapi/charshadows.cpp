@@ -1,3 +1,4 @@
+#include <new>
 #include "globals.h"
 #include "legoapi/characters/core/character.h"
 #include "legoapi/characters/core/players.h"
@@ -17,6 +18,9 @@
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/nuwin32/d3dCore.h"
 #include "nu2api/nuwin32/pcapi.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 void CharShadows_Reset(CHARACTER_SHADOW_PACKET *packet) {
     packet->shadows[0].position.y = 2000000.0f;

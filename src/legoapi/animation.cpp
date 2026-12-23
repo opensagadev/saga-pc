@@ -19,6 +19,9 @@
 #include "nu2api/numath/numtx.h"
 #include "nu2api/numath/nutrig.h"
 #include "nu2api/numath/nuvec.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static f32 HairMovementFallAngle = -1.8325958f;
 static f32 HairMovementFallRate = 2.0f;

@@ -1,3 +1,4 @@
+#include <new>
 #include "gameapi/edptl.h"
 #include "gameapi/edtools/edfile.h"
 #include "gamelib/util/Utilities.h"
@@ -86,13 +87,12 @@
 #include "legoapi/gizmos/transport/grapples.h"
 #include "legoapi/props/objects/legoapi_signal.h"
 #include "legoapi/props/objects/tightrope.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" void GizforceNuError(void) {
 }
-
-extern "C" ADDGIZMOTYPE *Ledges_RegisterGizmo(i32);
-extern "C" ADDGIZMOTYPE *Spinner_RegisterGizmo(i32);
-extern "C" ADDGIZMOTYPE *Push_RegisterGizmo(i32);
 
 const f32 PlayerBuildItNegativeLimit = -1000000000.0f;
 const f64 PlayerSlideSpeed = 1.2000000476837158;
@@ -1327,7 +1327,7 @@ extern "C" void GizForces_Update(void *world_pointer, void *system_pointer, f32 
     NUVEC position;
     NUVEC centre;
     f32 radius;
-    GIZMOSYS *gizmos;
+    u16 angle;
     GIZMOSET *set;
     GIZMO *gizmo;
     i32 index;
@@ -1335,8 +1335,7 @@ extern "C" void GizForces_Update(void *world_pointer, void *system_pointer, f32 
     if (world == NULL || system == NULL) {
         return;
     }
-    gizmos = world->gizmo_sys;
-    if (gizmos == NULL || gizmos->sets == NULL) {
+    if (world->gizmo_sys == NULL || world->gizmo_sys->sets == NULL) {
         return;
     }
     for (group_index = 0; group_index < 8; ++group_index) {
@@ -1344,7 +1343,7 @@ extern "C" void GizForces_Update(void *world_pointer, void *system_pointer, f32 
     }
     system->visible_force_count = 0;
     system->hit_test_gizmo_count = 0;
-    set = &gizmos->sets[force_gizmotype_id];
+    set = &world->gizmo_sys->sets[force_gizmotype_id];
     gizmo = set->gizmos;
     for (index = 0; index < set->count; ++index, ++gizmo) {
         GIZFORCE *force = (GIZFORCE *)gizmo->object;
@@ -1356,6 +1355,7 @@ extern "C" void GizForces_Update(void *world_pointer, void *system_pointer, f32 
         i32 started_shaking;
         GAMEANIMOBJ *object;
         GIZFORCEGROUP *group;
+        GIZFORCE **members;
         if (force->using_object != NULL && force->group != NULL && (force->runtime_flags & GIZFORCE_IN_STACK) == 0 &&
             (force->group->runtime_flags & GIZFORCEGROUP_MOVING) != 0 &&
             force->using_object->player.character_context == CHARACTER_CONTEXT_FORCE) {
@@ -1555,8 +1555,9 @@ extern "C" void GizForces_Update(void *world_pointer, void *system_pointer, f32 
                     group->runtime_flags |= GIZFORCEGROUP_COMPLETE;
                     force->group->runtime_flags |= GIZFORCEGROUP_COMPLETE_IN_ORDER;
                     group = force->group;
-                    for (group_index = 0; group_index < force->group->configured_count; ++group_index) {
-                        const i8 mask = (i8)group->forces[group_index]->collision_mask;
+                    members = group->forces;
+                    for (group_index = 0; group_index < force->group->configured_count; ++group_index, ++members) {
+                        const i8 mask = (i8)(*members)->collision_mask;
                         if (mask != 0 && (mask & (1 << group_index)) == 0) {
                             group->runtime_flags &= ~GIZFORCEGROUP_COMPLETE_IN_ORDER;
                             break;
@@ -1593,7 +1594,8 @@ extern "C" void GizForces_Update(void *world_pointer, void *system_pointer, f32 
                     }
                     particle_offset.z = 0.0f;
                     NuVecRotateZ(&particle_offset, &particle_offset, qrand());
-                    NuVecRotateY(&particle_offset, &particle_offset, (u16)qrand());
+                    angle = qrand();
+                    NuVecRotateY(&particle_offset, &particle_offset, angle);
                     NuVecAdd(&centre, &centre, &particle_offset);
                     if ((force->config_flags & GIZFORCE_CONFIG_DARK_SIDE) != 0) {
                         if ((force->runtime_flags & 0x20000) == 0) {
@@ -1617,7 +1619,8 @@ extern "C" void GizForces_Update(void *world_pointer, void *system_pointer, f32 
                 }
                 particle_offset.z = 0.0f;
                 NuVecRotateZ(&particle_offset, &particle_offset, qrand());
-                NuVecRotateY(&particle_offset, &particle_offset, (u16)qrand());
+                angle = qrand();
+                NuVecRotateY(&particle_offset, &particle_offset, angle);
                 NuVecAdd(&centre, &centre, &particle_offset);
                 if ((force->config_flags & GIZFORCE_CONFIG_DARK_SIDE) != 0) {
                     AddVariableShotDebrisEffectTimed1(WORLD->game_debris_sys->entries[110].effect, &centre, (i32)((f64)radius * 90.0),
@@ -1639,9 +1642,8 @@ extern "C" void GizForces_Update(void *world_pointer, void *system_pointer, f32 
 
 i32 GizForce_FindBestForceTarget(void *system_ptr, GAMEOBJECT *object) {
     GIZFORCESYS *system = (GIZFORCESYS *)system_ptr;
-    PLAYER_FORCE_LOS_SLOT *los;
-    GIZFORCE_TARGET_RECORD *oldest = NULL;
     GIZFORCE_TARGET_RECORD *best = NULL;
+    GIZFORCE_TARGET_RECORD *oldest = NULL;
     GIZFORCE_TARGET_RECORD *record;
     f32 best_distance = 1000000000.0f;
     f32 oldest_time = 1000000000.0f;
@@ -1649,7 +1651,6 @@ i32 GizForce_FindBestForceTarget(void *system_ptr, GAMEOBJECT *object) {
     i32 super_force;
     i32 count = 0;
     i32 i;
-    i32 visible;
     NUVEC delta;
     NUVEC direction;
     NUVEC facing;
@@ -1711,9 +1712,9 @@ i32 GizForce_FindBestForceTarget(void *system_ptr, GAMEOBJECT *object) {
                 if (delta.x * facing.x + delta.z * facing.z < 0.0f) {
                     continue;
                 }
+                PossibleForceTargets[count].distance = distance;
                 PossibleForceTargets[count].force = force;
                 PossibleForceTargets[count].animation = animation;
-                PossibleForceTargets[count].distance = distance;
                 PossibleForceTargets[count].index = animation - system->anim_pool->objects;
                 ++count;
             }
@@ -1721,9 +1722,9 @@ i32 GizForce_FindBestForceTarget(void *system_ptr, GAMEOBJECT *object) {
             if (delta.x * facing.x + delta.z * facing.z < 0.0f) {
                 continue;
             }
+            PossibleForceTargets[count].distance = distance;
             PossibleForceTargets[count].force = force;
             PossibleForceTargets[count].animation = NULL;
-            PossibleForceTargets[count].distance = distance;
             if (force->anim_set->objects != NULL) {
                 PossibleForceTargets[count].index = force->anim_set->objects - system->anim_pool->objects;
             } else {
@@ -1732,49 +1733,46 @@ i32 GizForce_FindBestForceTarget(void *system_ptr, GAMEOBJECT *object) {
             ++count;
         }
     }
-    los = object->player.gizforce_los_info;
-    if (los != NULL) {
+    if (object->player.gizforce_los_info != NULL) {
         record = PossibleForceTargets;
         for (i = 0; i < count; ++i, ++record) {
-            f32 time = (f32)los->queried_at[record->index];
+            f32 time = (f32)object->player.gizforce_los_info->queried_at[record->index];
             if (time < oldest_time) {
                 oldest_time = time;
                 oldest = record;
             }
         }
         if (oldest != NULL) {
-            los->queried_at[oldest->index] = LevelTimer.update_count;
-            visible = 1;
+            object->player.gizforce_los_info->queried_at[oldest->index] = LevelTimer.update_count;
             if (oldest->force->config_flags & GIZFORCE_CONFIG_LINE_OF_SIGHT) {
                 object->player.gizforce_los_info->clear_bits[oldest->index >> 5] &= ~(1u << (oldest->index & 31));
                 if (oldest->animation != NULL) {
                     NUVEC *draw_position = NuSpecialGetDrawPos(&oldest->animation->special);
                     NuVecSub(&direction, draw_position, &object->collision_position);
                     if (NewRayCastScaleYMask(&object->collision_position, &direction, 0.0f, 1.0f, 0, 0) != 0) {
-                        if (TerrainPlatId() == -1 || oldest->animation->force_data->platform_id != TerrainPlatId()) {
-                            visible = 0;
+                        if (TerrainPlatId() != -1 && oldest->animation->force_data->platform_id == TerrainPlatId()) {
+                            object->player.gizforce_los_info->clear_bits[oldest->index >> 5] |= 1u << (oldest->index & 31);
                         }
+                    } else {
+                        object->player.gizforce_los_info->clear_bits[oldest->index >> 5] |= 1u << (oldest->index & 31);
                     }
                 } else {
                     GAMEANIMOBJ *animation;
                     NuVecSub(&direction, &oldest->force->position, &object->collision_position);
                     if (NewRayCastScaleYMask(&object->collision_position, &direction, 0.0f, 1.0f, 0, 0) != 0) {
-                        if (!(oldest->force->runtime_flags & GIZFORCE_ON_PLATFORM) || TerrainPlatId() == -1) {
-                            visible = 0;
-                        } else {
+                        if ((oldest->force->runtime_flags & GIZFORCE_ON_PLATFORM) && TerrainPlatId() != -1) {
                             for (animation = oldest->force->anim_set->objects; animation != NULL; animation = animation->next) {
                                 if (animation->force_data->platform_id == TerrainPlatId()) {
+                                    object->player.gizforce_los_info->clear_bits[oldest->index >> 5] |= 1u << (oldest->index & 31);
                                     break;
                                 }
                             }
-                            if (animation == NULL) {
-                                visible = 0;
-                            }
                         }
+                    } else {
+                        object->player.gizforce_los_info->clear_bits[oldest->index >> 5] |= 1u << (oldest->index & 31);
                     }
                 }
-            }
-            if (visible) {
+            } else {
                 object->player.gizforce_los_info->clear_bits[oldest->index >> 5] |= 1u << (oldest->index & 31);
             }
         }
@@ -1836,102 +1834,4 @@ extern "C" ADDGIZMOTYPE *GizForce_RegisterGizmo(i32 type_id) {
     addtype->fns.add_level_sfx_fn = GizForces_AddLevelSfx;
     force_gizmotype_id = type_id;
     return addtype;
-}
-
-/* Gizmo set registered by LoadPermData when StartupGameFlag0 is set. */
-void RegisterDefaultGizmoTypes(VARIPTR *buffer, VARIPTR *end) {
-    REGISTER_GIZMO_CONFIG_TYPE_FN functions[24];
-    functions[0] = GizObstacles_RegisterGizmo;
-    functions[1] = GizBuildIts_RegisterGizmo;
-    functions[2] = NewBlowup_RegisterGizmo;
-    functions[3] = GizmoPickups_RegisterGizmo;
-    functions[4] = Grapples_RegisterGizmo;
-    functions[5] = TightRopes_RegisterGizmo;
-    functions[6] = Levers_RegisterGizmo;
-    functions[7] = Spinner_RegisterGizmo;
-    functions[8] = Technos_RegisterGizmo;
-    functions[9] = MiniCut_RegisterGizmo;
-    functions[10] = Tubes_RegisterGizmo;
-    functions[11] = ZipUps_RegisterGizmo;
-    functions[12] = GizTurrets_RegisterGizmo;
-    functions[13] = AI_RegisterGizmo;
-    functions[14] = GizTimer_RegisterGizmo;
-    functions[15] = GizRandom_RegisterGizmo;
-    functions[16] = GizSpecial_RegisterGizmo;
-    functions[17] = Door_RegisterGizmo;
-    functions[18] = Plugs_RegisterGizmo;
-    functions[19] = GizAIMessage_RegisterGizmo;
-    functions[20] = Push_RegisterGizmo;
-    functions[21] = EdGizShadowMachine_RegisterGizmo;
-    functions[22] = Portal_RegisterGizmo;
-    functions[23] = NULL;
-    RegisterGizmoTypes(buffer, end, functions, 12);
-}
-
-void RegisterAlternateGizmoTypes(VARIPTR *buffer, VARIPTR *end) {
-    REGISTER_GIZMO_CONFIG_TYPE_FN functions[29];
-    functions[0] = GizObstacles_RegisterGizmo;
-    functions[1] = GizBuildIts_RegisterGizmo;
-    functions[2] = NewBlowup_RegisterGizmo;
-    functions[3] = GizmoPickups_RegisterGizmo;
-    functions[4] = Shards_RegisterGizmo;
-    functions[5] = Signals_RegisterGizmo;
-    functions[6] = Grapples_RegisterGizmo;
-    functions[7] = TightRopes_RegisterGizmo;
-    functions[8] = Ledges_RegisterGizmo;
-    functions[9] = Levers_RegisterGizmo;
-    functions[10] = Spinner_RegisterGizmo;
-    functions[11] = Technos_RegisterGizmo;
-    functions[12] = SecurityDoors_RegisterGizmo;
-    functions[13] = Attractos_RegisterGizmo;
-    functions[14] = MiniCut_RegisterGizmo;
-    functions[15] = GuideLines_RegisterGizmo;
-    functions[16] = Tubes_RegisterGizmo;
-    functions[17] = ZipUps_RegisterGizmo;
-    functions[18] = GizTurrets_RegisterGizmo;
-    functions[19] = AI_RegisterGizmo;
-    functions[20] = GizTimer_RegisterGizmo;
-    functions[21] = GizRandom_RegisterGizmo;
-    functions[22] = GizSpecial_RegisterGizmo;
-    functions[23] = Door_RegisterGizmo;
-    functions[24] = GizAIMessage_RegisterGizmo;
-    functions[25] = Push_RegisterGizmo;
-    functions[26] = EdGizShadowMachine_RegisterGizmo;
-    functions[27] = Portal_RegisterGizmo;
-    functions[28] = NULL;
-    RegisterGizmoTypes(buffer, end, functions, 12);
-}
-
-void RegisterLswGizmoTypes(VARIPTR *buffer, VARIPTR *end) {
-    REGISTER_GIZMO_CONFIG_TYPE_FN functions[29];
-    functions[0] = GizObstacles_RegisterGizmo;
-    functions[1] = GizBuildIts_RegisterGizmo;
-    functions[2] = GizForce_RegisterGizmo;
-    functions[3] = NewBlowup_RegisterGizmo;
-    functions[4] = GizmoPickups_RegisterGizmo;
-    functions[5] = Levers_RegisterGizmo;
-    functions[6] = Spinner_RegisterGizmo;
-    functions[7] = MiniCut_RegisterGizmo;
-    functions[8] = Tubes_RegisterGizmo;
-    functions[9] = ZipUps_RegisterGizmo;
-    functions[10] = GizTurrets_RegisterGizmo;
-    functions[11] = GizBombGen_RegisterGizmo;
-    functions[12] = AI_RegisterGizmo;
-    functions[13] = GizSpecial_RegisterGizmo;
-    functions[14] = GizAIMessage_RegisterGizmo;
-    functions[15] = GizTimer_RegisterGizmo;
-    functions[16] = GizRandom_RegisterGizmo;
-    functions[17] = GizPanel_RegisterGizmo;
-    functions[18] = HatMachine_RegisterGizmo;
-    functions[19] = Push_RegisterGizmo;
-    functions[20] = Door_RegisterGizmo;
-    functions[21] = Teleport_RegisterGizmo;
-    functions[22] = GizTorpMachine_RegisterGizmo;
-    functions[23] = EdGizShadowMachine_RegisterGizmo;
-    functions[24] = Portal_RegisterGizmo;
-    functions[25] = Grapples_RegisterGizmo;
-    functions[26] = Plugs_RegisterGizmo;
-    functions[27] = Technos_RegisterGizmo;
-    functions[28] = NULL;
-    RegisterGizmoTypes(buffer, end, functions, 12);
 }

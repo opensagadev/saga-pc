@@ -78,15 +78,14 @@
 #include <string.h>
 #include <stdio.h>
 #include "legoapi/props/objects/tightrope.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" void GameaiNuError(void) {
 }
 
 extern "C" void *CutScene_FindInst(void *, char *);
-
-// The VC8 intrinsic declaration (<intrin.h>), with its own types.
-// NOLINTNEXTLINE(google-runtime-int)
-extern "C" void __movsd(unsigned long *, unsigned long const *, unsigned int);
 
 extern "C" char AIGizmoNameBuffer[16];
 
@@ -164,35 +163,34 @@ void GameCreatureOpponentSelection(AISYS *system, i32 count, APIOBJECT **objects
     if (baddy_count == 0) {
         complete = 1;
     }
-    if (alert_obj != NULL && (alert_obj->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) != 0 &&
-        (alert_obj->flags_1f8 & (APIOBJECT_SIDE_BADDIE | APIOBJECT_SIDE_NEUTRAL)) == 0 &&
+    if (alert_obj != NULL && alert_obj->character && (alert_obj->flags_1f8 & (APIOBJECT_SIDE_BADDIE | APIOBJECT_SIDE_NEUTRAL)) == 0 &&
         (alert_obj->character_data->game_character->flags_090 & CHARACTER_RUNTIME_GHOST) == 0) {
         for (i = 0; i < baddy_count; ++i) {
-            object = baddies[i];
-            if ((((u64)1 << alert_obj->object_id) & object->awareness) != 0) {
-                object->owner->alert_target = alert_obj;
-                object->owner->alert_timer = 5.0f;
-            } else if (WORLD->rooms_visible_ptr[object->owner->portal_room] != 0) {
-                difference.x = alert_pos.x - object->collision_position.x;
-                if (difference.x < object->hear_distance) {
-                    difference.z = alert_pos.z - object->collision_position.z;
-                    if (difference.z < object->hear_distance) {
-                        difference.y = alert_pos.y - object->collision_position.y;
-                        if (difference.y < object->max_view_height && difference.y > object->min_view_height) {
+            baddy = baddies[i];
+            if ((baddy->awareness & ((u64)1 << alert_obj->object_id)) != 0) {
+                baddy->owner->alert_target = alert_obj;
+                baddy->owner->alert_timer = 5.0f;
+            } else if (WORLD->rooms_visible_ptr[baddy->owner->portal_room] != 0) {
+                difference.x = alert_pos.x - baddy->collision_position.x;
+                if (difference.x < baddy->hear_distance) {
+                    difference.z = alert_pos.z - baddy->collision_position.z;
+                    if (difference.z < baddy->hear_distance) {
+                        difference.y = alert_pos.y - baddy->collision_position.y;
+                        if (difference.y < baddy->max_view_height && difference.y > baddy->min_view_height) {
                             distance = difference.x * difference.x + difference.z * difference.z;
-                            if (!(distance < object->hear_distance * object->hear_distance)) {
+                            if (!(distance < baddy->hear_distance * baddy->hear_distance)) {
                                 continue;
                             }
-                            if ((((u64)1 << alert_obj->object_id) & WORLD->object_sys->line_of_sight[object->object_id]) != 0 ||
-                                ((f64)alert_obj->collision_position.x - (f64)object->collision_position.x) *
-                                            ((f64)alert_obj->collision_position.x - (f64)object->collision_position.x) +
-                                        ((f64)alert_obj->collision_position.z - (f64)object->collision_position.z) *
-                                            ((f64)alert_obj->collision_position.z - (f64)object->collision_position.z) >
-                                    (f64)object->view_distance * (f64)object->view_distance) {
-                                object->owner->alert_target = alert_obj;
-                                object->awareness |= (u64)1 << alert_obj->object_id;
-                                awareness |= object->awareness;
-                                object->owner->alert_timer = 5.0f;
+                            if ((((u64)1 << alert_obj->object_id) & WORLD->object_sys->line_of_sight[baddy->object_id]) != 0 ||
+                                (alert_obj->collision_position.x - baddy->collision_position.x) *
+                                            (alert_obj->collision_position.x - baddy->collision_position.x) +
+                                        (alert_obj->collision_position.z - baddy->collision_position.z) *
+                                            (alert_obj->collision_position.z - baddy->collision_position.z) >
+                                    baddy->view_distance * baddy->view_distance) {
+                                baddy->owner->alert_target = alert_obj;
+                                baddy->awareness |= (u64)1 << alert_obj->object_id;
+                                awareness |= baddy->awareness;
+                                baddy->owner->alert_timer = 5.0f;
                             }
                         }
                     }
@@ -275,7 +273,7 @@ void GameCreatureOpponentSelection(AISYS *system, i32 count, APIOBJECT **objects
                             baddy->owner->excluded_opponents |= (u64)1 << goody->object_id;
                         }
                     } else if ((goody->character_data->model_flags & CHARACTER_MODEL_UNTARGETABLE) ||
-                               ((((u8 *)&baddy_object->portal_flags)[3] & 1) && goody->owner != player && goody->owner != player2) ||
+                               (baddy_object->targets_players_only && goody->owner != player && goody->owner != player2) ||
                                (goody->owner->id == id_DRAGBOMB && baddy_id != id_ATAT)) {
                         baddy_object->excluded_opponents |= (u64)1 << goody->object_id;
                     }
@@ -307,8 +305,9 @@ void GameCreatureOpponentSelection(AISYS *system, i32 count, APIOBJECT **objects
                             }
                         }
                     }
-                    if (baddy->owner->id == id_JAWA || baddy->owner->id == id_UGNAUGHT ||
-                        (baddy->character_data->model_flags & CHARACTER_MODEL_UNTARGETABLE)) {
+                    if (baddy->owner->id == id_JAWA || baddy->owner->id == id_UGNAUGHT) {
+                        goody->owner->excluded_opponents |= (u64)1 << baddy->object_id;
+                    } else if (baddy->character_data->model_flags & CHARACTER_MODEL_UNTARGETABLE) {
                         goody->owner->excluded_opponents |= (u64)1 << baddy->object_id;
                     }
                     if (!(goody->owner->excluded_opponents & ((u64)1 << baddy->object_id))) {
@@ -316,20 +315,21 @@ void GameCreatureOpponentSelection(AISYS *system, i32 count, APIOBJECT **objects
                             goody->ai->pending_nearest_opponent = baddy;
                             goody->ai->pending_nearest_metric = distance;
                         }
-                        packet = goody->ai;
-                        if (packet->opponent == baddy) {
+                        if (goody->ai->opponent == baddy) {
                             metric = distance - OpponentSelectionHysteresis;
                         } else {
                             metric = distance;
                         }
                         if ((goody->awareness & ((u64)1 << baddy->object_id)) &&
-                            (!(packet->flags & AIPACKET_NEEDS_LINE_OF_SIGHT) ||
+                            (!(goody->ai->flags & AIPACKET_NEEDS_LINE_OF_SIGHT) ||
                              (WORLD->object_sys->line_of_sight[goody->object_id] & ((u64)1 << baddy->object_id)))) {
-                            if (metric < packet->pending_opponent_metric ||
-                                (packet->pending_opponent != NULL && packet->pending_opponent->owner != NULL &&
-                                 packet->pending_opponent->owner->player.character_context == CHARACTER_CONTEXT_STUNNED &&
-                                 baddy->owner->player.character_context != CHARACTER_CONTEXT_STUNNED)) {
-                                packet->pending_opponent = baddy;
+                            if (metric < goody->ai->pending_opponent_metric) {
+                                goody->ai->pending_opponent = baddy;
+                                goody->ai->pending_opponent_metric = distance;
+                            } else if (goody->ai->pending_opponent != NULL && goody->ai->pending_opponent->owner != NULL &&
+                                       goody->ai->pending_opponent->owner->player.character_context == CHARACTER_CONTEXT_STUNNED &&
+                                       baddy->owner->player.character_context != CHARACTER_CONTEXT_STUNNED) {
+                                goody->ai->pending_opponent = baddy;
                                 goody->ai->pending_opponent_metric = distance;
                             }
                         }
@@ -369,20 +369,20 @@ void GameCreatureOpponentSelection(AISYS *system, i32 count, APIOBJECT **objects
     nbaddies_can_see_players = 0;
     // Losing LOS alone does not erase the seen history; losing awareness does.
     for (j = 0; j < goody_count; ++j) {
-        goody = goodies[j];
+        object = goodies[j];
         for (i = 0; i < baddy_count; ++i) {
             baddy = baddies[i];
             bit = (u64)1 << baddy->object_id;
-            goody_knows = bit & goody->awareness;
-            if (goody_knows != 0 && (WORLD->object_sys->line_of_sight[goody->object_id] & bit) != 0) {
-                goody->owner->seen_opponents |= bit;
+            goody_knows = bit & object->awareness;
+            if (goody_knows != 0 && (WORLD->object_sys->line_of_sight[object->object_id] & bit) != 0) {
+                object->owner->seen_opponents |= bit;
             } else {
-                owner = goody->owner;
+                owner = object->owner;
                 if ((owner->seen_opponents & bit) != 0 && goody_knows == 0) {
                     owner->seen_opponents &= ~bit;
                 }
             }
-            bit = (u64)1 << goody->object_id;
+            bit = (u64)1 << object->object_id;
             baddy_knows = baddy->awareness & bit;
             if (baddy_knows != 0 && (WORLD->object_sys->line_of_sight[baddy->object_id] & bit) != 0) {
                 baddy->owner->seen_opponents |= bit;
@@ -535,13 +535,17 @@ i32 CanFightLikeAJedi(GAMEOBJECT *object) {
 }
 
 static void CreatureInteractionOrbit(APIOBJECT *object, NUVEC *difference, APIOBJECT *centre, f32 radius) {
-    f32 squared_distance;
+    f32 magnitude_squared;
+    f64 squared_distance;
+    f64 radius_squared;
     f32 fraction;
     i32 angle;
     i32 turn;
     i32 limit;
-    squared_distance = difference->x * difference->x + difference->z * difference->z;
-    if (squared_distance < (f64)radius * radius) {
+    magnitude_squared = difference->x * difference->x + difference->z * difference->z;
+    squared_distance = magnitude_squared;
+    radius_squared = radius * radius;
+    if (squared_distance < radius_squared) {
         difference->x = object->position.x - centre->position.x;
         difference->z = object->position.z - centre->position.z;
         angle = NuAtan2D(difference->x, difference->z);
@@ -1556,23 +1560,22 @@ void AIPathCnxControlSysUpdate(AI_CONTROL_SYSTEM *system) {
                     break;
                 }
                 animation = (NUINSTANIM *)NuSpecialGetInstAnim(&controller->special);
-                if (animation == NULL) {
-                    goto frame_one;
-                }
-                data = controller->special.scene->instance_animation_data[animation->animation_index];
-                if (data == NULL) {
-                    goto frame_one;
-                }
-                end = (i32)NuAnimEndFrameOld(data);
-                if (end > 1024) {
-                    end = 1024;
-                }
-                frame = (i32)animation->ltime;
-                if (frame < 1) {
-                frame_one:
+                if (animation != NULL && controller->special.scene->instance_animation_data[animation->animation_index] != NULL) {
+                    data = controller->special.scene->instance_animation_data[animation->animation_index];
+                    end = (i32)NuAnimEndFrameOld(data);
+                    if (end > 1024) {
+                        end = 1024;
+                    }
+                    frame = (i32)animation->ltime;
+                    if (frame >= 1) {
+                        if (frame > end) {
+                            frame = end;
+                        }
+                    } else {
+                        frame = 1;
+                    }
+                } else {
                     frame = 1;
-                } else if (frame > end) {
-                    frame = end;
                 }
                 --frame;
                 active = controller->on_frames[frame / 32] & (1 << (frame % 32));
@@ -1603,8 +1606,9 @@ void AIPathCnxControlSysUpdate(AI_CONTROL_SYSTEM *system) {
                 }
                 break;
             case AIPATHCNX_TARGET_BLOWUP:
-                if ((controller->target_blowup->status_flags & BLOWUP_STATUS_BLOWN_UP) != 0) {
-                    active = 0;
+                active = 0;
+                if (!controller->target_blowup->blown_up) {
+                    active = 1;
                 }
                 break;
             case AIPATHCNX_TARGET_FLOW:
@@ -1709,7 +1713,7 @@ f32 DEFENDTIME = 4.0f;
 f32 OFFSCREEN_CATCHUP_TIME = 1.0f;
 f32 jump_stuck_time = 0.1f;
 f32 draw_attention_distance = 2.0f;
-f32 GameAiPartyFollowSpacing = 0.2f;
+static f32 GameAiPartyFollowSpacing = 0.2f;
 
 f32 oneAtOnce_GetHoldRange(GAMEOBJECT *object) {
     i32 unassigned = 0;
@@ -1717,7 +1721,7 @@ f32 oneAtOnce_GetHoldRange(GAMEOBJECT *object) {
     i32 player_index = object->ai_packet.opponent->locator_name_index;
     if ((u32)player_index <= 8) {
         i32 index = 0;
-        GAMEOBJECT *candidate = AtOnce_attackingPlayer[player_index][index].object;
+        GAMEOBJECT *candidate = AtOnce_attackingPlayer[player_index][0].object;
         while (candidate != NULL && index < 17) {
             if (candidate == object) {
                 return (f32)row * AtOnce_RowDist + AtOnce_InitialRowDist;
@@ -2185,13 +2189,11 @@ void GameAIProcess(void) {
     GAMEOBJECT *object;
     f32 frame_time;
     f32 follow_offset;
-    f64 follow_spacing;
     i32 all_under_cover;
-    APIOBJECT *object_lists[4][64];
-    APIOBJECT **neutral_objects;
-    APIOBJECT **interactive_objects;
-    APIOBJECT **goodies;
-    APIOBJECT **baddies;
+    APIOBJECT *neutral_objects[64];
+    APIOBJECT *interactive_objects[64];
+    APIOBJECT *goodies[64];
+    APIOBJECT *baddies[64];
     i32 neutral_count;
     i32 interactive_count;
     i32 goody_count;
@@ -2271,15 +2273,11 @@ void GameAIProcess(void) {
             }
         }
     }
-    neutral_objects = object_lists[3];
-    interactive_objects = object_lists[2];
-    goodies = object_lists[1];
-    baddies = object_lists[0];
     interactive_cursor = interactive_objects;
-    baddy_cursor = baddies;
-    goody_cursor = goodies;
-    neutral_cursor = neutral_objects;
     active_neutral_count = 0;
+    goody_cursor = goodies;
+    baddy_cursor = baddies;
+    neutral_cursor = neutral_objects;
     party_under_cover = 0;
     all_under_cover = 1;
     for (index = 0; index < 8; ++index) {
@@ -2308,8 +2306,7 @@ void GameAIProcess(void) {
     }
     AITriggerSetSysProcess(WORLD->ai_trigger_set);
 
-    follow_spacing = GameAiPartyFollowSpacing;
-    follow_offset = 0.0f * follow_spacing + 0.0f;
+    follow_offset = 0.0f * GameAiPartyFollowSpacing + 0.0f;
     for (index = 0; index < 8; ++index) {
         if (index < 2 && player == Player[1]) {
             if (index != 0) {
@@ -2353,7 +2350,7 @@ void GameAIProcess(void) {
             (object->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) != 0 && (object->dead == 0 || object->invulnerable_timer > 0.0f) &&
             (object->flags_ef3 & 1) == 0 && object->player_controlled == 0) {
             party_follow_offsets[object->player_index] = follow_offset;
-            follow_offset += follow_spacing;
+            follow_offset += GameAiPartyFollowSpacing;
         }
     }
     object = Obj;
@@ -2763,10 +2760,8 @@ void GameAIProcess(void) {
     active_baddy_count = baddy_count;
     active_neutral_count = neutral_count;
     los_count = baddy_count;
-    if (neutral_count > 0) {
-        // NOLINTNEXTLINE(google-runtime-int)
-        __movsd((unsigned long *)&baddies[baddy_count], (unsigned long *)neutral_objects, neutral_count);
-        los_count = neutral_count + baddy_count;
+    for (index = 0; index < neutral_count; ++index) {
+        baddies[los_count++] = neutral_objects[index];
     }
     if (GameAiLosDivisor != 0) {
         timetogetlos = (f32)(los_count * los_count) * FRAMETIME / GameAiLosDivisor;

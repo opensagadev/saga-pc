@@ -1,3 +1,4 @@
+#include <new>
 #include "editor/edlevelall.h"
 #include "gamelib/util/Refpack.h"
 #include "gamelib/util/Utilities.h"
@@ -7,7 +8,10 @@
 #include "nu2api/nu3d/nuqfnt.h"
 #include "nu2api/nucore/NuNetEmu.h"
 #include "nu2api/nucore/nucore_includes.h"
+#include "nu2api/nucore/nuvuvec.h"
 #include "nu2api/numath/nurand.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* Network condition emulator. */
 
@@ -217,10 +221,10 @@ NuNetEmu::NuNetEmu() : raw_stats("EmuRaw"), packet_stats("EmuPack") {
 
 i32 NuNetEmu::SplitSendPacket(EmuPacket *packet) {
     u32 start_time = UtilGetTime();
-    packed_size = refpack(packet->payload, packet->payload_size, packed_buffer);
+    i32 size = refpack(packet->payload, packet->payload_size, packed_buffer);
+    packed_size = size;
     packet_stats.pack_time[0] += UtilGetTime() - start_time;
 
-    i32 size = packed_size;
     if (size <= 0x4f0) {
         packet_stats.totals.values[0] += size;
         packet_stats.totals.values[2]++;

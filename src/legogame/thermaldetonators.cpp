@@ -1,3 +1,4 @@
+#include <new>
 #include "batman.h"
 #include "gameapi/edptl.h"
 #include "gameapi/edtools/edfile.h"
@@ -44,6 +45,9 @@
 #include "nu2api/numath/numtx.h"
 #include "nu2api/numath/nutrig.h"
 #include "nu2api/numath/nuvec.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static i32 TightRopes_Load(void *world_info, void *unused1) {
     i32 version;

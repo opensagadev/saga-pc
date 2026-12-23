@@ -1,6 +1,9 @@
 #include "nu2api/nufile/nufile.h"
 #include "nu2api/wavreader.h"
 #include <string.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" void PCDecoderDiagnosticNoOp(...) {
 }
@@ -57,11 +60,14 @@ i32 WavReader::SeekTime(f32 time) {
     return current_sample * format.nBlockAlign;
 }
 
-/* Uncalled. SetFilePointerEx with an optional result. */
-BOOL __stdcall WavReaderSetFilePointer(HANDLE file, LARGE_INTEGER distance, LARGE_INTEGER *new_position, DWORD method) {
-    BOOL result = SetFilePointerEx(file, distance, &distance, method);
+/* SetFilePointerEx with an optional result. */
+BOOL __stdcall WavReaderSetFilePointer(HANDLE file, i64 distance, i64 *new_position, DWORD method) {
+    LARGE_INTEGER move;
+    LARGE_INTEGER position;
+    move.QuadPart = distance;
+    BOOL result = SetFilePointerEx(file, move, &position, method);
     if (new_position != NULL) {
-        *new_position = distance;
+        *new_position = position.QuadPart;
     }
     return result;
 }
@@ -170,17 +176,14 @@ HRESULT WavReader::Read(void *output, u32 requested, u32 *read_count) {
         if (count >= end_sample - current_sample) {
             count = end_sample - current_sample;
         }
-        i32 offset = current_sample * format.nBlockAlign;
         i32 amount = count * format.nBlockAlign;
+        i32 offset = current_sample * format.nBlockAlign;
         if ((u32)amount != requested) {
             PCDecoderDiagnosticNoOp();
             PCDecoderDiagnosticNoOp(requested, amount);
         }
-        LARGE_INTEGER move;
-        LARGE_INTEGER position;
-        move.QuadPart = base_position + (i64)offset + data_offset;
         DWORD bytes;
-        if (SetFilePointerEx(file, move, &position, FILE_BEGIN)) {
+        if (WavReaderSetFilePointer(file, base_position + (i64)offset + data_offset, NULL, FILE_BEGIN)) {
             if (ReadFile(file, output, amount, &bytes, NULL) && (u32)amount == bytes) {
                 if (read_count != NULL) {
                     *read_count = bytes;

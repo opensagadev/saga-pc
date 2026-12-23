@@ -1,3 +1,4 @@
+#include <new>
 #include "gameapi/ai/aisys/aisys.h"
 #include "gameapi/ai/aisys/gameaiscript.h"
 #include "gamelib/util/Utilities.h"
@@ -27,6 +28,9 @@
 #include "nu2api/numath/nuvec.h"
 #include <string.h>
 #include "legoapi/gizmo/object/gizbuildit.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static __inline f32 ClimbingFabs(f32 value) {
     u32 bits = *(u32 *)&value & 0x7fffffff;
@@ -81,7 +85,6 @@ static i32 LedgeTerrain_Attach(GAMEOBJECT *object, u16 facing, NUVEC *position, 
 void LedgeTerrain_MoveCode(GAMEOBJECT *object) {
     NUVEC position;
     u16 wall_angle;
-    i16 animation;
     if (LEGOCONTEXT_LEDGETERRAIN == -1) {
         return;
     }
@@ -93,10 +96,11 @@ void LedgeTerrain_MoveCode(GAMEOBJECT *object) {
         f32 speed;
         NUVEC offset;
         if ((object->player.pad->buttons_pressed & GAMEPAD_JUMP) != 0) {
-            f32 height;
             StartJump(object, 0);
             object->player.flags_e24 |= APIOBJECT_NO_JUMP;
-            height = object->player.external_force.y + (f64)0.1f - object->player.jump_start_height;
+            f32 ledge_height = object->player.external_force.y;
+            f32 start_height = object->player.jump_start_height;
+            f32 height = ledge_height + (f64)0.1f - start_height;
             if (height > 0.0f) {
                 object->velocity.y = NuFsqrt(object->character_data->game_character->gravity * -2.0 * height);
             }
@@ -108,15 +112,15 @@ void LedgeTerrain_MoveCode(GAMEOBJECT *object) {
         }
         if (object->player.context_phase != 0 || object->player.context_animation != LEGOACT_LEDGE_GRAB ||
             AnimPlaying(&object->anim_packet, object->player.context_animation, 1, 0) != NULL) {
-            object->player.context_timer = FRAMETIME + object->player.context_timer;
+            object->player.context_timer += FRAMETIME;
         }
         if (object->player.context_phase == 0 && object->player.context_timer >= object->player.context_hover_target_y) {
             object->player.context_phase = 1;
         }
         if (LedgeTerrain_Attach(object, object->movement_facing_angle, &position, &wall_angle) != 0) {
+            object->movement_facing_angle = wall_angle + 0x8000;
             f32 x = object->player.external_force.x;
             f32 z = object->player.external_force.z;
-            object->movement_facing_angle = wall_angle + 0x8000;
             object->player.launch_origin = position;
             object->player.external_force.x = object->position.x;
             object->player.external_force.y = position.y;
@@ -162,7 +166,7 @@ void LedgeTerrain_MoveCode(GAMEOBJECT *object) {
                 }
             } else {
                 object->player.context_animation = LEGOACT_LEDGE_IDLE;
-                return;
+                speed = 0.0f;
             }
             if (speed == 0.0f) {
                 return;
@@ -207,15 +211,13 @@ void LedgeTerrain_MoveCode(GAMEOBJECT *object) {
     object->velocity = v000;
     object->player.context_timer = 0.0f;
     object->player.context_phase = 0;
-    animation = LEGOACT_LEDGE_GRAB;
-    if (animation != -1 && object->character_model->model_data_b[animation] != NULL) {
-        object->player.context_animation = animation;
-        object->player.context_hover_target_y = AnimDuration(object->id, animation, 0.0f, 0.0f, 1);
+    if (LEGOACT_LEDGE_GRAB != -1 && object->character_model->model_data_b[LEGOACT_LEDGE_GRAB] != NULL) {
+        object->player.context_animation = LEGOACT_LEDGE_GRAB;
+        object->player.context_hover_target_y = AnimDuration(object->id, object->player.context_animation, 0.0f, 0.0f, 1);
     } else {
-        animation = LEGOACT_LEDGE_IDLE;
+        object->player.context_animation = LEGOACT_LEDGE_IDLE;
         object->player.context_hover_target_y = 0.1f;
-        object->player.context_animation = animation;
-        ResetAnimPacket(&object->anim_packet, animation);
+        ResetAnimPacket(&object->anim_packet, object->player.context_animation);
     }
     object->player.external_force.x = object->position.x;
     object->player.external_force.y = position.y;

@@ -1,3 +1,4 @@
+#include <new>
 #include "gameapi/edptl.h"
 #include "globals.h"
 #include "legoapi/characters/core/character.h"
@@ -43,6 +44,9 @@
 #include "nu2api/numath/nutrig.h"
 #include "nu2api/numath/nuvec.h"
 #include <string.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" void TorpedoNuError(void) {
 }
@@ -109,15 +113,6 @@ static void TorpedoVuVecCopy(NUVEC4 *destination, const NUVEC4 *source) {
     destination->w = source->w;
 }
 
-static NUVEC4 TorpedoVuVecMake(f32 x, f32 y, f32 z, f32 w) {
-    NUVEC4 v;
-    v.x = x;
-    v.y = y;
-    v.z = z;
-    v.w = w;
-    return v;
-}
-
 static void TorpedoMtxCopy(NUMTX *destination, const NUMTX *source) {
     TorpedoVuVecCopy(&destination->rows[0], &source->rows[0]);
     TorpedoVuVecCopy(&destination->rows[1], &source->rows[1]);
@@ -128,14 +123,15 @@ static void TorpedoMtxCopy(NUMTX *destination, const NUMTX *source) {
 static void TorpedoSetRotationY(NUMTX *matrix, NUANG angle) {
     f32 cosine = NuTrigTable[((angle + 0x4000) >> 1) & 0x7fff];
     f32 sine = NuTrigTable[(angle >> 1) & 0x7fff];
-    NUVEC4 row;
     matrix->m00 = cosine;
     matrix->m01 = 0.0f;
     matrix->m02 = -sine;
     matrix->m03 = 0.0f;
     TorpedoVuVecCopy(&matrix->rows[1], &ANI3_EVAL_IDENTITY_MATRIX.rows[1]);
-    row = TorpedoVuVecMake(sine, 0.0f, cosine, 0.0f);
-    TorpedoVuVecCopy(&matrix->rows[2], &row);
+    matrix->m20 = sine;
+    matrix->m21 = 0.0f;
+    matrix->m22 = cosine;
+    matrix->m23 = 0.0f;
     TorpedoVuVecCopy(&matrix->rows[3], &ANI3_EVAL_IDENTITY_MATRIX.rows[3]);
 }
 

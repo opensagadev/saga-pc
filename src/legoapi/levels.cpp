@@ -1,3 +1,4 @@
+#include <new>
 #include "batman.h"
 #include "decomp.h"
 #include "globals.h"
@@ -40,6 +41,9 @@
 #include "nu2api/numusic/sfx.h"
 #include <string.h>
 #include <stdio.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* The level list and level object reports (one function in the shipped build). Its print is compiled out of the shipped build; what is left
  * stores through a pointer to its own local, which emits nothing but keeps every call. */
@@ -147,8 +151,7 @@ extern "C" {
             }
 
             if (NuStrICmp(parser->word_buffer_ptr, "level_start") == 0 && level_count < MAXLDATA) {
-                i32 i;
-
+                in_level_config = 1;
                 current_level->dir[0] = '\0';
                 current_level->name[0] = '\0';
                 current_level->title_text_id = -1;
@@ -162,7 +165,7 @@ extern "C" {
                 current_level->callbacks[5] = NULL;
                 current_level->callbacks[6] = NULL;
 
-                current_level->display.farclip_hack = PCKeyboardDefaultValue;
+                current_level->display.farclip_hack = 0.1f;
                 current_level->display.near_clip = 0.15f;
                 current_level->display.far_clip = 20000;
                 current_level->display.bg_red_bottom = 0;
@@ -197,7 +200,7 @@ extern "C" {
                 current_level->water_ripple_life = 0.5f;
                 current_level->cam_pullback_dist = 0.0f;
                 current_level->cam_lateral_dist = 0.0f;
-                current_level->reflection_y = LevelConfigFarDistance;
+                current_level->reflection_y = 2000000.0f;
                 current_level->area_level_index = -1;
                 current_level->blob_shadow_fade_near = 5;
                 current_level->blob_shadow_fade_far = 10;
@@ -216,7 +219,6 @@ extern "C" {
                 current_level->music_tracks[1][1] = -1;
                 current_level->music_tracks[2][1] = -1;
 
-                in_level_config = 1;
                 if (set_defaults_fn != NULL) {
                     ((LEVELSETDEFAULTS)set_defaults_fn)(current_level);
                 }
@@ -809,15 +811,19 @@ extern "C" {
         LEVELOBJECTMAX = maximum;
         for (; table->kind != 0xff; ++table) {
             if (table->reflection == 1) {
-                LEVOBJREF_LASTOBJ = LEVELOBJECTCOUNT;
                 if (LEVOBJREF_FIRSTOBJ == -1) {
+                    LEVOBJREF_LASTOBJ = LEVELOBJECTCOUNT;
                     LEVOBJREF_FIRSTOBJ = LEVELOBJECTCOUNT;
+                } else {
+                    LEVOBJREF_LASTOBJ = LEVELOBJECTCOUNT;
                 }
             }
             if (table->reflection == 2) {
-                LEVOBJREF_LASTREFOBJ = LEVELOBJECTCOUNT;
                 if (LEVOBJREF_FIRSTREFOBJ == -1) {
+                    LEVOBJREF_LASTREFOBJ = LEVELOBJECTCOUNT;
                     LEVOBJREF_FIRSTREFOBJ = LEVELOBJECTCOUNT;
+                } else {
+                    LEVOBJREF_LASTREFOBJ = LEVELOBJECTCOUNT;
                 }
             }
             LEVELOBJECTCOUNT++;

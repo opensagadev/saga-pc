@@ -1,3 +1,4 @@
+#include <new>
 #include "gameapi/ai/aisys/aiscript_types.h"
 #include "gameapi/ai/aisys/aisys.h"
 #include "gameapi/edtools/edfile.h"
@@ -8,6 +9,9 @@
 #include "legoapi/items/base/apiobject.h"
 #include "legoapi/items/collect/bolts.h"
 #include "nu2api/nucore/nustring.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* AI script network replication. AINet is abstract: the game derives from it
  * to map AI packets to network ids. No class derives from it, so
@@ -73,9 +77,6 @@ void NETMESSAGE::ReadI16(i16 &value) {
 
 i32 NETMESSAGE::MessageData::IsReferenced() const {
     return references > 0;
-}
-
-extern "C" void fun_0053d450(void) {
 }
 
 /* Writes the string with a leading length byte. */
@@ -173,13 +174,7 @@ void AINet::Receive(NETMESSAGE message, u8 channel, const V2Peer &peer) {
                 packet = GetPacket(id);
                 if (param_count < 16) {
                     for (i32 i = 0; i < param_count; i++) {
-                        if (message.data != NULL) {
-                            i32 length = (i8)message.data->GetBytes()[message.read_offset];
-                            message.read_offset++;
-                            memset(param_text[i], 0, sizeof(param_text[i]));
-                            PCByteCopy(param_text[i], message.data->GetBytes() + message.read_offset, length);
-                            message.read_offset += length;
-                        }
+                        message.ReadString(param_text[i], sizeof(param_text[i]));
                         params[i] = param_text[i];
                     }
                     definitions = is_game_action != 0 ? game_aiactiondefs : api_aiactiondefs;
@@ -212,14 +207,7 @@ void AINet::ReplicateAction(AIACTION *action, AIPACKET *packet) {
     message.Write16(id);
     message.Write8(param_count);
     for (i32 i = 0; i < action->param_count; i++) {
-        char *param = action->params[i];
-        if (message.data != NULL) {
-            i32 length = NuStrLen(param);
-            u8 *destination = message.data->GetBytes() + message.write_offset;
-            *destination++ = (u8)length;
-            PCByteCopy(destination, param, length);
-            message.write_offset += length + 1;
-        }
+        message.WriteString(action->params[i]);
     }
     theTTNetwork.BroadcastEx(message, 10);
 }

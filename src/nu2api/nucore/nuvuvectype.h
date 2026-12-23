@@ -1,18 +1,14 @@
 #pragma once
 
 #include "nu2api/numath/nuvec.h"
-
-// MATCH-EXCEPTION: VC8 omits compiland and namespace qualifiers from local COFF names; the map needs unit prefixes.
-#ifndef SAGA_VUVEC_LOCAL
-#define SAGA_VUVEC_LOCAL(name) name
-#endif
+#include "nu2api/numath/nuvec4.h"
 
 typedef struct VuVec VuVec;
 #ifdef __cplusplus
-static void SAGA_VUVEC_LOCAL(VuVecSet)(VuVec *output, f32 x, f32 y, f32 z, f32 w);
+static void VuVecSet(VuVec *output, f32 x, f32 y, f32 z, f32 w);
 #endif
 
-struct VuVec { // size 0x10
+struct __declspec(align(16)) VuVec { // size 0x10
 
     union { // size 0xc
 
@@ -31,9 +27,14 @@ struct VuVec { // size 0x10
     }
 
     VuVec(f32 x, f32 y, f32 z, f32 w) {
-        SAGA_VUVEC_LOCAL(VuVecSet)(this, x, y, z, w);
+        VuVecSet(this, x, y, z, w);
     }
 
+    VuVec(const VuVec *v);
+
+    VuVec(const NUVEC4 &v);
+
+    VuVec &operator=(const VuVec &other);
     f32 Length();
     void SetOrigin();
     void SetUnitX();
@@ -42,11 +43,15 @@ struct VuVec { // size 0x10
     f32 &Component(i32 index);
     VuVec DividedBy(f32 value) const;
     f32 Dot(const VuVec &other) const;
+    VuVec &operator+=(const VuVec &other);
+    VuVec operator+(const VuVec &other) const;
+    VuVec operator-(const VuVec &other) const;
+    VuVec operator*(f32 scale) const;
 #endif
 };
 
 #ifdef __cplusplus
-static void SAGA_VUVEC_LOCAL(VuVecSet)(VuVec *output, f32 x, f32 y, f32 z, f32 w) {
+static void VuVecSet(VuVec *output, f32 x, f32 y, f32 z, f32 w) {
     output->x = x;
     output->y = y;
     output->z = z;

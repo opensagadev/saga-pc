@@ -1,3 +1,4 @@
+#include <new>
 #include "globals.h"
 #include "legoapi/audio/audio.h"
 #include "legoapi/characters/core/character.h"
@@ -34,6 +35,9 @@
 #include "nu2api/numath/numtx.h"
 #include "nu2api/numath/nutrig.h"
 #include <stdio.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" void MinikitsNuError(void) {
 }

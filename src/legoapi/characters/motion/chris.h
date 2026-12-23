@@ -46,10 +46,6 @@ extern "C" {
 extern "C" {
 #endif
     i32 ShipDropCoins(struct starfighter_s *fighter);
-    extern const f32 DogfightOriginEndXPc;
-    extern const f32 DogfightOriginEndY;
-    extern const f32 DogfightOriginEndZ;
-    extern const f32 DogfightOriginStartX;
     i32 ChrisExtraBoltCollision(struct bolt_s *bolt, struct nuvec_s *points);
     void ChrisAllocLevelStuff(struct WORLDINFO_s *world);
     void ChrisDogFightADraw(struct WORLDINFO_s *);

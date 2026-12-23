@@ -20,6 +20,9 @@
 #include "nu2api/numusic/sfx.h"
 
 #include <string.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* The SDK's inline NuFabs (nufloat.h): a masked copy of the float bits. This
  * unit keeps its own out-of-line copy. */

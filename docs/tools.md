@@ -75,7 +75,7 @@ stated.
 - `fingerprint.py`: what registers and order cannot change (calls, branches, accesses, frame); groups A to D.
   `NAME` also prints the function's row of `config/functions-open.csv`; `--next` lists the work queue.
 - `config/functions-open.csv`: one row per differing function, `address,name,tried,lead`. `match.py --update`
-  adds and removes rows; agents write `tried` and `lead` ([the matching skill](../.agents/skills/saga-pc-decomp/SKILL.md)), at most 600 characters each.
+  adds and removes rows; agents write `tried` and `lead` ([the matching skill](../.claude/skills/saga-pc-decomp/SKILL.md)), at most 600 characters each.
 - `refscan.py`: functions whose retail and rebuilt code read different data, constants or strings.
 - `loopform.py`: functions whose counted loops end in a different form on the two sides; needs a current link.
 - `altbuild.py`: compiles one unit with other compiler flags and compares each function.

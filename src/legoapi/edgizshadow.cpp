@@ -1,3 +1,4 @@
+#include <new>
 #include "gameapi/edtools/edfile.h"
 #include "legoapi/gizmo/base/gizmo.h"
 #include "legoapi/gizmos/fx/edgizshadow.h"
@@ -6,6 +7,9 @@
 #include "legoapi/world/world.h"
 #include "nu2api/numath/nuvec.h"
 #include <string.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static i32 Shadow_GetMaxGizmos(void *world) {
     return 1;

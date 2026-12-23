@@ -131,7 +131,6 @@ extern "C" {
     extern i32 TwistPitchLeanDegrees;
     extern f32 TwistLateralSpeed;
     extern i32 TwistScaleLean;
-    extern i32 CircleLeanDegrees;
     extern f32 TURNTIME;
     extern f32 GameDeflectPartGravity;
     extern f32 GameDeflectPartSpeed;

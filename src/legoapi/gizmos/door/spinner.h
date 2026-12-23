@@ -3,6 +3,7 @@
 #include "nu2api/nucore/common.h"
 
 struct GIZSPINNER_s;
+struct addgizmotype_s;
 
 #ifdef __cplusplus
 extern "C" {
@@ -12,6 +13,7 @@ extern "C" {
     extern i32 LEGOTHINGSSCENE_TER_SPINBASE;
     extern i32 LEGOTHINGSSCENE_TER_SPINARM;
     void GizSpinner_Update(struct GIZSPINNER_s *spinner);
+    struct addgizmotype_s *Spinner_RegisterGizmo(i32 type_id);
 #ifdef __cplusplus
 }
 #endif

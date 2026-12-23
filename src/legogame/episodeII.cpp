@@ -1,3 +1,4 @@
+#include <new>
 #include "gameapi/ai/aisys/aipath.h"
 #include "gameapi/ai/aisys/aisys.h"
 #include "gameapi/edptl.h"
@@ -59,6 +60,9 @@
 #include <stdio.h>
 #include <math.h>
 #include "gameapi/ai/aisys/gameaiscript.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* The Factory B paint puzzle state shared with the network partner (SetLevelHack(4)). */
 typedef struct factoryb_netpacket_s { // size 0x4
@@ -285,10 +289,10 @@ static i32 JediBInitLocator(WORLDINFO *world, NUVEC *position, i32 angle, AILOCA
                     f32 dist_sqr = dx * dx + dz * dz;
                     f32 r = node->radius + 1.0f;
                     if (dist_sqr < r * r) {
-                        f32 scale = (node->radius + 1.0f) / NuFsqrt(dist_sqr);
-                        dx *= scale;
+                        dist_sqr = NuFsqrt(dist_sqr);
+                        dx *= r / dist_sqr;
                         position->x = dx + node->position.x;
-                        dz *= scale;
+                        dz *= r / dist_sqr;
                         position->z = dz + node->position.z;
                         break;
                     }

@@ -3,30 +3,11 @@
 #include "externals/bink.h"
 #include "nu2api/nu3d/nu3d_includes.h"
 #include "nu2api/nufmv/pc/Bink/dsplay_bink.h"
+#include "nu2api/nuwin32/d3dCore.h"
 
-typedef struct RADFMV_LOCK RADFMV_LOCK;
-typedef struct RADFMV_TEXTURE_METHODS RADFMV_TEXTURE_METHODS;
-typedef struct RADFMV_TEXTURE RADFMV_TEXTURE;
 typedef struct RADFMV_CONTEXT RADFMV_CONTEXT;
 typedef struct RADFMV_IMAGE RADFMV_IMAGE;
 typedef struct PC_FMV_MOVIE PC_FMV_MOVIE;
-
-struct RADFMV_LOCK {
-    i32 pitch;
-    void *bits;
-};
-
-struct RADFMV_TEXTURE_METHODS {                                                        // size 0x54
-    void *unknown_00[2];                                                               // 0x00
-    ULONG(__stdcall *release)(RADFMV_TEXTURE *);                                       // 0x08
-    void *unknown_0c[16];                                                              // 0x0c
-    HRESULT(__stdcall *lock)(RADFMV_TEXTURE *, u32, RADFMV_LOCK *, const RECT *, u32); // 0x4c
-    HRESULT(__stdcall *unlock)(RADFMV_TEXTURE *, u32);                                 // 0x50
-};
-
-struct RADFMV_TEXTURE {
-    const RADFMV_TEXTURE_METHODS *methods;
-};
 
 struct RADFMV_CONTEXT {        // size 0x28
     GRAPHICS_FACTORY *factory; // 0x00
@@ -41,27 +22,27 @@ struct RADFMV_CONTEXT {        // size 0x28
     u32 permits_nonpow2;       // 0x24
 };
 
-struct RADFMV_IMAGE {            // size 0x50
-    PC_D3D9_DEVICE *device;      // 0x00
-    u32 format;                  // 0x04
-    u32 bink_format;             // 0x08
-    u32 alpha;                   // 0x0c
-    u32 bytes_per_pixel;         // 0x10
-    u32 width;                   // 0x14
-    u32 height;                  // 0x18
-    u32 lock_index;              // 0x1c
-    u32 single_texture;          // 0x20
-    u32 pitch;                   // 0x24
-    u32 texture_count;           // 0x28
-    u32 full_columns;            // 0x2c
-    u32 full_rows;               // 0x30
-    u32 remainder_width;         // 0x34
-    u32 remainder_height;        // 0x38
-    u32 source_remainder_width;  // 0x3c
-    u32 source_remainder_height; // 0x40
-    u32 maximum_texture;         // 0x44
-    RADFMV_TEXTURE **textures;   // 0x48
-    RADFMV_TEXTURE *texture;     // 0x4c
+struct RADFMV_IMAGE {               // size 0x50
+    PC_D3D9_DEVICE *device;         // 0x00
+    u32 format;                     // 0x04
+    u32 bink_format;                // 0x08
+    u32 alpha;                      // 0x0c
+    u32 bytes_per_pixel;            // 0x10
+    u32 width;                      // 0x14
+    u32 height;                     // 0x18
+    u32 lock_index;                 // 0x1c
+    u32 single_texture;             // 0x20
+    u32 pitch;                      // 0x24
+    u32 texture_count;              // 0x28
+    u32 full_columns;               // 0x2c
+    u32 full_rows;                  // 0x30
+    u32 remainder_width;            // 0x34
+    u32 remainder_height;           // 0x38
+    u32 source_remainder_width;     // 0x3c
+    u32 source_remainder_height;    // 0x40
+    u32 maximum_texture;            // 0x44
+    PC_TEXTURE_RESOURCE **textures; // 0x48
+    PC_TEXTURE_RESOURCE *texture;   // 0x4c
 };
 
 #ifdef __cplusplus

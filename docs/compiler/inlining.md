@@ -76,11 +76,12 @@ argument. Do not try `inline`, `static` or moving the definition.
   former `for` loop with an inner `if (name == NULL) ... return;` they weighed 0.625 and 0.3125. Only
   `while (count < 12 && setup->name != NULL)` with `if (Find(...) && Exists(...))` and direct calls
   gives 9 x 1/4 = 2.25 (cost 62) and 1.125 (cost 74).
-- `NuDeferredFilterGen::render` (open): retail inlines `NuShaderProgramMakeCurrent` (net 95) in the
-  light loop, calls it after the loop, and inlines `Nu3dIncludesBindEffectTexture` (net 55) in a
-  quarter-weight block after the loop. That needs an after-loop weight in (1.17, 2.97]; our three
-  `for` loops give 5, all-`while` loops give 1 (call set equal to retail, 93.9 to 96.2 percent, but
-  the texture bind is then called). 2.5 fits: the `for` loops plus one halving of the whole function.
+- `NuDeferredFilterGen::render` (exact by this): retail inlines `NuShaderProgramMakeCurrent` (net 95) in
+  the light loop, calls it from both arms of the test after the loop, and inlines
+  `Nu3dIncludesBindEffectTexture` (net 55) in a later arm. After the `for` loops the weight is 5, so
+  `if (a && b) A; else B;` gives its arms 1.25 and 3.75 and inlines the call in B. With the condition in a
+  `bool` first (`bool copy = a && b; if (copy) A; else B;`) both arms weigh 2.5 and both calls stay, and
+  VC8 still tests `a` and `b` with direct jumps.
 - `DebrisDraw` / `CameraEmitterDistance`: cost 70 at weight 1/13; retail calls, so its weight is at
   most 0.0718. Retail's loop is a `while` with `chunk = chunk->next; continue;` and its `pass`,
   `chunk` and `drawn` live in memory; the loop is not solved.

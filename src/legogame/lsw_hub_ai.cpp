@@ -1,3 +1,4 @@
+#include <new>
 #include "gameapi/ai/aisys/aiscript_types.h"
 #include "gameapi/ai/aisys/aisys.h"
 #include "globals.h"
@@ -19,6 +20,9 @@
 #include "nu2api/numath/nurand.h"
 #include <stdio.h>
 #include <string.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 HUB_AI_STATE HubAiMusicState = {0};
 const char *HubAreaNames[10] = {"MAINROOM", "EPISODE1", "EPISODE2", "EPISODE3", "EPISODE4",
@@ -45,10 +49,10 @@ void LSW_Hub_InitAI(WORLDINFO *world) {
     HubAiMusicState.counter_count = 0;
     for (counter = 0; counter < 4; ++counter) {
         sprintf(name, "CounterA_%d", counter);
-        HubAiMusicState.counter_a[counter] = AIPathFindLocator(world->ai_sys, name);
+        HubAiMusicState.counter_locators[0][counter] = AIPathFindLocator(world->ai_sys, name);
         sprintf(name, "CounterB_%d", counter);
-        HubAiMusicState.counter_b[counter] = AIPathFindLocator(world->ai_sys, name);
-        if (HubAiMusicState.counter_a[counter] == NULL || HubAiMusicState.counter_b[counter] == NULL) {
+        HubAiMusicState.counter_locators[1][counter] = AIPathFindLocator(world->ai_sys, name);
+        if (HubAiMusicState.counter_locators[0][counter] == NULL || HubAiMusicState.counter_locators[1][counter] == NULL) {
             break;
         }
         ++HubAiMusicState.counter_count;

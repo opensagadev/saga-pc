@@ -149,6 +149,9 @@
 #include "legoapi/actions/character/transform.h"
 #include "nu2api/nu3d/nurndr.h"
 #include "legoapi/characters/motion/chris.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static NUVEC BuckSnowmobForward = {0.0f, 0.0f, 1.0f};
 static f32 BuckSnowmobJumpDuration = 1.0f;
@@ -3047,18 +3050,18 @@ void InitGameAfterConfig(void) {
     EpisodeGoldBrickForSuperBonus = 1;
     EpisodeGoldBrickForSuperStory = 0;
     EpisodeGoldBrickForChallenge = 0;
-    if (EPISODECOUNT > 0) {
-        i32 points = EPISODECOUNT * POINTS_PER_SUPERSTORY;
-        HubCompletionPoints += points;
-        CompletionPointInfo[0] += points;
+    for (i32 i = 0; i < EPISODECOUNT; ++i) {
+        HubCompletionPoints += POINTS_PER_SUPERSTORY;
+        CompletionPointInfo[0] += POINTS_PER_SUPERSTORY;
     }
 
-    for (i32 area_id = 0; area_id < AREACOUNT; ++area_id) {
-        AREA_DATA *area = &ADataList[area_id];
-        i32 area_index;
+    i32 area_index;
+    AREA_DATA *area = ADataList;
+    for (i32 area_id = 0; area_id < AREACOUNT; ++area_id, ++area) {
         area->episode_index = (u8)Episode_ContainsArea(area_id, &area_index);
         area->area_index = (u8)area_index;
-        if (area == HUB_ADATA || (area->flags & (AREAFLAG_ENDING_AREA | AREAFLAG_TEST_AREA | AREAFLAG_NO_COMPLETION_POINTS)) != 0) {
+        if (area == HUB_ADATA || (area->flags & (AREAFLAG_ENDING_AREA | AREAFLAG_TEST_AREA)) != 0 ||
+            (area->flags & AREAFLAG_NO_COMPLETION_POINTS) != 0) {
             continue;
         }
         if ((area->flags & AREAFLAG_SUPER_BONUS) != 0) {
@@ -3072,26 +3075,22 @@ void InitGameAfterConfig(void) {
             CompletionPointInfo[1] += POINTS_PER_TIMETRIAL;
             ++GOLDBRICKPOINTS;
         } else {
-            i32 total = HubCompletionPoints + POINTS_PER_STORY;
-            i32 bucket = CompletionPointInfo[1] + POINTS_PER_STORY;
-            HubCompletionPoints = total;
-            CompletionPointInfo[1] = bucket;
+            HubCompletionPoints += POINTS_PER_STORY;
+            CompletionPointInfo[1] += POINTS_PER_STORY;
             if ((area->flags & AREAFLAG_NO_GOLD_BRICK) == 0) {
                 ++GOLDBRICKPOINTS;
             }
             if ((ADataList[area_id].flags & AREAFLAG_MINIKIT) != 0) {
+                HubCompletionPoints += POINTS_PER_MINIKIT + POINTS_PER_TRUEJEDI;
+                CompletionPointInfo[1] += POINTS_PER_MINIKIT + POINTS_PER_TRUEJEDI;
                 GOLDBRICKPOINTS += 2;
-                total += POINTS_PER_MINIKIT + POINTS_PER_TRUEJEDI;
-                bucket += POINTS_PER_MINIKIT + POINTS_PER_TRUEJEDI;
                 if (HubBothTrueJediGoldBricks != 0) {
-                    total += POINTS_PER_TRUEJEDI;
-                    bucket += POINTS_PER_TRUEJEDI;
+                    HubCompletionPoints += POINTS_PER_TRUEJEDI;
+                    CompletionPointInfo[1] += POINTS_PER_TRUEJEDI;
                     ++GOLDBRICKPOINTS;
                 }
-                total += POINTS_PER_REDBRICK + POINTS_PER_CHALLENGE;
-                bucket += POINTS_PER_REDBRICK + POINTS_PER_CHALLENGE;
-                HubCompletionPoints = total;
-                CompletionPointInfo[1] = bucket;
+                HubCompletionPoints += POINTS_PER_REDBRICK + POINTS_PER_CHALLENGE;
+                CompletionPointInfo[1] += POINTS_PER_REDBRICK + POINTS_PER_CHALLENGE;
                 if (EpisodeGoldBrickForChallenge != 0) {
                     ++GOLDBRICKPOINTS;
                 }
@@ -3102,30 +3101,29 @@ void InitGameAfterConfig(void) {
         }
     }
 
-    for (i32 level_id = 0; level_id < LEVELCOUNT; ++level_id) {
-        LEVELDATA *level = &LDataList[level_id];
+    LEVELDATA *level = LDataList;
+    for (i32 level_id = 0; level_id < LEVELCOUNT; ++level_id, ++level) {
         if (level->title_text_id < 0 || level->title_text_id >= 800) {
             level->title_text_id = tUNKNOWN;
         }
         level->area_index = -1;
         level->area_level_index = 0xff;
-        for (i32 area_id = 0; level->area_index == -1 && area_id < AREACOUNT; ++area_id) {
-            for (i32 child = 0; level->area_index == -1 && child < ADataList[area_id].level_count; ++child) {
-                if (ADataList[area_id].levels[child] == level_id) {
-                    level->area_index = (u8)area_id;
+        for (area_index = 0; level->area_index == -1 && area_index < AREACOUNT; ++area_index) {
+            for (i32 child = 0; level->area_index == -1 && child < ADataList[area_index].level_count; ++child) {
+                if (ADataList[area_index].levels[child] == level_id) {
+                    level->area_index = (u8)area_index;
                     level->area_level_index = (u8)child;
                 }
             }
         }
         if (level->area_index != -1) {
-            i32 area_id = level->area_index;
-            level->episode = ADataList[area_id].episode_index;
-            if ((ADataList[area_id].flags & AREAFLAG_VEHICLE_AREA) != 0) {
+            level->episode = ADataList[level->area_index].episode_index;
+            if ((ADataList[level->area_index].flags & AREAFLAG_VEHICLE_AREA) != 0) {
                 level->reflection_range = 50;
                 level->raycast_step = 20;
             }
             if (level->episode != -1 &&
-                (ADataList[area_id].flags & (AREAFLAG_ENDING_AREA | AREAFLAG_BONUS_AREA | AREAFLAG_SUPER_BONUS)) == 0 &&
+                (ADataList[level->area_index].flags & (AREAFLAG_ENDING_AREA | AREAFLAG_BONUS_AREA | AREAFLAG_SUPER_BONUS)) == 0 &&
                 (level->flags & (LEVEL_INTRO | LEVEL_MIDTRO | LEVEL_OUTRO | LEVEL_STATUS)) == 0) {
                 level->flags |= LEVEL_SHOW_COIN_TOTAL;
             }
@@ -3247,14 +3245,13 @@ void InitGameAfterConfig(void) {
         PUNCHCHARGAP = 0.6f;
     }
 
-    LEGOACT_IDLE = 1;
-    LEGOACT_BUILD = 0x5f;
     Lighting_BlueFlickerFn = ObjZappedBlue;
     AddGameMsg_Default.delay_fn = GameMsg_EndDelay_Game;
     WorldInfo_InitMenuFn = Game_WorldInfo_InitMenu;
     WorldInfo_InitLastFn = Game_WorldInfo_InitLast;
     TerSurface[12].object_id = 0x15;
     TerSurface[13].object_id = 0x16;
+    LEGOACT_IDLE = 1;
     LEGOACT_WALK = 0;
     LEGOACT_JUMP = 6;
     BigJumpLandFallback = 7;
@@ -3290,6 +3287,7 @@ void InitGameAfterConfig(void) {
     LEGOACT_SUPERPUSH_IDLE = 0xae;
     LEGOACT_SUPERPUSH_PUSH = 0xaf;
     LEGOACT_SUPERPUSH_PULL = 0xb0;
+    LEGOACT_BUILD = 0x5f;
     LEGOACT_FLIP = 0xc;
     LEGOACT_FLIPLAND = 0xd;
     JumpBackFlipAction = 0x77;
@@ -3323,26 +3321,21 @@ void InitGameAfterConfig(void) {
     LEGOACT_COMBATROLL_LAND = 0xb6;
     LEGOACT_COMBATROLL_FIRE = 0x57;
     LEGOACT_EXTRA_JUMP = 0x78;
-    LEGOACT_WHIP_CRACK = 0xdd;
-    LEGOACT_WHIP_GRAB = 0xdd;
-    LEGOACT_WHIP_BREAK = 0xdd;
-    LEGOCONTEXT_BIGJUMP = 0x1f;
-    BoltBlockContext = 0xc;
-    LEGOCONTEXT_COMBO = 5;
-    LEGOCONTEXT_PUNCH = 0x26;
-    LEGOCONTEXT_SPECIALMOVE_ATTACKER = 0x26;
-    LEGOSPL_SPLIT = 5;
     LEGOACT_EXTRA_JUMP2 = 0x79;
     LEGOACT_EXTRA_LAND = 0x7a;
     LEGOACT_EXTRA_LAND2 = 0x7b;
     LEGOACT_BUCK = 0x2a;
     LEGOACT_TEETER = 0xdb;
     LEGOACT_WHIP_START = 0xdc;
+    LEGOACT_WHIP_CRACK = 0xdd;
+    LEGOACT_WHIP_GRAB = 0xdd;
+    LEGOACT_WHIP_BREAK = 0xdd;
     ZipUpSwingStartAnimation = 0xe0;
     ZipUpSwingSwingAnimation = 0xe1;
     ZipUpSwingJumpAnimation = 0xe2;
     LEGOCONTEXT_TUBE = 0x11;
     LEGOCONTEXT_GLIDE = 0x4f;
+    BoltBlockContext = 0xc;
     LEGOCONTEXT_HOLD = 0x18;
     LEGOCONTEXT_DROPIN = 0x23;
     LEGOCONTEXT_DOOMED = 0x2b;
@@ -3350,7 +3343,10 @@ void InitGameAfterConfig(void) {
     LEGOCONTEXT_CLIMB = 0x43;
     LEGOCONTEXT_HANG = 0x4e;
     LEGOCONTEXT_JUMP = 0;
+    LEGOCONTEXT_BIGJUMP = 0x1f;
     ZipUpWallShuffleContext = 0x45;
+    LEGOCONTEXT_COMBO = 5;
+    LEGOCONTEXT_PUNCH = 0x26;
     LEGOCONTEXT_PUSH = 0x27;
     LEGOCONTEXT_PUSHSPINNER = 0x28;
     LEGOCONTEXT_PUSHOBSTACLE = 0x59;
@@ -3372,6 +3368,7 @@ void InitGameAfterConfig(void) {
     LEGOCONTEXT_LAND_SPECIAL = 0x19;
     ZipUpLandCombatRollContext = 0x29;
     LEGOCONTEXT_EATEN = 0x39;
+    LEGOCONTEXT_SPECIALMOVE_ATTACKER = 0x26;
     LEGOCONTEXT_SPECIALMOVE_VICTIM = 0x30;
     LEGOCONTEXT_BUCK = 0x3e;
     LEGOCONTEXT_WHIP = 0x62;
@@ -3389,6 +3386,7 @@ void InitGameAfterConfig(void) {
     PCArcadeUnpairedIconModel = 0xa3;
     CharKitModelId = 0xcf;
     MiniKitModelId = 0xce;
+    LEGOSPL_SPLIT = 5;
     PlayerStartSplineIndex = 0;
     LegoGameDebrisSplash = 0xd;
     GizBuilditGDeb[0] = 0x4c;
@@ -3398,21 +3396,19 @@ void InitGameAfterConfig(void) {
     GizBuilditGDeb[4] = 0x50;
     GizBuilditGDeb[5] = 0x51;
     GizSpinnerGDeb_Fail[0] = 0x57;
-    GizSpinnerGDeb_Fail[2] = 0x58;
     GizSpinnerGDeb_Fail[1] = 1;
+    GizSpinnerGDeb_Fail[2] = 0x58;
+    GamePads_IgnoreInputFn = Game_IgnoreInput;
+    Door_GoThrough_ExtraCodeFn = GoThroughDoor_ExtraCode;
+    GizmoBlowup_TransformDrawFn = GizmoBlowup_TransformDraw_Game;
     LEGOASCII_UP = InitAsciiUp;
     LEGOASCII_DOWN = TagAsciiDown;
     LEGOASCII_LEFT = InitAsciiLeft;
     LEGOASCII_RIGHT = InitAsciiRight;
     LEGOASCII_BIGARROW = InitAsciiBigArrow;
-    GamePads_IgnoreInputFn = Game_IgnoreInput;
-    Door_GoThrough_ExtraCodeFn = GoThroughDoor_ExtraCode;
-    GizmoBlowup_TransformDrawFn = GizmoBlowup_TransformDraw_Game;
     KEEPONSCREEN_SIDESONLY = 1;
     CutScenePlayer_AcceptFn = CutScenePlayer_Accept;
     CutScenePlayer_Configure("cut\\clips.txt", &permbuffer_ptr, &permbuffer_end, &tCLIPi, &tINTRO, &tMIDTRO, &tOUTRO, &tENDING);
-    i32 powerup_text = tPOWERUP;
-    i32 startup_game = StartupGameFlag1;
     CanMagnetClimbFn = CanMagnetClimb_Game;
     CanPushObstaclesFn = CanPushObstacles_Game;
     CanSuperCarryFn = CanSuperCarry_Game;
@@ -3436,7 +3432,7 @@ void InitGameAfterConfig(void) {
     CheckMusicOtherFn = CheckMusicOther;
     GizBuildIt_CanStartBuildingFn = GizBuildIt_CanStartBuildingFn_Game;
     GizBuildIt_FinishFn = GizBuildIt_FinishFn_Game;
-    POWERUP_TEXTID = powerup_text;
+    POWERUP_TEXTID = tPOWERUP;
     RenderBackdropAlphaFn = BackDrop_Alpha;
     Game_100PercentFn = LEGO_100PercentFn;
     Game_AllGoldBricksFn = LEGO_AllGoldBricksFn;
@@ -3493,26 +3489,22 @@ void InitGameAfterConfig(void) {
         TechnoSys.hand_object_ids[1] = -1;
         TechnoDefaultObject = 0x56;
         SuperCarry_UseActionButton = 1;
-    } else if (startup_game == 0) {
+    } else if (StartupGameFlag1 == 0) {
         Player_ToggleSubCharacterFn = Player_ToggleSubCharacter_Game;
         Player_ToggledCharacterFn = Player_ToggledCharacter_Game;
         Punch_HitExtraCodeFn = Punch_HitExtraCode_alternate;
         CharPivot_Init(&CharPivot_Batman);
-        startup_game = StartupGameFlag1;
     }
-    HubCompletionPoints += 44 * POINTS_PER_CHEAT;
     for (i32 i = 0; i < 44; ++i) {
+        HubCompletionPoints += POINTS_PER_CHEAT;
         CompletionPointInfo[4] += POINTS_PER_CHEAT;
     }
-    if (SHOPGOLDBRICKS > 0) {
-        i32 count = SHOPGOLDBRICKS;
-        HubCompletionPoints += count * POINTS_PER_GOLDBRICK;
-        GOLDBRICKPOINTS += count;
-        for (i32 i = 0; i < count; ++i) {
-            CompletionPointInfo[6] += POINTS_PER_GOLDBRICK;
-        }
+    for (i32 i = 0; i < SHOPGOLDBRICKS; ++i) {
+        HubCompletionPoints += POINTS_PER_GOLDBRICK;
+        CompletionPointInfo[6] += POINTS_PER_GOLDBRICK;
+        ++GOLDBRICKPOINTS;
     }
-    if (startup_game != 0) {
+    if (StartupGameFlag1 != 0) {
         CUT_PLAYER_ACTIVE *player = CutScenePlayer_Available();
         CutScenePlayCount = 0;
         if (player != NULL) {

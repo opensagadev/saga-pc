@@ -27,6 +27,9 @@
 #include "nu2api/numusic/sfx.h"
 #include <string.h>
 #include <stdio.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 AREA_DATA *DEATHSTARRESCUE_ADATA = 0;
 AREA_DATA *DEATHSTARESCAPE_ADATA = 0;
@@ -587,16 +590,4 @@ void SetLevelSfxBits(WORLDINFO *world) {
         SetSoundBitsById(sfx_ids, SetSfxBit_On);
     }
     SfxBitsStore(&CurrentSFXTAB);
-}
-
-void Shadow_SetMode(void) {
-    i32 i;
-    ShadowMode = 0;
-    for (i = 0; i < 8; ++i) {
-        GAMEOBJECT *player = Player[i];
-        if (player != NULL && player->player.suit != NULL && (player->player.suit->flags & SUIT_SHADOW) != 0) {
-            ShadowMode = 1;
-            return;
-        }
-    }
 }

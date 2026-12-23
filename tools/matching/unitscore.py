@@ -45,7 +45,8 @@ def snapshot(units, out_path, symbols=None, out_dir=None, quiet=False):
     """
     from tools.binary import COFF, relocate_function, write_function
     from tools.lib import (DefinitionIndex, bindings_for, digest, load_code_groups, load_symbols,
-                           number, object_path, prepare_code_group_objects, project, retail)
+                           localize_unit_statics, number, object_path, prepare_code_group_objects,
+                           project, retail)
     config = project()
     target = config["target"]
     records = load_symbols()
@@ -56,7 +57,7 @@ def snapshot(units, out_path, symbols=None, out_dir=None, quiet=False):
         path = object_path(unit)
         if not path.is_file():
             raise SystemExit(f"missing {path}; build it first")
-        objects[unit] = COFF(path)
+        objects[unit] = localize_unit_statics(COFF(path), unit)
     groups = [g for g in load_code_groups(config) if g["unit"] in objects]
     objects = prepare_code_group_objects(objects, groups, records)
     index = DefinitionIndex(objects)

@@ -1,3 +1,4 @@
+#include <new>
 #include "MechInputTouch/MechInputTouch_types.h"
 #include "globals.h"
 #include "legoapi/actions/movement/dropinout.h"
@@ -11,6 +12,9 @@
 #include "nu2api/nusound/nusound.h"
 #include "legoapi/core/input/gamepads.h"
 #include "nu2api/pc_fmv_native.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* The movie list report. Its print is compiled out of the shipped build; what is left stores through a pointer to its own local,
  * which emits nothing but keeps every call. */
@@ -34,7 +38,7 @@ extern "C" {
     i32 (*MovieInputFn)(void) = 0;
     static i32 MovieCount = 0;
     static f32 MovieFrameTime = 0;
-    char (*MovieList)[32] = NULL;
+    static char (*MovieList)[32] = NULL;
 
     void Movies_ConfigureList(char *path, VARIPTR *buffer, VARIPTR *buffer_end) {
         NUFPAR *parser;
@@ -46,7 +50,7 @@ extern "C" {
         }
         buffer->addr = (buffer->addr + 3U) & ~3U;
         destination = buffer->char_ptr;
-        MovieList = (char(*)[32])buffer->char_ptr;
+        MovieList = (char(*)[32])destination;
         MovieCount = 0;
         while (NuFParGetLine(parser) != 0) {
             NuFParGetWord(parser);

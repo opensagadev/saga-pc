@@ -24,13 +24,13 @@ if __package__:
     from .. import diffclass
     from ..binary import COFF, BinaryError, relocate_function
     from ..cc import environment, windows
-    from ..lib import ROOT, bindings_for, load_symbols, number, object_path, project, retail
+    from ..lib import ROOT, bindings_for, load_symbols, localize_unit_statics, number, object_path, project, retail
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
     from tools import diffclass
     from tools.binary import COFF, BinaryError, relocate_function
     from tools.cc import environment, windows
-    from tools.lib import ROOT, bindings_for, load_symbols, number, object_path, project, retail
+    from tools.lib import ROOT, bindings_for, load_symbols, localize_unit_statics, number, object_path, project, retail
 
 BASE_FLAGS = ["/nologo", "/c", "/O2", "/Gy", "/GS", "/MT"]
 
@@ -77,7 +77,7 @@ def main():
     source = ROOT / unit
     if not object_path(unit.as_posix()).is_file():
         parser.error(f"No current object for {unit}; run make build")
-    old = COFF(object_path(unit.as_posix()))
+    old = localize_unit_statics(COFF(object_path(unit.as_posix())), unit.as_posix())
     temp = Path(tempfile.mkdtemp(prefix="altbuild-", dir=ROOT / "build"))
     try:
         if args.cxx:
@@ -98,7 +98,7 @@ def main():
         if result.returncode or not output.is_file():
             print("Compilation failed:\n" + (result.stdout + result.stderr)[-3000:])
             return 1
-        new = COFF(output)
+        new = localize_unit_statics(COFF(output), unit.as_posix())
         exact_old = exact_new = missing = 0
         weighted_old = weighted_new = 0.0
         changes = []

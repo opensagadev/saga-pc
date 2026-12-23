@@ -1,3 +1,4 @@
+#include <new>
 #include "MechInputTouch/MechInputTouch_types.h"
 #include "batman.h"
 #include "decomp.h"
@@ -122,6 +123,9 @@
 #include "legoapi/items/objects/grabber.h"
 #include "legoapi/menus/screens/gamestatus_lsw.h"
 #include "legoapi/misc/utilities.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" {
     i32 BURNOUTON = 1;
@@ -489,38 +493,31 @@ static void NuMainUpdateFrame(WORLDINFO *world, i32 *frame_flag) {
     }
     if (FadeSys.pending_type == FADE_TYPE_NONE || (NewLData != NULL && WORLD->current_level != NewLData && NewLData == HUB_LDATA)) {
         FADETYPE fade_type;
+        i32 wipe = 0;
 
-        level = WORLD->current_level;
-        if (level != NULL) {
-            if (NewLData == NULL) {
-                goto fade_still;
-            }
-            if (level != NewLData) {
-                if (NewLData == HUB_LDATA || level == HUB_LDATA || NewLData == TITLES_LDATA || level == TITLES_LDATA ||
-                    NewLData == CREDITS_LDATA) {
-                    goto fade_wipe;
-                }
-                if (SuperStory != 0 && (level->flags & LEVEL_STATUS) != 0 &&
-                    (ADataList[NewLData->area_index].flags & AREAFLAG_ENDING_AREA) != 0) {
-                    goto fade_wipe;
+        if (WORLD->current_level != NULL && NewLData != NULL && WORLD->current_level != NewLData) {
+            if (NewLData == HUB_LDATA || WORLD->current_level == HUB_LDATA || NewLData == TITLES_LDATA ||
+                WORLD->current_level == TITLES_LDATA || NewLData == CREDITS_LDATA) {
+                wipe = 1;
+            } else if (SuperStory != 0) {
+                level = WORLD->current_level;
+                if ((level->flags & LEVEL_STATUS) != 0 && (ADataList[NewLData->area_index].flags & AREAFLAG_ENDING_AREA) != 0) {
+                    wipe = 1;
                 }
             }
         }
-        if (NewLData == NULL || NewLData->area_index == WORLD->area_index) {
-            goto fade_still;
+        if (wipe == 0 && NewLData != NULL && NewLData->area_index != WORLD->area_index &&
+            (SuperStory == 0 || (WORLD->area->flags & AREAFLAG_ENDING_AREA) != 0)) {
+            wipe = 1;
         }
-        if (SuperStory != 0 && (WORLD->area->flags & AREAFLAG_ENDING_AREA) == 0) {
-            goto fade_still;
+        if (wipe != 0) {
+            fade_type.type = FADE_TYPE_WIPE;
+            FadeSys.SetFade(fade_type, 0);
+        } else {
+            fade_type.type = FADE_TYPE_STILL_WIPE;
+            FadeSys.SetFade(fade_type, 0);
         }
-    fade_wipe:
-        fade_type.type = FADE_TYPE_WIPE;
-        FadeSys.SetFade(fade_type, 0);
-        goto set_stage;
-    fade_still:
-        fade_type.type = FADE_TYPE_STILL_WIPE;
-        FadeSys.SetFade(fade_type, 0);
     }
-set_stage:
     FadeSys.SetStage(2);
 }
 
@@ -1118,7 +1115,7 @@ extern "C" int NuMain(int argc, char **argv) {
         }
         if (HUB_ADATA != NULL && Area == HUB_ADATA->index && last_area != Area) {
             if (CREDITS_LDATA != NULL && LastLData == CREDITS_LDATA && StatusPacket.status_flags != 0) {
-                RememberPlayerIDs(1, (i16)StatusPacket.player_models[0], (i16)StatusPacket.player_models[1]);
+                RememberPlayerIDs(1, StatusPacket.player_models[0], StatusPacket.player_models[1]);
             }
             Hub_MakeModelList();
         }

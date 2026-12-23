@@ -1,3 +1,4 @@
+#include <new>
 #include "gameapi/ai/aisys/aipath.h"
 #include "gameapi/ai/aisys/aiscript_types.h"
 #include "gameapi/ai/aisys/aisys.h"
@@ -115,6 +116,9 @@
 #include "legoapi/actions/movement/carrying.h"
 #include "legoapi/characters/motion/camera.h"
 #include "legoapi/gizmos/transport/grapples.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 typedef struct TERRAIN_PLAYER_IMPACT { // size 0x1c
     NUVEC position;                    // 0x00
@@ -161,15 +165,6 @@ static void CreatureVuVecCopy(NUVEC4 *destination, const NUVEC4 *source) {
     destination->w = source->w;
 }
 
-static NUVEC4 CreatureVuVecMake(f32 x, f32 y, f32 z, f32 w) {
-    NUVEC4 v;
-    v.x = x;
-    v.y = y;
-    v.z = z;
-    v.w = w;
-    return v;
-}
-
 static void GameDrawMtxCopy(NUMTX *destination, const NUMTX *source) {
     CreatureVuVecCopy(&destination->rows[0], &source->rows[0]);
     CreatureVuVecCopy(&destination->rows[1], &source->rows[1]);
@@ -180,14 +175,15 @@ static void GameDrawMtxCopy(NUMTX *destination, const NUMTX *source) {
 static void GameDrawMtxSetYRotation(NUMTX *matrix, NUANG angle) {
     f32 cosine = NuTrigTable[((angle + 0x4000) >> 1) & 0x7fff];
     f32 sine = NuTrigTable[(angle >> 1) & 0x7fff];
-    NUVEC4 row;
     matrix->m00 = cosine;
     matrix->m01 = 0.0f;
     matrix->m02 = -sine;
     matrix->m03 = 0.0f;
     CreatureVuVecCopy(&matrix->rows[1], &ANI3_EVAL_IDENTITY_MATRIX.rows[1]);
-    row = CreatureVuVecMake(sine, 0.0f, cosine, 0.0f);
-    CreatureVuVecCopy(&matrix->rows[2], &row);
+    matrix->m20 = sine;
+    matrix->m21 = 0.0f;
+    matrix->m22 = cosine;
+    matrix->m23 = 0.0f;
     CreatureVuVecCopy(&matrix->rows[3], &ANI3_EVAL_IDENTITY_MATRIX.rows[3]);
 }
 
@@ -517,9 +513,8 @@ void ResetPlayerAI(GAMEOBJECT *object) {
     object->helper_wait = 0;
     object->creature_flags = 0;
     object->helper_retry_delay = 0;
-    object->can_use_object = NULL;
-    object->use_action_word = 0;
-    object->use_action_parameter_word = 0;
+    // The requested use (object, action, frames, parameter) is cleared as one record.
+    memset(&object->can_use_object, 0, offsetof(GAMEOBJECT, route_frame_state) - offsetof(GAMEOBJECT, can_use_object));
     object->ai_packet.frame_state = 0;
     object->route_frame_state = 0;
     memset(&object->ai_packet.path_info, 0, sizeof(object->ai_packet.path_info));
@@ -794,9 +789,9 @@ static void NewCharacterIdle(GAMEOBJECT *object, i32 default_idle) {
         do {
             object->idle_animation = (i16)candidates[count > 1 ? qrand() / (65535 / count + 1) : 0];
         } while (count > 1 && object->idle_animation == object->previous_idle_animation);
+        repetitions = 1;
         info = object->character_model->animation_configs[object->idle_animation];
         minimum = info->minimum_repetitions;
-        repetitions = 1;
         if (minimum > 0) {
             maximum = info->maximum_repetitions;
             repetitions = minimum;
@@ -1501,18 +1496,17 @@ void TerrainPlayer(GAMEOBJECT *object) {
             } else if ((api->flags_1fc_word & 0x40) == 0 && (CInfo[object->player.character_context].flags & 0x8000) == 0) {
                 i32 ordinary_ai_path;
 
-                ordinary_ai_path =
-                    ai_controlled && object->movement_spline_position.spline == NULL && (path_info->flags & AIPATHINFO_FLAG_ON_PATH) != 0 &&
-                    (path_info->flags & AIPATHINFO_FLAG_NARROW_PATH) == 0 &&
-                    object->player.character_context != CHARACTER_CONTEXT_FORCE_PUSHED && object->context_target_position == NULL &&
-                    !special_path_endpoints && Technos_FindControllingTechno(object) == NULL && (api->flags_1fc_word & 0x40000) == 0 &&
-                    !(path_info->connection != NULL &&
-                      (path_info->connection->original_traversal_flags[0] & (u32)(LEGO_AIPATHCNX_BLOCKAGE)) != 0) &&
-                    !(path_info->connection != NULL &&
-                      (path_info->connection->traversal_flags[0] & (u32)(LEGO_AIPATHCNX_WALLSHUFFLE)) != 0) &&
-                    !(path_info->connection != NULL &&
-                      (path_info->connection->traversal_flags[0] & (u32)(LEGO_AIPATHCNX_FULLTERRAIN)) != 0) &&
-                    (object->player.character_context != CHARACTER_CONTEXT_STUNNED || object->player.context_phase != 0);
+                ordinary_ai_path = ai_controlled && object->movement_spline_position.spline == NULL && path_info->on_path &&
+                                   !path_info->narrow_path && object->player.character_context != CHARACTER_CONTEXT_FORCE_PUSHED &&
+                                   object->context_target_position == NULL && !special_path_endpoints &&
+                                   Technos_FindControllingTechno(object) == NULL && (api->flags_1fc_word & 0x40000) == 0 &&
+                                   !(path_info->connection != NULL &&
+                                     (path_info->connection->original_traversal_flags[0] & (u32)(LEGO_AIPATHCNX_BLOCKAGE)) != 0) &&
+                                   !(path_info->connection != NULL &&
+                                     (path_info->connection->traversal_flags[0] & (u32)(LEGO_AIPATHCNX_WALLSHUFFLE)) != 0) &&
+                                   !(path_info->connection != NULL &&
+                                     (path_info->connection->traversal_flags[0] & (u32)(LEGO_AIPATHCNX_FULLTERRAIN)) != 0) &&
+                                   (object->player.character_context != CHARACTER_CONTEXT_STUNNED || object->player.context_phase != 0);
                 if (ordinary_ai_path) {
                     retain_floor = (api->flags_1fc_word & 0x10) != 0;
                     shadow_grounding = 1;
@@ -1594,7 +1588,7 @@ void TerrainPlayer(GAMEOBJECT *object) {
                 object->player.flags_e20 |= 2;
                 api->ground_flags = 0;
                 api->supporting_platform_id = -1;
-                object->contact_material_word = 0;
+                object->contact_material[0] = 0;
                 api->position.x += api->velocity.x * FRAMETIME;
                 api->position.y += api->velocity.y * FRAMETIME;
                 api->position.z += api->velocity.z * FRAMETIME;
@@ -1662,7 +1656,7 @@ void TerrainPlayer(GAMEOBJECT *object) {
                         }
                         object->terrain_impact_speed = -api->velocity.y;
                     } else {
-                        object->contact_material_word = 0;
+                        object->contact_material[0] = 0;
                     }
                 }
             } else {
@@ -1843,8 +1837,9 @@ void TerrainPlayer(GAMEOBJECT *object) {
                         i32 wall_impact;
 
                         wall_impact = 0;
-                        if (object->contact_count != 0 && (api->flags_1fc_word & 0x84) == 0 &&
+                        if (object->contact_count != 0 && (api->flags_1fc_word & 4) == 0 &&
                             object->player.character_context != CHARACTER_CONTEXT_JUMP &&
+                            (api->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) == 0 &&
                             object->player.character_context != CHARACTER_CONTEXT_CLIMB &&
                             object->player.character_context != CHARACTER_CONTEXT_WALL_SHUFFLE && (object->flags_ef4 & 0x10000) == 0) {
                             i32 i;
@@ -1918,7 +1913,10 @@ void TerrainPlayer(GAMEOBJECT *object) {
                     }
                 }
 
-                api->ground_flags = object->terrain_contact_mask != 0 ? 1 : 0;
+                api->ground_flags = 0;
+                if (object->terrain_contact_mask != 0) {
+                    api->ground_flags = 1;
+                }
                 if (GameObjectNearFloor(object, 1.0f, NULL) != 0) {
                     api->ground_flags |= GROUND_NEAR;
                 }
@@ -1929,12 +1927,9 @@ void TerrainPlayer(GAMEOBJECT *object) {
 
             if (api->ground_flags != 0 && entry_platform == -1 && api->supporting_platform_id != -1 &&
                 api->supporting_platform_id == object->terrain_platform_id && entry_vertical_velocity < 0.0f) {
-                GRABBER *grabber;
-
-                grabber = WORLD->grabber;
-                if (grabber != NULL && grabber->platform_id == api->supporting_platform_id) {
-                    if (grabber->platform_contact_timer <= 0.0f) {
-                        grabber->platform_contact_timer = 0.25f;
+                if (WORLD->grabber != NULL && WORLD->grabber->platform_id == api->supporting_platform_id) {
+                    if (WORLD->grabber->platform_contact_timer <= 0.0f) {
+                        WORLD->grabber->platform_contact_timer = 0.25f;
                     }
                 } else {
                     GAMEOBJECT *platform_owner;
@@ -1947,12 +1942,9 @@ void TerrainPlayer(GAMEOBJECT *object) {
             }
             if (api->ground_flags == 0 && entry_platform != -1 && api->supporting_platform_id == -1 &&
                 object->terrain_platform_id == entry_platform) {
-                GRABBER *grabber;
-
-                grabber = WORLD->grabber;
-                if (grabber != NULL && grabber->platform_id == entry_platform) {
-                    if (grabber->platform_contact_timer <= 0.0f) {
-                        grabber->platform_contact_timer = 0.25f;
+                if (WORLD->grabber != NULL && WORLD->grabber->platform_id == entry_platform) {
+                    if (WORLD->grabber->platform_contact_timer <= 0.0f) {
+                        WORLD->grabber->platform_contact_timer = 0.25f;
                     }
                 } else {
                     GAMEOBJECT *platform_owner;
@@ -2498,6 +2490,11 @@ extern "C" void ParaphernaliaCommunicate(GAMEOBJECT *object, i32 reflection) {
     }
     model = -1;
     if ((object->character_data->model_flags & CHARACTER_MODEL_ASTROMECH) != 0) {
+        model = 0x19;
+    } else if ((config->flags_094 & CHARACTER_OPTION_CAN_COMMUNICATE) != 0) {
+        model = 0xe;
+    }
+    if (model == 0x19) {
         scaling.z = object->player.communicate_blend * object->origin_scale;
         scaling.x = scaling.y = scaling.z;
         NuMtxSetScale(&matrix, &scaling);
@@ -2508,11 +2505,7 @@ extern "C" void ParaphernaliaCommunicate(GAMEOBJECT *object, i32 reflection) {
         if (object->ground_layer == 9 && matrix.m31 < object->water_height) {
             matrix.m31 = object->water_height;
         }
-        model = 0x19;
     } else {
-        if ((config->flags_094 & CHARACTER_OPTION_CAN_COMMUNICATE) != 0) {
-            model = 0xe;
-        }
         matrix = object->player.locator_matrices[locator];
         if (object->player.communicate_blend != 1.0f) {
             blend_scaling.z = object->player.communicate_blend;
@@ -3163,7 +3156,6 @@ void InitPlayerAI(GAMEOBJECT *object) {
     CHARACTERDATA *character;
     i32 can_pull_levers;
     u8 type;
-    char *name;
     u64 route_mask;
     u32 route_mask_word;
     if (StartupGameFlag0 != 0) {
@@ -3184,8 +3176,11 @@ void InitPlayerAI(GAMEOBJECT *object) {
         route_mask_word = (u32)(CharacterMaskAll >> 32);
         object->ai_packet.route_mask_high = route_mask_word;
     } else if (SpecialRouteCharacterTypeIDFn != NULL) {
-        name = object->player.suit != NULL ? object->player.suit->suit_character_name : object->character_data->name;
-        type = SpecialRouteCharacterTypeIDFn(name);
+        if (object->player.suit != NULL) {
+            type = SpecialRouteCharacterTypeIDFn(object->player.suit->suit_character_name);
+        } else {
+            type = SpecialRouteCharacterTypeIDFn(object->character_data->name);
+        }
         if (type != 0xff) {
             if (type < 64) {
                 route_mask = (u64)1 << type;

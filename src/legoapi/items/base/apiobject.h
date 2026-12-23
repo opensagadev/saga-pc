@@ -897,13 +897,15 @@ typedef struct INDY_GUIDELINE_STATE {     // size 0x6
 #define COMBO_STYLE_NONE 0xff
 
 /* The player packet: the per-character control state ResetPlayerPacket clears (GAMEOBJECT.player). */
+typedef struct PLAYERSUSPENSION { // size 0x8
+    f32 height;                   // 0x0
+    f32 velocity;                 // 0x4
+} PLAYERSUSPENSION;
+
 typedef struct PLAYERPACKET {        // size 0x788
     CHARACTER_SHADOW_PACKET shadows; // 0x000
 
-    struct {          // size 0x8
-        f32 height;   // 0x064
-        f32 velocity; // 0x068
-    } suspension[4];  // 0x064
+    PLAYERSUSPENSION suspension[4]; // 0x064
 
     union { // size 0x30
 
@@ -1346,10 +1348,11 @@ typedef struct gameobject_s { // size 0x10d8
         u16 flags_1fc_half;
         u32 flags_1fc_word;
 
-        struct {                          // size 0x4
-            u32 flags_1fc_bits_0_12 : 13; // 0x01fc:0
-            u32 flags_1fc_bit_13 : 1;     // 0x01fc:13
-            u32 in_jump_context : 1;      // 0x01fc:14 (character_context is CHARACTER_CONTEXT_JUMP)
+        struct {                      // size 0x4
+            u32 : 12;                 // 0x01fc:0
+            u32 character : 1;        // 0x01fc:12 (APIOBJECT_FLAG_CHARACTER)
+            u32 flags_1fc_bit_13 : 1; // 0x01fc:13
+            u32 in_jump_context : 1;  // 0x01fc:14 (character_context is CHARACTER_CONTEXT_JUMP)
         };
 
         struct {                        // size 0x4
@@ -1567,13 +1570,14 @@ typedef struct gameobject_s { // size 0x10d8
     union { // size 0x4
         u32 portal_flags;
 
-        struct {                        // size 0x4
-            u32 portal_bits_0_19 : 20;  // 0x0eec:0
-            u32 respawnable : 1;        // 0x0eec:20
-            u32 respawn_at_origin : 1;  // 0x0eec:21
-            u32 portal : 1;             // 0x0eec:22
-            u32 portal_update_room : 1; // 0x0eec:23
-            u32 portal_bits_24_31 : 8;  // 0x0eec:24
+        struct {                          // size 0x4
+            u32 portal_bits_0_19 : 20;    // 0x0eec:0
+            u32 respawnable : 1;          // 0x0eec:20
+            u32 respawn_at_origin : 1;    // 0x0eec:21
+            u32 portal : 1;               // 0x0eec:22
+            u32 portal_update_room : 1;   // 0x0eec:23
+            u32 targets_players_only : 1; // 0x0eec:24
+            u32 : 7;                      // 0x0eec:25
         };
 
         struct {              // size 0x4

@@ -139,6 +139,9 @@
 #include "legoapi/gizmos/door/securitydoors.h"
 #include "legoapi/props/objects/legoapi_signal.h"
 #include "legoapi/characters/motion/chris.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" void LevelsNuError(void) {
 }
@@ -1091,24 +1094,26 @@ extern "C" {
             } else {
                 MakeFreePlayModelList(id_DEFAULTCHARACTER[0], id_DEFAULTCHARACTER[1], area, level, 0);
             }
-            story = Area_StoryModelList;
             list = FreePlayModelList;
+            story = Area_StoryModelList;
             makefreeplaymodellist = 0;
-        } else if (area != -1 && area == last_area) {
-            story = list = NULL;
+        } else if (area != -1) {
+            if (area != last_area) {
+                AreaSelectModelListsPrivate(area, &list, &story);
+            } else {
+                story = list = NULL;
+            }
         } else {
             AreaSelectModelListsPrivate(area, &list, &story);
         }
-        if (list == NULL) {
-            CharacterDataLoad = 2;
-        } else {
+        if (list != NULL) {
             CurrentCList = list;
             IconScenes_Load(list, 1, &characterbuffer_ptr, &characterbuffer_end);
             Customiser_SetAnimsToLoad(CharacterCustomiser, HUB_ADATA != NULL && area == HUB_ADATA->index);
             if (LOSTTEMPLE_ADATA != NULL && area == LOSTTEMPLE_ADATA->index) {
                 Particles_LoadAreaPage("levels\\losttemple\\losttemple.ptl");
             } else if (area != -1 && (ADataList[area].flags & (AREAFLAG_ENDING_AREA | AREAFLAG_TEST_AREA | AREAFLAG_HUB_AREA)) == 0 &&
-                       ((ADataList[area].episode_index >= 0 && ADataList[area].episode_index <= 2) ||
+                       ((ADataList[area].episode_index >= 0 && ADataList[area].episode_index < 3) ||
                         (ANEWHOPE_ADATA != NULL && area == ANEWHOPE_ADATA->index) ||
                         (PODSPRINT_ADATA != NULL && area == PODSPRINT_ADATA->index) ||
                         (BONUS_GUNSHIP_ADATA != NULL && area == BONUS_GUNSHIP_ADATA->index))) {
@@ -1124,6 +1129,8 @@ extern "C" {
                 Customiser_LoadAccessories(CharacterCustomiser, list);
             }
             Customiser_ResetModelTextureIDs(CharacterCustomiser);
+        } else {
+            CharacterDataLoad = 2;
         }
         if (story != NULL) {
             CurrentStoryCList = story;
@@ -1216,15 +1223,16 @@ extern "C" TEXTCRAWL TextCrawlLsw = {&TextCrawlChapterId, &TextCrawlVehicleBonus
 void LoadAreaCharacters(void) {
     static const char *crawl_music[] = {"Ep1_TextCrawl", "Ep2_TextCrawl", "Ep3_TextCrawl",
                                         "Ep4_TextCrawl", "Ep5_TextCrawl", "Ep6_TextCrawl"};
+    i32 icon_stage = 0;
     i32 load_type = 2;
-    i32 reload_same_area = 0;
     i32 saved_override;
-    i32 icon_stage;
-    i32 skip_text_scroll;
+    i32 reload_same_area = 0;
+    i32 skip_text_scroll = 0;
     i32 fade_scene_active = 0;
     f32 icon_time;
     f32 touch_prompt_time;
     f32 music_volume;
+    f32 alpha;
     if (Area == -1 || Area != last_area) {
         Area_Configure(Area, Level, ExtraModelList, id_DEFAULTCHARACTER);
     }
@@ -1248,7 +1256,9 @@ void LoadAreaCharacters(void) {
         } else {
             load_type = 0;
         }
-        reload_same_area = Area != -1 && Area == last_area;
+        if (Area != -1 && Area == last_area) {
+            reload_same_area = 1;
+        }
     }
     netnewgame = 0;
     if (reload_same_area != 0 || LOADEROFF != 0 || BGLOAD == 0) {
@@ -1290,7 +1300,7 @@ void LoadAreaCharacters(void) {
     }
     bgPostRequest(LoadAreaData, NULL, NULL, 0);
     while (AreaDataLoaded == 0 || LoadWait > 0.0f) {
-        i32 draw_touch_prompt = 0;
+        i32 draw_touch_prompt;
         TextInputSetKeyboardOverride(0);
         NuWindowsProcessMessages();
         FmvPlatformUpdate();
@@ -1298,6 +1308,7 @@ void LoadAreaCharacters(void) {
         NuCameraSet(&global_camera);
         readpads_always = 1;
         ReadPads();
+        draw_touch_prompt = 0;
         if (load_type != 2) {
             if (AreaDataLoaded != 0) {
                 skip_text_scroll = 1;
@@ -1324,8 +1335,7 @@ void LoadAreaCharacters(void) {
             icon_time += FRAMETIME;
             if (icon_time > 0.6f && CharacterDataLoad != 2) {
                 icon_time = 0.6f;
-            }
-            if ((f64)icon_time >= (f64)3.9499998f) {
+            } else if ((f64)icon_time >= (f64)3.9499998f) {
                 icon_stage = 2;
                 icon_time = 3.9499998f;
             }
@@ -1373,18 +1383,17 @@ void LoadAreaCharacters(void) {
                         for (i32 player = 0; player < 2; ++player) {
                             f32 phase = icon_time;
                             if (player == 0) {
-                                if (!((f64)phase < 3.6999998092651367)) {
+                                if ((f64)phase >= 3.6999998092651367) {
                                     continue;
                                 }
                             } else {
                                 phase = (f32)((f64)icon_time - 0.25);
-                                if (!((f64)phase > 0.0)) {
+                                if ((f64)phase <= 0.0) {
                                     continue;
                                 }
                             }
                             {
                                 f32 x;
-                                f32 alpha;
                                 if (phase < 0.6f) {
                                     alpha = (f32)((f64)phase / 0.6000000238418579);
                                     f32 start_x = base_x + 0.30000001192092896;
@@ -1414,28 +1423,37 @@ void LoadAreaCharacters(void) {
                 }
             }
         } else {
-            i32 top_r = (i32)RenderBackdropTopR;
-            i32 top_g = (i32)RenderBackdropTopG;
-            i32 top_b = (i32)RenderBackdropTopB;
-            i32 bottom_r = (i32)RenderBackdropBottomR;
-            i32 bottom_g = (i32)RenderBackdropBottomG;
-            i32 bottom_b = (i32)RenderBackdropBottomB;
-            i32 top = ((-128 << 8 | (top_b & 0xff)) << 8 | (top_g & 0xff)) << 8 | (top_r & 0xff);
-            i32 bottom = ((-128 << 8 | (bottom_b & 0xff)) << 8 | (bottom_g & 0xff)) << 8 | (bottom_r & 0xff);
+            i32 red[2];
+            i32 green[2];
+            i32 blue[2];
+            red[0] = (i32)RenderBackdropTopR;
+            green[0] = (i32)RenderBackdropTopG;
+            blue[0] = (i32)RenderBackdropTopB;
+            red[1] = (i32)RenderBackdropBottomR;
+            green[1] = (i32)RenderBackdropBottomG;
+            blue[1] = (i32)RenderBackdropBottomB;
+            i32 top = (((0xffff8000 | (blue[0] & 0xff)) << 8 | (green[0] & 0xff)) << 8) | (red[0] & 0xff);
+            i32 bottom = (((0xffff8000 | (blue[1] & 0xff)) << 8 | (green[1] & 0xff)) << 8) | (red[1] & 0xff);
             NuRndrGradClear(0xf00, top, bottom, 1.0f);
-            f32 alpha = loadareacharacters_no_backdrop_reset == 0 && LoadTime < 0.5f ? LoadTime * 2.0f : 1.0f;
-            BackDrop_Draw(alpha, 1);
+            f32 fade_in;
+            if (loadareacharacters_no_backdrop_reset == 0 && !(LoadTime >= 0.5f)) {
+                fade_in = LoadTime * 2.0f;
+            } else {
+                fade_in = 1.0f;
+            }
+            BackDrop_Draw(fade_in, 1);
             {
-                f32 crawl_alpha;
-                if (AreaDataLoaded == 0) {
-                    crawl_alpha = 1.0f;
-                } else if ((f64)LoadWait >= (f64)0.1f) {
-                    crawl_alpha = (f32)(((f64)LoadWait - (f64)0.1f) / ((f64)LOADWAITTIME - (f64)0.1f));
+                if (AreaDataLoaded != 0) {
+                    if (!((f64)LoadWait < (f64)0.1f)) {
+                        alpha = (f32)(((f64)LoadWait - (f64)0.1f) / ((f64)LOADWAITTIME - (f64)0.1f));
+                    } else {
+                        alpha = 0.0f;
+                    }
                 } else {
-                    crawl_alpha = 0.0f;
+                    alpha = 1.0f;
                 }
-                if (crawl_alpha > 0.0f) {
-                    TextCrawl_Draw(FRAMETIME, 0, crawl_alpha, NULL);
+                if (alpha > 0.0f) {
+                    TextCrawl_Draw(FRAMETIME, 0, alpha, NULL);
                     SetQFont2D();
                 }
             }
@@ -1474,8 +1492,8 @@ void LoadAreaCharacters(void) {
     legoSetMusicVolume(music_volume);
     textcrawlactive = 0;
     if (loadareadata_loadlevel != 0) {
-        loadareacharacters_loadedlevel = 1;
         loadareadata_loadlevel = 0;
+        loadareacharacters_loadedlevel = 1;
     }
     TextInputSetKeyboardOverride(saved_override);
 }

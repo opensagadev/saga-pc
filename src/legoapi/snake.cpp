@@ -1,3 +1,4 @@
+#include <new>
 #include "legoapi/actions/character/snake.h"
 #include "legoapi/characters/motion.h"
 #include "legoapi/items/base/apiobject.h"
@@ -18,6 +19,9 @@
 #include "nu2api/numath/nuvec.h"
 
 #include <string.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static nuhspecial_s snake_hspecials[3] = {0};
 SNAKE_BODY snakebodies[4] = {0};
@@ -108,6 +112,7 @@ void UpdateSnakeBody(GAMEOBJECT *object) {
     NUVEC offset;
     i32 index;
     f32 ground;
+    f32 shadow;
     f32 length;
     if (object == NULL || object->snake_body == NULL) {
         return;
@@ -126,10 +131,8 @@ void UpdateSnakeBody(GAMEOBJECT *object) {
         offset.z = -(object->snake_body->scale * SnakeSegmentSpacing);
         NuVecRotateY(&offset, &offset, object->snake_body->segments[index].yaw);
         NuVecAdd(&position, &object->snake_body->segments[index].position, &offset);
-        ground = GameShadow(NULL, &position, 5.0f, 0x1f);
-        if (ground == 2000000.0f) {
-            ground = object->snake_body->segments[index].position.y;
-        }
+        shadow = GameShadow(NULL, &position, 5.0f, 0x1f);
+        ground = shadow == 2000000.0f ? object->snake_body->segments[index].position.y : shadow;
         if (object->snake_body->segments[index].ground_height == 1000000000.0f) {
             object->snake_body->segments[index].ground_height = ground;
         } else {

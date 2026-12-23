@@ -225,21 +225,17 @@ void NuBridgeUpdate(NUVEC *position) {
                             right = bridge->gravity * (side + 3.0f) * 0.25f;
                             if (t == 0.0f) {
                                 if (n > 0 && n < bridge->platform_count - 1) {
-                                    bridge->edge_motion[n][0].y = bridge->edge_motion[n][0].y + (left * bridge->load_multiplier);
-                                    bridge->edge_motion[n][1].y = right * bridge->load_multiplier + bridge->edge_motion[n][1].y;
+                                    bridge->edge_motion[n][0].y += left * bridge->load_multiplier;
+                                    bridge->edge_motion[n][1].y += right * bridge->load_multiplier;
                                 }
                             } else {
                                 if (n > 0 && n < bridge->platform_count - 1) {
-                                    bridge->edge_motion[n][0].y =
-                                        bridge->edge_motion[n][0].y + (left * bridge->load_multiplier * (1.0f - t));
-                                    bridge->edge_motion[n][1].y =
-                                        bridge->edge_motion[n][1].y + (right * bridge->load_multiplier * (1.0f - t));
+                                    bridge->edge_motion[n][0].y += left * bridge->load_multiplier * (1.0f - t);
+                                    bridge->edge_motion[n][1].y += right * bridge->load_multiplier * (1.0f - t);
                                 }
                                 if (n + 1 < bridge->platform_count - 1) {
-                                    bridge->edge_motion[n + 1][0].y =
-                                        bridge->edge_motion[n + 1][0].y + (left * bridge->load_multiplier * t);
-                                    bridge->edge_motion[n + 1][1].y =
-                                        bridge->edge_motion[n + 1][1].y + (right * bridge->load_multiplier * t);
+                                    bridge->edge_motion[n + 1][0].y += left * bridge->load_multiplier * t;
+                                    bridge->edge_motion[n + 1][1].y += right * bridge->load_multiplier * t;
                                 }
                             }
                             --bridge->contact_frames;
@@ -265,12 +261,10 @@ void NuBridgeUpdate(NUVEC *position) {
                         if (bridge->idle_frames < 180) {
                             for (i = 1; i < bridge->platform_count - 1; ++i) {
                                 bridge->edge_motion[i][0].x = bridge->edge_motion[i][0].x - bridge->edge_motion[i][0].x * bridge->damping;
-                                bridge->edge_motion[i][0].y =
-                                    bridge->edge_motion[i][0].y + (bridge->gravity - bridge->edge_motion[i][0].y * bridge->damping);
+                                bridge->edge_motion[i][0].y += bridge->gravity - bridge->edge_motion[i][0].y * bridge->damping;
                                 bridge->edge_motion[i][0].z = bridge->edge_motion[i][0].z - bridge->edge_motion[i][0].z * bridge->damping;
                                 bridge->edge_motion[i][1].x = bridge->edge_motion[i][1].x - bridge->edge_motion[i][1].x * bridge->damping;
-                                bridge->edge_motion[i][1].y =
-                                    bridge->edge_motion[i][1].y + (bridge->gravity - bridge->edge_motion[i][1].y * bridge->damping);
+                                bridge->edge_motion[i][1].y += bridge->gravity - bridge->edge_motion[i][1].y * bridge->damping;
                                 bridge->edge_motion[i][1].z = bridge->edge_motion[i][1].z - bridge->edge_motion[i][1].z * bridge->damping;
                                 bridge->edge_motion[i][0].x =
                                     NuBridgeFabs((bridge->edge_positions[i - 1][0].x - bridge->edge_positions[i][0].x)) *
@@ -346,12 +340,12 @@ void NuBridgeUpdate(NUVEC *position) {
                                     bridge->edge_motion[i][1].z;
                             }
                             for (i = 1; i < bridge->platform_count - 1; ++i) {
-                                bridge->edge_positions[i][0].x = bridge->edge_positions[i][0].x + (bridge->edge_motion[i][0].x);
-                                bridge->edge_positions[i][0].y = bridge->edge_positions[i][0].y + (bridge->edge_motion[i][0].y);
-                                bridge->edge_positions[i][0].z = bridge->edge_positions[i][0].z + (bridge->edge_motion[i][0].z);
-                                bridge->edge_positions[i][1].x = bridge->edge_positions[i][1].x + (bridge->edge_motion[i][1].x);
-                                bridge->edge_positions[i][1].y = bridge->edge_positions[i][1].y + (bridge->edge_motion[i][1].y);
-                                bridge->edge_positions[i][1].z = bridge->edge_positions[i][1].z + (bridge->edge_motion[i][1].z);
+                                bridge->edge_positions[i][0].x += bridge->edge_motion[i][0].x;
+                                bridge->edge_positions[i][0].y += bridge->edge_motion[i][0].y;
+                                bridge->edge_positions[i][0].z += bridge->edge_motion[i][0].z;
+                                bridge->edge_positions[i][1].x += bridge->edge_motion[i][1].x;
+                                bridge->edge_positions[i][1].y += bridge->edge_motion[i][1].y;
+                                bridge->edge_positions[i][1].z += bridge->edge_motion[i][1].z;
                                 NuMtxSetRotationY(&bridge->platform_matrices[i], bridge->rotation_y);
                                 left = NuFsqrt((bridge->edge_positions[i][1].x - bridge->edge_positions[i][0].x) *
                                                    (bridge->edge_positions[i][1].x - bridge->edge_positions[i][0].x) +

@@ -1,3 +1,4 @@
+#include <new>
 #include "legoapi/actions/combat/hits.h"
 #include "legoapi/characters/core/character.h"
 #include "legoapi/characters/core/players.h"
@@ -13,8 +14,144 @@
 #include "legoapi/legoapi_types.h"
 #include "legoapi/world/levels.h"
 #include "legoapi/world/world.h"
+#include "nu2api/nucore/nuvuvec.h"
 #include "nu2api/numath/nuvec.h"
+#include "legoapi/gizmo/base/gizmessage.h"
+#include "legoapi/gizmo/object/gizbuildit.h"
+#include "legoapi/gizmo/object/gizmoblowups.h"
+#include "legoapi/gizmo/object/giztorpedo.h"
+#include "legoapi/gizmos/door/plugs.h"
+#include "legoapi/gizmos/door/securitydoors.h"
+#include "legoapi/gizmos/door/zipups.h"
+#include "legoapi/gizmos/fx/edgizshadowmachine.h"
+#include "legoapi/gizmos/fx/guidelines.h"
+#include "legoapi/gizmos/object/gizpanel.h"
+#include "legoapi/gizmos/object/hatmachine.h"
+#include "legoapi/gizmos/object/lever.h"
+#include "legoapi/gizmos/transport/gizportal.h"
+#include "legoapi/gizmos/transport/grapples.h"
+#include "legoapi/gizmos/transport/teleport.h"
+#include "legoapi/gizmos/transport/tubes.h"
+#include "legoapi/gizmos/traps/attracto.h"
+#include "legoapi/gizmos/traps/gizbombgen.h"
+#include "legoapi/gizmos/traps/gizturret.h"
+#include "legoapi/gizmos/trigger/gizrandom.h"
+#include "legoapi/gizmos/trigger/gizspecial.h"
+#include "legoapi/gizmos/trigger/giztimer.h"
+#include "legoapi/gizmos/trigger/minicut.h"
+#include "legoapi/props/doors/doors.h"
+#include "legoapi/props/objects/legoapi_signal.h"
+#include "legoapi/props/objects/techno.h"
+#include "legoapi/props/objects/tightrope.h"
+#include "legoapi/gizmos/fx/gizmopickups.h"
+#include "legoapi/ai/core/gameai.h"
+#include "legoapi/items/collect/shard.h"
+#include "legoapi/gizmos/door/push.h"
+#include "legoapi/gizmos/door/spinner.h"
+#include "legoapi/gizmos/transport/ledges.h"
 #include <stdio.h>
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
+
+extern "C" ADDGIZMOTYPE *GizForce_RegisterGizmo(i32);
+
+/* Gizmo set registered by LoadPermData when StartupGameFlag0 is set. */
+void RegisterDefaultGizmoTypes(VARIPTR *buffer, VARIPTR *end) {
+    REGISTER_GIZMO_CONFIG_TYPE_FN functions[24];
+    functions[0] = GizObstacles_RegisterGizmo;
+    functions[1] = GizBuildIts_RegisterGizmo;
+    functions[2] = NewBlowup_RegisterGizmo;
+    functions[3] = GizmoPickups_RegisterGizmo;
+    functions[4] = Grapples_RegisterGizmo;
+    functions[5] = TightRopes_RegisterGizmo;
+    functions[6] = Levers_RegisterGizmo;
+    functions[7] = Spinner_RegisterGizmo;
+    functions[8] = Technos_RegisterGizmo;
+    functions[9] = MiniCut_RegisterGizmo;
+    functions[10] = Tubes_RegisterGizmo;
+    functions[11] = ZipUps_RegisterGizmo;
+    functions[12] = GizTurrets_RegisterGizmo;
+    functions[13] = AI_RegisterGizmo;
+    functions[14] = GizTimer_RegisterGizmo;
+    functions[15] = GizRandom_RegisterGizmo;
+    functions[16] = GizSpecial_RegisterGizmo;
+    functions[17] = Door_RegisterGizmo;
+    functions[18] = Plugs_RegisterGizmo;
+    functions[19] = GizAIMessage_RegisterGizmo;
+    functions[20] = Push_RegisterGizmo;
+    functions[21] = EdGizShadowMachine_RegisterGizmo;
+    functions[22] = Portal_RegisterGizmo;
+    functions[23] = NULL;
+    RegisterGizmoTypes(buffer, end, functions, 12);
+}
+
+void RegisterAlternateGizmoTypes(VARIPTR *buffer, VARIPTR *end) {
+    REGISTER_GIZMO_CONFIG_TYPE_FN functions[29];
+    functions[0] = GizObstacles_RegisterGizmo;
+    functions[1] = GizBuildIts_RegisterGizmo;
+    functions[2] = NewBlowup_RegisterGizmo;
+    functions[3] = GizmoPickups_RegisterGizmo;
+    functions[4] = Shards_RegisterGizmo;
+    functions[5] = Signals_RegisterGizmo;
+    functions[6] = Grapples_RegisterGizmo;
+    functions[7] = TightRopes_RegisterGizmo;
+    functions[8] = Ledges_RegisterGizmo;
+    functions[9] = Levers_RegisterGizmo;
+    functions[10] = Spinner_RegisterGizmo;
+    functions[11] = Technos_RegisterGizmo;
+    functions[12] = SecurityDoors_RegisterGizmo;
+    functions[13] = Attractos_RegisterGizmo;
+    functions[14] = MiniCut_RegisterGizmo;
+    functions[15] = GuideLines_RegisterGizmo;
+    functions[16] = Tubes_RegisterGizmo;
+    functions[17] = ZipUps_RegisterGizmo;
+    functions[18] = GizTurrets_RegisterGizmo;
+    functions[19] = AI_RegisterGizmo;
+    functions[20] = GizTimer_RegisterGizmo;
+    functions[21] = GizRandom_RegisterGizmo;
+    functions[22] = GizSpecial_RegisterGizmo;
+    functions[23] = Door_RegisterGizmo;
+    functions[24] = GizAIMessage_RegisterGizmo;
+    functions[25] = Push_RegisterGizmo;
+    functions[26] = EdGizShadowMachine_RegisterGizmo;
+    functions[27] = Portal_RegisterGizmo;
+    functions[28] = NULL;
+    RegisterGizmoTypes(buffer, end, functions, 12);
+}
+
+void RegisterLswGizmoTypes(VARIPTR *buffer, VARIPTR *end) {
+    REGISTER_GIZMO_CONFIG_TYPE_FN functions[29];
+    functions[0] = GizObstacles_RegisterGizmo;
+    functions[1] = GizBuildIts_RegisterGizmo;
+    functions[2] = GizForce_RegisterGizmo;
+    functions[3] = NewBlowup_RegisterGizmo;
+    functions[4] = GizmoPickups_RegisterGizmo;
+    functions[5] = Levers_RegisterGizmo;
+    functions[6] = Spinner_RegisterGizmo;
+    functions[7] = MiniCut_RegisterGizmo;
+    functions[8] = Tubes_RegisterGizmo;
+    functions[9] = ZipUps_RegisterGizmo;
+    functions[10] = GizTurrets_RegisterGizmo;
+    functions[11] = GizBombGen_RegisterGizmo;
+    functions[12] = AI_RegisterGizmo;
+    functions[13] = GizSpecial_RegisterGizmo;
+    functions[14] = GizAIMessage_RegisterGizmo;
+    functions[15] = GizTimer_RegisterGizmo;
+    functions[16] = GizRandom_RegisterGizmo;
+    functions[17] = GizPanel_RegisterGizmo;
+    functions[18] = HatMachine_RegisterGizmo;
+    functions[19] = Push_RegisterGizmo;
+    functions[20] = Door_RegisterGizmo;
+    functions[21] = Teleport_RegisterGizmo;
+    functions[22] = GizTorpMachine_RegisterGizmo;
+    functions[23] = EdGizShadowMachine_RegisterGizmo;
+    functions[24] = Portal_RegisterGizmo;
+    functions[25] = Grapples_RegisterGizmo;
+    functions[26] = Plugs_RegisterGizmo;
+    functions[27] = Technos_RegisterGizmo;
+    functions[28] = NULL;
+    RegisterGizmoTypes(buffer, end, functions, 12);
+}
 
 i32 GizmoSys_SetBestBoltTarget(void *system, WORLDINFO *world, GAMEOBJECT *object, NUVEC *position, NUVEC *direction, f32 radius,
                                f32 range_squared, i32 directional, i32 planar, i32 bolt_id) {
@@ -111,6 +248,10 @@ i32 GizObstacle_CheckExcludeFlagsFn_LSW(GIZOBSTACLE *obstacle, GAMEOBJECT *objec
     }
     if ((obstacle->exclude_flags & 2) != 0 && object->character_data->move_fn != Move_BEAST) {
         return 1;
+    }
+    /* A level and a field of the obstacle are tested here, but every path returns zero: both names are guesses. */
+    if (WORLD->current_level == DEATHSTAR2BATTLEE_LDATA && obstacle->anim_set == NULL) {
+        return 0;
     }
     return 0;
 }
