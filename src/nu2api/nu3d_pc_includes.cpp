@@ -7630,9 +7630,9 @@ extern "C" {
         i32 index;
 
         for (index = 0; index < count; ++index) {
-            out->x = vectors->x * matrix->m00 + vectors->y * matrix->m10 + vectors->z * matrix->m20 + matrix->m30;
-            out->y = vectors->x * matrix->m01 + vectors->y * matrix->m11 + vectors->z * matrix->m21 + matrix->m31;
-            out->z = vectors->x * matrix->m02 + vectors->y * matrix->m12 + vectors->z * matrix->m22 + matrix->m32;
+            out->x = (vectors->x * matrix->m00) + (vectors->y * matrix->m10) + (vectors->z * matrix->m20) + matrix->m30;
+            out->y = (vectors->x * matrix->m01) + (vectors->y * matrix->m11) + (vectors->z * matrix->m21) + matrix->m31;
+            out->z = (vectors->x * matrix->m02) + (vectors->y * matrix->m12) + (vectors->z * matrix->m22) + matrix->m32;
             out++;
             vectors++;
         }
