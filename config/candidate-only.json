@@ -317,16 +317,6 @@
    "kind": "function"
   },
   {
-   "unit": "src/nu2api/nu3d_pc_includes.cpp",
-   "symbol": "_PCGraphicsSetTextureFilter",
-   "kind": "function"
-  },
-  {
-   "unit": "src/nu2api/nu3d_pc_includes.cpp",
-   "symbol": "_PCGraphicsSetTextureAddress",
-   "kind": "function"
-  },
-  {
    "unit": "src/nu2api/VertexDeclarations.cpp",
    "symbol": "??0PC_VERTEX_DECL_ENTRY@@QAE@XZ",
    "kind": "function"
