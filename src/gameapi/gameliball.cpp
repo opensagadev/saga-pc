@@ -19111,12 +19111,18 @@ extern "C" {
                         }
                     }
                     if (source->normals[1].y < 65535.0) {
-                        edges[0].x = polygon->vertices[1].x - polygon->vertices[3].x;
-                        edges[0].y = polygon->vertices[1].y - polygon->vertices[3].y;
-                        edges[0].z = polygon->vertices[1].z - polygon->vertices[3].z;
-                        edges[1].x = polygon->vertices[2].x - polygon->vertices[3].x;
-                        edges[1].y = polygon->vertices[2].y - polygon->vertices[3].y;
-                        edges[1].z = polygon->vertices[2].z - polygon->vertices[3].z;
+                        edges[0].x = polygon->vertices[1].x;
+                        edges[0].x -= polygon->vertices[3].x;
+                        edges[0].y = polygon->vertices[1].y;
+                        edges[0].y -= polygon->vertices[3].y;
+                        edges[0].z = polygon->vertices[1].z;
+                        edges[0].z -= polygon->vertices[3].z;
+                        edges[1].x = polygon->vertices[2].x;
+                        edges[1].x -= polygon->vertices[3].x;
+                        edges[1].y = polygon->vertices[2].y;
+                        edges[1].y -= polygon->vertices[3].y;
+                        edges[1].z = polygon->vertices[2].z;
+                        edges[1].z -= polygon->vertices[3].z;
                         polygon->normals[1] = TerCrossProduct(&edges[0].xyz, &edges[1].xyz);
                         squared = polygon->normals[1].x * polygon->normals[1].x + polygon->normals[1].y * polygon->normals[1].y +
                                   polygon->normals[1].z * polygon->normals[1].z;
@@ -19130,12 +19136,18 @@ extern "C" {
                         polygon->normals[1].y *= inverse;
                         polygon->normals[1].z *= inverse;
                     }
-                    edges[0].x = polygon->vertices[2].x - polygon->vertices[0].x;
-                    edges[0].y = polygon->vertices[2].y - polygon->vertices[0].y;
-                    edges[0].z = polygon->vertices[2].z - polygon->vertices[0].z;
-                    edges[1].x = polygon->vertices[1].x - polygon->vertices[0].x;
-                    edges[1].y = polygon->vertices[1].y - polygon->vertices[0].y;
-                    edges[1].z = polygon->vertices[1].z - polygon->vertices[0].z;
+                    edges[0].x = polygon->vertices[2].x;
+                    edges[0].x -= polygon->vertices[0].x;
+                    edges[0].y = polygon->vertices[2].y;
+                    edges[0].y -= polygon->vertices[0].y;
+                    edges[0].z = polygon->vertices[2].z;
+                    edges[0].z -= polygon->vertices[0].z;
+                    edges[1].x = polygon->vertices[1].x;
+                    edges[1].x -= polygon->vertices[0].x;
+                    edges[1].y = polygon->vertices[1].y;
+                    edges[1].y -= polygon->vertices[0].y;
+                    edges[1].z = polygon->vertices[1].z;
+                    edges[1].z -= polygon->vertices[0].z;
                     polygon->normals[0] = TerCrossProduct(&edges[0].xyz, &edges[1].xyz);
                     squared = polygon->normals[0].x * polygon->normals[0].x + polygon->normals[0].y * polygon->normals[0].y +
                               polygon->normals[0].z * polygon->normals[0].z;
