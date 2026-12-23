@@ -834,11 +834,14 @@ extern "C" {
             } else {
                 for (i = 0; i < 8; ++i) {
                     player = Player[i];
-                    if (player != NULL &&
-                        ((LevArea[0] != NULL && (U64_PAIR(player->ai_area_mask) & (1 << (LevArea[0] - world->ai_sys->areas)))) ||
-                         (LevArea[1] != NULL && (U64_PAIR(player->ai_area_mask) & (1 << (LevArea[1] - world->ai_sys->areas)))) ||
-                         (LevArea[2] != NULL && (U64_PAIR(player->ai_area_mask) & (1 << (LevArea[2] - world->ai_sys->areas)))))) {
-                        LevGameObject[0]->excluded_opponents |= (u64)1 << player->object_id;
+                    if (player != NULL) {
+                        if (LevArea[0] != NULL && (U64_PAIR(player->ai_area_mask) & (1 << (LevArea[0] - world->ai_sys->areas)))) {
+                            LevGameObject[0]->excluded_opponents |= (u64)1 << player->object_id;
+                        } else if (LevArea[1] != NULL && (U64_PAIR(player->ai_area_mask) & (1 << (LevArea[1] - world->ai_sys->areas)))) {
+                            LevGameObject[0]->excluded_opponents |= (u64)1 << player->object_id;
+                        } else if (LevArea[2] != NULL && (U64_PAIR(player->ai_area_mask) & (1 << (LevArea[2] - world->ai_sys->areas)))) {
+                            LevGameObject[0]->excluded_opponents |= (u64)1 << player->object_id;
+                        }
                     }
                 }
             }
