@@ -9922,14 +9922,14 @@ void NuMainFilter::RenderBloom() {
     __declspec(align(16)) NUVEC4 primary = {intensity, blend, 0.0f, 0.0f};
     PCDeviceSetVertexShaderConstantsF(platform_uniforms[0], &primary.x, 1);
     f32 scale_range = (bloom->far_scale - bloom->near_scale) * bloom->intensity;
-    f32 near_angle = (f32)(bloom->near_angle / 180.0);
-    f32 angle_range = (f32)(180.0 / (bloom->far_angle - bloom->near_angle));
+    f32 near_angle = bloom->near_angle / 180.0;
+    f32 angle_range = 180.0 / (bloom->far_angle - bloom->near_angle);
     __declspec(align(16)) NUVEC4 threshold = {bloom->near_scale * bloom->intensity, scale_range, near_angle, angle_range};
     PCDeviceSetVertexShaderConstantsF(platform_uniforms[1], &threshold.x, 1);
     if (bloom->directional) {
         f32 directional_range = (bloom->direction_far_scale - bloom->direction_near_scale) * bloom->intensity;
-        f32 direction_angle = (f32)((bloom->direction_near_angle * 3.1415927410125732) / 180.0);
-        f32 direction_angle_range = (f32)(180.0 / ((bloom->direction_far_angle - bloom->direction_near_angle) * 3.1415927410125732));
+        f32 direction_angle = bloom->direction_near_angle * 3.1415927410125732 / 180.0;
+        f32 direction_angle_range = 180.0 / ((bloom->direction_far_angle - bloom->direction_near_angle) * 3.1415927410125732);
         __declspec(align(16)) NUVEC4 directional = {bloom->intensity * bloom->direction_near_scale, directional_range, direction_angle,
                                                     direction_angle_range};
         PCDeviceSetVertexShaderConstantsF(platform_uniforms[2], &directional.x, 1);
