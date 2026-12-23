@@ -130,6 +130,11 @@ from its chain in the vehicle arm. The second load frees a register for one bloc
 of two constants. A very long function (about 96 different `object + offset` addresses) also stops sharing
 loads, but there the second load stays behind the first store.
 
+The same limit decides whether a load may move up over stores: a field that is first named behind it keeps its
+load behind every store before it. In `MovePlayer_DIRECTIONAL` the original moves the load of `wall_run_state` to
+the top of its block and ours does not; naming any field there that was used earlier gives the original order, and
+so do 11 to 14 fewer different addresses before that block. Too many addresses in our source are the open cause.
+
 ## An argument read before the other arguments of an inlined helper
 
 The arguments of an inlined helper are evaluated in the order of the source expressions. Retail reading
