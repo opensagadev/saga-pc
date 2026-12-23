@@ -98,7 +98,7 @@ address,name,tried,lead
 0x00483190,DrawStatusTextFraction,,
 0x00483c70,InitStatusScreen,bonus time trial tests read Game.area_save[area].challenge_trial_time directly instead of p->previous_best_time (14 to 9); minikit loop indexes Game.level_save[level] with a level local read after the area_save increment instead of a cached LEVELSAVE pointer (9 to 3); true hero percent if tests the flag == 0 first as in Android (3 same but block order now matches); no change: u64 total local for the 4000000000 test; worse: completed_episode hoisted to function scope (4 or 5); worse: wrapping the rest of the function in if status_flags == 2 with the reset in the else (7),left: register allocation only. Ours keeps a zero constant register (ebp) through the whole function where retail drops its zero register (ebx) once area is loaded and keeps -1 in ebp instead; the extra retail branch is the u64 >= 4000000000 test done as cmp hi with a zero register (ja jb jae) where ours folds it to jne. Look for a source difference that shifts zero versus -1 constant weight
 0x004857d0,AddStatusMiniKitParts,,
-0x00487270,?TakeOver_SetAction@@YAXPAUgameobject_s@@0@Z,,
+0x00487270,?TakeOver_SetAction@@YAXPAUgameobject_s@@0@Z,"trooper cannon choice as a ternary and as if/else: 99.88 to 94.88 (setne / add eax, 0C1h)","Only two jump targets differ (whyline shows none): the HEAVYREPEATINGCANNON and BIGGUN tests jump to the TROOPERCANNON arm's action = ACTION_RIDE7 block in retail (je +105h) and to the STAP2 arm's identical block in ours (+115h). VC8 cross-jumped the shared RIDE7 tail into another block, so the RIDE7 assignments were not three separate equal statements in retail"
 0x00487ca0,TagCharacter,,
 0x00488770,TakeOverCode,,
 0x00489150,MakeFreePlayModelList,,
@@ -553,7 +553,7 @@ address,name,tried,lead
 0x007459a0,?BuildPrecompiledShader@ShaderManagerHLSL@@QAEXHHPBDH0H@Z,,
 0x007469b0,?IsNumericToken@ShaderCompilerDictionary@@QAE_NPBD@Z,,
 0x00747970,?EmitAttribute@ShaderCompilerDictionary@@QAEXPAUShaderCompilerBufferAllocator@@@Z,,
-0x00748db0,?Generate@ShaderBuilderGen@@QAEXPAUPC_SHADER_MATERIAL_FILTER@@PAUShaderCompilerBufferAllocator@@1@Z,,
+0x00748db0,?Generate@ShaderBuilderGen@@QAEXPAUPC_SHADER_MATERIAL_FILTER@@PAUShaderCompilerBufferAllocator@@1@Z,,"Only vertex->data[vertex->length] = 0: retail takes length as the base (mov eax, [edi+4] / mov ecx, [edi]), ours data (U1 key order of two loaded fields). The two terminate blocks are ShaderCompilerBufferAllocator::TerminatedText with AppendChar inlined; both are exact out-of-line in CRC16.cpp, so retail had them visible to this unit (inline in the header with a non-inlined use keeping the CRC16.cpp copies) or the entry count before the store differs"
 0x00749620,?Configure@ShaderBuilderGen@@UAEXPAUPC_SHADER_MATERIAL_FILTER@@PAUShaderCompilerDictionary@@@Z,,
 0x0074ab70,?Next@ShaderLexicalReader@@QAE_NPAUShaderCompilerBufferAllocator@@PAHPAUShaderLexicalSlice@@@Z,,
 0x0074ca70,?ParseDeclaration@ShaderCompilerParser@@QAEXPAUShaderCompilerBufferAllocator@@PAH@Z,,
