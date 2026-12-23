@@ -125,6 +125,12 @@ The allocator runs before identical code is merged, and its counts are those of 
   same.
 - A strength-reduced index (`p->entries[i]` turned into an offset that advances by the element size) is
   no reference to `i`: only the increment and the loop test count for it.
+- **An assignment written in two arms counts twice too, and lowers the benefit.** `CharConfig_ConfigureAll`:
+  retail keeps `pak` in its stack slot, ours gave a piece of it `ESI` with a benefit of 2. With
+  `if (CHARPAK != 0 && permanent != 0) { pak = load; } else { pak = NULL; }` written as nested `if`s, each
+  with its own `pak = NULL;`, the piece gets no register and the function is exact, tail merges included.
+  VC8 merges the two clears afterwards, so only the registers show the second one. Look for it when a
+  value that has a default is in a register in ours and in memory in retail.
 
 ### `EBX` against `EBP`: the byte constant
 
@@ -300,6 +306,13 @@ the body (`&spinner->arms[arm_index].matrix`); VC8's strength reduction then put
 preheader behind the test. A cursor assigned before the `for` and stepped in its header is computed
 in front of the test and changes which register the parameter gets (`GizSpinner_Draw`, exact). Scan:
 `/tmp/claude-0/wt1-scripts/r86/cscan.py` (preheader instructions ours has in front of the guard).
+
+**A member's address kept in a register (`lea edx, [eax+0x78]`, then `[edx]`) for no visible reason.** Ours
+folds it into `[eax+0x78]` at each use. The base was two variables with one value: a list head that is
+changed later, and a copy of it taken in front of the first access. `RippleAlloc` is exact with
+`node = next_free;` followed by the unlink written on `next_free` (`next_free->next->previous = ...;
+next_free = next_free->next;`) and the insert written on `node`. With one variable for both, or with the
+copy taken at the declaration, the address is folded.
 
 ### Where a parameter is loaded (round 75)
 
