@@ -3102,8 +3102,6 @@ extern "C" {
                                            f32 duration, NUMTX *emitter_orientation, NUMTX *particle_orientation, u16 render_priority,
                                            i8 timed_flags) {
         DEBRIS_INFO *effect;
-        NUVEC clipped_position;
-
         f32 thinning;
         f32 emission_interval;
         f32 rate;
@@ -3140,12 +3138,13 @@ extern "C" {
             return;
         }
         if (DEBRIS_DRAW_PANEL != effect->time_group) {
-            NUVEC extent;
-            clipped_position.x = position->x;
-            clipped_position.y = position->y;
-            clipped_position.z = position->z;
+            NUVEC4 clip_position;
+            NUVEC4 extent;
+            clip_position.x = position->x;
+            clip_position.y = position->y;
+            clip_position.z = position->z;
             extent.x = extent.y = extent.z = 1.0f;
-            if (NuCameraClipTestExtentsAxisAligned(&clipped_position, &extent, effect->clip_extent) == 0) {
+            if (NuCameraClipTestExtentsAxisAligned(&clip_position.xyz, &extent.xyz, effect->clip_extent) == 0) {
                 return;
             }
         }
@@ -3168,7 +3167,6 @@ extern "C" {
         }
         end_time = now + duration;
         emission_epoch = ((f32)(i32)TerrainDivideNonzeroPC(now, emission_interval)) * emission_interval;
-        emission_time = emission_epoch + emission_interval;
         emission_count = 0;
         next_emission_time = emission_epoch + emission_interval;
         i = 0;
@@ -3300,6 +3298,7 @@ extern "C" {
         }
         DebrisEmitterOrientationMtx(effect->particle_keys[particle_key_slot], emitter_orientation);
         key->emission_epoch = emission_epoch;
+        emission_time = emission_epoch + emission_interval;
         i = 0;
         while (emission_time <= end_time) {
             if (++i >= 100) {
@@ -3335,8 +3334,8 @@ extern "C" {
                 }
             }
         }
-        if (key->allocated_chunk_count == key->controlled_chunk_count) {
-            last_chunk = key->particle_chunks[key->controlled_chunk_count - 1];
+        if (key->controlled_chunk_count == key->allocated_chunk_count) {
+            last_chunk = key->particle_chunks[key->allocated_chunk_count - 1];
             stack = &debris_chunk_control_stack[panel_time];
             for (control = *stack; control != NULL; control = control->next) {
                 if (control->particle_chunk == last_chunk) {
