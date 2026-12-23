@@ -3096,7 +3096,7 @@ void InitGameAfterConfig(void) {
                 }
             }
         }
-        if ((u8)area->cheat != 0xff) {
+        if (area->cheat != -1) {
             Cheat_SetArea(area->cheat, area_id);
         }
     }
@@ -3422,8 +3422,14 @@ void InitGameAfterConfig(void) {
     GizBuildit_AutoBuildPosFn = GizBuildit_AutoBuildPos_Game;
     Fighting_WeaponInActionFn = Fighting_WeaponInAction_Game;
     Fighting_WeaponOutActionFn = Fighting_WeaponOutAction_Game;
-    LEGOOBJ_FLOORTARGET = 0x55;
-    LEGOOBJ_GRAPPLE_HOOK = 0x3d;
+    /* Each game sets its own object ids; both use the same values here. */
+    if (StartupGameFlag1 != 0) {
+        LEGOOBJ_FLOORTARGET = 0x55;
+        LEGOOBJ_GRAPPLE_HOOK = 0x3d;
+    } else {
+        LEGOOBJ_FLOORTARGET = 0x55;
+        LEGOOBJ_GRAPPLE_HOOK = 0x3d;
+    }
     Slam_GetDebrisFn = Slam_GetDebris_Game;
     IsWearingBackPackFn = IsWearingBackPack_Game;
     Grass_Available = 1;
