@@ -15783,36 +15783,34 @@ extern "C" {
 
     void TerrainImpact(NUVEC *position, NUVEC *movement, u8 *hit_flags) {
         f32 walkable_normal_y = 0.0f;
-        TERRAIN_TRACK_SLOT *track;
         TerrainMoveImpactData();
 
-        TerrainQuery_s *query = TerI;
-        if (query->hit_type != TERRAIN_HIT_TYPE_NONE) {
-            TERRAIN_POLYGON_INFO *surface = query->surface;
+        if (TerI->hit_type != TERRAIN_HIT_TYPE_NONE) {
+            TERRAIN_POLYGON_INFO *surface = TerI->surface;
             if (surface != NULL) {
-                walkable_normal_y = query->movement_normal.x * surface->normals[0].x + query->movement_normal.y * surface->normals[0].y +
-                                    query->movement_normal.z * surface->normals[0].z;
+                walkable_normal_y = TerI->movement_normal.x * surface->normals[0].x + TerI->movement_normal.y * surface->normals[0].y +
+                                    TerI->movement_normal.z * surface->normals[0].z;
             } else {
                 walkable_normal_y = 0.707f;
             }
 
-            if ((query->terrain_group_index != -1 &&
-                 CurrentTerrain->groups[query->terrain_group_index].chunk_type == TERRAIN_CHUNK_GROUP_SECONDARY)) {
-                if ((query->hit_type & TERRAIN_HIT_TYPE_CLASS_MASK) > TERRAIN_HIT_TYPE_FACE && walkable_normal_y < (f64)0.95f) {
+            if ((TerI->terrain_group_index != -1 &&
+                 CurrentTerrain->groups[TerI->terrain_group_index].chunk_type == TERRAIN_CHUNK_GROUP_SECONDARY)) {
+                if ((TerI->hit_type & TERRAIN_HIT_TYPE_CLASS_MASK) > TERRAIN_HIT_TYPE_FACE && walkable_normal_y < 0.95f) {
                     walkable_normal_y = 0.98f;
                 } else {
                     walkable_normal_y = 0.707f;
                 }
-            } else if (query->shape_adjusted != 0) {
+            } else if (TerI->shape_adjusted != 0) {
                 walkable_normal_y = 1.1f;
             } else {
                 walkable_normal_y = -1.1f;
             }
 
-            if (query->terrain_group_index >= 0 &&
+            if (TerI->terrain_group_index >= 0 &&
                 (surface->normal_flags & TERRAIN_SURFACE_CLASS_MASK) == TERRAIN_SURFACE_CLASS_WALL_OVERRIDE) {
-                query->position.x += query->movement_normal.x * (f64)0.0015f;
-                query->position.z += query->movement_normal.z * (f64)0.0015f;
+                TerI->position.x += TerI->movement_normal.x * 0.0015f;
+                TerI->position.z += TerI->movement_normal.z * 0.0015f;
                 walkable_normal_y = 1.1f;
             }
             if (wallover != 0.0f) {
@@ -15820,84 +15818,80 @@ extern "C" {
             }
         }
 
-        switch (query->hit_type) {
+        switch (TerI->hit_type) {
             case TERRAIN_HIT_TYPE_NONE:
                 hit_flags[0] = 0;
-                position->x = query->movement.x + query->position.x;
-                position->y = (query->movement.y + query->position.y) * query->object_scale - query->collision_radius * query->object_scale;
-                position->z = query->movement.z + query->position.z;
-                query->flags &= ~TERRAIN_QUERY_FLAG_PREVIOUS_NORMAL;
+                position->x = TerI->movement.x + TerI->position.x;
+                position->y = (TerI->movement.y + TerI->position.y) * TerI->object_scale - TerI->collision_radius * TerI->object_scale;
+                position->z = TerI->movement.z + TerI->position.z;
+                TerI->flags &= ~TERRAIN_QUERY_FLAG_PREVIOUS_NORMAL;
                 break;
             case TERRAIN_HIT_TYPE_CYLINDER:
             case TERRAIN_HIT_TYPE_VERTEX:
             case TERRAIN_HIT_TYPE_SPHERE:
-                if (!(query->terrain_group_index >= 0 &&
-                      (query->surface->normal_flags & TERRAIN_SURFACE_CLASS_MASK) == TERRAIN_SURFACE_CLASS_WALL_OVERRIDE)) {
+                if (!(TerI->terrain_group_index >= 0 &&
+                      (TerI->surface->normal_flags & TERRAIN_SURFACE_CLASS_MASK) == TERRAIN_SURFACE_CLASS_WALL_OVERRIDE)) {
                     walkable_normal_y = 0.707f;
                 }
                 // Fall through to the shared first-normal response.
             case TERRAIN_HIT_TYPE_FACE: {
-                query->hit_time -= query->separation_epsilon;
-                if (query->hit_time < 0.0f) {
-                    query->hit_time = 0.0f;
+                TerI->hit_time -= TerI->separation_epsilon;
+                if (TerI->hit_time < 0.0f) {
+                    TerI->hit_time = 0.0f;
                 }
 
-                const f64 travelled_x = query->movement.x * query->hit_time;
-                query->position.x += travelled_x;
-                const f64 travelled_y = query->movement.y * query->hit_time;
-                query->position.y += travelled_y;
-                const f64 travelled_z = query->movement.z * query->hit_time;
-                query->position.z += travelled_z;
-                query->movement.x -= travelled_x;
-                query->movement.y -= travelled_y;
-                query->movement.z -= travelled_z;
+                TerI->position.x += TerI->movement.x * TerI->hit_time;
+                TerI->position.y += TerI->movement.y * TerI->hit_time;
+                TerI->position.z += TerI->movement.z * TerI->hit_time;
+                TerI->movement.x -= TerI->movement.x * TerI->hit_time;
+                TerI->movement.y -= TerI->movement.y * TerI->hit_time;
+                TerI->movement.z -= TerI->movement.z * TerI->hit_time;
 
-                if (query->impact_normal.y < walkable_normal_y) {
+                if (TerI->impact_normal.y < walkable_normal_y) {
                     hit_flags[0] = 0;
                     terrhitflags |= TERRAIN_IMPACT_RESULT_WALL;
-                    if (!(query->terrain_group_index != -1 &&
-                          CurrentTerrain->groups[query->terrain_group_index].chunk_type == TERRAIN_CHUNK_GROUP_SECONDARY)) {
+                    if (!(TerI->terrain_group_index != -1 &&
+                          CurrentTerrain->groups[TerI->terrain_group_index].chunk_type == TERRAIN_CHUNK_GROUP_SECONDARY)) {
                         terrhitflags |= TERRAIN_IMPACT_RESULT_STATIC_WALL;
                     }
 
-                    query->position.x += query->movement_normal.x * (f64)0.0006f;
-                    query->position.z += query->movement_normal.z * (f64)0.0006f;
-                    query->movement.x += query->movement_normal.x * (f64)0.0006f;
-                    query->movement.z += query->movement_normal.z * (f64)0.0006f;
-                    movement->x += query->movement_normal.x * (f64)0.0009f;
-                    movement->z += query->movement_normal.z * (f64)0.0009f;
+                    TerI->position.x += TerI->movement_normal.x * 0.0006f;
+                    TerI->position.z += TerI->movement_normal.z * 0.0006f;
+                    TerI->movement.x += TerI->movement_normal.x * 0.0006f;
+                    TerI->movement.z += TerI->movement_normal.z * 0.0006f;
+                    movement->x += TerI->movement_normal.x * 0.0009f;
+                    movement->z += TerI->movement_normal.z * 0.0009f;
 
-                    FullDeflect(&query->movement_normal, &query->movement, &query->movement);
-                    FullDeflectSmallY(&query->impact_normal, movement, movement);
+                    FullDeflect(&TerI->movement_normal, &TerI->movement, &TerI->movement);
+                    FullDeflectSmallY(&TerI->impact_normal, movement, movement);
 
-                    track = CurTrackInfo;
-                    if (track == NULL) {
-                        track = AllocTerrId();
-                        CurTrackInfo = track;
-                        track->id = query->hit_flags;
-                        track->flags = TERRAIN_TRACK_FLAG_NONE;
-                        track->platform_index = 0;
-                        track->platform_contact_state = TERRAIN_TRACK_CONTACT_NONE;
+                    if (CurTrackInfo == NULL) {
+                        CurTrackInfo = AllocTerrId();
+                        CurTrackInfo->id = TerI->hit_flags;
+                        CurTrackInfo->flags = TERRAIN_TRACK_FLAG_NONE;
+                        CurTrackInfo->platform_index = 0;
+                        CurTrackInfo->platform_contact_state = TERRAIN_TRACK_CONTACT_NONE;
                     }
-                    track->wall_contact_state = TERRAIN_TRACK_CONTACT_ACTIVE;
-                    track->impact_normal = query->impact_normal;
-                    TerrWallNorm = query->impact_normal;
+                    CurTrackInfo->wall_contact_state = TERRAIN_TRACK_CONTACT_ACTIVE;
+                    CurTrackInfo->impact_normal = TerI->impact_normal;
+                    TerrWallNorm = TerI->impact_normal;
+                    TerI->flags &= ~TERRAIN_QUERY_FLAG_PREVIOUS_NORMAL;
                 } else {
-                    FullDeflect(&query->movement_normal, &query->movement, &query->movement);
-                    FullDeflect(&query->impact_normal, movement, movement);
+                    FullDeflect(&TerI->movement_normal, &TerI->movement, &TerI->movement);
+                    FullDeflect(&TerI->impact_normal, movement, movement);
 
                     terrhitflags |= TERRAIN_IMPACT_RESULT_GROUND;
                     hit_flags[0] = 1;
                     hit_flags[1] = 1;
-                    query->position.y += query->movement_normal.y * (f64)0.0003f;
+                    TerI->position.y += TerI->movement_normal.y * 0.0003f;
 
-                    if ((query->terrain_group_index != -1 &&
-                         CurrentTerrain->groups[query->terrain_group_index].chunk_type == TERRAIN_CHUNK_GROUP_SECONDARY)) {
-                        CurrentTerrain->platforms[CurrentTerrain->groups[query->terrain_group_index].scene_index].flags |=
+                    if ((TerI->terrain_group_index != -1 &&
+                         CurrentTerrain->groups[TerI->terrain_group_index].chunk_type == TERRAIN_CHUNK_GROUP_SECONDARY)) {
+                        CurrentTerrain->platforms[CurrentTerrain->groups[TerI->terrain_group_index].scene_index].flags |=
                             TERRAIN_PLATFORM_FLAG_COLLIDED;
                     }
+                    TerI->flags &= ~TERRAIN_QUERY_FLAG_PREVIOUS_NORMAL;
                 }
-                query->flags &= ~TERRAIN_QUERY_FLAG_PREVIOUS_NORMAL;
                 break;
             }
             case TERRAIN_HIT_TYPE_SECOND_NORMAL | TERRAIN_HIT_TYPE_CYLINDER:
@@ -15906,13 +15900,13 @@ extern "C" {
                 walkable_normal_y = 0.707f;
                 // Fall through to the shared second-normal response.
             case TERRAIN_HIT_TYPE_SECOND_NORMAL | TERRAIN_HIT_TYPE_FACE: {
-                NUVEC response_normal = query->movement_normal;
-                if ((query->flags & TERRAIN_QUERY_FLAG_PREVIOUS_NORMAL) != 0) {
-                    if (response_normal.x * query->previous_movement_normal.x + response_normal.y * query->previous_movement_normal.y +
-                            response_normal.z * query->previous_movement_normal.z <
+                NUVEC response_normal = TerI->movement_normal;
+                if ((TerI->flags & TERRAIN_QUERY_FLAG_PREVIOUS_NORMAL) != 0) {
+                    if (response_normal.x * TerI->previous_movement_normal.x + response_normal.y * TerI->previous_movement_normal.y +
+                            response_normal.z * TerI->previous_movement_normal.z <
                         0.0) {
                         NUVEC corrected_normal;
-                        FullDeflect(&response_normal, &query->previous_movement_normal, &corrected_normal);
+                        FullDeflect(&response_normal, &TerI->previous_movement_normal, &corrected_normal);
                         const f32 correction_alignment = corrected_normal.x * response_normal.x + corrected_normal.y * response_normal.y +
                                                          corrected_normal.z * response_normal.z;
                         if (correction_alignment > 0.25f) {
@@ -15923,68 +15917,66 @@ extern "C" {
                     }
                 }
 
-                if (query->impact_normal.y < walkable_normal_y) {
-                    const f64 contact_push = (f64)0.0035f - query->unclamped_hit_time * (f64)1.05f;
-                    query->position.x += response_normal.x * contact_push;
-                    query->position.y += response_normal.y * contact_push;
-                    query->position.z += response_normal.z * contact_push;
-                    const f64 movement_push = (f64)0.0035f - query->unclamped_hit_time * (f64)0.35f;
-                    query->movement.x += response_normal.x * movement_push;
-                    query->movement.y += response_normal.y * movement_push;
-                    query->movement.z += response_normal.z * movement_push;
+                if (TerI->impact_normal.y < walkable_normal_y) {
+                    const f64 contact_push = 0.0035f - TerI->unclamped_hit_time * 1.05f;
+                    TerI->position.x += response_normal.x * contact_push;
+                    TerI->position.y += response_normal.y * contact_push;
+                    TerI->position.z += response_normal.z * contact_push;
+                    const f64 movement_push = 0.0035f - TerI->unclamped_hit_time * 0.35f;
+                    TerI->movement.x += response_normal.x * movement_push;
+                    TerI->movement.y += response_normal.y * movement_push;
+                    TerI->movement.z += response_normal.z * movement_push;
                     hit_flags[0] = 1;
 
-                    FullDeflect(&response_normal, &query->movement, &query->movement);
-                    FullDeflectSmallY(&query->impact_normal, movement, movement);
+                    FullDeflect(&response_normal, &TerI->movement, &TerI->movement);
+                    FullDeflectSmallY(&TerI->impact_normal, movement, movement);
 
-                    track = CurTrackInfo;
-                    if (track == NULL) {
-                        track = AllocTerrId();
-                        CurTrackInfo = track;
-                        track->id = query->hit_flags;
-                        track->flags = TERRAIN_TRACK_FLAG_NONE;
-                        track->platform_index = 0;
-                        track->platform_contact_state = TERRAIN_TRACK_CONTACT_NONE;
+                    if (CurTrackInfo == NULL) {
+                        CurTrackInfo = AllocTerrId();
+                        CurTrackInfo->id = TerI->hit_flags;
+                        CurTrackInfo->flags = TERRAIN_TRACK_FLAG_NONE;
+                        CurTrackInfo->platform_index = 0;
+                        CurTrackInfo->platform_contact_state = TERRAIN_TRACK_CONTACT_NONE;
                     }
-                    track->wall_contact_state = TERRAIN_TRACK_CONTACT_ACTIVE;
-                    track->impact_normal = query->impact_normal;
+                    CurTrackInfo->wall_contact_state = TERRAIN_TRACK_CONTACT_ACTIVE;
+                    CurTrackInfo->impact_normal = TerI->impact_normal;
                 } else {
-                    const f64 contact_push = (f64)0.0035f - query->unclamped_hit_time * (f64)1.05f;
-                    query->position.x += response_normal.x * contact_push;
-                    query->position.y += response_normal.y * contact_push;
-                    query->position.z += response_normal.z * contact_push;
-                    query->position.y += response_normal.y * (f64)0.01f;
-                    query->movement.y += response_normal.y * (f64)0.01f;
+                    const f64 contact_push = 0.0035f - TerI->unclamped_hit_time * 1.05f;
+                    TerI->position.x += response_normal.x * contact_push;
+                    TerI->position.y += response_normal.y * contact_push;
+                    TerI->position.z += response_normal.z * contact_push;
+                    TerI->position.y += response_normal.y * 0.01f;
+                    TerI->movement.y += response_normal.y * 0.01f;
 
-                    FullDeflect(&response_normal, &query->movement, &query->movement);
-                    FullDeflect(&query->impact_normal, movement, movement);
+                    FullDeflect(&response_normal, &TerI->movement, &TerI->movement);
+                    FullDeflect(&TerI->impact_normal, movement, movement);
                 }
-                query->flags |= TERRAIN_QUERY_FLAG_PREVIOUS_NORMAL;
-                query->previous_movement_normal = query->movement_normal;
+                TerI->flags |= TERRAIN_QUERY_FLAG_PREVIOUS_NORMAL;
+                TerI->previous_movement_normal = TerI->movement_normal;
                 break;
             }
         }
 
-        if (query->hit_type != TERRAIN_HIT_TYPE_NONE && query->hit_type < TERRAIN_HIT_TYPE_SECOND_NORMAL &&
-            (query->terrain_group_index != -1 &&
-             CurrentTerrain->groups[query->terrain_group_index].chunk_type == TERRAIN_CHUNK_GROUP_SECONDARY) &&
-            query->impact_normal.y >= walkable_normal_y) {
-            PlatformConnect(reinterpret_cast<char *>(query->hit_flags), &query->movement, movement,
-                            CurrentTerrain->groups[query->terrain_group_index].scene_index);
+        if (TerI->hit_type != TERRAIN_HIT_TYPE_NONE && TerI->hit_type < TERRAIN_HIT_TYPE_SECOND_NORMAL &&
+            (TerI->terrain_group_index != -1 &&
+             CurrentTerrain->groups[TerI->terrain_group_index].chunk_type == TERRAIN_CHUNK_GROUP_SECONDARY) &&
+            TerI->impact_normal.y >= walkable_normal_y) {
+            PlatformConnect(reinterpret_cast<char *>(TerI->hit_flags), &TerI->movement, movement,
+                            CurrentTerrain->groups[TerI->terrain_group_index].scene_index);
         }
 
-        if (TerImpactData != NULL && *TerImpactDataCount < TerImpactDataMax && query->hit_type != TERRAIN_HIT_TYPE_NONE) {
+        if (TerImpactData != NULL && *TerImpactDataCount < TerImpactDataMax && TerI->hit_type != TERRAIN_HIT_TYPE_NONE) {
             TERRAIN_IMPACT_RECORD *records = static_cast<TERRAIN_IMPACT_RECORD *>(TerImpactData);
             i32 *count = TerImpactDataCount;
-            records[*count].position.x = query->position.x - query->movement_normal.x * query->collision_radius;
-            records[*count].position.y = (query->position.y - query->movement_normal.y * query->collision_radius) * query->object_scale;
-            records[*count].position.z = query->position.z - query->movement_normal.z * query->collision_radius;
-            records[*count].normal = query->movement_normal;
-            if (query->surface != NULL) {
-                records[*count].material[0] = query->surface->material[0];
-                records[*count].material[1] = query->surface->material[1];
-                records[*count].flags = query->surface->flags;
-                records[*count].normal_flags = query->surface->normal_flags;
+            records[*count].position.x = TerI->position.x - TerI->movement_normal.x * TerI->collision_radius;
+            records[*count].position.y = (TerI->position.y - TerI->movement_normal.y * TerI->collision_radius) * TerI->object_scale;
+            records[*count].position.z = TerI->position.z - TerI->movement_normal.z * TerI->collision_radius;
+            records[*count].normal = TerI->movement_normal;
+            if (TerI->surface != NULL) {
+                records[*count].material[0] = TerI->surface->material[0];
+                records[*count].material[1] = TerI->surface->material[1];
+                records[*count].flags = TerI->surface->flags;
+                records[*count].normal_flags = TerI->surface->normal_flags;
             } else if (TerrWallInfo != 0) {
                 records[*count].material[0] = TerrWallTab[0];
                 records[*count].material[1] = TerrWallTab[1];
