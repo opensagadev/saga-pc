@@ -2367,6 +2367,7 @@ extern "C" void PostBlur7x7High(GRAPHICS_RENDER_TEXTURE *source, i32 source_lod,
 extern "C" void PostBlur7x7Direct(GRAPHICS_RENDER_TEXTURE *source, i32 source_lod, GRAPHICS_RENDER_TEXTURE *textures, i32 first_lod,
                                   i32 iterations, i32 levels, bool mip_chain, f32 radius, POST_SHADER_PROGRAM *program) {
     f32 offset = 0.0f;
+    f64 horizontal_step = 1.0;
     NuShaderProgramMakeCurrent(program);
     for (i32 lod = 0; lod < levels; ++lod) {
         GRAPHICS_RENDER_TEXTURE *input;
@@ -2393,13 +2394,13 @@ extern "C" void PostBlur7x7Direct(GRAPHICS_RENDER_TEXTURE *source, i32 source_lo
             NUVEC4 vertical[7];
             OccluderVertexSet(&horizontal[0], dx * offset, 0, .34f, 0);
             OccluderVertexSet(&vertical[0], 0, dy * offset, .34f, 0);
-            OccluderVertexSet(&horizontal[1], dx, 0, .18f, 0);
+            OccluderVertexSet(&horizontal[1], (f32)(dx * horizontal_step), 0, .18f, 0);
             OccluderVertexSet(&vertical[1], 0, dy, .18f, 0);
             OccluderVertexSet(&horizontal[2], (f32)(dx * 2.0), 0, .10f, 0);
             OccluderVertexSet(&vertical[2], 0, (f32)(dy * 2.0), .10f, 0);
             OccluderVertexSet(&horizontal[3], (f32)(dx * 3.0), 0, .05f, 0);
             OccluderVertexSet(&vertical[3], 0, (f32)(dy * 3.0), .05f, 0);
-            OccluderVertexSet(&horizontal[4], (f32) - (dx * (offset + 1.0)), 0, .18f, 0);
+            OccluderVertexSet(&horizontal[4], (f32) - (dx * (offset + horizontal_step)), 0, .18f, 0);
             OccluderVertexSet(&vertical[4], 0, (f32) - (dy * (offset + 1.0)), .18f, 0);
             OccluderVertexSet(&horizontal[5], (f32) - (dx * 2.0), 0, .10f, 0);
             OccluderVertexSet(&vertical[5], 0, (f32) - (dy * 2.0), .10f, 0);
