@@ -11136,13 +11136,10 @@ extern "C" {
 
     void *TerrainInitEx(i32 level_num, void *buf, void *buf_end, i32 options, char *path, void *gscn, i32 scene_id, u32 max_group_indices,
                         u32 max_groups, u32 max_platforms) {
-        i32 level;
-        i32 group_index;
-        i32 reset_cell;
+        i32 i;
         i32 platform_index;
         i32 slot;
         i32 shape_index;
-        i32 vector_index;
         i32 cell_index;
         i32 object_index;
         VARIPTR *cursor;
@@ -11167,20 +11164,14 @@ extern "C" {
         f32 radius_squared;
         TERRAIN_SKIN_STREAM *batch;
         TERRAIN_POLYGON_INFO *shape;
-        u8 legacy_material;
         f32 length_squared;
-        f32 terrain_min_x;
-        f32 terrain_min_z;
-        f32 terrain_max_x;
-        f32 terrain_max_z;
         i32 x_distance;
         i32 x_cell;
         i32 z_distance;
         i32 z_cell;
         TERRAIN_CELL *cell;
-        TERRAIN_CELL *platform_cell;
         i32 platform_count;
-        u16 scene_object_index;
+        i32 scene_object_index;
         TERRAIN_DISPLAY_OBJECT *candidate;
         i32 found;
 
@@ -11217,8 +11208,8 @@ extern "C" {
 
         terrain = (TERRSET *)(cursor->char_ptr);
         cursor->char_ptr += sizeof(TERRSET);
-        terrain->max_platforms = max_platforms;
         terrain->max_group_indices = max_group_indices;
+        terrain->max_platforms = max_platforms;
         terrain->max_groups = max_groups;
 
         terrain->groups = (TERRAIN_GROUP *)(cursor->char_ptr);
@@ -11228,20 +11219,20 @@ extern "C" {
         terrain->platforms = (TERRAIN_PLATFORM *)(cursor->char_ptr);
         cursor->char_ptr += terrain->max_platforms * sizeof(TERRAIN_PLATFORM) / 2 * 2;
 
-        for (level = 0; level < TERRAIN_INDEX_LEVEL_COUNT; ++level) {
-            terrain->index_levels[level].cache_age = 0;
-            terrain->index_levels[level].scan_words[0].shape = NULL;
+        for (i = 0; i < TERRAIN_INDEX_LEVEL_COUNT; ++i) {
+            terrain->index_levels[i].cache_age = 0;
+            terrain->index_levels[i].scan_words[0].shape = NULL;
         }
 
         memset(terrain->groups, 0, terrain->max_groups * sizeof(TERRAIN_GROUP));
         group = terrain->groups;
-        for (group_index = 0; group_index < terrain->max_groups; ++group_index, ++group) {
+        for (i = 0; i < terrain->max_groups; ++i, ++group) {
             group->chunk_type = -1;
         }
 
         /* The platform cell directly follows the 256 grid cells. */
         cell = terrain->cells;
-        for (reset_cell = 0; reset_cell < TERRAIN_CELL_RECORD_COUNT; ++reset_cell, ++cell) {
+        for (i = 0; i < TERRAIN_CELL_RECORD_COUNT; ++i, ++cell) {
             cell->group_count = 0;
         }
 
@@ -11286,7 +11277,7 @@ extern "C" {
         terrain->minimum_height = INT_MAX;
 
         group = terrain->groups;
-        for (group_index = 0; group_index < terrain->group_count; ++group_index, ++group) {
+        for (i = 0; i < terrain->group_count; ++i, ++group) {
             if (group->chunk_type != TERRAIN_CHUNK_GROUP_PRIMARY && group->chunk_type != TERRAIN_CHUNK_GROUP_SECONDARY) {
                 continue;
             }
@@ -11301,15 +11292,15 @@ extern "C" {
 
             batch = group->data;
             while (batch->header.kind >= 0) {
+                shape_index = batch->header.count;
                 shape = batch->polygons;
-                for (shape_index = batch->header.count; shape_index > 0; --shape_index, ++shape) {
+                for (; shape_index > 0; --shape_index, ++shape) {
                     NuVecCheckForSNANs(&shape->normals[0]);
                     NuVecCheckForSNANs(&shape->normals[1]);
 
                     if (shape->material[1] > 0xef) {
-                        legacy_material = shape->material[1];
+                        shape->normal_flags |= (shape->material[1] - 0xef) * 4;
                         shape->material[1] = 0;
-                        shape->normal_flags |= (u8)(legacy_material * 4 + 0x44);
                     }
 
                     if (shape->material[0] == 0xff) {
@@ -11406,13 +11397,13 @@ extern "C" {
             ++terraincnt;
         }
 
-        terrain_min_x = kBoundsMaximum;
-        terrain_min_z = kBoundsMaximum;
-        terrain_max_z = kBoundsMinimum;
-        terrain_max_x = kBoundsMinimum;
+        min_x = kBoundsMaximum;
+        min_z = kBoundsMaximum;
+        max_x = kBoundsMinimum;
+        max_z = kBoundsMinimum;
 
         group = terrain->groups;
-        for (group_index = 0; group_index < terrain->group_count; ++group_index, ++group) {
+        for (i = 0; i < terrain->group_count; ++i, ++group) {
             if (group->chunk_type != TERRAIN_CHUNK_GROUP_PRIMARY) {
                 continue;
             }
@@ -11420,17 +11411,17 @@ extern "C" {
             batch = group->data;
             while (0 <= batch->header.kind) {
                 shape_index = batch->header.count;
-                if (batch->header.min_x + group->origin.x < terrain_min_x) {
-                    terrain_min_x = batch->header.min_x + group->origin.x;
+                if (batch->header.min_x + group->origin.x < min_x) {
+                    min_x = batch->header.min_x + group->origin.x;
                 }
-                if (batch->header.max_x + group->origin.x > terrain_max_x) {
-                    terrain_max_x = batch->header.max_x + group->origin.x;
+                if (batch->header.max_x + group->origin.x > max_x) {
+                    max_x = batch->header.max_x + group->origin.x;
                 }
-                if (batch->header.min_z + group->origin.z < terrain_min_z) {
-                    terrain_min_z = batch->header.min_z + group->origin.z;
+                if (batch->header.min_z + group->origin.z < min_z) {
+                    min_z = batch->header.min_z + group->origin.z;
                 }
-                if (batch->header.max_z + group->origin.z > terrain_max_z) {
-                    terrain_max_z = batch->header.max_z + group->origin.z;
+                if (batch->header.max_z + group->origin.z > max_z) {
+                    max_z = batch->header.max_z + group->origin.z;
                 }
 
                 batch = (TERRAIN_SKIN_STREAM *)(batch->polygons + shape_index);
@@ -11439,51 +11430,51 @@ extern "C" {
 
         terrain->group_index_count = 0;
         group = terrain->groups;
-        for (group_index = 0; group_index < terrain->group_count; ++group_index, ++group) {
+        for (i = 0; i < terrain->group_count; ++group, ++i) {
             if (group->chunk_type != TERRAIN_CHUNK_GROUP_PRIMARY) {
                 continue;
             }
 
-            group_min_x[group_index] = kBoundsMaximum;
-            group_min_z[group_index] = kBoundsMaximum;
-            group_max_x[group_index] = kBoundsMinimum;
-            group_max_z[group_index] = kBoundsMinimum;
             batch = group->data;
+            group_min_x[i] = kBoundsMaximum;
+            group_min_z[i] = kBoundsMaximum;
+            group_max_x[i] = kBoundsMinimum;
+            group_max_z[i] = kBoundsMinimum;
             while (batch->header.kind >= 0) {
                 shape_index = batch->header.count;
-                if (batch->header.min_x + group->origin.x < group_min_x[group_index]) {
-                    group_min_x[group_index] = batch->header.min_x + group->origin.x;
+                if (batch->header.min_x + group->origin.x < group_min_x[i]) {
+                    group_min_x[i] = batch->header.min_x + group->origin.x;
                 }
-                if (batch->header.max_x + group->origin.x > group_max_x[group_index]) {
-                    group_max_x[group_index] = batch->header.max_x + group->origin.x;
+                if (batch->header.max_x + group->origin.x > group_max_x[i]) {
+                    group_max_x[i] = batch->header.max_x + group->origin.x;
                 }
-                if (batch->header.min_z + group->origin.z < group_min_z[group_index]) {
-                    group_min_z[group_index] = batch->header.min_z + group->origin.z;
+                if (batch->header.min_z + group->origin.z < group_min_z[i]) {
+                    group_min_z[i] = batch->header.min_z + group->origin.z;
                 }
-                if (batch->header.max_z + group->origin.z > group_max_z[group_index]) {
-                    group_max_z[group_index] = batch->header.max_z + group->origin.z;
+                if (batch->header.max_z + group->origin.z > group_max_z[i]) {
+                    group_max_z[i] = batch->header.max_z + group->origin.z;
                 }
 
                 batch = (TERRAIN_SKIN_STREAM *)(batch->polygons + shape_index);
             }
 
-            x_distance = (i32)((group_max_x[group_index] + group_min_x[group_index]) * 0.5f - terrain_min_x);
-            x_cell = (i32)((f32)(x_distance * TERRAIN_GRID_WIDTH) / (terrain_max_x - terrain_min_x));
+            x_distance = (i32)((group_max_x[i] + group_min_x[i]) * 0.5f - min_x);
+            x_cell = (i32)((f32)(x_distance * TERRAIN_GRID_WIDTH) / (max_x - min_x));
             if (x_cell < 0) {
                 x_cell = 0;
             } else if (x_cell > TERRAIN_GRID_WIDTH - 1) {
                 x_cell = TERRAIN_GRID_WIDTH - 1;
             }
 
-            z_distance = (i32)((group_max_z[group_index] + group_min_z[group_index]) * 0.5f - terrain_min_z);
-            z_cell = (i32)((f32)(z_distance * TERRAIN_GRID_WIDTH) / (terrain_max_z - terrain_min_z));
+            z_distance = (i32)((group_max_z[i] + group_min_z[i]) * 0.5f - min_z);
+            z_cell = (i32)((f32)(z_distance * TERRAIN_GRID_WIDTH) / (max_z - min_z));
             if (z_cell < 0) {
                 z_cell = 0;
             } else if (z_cell > TERRAIN_GRID_WIDTH - 1) {
                 z_cell = TERRAIN_GRID_WIDTH - 1;
             }
 
-            group_cells[group_index] = (i16)(z_cell * TERRAIN_GRID_WIDTH + x_cell);
+            group_cells[i] = (i16)(z_cell * TERRAIN_GRID_WIDTH + x_cell);
         }
 
         terrain->used_cell_count = 0;
@@ -11494,26 +11485,26 @@ extern "C" {
             max_x = kBoundsMinimum;
             max_z = kBoundsMinimum;
             group = terrain->groups;
-            for (group_index = 0; group_index < terrain->group_count; ++group_index, ++group) {
-                if (group_cells[group_index] != cell_index || group->chunk_type != TERRAIN_CHUNK_GROUP_PRIMARY) {
+            for (i = 0; i < terrain->group_count; ++group, ++i) {
+                if (group_cells[i] != cell_index || group->chunk_type != TERRAIN_CHUNK_GROUP_PRIMARY) {
                     continue;
                 }
 
-                if (group_min_x[group_index] < min_x) {
-                    min_x = group_min_x[group_index];
+                if (group_min_x[i] < min_x) {
+                    min_x = group_min_x[i];
                 }
-                if (group_min_z[group_index] < min_z) {
-                    min_z = group_min_z[group_index];
+                if (group_min_z[i] < min_z) {
+                    min_z = group_min_z[i];
                 }
-                if (group_max_x[group_index] > max_x) {
-                    max_x = group_max_x[group_index];
+                if (group_max_x[i] > max_x) {
+                    max_x = group_max_x[i];
                 }
-                if (group_max_z[group_index] > max_z) {
-                    max_z = group_max_z[group_index];
+                if (group_max_z[i] > max_z) {
+                    max_z = group_max_z[i];
                 }
 
                 ++terrain->cells[terrain->used_cell_count].group_count;
-                terrain->group_indices[terrain->group_index_count] = (i16)(group_index);
+                terrain->group_indices[terrain->group_index_count] = (i16)i;
                 ++terrain->group_index_count;
             }
 
@@ -11526,83 +11517,81 @@ extern "C" {
             }
         }
 
-        platform_cell = &terrain->platform_cell;
-        platform_cell->first_group = (u16)(terrain->group_index_count);
+        terrain->platform_cell.first_group = (u16)(terrain->group_index_count);
 
         group = terrain->groups;
-        for (group_index = 0; group_index < terrain->group_count; ++group_index, ++group) {
+        for (i = 0; i < terrain->group_count; ++i, ++group) {
             if (group->chunk_type != TERRAIN_CHUNK_GROUP_SECONDARY) {
                 continue;
             }
-            if (platform_count >= terrain->max_platforms) {
-                goto bad_platform;
-            }
+            if (platform_count < terrain->max_platforms) {
+                debug_index = group->scene_index;
+                if (scene != NULL && scene->object_map_present != NULL) {
+                    debug_index = scene->object_map[(u16)debug_index];
+                }
+                scene_object_index = (u16)debug_index;
+                group->scene_index = (u16)(platform_count);
+                if (scene != NULL) {
+                    if (scene->display_scene != NULL) {
+                        terrain->group_indices[terrain->group_index_count] = (i16)i;
+                        ++terrain->group_index_count;
+                        ++terrain->platform_cell.group_count;
 
-            debug_index = group->scene_index;
-            if (scene != NULL && scene->object_map_present != NULL) {
-                debug_index = scene->object_map[(u16)debug_index];
-            }
-            scene_object_index = (u16)debug_index;
-            group->scene_index = (u16)(platform_count);
-            if (scene == NULL) {
-                goto bad_platform;
-            }
+                        terrain->platforms[group->scene_index].rotating = group->platform_flags;
+                        terrain->platforms[group->scene_index].scene_object_index = scene_object_index;
+                        terrain->platforms[group->scene_index].terrain_group_index = (i16)i;
+                        terrain->platforms[group->scene_index].flags &= ~TERRAIN_PLATFORM_FLAG_DISPLAY_LIST_BACKED;
 
-            if (scene->display_scene != NULL) {
-                terrain->group_indices[terrain->group_index_count] = (i16)(group_index);
-                ++terrain->group_index_count;
-                ++platform_cell->group_count;
-
-                terrain->platforms[group->scene_index].rotating = group->platform_flags;
-                terrain->platforms[group->scene_index].scene_object_index = scene_object_index;
-                terrain->platforms[group->scene_index].terrain_group_index = (i16)(group_index);
-                terrain->platforms[group->scene_index].flags &= ~TERRAIN_PLATFORM_FLAG_DISPLAY_LIST_BACKED;
-
-                found = 0;
-                for (object_index = 0; object_index < scene->display_scene->object_count; ++object_index) {
-                    candidate = &scene->display_scene->objects[object_index];
-                    if (candidate->scene_object_index == scene_object_index) {
-                        found = 1;
-                        if (candidate->object != ((void *)(-1)) && candidate->object != NULL) {
-                            terrain->platforms[group->scene_index].scene_object = (numtx_s *)candidate->object;
-                        } else {
-                            terrain->platforms[group->scene_index].scene_object = (NUMTX *)candidate->embedded_object;
+                        found = 0;
+                        for (object_index = 0; object_index < scene->display_scene->object_count; ++object_index) {
+                            candidate = &scene->display_scene->objects[object_index];
+                            if (candidate->scene_object_index == scene_object_index) {
+                                found = 1;
+                                if (candidate->object != ((void *)(-1)) && candidate->object != NULL) {
+                                    terrain->platforms[group->scene_index].scene_object = (numtx_s *)candidate->object;
+                                } else {
+                                    terrain->platforms[group->scene_index].scene_object = (NUMTX *)candidate->embedded_object;
+                                }
+                                break;
+                            }
                         }
-                        break;
+                        if (found) {
+                            terrain->platforms[group->scene_index].instance_flags = &scene->display_scene->objects[object_index].flags;
+                            terrain->platforms[group->scene_index].flags |= TERRAIN_PLATFORM_FLAG_DISPLAY_LIST_BACKED;
+                            ++platform_count;
+                        } else {
+                            group->chunk_type = -1;
+                            TerrainDiagnosticNoOpPC(path);
+                        }
+                    } else if (scene_object_index < scene->object_count) {
+                        terrain->group_indices[terrain->group_index_count] = (i16)i;
+                        ++terrain->group_index_count;
+                        ++terrain->platform_cell.group_count;
+
+                        terrain->platforms[group->scene_index].rotating = group->platform_flags;
+                        terrain->platforms[group->scene_index].scene_object_index = scene_object_index;
+                        terrain->platforms[group->scene_index].terrain_group_index = (i16)i;
+                        terrain->platforms[group->scene_index].flags &= ~TERRAIN_PLATFORM_FLAG_DISPLAY_LIST_BACKED;
+
+                        if (scene->objects[scene_object_index].object != NULL) {
+                            terrain->platforms[group->scene_index].scene_object = (NUMTX *)scene->objects[scene_object_index].object;
+                        } else {
+                            terrain->platforms[group->scene_index].scene_object = (NUMTX *)&scene->objects[scene_object_index];
+                        }
+                        terrain->platforms[group->scene_index].instance_flags = &scene->objects[scene_object_index].flags;
+                        ++platform_count;
+                    } else {
+                        group->chunk_type = -1;
+                        TerrainDiagnosticNoOpPC(path);
                     }
-                }
-                if (!found) {
-                    goto bad_platform;
-                }
-                terrain->platforms[group->scene_index].instance_flags = &scene->display_scene->objects[object_index].flags;
-                terrain->platforms[group->scene_index].flags |= TERRAIN_PLATFORM_FLAG_DISPLAY_LIST_BACKED;
-                ++platform_count;
-            } else {
-                if (scene_object_index >= scene->object_count) {
-                    goto bad_platform;
-                }
-                terrain->group_indices[terrain->group_index_count] = (i16)(group_index);
-                ++terrain->group_index_count;
-                ++platform_cell->group_count;
-
-                terrain->platforms[group->scene_index].rotating = group->platform_flags;
-                terrain->platforms[group->scene_index].scene_object_index = scene_object_index;
-                terrain->platforms[group->scene_index].terrain_group_index = (i16)(group_index);
-                terrain->platforms[group->scene_index].flags &= ~TERRAIN_PLATFORM_FLAG_DISPLAY_LIST_BACKED;
-
-                if (scene->objects[scene_object_index].object != NULL) {
-                    terrain->platforms[group->scene_index].scene_object = (NUMTX *)scene->objects[scene_object_index].object;
                 } else {
-                    terrain->platforms[group->scene_index].scene_object = (NUMTX *)&scene->objects[scene_object_index];
+                    group->chunk_type = -1;
+                    TerrainDiagnosticNoOpPC(path);
                 }
-                terrain->platforms[group->scene_index].instance_flags = &scene->objects[scene_object_index].flags;
-                ++platform_count;
+            } else {
+                group->chunk_type = -1;
+                TerrainDiagnosticNoOpPC(path);
             }
-            continue;
-
-        bad_platform:
-            group->chunk_type = -1;
-            TerrainDiagnosticNoOpPC(path);
         }
 
         TerrShapeAdjCnt = 0;
