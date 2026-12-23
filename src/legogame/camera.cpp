@@ -1071,7 +1071,6 @@ void MoveGameCamera(GAMECAMERA *camera) {
             offset = &mode_scratch;
             (*offset).z = 0.0f;
             (*offset).x = 0.0f;
-            (*offset).y = 0.0f;
             shared_count = 0;
             for (i = 0; i < 2; ++i) {
                 if (Player[i] != NULL) {
