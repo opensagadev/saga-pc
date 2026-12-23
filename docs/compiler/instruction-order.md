@@ -113,17 +113,22 @@ merged afterwards (both forms end in one `call` and one store), so the reload is
 
 ## A field loaded twice in one block, with no store to it in between
 
-Late in a function with many different fields the compiler stops sharing loads: `movzx eax, [esi+58h]` /
-`movzx ecx, [esi+58h]` for two reads that a small function does with one load and a `mov`. What counts is the
-number of **different addresses reached through a pointer** (`object + offset`) in the whole function. More
-references to one address, globals, address-only expressions and constants do not count, and a structure copy
-counts far less than its members. Measured on `ResetPlayer` with dead extra reads in a scratch copy: from 47
-extra addresses on, a store near the end of the function (`flags_1f8`) moves to another place in the schedule,
-and from about 58 on the second table index loads `facing_angle` again. The place of the extra reads in the
-function does not matter. `MovePlayer_DIRECTIONAL` loads `movement_facing_angle` twice from the plain source, probably for
-the same reason. So do not look for a spelling of the two reads: a double load on the original's side alone
-suggests that the original named more fields than ours. `ResetPlayer` is still open: which fields is not known, and
-with the extra reads the second load stays behind the first store, where the original has it in front.
+`movzx eax, [esi+58h]` / `movzx ecx, [esi+58h]` side by side for two reads that our build does with one load and
+a `mov`: the field was the **middle of a chained assignment** earlier in the function. In `a = b = c = v;` the
+member `b` is also read as a value, and after that VC8 no longer shares two later loads of `b`, although the
+scheduler still moves both loads up over the stores between them. Loads of the outermost target `a` stay shared.
+The chain itself compiles to the same stores as separate statements.
+
+```c
+object->movement_angle = object->facing_angle = object->movement_facing_angle = (u16)starts[player_index].angle;
+...
+object->velocity.x = NuTrigTable[object->facing_angle >> 1] * object->player.speed_boost;   /* two loads */
+```
+
+`ResetPlayer` is exact with it; `MovePlayer_DIRECTIONAL` has the same double loads of `movement_facing_angle`
+from its chain in the vehicle arm. The second load frees a register for one block, which can tip a priority tie
+of two constants. A very long function (about 96 different `object + offset` addresses) also stops sharing
+loads, but there the second load stays behind the first store.
 
 ## An argument read before the other arguments of an inlined helper
 

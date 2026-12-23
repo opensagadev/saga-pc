@@ -3296,7 +3296,6 @@ void ResetPlayer(GAMEOBJECT *object, i32 reset_moves, NUVEC *position, i32 snap_
     f32 surface_y = 2000000.0f;
     i32 restore_hitpoints;
     i32 player_index;
-    u16 facing;
     PLAYER_POSITION_RECORD *starts = PlayerStart;
     if (object == NULL) {
         return;
@@ -3373,12 +3372,9 @@ void ResetPlayer(GAMEOBJECT *object, i32 reset_moves, NUVEC *position, i32 snap_
             player_index = object->object_id;
         }
         object->pitch_angle = 0;
-        facing = (u16)starts[player_index].angle;
-        object->movement_facing_angle = facing;
-        object->facing_angle = facing;
-        object->movement_angle = facing;
+        object->movement_angle = object->facing_angle = object->movement_facing_angle = (u16)starts[player_index].angle;
         object->roll_angle = 0;
-        NuVecRotateYValZ(&object->facing_direction, 1.0f, facing);
+        NuVecRotateYValZ(&object->facing_direction, 1.0f, object->facing_angle);
         object->player.current_speed_mul = 1.0f;
         object->player.current_speed_bias = 0.0f;
         CurrentStart(object, 0, 1);
@@ -3411,11 +3407,10 @@ void ResetPlayer(GAMEOBJECT *object, i32 reset_moves, NUVEC *position, i32 snap_
             object->player.vehicle_secondary_hp = 4;
         }
         if ((ResetBits & 8) != 0) {
-            player_index = object->player_index;
-            if (PlayerProgress[player_index].jump_variant != 0) {
+            if (PlayerProgress[object->player_index].jump_variant != 0) {
                 object->player.jump_variant_state = 1;
             }
-            object->player.vehicle_secondary_hp = PlayerProgress[player_index].saved_hitpoints;
+            object->player.vehicle_secondary_hp = PlayerProgress[object->player_index].saved_hitpoints;
         }
         ResetPlayerAI(object);
         object->last_safe_position = object->position;
@@ -3438,16 +3433,16 @@ void ResetPlayer(GAMEOBJECT *object, i32 reset_moves, NUVEC *position, i32 snap_
     object->flags_ef0 |= 0x80;
     object->invulnerable_timer = 0.0f;
     object->player.keep_time = 0.0f;
-    // MATCH-EXCEPTION: the original clears bit 8 as or 0x100 then xor 0x100 in a register; a plain &= ~0x100
-    // emits a memory and.
-    object->flags_1f8 |= 0x100;
-    object->flags_1f8 ^= 0x100;
-    object->player.flags_e20 |= APIOBJECT_DETONATOR_WAIT_RELEASE;
     object->player.directional_seek_multiplier = 1.0f;
     object->dead = 0;
     object->player.wall_run_state = 0;
     object->previous_floor_height = 2000000.0f;
     object->effect_flags = 0;
+    // MATCH-EXCEPTION: the original clears bit 8 as or 0x100 then xor 0x100 in a register; a plain &= ~0x100
+    // emits a memory and.
+    object->flags_1f8 |= 0x100;
+    object->flags_1f8 ^= 0x100;
+    object->player.flags_e20 |= APIOBJECT_DETONATOR_WAIT_RELEASE;
     object->player.hover_blend = 0.0f;
     object->offscreen_time = 0.0f;
     object->player.camera_screen_position.z = -1.0f;
