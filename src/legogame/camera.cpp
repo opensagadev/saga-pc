@@ -1303,11 +1303,14 @@ void MoveGameCamera(GAMECAMERA *camera) {
             camera->judder_time -= FRAMETIME;
             if (camera->judder_time > 0.0f) {
                 i32 phase;
+                f32 swing;
                 // Whole turns of the judder, in degrees.
                 i = (((i32)(camera->judder_duration / 0.333f)) + 1) * 360;
                 phase = (i32)(((camera->judder_duration - camera->judder_time) / camera->judder_duration) * ((i * 0x10000) / 360));
                 // Judder angle.
-                scratch_value = (camera->judder_time / camera->judder_duration) * ((546.0f * camera->judder_duration) * NU_SIN_LUT(phase));
+                swing = 546.0f * camera->judder_duration;
+                swing = NU_SIN_LUT(phase) * swing;
+                scratch_value = (camera->judder_time / camera->judder_duration) * swing;
                 if (camera->judder_reverse) {
                     scratch_value = -scratch_value;
                 }
