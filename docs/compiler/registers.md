@@ -651,6 +651,11 @@ address `p + offset` of the field, counted as in [x87: where the number comes fr
   `DisplayListLinkDynamicMtls`: entry 0x3ed has key 0x1fb40, above every global, and the offset is the base;
   with 17 to 20 more entries in the first table it is 0x40d, the key wraps to 0x10340, and all 14 pairs turn
   to the original's order (measured with extra statements, no source form found yet).
+  Statement forms that compile to the same code there and their price in entries: a helper that reads the
+  global struct through a pointer local instead of by name +11, one read of a member through that pointer
+  instead of by name +2, the address of a member (`&manager->dynamic_scene`) stored in place of the pointer
+  local that already holds it +1; `--x; if (x == 0)` for `if (--x == 0)`, `memcpy` for a struct assignment,
+  `<< 17` for `* 131072` and an `||` test for the negated `&&` test 0.
 
 So a swap of this kind is the same finding as a lone swapped x87 pair: the code **before** the first use
 of the pointer has 1 to 3 expressions more or fewer than retail's. The same count decides other operand
