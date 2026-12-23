@@ -9853,11 +9853,13 @@ void LevelEditor::CreateMenu() {
 i32 PropertyTool::ProcessMenu(EdInputContext &input) {
     PropertyMenuList list;
     i32 order = 0;
-    PropertyMenu *menu;
-    for (menu = menus.First(); menu != NULL; menu = menu->Next()) {
+    PropertyMenu *menu = menus.First();
+    while (menu != NULL) {
         menu->order = order++;
+        menu = menu->Next();
     }
-    for (ClassObjectListEntry *entry = theClassEditor.selected_objects.first; entry != NULL; entry = entry->Next()) {
+    ClassObjectListEntry *entry = theClassEditor.selected_objects.first;
+    while (entry != NULL) {
         ClassObject &object = *entry;
         menu = FindItemMenu(menus.First(), entry);
         if (menu != NULL) {
@@ -9870,8 +9872,10 @@ i32 PropertyTool::ProcessMenu(EdInputContext &input) {
             if (menu != NULL) {
                 menu->AddObject(object);
             } else {
-                for (PropertyMenu *other = menus.First(); other != NULL; other = other->Next()) {
+                PropertyMenu *other = menus.First();
+                while (other != NULL) {
                     ediMenuStoreMetrics(other->menu);
+                    other = other->Next();
                 }
                 menu = CreatePropertyMenu(object);
                 ediMenuRetrieveMetrics(menu->menu);
@@ -9879,6 +9883,7 @@ i32 PropertyTool::ProcessMenu(EdInputContext &input) {
                 list.InsertSorted(menu);
             }
         }
+        entry = entry->Next();
     }
     while ((menu = menus.First()) != NULL) {
         menus.Remove(menu);
