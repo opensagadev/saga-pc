@@ -867,6 +867,11 @@ from `fingerprint.py` before any register work, on a function of 2 KB or more.
 - One shared `return 0` block at the very end of a function that ours places between the arms: the arms
   set a flag and the common code sits in `if (hit != 0) { ...; return 1; } return 0;`, not behind early
   `return 0;` guards (`CollideBoltStarFighter`; the threaded flag leaves no trace).
+- The bodies of a nest of inside tests come in the order test, set, next, with every failure going to the loop
+  end, where ours, written with `continue` guards, has other x87 pairs and block ends: the tests are positive
+  and set a flag, tested once per shape (`if (facing == 0) { continue; }`). Two alternatives chosen by a side
+  value are one condition, `(side != 0 && ...) || (side == 0 && ...)`, with one store of the flag; a store in
+  each arm lets VC8 thread the later test of `side` (`NewCast` 96.6 -> 98.9, not exact).
 - Retail `add [field], -1; cmp [field], 0; je` where ours branches on the flags of the `add`: the
   decrement goes through a second pointer (`i32 *remaining = &spline->remaining; --*remaining;`) and the
   test reads the member (`ProcessFlightSpline` exact; micro test: both through the same pointer, a `u32`,
