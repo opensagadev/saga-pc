@@ -137,6 +137,24 @@ differ. `MovePlayer_DIRECTIONAL` read the object flags as `flags_1fc` and `flags
 the top of its block, as in the original, and the function is exact. Either change alone is not enough. So when
 the only difference in a very long function is a load that comes too late, read each word through one member.
 
+## A pointer and one field loaded again behind a test chain, while the next field is reused
+
+`mov edx, [esi+4868h]` / `movsx eax, word ptr [edx+30h]` / `cmp eax, ecx`: the test chain above has read the
+pointer and both fields already, yet only the second field (`ecx`) is reused. The block that loads again names
+the pointer **twice** in the source. VC8 then gives the pointer a temporary of that block, and a field read
+through it is no longer the expression that the chain read. The compare is a block of its own (the test on top
+of a `while`), names the pointer once, and finds the value of the chain. The second read of the pointer may
+leave no code at all:
+
+```c
+current = aieditor->current_path->runtime_start;
+end = aieditor->current_path->runtime_end;      /* not read again: no code, but the pointer is named twice */
+while (current != aieditor->current_path->runtime_end) {
+```
+
+Without the second statement the `while` form reuses the pointer and both fields; an `if` around a `do` puts the
+compare into the same block and loads all three again (`pathEditorDrawRoute`, exact).
+
 ## An argument read before the other arguments of an inlined helper
 
 The arguments of an inlined helper are evaluated in the order of the source expressions. Retail reading
