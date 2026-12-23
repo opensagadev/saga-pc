@@ -655,6 +655,14 @@ Natural changes that move a value between the kinds or add or remove a turn:
 - a value read into a local that is then passed and assigned again (`layers = c->layer_mask;
   layers = AdjustLayerBits(layers, o);`): the first piece is a variable that does not live across a
   call, so it takes `EAX` without a turn (`DrawParaphernalia`).
+- a test chain that guards nothing leaves no code, but a value computed only for it can still take a turn.
+  When every branch of the chain already leads to the same block, the last dead-store pass
+  (`GdfRemoveDeadStores`) removes the tests and their values together: no turn. When an early `return` of
+  an inlined helper still jumps over a later test, the pass finds nothing, `FgDoEarlyLateFlowOptsOnce`
+  takes the branches away afterwards, and the value stays through register assignment. `CutScenes_Update`:
+  the button mask of its skip test takes `EAX` only when `CutScene_IsSkippable` has a `return 0;` inside
+  its condition as well as behind it. The helper's own copy decides between the forms: its last condition
+  must join another failing path, or its tests fold as well and the copy gets shorter.
 
 ## Base and index order in an address (U1)
 
