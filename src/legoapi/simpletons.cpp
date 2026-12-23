@@ -151,9 +151,7 @@ extern "C" {
     static void MiniTrooperMove(minisnowtrooper_s *trooper) {
         if (trooper->stopped == 0) {
             NUVEC movement = v001;
-            f32 z;
-            z = movement.z;
-            movement.z = trooperspeedtab[trooper->slot] * (z * FRAMETIME);
+            movement.z = trooperspeedtab[trooper->slot] * (movement.z * FRAMETIME);
             NuVecRotateY(&movement, &movement, trooper->rotation);
             trooper->shot_position.x += movement.x;
             trooper->shot_position.z += movement.z;
