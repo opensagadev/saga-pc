@@ -3107,6 +3107,7 @@ extern "C" {
         PC_TEXTURE_RESOURCE *resource;
         NUTEXDIM *texture;
         VUFNT *font;
+        u16 *character;
         u8 *source;
         u8 *destination;
         i32 row_size;
@@ -3138,10 +3139,10 @@ extern "C" {
                 }
             }
 
-            NuQFntScanReset();
             index = 1;
+            NuQFntScanReset();
             max_count = 0;
-            for (; *text != 0; text++) {
+            for (character = text; *character != 0; character++) {
                 /* Skip the slots that characters with their own fixed slot occupy. */
                 if (index == ' ') {
                     index = '!';
@@ -3176,20 +3177,24 @@ extern "C" {
                 if (index == ']') {
                     index = '^';
                 }
-                if (*text == ' ') {
+                if (*character == ' ') {
                     continue;
                 }
-                if ((*text >= 'a' && *text <= 'z') || (*text >= 'A' && *text <= 'Z') || (*text >= '0' && *text <= '9') || *text == '!' ||
-                    *text == '?' || *text == '.' || *text == ',' || *text == '%' || *text == '[' || *text == ']') {
+                if ((*character >= 'a' && *character <= 'z') || (*character >= 'A' && *character <= 'Z') ||
+                    (*character >= '0' && *character <= '9') || *character == '!' || *character == '?' || *character == '.' ||
+                    *character == ',' || *character == '%' || *character == '[' || *character == ']') {
                     if (bitmap->type == 5) {
                         NuQFntNextGlyph8(bitmap, cell_height, key_colour, &x, &y, &width);
                     } else {
                         NuQFntNextGlyph32(bitmap, cell_height, &x, &y, &width);
                     }
-                    glyphs[*text].x = x;
-                    glyphs[*text].y = y;
-                    glyphs[*text].width = width;
-                    next = NuQFntMapAdd(map, *text, *text, *text);
+                    glyphs[*character].x = x;
+                    glyphs[*character].y = y;
+                    glyphs[*character].width = width;
+                    next = NuQFntMapAdd(map, *character, *character, *character);
+                    if (max_count <= next) {
+                        max_count = next;
+                    }
                 } else {
                     if (bitmap->type == 5) {
                         NuQFntNextGlyph8(bitmap, cell_height, key_colour, &x, &y, &width);
@@ -3199,11 +3204,11 @@ extern "C" {
                     glyphs[index].x = x;
                     glyphs[index].y = y;
                     glyphs[index].width = width;
-                    index = NuQFntMapAdd(map, index, *text, (u16)index);
+                    index = NuQFntMapAdd(map, index, *character, (u16)index);
                     next = index + 1;
-                }
-                if (max_count <= next) {
-                    max_count = next;
+                    if (max_count <= next) {
+                        max_count = next;
+                    }
                 }
             }
 
