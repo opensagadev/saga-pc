@@ -9843,40 +9843,29 @@ extern "C" {
 }
 
 void NuMainFilter::RenderBloom() {
-    PC_VIEWPORT viewport;
     PC_FRAMEBUFFER *output = PostPortOutFramebuffer.Get();
     PC_POST_BUFFER_PROXY *color = PostPortColorBuffer.Get();
     PC_POST_BUFFER_PROXY *normal = PostPortNormalBuffer.Get();
     if (!color->resolved) {
+        PCGraphicsFramebufferBarrier(color->kind, color->enabled);
         color->resolved = true;
     }
-    GRAPHICS_RENDER_TEXTURE *normal_texture = normal->texture;
-    if (normal_texture != NULL && !normal->resolved) {
+    if (normal->texture != NULL && !normal->resolved) {
+        PCGraphicsFramebufferBarrier(normal->kind, normal->enabled);
         normal->resolved = true;
     }
-    GRAPHICS_RENDER_TEXTURE *output_texture = output->targets[0].texture;
     GRAPHICS_RENDER_TEXTURE *color_texture = color->texture;
+    GRAPHICS_RENDER_TEXTURE *normal_texture = normal->texture;
+    GRAPHICS_RENDER_TEXTURE *output_texture = NuFramebufferGetAttachedTex(output, 0, NULL, NULL);
     PCDeviceBackend.CopySurfaceTarget(&texture_surface, 2, 0);
     if (normal_texture != NULL) {
         if (PostBloomAttachPending) {
-            PC_FRAMEBUFFER *framebuffer = platform_fbo;
-            framebuffer->targets[0].Attach(PCGraphicsPostEffectBackBufferTexture, 0, false);
-            framebuffer->changed = 1;
+            PCGraphicsAttachFramebuffer(platform_fbo, 0, PCGraphicsPostEffectBackBufferTexture, 0);
             PostBloomAttachPending = 0;
         }
         PCGraphicsBindFramebuffer(platform_fbo);
-        viewport.x = 0;
-        viewport.y = 0;
-        viewport.width = PCGraphicsPostEffectWidth;
-        viewport.height = PCGraphicsPostEffectHeight;
-        viewport.min_z = 0.0f;
-        viewport.max_z = 1.0f;
-        NuVpSubmit(&viewport);
-        u32 *tuple = &normal_texture->flags;
-        if (!PCGraphicsSamplerTupleEqual(PCDeviceSamplerInvalidation[0], tuple)) {
-            PCGraphicsSetSamplerTuple(0, tuple);
-        }
-        PCDeviceSetTexture(0, normal_texture->resource);
+        PCGraphicsSubmitViewport(0, 0, PCGraphicsPostEffectWidth, PCGraphicsPostEffectHeight);
+        PCGraphicsBindStageTexture(0, normal_texture);
         PCDisplayHandlerBindPrograms(PostCopyTexProgram);
         PCDeviceBackend.SetColorWriteMask(1, 0, 0);
         PCDeviceBackend.DrawPostEffectQuad();
@@ -9889,21 +9878,10 @@ void NuMainFilter::RenderBloom() {
                             PostBlur5x5Program);
     }
     PCGraphicsBindFramebuffer(output);
-    {
-        if (output != PcDefaultFramebuffer && output != PcBootSecondaryFramebuffer) {
-            viewport.x = 0;
-            viewport.y = 0;
-            viewport.width = output_texture->width;
-            viewport.height = output_texture->height;
-        } else {
-            viewport.x = 0;
-            viewport.y = 0;
-            viewport.width = PS2_REZ_W;
-            viewport.height = PS2_REZ_H;
-        }
-        viewport.min_z = 0.0f;
-        viewport.max_z = 1.0f;
-        NuVpSubmit(&viewport);
+    if (output != PcDefaultFramebuffer && output != PcBootSecondaryFramebuffer) {
+        PCGraphicsSubmitViewport(0, 0, output_texture->width, output_texture->height);
+    } else {
+        PCGraphicsSubmitViewport(0, 0, PS2_REZ_W, PS2_REZ_H);
     }
     POST_SHADER_PROGRAM *program;
     if (bloom->directional) {
@@ -9921,9 +9899,9 @@ void NuMainFilter::RenderBloom() {
         f32 z_near;
         f32 z_far;
         NuMtxGetPerspectiveD3D(&PcGeometryProjectionMatrix, &fovy, &aspect, &z_near, &z_far);
-        NUVEC4 depth = {z_near, z_far, z_far - z_near, 1.0f / PcGeometryProjectionMatrix.m22};
+        __declspec(align(16)) NUVEC4 depth = {z_near, z_far, z_far - z_near, 1.0f / PcGeometryProjectionMatrix.m22};
         PCDeviceSetVertexShaderConstantsF(49, &depth.x, 1);
-        NUVEC4 frustum;
+        __declspec(align(16)) NUVEC4 frustum;
         NuMtxGetFrustumD3D(&PcGeometryProjectionMatrix, &frustum.x, &frustum.y, &frustum.z, &frustum.w, &z_near, &z_far);
         frustum.y = frustum.y - frustum.x;
         frustum.w = frustum.w - frustum.z;
@@ -9937,13 +9915,14 @@ void NuMainFilter::RenderBloom() {
     f32 scale_range = (bloom->far_scale - bloom->near_scale) * bloom->intensity;
     f32 near_angle = (f32)(bloom->near_angle / 180.0);
     f32 angle_range = (f32)(180.0 / (bloom->far_angle - bloom->near_angle));
-    NUVEC4 threshold = {bloom->near_scale * bloom->intensity, scale_range, near_angle, angle_range};
+    __declspec(align(16)) NUVEC4 threshold = {bloom->near_scale * bloom->intensity, scale_range, near_angle, angle_range};
     PCDeviceSetVertexShaderConstantsF(platform_uniforms[1], &threshold.x, 1);
     if (bloom->directional) {
         f32 directional_range = (bloom->direction_far_scale - bloom->direction_near_scale) * bloom->intensity;
         f32 direction_angle = (f32)((bloom->direction_near_angle * 3.1415927410125732) / 180.0);
         f32 direction_angle_range = (f32)(180.0 / ((bloom->direction_far_angle - bloom->direction_near_angle) * 3.1415927410125732));
-        NUVEC4 directional = {bloom->intensity * bloom->direction_near_scale, directional_range, direction_angle, direction_angle_range};
+        __declspec(align(16)) NUVEC4 directional = {bloom->intensity * bloom->direction_near_scale, directional_range, direction_angle,
+                                                    direction_angle_range};
         PCDeviceSetVertexShaderConstantsF(platform_uniforms[2], &directional.x, 1);
         const NUVEC *source = &bloom->direction;
         f32 direction_y = source->y;
