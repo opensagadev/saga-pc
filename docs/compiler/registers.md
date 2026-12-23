@@ -919,6 +919,13 @@ so that edge came first and tied the test to the region of the code entry. With 
 jump is a threaded one, the edge of `if (confirm)` comes first, the constant is cut on both sides of the slide
 test, and the function is exact. The flag leaves no instruction.
 
+`NuDatOpenEx` is the same with a variable: retail loads `mode` into `BX` at the entry, ours used it from memory
+there and loaded `BX` behind the `file != 0` test. The shared exit had the failure block as its newest edge,
+joined that region, and `mode` was cut at the end of the entry block. An `else` arm on the first test
+(`} else { header = NULL; }`, then one `return header;` below) sends the jump of the entry block to the exit
+later, when the arm folds away. That makes it the newest edge, and the function is exact. An exit of its own
+(`if (file == 0) { ...; return NULL; }`) also loads `BX` at the entry but leaves two exits.
+
 ### Zero in a register: three sources, and what decides (round 81)
 
 A zero in a register comes from one of three places, and retail shows which:

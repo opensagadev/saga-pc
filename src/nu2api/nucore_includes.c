@@ -2444,9 +2444,11 @@ NUDATHDR *NuDatOpenEx(const char *filepath, VARIPTR *arena, i32 *size_out, i16 m
             nufile_buffering_enabled = saved_buffering;
             return header;
         }
+    } else {
+        header = NULL;
     }
     nufile_buffering_enabled = saved_buffering;
-    return NULL;
+    return header;
 }
 
 NUDATHDR *NuDatOpen(const char *filepath, VARIPTR *buf, i32 *unused) {
