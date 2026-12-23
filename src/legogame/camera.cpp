@@ -1067,9 +1067,9 @@ void MoveGameCamera(GAMECAMERA *camera) {
             for (i = 0; i < 2; ++i) {
                 if (Player[i] != NULL) {
                     f32 projection;
-                    ++shared_count;
                     scratch.x = Player[i]->collision_position.x - target.x;
                     scratch.z = Player[i]->collision_position.z - target.z;
+                    ++shared_count;
                     projection = direction.z * scratch.z + direction.x * scratch.x;
                     mode_scratch.x = direction.x * projection + mode_scratch.x;
                     mode_scratch.z = projection * direction.z + mode_scratch.z;
