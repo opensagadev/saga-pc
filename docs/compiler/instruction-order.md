@@ -256,6 +256,14 @@ on everything), `SchComputeStaticPriority` ranks the nodes by the length of the 
 feeds a `push` and a call has a long chain behind it and moves up over every instruction it does not depend
 on; a `test` moves up the same way (first rule of this page).
 
+The rank also counts the instructions that depend on the node: two loads with equally long chains go in the
+order of their number of dependents, and the earlier one only on a tie. A load of an escaped local gets the
+next call as a dependent, and `_mm_load_ps(array)` of one also the 16-byte stores behind it, while
+`*pointer` through a `const __m128 *` set to the array gets neither. `_mm_load1_ps(&value)` marks `value` as
+escaped, `_mm_set1_ps(value)` does not; the instructions are the same. `ANI_SimpleAni3PlayerV4Joint_Blend_Quat3W`
+loads the fraction before the second quaternion only with both: the quaternions through `__m128` pointers and
+the fraction by address.
+
 So one instruction that stands later in retail than in ours, with nothing else changed, means a dependence
 that our source does not create: retail's compiler could not prove that a store in between leaves the loaded
 memory alone.

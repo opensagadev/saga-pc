@@ -1004,7 +1004,7 @@ static void AnimQuatAlign(const __m128 *reference, __m128 *quat) {
 }
 
 static void AnimQuatLerp(__m128 *out, const __m128 *a, const __m128 *b, f32 fraction) {
-    *out = _mm_add_ps(_mm_mul_ps(_mm_sub_ps(*b, *a), _mm_set1_ps(fraction)), *a);
+    *out = _mm_add_ps(_mm_mul_ps(_mm_sub_ps(*b, *a), _mm_load1_ps(&fraction)), *a);
 }
 
 static void AnimQuatNormalise(__m128 *out, const __m128 *quat) {
@@ -5788,8 +5788,9 @@ extern "C" {
                                 break;
                         }
                     }
-                    result = _mm_add_ps(_mm_mul_ps(_mm_sub_ps(_mm_load_ps(second), _mm_load_ps(first)), _mm_set1_ps(fraction)),
-                                        _mm_load_ps(first));
+                    const __m128 *from = (const __m128 *)first;
+                    const __m128 *to = (const __m128 *)second;
+                    AnimQuatLerp(&result, from, to, fraction);
                     squared = _mm_mul_ps(result, result);
                     squared = _mm_add_ps(_mm_shuffle_ps(squared, squared, 0x4e), squared);
                     squared = _mm_add_ps(_mm_shuffle_ps(squared, squared, 0xb1), squared);
