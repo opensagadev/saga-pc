@@ -37137,7 +37137,9 @@ address,symbol,size,ctype
 0x7f1638,_DogfightJetOffset,12,NUVEC
 0x7f1644,_DogfightSpeedRate,4,f32
 0x7f1648,_DogfightSpeedList,72,DOGFIGHT_SPEEDUP[9]
-0x7f1690,_dat_007f1690,112,u8[112]
+0x7f1690,_DogfightSockHalfWidth,4,f32
+0x7f1694,_DogfightSockHalfHeight,4,f32
+0x7f1698,_dat_007f1698,104,u8[104]
 0x7f1700,_DogfightBoltModelsSecond,16,i32[4]
 0x7f1710,_DogfightBoltModelsFirst,16,i32[4]
 0x7f1720,legogame/config.cpp:__bad_alloc_Message,4,const char *
