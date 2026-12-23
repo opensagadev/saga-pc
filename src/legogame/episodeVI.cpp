@@ -573,30 +573,21 @@ extern "C" {
                     NUVEC floor_end;
                     NUVEC player_end;
                     NUVEC floor_delta;
-                    f64 jitter;
-                    f64 random;
-                    f64 clamp_radius;
-                    f64 upper;
-                    f64 floor_y;
-                    GAMEOBJECT *jitter_player;
                     f32 height;
                     i32 random_integer;
                     player = Player[i];
                     if (player->dead || !(player->invulnerable_timer <= 0.0f) || !(emperorfighta_netpacket->player_floor_mask & (1 << i))) {
                         continue;
                     }
-                    if (player->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) {
-                        i32 invincible;
-                        invincible = Player_HasInvincibility(player);
-                        if (invincible) {
-                            continue;
-                        }
+                    if (player->player_controlled && Player_HasInvincibility(player)) {
+                        continue;
                     }
                     player = Player[i];
                     if (!(player->position.y > floor_position->y)) {
                         continue;
                     }
-                    dx = player->position.x - floor_position->x;
+                    dx = player->position.x;
+                    dx -= floor_position->x;
                     if (!(dx < EmperorFloorRadius)) {
                         continue;
                     }
@@ -604,7 +595,8 @@ extern "C" {
                     if (!(dx > negative_radius)) {
                         continue;
                     }
-                    dz = player->position.z - floor_position->z;
+                    dz = player->position.z;
+                    dz -= floor_position->z;
                     if (!(dz < EmperorFloorRadius && dz > negative_radius)) {
                         continue;
                     }
@@ -625,31 +617,19 @@ extern "C" {
                     }
 
                     floor_end.x = Player[i]->collision_position.x;
-                    jitter = EmperorFloorJitter;
-                    random = NuRandFloat();
-                    floor_end.x = (f32)((jitter - (random + random) * jitter) + (f64)floor_end.x);
+                    floor_end.x += EmperorFloorJitter - NuRandFloat() * 2.0f * EmperorFloorJitter;
                     if (floor_end.x > floor_position->x + EmperorFloorRadius) {
                         floor_end.x = floor_position->x + EmperorFloorRadius;
                     } else if (floor_position->x - EmperorFloorRadius > floor_end.x) {
                         floor_end.x = floor_position->x - EmperorFloorRadius;
                     }
-                    floor_y = floor_position->y;
-                    jitter_player = Player[i];
-                    floor_end.y = (f32)floor_y;
-                    floor_end.z = jitter_player->collision_position.z;
-                    jitter = EmperorFloorJitter;
-                    random = NuRandFloat();
-                    floor_end.z = (f32)((jitter - (random + random) * jitter) + (f64)floor_end.z);
-                    clamp_radius = EmperorFloorRadius;
-                    upper = clamp_radius + floor_position->z;
-                    if (floor_end.z > upper) {
-                        floor_end.z = (f32)upper;
-                    } else {
-                        f64 lower;
-                        lower = floor_position->z - clamp_radius;
-                        if (lower > floor_end.z) {
-                            floor_end.z = (f32)lower;
-                        }
+                    floor_end.y = floor_position->y;
+                    floor_end.z = Player[i]->collision_position.z;
+                    floor_end.z += EmperorFloorJitter - NuRandFloat() * 2.0f * EmperorFloorJitter;
+                    if (floor_end.z > floor_position->z + EmperorFloorRadius) {
+                        floor_end.z = floor_position->z + EmperorFloorRadius;
+                    } else if (floor_position->z - EmperorFloorRadius > floor_end.z) {
+                        floor_end.z = floor_position->z - EmperorFloorRadius;
                     }
                     player = Player[i];
                     player_end.x = player->collision_position.x;
