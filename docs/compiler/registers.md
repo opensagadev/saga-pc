@@ -351,6 +351,11 @@ count of references; each time one statement had another form, and the swap was 
   zero has nothing to end at, stays an immediate, and the loop ends in `sub / test / jne`. The order
   of the three `xor` at the top followed the order of the `= NULL` statements (`first_object` before
   `nearest_object`), and the two `-1` stores the order of the initialised declarations.
+- **Bytes read from a stack copy of a field** (`mov eax, [data+30h]; mov [esp+10h], eax; movzx edx, byte
+  ptr [esp+13h]`) do not prove a `u8 *` into a local: a field written out at every use (`data[i].colour & 0xff`,
+  `(data[i].colour >> 8) & 0xff`, `>> 16`, `>> 24`) is one shared temporary, and where it is spilled VC8 reads
+  the shifted bytes from its slot. `NuLgtLaserDraw` is exact with the `i32` field at each use; every form with
+  a `colour` local put the spill store on the wrong side of the first `and`.
 - **A value retail spills that ours keeps** can also be an array: `PC_CONTROL_SCREEN::Update` (open)
   has a two-element local array of button words in retail (`or dword ptr [esp+ecx*4+0x14], 0x2000`,
   frame 0x14) where ours has a scalar in `EAX`; with the array the loop is retail's, but `device` is

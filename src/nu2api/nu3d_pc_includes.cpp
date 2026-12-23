@@ -9184,7 +9184,6 @@ extern "C" {
         NUVEC4 *vertices;
         NUMTX clip_matrix;
         f32 aspect;
-        u32 colour;
         i32 red;
         i32 green;
         i32 blue;
@@ -9241,17 +9240,15 @@ extern "C" {
 
             if (vertices[4].w < 0.5f) {
                 if (NuLgtLaserData[i].arc == 0) {
-                    colour = NuLgtLaserData[i].colour;
-                    u8 *bytes = (u8 *)&colour;
-                    red = colour & 0xff;
-                    green = (colour >> 8) & 0xff;
-                    blue = bytes[2];
-                    alpha = bytes[3];
+                    red = NuLgtLaserData[i].colour & 0xff;
+                    green = (NuLgtLaserData[i].colour >> 8) & 0xff;
+                    blue = (NuLgtLaserData[i].colour >> 16) & 0xff;
+                    alpha = (NuLgtLaserData[i].colour >> 24) & 0xff;
                 } else {
-                    red = (i32)((i32)(NuLgtLaserData[i].colour & 0xff) * (vertices[5].w - 0.5) / (vertices[5].w - vertices[4].w));
-                    green = (i32)((((i32)NuLgtLaserData[i].colour >> 8) & 0xff) * (vertices[5].w - 0.5) / (vertices[5].w - vertices[4].w));
-                    blue = (i32)((((i32)NuLgtLaserData[i].colour >> 16) & 0xff) * (vertices[5].w - 0.5) / (vertices[5].w - vertices[4].w));
-                    alpha = (i32)((((i32)NuLgtLaserData[i].colour >> 24) & 0xff) * (vertices[5].w - 0.5) / (vertices[5].w - vertices[4].w));
+                    red = (i32)((NuLgtLaserData[i].colour & 0xff) * (vertices[5].w - 0.5) / (vertices[5].w - vertices[4].w));
+                    green = (i32)(((NuLgtLaserData[i].colour >> 8) & 0xff) * (vertices[5].w - 0.5) / (vertices[5].w - vertices[4].w));
+                    blue = (i32)(((NuLgtLaserData[i].colour >> 16) & 0xff) * (vertices[5].w - 0.5) / (vertices[5].w - vertices[4].w));
+                    alpha = (i32)(((NuLgtLaserData[i].colour >> 24) & 0xff) * (vertices[5].w - 0.5) / (vertices[5].w - vertices[4].w));
                 }
                 vertices[6].x =
                     (NuLgtLaserData[i].start.x - NuLgtLaserData[i].end.x) * (vertices[5].w - 0.5) / (vertices[5].w - vertices[4].w) +
@@ -9263,12 +9260,10 @@ extern "C" {
                     (NuLgtLaserData[i].start.z - NuLgtLaserData[i].end.z) * (vertices[5].w - 0.5) / (vertices[5].w - vertices[4].w) +
                     NuLgtLaserData[i].end.z;
             } else {
-                colour = NuLgtLaserData[i].colour;
-                u8 *bytes = (u8 *)&colour;
-                red = colour & 0xff;
-                green = (colour >> 8) & 0xff;
-                blue = bytes[2];
-                alpha = bytes[3];
+                red = NuLgtLaserData[i].colour & 0xff;
+                green = (NuLgtLaserData[i].colour >> 8) & 0xff;
+                blue = (NuLgtLaserData[i].colour >> 16) & 0xff;
+                alpha = (NuLgtLaserData[i].colour >> 24) & 0xff;
                 vertices[6].x = NuLgtLaserData[i].start.x;
                 vertices[6].y = NuLgtLaserData[i].start.y;
                 vertices[6].z = NuLgtLaserData[i].start.z;
