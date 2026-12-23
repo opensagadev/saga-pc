@@ -4927,7 +4927,6 @@ void FindForcePushTarget(GAMEOBJECT *object, i32 activate, i32 target_filter) {
     i32 selected_second;
     i32 selected_direct;
     i32 candidate_direct;
-    i32 target_special;
     i32 candidate_second;
     i32 super_weirdo;
     f32 best_distance;
@@ -4963,41 +4962,43 @@ void FindForcePushTarget(GAMEOBJECT *object, i32 activate, i32 target_filter) {
         best = (GAMEOBJECT *)object->player.force_action_target;
         candidate_direct = 0;
         candidate_second = second_style;
-        if (choke_style == 0 && object->character_data->game_character->variant == CHARVARIANT_LUKE &&
+        candidate_choke = choke_style;
+        if (candidate_choke == 0 && object->character_data->game_character->variant == CHARVARIANT_LUKE &&
             (object->character_data->model_flags & CHARACTER_MODEL_JEDI) != 0 && best->id == id_GAMORREANGUARD) {
-            choke_style = CHARACTER_RUNTIME_BANKING;
+            candidate_choke = CHARACTER_RUNTIME_BANKING;
         }
-        target_special = best->character_data->model_flags & CHARACTER_MODEL_DROID;
-        if (target_special == 0 && (best->character_data->game_character->flags_090 & CHARACTER_RUNTIME_CAN_TAKE_OVER) != 0 &&
+        if ((best->character_data->model_flags & CHARACTER_MODEL_DROID) == 0 &&
+            (best->character_data->game_character->flags_090 & CHARACTER_RUNTIME_CAN_TAKE_OVER) != 0 &&
             best->character_model->model_data_b[0x41] != NULL) {
             candidate_direct = 1;
-        } else if (choke_style == 0 && second_style == 0) {
-            if (target_special == 0 && best->character_model->model_data_b[0x41] != NULL) {
+        } else if (candidate_choke == 0 && second_style == 0) {
+            if ((best->character_data->model_flags & CHARACTER_MODEL_DROID) == 0 && best->character_model->model_data_b[0x41] != NULL) {
                 candidate_direct = 1;
             } else if (best->character_model->model_data_b[0x2b] == NULL &&
-                       (target_special == 0 || best->character_model->model_data_b[5] == NULL)) {
+                       ((best->character_data->model_flags & CHARACTER_MODEL_DROID) == 0 ||
+                        best->character_model->model_data_b[5] == NULL)) {
                 return;
             }
         } else if (second_style != 0) {
             if (best->character_model->model_data_b[0x54] == NULL) {
-                if (target_special == 0) {
+                if ((best->character_data->model_flags & CHARACTER_MODEL_DROID) == 0) {
                     return;
                 }
                 candidate_direct = 0;
-                choke_style = 0;
                 candidate_second = 0;
+                candidate_choke = 0;
             }
         } else if (best->character_model->model_data_b[0x53] == NULL) {
-            if (target_special == 0) {
+            if ((best->character_data->model_flags & CHARACTER_MODEL_DROID) == 0) {
                 return;
             }
             candidate_direct = 0;
-            choke_style = 0;
             candidate_second = 0;
+            candidate_choke = 0;
         }
         selected_direct = candidate_direct;
         selected_second = candidate_second;
-        selected_choke = choke_style;
+        selected_choke = candidate_choke;
     } else {
         super_weirdo = SuperWeirdo(object);
         if (super_weirdo != 0) {
