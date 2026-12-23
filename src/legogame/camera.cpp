@@ -507,8 +507,9 @@ void MoveGameCamera(GAMECAMERA *camera) {
             f32 duration;
             if (camera->mode == GAMECAM_MODE_OBSTACLE) {
                 duration = ObstacleCamBlendInTime;
-            } else if (camera->mode == GAMECAM_MODE_MINIKIT_VIEWER || previous_mode == GAMECAM_MODE_MINIKIT_VIEWER ||
-                       camera->mode == GAMECAM_MODE_MISSION || previous_mode == GAMECAM_MODE_MISSION) {
+            } else if (camera->mode == GAMECAM_MODE_MINIKIT_VIEWER || previous_mode == GAMECAM_MODE_MINIKIT_VIEWER) {
+                duration = 1.5f;
+            } else if (camera->mode == GAMECAM_MODE_MISSION || previous_mode == GAMECAM_MODE_MISSION) {
                 duration = 1.5f;
             } else if (camera->mode == GAMECAM_MODE_SHOP || previous_mode == GAMECAM_MODE_SHOP) {
                 duration = CamShopBlendTime;
