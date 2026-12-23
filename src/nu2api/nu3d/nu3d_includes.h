@@ -1260,7 +1260,7 @@ extern "C" {
 #endif
 
 /* PC NuDynamicLight; its pool slots are 0x830 bytes. */
-struct PC_SPECIAL_SHADOW_LIGHT {      // size 0x828
+struct PC_SPECIAL_SHADOW_LIGHT {      // size 0x830
     NURNDRLIGHTRECORD render_sets[2]; // 0x000
 
     union { // size 0xc
