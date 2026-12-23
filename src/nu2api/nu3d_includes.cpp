@@ -23543,9 +23543,7 @@ static void DisplayClipFallbackPC(NUDISPLAY_LIST *scene, NUVISIBILITYRESULT *vis
                 NUVEC4 *center;
                 NUVEC minimum;
                 NUVEC maximum;
-                minimum.x = scene->clip_bounds[instance_index * 2].x - scene->clip_bounds[instance_index * 2 + 1].x;
-                minimum.y = scene->clip_bounds[instance_index * 2].y - scene->clip_bounds[instance_index * 2 + 1].y;
-                minimum.z = scene->clip_bounds[instance_index * 2].z - scene->clip_bounds[instance_index * 2 + 1].z;
+                Nu3dIncludesVecSub(minimum, scene->clip_bounds[instance_index * 2].xyz, scene->clip_bounds[instance_index * 2 + 1].xyz);
                 center = &scene->clip_bounds[instance_index * 2];
                 maximum.x = center[1].x + center->x;
                 maximum.y = center[1].y + center->y;
