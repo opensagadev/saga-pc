@@ -85,6 +85,7 @@ typedef struct SoundVoiceManagerPC { // size 0xda8
     u8 IsSampleValid(i32 sample_index);
     u8 IsSampleFailed(i32 sample_index);
     void StartFade(i32 voice_id, i32 sound_key, i32, f32 unknown_1c, f32 unknown_20, i32 volume_index);
+    void Release(void);
 #endif
 } SoundVoiceManagerPC;
 

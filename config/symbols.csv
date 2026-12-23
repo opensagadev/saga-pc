@@ -11889,7 +11889,7 @@ address,symbol,size,ctype
 0x698b40,_fun_00698b40,3,
 0x698b50,_fun_00698b50,3,
 0x698b60,_NuSound3DestroyStereoStreams,22,
-0x698b80,??1SoundVoiceManagerPC@@QAE@XZ,206,
+0x698b80,?Release@SoundVoiceManagerPC@@QAEXXZ,206,
 0x698c50,?StopAllVoices@SoundVoiceManagerPC@@QAEXXZ,101,void __thiscall (SoundVoiceManagerPC *)
 0x698cc0,?UpdateVoices@SoundVoiceManagerPC@@QAEXXZ,336,void __thiscall (SoundVoiceManagerPC *)
 0x698e10,_PCSoundMixCopy,93,
@@ -11899,7 +11899,7 @@ address,symbol,size,ctype
 0x698f10,_NuSound3StopSFX,10,void __cdecl(void)
 0x698f20,_NuFmvStopSound,118,void __cdecl(i32)
 0x698fa0,_NuSound3SuspendForFocus,42,void __cdecl(void)
-0x698fd0,_fun_00698fd0,5,
+0x698fd0,??1SoundVoiceManagerPC@@QAE@XZ,5,
 0x698fe0,_fun_00698fe0,1,
 0x698ff0,_NuStreamNuError,1,
 0x699000,nu2api/nustream.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"

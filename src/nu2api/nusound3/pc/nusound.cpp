@@ -1286,6 +1286,35 @@ extern "C" void NuSound3DestroyStereoStreams(void) {
     NuSound3StereoStreams[1]->~SoundQueue();
 }
 
+void SoundVoiceManagerPC::Release(void) {
+    i32 i;
+    NuSound3ShutdownStreams();
+    for (i = 0; i < 64; i++) {
+        if (voices[i].voice != NULL) {
+            voices[i].voice->Release();
+            voices[i].voice = NULL;
+        }
+    }
+    for (i = 0; i < PCSoundSampleLimit; i++) {
+        if (samples[i].buffer != NULL) {
+            samples[i].buffer->Release();
+            samples[i].buffer = NULL;
+        }
+    }
+    if (PCSoundCommitTarget != NULL) {
+        PCSoundCommitTarget->Release();
+        PCSoundCommitTarget = NULL;
+    }
+    if (primary_buffer != NULL) {
+        primary_buffer->Release();
+        primary_buffer = NULL;
+    }
+    if (factory != NULL) {
+        factory->Release();
+        factory = NULL;
+    }
+}
+
 void SoundVoiceManagerPC::StopAllVoices(void) {
     SoundVoiceSlotPC *slot = voices;
     i32 count = 64;
@@ -1437,4 +1466,8 @@ extern "C" void NuSound3SetSFXPitch(i32 pitch) {
 }
 
 extern "C" void NuSound3CancelCheckStereo(void) {
+}
+
+SoundVoiceManagerPC::~SoundVoiceManagerPC() {
+    Release();
 }

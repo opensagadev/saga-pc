@@ -11,35 +11,6 @@
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
-SoundVoiceManagerPC::~SoundVoiceManagerPC() {
-    i32 i;
-    NuSound3ShutdownStreams();
-    for (i = 0; i < 64; i++) {
-        if (voices[i].voice != NULL) {
-            voices[i].voice->Release();
-            voices[i].voice = NULL;
-        }
-    }
-    for (i = 0; i < PCSoundSampleLimit; i++) {
-        if (samples[i].buffer != NULL) {
-            samples[i].buffer->Release();
-            samples[i].buffer = NULL;
-        }
-    }
-    if (PCSoundCommitTarget != NULL) {
-        PCSoundCommitTarget->Release();
-        PCSoundCommitTarget = NULL;
-    }
-    if (primary_buffer != NULL) {
-        primary_buffer->Release();
-        primary_buffer = NULL;
-    }
-    if (factory != NULL) {
-        factory->Release();
-        factory = NULL;
-    }
-}
-
 i32 SoundQueue::SendCommand(i32 command_value, i32 argument_value) {
     i32 success = 0;
     EnterCriticalSection(&lock);
