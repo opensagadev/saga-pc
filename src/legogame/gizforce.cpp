@@ -1131,17 +1131,34 @@ extern "C" i32 GizForces_BoltHit(WORLDINFO *world, void *system_pointer, GAMEOBJ
     NUVEC normal;
     i32 index;
     i32 point;
+    f64 low;
+    f64 high;
     i32 player_index;
     if (system != NULL) {
         for (index = 0; index < system->hit_test_gizmo_count; ++index) {
             force = (GIZFORCE *)system->hit_test_gizmos[index]->object;
-            if ((force->runtime_flags & GIZFORCE_VISIBLE) == 0 || (force->runtime_flags & GIZFORCE_ENABLED) == 0 ||
-                (force->runtime_flags & GIZFORCE_DESTROYED) != 0) {
+            if (!force->visible || !force->enabled || force->destroyed) {
                 continue;
             }
-            if (maximum->x < force->position.x - force->radius || minimum->x > force->radius + force->position.x ||
-                maximum->z < force->position.z - force->radius || minimum->z > force->radius + force->position.z ||
-                maximum->y < force->position.y - force->radius || minimum->y > force->radius + force->position.y) {
+            low = force->position.x;
+            low -= force->radius;
+            high = force->position.x;
+            high += force->radius;
+            if (maximum->x < low || minimum->x > high) {
+                continue;
+            }
+            low = force->position.z;
+            low -= force->radius;
+            high = force->position.z;
+            high += force->radius;
+            if (maximum->z < low || minimum->z > high) {
+                continue;
+            }
+            low = force->position.y;
+            low -= force->radius;
+            high = force->position.y;
+            high += force->radius;
+            if (maximum->y < low || minimum->y > high) {
                 continue;
             }
             for (point = point_count - 1; point >= 0; --point) {
