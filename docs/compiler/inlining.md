@@ -135,6 +135,11 @@ the local's register. These shapes in retail therefore name something the origin
      object: `player = &object->player; if (player->buildit == NULL || ...) return; buildit =
      object->player.buildit;` tests `EAX` and copies it to `EBX` behind the guards. Read through one and the
      same pointer both times, the copy is gone (`GizDrawBuildItPiece`).
+  5. the same field read again through the other pointer behind stores to the object: `object->player.context_timer
+     = 0.0f; player->attached_zipup->occupant = NULL;` gives `mov edx, edi / mov [edx+5Ch], ebx` and one scratch
+     turn, though `edi` already holds the field. The stores and the first read go through `object`, only this read
+     through `player = &object->player`; with one path for all of them, or with the local that holds the field, the
+     store uses `edi` (`ZipUp_MoveCode` exact; also measured on micro-tests: it works the other way round too).
   An ours-only copy is the reverse. About 40 copies next to calls are argument set-up for a static
   callee with register arguments ([Variables: priority, then a fixed register order](registers.md#variables-priority-then-a-fixed-register-order)), not this rule.
 - **A value loaded into a scratch register, tested, and copied to a callee-saved register only inside
