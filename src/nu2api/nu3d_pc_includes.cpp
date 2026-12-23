@@ -8907,6 +8907,7 @@ extern "C" {
         VARIPTR *primitive_buffer;
         VARIPTR *cursor;
         NUPRIM_PACKET *packet;
+        NUPRIM_PACKET *header;
 
         if (material == NULL) {
             material = numtl_defaultmtl2d;
@@ -8945,10 +8946,11 @@ extern "C" {
         cursor->addr += sizeof(NUDISPLAYLISTITEM);
         NuPrimStreamBufferPointer = primitive_buffer;
         packet = (NUPRIM_PACKET *)primitive_buffer->void_ptr;
+        header = (NUPRIM_PACKET *)NuPrimStreamBufferPointer->void_ptr;
         primitive_buffer->void_ptr = packet + 1;
-        packet->primitive_type = primitive_type;
+        header->primitive_type = primitive_type;
         NuPrimVertexCount = 0;
-        NuPrimVertexCountPointer = &packet->vertex_count;
+        NuPrimVertexCountPointer = &header->vertex_count;
         list->items->type = NUDLIST_GEOMCALL2D;
         NuPrimCurrentPrimitiveType = (i32)primitive_type;
         list->items->id = NUDLISTITEM_CALL;
