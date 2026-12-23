@@ -4980,9 +4980,6 @@ extern "C" {
         i32 axis;
         i32 angle;
         PART *part;
-        NUVEC velocity;
-        NUVEC direction;
-        NUMTX mtx;
         partglobaltime += time;
         if (partglobaltime > 900.0f) {
             PartTimeSlip();
@@ -4997,25 +4994,25 @@ extern "C" {
             }
             PartRuntimeMatrixCopyPrivate(&part->previous_transform, &part->transform);
             part->scale_time += time;
-            if ((part->active & PART_STATE_STOPPED) == 0) {
+            if (part->stopped == 0) {
                 f32 movement_time = time;
                 if ((part->flags & PART_FLAG_IGNORE_TERRAIN) == 0) {
-                    if (time >= part->time_of_impact) {
+                    if (part->time_of_impact <= movement_time) {
                         if (part->glow_radius < part->radius) {
-                            part->active = (part->active & ~PART_STATE_SCALING_DOWN) | PART_STATE_SCALING_UP;
+                            part->scale_state = 1;
                         } else {
-                            part->active &= ~(PART_STATE_SCALING_UP | PART_STATE_SCALING_DOWN);
+                            part->scale_state = 0;
                         }
-                        if ((part->active & PART_STATE_IMPACT_PENDING) != 0) {
-                            if ((part->flags & 0x80000) != 0 && (part->active & 0x10) != 0 && part_platimpactcnt < 4) {
+                        if (part->impact_pending != 0) {
+                            if ((part->flags & 0x80000) != 0 && part->impact_on_platform != 0 && part_platimpactcnt < 4) {
                                 PartPlatformImpactList[part_platimpactcnt++] = part->platform_id;
                             }
                             if ((part->flags & PART_FLAG_NO_BOUNCE) != 0) {
-                                part->active |= PART_STATE_STOPPED;
+                                part->stopped = 1;
                                 if (part->stop_fn != NULL) {
                                     part->stop_fn(part);
                                 }
-                                if ((part->flags & PART_FLAG_DIE_WHEN_STOPPED) != 0 || (part->active & 0x10) != 0) {
+                                if ((part->flags & PART_FLAG_DIE_WHEN_STOPPED) != 0 || part->impact_on_platform != 0) {
                                     KillPart(part, 0);
                                 }
                             } else {
@@ -5037,20 +5034,21 @@ extern "C" {
                                     if (part->velocity.x * part->velocity.x + part->velocity.y * part->velocity.y +
                                             part->velocity.z * part->velocity.z <
                                         PartStopSpeedSquared) {
-                                        part->active |= PART_STATE_STOPPED;
+                                        part->stopped = 1;
                                         if (part->stop_fn != NULL) {
                                             part->stop_fn(part);
                                         }
-                                        if ((part->flags & PART_FLAG_DIE_WHEN_STOPPED) != 0 || (part->active & 0x10) != 0 ||
-                                            (part->active & PART_STATE_BELOW_CUTOFF) != 0) {
+                                        if ((part->flags & PART_FLAG_DIE_WHEN_STOPPED) != 0 || part->impact_on_platform != 0 ||
+                                            part->below_cutoff != 0) {
                                             KillPart(part, 0);
                                         }
-                                    } else if ((part->active & PART_STATE_BELOW_CUTOFF) != 0) {
+                                    } else if (part->below_cutoff != 0) {
                                         KillPart(part, 0);
                                     }
                                 }
                             }
                             if (part->effect_id_1f0 != -1) {
+                                NUMTX mtx;
                                 i32 key = -1;
                                 PartRuntimeMatrixSetIdentity(&mtx);
                                 NuMtxAlignY(&mtx, &part->impact_normal);
@@ -5068,7 +5066,7 @@ extern "C" {
                         if (PartRaycastsEnabledPrivate != 0) {
                             CastPart(part, PartCollisionInterval);
                         }
-                        if ((part->active & PART_STATE_IMPACT_PENDING) != 0 && part->time_of_impact <= movement_time) {
+                        if (part->impact_pending != 0 && part->time_of_impact <= movement_time) {
                             movement_time = 0.0f;
                         }
                     }
@@ -5084,9 +5082,8 @@ extern "C" {
                         part->position.z += part->velocity.z * movement_time;
                     }
                 }
-                if ((part->active & PART_STATE_BELOW_CUTOFF) == 0 && part->cutoff_height != 2000000.0f &&
-                    part->position.y < part->cutoff_height) {
-                    part->active |= PART_STATE_BELOW_CUTOFF;
+                if (part->below_cutoff == 0 && part->cutoff_height != 2000000.0f && part->position.y < part->cutoff_height) {
+                    part->below_cutoff = 1;
                 }
                 part->collision_min.x = part->position.x - part->radius;
                 part->collision_max.x = part->position.x + part->radius;
@@ -5094,14 +5091,14 @@ extern "C" {
                 part->collision_max.y = part->position.y + part->radius;
                 part->collision_min.z = part->position.z - part->radius;
                 part->collision_max.z = part->position.z + part->radius;
-                if (((part->active >> 5) & 3) == 1) {
+                if (part->scale_state == 1) {
                     part->time_step += time;
                     part->glow_radius = part->time_step / PARTSCALEUPTIME * part->radius;
                     if (part->glow_radius > part->radius) {
                         part->glow_radius = part->radius;
-                        part->active &= ~(PART_STATE_SCALING_UP | PART_STATE_SCALING_DOWN);
+                        part->scale_state = 0;
                     }
-                } else if (((part->active >> 5) & 3) == 2) {
+                } else if (part->scale_state == 2) {
                     part->time_step -= time;
                     if (part->time_step <= 0.0f) {
                         KillPart(part, 0);
@@ -5137,6 +5134,8 @@ extern "C" {
                     }
                 }
                 if ((part->flags & PART_FLAG_FACE_MOVEMENT) != 0) {
+                    NUVEC direction;
+                    NUMTX mtx;
                     direction.x = -part->velocity.x;
                     direction.y = -part->velocity.y;
                     direction.z = -part->velocity.z;
@@ -5162,28 +5161,30 @@ extern "C" {
                 }
             }
             if ((part->flags & 0x20000) != 0 && part->debris_handle != NULL) {
-                velocity = part->velocity;
+                NUMTX mtx;
+                NUVEC velocity;
                 PartRuntimeMatrixSetIdentity(&mtx);
+                velocity = part->velocity;
                 velocity.x = -velocity.x;
                 velocity.y = -velocity.y;
                 velocity.z = -velocity.z;
                 NuMtxLookAtY(&mtx, &velocity);
                 DebrisOrientationMtx(*part->debris_handle, &mtx);
                 DebrisEmitterPos(*part->debris_handle, part->position.x, part->position.y, part->position.z);
-                if (((part->flags & PART_FLAG_DEBRIS_STOPS_WITH_PART) != 0 && (part->active & PART_STATE_STOPPED) != 0) ||
+                if (((part->flags & PART_FLAG_DEBRIS_STOPS_WITH_PART) != 0 && part->stopped != 0) ||
                     (part->flags & PART_FLAG_DISABLE_DRAW) != 0) {
                     DebrisStatusAlwaysOff(part->debris_handle);
                 }
             }
             if (time != 0.0f) {
                 if ((part->flags & 0x40000) != 0 && part->effect_id_1e0 != -1 &&
-                    !((part->flags & PART_FLAG_DEBRIS_STOPS_WITH_PART) != 0 && (part->active & PART_STATE_STOPPED) != 0) &&
+                    !((part->flags & PART_FLAG_DEBRIS_STOPS_WITH_PART) != 0 && part->stopped != 0) &&
                     (part->flags & PART_FLAG_DISABLE_DRAW) == 0) {
                     AddScaledVariableShotDebrisEffect1(part->effect_id_1e0, &part->position, (i32)(part->trail_rate_a), time, 0, 0, NULL,
                                                        part->effect_scale);
                 }
                 if ((part->flags & 0x40000) != 0 && part->effect_id_1e4 != -1 &&
-                    !((part->flags & PART_FLAG_DEBRIS_STOPS_WITH_PART) != 0 && (part->active & PART_STATE_STOPPED) != 0) &&
+                    !((part->flags & PART_FLAG_DEBRIS_STOPS_WITH_PART) != 0 && part->stopped != 0) &&
                     (part->flags & PART_FLAG_DISABLE_DRAW) == 0) {
                     AddScaledVariableShotDebrisEffect1(part->effect_id_1e4, &part->position, (i32)(part->trail_rate_b), time, 0, 0, NULL,
                                                        part->effect_scale);

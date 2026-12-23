@@ -174,9 +174,15 @@ typedef struct PART { // size 0x220
         u32 active;
 
         struct {                        // size 0x4
-            u32 : 4;                    // 0x144:0
+            u32 : 1;                    // 0x144:0
+            u32 stopped : 1;            // 0x144:1 it has stopped moving
+            u32 impact_pending : 1;     // 0x144:2 CastPart found an impact within this step
+            u32 : 1;                    // 0x144:3
             u32 impact_on_platform : 1; // 0x144:4 the pending impact is on a platform (platform_id)
-            u32 : 27;                   // 0x144:5
+            u32 scale_state : 2;        // 0x144:5 1: growing, 2: shrinking
+            u32 : 1;                    // 0x144:7
+            u32 below_cutoff : 1;       // 0x144:8 fell below its cutoff height
+            u32 : 23;                   // 0x144:9
         };
     }; // 0x144
 
