@@ -17616,6 +17616,7 @@ i16 *NewScanHandelFull(NUVEC *position, NUVEC *movement, f32 radius, i32 scan_ty
     i32 scaled_count;
     i16 *indices;
     i32 i;
+    i32 count;
     f32 local_min_x;
     f32 local_max_x;
     f32 local_min_z;
@@ -17698,7 +17699,7 @@ i16 *NewScanHandelFull(NUVEC *position, NUVEC *movement, f32 radius, i32 scan_ty
                 }
                 batch = group->data;
                 while (batch->header.kind >= 0) {
-                    i32 count = batch->header.count;
+                    count = batch->header.count;
                     source = batch->polygons;
                     if (local_max_x >= batch->header.min_x && batch->header.max_x > local_min_x) {
                         if (local_max_z >= batch->header.min_z && batch->header.max_z > local_min_z) {
@@ -17741,7 +17742,7 @@ i16 *NewScanHandelFull(NUVEC *position, NUVEC *movement, f32 radius, i32 scan_ty
             group = &CurrentTerrain->groups[*indices];
             i32 visible = 1;
             if (TERRAIN_GROUP_PLATFORM(group).instance_flags != NULL) {
-                if ((TERRAIN_GROUP_PLATFORM(group).flags & TERRAIN_PLATFORM_FLAG_DISPLAY_LIST_BACKED) != 0) {
+                if (TERRAIN_GROUP_PLATFORM(group).display_list_backed) {
                     visible = *TERRAIN_GROUP_PLATFORM(group).instance_flags & 2;
                 } else if ((*TERRAIN_GROUP_PLATFORM(group).instance_flags & 1) == 0) {
                     visible = 0;
@@ -17784,13 +17785,13 @@ i16 *NewScanHandelFull(NUVEC *position, NUVEC *movement, f32 radius, i32 scan_ty
                     local_max_z = scan_max_z - group->origin.z;
                     local_min_z = scan_min_z - group->origin.z;
                 }
-                if ((TERRAIN_GROUP_PLATFORM(group).flags & TERRAIN_PLATFORM_FLAG_ROTATING) == 0) {
+                if (!TERRAIN_GROUP_PLATFORM(group).rotating) {
                     if (local_max_x >= group->bounds_min.x && local_max_y >= group->bounds_min.y && local_max_z >= group->bounds_min.z &&
                         local_min_x <= group->bounds_max.x && local_min_y < group->bounds_max.y && local_min_z < group->bounds_max.z &&
                         group->chunk_type != -1) {
                         batch = group->data;
                         while (batch->header.kind >= 0) {
-                            i32 count = batch->header.count;
+                            count = batch->header.count;
                             source = batch->polygons;
                             if (local_max_x >= batch->header.min_x && batch->header.max_x > local_min_x) {
                                 if (local_max_z >= batch->header.min_z && batch->header.max_z > local_min_z) {
@@ -17821,9 +17822,9 @@ i16 *NewScanHandelFull(NUVEC *position, NUVEC *movement, f32 radius, i32 scan_ty
                     if (length < (group->radius + scan_radius) * (group->radius + scan_radius)) {
                         batch = group->data;
                         while (batch->header.kind >= 0) {
-                            i32 count = batch->header.count;
+                            i32 remaining = batch->header.count;
                             source = batch->polygons;
-                            for (; count > 0; --count, ++source) {
+                            for (; remaining > 0; --remaining, ++source) {
                                 platinrange = 1;
                                 if (cursor >= limit || !TERRAIN_SHAPE_MATERIAL_OK(source, terrain_mask)) {
                                     continue;
@@ -17954,7 +17955,7 @@ i16 *NewScanHandelFull(NUVEC *position, NUVEC *movement, f32 radius, i32 scan_ty
             } else {
                 end = node->point_count;
             }
-            for (i = first; i < end; ++i) {
+            for (i32 i = first; i < end; ++i) {
                 if (((node->points[i].x >= scan_min_x && node->points[i + 1].x <= scan_max_x) ||
                      (node->points[i + 1].x >= scan_min_x && node->points[i].x <= scan_max_x)) &&
                     ((node->points[i].z >= scan_min_z && node->points[i + 1].z <= scan_max_z) ||
