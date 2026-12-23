@@ -4758,7 +4758,6 @@ static void ForcePushCode(GAMEOBJECT *object, i32 held) {
         } else {
             f32 duration;
             i32 throw_target;
-            i32 complete;
             if (target != NULL) {
                 NewRumble(target->player.pad->bound_pad, (f64)qrand() * PlayerRandomScale * 0.4f, 0);
                 if (((object->player.flags_e20 >> 8) & 1) != 0) {
@@ -4804,13 +4803,11 @@ static void ForcePushCode(GAMEOBJECT *object, i32 held) {
                     object->player.context_timer = (f32)((f64)duration - (f64)0.3f);
                 }
             }
-            complete = object->player.context_timer >= duration;
-            if (complete == 0 && (object->player.flags_e20 & APIOBJECT_FORCE_CHOKE) == 0 &&
-                (object->player.flags_e20 & (APIOBJECT_FORCE_LIGHTNING | APIOBJECT_FORCE_TAKE_OVER)) == 0 &&
-                (f64)object->player.context_timer >= (f64)0.2f && initial_target->contact_count != 0) {
-                complete = MoveFabs(initial_target->contact_normal.y) < NuTrigTable[0x3555];
-            }
-            if (complete != 0) {
+            if (object->player.context_timer >= duration ||
+                ((object->player.flags_e20 & APIOBJECT_FORCE_CHOKE) == 0 &&
+                 (object->player.flags_e20 & (APIOBJECT_FORCE_LIGHTNING | APIOBJECT_FORCE_TAKE_OVER)) == 0 &&
+                 (f64)object->player.context_timer >= (f64)0.2f && initial_target->contact_count != 0 &&
+                 MoveFabs(initial_target->contact_normal.y) < NuTrigTable[0x3555])) {
                 if (throw_target != 0) {
                     i32 angle;
                     f32 speed;
