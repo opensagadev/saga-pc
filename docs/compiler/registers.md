@@ -701,12 +701,16 @@ the offset into a local (`u32 offset = read_offset;`) before its test of `data`.
 stays the same.
 
 Open in this rule: `NetworkObjectManager::RemoteCall`, `ObjectCall` and `ObjectOwnerCall`. The pair is
-`data->bytes + read_offset` of the inlined `PrependByte`/`Prepend16` on the copied message. The inlined copy
+`data->bytes + read_offset` of the inlined `Prepend<T>` on the copied message. The inlined copy
 constructor stores `data` first, so `read_offset` gets the higher number and is the base; the original has
 `data` as the base. A member is numbered late when its address (`this + 4`) has two uses in one helper: with
 `data` set through a helper that returns the reference, all pairs of the three functions turn and the exact
 `ObjectOtherCall` stays exact, but the copies built on the argument stack then read `data` again. The original
-also aligns behind some inlined `PrependByte` calls: the trace of a loop over one element that was removed late.
+also aligns behind some inlined `Prepend<u8>` calls: the trace of a loop over one element that was removed late.
+The step written through a local (`offset = read_offset - bytes; read_offset = offset;`, the local in the address) also
+turns both pairs of `RemoteCall`, because the local is numbered before the members, but the step becomes `add reg, -1`
+for `sub reg, 1` and the out-of-line copies and `ObjectOtherCall` stop matching: the original steps the member in place.
+A base class or a member class for `data` or for the two offsets keeps the order while its copy is implicit.
 
 **2. A pointer loaded from a field against an offset.** `N` is the number the optimizer gave the
 address `p + offset` of the field, counted as in [x87: where the number comes from](x87.md#the-key)

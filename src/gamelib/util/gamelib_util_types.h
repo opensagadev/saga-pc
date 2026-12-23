@@ -246,7 +246,6 @@ struct NETMESSAGE { // size 0x10
     u32 GetReferenceCount() const;
     void SkipWrite(u32 size);
     void SkipRead(u32 size);
-    void PrependByte(const u8 &value);
 
     void Write8(const u8 &value) {
         if (data != NULL) {
@@ -345,15 +344,7 @@ struct NETMESSAGE { // size 0x10
     }
 
     /* Prepend writes go in front of the unread data (used to add headers). */
-    void Prepend16(const i16 &value) {
-        if (data != NULL) {
-            read_offset -= 2;
-            PCByteCopy(data->GetBytes() + read_offset, &value, 2);
-            if (swap_endianness) {
-                EdFileSwapEndianess16(data->GetBytes() + read_offset);
-            }
-        }
-    }
+    template <class T> void Prepend(const T &value);
 
     void Read8(u8 &value) {
         u32 offset = read_offset;

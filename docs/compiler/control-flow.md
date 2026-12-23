@@ -595,7 +595,7 @@ A rotated loop has one bottom test. Two backward `jmp top` come from an **unrota
   still fit in the line. So a missing pad, or one more, can be the consequence of another order of the first
   instructions: `Hub_DrawFreePlaySelect` differs in the order of its loop-top loads, `fldz` first fits three, and
   the 13-byte pad (`jmp` over two `lea esp, [esp]`) is not a block of the source. Open: the end of
-  `PrependByte` in `ObjectCall` and `ObjectOwnerCall`, the second lost-temple test in `MakeFreePlayModelList`.
+  `Prepend<u8>` in `ObjectCall` and `ObjectOwnerCall`, the second lost-temple test in `MakeFreePlayModelList`.
 - Both back edges jumping to the same loop top with no second loop header is one loop that returns from
   inside, not two nested `do while` loops (`NuQFntFindGlyphStart32` and its three siblings, which also
   made their callers exact).

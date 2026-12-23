@@ -716,10 +716,27 @@ i32 EdStream::SerialiseI32(i32 &value) {
 
 template NetPredictor::PredictorData *ReplicatorData::Allocate<NetPredictor::PredictorData>(u32);
 
-void NETMESSAGE::PrependByte(const u8 &value) {
+template <class T> void NETMESSAGE::Prepend(const T &value) {
     if (data != NULL) {
-        read_offset--;
-        PCByteCopy(data->bytes + read_offset, &value, 1);
+        i32 size = sizeof(T);
+        i32 count = 1;
+        i32 bytes = size * count;
+        read_offset -= bytes;
+        PCByteCopy(data->GetBytes() + read_offset, &value, bytes);
+        if (swap_endianness && size > 1) {
+            u8 *element = data->GetBytes() + read_offset;
+            for (i32 i = 0; i < count; i++) {
+                switch (size) {
+                    case 2:
+                        EdFileSwapEndianess16(element);
+                        break;
+                    case 4:
+                        EdFileSwapEndianess32(element);
+                        break;
+                }
+                element += size;
+            }
+        }
     }
 }
 
@@ -1498,9 +1515,9 @@ void NetworkObjectManager::Stop() {
 i32 NetworkObjectManager::RemoteCall(i32 call_id, NETMESSAGE message, const V2Peer *peer) {
     NETMESSAGE outgoing(message);
     u8 header = call_id;
-    outgoing.PrependByte(header);
+    outgoing.Prepend(header);
     header = 7;
-    outgoing.PrependByte(header);
+    outgoing.Prepend(header);
     if (peer != NULL) {
         if (peer->local) {
             ((void (*)(NETMESSAGE &))registered_calls[call_id - 1].callback)(message);
@@ -1519,11 +1536,12 @@ i32 NetworkObjectManager::ObjectCall(void *instance, i32 call_id, NETMESSAGE mes
     NetworkObject *object = FindNetworkObject(instance);
     if (object != NULL) {
         i16 class_id = theRegistry.GetClassId(object->object_class);
+        i16 object_id = object->id;
         NETMESSAGE outgoing(message);
-        outgoing.Prepend16(class_id);
-        outgoing.Prepend16(object->id);
-        outgoing.PrependByte(call_id);
-        outgoing.PrependByte(8);
+        outgoing.Prepend(class_id);
+        outgoing.Prepend(object_id);
+        outgoing.Prepend<u8>(call_id);
+        outgoing.Prepend<u8>(8);
         if (peer != NULL) {
             if (peer->local) {
                 ((void (*)(void *, NETMESSAGE &))registered_calls[call_id - 1].callback)(instance, message);
@@ -1549,10 +1567,10 @@ i32 NetworkObjectManager::ObjectOwnerCall(void *instance, i32 call_id, NETMESSAG
             i16 class_id = theRegistry.GetClassId(object->object_class);
             i16 object_id = object->id;
             NETMESSAGE outgoing(message);
-            outgoing.Prepend16(class_id);
-            outgoing.Prepend16(object_id);
-            outgoing.PrependByte(call_id);
-            outgoing.PrependByte(8);
+            outgoing.Prepend(class_id);
+            outgoing.Prepend(object_id);
+            outgoing.Prepend<u8>(call_id);
+            outgoing.Prepend<u8>(8);
             /* Passes the address of the owner field, not the owner. */
             theTTNetwork.SendEx(outgoing, 3, (V2Peer *)&object->owner, 0, 0);
         }
@@ -1569,10 +1587,10 @@ i32 NetworkObjectManager::ObjectOtherCall(void *instance, i32 call_id, NETMESSAG
             i16 class_id = theRegistry.GetClassId(object->object_class);
             i16 object_id = object->id;
             NETMESSAGE outgoing(message);
-            outgoing.Prepend16(class_id);
-            outgoing.Prepend16(object_id);
-            outgoing.PrependByte(call_id);
-            outgoing.PrependByte(8);
+            outgoing.Prepend(class_id);
+            outgoing.Prepend(object_id);
+            outgoing.Prepend<u8>(call_id);
+            outgoing.Prepend<u8>(8);
             theTTNetwork.BroadcastEx(outgoing, 3);
         }
         result = 1;

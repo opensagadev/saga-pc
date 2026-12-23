@@ -1593,7 +1593,7 @@ address,size,symbol,evidence,proposed,compiland,signals,port
 0x00613030,19,?SerialiseU8@EdStream@@QAEHAAE@Z,extent,,,unreferenced,
 0x00613050,19,?SerialiseI32@EdStream@@QAEHAAH@Z,extent,,,unreferenced,
 0x00613070,27,??$Allocate@UPredictorData@NetPredictor@@@ReplicatorData@@QAEPAUPredictorData@NetPredictor@@I@Z,extent,,,unreferenced,
-0x00613090,35,?PrependByte@NETMESSAGE@@QAEXABE@Z,extent,,,unreferenced,
+0x00613090,35,??$Prepend@E@NETMESSAGE@@QAEXABE@Z,extent,,,unreferenced,
 0x00613140,55,?ReadI16Copy@NETMESSAGE@@QAEXAAF@Z,extent,,,unreferenced,
 0x00613180,39,?ReadI8Copy@NETMESSAGE@@QAEXAAC@Z,extent,,,unreferenced,
 0x006131b0,55,?ReadU32@NETMESSAGE@@QAEXAAI@Z,extent,,,unreferenced,
