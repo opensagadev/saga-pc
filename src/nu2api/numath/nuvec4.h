@@ -101,13 +101,7 @@ typedef struct NUVEC4 { // size 0x10
     }
 
     NUVEC4 &Set(const NUVEC4 &v) {
-        f32 new_y = v.y;
-        f32 new_z = v.z;
-        f32 new_w = v.w;
-        x = v.x;
-        y = new_y;
-        z = new_z;
-        w = new_w;
+        SetXYZW(v.x, v.y, v.z, v.w);
         return *this;
     }
 

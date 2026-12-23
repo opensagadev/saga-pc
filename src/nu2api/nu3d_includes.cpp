@@ -3653,14 +3653,19 @@ extern "C" void PostShadowComputeFrustumCube(const NUCAMERA *camera, NUVEC4 *cor
     OccluderVertexSet(&corners[2], width, height, camera->near_clip, 1.0f);
     OccluderVertexSet(&corners[3], width, -height, camera->near_clip, 1.0f);
     /* operator* leaves w unwritten, and Set copies that word too. */
-    corners[4].Set(far_scale * corners[0]);
-    corners[5].Set(far_scale * corners[1]);
-    corners[6].Set(far_scale * corners[2]);
-    corners[7].Set(far_scale * corners[3]);
+    NUVEC4 far_0 = far_scale * corners[0];
+    corners[4].Set(far_0);
+    NUVEC4 far_1 = far_scale * corners[1];
+    corners[5].Set(far_1);
+    NUVEC4 far_2 = far_scale * corners[2];
+    corners[6].Set(far_2);
+    NUVEC4 far_3 = far_scale * corners[3];
+    corners[7].Set(far_3);
     VuMtx matrix;
     matrix.Set(&camera->mtx);
     for (i32 i = 0; i < 8; ++i) {
-        corners[i].Transform(&corners[i], &matrix.matrix);
+        NUVEC4 *corner = &corners[i];
+        corner->Transform(corner, &matrix.matrix);
     }
     PostShadowMakePlanePrivate(&corners[4], &corners[5], &corners[6], plane);
 }
