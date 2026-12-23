@@ -1211,27 +1211,27 @@ extern "C" {
             return;
         }
         target_id = spline->target_id;
-        if (spline->target_id == -1) {
-            fighter->target_id = (i16)target_id;
+        if (target_id == -1) {
+            fighter->target_id = -1;
             fighter->target_ready = 0;
             fighter->target = NULL;
             return;
         }
         if (target_id == -2) {
-            fighter->target_id = (i16)target_id;
+            fighter->target_id = -2;
             fighter->target = NULL;
             fighter->target_ready = 1;
             return;
         }
         if (target_id == -3) {
-            fighter->target_id = (i16)target_id;
+            fighter->target_id = -3;
             fighter->target = NULL;
             fighter->target_ready = 1;
             return;
         }
+        record = space->queued_fighters;
         fighter->target_ready = 0;
         fighter->target_id = -1;
-        record = space->queued_fighters;
         for (i = 0; i < 96; ++i, ++record) {
             if (record->fields.active != 0 && record->fields.object_id == target_id) {
                 fighter->target_id = (i16)target_id;
