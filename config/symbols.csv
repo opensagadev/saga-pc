@@ -13331,7 +13331,7 @@ address,symbol,size,ctype
 0x6d58d0,_NuMouseButtonDown,30,
 0x6d58f0,_PcMouseButtonPressed,30,
 0x6d5910,??_GPC_INPUT_RUNTIME@@QAEPAXI@Z,35,
-0x6d5940,_fun_006d5940,1,
+0x6d5940,?fun_006d5940@NuKeyboardOwner@@QAEXXZ,1,
 0x6d5950,?ScheduleRescan@NuKeyboardOwner@@QAEXMH@Z,19,"void __thiscall(f32,i32)"
 0x6d5970,?HasMouse@NuKeyboardOwner@@QAEHXZ,9,
 0x6d5980,?HasDevice@NuKeyboardOwner@@QAEHXZ,9,

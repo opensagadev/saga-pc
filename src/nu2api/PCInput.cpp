@@ -2260,7 +2260,7 @@ u8 *NuKeyboardOwner::PollKeyboard() {
     return nu_keyboard_pages + nu_keyboard_page_index * 0x100;
 }
 
-extern "C" void fun_006d5940(void) {
+void NuKeyboardOwner::fun_006d5940() {
 }
 
 extern "C" f32 PcMouseGetAccumulatedX(void) {

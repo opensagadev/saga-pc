@@ -34,6 +34,7 @@ typedef struct NuKeyboardOwner { // size 0x44
     i32 SetMouseCooperative(i32 value);
     void RescanDevices();
     void Setup(HWND window, HINSTANCE instance);
+    void fun_006d5940();
     void ScheduleRescan(f32 interval, i32 repetitions);
     void Shutdown();
     i32 GetMouseCaps(i32 *axes, i32 *buttons);

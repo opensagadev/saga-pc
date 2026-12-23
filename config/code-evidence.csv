@@ -2141,7 +2141,7 @@ address,size,symbol,evidence,proposed,compiland,signals,port
 0x006d58d0,30,_NuMouseButtonDown,extent,,nu2api/PCInput.cpp,unreferenced,
 0x006d58f0,30,_PcMouseButtonPressed,extent,,nu2api/PCInput.cpp,unreferenced,
 0x006d5910,35,??_GPC_INPUT_RUNTIME@@QAEPAXI@Z,extent,,nu2api/PCInput.cpp,unreferenced,
-0x006d5940,1,_fun_006d5940,extent,,nu2api/PCInput.cpp,unreferenced,
+0x006d5940,1,?fun_006d5940@NuKeyboardOwner@@QAEXXZ,extent,,nu2api/PCInput.cpp,unreferenced,
 0x006d5970,9,?HasMouse@NuKeyboardOwner@@QAEHXZ,extent,,nu2api/PCInput.cpp,unreferenced,
 0x006d5980,9,?HasDevice@NuKeyboardOwner@@QAEHXZ,extent,,nu2api/PCInput.cpp,unreferenced,
 0x006d5b00,12,_PcMouseGetAccumulatedX,extent,,nu2api/PCInput.cpp,unreferenced,

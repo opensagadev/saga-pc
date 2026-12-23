@@ -454,6 +454,10 @@ extern "C" u32 PCDeviceGetEnabledOption1(void) {
     return PCDeviceBackend.enabled_option_1;
 }
 
+extern "C" void fun_006dfd10(void) {
+    nu_keyboard_owner.fun_006d5940();
+}
+
 extern "C" void fun_006dfd20(void) {
 }
 
