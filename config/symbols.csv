@@ -2534,7 +2534,7 @@ address,symbol,size,ctype
 0x4d7930,_DrawRopeSingle,1675,"void __cdecl(NUVEC *,NUVEC *,f32,NUMTL *,f32,f32,f32,f32)"
 0x4d7fc0,_ZipUps_DrawLines,453,void __cdecl(void)
 0x4d8190,_EpisodeINuError,1,
-0x4d81a0,?EpisodeIVuVecSet@@YAXPAUNUVEC4@@MMMM@Z,28,"void __cdecl(NUVEC4 *,f32,f32,f32,f32)"
+0x4d81a0,legogame/episodeI.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x4d81c0,?EpisodeIVuVecSetOrigin@@YAXPAUNUVEC4@@@Z,16,
 0x4d81d0,?EpisodeIVuVecAdd@@YAXPAUNUVEC4@@PBU1@1@Z,29,
 0x4d81f0,?EpisodeIVuVecSub@@YAXPAUNUVEC4@@PBU1@1@Z,29,
@@ -38505,7 +38505,12 @@ address,symbol,size,ctype
 0x7ffda8,_sebulba_fallback_dist,4,f32
 0x7ffdac,_sebulba_fallback_lerpf,4,f32
 0x7ffdb0,_sebulba_goal_ahead_vals,16,f32[4]
-0x7ffdc0,_dat_007ffdc0,96,u8[96]
+0x7ffdc0,legogame/episodeI.cpp:_VuVec_X,16,const VuVec
+0x7ffdd0,legogame/episodeI.cpp:_VuVec_Y,16,const VuVec
+0x7ffde0,legogame/episodeI.cpp:_VuVec_Z,16,const VuVec
+0x7ffdf0,legogame/episodeI.cpp:_VuVec_Up,16,const VuVec
+0x7ffe00,legogame/episodeI.cpp:_VuVec_Down,16,const VuVec
+0x7ffe10,legogame/episodeI.cpp:_VuVec_Zero,16,const VuVec
 0x7ffe20,_PodSebulbaFarThrow,4,f32
 0x7ffe24,_PodSebulbaThrowSpread,4,f32
 0x7ffe28,_PodSebulbaThrowAhead,4,f32

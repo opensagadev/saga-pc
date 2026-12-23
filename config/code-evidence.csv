@@ -276,7 +276,7 @@ address,size,symbol,evidence,proposed,compiland,signals,port
 0x004d5750,28,?ZipupVuVecMake@@YA?AUNUVEC4@@MMMM@Z,copy,,legogame/zipup.cpp,bytes equal ?VuVecMake@@YA?AUVuVec@@MMMM@Z,
 0x004d6040,28,?ZipUpFree@@YAHPAUzipup_s@@@Z,extent,,legogame/zipup.cpp,unreferenced,
 0x004d8190,1,_EpisodeINuError,copy,,legogame/episodeI.cpp,"empty static directly before the VuVecMake copy at 0x4d81a0; sibling build: the empty extern ""C"" NuError heads each object's header statics",
-0x004d81a0,28,_EpisodeIVuVecMake,copy,,legogame/episodeI.cpp,bytes equal ?VuVecMake@@YA?AUVuVec@@MMMM@Z,
+0x004d81a0,28,legogame/episodeI.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,copy,,legogame/episodeI.cpp,shared vector constant initializers retain the native setter copy,
 0x004d81c0,16,?EpisodeIVuVecSetOrigin@@YAXPAUNUVEC4@@@Z,copy,,legogame/episodeI.cpp,bytes equal ?VuVecSetOrigin@@YAXAAUVuVec@@@Z,
 0x004d81d0,29,?EpisodeIVuVecAdd@@YAXPAUNUVEC4@@PBU1@1@Z,copy,,legogame/episodeI.cpp,bytes equal ?RtlVuVecAdd@@YA?AUVuVec@@ABU1@0@Z,
 0x004d81f0,29,?EpisodeIVuVecSub@@YAXPAUNUVEC4@@PBU1@1@Z,copy,,legogame/episodeI.cpp,bytes equal ?RtlVuVecSub@@YA?AUVuVec@@ABU1@0@Z,

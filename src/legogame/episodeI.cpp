@@ -65,6 +65,9 @@
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/numath/nuvec4.h"
 #include <math.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" f32 sebulba_goal_ahead_vals[4];
 extern "C" f32 sebulba_fallback_lerpf;
@@ -130,14 +133,7 @@ extern "C" f32 sebulba_goal_ahead = 10.0f;
 extern "C" void EpisodeINuError(void) {
 }
 
-/* The engine's VuVec helpers; this unit carries its own copies. */
-static void EpisodeIVuVecSet(NUVEC4 *out, f32 x, f32 y, f32 z, f32 w) {
-    out->x = x;
-    out->y = y;
-    out->z = z;
-    out->w = w;
-}
-
+/* The engine's other VuVec helpers; this unit carries its own copies. */
 static void EpisodeIVuVecSetOrigin(NUVEC4 *v) {
     v->x = 0.0f;
     v->y = 0.0f;
@@ -668,7 +664,10 @@ static void RacePodAlignPrivate(RACEPOD_RESOURCE *pod, NUVEC4 *direction, f32 bl
     direction_yaw = NuAtan2D(direction->x, direction->z);
     NuVecRotateY(&axis.xyz, &direction->xyz, -direction_yaw);
     direction_pitch = NuAtan2D(axis.y, axis.z);
-    EpisodeIVuVecSet(&axis, 1.0f, 0.0f, 0.0f, 0.0f);
+    axis.x = 1.0f;
+    axis.y = 0.0f;
+    axis.z = 0.0f;
+    axis.w = 0.0f;
     NuVecRotateZ(&axis.xyz, &axis.xyz, (i16)(i32)pod->previous_position.w + 0x4000);
     NuVecRotateX(&axis.xyz, &axis.xyz, -direction_pitch);
     NuVecRotateY(&axis.xyz, &axis.xyz, direction_yaw);
