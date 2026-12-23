@@ -2140,10 +2140,9 @@ void TerrainPlayer(GAMEOBJECT *object) {
                                         Player_ClearContext(object, 1);
                                         object->player.context_animation = ACTION_FALL;
                                         if (object->player.character_context != CHARACTER_CONTEXT_NONE) {
-                                            i16 animation;
-
-                                            animation = api->anim_packet.requested_animation;
-                                            if (api->character_model->model_data_b[animation] != NULL) {
+                                            CHARACTER_MODEL_LAYERS *model = api->character_model;
+                                            i16 animation = api->anim_packet.requested_animation;
+                                            if (model->model_data_b[animation] != NULL) {
                                                 object->player.context_animation = animation;
                                             }
                                         }
