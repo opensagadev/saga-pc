@@ -3008,11 +3008,7 @@ void SpeederPart_Kill(PART *part, i32 unused) {
 
 void KillParts_SpeederBike(ADDPART *params, i32 unused1, i32 unused2, GAMEOBJECT *object) {
     PART *part;
-    f32 distance;
-    NUVEC position;
     NUVEC velocity;
-    u16 yaw;
-    u16 pitch;
     params->flags = PART_FLAG_IGNORE_TERRAIN;
     velocity.x = object->velocity.x * 1.5f;
     velocity.y = 0.0f;
@@ -3028,31 +3024,35 @@ void KillParts_SpeederBike(ADDPART *params, i32 unused1, i32 unused2, GAMEOBJECT
     part->time_remaining = 1.5f;
     part->initial_time = 1.5f;
     part->speeder_index = (f32)(FindFreeBikePart());
-    if (part->speeder_index == -1.0f || object->movement_spline_position.spline == NULL) {
-        KillPart(part, 0);
-        return;
-    }
-    distance = NuVecMag(&part->velocity) * FRAMETIME;
-    KillPartsBikes[((i32)part->speeder_index)].active = 1;
-    KillPartsBikes[((i32)part->speeder_index)].spline_position = object->movement_spline_position;
-    if (object->player.rider != NULL) {
-        KillPartsBikes[((i32)part->speeder_index)].rider = object->player.rider;
-        KillPartsBikes[((i32)part->speeder_index)].rider->velocity = velocity;
-        KillPartsBikes[((i32)part->speeder_index)].rider->velocity.y += 1.5f;
-        KillPartsBikes[((i32)part->speeder_index)].rider_position = object->position;
-    } else {
-        KillPartsBikes[((i32)part->speeder_index)].rider = NULL;
-    }
-    PointAlongSpline(KillPartsBikes[((i32)part->speeder_index)].spline_position.spline,
-                     KillPartsBikes[((i32)part->speeder_index)].spline_position.along, &position, &yaw, &pitch, 1);
-    yaw -= 0x8000;
-    if (distance < 0.0f) {
+    if (part->speeder_index != -1.0f && object->movement_spline_position.spline != NULL) {
+        f32 distance;
+        NUVEC position;
+        i32 yaw;
+        i32 pitch;
+        distance = NuVecMag(&part->velocity) * FRAMETIME;
+        KillPartsBikes[((i32)part->speeder_index)].active = 1;
+        KillPartsBikes[((i32)part->speeder_index)].spline_position = object->movement_spline_position;
+        if (object->player.rider != NULL) {
+            KillPartsBikes[((i32)part->speeder_index)].rider = object->player.rider;
+            KillPartsBikes[((i32)part->speeder_index)].rider->velocity = velocity;
+            KillPartsBikes[((i32)part->speeder_index)].rider->velocity.y += 1.5f;
+            KillPartsBikes[((i32)part->speeder_index)].rider_position = object->position;
+        } else {
+            KillPartsBikes[((i32)part->speeder_index)].rider = NULL;
+        }
+        PointAlongSpline(KillPartsBikes[((i32)part->speeder_index)].spline_position.spline,
+                         KillPartsBikes[((i32)part->speeder_index)].spline_position.along, &position, (u16 *)&yaw, (u16 *)&pitch, 1);
         yaw += 0x8000;
-        pitch = -pitch;
+        if (distance < 0.0f) {
+            yaw += 0x8000;
+            pitch = (u16)-pitch;
+        }
+        part->rotation_x = -pitch;
+        part->rotation_y = yaw;
+        part->rotation_z = 0;
+    } else {
+        KillPart(part, 0);
     }
-    part->rotation_y = yaw;
-    part->rotation_x = -pitch;
-    part->rotation_z = 0;
 }
 
 void KillParts(GAMEOBJECT *object, i32 animation, i32 excluded_layer, i32 mode, float vertical_scale, i32 use_vehicle_velocity,
