@@ -42,13 +42,14 @@ SAGA_DEFINE_VUVEC_CONSTANTS()
 extern "C" void SignalNuError(void) {
 }
 
-extern "C" i32 Signals_Load(WORLDINFO *world, void *unused) {
+extern "C" i32 Signals_Load(void *world_info, void *unused) {
+    WORLDINFO *world = (WORLDINFO *)world_info;
     i32 version;
-    i32 index;
+    u32 index;
     if (world->signal_count == 0) {
         version = EdFileReadInt();
         world->signal_count = EdFileReadInt();
-        for (index = 0; index < world->signal_count; ++index) {
+        for (index = 0; (i32)index < world->signal_count; ++index) {
             EdFileRead(world->signals[index].name, 16);
             EdFileReadNuVec(&world->signals[index].position);
             world->signals[index].character_letter = EdFileReadChar();
@@ -426,7 +427,7 @@ ADDGIZMOTYPE *Signals_RegisterGizmo(i32 unused_type_id) {
     SignalAddType.fns.store_progress_fn = (void (*)(void *, void *, void *))Signals_StoreProgress;
     SignalAddType.fns.reset_fn = (void (*)(void *, void *, void *))Signals_Reset;
     SignalAddType.fns.reserve_buffer_space_fn = (void *(*)(void *))Signals_ReserveBufferSpace;
-    SignalAddType.fns.load_fn = (i32(*)(void *, void *))Signals_Load;
+    SignalAddType.fns.load_fn = Signals_Load;
     SignalAddType.fns.post_load_fn = NULL;
     SignalAddType.fns.add_level_sfx_fn = NULL;
     return &SignalAddType;
