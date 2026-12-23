@@ -1791,8 +1791,8 @@ extern "C" void Hub_UpdateMiniKits(WORLDINFO *world) {
     }
 }
 
-static f32 HubMiniKitViewerStep = 2.0f;
 extern "C" {
+    f32 HubMiniKitViewerStep = 2.0f;
     f32 HUB_MINIKITVIEWER_CAMDY = 0.3f;
     f32 HubMiniKitViewerReflectY = 0.09f;
 }
@@ -1821,17 +1821,18 @@ extern "C" void Hub_DrawMiniKits(WORLDINFO *world) {
             continue;
         }
         HUB_AREA_INFO *info = HubFindAreaInfo(HubAreaInfo, area);
+        f32 step = HubMiniKitViewerStep;
         f32 offset;
         if (area == areas[(selected + (count - 2)) % count]) {
-            offset = -HubMiniKitViewerStep * 2.0;
+            offset = -step * 2.0;
         } else if (area == areas[(selected + (count - 1)) % count]) {
-            offset = -HubMiniKitViewerStep;
+            offset = -step;
         } else if (area == areas[selected]) {
             offset = 0.0f;
         } else if (area == areas[(selected + 1) % count]) {
-            offset = HubMiniKitViewerStep;
+            offset = step;
         } else if (area == areas[(selected + 2) % count]) {
-            offset = HubMiniKitViewerStep * 2.0;
+            offset = step * 2.0;
         } else {
             continue;
         }
