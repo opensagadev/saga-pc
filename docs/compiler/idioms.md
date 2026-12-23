@@ -175,6 +175,9 @@ field or a bitfield of a smaller unit. Signature only; more in I81.
 A copy loop `for (i = 0; i < 3; i++) { d[i].x = s[i].x; ... }` with float element expressions is NOT
 unrolled: fingerprint "field +0x18 write retail 4 ours 1" for each element field means retail wrote the
 elements out one by one (`ScanTerrain` scan-shape macro, 82.4 -> 88.7, Android form).
+Do not unroll by hand what VC8 unrolls: four copies of a body with `i`, `i + 1`, `i + 2`, `i + 3` and `i += 4`
+give nearly the same code as the plain `for (i = 0; i < 8; i++)`, but the hand-made copies are numbered before
+the operand sort, so one x87 test of a later copy is planned differently (`NuCameraClipTestExtents`, 98.68 -> exact).
 The reverse: ours unrolls a constant-count loop (x4) where retail keeps it rolled when the loop body
 stores a ternary (`x = k ? v : 0;`, a branch-free select); an `if (k) x = v; else x = 0;` keeps the
 branches and the loop stays rolled (`AssignBinding` remap loop, 34.0 -> 68.9).

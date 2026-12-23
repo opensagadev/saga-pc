@@ -7827,11 +7827,8 @@ extern "C" {
             corners[7].z = max->z;
             NuVecMtxTransformBlock(transformed, corners, &clip_test_mtx, 8);
             memset(codes, 0, sizeof(codes));
-            for (i = 0; i < 8; i += 4) {
+            for (i = 0; i < 8; i++) {
                 NUCAMERA_CLIP_CODE_EX(codes[i], transformed[i], 1, far_clip, zx, zy);
-                NUCAMERA_CLIP_CODE_EX(codes[i + 1], transformed[i + 1], 1, far_clip, zx, zy);
-                NUCAMERA_CLIP_CODE_EX(codes[i + 2], transformed[i + 2], 1, far_clip, zx, zy);
-                NUCAMERA_CLIP_CODE_EX(codes[i + 3], transformed[i + 3], 1, far_clip, zx, zy);
             }
             if ((codes[0] & codes[1] & codes[2] & codes[3] & codes[4] & codes[5] & codes[6] & codes[7]) != 0) {
                 return 0;
