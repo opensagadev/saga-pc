@@ -18,6 +18,11 @@ why and what the original most likely looked like. Do not coax the compiler.
 - Flipped comparisons, another statement order, any ordinary loop form, a helper call instead of open
   code.
 - `volatile` on data that really is shared between threads.
+- `volatile` on other data only where evidence says the original had it: the reference builds keep the
+  value in memory too, or no other source form explains the reloads. Name the evidence in the pull request.
+  Never as a quick way to an exact function.
+- A `NOLINT` on a line that is the original's form (the lint rules are general and have exceptions). Give the
+  reason behind the mark.
 - `goto` for a shared cleanup or exit path.
 
 ## Banned, also when it would make a function exact
@@ -28,7 +33,7 @@ why and what the original most likely looked like. Do not coax the compiler.
 - Branch hints.
 - Doubled parentheses `((x))`.
 - Extra blocks `{ }` that only steer the compiler.
-- `volatile` on data that is not shared.
+- `volatile` on data that is not shared, without evidence that the original had it.
 - Constant-first comparisons (`0 == x`).
 - `__declspec(noinline)`, `__forceinline` and other marks that force an inlining decision. The original
   had none; the compiler decided per call site ([inlining.md](compiler/inlining.md)).

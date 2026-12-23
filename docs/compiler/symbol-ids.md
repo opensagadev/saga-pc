@@ -50,9 +50,9 @@ up from the variables. Read from c2.dll (`Globregs`) and traced:
    numbers the pass before gave back.
 
 So a symbol id only matters through the bucket of an address with a single use, and inside the function the
-position of a variable in step 3 decides. An initialised declaration moves it: `LoadAreaCharacters` needs
-`icon_stage`, `skip_text_scroll` and `load_type` initialised in this order (an order that a header change can
-turn round, so try the others when only its slots are swapped); `DrawSubItems` needs `ypush` and `items`
+position of a variable in step 3 decides. An initialised declaration moves it: the order in which `LoadAreaCharacters`
+initialises `icon_stage`, `skip_text_scroll` and `load_type` decides its slots (a header change can turn the
+needed order round, so try the others when only its slots are swapped); `DrawSubItems` needs `ypush` and `items`
 initialised at the top (as its sibling `SubItemMenu` has them), which gives `item_scale` a lower number than
 `normal_push`. `NuRndrParticleGroup` has only parameters in the affected positions: it needs the id of
 `NuDebrisVertexData` in bucket 49 to 62, which nothing inside the function decides.
