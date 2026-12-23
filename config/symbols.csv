@@ -1473,7 +1473,7 @@ address,symbol,size,ctype
 0x4749f0,?MiniKitRotateX@@YAXPAUnumtx_s@@H@Z,217,
 0x474ad0,?MiniKitRotateY@@YAXPAUnumtx_s@@H@Z,219,
 0x474bb0,?MiniKitRotateZ@@YAXPAUnumtx_s@@H@Z,215,
-0x474c90,_fun_00474c90,10,
+0x474c90,?SetFade@FadeSystem@@QAEXM@Z,10,void __thiscall(f32)
 0x474ca0,_fun_00474ca0,3,
 0x474cb0,?HubResolveAreaInfo@@YAXPAUhub_area_info_s@@PAUWORLDINFO_s@@@Z,127,
 0x474d30,?HubFindAreaInfo@@YAPAUhub_area_info_s@@PAU1@H@Z,31,
@@ -1659,7 +1659,7 @@ address,symbol,size,ctype
 0x00488770,_TakeOverCode,1810,void __cdecl (GAMEOBJECT *; i32)
 0x488e90,_LevelsNuError,1,
 0x488ea0,legogame/levels.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
-0x488ec0,_fun_00488ec0,4,
+0x488ec0,?GetPendingType@FadeSystem@@QAE?AW4FADETYPE_VALUE@@XZ,4,FADETYPE_VALUE __thiscall(void)
 0x488ed0,?World_HasImperialPrivate@@YAHPAUapicharactermodellist_s@@@Z,133,
 0x488f60,?World_RandomImperialPrivate@@YAHPAUapicharactermodellist_s@@@Z,383,
 0x4890e0,?World_AppendFreePlayPrivate@@YAHH@Z,104,
