@@ -1,7 +1,7 @@
 # saga-pc
 
 <!-- matching-badge -->
-<img src="docs/badges/fuzzy-code-match.svg" alt="fuzzy match: 99.750%" width="194" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 93.990%" width="194" height="28"><!-- /matching-badge --> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/saga-pc/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/saga-pc/actions/workflows/build.yml)
+<img src="docs/badges/fuzzy-code-match.svg" alt="fuzzy match: 99.752%" width="194" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 94.106%" width="194" height="28"><!-- /matching-badge --> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/saga-pc/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/saga-pc/actions/workflows/build.yml)
 
 <!-- mapping-badge -->
 <details>
