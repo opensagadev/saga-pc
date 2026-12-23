@@ -8329,8 +8329,8 @@ extern "C" void PostBlur7x7Low(GRAPHICS_RENDER_TEXTURE *source, i32 source_lod, 
     f32 offset = 1.0f;
     f32 rounded_radius = (f32)ceil((f64)radius);
     i32 guard = (i32)rounded_radius * 3;
-    i32 work_width = PCGraphicsPostEffectWorkTexture->width;
-    i32 work_height = PCGraphicsPostEffectWorkTexture->height;
+    i32 work_width = PCGraphicsEffectTextureWidth(PCGraphicsPostEffectWorkTexture);
+    i32 work_height = PCGraphicsEffectTextureHeight(PCGraphicsPostEffectWorkTexture);
     PCDisplayHandlerBindPrograms(program);
     for (i32 lod = 0; lod < levels; ++lod) {
         GRAPHICS_RENDER_TEXTURE *input;
@@ -8338,21 +8338,19 @@ extern "C" void PostBlur7x7Low(GRAPHICS_RENDER_TEXTURE *source, i32 source_lod, 
         if (lod == 0) {
             input = source;
             input_lod = source_lod;
-        } else if (mip_chain) {
-            input = textures;
-            input_lod = first_lod + lod - 1;
         } else {
-            input = textures + first_lod + lod - 1;
-            input_lod = 0;
+            input = mip_chain ? textures : textures + first_lod + lod - 1;
+            input_lod = mip_chain ? first_lod + lod - 1 : 0;
         }
         GRAPHICS_RENDER_TEXTURE *output = mip_chain ? textures : textures + first_lod + lod;
         i32 output_lod = mip_chain ? first_lod + lod : 0;
         for (i32 pass = 0; pass < iterations; ++pass) {
-            // Dimensions are forced even.
-            i32 width = (input->width >> (u16)input_lod) & ~1;
-            i32 height = (input->height >> (u16)input_lod) & ~1;
-            i32 output_width = (output->width >> (u16)output_lod) & ~1;
-            i32 output_height = (output->height >> (u16)output_lod) & ~1;
+            i32 width;
+            i32 height;
+            i32 output_width;
+            i32 output_height;
+            PCGraphicsEffectTextureDimensions(input, (u16)input_lod, &width, &height);
+            PCGraphicsEffectTextureDimensions(output, (u16)output_lod, &output_width, &output_height);
             f32 step_x = radius / (f32)width;
             f32 step_y = radius / (f32)height;
             POST_BLUR_LOW_OFFSET horizontal[4];
