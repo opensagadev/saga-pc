@@ -11928,11 +11928,12 @@ extern "C" {
                             CurrentTerrain->platforms[index].bounce_velocity -=
                                 CurrentTerrain->platforms[index].bounce_damping * CurrentTerrain->platforms[index].bounce_velocity;
                         }
-                        CurrentTerrain->platforms[index].bounce_velocity =
-                            (-CurrentTerrain->platforms[index].bounce_offset * DebrisFabs(CurrentTerrain->platforms[index].bounce_offset) *
-                                 CurrentTerrain->platforms[index].bounce_spring * 0.5 -
-                             CurrentTerrain->platforms[index].bounce_spring * CurrentTerrain->platforms[index].bounce_offset) +
-                            CurrentTerrain->platforms[index].bounce_velocity;
+                        f64 force =
+                            -CurrentTerrain->platforms[index].bounce_offset * DebrisFabs(CurrentTerrain->platforms[index].bounce_offset);
+                        force = force * CurrentTerrain->platforms[index].bounce_spring * 0.5;
+                        force -= CurrentTerrain->platforms[index].bounce_spring * CurrentTerrain->platforms[index].bounce_offset;
+                        force += CurrentTerrain->platforms[index].bounce_velocity;
+                        CurrentTerrain->platforms[index].bounce_velocity = force;
                         CurrentTerrain->platforms[index].bounce_offset += CurrentTerrain->platforms[index].bounce_velocity;
                         --CurrentTerrain->platforms[index].bounce_frames;
                         CurrentTerrain->platforms[index].scene_object->m31 += CurrentTerrain->platforms[index].bounce_offset;
