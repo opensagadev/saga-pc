@@ -11943,13 +11943,11 @@ extern "C" {
                 if (CurrentTerrain->platforms[index].scene_object != NULL) {
                     if (CurrentTerrain->platforms[index].bounce_frames != 0) {
                         if (CurrentTerrain->platforms[index].bounce_frames > 124) {
-                            CurrentTerrain->platforms[index].bounce_velocity =
-                                (CurrentTerrain->platforms[index].bounce_impulse -
-                                 CurrentTerrain->platforms[index].bounce_damping * CurrentTerrain->platforms[index].bounce_velocity) +
-                                CurrentTerrain->platforms[index].bounce_velocity;
+                            CurrentTerrain->platforms[index].bounce_velocity +=
+                                CurrentTerrain->platforms[index].bounce_impulse -
+                                CurrentTerrain->platforms[index].bounce_damping * CurrentTerrain->platforms[index].bounce_velocity;
                         } else {
-                            CurrentTerrain->platforms[index].bounce_velocity =
-                                CurrentTerrain->platforms[index].bounce_velocity -
+                            CurrentTerrain->platforms[index].bounce_velocity -=
                                 CurrentTerrain->platforms[index].bounce_damping * CurrentTerrain->platforms[index].bounce_velocity;
                         }
                         CurrentTerrain->platforms[index].bounce_velocity =
