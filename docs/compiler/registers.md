@@ -151,6 +151,12 @@ The allocator runs before identical code is merged, and its counts are those of 
   with its own `pak = NULL;`, the piece gets no register and the function is exact, tail merges included.
   VC8 merges the two clears afterwards, so only the registers show the second one. Look for it when a
   value that has a default is in a register in ours and in memory in retail.
+- **A loop limit tested in the condition costs other blocks than a `break`.** `AddVariableShotDebrisEffectTimed5`:
+  `while (time <= end) { if (++i >= 100) { break; } ...` gave `EDI` to `position`; with
+  `while (time <= end && ++i < 100)` `position_delta` gets it, as in retail. The instructions of the loop head
+  are the same. In the same function a value computed in both arms of an `if` (merged afterwards) got its
+  retail stack slot, which one shared statement after a ternary did not, and one counter reused for all outer
+  loops was 1 compiler temporary less, which turned the last float pair.
 - **A call result passed straight on is no candidate; through a named local it is one.** `InitStatusScreen`:
   `AddStatusStage(p, stage, AddGoldBrickMessage(p, n))` in two arms against `gold = AddGoldBrickMessage(p, n);
   AddStatusStage(p, stage, gold);`, as the sibling blocks write it. With the local each arm adds a candidate

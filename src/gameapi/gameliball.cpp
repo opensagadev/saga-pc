@@ -3104,29 +3104,20 @@ extern "C" {
                                            f32 duration, NUMTX *emitter_orientation, NUMTX *particle_orientation, u16 render_priority,
                                            i8 timed_flags) {
         DEBRIS_INFO *effect;
-        f32 thinning;
         f32 emission_interval;
-        f32 rate;
         f32 now;
         f32 end_time;
-        f32 elapsed_intervals;
-        f32 emission_time;
         f32 emission_epoch;
         f32 next_emission_time;
         i32 panel_time;
-        i32 emission_count;
         i32 i;
         i32 j;
-        i32 particle;
         i32 particle_count;
         i32 particle_key_slot;
-        i32 new_key_index;
         DEBRISKEY *key;
-        i32 required_chunks;
-        i32 new_chunk_count;
-        i32 total_chunk_count;
+        i32 required_chunks = 0;
+        i32 new_chunk_count = 0;
         DEBRISPARTICLE *generated;
-        i32 chunk_index;
         DEBRIS_CHUNK_CONTROL *control;
         DEBRIS_CHUNK_CONTROL **stack;
 
@@ -3138,7 +3129,7 @@ extern "C" {
         if (effect == NULL || effect->disabled != 0 || count <= 0) {
             return;
         }
-        if (DEBRIS_DRAW_PANEL != effect->time_group) {
+        if (effect->time_group != DEBRIS_DRAW_PANEL) {
             NUVEC4 clip_position;
             NUVEC4 extent;
             clip_position.x = position->x;
@@ -3149,10 +3140,13 @@ extern "C" {
                 return;
             }
         }
-        thinning = 0 != forced_debris_thinning ? debris_thinning_level
-                                               : (effect->thinning < debris_thinning_level ? effect->thinning : debris_thinning_level);
-        rate = TerrainDivideNonzeroPC((f32)count, thinning);
-        emission_interval = TerrainDivideNonzeroPC(1.0f, rate);
+        if (forced_debris_thinning != 0) {
+            emission_interval = TerrainDivideNonzeroPC(1.0f, TerrainDivideNonzeroPC((f32)count, debris_thinning_level));
+        } else {
+            emission_interval = TerrainDivideNonzeroPC(
+                1.0f,
+                TerrainDivideNonzeroPC((f32)count, effect->thinning < debris_thinning_level ? effect->thinning : debris_thinning_level));
+        }
         if (emitter_orientation == NULL) {
             emitter_orientation = &NuMtxSetIdentityTemplate;
         }
@@ -3168,20 +3162,17 @@ extern "C" {
         }
         end_time = now + duration;
         emission_epoch = ((f32)(i32)TerrainDivideNonzeroPC(now, emission_interval)) * emission_interval;
-        emission_count = 0;
+        particle_count = 0;
         next_emission_time = emission_epoch + emission_interval;
         i = 0;
-        while (next_emission_time <= end_time) {
-            if (++i >= 100) {
-                break;
-            }
-            ++emission_count;
+        while (next_emission_time <= end_time && ++i < 100) {
+            ++particle_count;
             next_emission_time += emission_interval;
         }
-        if (emission_count == 0) {
+        if (particle_count == 0) {
             return;
         }
-        particle_count = emission_count * (effect->trail_count + 1);
+        particle_count = particle_count * (effect->trail_count + 1);
         key = NULL;
         particle_key_slot = -1;
         for (i = 0; i < 8; ++i) {
@@ -3197,9 +3188,8 @@ extern "C" {
                     break;
                 }
             } else if (freedebkeyptr < maxdebkeys) {
-                new_key_index = DebAlloc();
-                effect->particle_keys[i] = (i16)new_key_index;
-                key = &debkeydata[(i16)new_key_index];
+                effect->particle_keys[i] = DebAlloc();
+                key = &debkeydata[effect->particle_keys[i]];
                 key->effect_index = (i16)effect_index;
                 key->finite_count = 0;
                 key->generator = gensorttab[effect->generator_type];
@@ -3230,23 +3220,22 @@ extern "C" {
                 }
                 for (i = 0; i < new_chunk_count; ++i) {
                     key->particle_chunks[key->allocated_chunk_count] = freedebchunksglass[freedebchkptrg++];
-                    for (particle = 0; particle < 12; ++particle) {
-                        key->particle_chunks[key->allocated_chunk_count]->particles[particle].start_time = 0.0f;
-                        key->particle_chunks[key->allocated_chunk_count]->particles[particle].inverse_lifetime = 32768.0f;
+                    for (j = 0; j < 12; ++j) {
+                        key->particle_chunks[key->allocated_chunk_count]->particles[j].start_time = 0.0f;
+                        key->particle_chunks[key->allocated_chunk_count]->particles[j].inverse_lifetime = 32768.0f;
                     }
                     ++key->allocated_chunk_count;
                 }
                 key->allocated_chunk_count = (i16)required_chunks;
                 LinkDmaParticalSets(key->particle_chunks, required_chunks);
                 if (required_chunks == new_chunk_count) {
-                    total_chunk_count = debrischunks + debrischunksglass;
-                    for (j = 0; j < total_chunk_count; ++j) {
-                        if (NULL == ParticleChunkToRender[j].particle_chunk) {
-                            ParticleChunkToRender[j].particle_chunk = key->particle_chunks[0];
-                            ParticleChunkToRender[j].effect = effect;
-                            ParticleChunkToRender[j].key = key;
-                            ParticleChunkToRender[j].render_priority = render_priority;
-                            AddChunkToRenderStack(&ParticleChunkToRender[j], &ParticleChunkRenderStack[effect->time_group]);
+                    for (i = 0; i < debrischunks + debrischunksglass; ++i) {
+                        if (ParticleChunkToRender[i].particle_chunk == NULL) {
+                            ParticleChunkToRender[i].particle_chunk = key->particle_chunks[0];
+                            ParticleChunkToRender[i].effect = effect;
+                            ParticleChunkToRender[i].key = key;
+                            ParticleChunkToRender[i].render_priority = render_priority;
+                            AddChunkToRenderStack(&ParticleChunkToRender[i], &ParticleChunkRenderStack[effect->time_group]);
                             break;
                         }
                     }
@@ -3264,30 +3253,29 @@ extern "C" {
                 }
                 for (i = 0; i < new_chunk_count; ++i) {
                     key->particle_chunks[key->allocated_chunk_count] = freedebchunks[freedebchkptr++];
-                    for (particle = 0; particle < 32; ++particle) {
-                        key->particle_chunks[key->allocated_chunk_count]->particles[particle].start_time = 0.0f;
-                        key->particle_chunks[key->allocated_chunk_count]->particles[particle].inverse_lifetime = 32768.0f;
+                    for (j = 0; j < 32; ++j) {
+                        key->particle_chunks[key->allocated_chunk_count]->particles[j].start_time = 0.0f;
+                        key->particle_chunks[key->allocated_chunk_count]->particles[j].inverse_lifetime = 32768.0f;
                     }
                     ++key->allocated_chunk_count;
                 }
                 key->allocated_chunk_count = (i16)required_chunks;
                 LinkDmaParticalSets(key->particle_chunks, required_chunks);
                 if (required_chunks == new_chunk_count) {
-                    total_chunk_count = debrischunks + debrischunksglass;
-                    for (j = 0; j < total_chunk_count; ++j) {
-                        if (NULL == ParticleChunkToRender[j].particle_chunk) {
-                            ParticleChunkToRender[j].particle_chunk = key->particle_chunks[0];
-                            ParticleChunkToRender[j].effect = effect;
-                            ParticleChunkToRender[j].key = key;
-                            ParticleChunkToRender[j].render_priority = render_priority;
-                            AddChunkToRenderStack(&ParticleChunkToRender[j], &ParticleChunkRenderStack[effect->time_group]);
+                    for (i = 0; i < debrischunks + debrischunksglass; ++i) {
+                        if (ParticleChunkToRender[i].particle_chunk == NULL) {
+                            ParticleChunkToRender[i].particle_chunk = key->particle_chunks[0];
+                            ParticleChunkToRender[i].effect = effect;
+                            ParticleChunkToRender[i].key = key;
+                            ParticleChunkToRender[i].render_priority = render_priority;
+                            AddChunkToRenderStack(&ParticleChunkToRender[i], &ParticleChunkRenderStack[effect->time_group]);
                             break;
                         }
                     }
                 }
             }
         }
-        key->particle_count += (i16)particle_count;
+        key->particle_count += particle_count;
         if (momentum != NULL) {
             key->momentum.x = momentum->x;
             key->momentum.y = momentum->y;
@@ -3299,32 +3287,29 @@ extern "C" {
         }
         DebrisEmitterOrientationMtx(effect->particle_keys[particle_key_slot], emitter_orientation);
         key->emission_epoch = emission_epoch;
-        emission_time = emission_epoch + emission_interval;
+        next_emission_time = emission_epoch + emission_interval;
         i = 0;
-        while (emission_time <= end_time) {
-            if (++i >= 100) {
-                break;
-            }
+        while (next_emission_time <= end_time && ++i < 100) {
             if (position_delta != NULL) {
-                NuVecAddScale(&key->emission_position, position, position_delta, emission_time - end_time);
+                NuVecAddScale(&key->emission_position, position, position_delta, next_emission_time - end_time);
             } else {
                 key->emission_position.x = position->x;
                 key->emission_position.y = position->y;
                 key->emission_position.z = position->z;
             }
-            key->emission_time = emission_time;
-            generated = key->generator(key, effect, emission_time);
+            key->emission_time = next_emission_time;
+            generated = key->generator(key, effect, next_emission_time);
             if (effect->process_spheres != 0 && i == 1 && generated != NULL) {
-                DebrisProcessSpheres(generated, emission_time, effect, key, 1);
+                DebrisProcessSpheres(generated, next_emission_time, effect, key, 1);
             }
-            emission_time = emission_interval + key->emission_epoch;
+            next_emission_time = key->emission_epoch + emission_interval;
         }
         DebrisGetControlStackLock();
         // MATCH-EXCEPTION: the original tests the 16-bit counts once before entering the loop.
         if (key->controlled_chunk_count < key->allocated_chunk_count) {
-            for (chunk_index = key->controlled_chunk_count; chunk_index < key->allocated_chunk_count; ++chunk_index) {
+            for (i = key->controlled_chunk_count; i < key->allocated_chunk_count; ++i) {
                 if (freechunkcontrolsptr < (debrischunks + debrischunksglass) * 2) {
-                    freechunkcontrols[freechunkcontrolsptr]->particle_chunk = key->particle_chunks[chunk_index];
+                    freechunkcontrols[freechunkcontrolsptr]->particle_chunk = key->particle_chunks[i];
                     freechunkcontrols[freechunkcontrolsptr]->expiry_time =
                         now + effect->particle_lifetime + (f32)effect->trail_count * effect->trail_time;
                     freechunkcontrols[freechunkcontrolsptr]->active = 1;
