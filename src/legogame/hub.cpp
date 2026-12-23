@@ -1266,12 +1266,7 @@ extern "C" {
 }
 
 extern "C" void Hub_UpdateFreePlaySelect(void) {
-    COLLECTION_BUILD *collection;
-    if ((ADataList[hub_freeplay_area].flags & AREAFLAG_VEHICLE_AREA) != 0) {
-        collection = (ADataList[hub_freeplay_area].flags & AREAFLAG_BONUS_AREA) != 0 ? &MiniKitCollection : &VehicleCollection;
-    } else {
-        collection = &CharacterCollection;
-    }
+    COLLECTION_BUILD *collection = HubFreePlayCollection(hub_freeplay_area);
     if (freeplay_time[0] > 0) {
         freeplay_time[0] -= FRAMETIME;
     }
@@ -2749,7 +2744,7 @@ static f32 HubFreePlayFinalSize = 0.35f;
 static f32 HubFreePlayNameY = 0.125f;
 
 static void Hub_DrawFreePlaySelect(void) {
-    COLLECTION_BUILD *collection;
+    COLLECTION_BUILD *collection = HubFreePlayCollection(hub_freeplay_area);
     f32 alpha;
     f32 progress;
     f32 opacity;
@@ -2758,11 +2753,6 @@ static void Hub_DrawFreePlaySelect(void) {
     f32 t;
     f32 target_size;
     f32 source_y;
-    if ((ADataList[hub_freeplay_area].flags & AREAFLAG_VEHICLE_AREA) != 0) {
-        collection = (ADataList[hub_freeplay_area].flags & AREAFLAG_BONUS_AREA) != 0 ? &MiniKitCollection : &VehicleCollection;
-    } else {
-        collection = &CharacterCollection;
-    }
     if (((FADEINFO *)&FadeSys)->fade > 0.0f) {
         return;
     }
