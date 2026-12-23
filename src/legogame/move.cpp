@@ -1817,7 +1817,8 @@ static void VehicleLaunch(GAMEOBJECT *object) {
     if (DEATHSTARBATTLE_ADATA != NULL && WORLD->area == DEATHSTARBATTLE_ADATA) {
         hover = -1.5f;
     } else if (ANAKINSFLIGHT_ADATA != NULL && WORLD->area == ANAKINSFLIGHT_ADATA && object->ai_packet.locator != NULL) {
-        hover = object->ai_packet.locator->position.y + VehicleLaunchHoverOffset;
+        hover = object->ai_packet.locator->position.y;
+        hover += VehicleLaunchHoverOffset;
     } else {
         hover = GetHoverPosY(object);
         if (hover == 2000000.0) {
@@ -6790,9 +6791,11 @@ static void PooCode(GAMEOBJECT *object) {
     if (locator != -1 && object->character_model->points_of_interest[locator] != NULL) {
         position = *&object->player.locator_matrices[locator].translation;
     } else {
-        position.x = object->collision_position.x - NuTrigTable[object->movement_angle >> 1] * object->bounds_radius;
+        position.x = object->collision_position.x;
+        position.x -= NuTrigTable[object->movement_angle >> 1] * object->bounds_radius;
         position.y = object->collision_position.y;
-        position.z = object->collision_position.z - NuTrigTable[((object->movement_angle + 0x4000) >> 1) & 0x7fff] * object->bounds_radius;
+        position.z = object->collision_position.z;
+        position.z -= NuTrigTable[((object->movement_angle + 0x4000) >> 1) & 0x7fff] * object->bounds_radius;
     }
     if (object->player.character_context == CHARACTER_CONTEXT_POO) {
         f32 previous = object->player.context_timer;
