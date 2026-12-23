@@ -599,8 +599,7 @@ void MoveGameCamera(GAMECAMERA *camera) {
                 }
                 if (PODRACE_ADATA != NULL && WORLD->area == PODRACE_ADATA) {
                     player_focus[player_count] = Player[i]->collision_position;
-                    mode_scratch.x = 0.0f;
-                    mode_scratch.y = 0.0f;
+                    mode_scratch.x = mode_scratch.y = 0.0f;
                     mode_scratch.z = 2.0f;
                     NuVecRotateY(&mode_scratch, &mode_scratch, ((i32)(Player[i]->facing_angle + getPodRoll(i) * 5461.0f)));
                     NuVecAdd(&player_focus[player_count], &player_focus[player_count], &mode_scratch);
@@ -705,9 +704,7 @@ void MoveGameCamera(GAMECAMERA *camera) {
                         distance = 2.0f;
                     }
                     PodCamDist = SeekLinearF(PodCamDist, distance, FRAMETIME);
-                    mode_scratch.x = 0.0f;
-                    mode_scratch.y = 0.0f;
-                    mode_scratch.z = 0.0f;
+                    mode_scratch.x = mode_scratch.y = mode_scratch.z = 0.0f;
                     i = 0;
                     for (; i < player_count; ++i) {
                         mode_scratch.x +=
@@ -742,9 +739,7 @@ void MoveGameCamera(GAMECAMERA *camera) {
                         distance *= 1.5f;
                     }
                     PodCamDist = distance;
-                    mode_scratch.x = 0.0f;
-                    mode_scratch.y = 0.0f;
-                    mode_scratch.z = 0.0f;
+                    mode_scratch.x = mode_scratch.y = mode_scratch.z = 0.0f;
                     i = 0;
                     for (; i < player_count; ++i) {
                         mode_scratch.x += camera_players[i]->position.x;
