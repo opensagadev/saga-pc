@@ -984,35 +984,34 @@ static inline void OccluderCross(NUVEC *dst, const NUVEC4 &a, const NUVEC4 &b) {
     NuVecCross(dst, &a.xyz, &b.xyz);
 }
 
-/* SSE quaternion helpers of the joint players (16-byte aligned f32[4]). */
-static void AnimQuatNegate(f32 *quat) {
-    _mm_store_ps(quat, _mm_sub_ps(_mm_setzero_ps(), _mm_load_ps(quat)));
+/* SSE quaternion helpers of the joint players. */
+static void AnimQuatNegate(__m128 *quat) {
+    *quat = _mm_sub_ps(_mm_setzero_ps(), *quat);
 }
 
-static f32 AnimQuatDot(const f32 *a, const f32 *b) {
-    __m128 products = _mm_mul_ps(_mm_load_ps(b), _mm_load_ps(a));
+static f32 AnimQuatDot(const __m128 *a, const __m128 *b) {
+    __m128 products = _mm_mul_ps(*a, *b);
     products = _mm_add_ps(_mm_shuffle_ps(products, products, 0x4e), products);
     products = _mm_add_ss(_mm_shuffle_ps(products, products, 0xb1), products);
     return products.m128_f32[0];
 }
 
 /* Flips quat onto the hemisphere of reference, so the blend takes the short way. */
-static void AnimQuatAlign(f32 *quat, const f32 *reference) {
+static void AnimQuatAlign(const __m128 *reference, __m128 *quat) {
     if (AnimQuatDot(reference, quat) < 0.0f) {
         AnimQuatNegate(quat);
     }
 }
 
-static void AnimQuatLerp(f32 *out, const f32 *a, const f32 *b, f32 fraction) {
-    _mm_store_ps(out, _mm_add_ps(_mm_mul_ps(_mm_sub_ps(_mm_load_ps(b), _mm_load_ps(a)), _mm_set1_ps(fraction)), _mm_load_ps(a)));
+static void AnimQuatLerp(__m128 *out, const __m128 *a, const __m128 *b, f32 fraction) {
+    *out = _mm_add_ps(_mm_mul_ps(_mm_sub_ps(*b, *a), _mm_set1_ps(fraction)), *a);
 }
 
-static void AnimQuatNormalise(f32 *out, const f32 *quat) {
-    __m128 value = _mm_load_ps(quat);
-    __m128 products = _mm_mul_ps(value, value);
+static void AnimQuatNormalise(__m128 *out, const __m128 *quat) {
+    __m128 products = _mm_mul_ps(*quat, *quat);
     products = _mm_add_ps(_mm_shuffle_ps(products, products, 0x4e), products);
     products = _mm_add_ps(_mm_shuffle_ps(products, products, 0xb1), products);
-    _mm_store_ps(out, _mm_mul_ps(_mm_rsqrt_ps(products), value));
+    *out = _mm_mul_ps(_mm_rsqrt_ps(products), *quat);
 }
 
 extern "C" {
@@ -4891,7 +4890,8 @@ extern "C" {
                         _mm_store_ps(second, to);
                     }
                     result = _mm_add_ps(_mm_mul_ps(_mm_sub_ps(to, from), _mm_set1_ps(fraction)), from);
-                    AnimQuatNormalise(out, (f32 *)&result);
+                    AnimQuatNormalise(&result, &result);
+                    _mm_store_ps(out, result);
                     out += 4;
                 } else {
                     for (i = 3; i != 0; --i) {
@@ -5206,7 +5206,7 @@ extern "C" {
                     f32 second[3];
                     NUQUAT first_quat;
                     NUQUAT second_quat;
-                    NUQUAT sampled;
+                    __m128 sampled;
                     i32 constant_count = 0;
                     for (i = 0; i < 3; ++i) {
                         u16 type = *curve_types++;
@@ -5249,9 +5249,11 @@ extern "C" {
                                            (NUANG)(first[2] * 10430.378f));
                         NuQuatFromEulerXYZ(&second_quat, (NUANG)(second[0] * 10430.378f), (NUANG)(second[1] * 10430.378f),
                                            (NUANG)(second[2] * 10430.378f));
-                        AnimQuatAlign(&second_quat.x, &first_quat.x);
-                        AnimQuatLerp(&sampled.x, &first_quat.x, &second_quat.x, fraction);
-                        AnimQuatNormalise(out, &sampled.x);
+                        __m128 *to = (__m128 *)&second_quat;
+                        const __m128 *from = (const __m128 *)&first_quat;
+                        AnimQuatAlign(from, to);
+                        AnimQuatLerp(&sampled, from, to, fraction);
+                        AnimQuatNormalise((__m128 *)out, &sampled);
                     }
                     out += 4;
                 } else {
