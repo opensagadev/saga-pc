@@ -5894,6 +5894,14 @@ extern "C" {
     void NuPrimInit(VARIPTR *buffer, VARIPTR end) {
     }
 
+    /* Declares the position itself, ahead of the definition: VC8 then takes the two for different variables, and
+     * where this is inlined the mode lands in the entry that was current before the step (NuLgtLaserDraw). */
+    static void NuPrimPushCoordinateSystem2(i32 system) {
+        extern i32 NuPrimCSPos;
+        ++NuPrimCSPos;
+        NuPrimSetCoordinateSystem(system);
+    }
+
     i32 NuPrimCSPos = 0;
     i32 NuPrimCoordSystemStack[2] = {0};
 
@@ -8042,11 +8050,6 @@ extern "C" {
         PcGeometrySetIdentity(matrix);
     }
 
-    static void NuPrimPushCoordinateSystem2(i32 system) {
-        ++NuPrimCSPos;
-        NuPrimSetCoordinateSystem(system);
-    }
-
     void NuPrimPopCoordinateSystem2(void) {
         NuPrimSetCoordinateSystem(NuPrimCoordSystemStack[--NuPrimCSPos]);
     }
@@ -9360,9 +9363,7 @@ extern "C" {
                 vertices[2].y = vertices[5].y + offset.y + wobble_y;
                 vertices[0].z = vertices[5].z;
                 vertices[2].z = vertices[5].z;
-                /* Unlike the push helpers, this one overwrites the current entry before it steps the position. */
-                NuPrimSetCoordinateSystem(1);
-                ++NuPrimCSPos;
+                NuPrimPushCoordinateSystem2(1);
                 NuPrim2DBegin(13, 7, NuLgtArcMtl[0].material);
                 for (k = 0; k < 4; ++k) {
                     NuLgtSetVertexColor((alphas[1 - (k & 1)] << 24) | ((blues[1 - (k & 1)] & 0xff) << 16) |
@@ -9433,15 +9434,13 @@ extern "C" {
     void NuLgtArcLaserDraw(i32 paused) {
         i32 i;
         f32 tex_v[4];
+        f32 tex_u[4];
         NULGTVERTEX *vertex;
         NUVEC4 *vertices;
         NUMTX *clip;
         NUVEC perpendicular;
         f32 length;
         f32 factor;
-        f32 step;
-        f32 u;
-        f32 u1;
         f32 progress;
         f64 next;
         f64 wobble_limit;
@@ -9449,8 +9448,7 @@ extern "C" {
         f32 reciprocal;
         f32 jitter_x;
         f32 jitter_y;
-        f32 offset_x;
-        f32 offset_y;
+        NUVEC offset;
         f32 corner_x;
         f32 corner_y;
         tex_v[0] = NuLgtArcMtl[0].v0;
@@ -9521,15 +9519,17 @@ extern "C" {
             }
             vertices[7].w = 1.0f;
             NuVec4MtxTransformVU0(&vertices[4], &vertices[6], clip);
-            NuVec4ScaleXYZVU0(&vertices[4], &vertices[4], 1.0f / vertices[4].w);
+            reciprocal = 1.0f / vertices[4].w;
+            NuVec4ScaleXYZVU0(&vertices[4], &vertices[4], reciprocal);
             NuVec4MtxTransformVU0(&vertices[5], &vertices[7], clip);
-            NuVec4ScaleXYZVU0(&vertices[5], &vertices[5], 1.0f / vertices[5].w);
+            reciprocal = 1.0f / vertices[5].w;
+            NuVec4ScaleXYZVU0(&vertices[5], &vertices[5], reciprocal);
 
             perpendicular.x = (vertices[5].y - vertices[4].y) * ((f32)PS2_REZ_W / 240.0f);
             perpendicular.y = vertices[4].x - vertices[5].x;
             perpendicular.z = 0.0f;
             NuVecNorm(&perpendicular, &perpendicular);
-            perpendicular.x *= (((f32)PS2_REZ_W * 150.0f) / 240.0f) * NuLgtArcLaserData[i].width;
+            perpendicular.x *= ((f32)PS2_REZ_W * 150.0f / 240.0f) * NuLgtArcLaserData[i].width;
             perpendicular.y *= NuLgtArcLaserData[i].width * 150.0f;
             vertices[7].x -= vertices[6].x;
             vertices[7].y -= vertices[6].y;
@@ -9544,20 +9544,22 @@ extern "C" {
             vertices[10].y = NuLgtArcLaserData[i].bend.y;
             vertices[10].z = NuLgtArcLaserData[i].bend.z;
 
-            factor = (vertices[10].y * vertices[10].y) + (vertices[10].x * vertices[10].x) + vertices[10].z * vertices[10].z;
+            factor = vertices[10].x * vertices[10].x + vertices[10].y * vertices[10].y + vertices[10].z * vertices[10].z;
             if (factor > 0.0f) {
-                factor = (f64)NuLgtArcLaserData[i].bend_amount / NuFsqrt(factor);
+                factor = NuLgtArcLaserData[i].bend_amount / NuFsqrt(factor);
             }
             vertices[10].x *= factor;
             vertices[10].y *= factor;
             vertices[10].z *= factor;
             NuLgtSeed = NuLgtArcLaserData[i].seed;
 
-            step = NuLgtArcLaserData[i].segment_length / length;
-            step = step > 1.0f ? 1.0f : step;
+            length = NuLgtArcLaserData[i].segment_length / length;
+            if (length > 1.0f) {
+                length = 1.0f;
+            }
 
-            u = NuLgtArcMtl[0].u0;
-            u1 = NuLgtArcMtl[0].u1;
+            tex_u[0] = tex_u[2] = NuLgtArcMtl[0].u0;
+            tex_u[1] = tex_u[3] = NuLgtArcMtl[0].u1;
             vertices[4].x = vertices[6].x;
             vertices[4].y = vertices[6].y;
             vertices[4].z = vertices[6].z;
@@ -9572,14 +9574,14 @@ extern "C" {
             vertices[3].z = vertices[4].z;
 
             progress = 0.0f;
-            wobble_limit = 1.0 - 1.5 * step;
+            wobble_limit = 1.0 - 1.5 * length;
             while (progress < 1.0f) {
-                next = progress + step;
+                next = progress + length;
                 if (next >= 1.0f) {
                     vertices[5].x = vertices[6].x + vertices[7].x;
                     vertices[5].y = vertices[7].y + vertices[6].y;
                     vertices[5].z = vertices[6].z + vertices[7].z;
-                    u = NuLgtArcMtl[0].u1 + (1.0f - progress) * (NuLgtArcMtl[0].u0 - NuLgtArcMtl[0].u1) / step;
+                    tex_u[0] = tex_u[2] = NuLgtArcMtl[0].u1 + (1.0f - progress) * (NuLgtArcMtl[0].u0 - NuLgtArcMtl[0].u1) / length;
                 } else {
                     trig = &NuTrigTable[((i32)(next * 32768.0) >> 1) & 0x7fff];
                     vertices[5].x = vertices[7].x * next + vertices[6].x + vertices[10].x * *trig;
@@ -9597,26 +9599,26 @@ extern "C" {
                     jitter_x = jitter_y * perpendicular.x * NuLgtArcLaserData[i].wobble * reciprocal;
                     jitter_y = jitter_y * perpendicular.y * NuLgtArcLaserData[i].wobble * reciprocal;
                 } else {
-                    jitter_x = jitter_y = 0.0f;
+                    jitter_y = jitter_x = 0.0f;
                 }
-                offset_x = perpendicular.x * reciprocal;
-                offset_y = perpendicular.y * reciprocal;
-                corner_x = vertices[5].x - offset_x + jitter_x;
+                offset.x = perpendicular.x * reciprocal;
+                offset.y = perpendicular.y * reciprocal;
+                corner_x = vertices[5].x - offset.x + jitter_x;
                 vertices[0].x = corner_x;
-                corner_y = vertices[5].y - offset_y + jitter_y;
+                corner_y = vertices[5].y - offset.y + jitter_y;
                 vertices[0].y = corner_y;
                 vertices[0].z = vertices[5].z;
-                vertices[2].x = vertices[5].x + offset_x + jitter_x;
-                vertices[2].y = vertices[5].y + offset_y + jitter_y;
+                vertices[2].x = vertices[5].x + offset.x + jitter_x;
+                vertices[2].y = vertices[5].y + offset.y + jitter_y;
                 vertices[2].z = vertices[5].z;
                 if (!(corner_x < -50.0 && vertices[1].x < 50.0) && !(corner_x > 700.0f && vertices[1].x > 700.0f) &&
                     !(corner_y < -50.0 && vertices[1].y < -50.0) && !(corner_y > 530.0f && vertices[1].y > 530.0f)) {
-                    NU_LGT_ARC_VERTEX(vertex, &vertices[0], NuLgtArcLaserData[i].colour, u, tex_v[0]);
-                    NU_LGT_ARC_VERTEX(vertex, &vertices[1], NuLgtArcLaserData[i].colour, u1, tex_v[1]);
-                    NU_LGT_ARC_VERTEX(vertex, &vertices[2], NuLgtArcLaserData[i].colour, u, tex_v[2]);
-                    NU_LGT_ARC_VERTEX(vertex, &vertices[1], NuLgtArcLaserData[i].colour, u1, tex_v[1]);
-                    NU_LGT_ARC_VERTEX(vertex, &vertices[3], NuLgtArcLaserData[i].colour, u1, tex_v[3]);
-                    NU_LGT_ARC_VERTEX(vertex, &vertices[2], NuLgtArcLaserData[i].colour, u, tex_v[2]);
+                    NU_LGT_ARC_VERTEX(vertex, &vertices[0], NuLgtArcLaserData[i].colour, tex_u[2], tex_v[0]);
+                    NU_LGT_ARC_VERTEX(vertex, &vertices[1], NuLgtArcLaserData[i].colour, tex_u[3], tex_v[1]);
+                    NU_LGT_ARC_VERTEX(vertex, &vertices[2], NuLgtArcLaserData[i].colour, tex_u[2], tex_v[2]);
+                    NU_LGT_ARC_VERTEX(vertex, &vertices[1], NuLgtArcLaserData[i].colour, tex_u[3], tex_v[1]);
+                    NU_LGT_ARC_VERTEX(vertex, &vertices[3], NuLgtArcLaserData[i].colour, tex_u[3], tex_v[3]);
+                    NU_LGT_ARC_VERTEX(vertex, &vertices[2], NuLgtArcLaserData[i].colour, tex_u[2], tex_v[2]);
                 }
                 vertices[1].x = vertices[0].x;
                 vertices[1].y = vertices[0].y;
@@ -9630,7 +9632,8 @@ extern "C" {
         // NuPrim2DEnd.
         *NuPrimVertexCountPointer = NuPrimVertexCount;
         NuPrimVertexCount = 0;
-        NuPrimSetCoordinateSystem(NuPrimCoordSystemStack[--NuPrimCSPos]);
+        --NuPrimCSPos;
+        NuPrimSetCoordinateSystem(NuPrimCoordSystemStack[NuPrimCSPos]);
         NuRndrEndSceneEx(0);
         NuLgtArcLaserOldCnt = NuLgtArcLaserCnt;
         NuLgtArcLaserCnt = 0;

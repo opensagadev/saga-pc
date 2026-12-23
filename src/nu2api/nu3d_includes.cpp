@@ -57,6 +57,7 @@
 #include "nu2api/nu3d/nuportal_platform.h"
 #include "nu2api/nu3d/nupostfilter.h"
 #include "nu2api/nu3d/nupostresources.h"
+#include "nu2api/nu3d/nuprimcs.h"
 #include "nu2api/nu3d/nuprim.h"
 #include "nu2api/nu3d/nuqfnt.h"
 #include "nu2api/nu3d/nurndr.h"

@@ -199,8 +199,6 @@ extern "C" void NuSound3SetListener(NUMTX *listener) {
 }
 
 extern "C" NUMTX *NuSound3GetListener(void) {
-    extern NUMTX *NuSound3Listener;
-
     return NuSound3Listener != NULL ? NuSound3Listener : &global_camera.mtx;
 }
 

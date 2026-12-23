@@ -42,6 +42,7 @@
 #include "nu2api/nuwin32/d3dCore.h"
 #include <string.h>
 #include "nu2api/nucore/nuvuvec.h"
+#include "nu2api/nu3d/nuprimcs.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 

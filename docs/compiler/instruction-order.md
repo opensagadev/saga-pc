@@ -111,6 +111,29 @@ merged afterwards (both forms end in one `call` and one store), so the reload is
 (`NuQFntDuplicate`, exact by this). Separate pushes in each arm are the other mark of two calls in an
 `if`/`else`; a ternary argument becomes one selected value.
 
+## A global read before `add [global], 1`, and the old value used as the index
+
+`mov ecx, [pos]` / `add [pos], 1` / ... / `mov [ecx*4+Stack], mode`: the store goes to the entry that was current
+**before** the step, although every other copy of the helper steps first. Neither `Stack[pos++] = mode` nor a
+store before the step gives it: VC8 then shares one load of `pos` and writes the sum back. The source is the
+usual helper, but its `extern` for the variable stands **inside the function, before any declaration at file
+scope**:
+
+```c
+static void Push(i32 system) {
+    extern i32 NuPrimCSPos;          /* first declaration in the unit */
+    ++NuPrimCSPos;
+    NuPrimSetCoordinateSystem(system);   /* defined below: Stack[NuPrimCSPos] = system; */
+}
+i32 NuPrimCSPos = 0;
+```
+
+VC8 makes a second variable record for the name. Where both functions are inlined together it neither shares
+their loads nor keeps the read behind the step, so the program really writes the wrong entry. The same `extern`
+behind a declaration at file scope (also one from a header) joins that declaration and changes nothing. It is
+the third explanation of a global that looks `volatile`, next to an aliasing store and `volatile` itself.
+`NuLgtArcLaserDraw` is exact with it; the push in `NuLgtLaserDraw` is right with it too.
+
 ## A field loaded twice in one block, with no store to it in between
 
 `movzx eax, [esi+58h]` / `movzx ecx, [esi+58h]` side by side for two reads that our build does with one load and

@@ -1,6 +1,7 @@
 #include <new>
 #include "gamelib/util/Utilities.h"
 #include "gamelib/util/gamelib_util_types.h"
+#include "nu2api/nu3d/nuprimcs.h"
 #include "nu2api/nu3d/nuprim.h"
 #include "nu2api/nu3d/nuqfnt.h"
 #include "nu2api/nucore/nucore_includes.h"
