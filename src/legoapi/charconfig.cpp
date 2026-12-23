@@ -1884,10 +1884,14 @@ void CharConfig_ConfigureAll(i32 permanent, NUFPCOMJMP *game_keywords) {
     CHARACTERDATA *character;
     i32 id;
     configureallcharacters_perm = permanent;
-    if (CHARPAK != 0 && permanent != 0) {
-        VARIPTR cursor;
-        cursor.addr = superbuffer_end.addr - 0x100000;
-        pak = NuFilePakLoad("chars\\charstxt.fpk", &cursor, superbuffer_end, 4);
+    if (CHARPAK != 0) {
+        if (permanent != 0) {
+            VARIPTR cursor;
+            cursor.addr = superbuffer_end.addr - 0x100000;
+            pak = NuFilePakLoad("chars\\charstxt.fpk", &cursor, superbuffer_end, 4);
+        } else {
+            pak = NULL;
+        }
     } else {
         pak = NULL;
     }
