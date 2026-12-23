@@ -1152,6 +1152,8 @@ void MoveGameCamera(GAMECAMERA *camera) {
     camera->angle_seek = angle_seek;
     if (camera->mode != previous_mode && camera->blend_time >= camera->blend_duration) {
         camera->position = position;
+        camera->position_seek = position_seek;
+        camera->angle_seek = angle_seek;
     } else {
         if (camera->blend_time < camera->blend_duration) {
             position.x = camera->blend_start_position.x + (position.x - camera->blend_start_position.x) * blend;
@@ -1205,7 +1207,9 @@ void MoveGameCamera(GAMECAMERA *camera) {
         camera->input_yaw = yaw;
         camera->roll = roll;
     } else {
-        if (pitch_override == -1) {
+        if (pitch_override != -1) {
+            camera->pitch = pitch_override;
+        } else {
             if (CameraVuAngleDifference(camera->pitch, pitch) < 0) {
                 CamStopBlend += FRAMETIME;
                 if (CamStopBlend > 1.0f) {
@@ -1213,19 +1217,17 @@ void MoveGameCamera(GAMECAMERA *camera) {
                 }
             }
             camera->pitch = SeekRot(camera->pitch, pitch, NuFsqrt(CamStopBlend) * camera->angle_seek);
-        } else {
-            camera->pitch = pitch_override;
         }
         if (yaw_override == -1) {
             camera->input_yaw = SeekRot(camera->input_yaw, yaw, camera->angle_seek * CamStopBlend);
         } else {
             camera->input_yaw = yaw_override;
         }
-        if (roll_override == -1) {
+        if (roll_override != -1) {
+            camera->roll = roll_override;
+        } else {
             camera->roll =
                 SeekRot(camera->roll, roll, (roll_seek_override > 0.0f ? roll_seek_override : camera->angle_seek) * CamStopBlend);
-        } else {
-            camera->roll = roll_override;
         }
     }
     pitch = camera->pitch;
@@ -1239,8 +1241,8 @@ void MoveGameCamera(GAMECAMERA *camera) {
     GameCam_UpdateLookRot(camera);
 
     {
-        memset(&orientation, 0, sizeof(orientation));
         shared_count = 0;
+        memset(&orientation, 0, sizeof(orientation));
         for (i = 0; i < 2; i++) {
             if (Player[i] != NULL && (Player[i]->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 && Player[i]->movement_mode == 4) {
                 NuVecAdd(NUMTX_GET_ROW_VEC(&orientation, 0), NUMTX_GET_ROW_VEC(&orientation, 0),
@@ -1311,11 +1313,12 @@ void MoveGameCamera(GAMECAMERA *camera) {
         }
         {
             GIZMO *window = GizmoFindByName(WORLD->gizmo_sys, blowup_gizmotype_id, "window_frame1");
-            if (Cheat_PowerUpActive(-1) ||
-                (WORLD->current_level == SPEEDERCHASEA_LDATA && !disable_narrow_socks && camera->sock_position.sock_index == 1) ||
-                (WORLD->current_level == CLOUDCITYTRAPB_LDATA && window != NULL && window->object != NULL &&
-                 (window->blowup->status_flags & BLOWUP_STATUS_BLOWN_UP) != 0 &&
-                 (camera->sock_position.sock_index == 0 || camera->sock_position.sock_index == 1))) {
+            if (Cheat_PowerUpActive(-1)) {
+                camera_shake = 0.5f;
+            } else if ((WORLD->current_level == SPEEDERCHASEA_LDATA && !disable_narrow_socks && camera->sock_position.sock_index == 1) ||
+                       (WORLD->current_level == CLOUDCITYTRAPB_LDATA && window != NULL && window->object != NULL &&
+                        (window->blowup->status_flags & BLOWUP_STATUS_BLOWN_UP) != 0 &&
+                        (camera->sock_position.sock_index == 0 || camera->sock_position.sock_index == 1))) {
                 camera_shake = 0.5f;
             } else if (WORLD->current_level == DEATHSTAR2BATTLED_LDATA && LevFlag.bytes[0] > 0) {
                 camera_shake = 1.5f;
