@@ -17774,20 +17774,20 @@ i16 *NewScanHandelFull(NUVEC *position, NUVEC *movement, f32 radius, i32 scan_ty
                 while (batch->header.kind >= 0) {
                     i32 count = batch->header.count;
                     source = batch->polygons;
-                    if (local_max_x >= batch->header.min_x && batch->header.max_x > local_min_x && local_max_z >= batch->header.min_z &&
-                        batch->header.max_z > local_min_z) {
-                        if (count > 0) {
-                            do {
+                    if (local_max_x >= batch->header.min_x && batch->header.max_x > local_min_x) {
+                        if (local_max_z >= batch->header.min_z && batch->header.max_z > local_min_z) {
+                            for (; count > 0; --count, ++source) {
                                 if ((local_max_x >= source->min_x && source->max_x > local_min_x && local_max_z >= source->min_z &&
                                      source->max_z > local_min_z && local_max_y >= source->min_y && source->max_y > local_min_y) &&
                                     cursor < limit && TERRAIN_SHAPE_MATERIAL_OK(source, terrain_mask)) {
                                     (cursor++)->shape = source;
                                     ++shape_count;
                                 }
-                                ++source;
-                            } while (--count > 0);
+                            }
+                            batch = reinterpret_cast<TERRAIN_SKIN_STREAM *>(source);
+                        } else {
+                            batch = reinterpret_cast<TERRAIN_SKIN_STREAM *>(source + count);
                         }
-                        batch = reinterpret_cast<TERRAIN_SKIN_STREAM *>(source);
                     } else {
                         batch = reinterpret_cast<TERRAIN_SKIN_STREAM *>(source + count);
                     }
@@ -17866,10 +17866,9 @@ i16 *NewScanHandelFull(NUVEC *position, NUVEC *movement, f32 radius, i32 scan_ty
                         while (batch->header.kind >= 0) {
                             i32 count = batch->header.count;
                             source = batch->polygons;
-                            if (local_max_x >= batch->header.min_x && batch->header.max_x > local_min_x &&
-                                local_max_z >= batch->header.min_z && batch->header.max_z > local_min_z) {
-                                if (count > 0) {
-                                    do {
+                            if (local_max_x >= batch->header.min_x && batch->header.max_x > local_min_x) {
+                                if (local_max_z >= batch->header.min_z && batch->header.max_z > local_min_z) {
+                                    for (; count > 0; --count, ++source) {
                                         if ((local_max_x >= source->min_x && source->max_x > local_min_x && local_max_z >= source->min_z &&
                                              source->max_z > local_min_z && local_max_y >= source->min_y && source->max_y > local_min_y)) {
                                             platinrange = 1;
@@ -17878,10 +17877,11 @@ i16 *NewScanHandelFull(NUVEC *position, NUVEC *movement, f32 radius, i32 scan_ty
                                                 ++shape_count;
                                             }
                                         }
-                                        ++source;
-                                    } while (--count > 0);
+                                    }
+                                    batch = reinterpret_cast<TERRAIN_SKIN_STREAM *>(source);
+                                } else {
+                                    batch = reinterpret_cast<TERRAIN_SKIN_STREAM *>(source + count);
                                 }
-                                batch = reinterpret_cast<TERRAIN_SKIN_STREAM *>(source);
                             } else {
                                 batch = reinterpret_cast<TERRAIN_SKIN_STREAM *>(source + count);
                             }
