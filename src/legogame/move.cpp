@@ -2999,13 +2999,14 @@ static i32 StartBlock(GAMEOBJECT *object) {
                 object->player.context_timer = 0.3f;
             } else {
                 object->player.context_timer = 0.1f;
-                object->player.blocked_part = NULL;
                 if (object->player.incoming_special != NULL) {
                     object->player.block_attacker = object->player.incoming_special;
+                    object->player.blocked_part = NULL;
                     object->player.blocked_attack_stage = (u8)object->player.incoming_special->player.context_animation;
                     object->player.flags_e20 |= 0x20000000;
                 } else {
                     object->player.block_attacker = object->player.incoming_melee;
+                    object->player.blocked_part = NULL;
                     object->player.blocked_attack_stage = object->player.incoming_melee->player.combo_stage + 1;
                 }
             }

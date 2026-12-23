@@ -282,6 +282,15 @@ With `if (!(hover <= 0.0f)) return 1;` in the arms and the closing statements on
 instruction is the same and only the early `return 1;` jumps to the last block. Open: `TakeOver_SetAction`
 (a constant arm that retail merges with the fallback assignment of the next arm, ours with the arm after).
 
+## A store that both arms make is pulled in front of the branch after register allocation
+
+`FgTryHeadMerge` runs in the late flow passes and moves a statement that both arms of a branch have in common in front of the
+test, also from the middle of an arm when nothing before it depends on it. Until then each arm has its own copy, so what the store
+needs stays alive in the arm. The symptom: one pointer in an arm takes `ECX` although `EAX` is free, and a store of the zero in
+`EAX` stands in front of the test. `StartBlock` (exact) has `block_attacker = ...; blocked_part = NULL; blocked_attack_stage = ...;`
+in both arms. With `blocked_part = NULL;` written before the test, or as the first statement of both arms, the store is
+moved before the registers are chosen and the pointer takes `EAX`.
+
 ## The order of the pop and reload blocks in front of a join
 
 Read from c2.dll and traced on `UpdateAnimPacket`. The symptom is a set of small blocks in front of a join (`mov ebx, [slot]`, `fstp st(0)`) in another
