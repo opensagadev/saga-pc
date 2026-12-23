@@ -649,8 +649,14 @@ void MoveGameCamera(GAMECAMERA *camera) {
                     (*pullback_direction).y = 0.0f;
                     NuVecNorm(&(*pullback_direction), &(*pullback_direction));
                     if (vehicle_count > 0) {
-                        if (player_count == 2 && vehicle_player[0] && vehicle_player[1]) {
-                            heading = player_yaw[0] + RotDiff(player_yaw[0], player_yaw[1]) / player_count;
+                        if (player_count == 2) {
+                            if (vehicle_player[0] && vehicle_player[1]) {
+                                heading = player_yaw[0] + RotDiff(player_yaw[0], player_yaw[1]) / player_count;
+                            } else if (vehicle_player[0]) {
+                                heading = player_yaw[0];
+                            } else {
+                                heading = player_yaw[1];
+                            }
                         } else if (vehicle_player[0]) {
                             heading = player_yaw[0];
                         } else {
