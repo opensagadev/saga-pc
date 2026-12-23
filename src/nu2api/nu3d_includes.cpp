@@ -3592,17 +3592,32 @@ extern "C" void PostShadowComputeBoundingSpace(const NUVEC4 *points, NUMTX *matr
 
 extern "C" void PostShadowComputeClippingPlanes(const NUMTX *matrix, bool zero_near, NUVEC4 *left, NUVEC4 *right, NUVEC4 *bottom,
                                                 NUVEC4 *top, NUVEC4 *near_plane, NUVEC4 *far_plane) {
-    const NUVEC4 symmetric[8] = {{-1, -1, -1, 1}, {-1, 1, -1, 1}, {1, 1, -1, 1}, {1, -1, -1, 1},
-                                 {-1, -1, 1, 1},  {-1, 1, 1, 1},  {1, 1, 1, 1},  {1, -1, 1, 1}};
-    const NUVEC4 positive[8] = {{-1, -1, 0, 1}, {-1, 1, 0, 1}, {1, 1, 0, 1}, {1, -1, 0, 1},
-                                {-1, -1, 1, 1}, {-1, 1, 1, 1}, {1, 1, 1, 1}, {1, -1, 1, 1}};
+    NUVEC4 symmetric[8];
+    NUVEC4 positive[8];
+    OccluderVertexSet(&symmetric[0], -1.0f, -1.0f, -1.0f, 1.0f);
+    OccluderVertexSet(&symmetric[1], -1.0f, 1.0f, -1.0f, 1.0f);
+    OccluderVertexSet(&symmetric[2], 1.0f, 1.0f, -1.0f, 1.0f);
+    OccluderVertexSet(&symmetric[3], 1.0f, -1.0f, -1.0f, 1.0f);
+    OccluderVertexSet(&symmetric[4], -1.0f, -1.0f, 1.0f, 1.0f);
+    OccluderVertexSet(&symmetric[5], -1.0f, 1.0f, 1.0f, 1.0f);
+    OccluderVertexSet(&symmetric[6], 1.0f, 1.0f, 1.0f, 1.0f);
+    OccluderVertexSet(&symmetric[7], 1.0f, -1.0f, 1.0f, 1.0f);
+    OccluderVertexSet(&positive[0], -1.0f, -1.0f, 0.0f, 1.0f);
+    OccluderVertexSet(&positive[1], -1.0f, 1.0f, 0.0f, 1.0f);
+    OccluderVertexSet(&positive[2], 1.0f, 1.0f, 0.0f, 1.0f);
+    OccluderVertexSet(&positive[3], 1.0f, -1.0f, 0.0f, 1.0f);
+    OccluderVertexSet(&positive[4], -1.0f, -1.0f, 1.0f, 1.0f);
+    OccluderVertexSet(&positive[5], -1.0f, 1.0f, 1.0f, 1.0f);
+    OccluderVertexSet(&positive[6], 1.0f, 1.0f, 1.0f, 1.0f);
+    OccluderVertexSet(&positive[7], 1.0f, -1.0f, 1.0f, 1.0f);
     const NUVEC4 *source = zero_near ? positive : symmetric;
     NUVEC4 corners[8];
     for (i32 i = 0; i < 8; ++i) {
-        corners[i].x = source[i].x * matrix->m00 + source[i].y * matrix->m10 + source[i].z * matrix->m20 + matrix->m30;
-        corners[i].y = source[i].x * matrix->m01 + source[i].y * matrix->m11 + source[i].z * matrix->m21 + matrix->m31;
-        corners[i].z = source[i].x * matrix->m02 + source[i].y * matrix->m12 + source[i].z * matrix->m22 + matrix->m32;
-        corners[i].w = source[i].x * matrix->m03 + source[i].y * matrix->m13 + source[i].z * matrix->m23 + matrix->m33;
+        const NUVEC4 *point = &source[i];
+        corners[i].x = (point->x * matrix->m00) + (point->y * matrix->m10) + (point->z * matrix->m20) + matrix->m30;
+        corners[i].y = (point->x * matrix->m01) + (point->y * matrix->m11) + (point->z * matrix->m21) + matrix->m31;
+        corners[i].z = (point->x * matrix->m02) + (point->y * matrix->m12) + (point->z * matrix->m22) + matrix->m32;
+        corners[i].w = (point->x * matrix->m03) + (point->y * matrix->m13) + (point->z * matrix->m23) + matrix->m33;
         NUVEC4 *corner = &corners[i];
         *corner /= corner->w;
     }
