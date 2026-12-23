@@ -2654,46 +2654,44 @@ extern "C" void Bolts_Update(WORLDINFO *world) {
                 BoltSys->debris(bolt, points, -1, NULL, 0);
             }
             Bolt_End(bolt, 1);
-            if ((bolt->flags & BOLT_NO_COLLIDE) != 0) {
-                continue;
-            }
-            if (Bolt_HitGameObjects(bolt, points, &bolt->bounds_min, &bolt->bounds_max, bolt->collision_radius, NULL) != 0) {
-                continue;
-            }
-            i32 hit = 0;
-            if ((bolt->flags & (BOLT_PLAYER_1 | BOLT_PLAYER_2 | BOLT_SHOOTS_OBSTRUCTIONS)) != 0 ||
-                (bolt->owner != NULL &&
-                 ((bolt->owner->portal_flags & APIOBJECT_CAN_SHOOT_OBSTRUCTIONS) != 0 || bolt->owner->use_action == 5))) {
-                if (bolt->hit_platform != -1) {
-                    if (Bolt_HitPlatFn == NULL || !Bolt_HitPlatFn(bolt)) {
-                        Bolt_HitPlatPrivate(bolt, processed);
+            if ((bolt->flags & BOLT_NO_COLLIDE) == 0 &&
+                Bolt_HitGameObjects(bolt, points, &bolt->bounds_min, &bolt->bounds_max, bolt->collision_radius, NULL) == 0) {
+                i32 hit = 0;
+                if ((bolt->flags & (BOLT_PLAYER_1 | BOLT_PLAYER_2 | BOLT_SHOOTS_OBSTRUCTIONS)) != 0 ||
+                    (bolt->owner != NULL &&
+                     ((bolt->owner->portal_flags & APIOBJECT_CAN_SHOOT_OBSTRUCTIONS) != 0 || bolt->owner->use_action == 5))) {
+                    if (bolt->hit_platform != -1) {
+                        if (Bolt_HitPlatFn == NULL || !Bolt_HitPlatFn(bolt)) {
+                            Bolt_HitPlatPrivate(bolt, processed);
+                        }
+                        hit = 1;
+                    } else if (GizmoSys_BoltHit(world->gizmo_sys, world, bolt, points, &bolt->bounds_min, &bolt->bounds_max,
+                                                bolt->collision_radius, NULL)) {
+                        hit = 1;
+                    } else if (Bolt_HitBlowupPrivate(bolt, points, &bolt->bounds_min, &bolt->bounds_max, bolt->collision_radius, NULL)) {
+                        hit = 1;
+                    } else if (Bolt_HitParts(bolt, points, &bolt->bounds_min, &bolt->bounds_max, bolt->collision_radius,
+                                             Bolt_HitPartMode(bolt))) {
+                        hit = 1;
                     }
-                    hit = 1;
-                } else if (GizmoSys_BoltHit(world->gizmo_sys, world, bolt, points, &bolt->bounds_min, &bolt->bounds_max,
-                                            bolt->collision_radius, NULL)) {
-                    hit = 1;
-                } else if (Bolt_HitBlowupPrivate(bolt, points, &bolt->bounds_min, &bolt->bounds_max, bolt->collision_radius, NULL)) {
-                    hit = 1;
-                } else if (Bolt_HitParts(bolt, points, &bolt->bounds_min, &bolt->bounds_max, bolt->collision_radius,
-                                         Bolt_HitPartMode(bolt))) {
-                    hit = 1;
-                }
-            } else if (surface_hit && bolt->hit_platform != -1 && bolt->impact_surface != -1 &&
-                       (TerSurface[bolt->impact_surface].flags & TERSURFACE_BOLT_DEFLECT) != 0) {
-                GameAudio_PlaySfx(41, &bolt->position, 0, 0);
-                Bolt_AddDeflectedBolt(bolt, &bolt->direction, &bolt->hit_normal, processed);
-            }
-            if (!hit) {
-                if (surface_hit && bolt->impact_surface >= 0 && bolt->impact_surface < 32 &&
-                    (TerSurface[bolt->impact_surface].flags & TERSURFACE_BOLT_MIRROR) != 0 && (bolt->flags & 0x8000) == 0) {
+                } else if (surface_hit && bolt->hit_platform != -1 && bolt->impact_surface != -1 &&
+                           (TerSurface[bolt->impact_surface].flags & TERSURFACE_BOLT_DEFLECT) != 0) {
                     GameAudio_PlaySfx(41, &bolt->position, 0, 0);
-                    Bolt_AddDeflectedBolt(bolt, &bolt->velocity, &bolt->hit_normal, processed);
-                } else if ((bolt->flags & BOLT_TROOPER_BOLT) == 0) {
-                    Bolt_PlayHitSfx(bolt);
+                    Bolt_AddDeflectedBolt(bolt, &bolt->direction, &bolt->hit_normal, processed);
                 }
-            }
-            if (BoltSys->stop_targeting != NULL && bolt->owner != NULL && (bolt->owner->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) {
-                BoltSys->stop_targeting(bolt->owner, &bolt->position);
+                if (!hit) {
+                    if (surface_hit && bolt->impact_surface >= 0 && bolt->impact_surface < 32 &&
+                        (TerSurface[bolt->impact_surface].flags & TERSURFACE_BOLT_MIRROR) != 0 && (bolt->flags & 0x8000) == 0) {
+                        GameAudio_PlaySfx(41, &bolt->position, 0, 0);
+                        Bolt_AddDeflectedBolt(bolt, &bolt->velocity, &bolt->hit_normal, processed);
+                    } else if ((bolt->flags & BOLT_TROOPER_BOLT) == 0) {
+                        Bolt_PlayHitSfx(bolt);
+                    }
+                }
+                if (BoltSys->stop_targeting != NULL && bolt->owner != NULL &&
+                    (bolt->owner->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) {
+                    BoltSys->stop_targeting(bolt->owner, &bolt->position);
+                }
             }
         } else {
             if (Bolt_HitCustomFn != NULL) {
@@ -2705,65 +2703,58 @@ extern "C" void Bolts_Update(WORLDINFO *world) {
                                                       &bolt->velocity, type->moving_debris_counts[i], FRAMETIME, NULL, NULL, 20000, 0);
                 }
             }
-            if ((bolt->flags & BOLT_NO_COLLIDE) != 0) {
-                continue;
-            }
-            i32 hit = 0;
-            GAMEOBJECT *object = Obj;
-            for (i32 i = 0; i < HIGHGAMEOBJECT; ++i, ++object) {
-                if (!(object->flags_1fc_word & APIOBJECT_FLAG_IN_USE) || !(object->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) ||
-                    object->dead != 0) {
-                    continue;
+            if ((bolt->flags & BOLT_NO_COLLIDE) == 0) {
+                i32 hit = 0;
+                GAMEOBJECT *object = Obj;
+                for (i32 i = 0; i < HIGHGAMEOBJECT; ++i, ++object) {
+                    if (!(object->flags_1fc_word & APIOBJECT_FLAG_IN_USE) || !(object->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) ||
+                        object->dead != 0) {
+                        continue;
+                    }
+                    GAMEOBJECT *owner = bolt->owner;
+                    if (object == owner || (object->player.flags_e20 & 0x20) != 0) {
+                        continue;
+                    }
+                    if (owner != NULL && owner->player.rider != NULL && object == owner->player.rider) {
+                        continue;
+                    }
+                    u32 flags = bolt->flags;
+                    if ((flags & BOLT_CAN_ONLY_HIT_PLAYERS) != 0 && object->player_index == -1 &&
+                        (object->player.rider == NULL || object->player.rider->player_index == -1)) {
+                        continue;
+                    }
+                    if ((CInfo[object->player.character_context].flags & 0x8080) != 0 ||
+                        (object->player.flags_e24 & APIOBJECT_BOLTS_PASS) != 0) {
+                        continue;
+                    }
+                    if (VehicleArea != 0 && BonusArea == 0 && owner != NULL && owner->player_index != -1 && object->player_index != -1) {
+                        continue;
+                    }
+                    if ((object->character_data->game_character->flags_090 & CHARACTER_RUNTIME_GHOST) != 0) {
+                        continue;
+                    }
+                    if (object->collision_max.x < bolt->bounds_min.x || object->collision_min.x > bolt->bounds_max.x ||
+                        object->collision_max.z < bolt->bounds_min.z || object->collision_min.z > bolt->bounds_max.z) {
+                        continue;
+                    }
+                    if ((flags & 0x8000000) == 0 &&
+                        (object->collision_max.y < bolt->bounds_min.y || object->collision_min.y > bolt->bounds_max.y)) {
+                        continue;
+                    }
+                    if (Bolt_HitGameObject(bolt, object, points, &bolt->bounds_min, &bolt->bounds_max, bolt->collision_radius, processed)) {
+                        hit = 1;
+                        break;
+                    }
                 }
-                GAMEOBJECT *owner = bolt->owner;
-                if (object == owner || (object->player.flags_e20 & 0x20) != 0) {
-                    continue;
+                if (!hit && ((bolt->flags & (BOLT_PLAYER_1 | BOLT_PLAYER_2 | BOLT_SHOOTS_OBSTRUCTIONS)) != 0 ||
+                             (bolt->owner != NULL &&
+                              ((bolt->owner->portal_flags & APIOBJECT_CAN_SHOOT_OBSTRUCTIONS) != 0 || bolt->owner->use_action == 5)))) {
+                    if (!GizmoSys_BoltHit(world->gizmo_sys, world, bolt, points, &bolt->bounds_min, &bolt->bounds_max,
+                                          bolt->collision_radius, processed) &&
+                        !Bolt_HitBlowupPrivate(bolt, points, &bolt->bounds_min, &bolt->bounds_max, bolt->collision_radius, processed)) {
+                        Bolt_HitParts(bolt, points, &bolt->bounds_min, &bolt->bounds_max, bolt->collision_radius, Bolt_HitPartMode(bolt));
+                    }
                 }
-                if (owner != NULL && owner->player.rider != NULL && object == owner->player.rider) {
-                    continue;
-                }
-                u32 flags = bolt->flags;
-                if ((flags & BOLT_CAN_ONLY_HIT_PLAYERS) != 0 && object->player_index == -1 &&
-                    (object->player.rider == NULL || object->player.rider->player_index == -1)) {
-                    continue;
-                }
-                if ((CInfo[object->player.character_context].flags & 0x8080) != 0 ||
-                    (object->player.flags_e24 & APIOBJECT_BOLTS_PASS) != 0) {
-                    continue;
-                }
-                if (VehicleArea != 0 && BonusArea == 0 && owner != NULL && owner->player_index != -1 && object->player_index != -1) {
-                    continue;
-                }
-                if ((object->character_data->game_character->flags_090 & CHARACTER_RUNTIME_GHOST) != 0) {
-                    continue;
-                }
-                if (object->collision_max.x < bolt->bounds_min.x || object->collision_min.x > bolt->bounds_max.x ||
-                    object->collision_max.z < bolt->bounds_min.z || object->collision_min.z > bolt->bounds_max.z) {
-                    continue;
-                }
-                if ((flags & 0x8000000) == 0 &&
-                    (object->collision_max.y < bolt->bounds_min.y || object->collision_min.y > bolt->bounds_max.y)) {
-                    continue;
-                }
-                if (Bolt_HitGameObject(bolt, object, points, &bolt->bounds_min, &bolt->bounds_max, bolt->collision_radius, processed)) {
-                    hit = 1;
-                    break;
-                }
-            }
-            if (hit) {
-                continue;
-            }
-            if ((bolt->flags & (BOLT_PLAYER_1 | BOLT_PLAYER_2 | BOLT_SHOOTS_OBSTRUCTIONS)) != 0 ||
-                (bolt->owner != NULL &&
-                 ((bolt->owner->portal_flags & APIOBJECT_CAN_SHOOT_OBSTRUCTIONS) != 0 || bolt->owner->use_action == 5))) {
-                if (GizmoSys_BoltHit(world->gizmo_sys, world, bolt, points, &bolt->bounds_min, &bolt->bounds_max, bolt->collision_radius,
-                                     processed)) {
-                    continue;
-                }
-                if (Bolt_HitBlowupPrivate(bolt, points, &bolt->bounds_min, &bolt->bounds_max, bolt->collision_radius, processed)) {
-                    continue;
-                }
-                Bolt_HitParts(bolt, points, &bolt->bounds_min, &bolt->bounds_max, bolt->collision_radius, Bolt_HitPartMode(bolt));
             }
         }
     }
