@@ -8400,8 +8400,12 @@ extern "C" void PostBlur7x7Low(GRAPHICS_RENDER_TEXTURE *source, i32 source_lod, 
             PCDeviceSetVertexShaderConstantsF(0, &horizontal[0].x, 4);
             PCDeviceSetVertexShaderConstantsF(4, bias, 1);
             PCDeviceSetPixelShaderConstantsF(0, weights, 1);
-            u32 level = input_lod & 15;
-            input->flags = (((input->flags & 0xfca5dbf0) | level) & 0xffffff0f) | ((level | 0xa41b0) << 4);
+            PCGraphicsSetTextureAddress(input, 3, 3);
+            input->min_filter = 2;
+            input->mag_filter = 2;
+            input->mip_filter = 1;
+            input->flags = (input->flags & ~0xfu) | (input_lod & 0xf);
+            input->flags = (input->flags & ~0xf0u) | ((input_lod & 0xf) << 4);
             if (!PCGraphicsSamplerTupleEqual(PCDeviceSamplerInvalidation[0], &input->flags)) {
                 PCGraphicsSetSamplerTuple(0, &input->flags);
             }
@@ -8443,7 +8447,12 @@ extern "C" void PostBlur7x7Low(GRAPHICS_RENDER_TEXTURE *source, i32 source_lod, 
             PCDeviceSetVertexShaderConstantsF(0, &vertical[0].x, 4);
             PCDeviceSetVertexShaderConstantsF(4, output_bias, 1);
             PCDeviceSetPixelShaderConstantsF(0, weights, 1);
-            output->flags = (((output->flags & 0xfca5dbf0) | (output_lod & 15)) & 0xffffff0f) | ((output_lod & 15) << 4) | 0xa41b00;
+            PCGraphicsSetTextureAddress(output, 3, 3);
+            output->min_filter = 2;
+            output->mag_filter = 2;
+            output->mip_filter = 1;
+            output->flags = (output->flags & ~0xfu) | (output_lod & 0xf);
+            output->flags = (output->flags & ~0xf0u) | ((output_lod & 0xf) << 4);
             PCGraphicsSetTextureAddress(PCGraphicsPostEffectWorkTexture, 3, 3);
             PCGraphicsSetTextureFilter(PCGraphicsPostEffectWorkTexture, 2, 2);
             PCGraphicsBindStageTexture(0, PCGraphicsPostEffectWorkTexture);
