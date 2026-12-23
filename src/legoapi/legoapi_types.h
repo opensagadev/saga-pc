@@ -2190,26 +2190,28 @@ struct pushblock_s { // size 0xd4
     union { // size 0x4
         u32 packed_state_flags;
 
-        struct {                  // size 0x4
-            u8 runtime_flags_0c8; // 0xc8
-            u8 runtime_flags_0c9; // 0xc9
-            u8 flags_0ca;         // 0xca
-            u8 flags_0cb;         // 0xcb
+        struct {               // size 0x4
+            u8 state_flags[4]; // 0xc8
         };
 
         struct {                           // size 0x4
             u32 flag_000 : 1;              // 0xc8:0
-            u32 unknown_flags_001_005 : 5; // 0xc8:1
+            u32 flag_001 : 1;              // 0xc8:1
+            u32 flag_002 : 1;              // 0xc8:2
+            u32 : 2;                       // 0xc8:3
+            u32 flag_005 : 1;              // 0xc8:5
             u32 flag_006 : 1;              // 0xc8:6
             u32 flag_007 : 1;              // 0xc8:7
-            u32 unknown_flags_008_011 : 4; // 0xc8:8
+            u32 snapped : 1;               // 0xc8:8
+            u32 snapping : 1;              // 0xc8:9
+            u32 blocked : 1;               // 0xc8:10
+            u32 landed : 1;                // 0xc8:11
             u32 animation_positions : 3;   // 0xc8:12
             u32 snap_index : 3;            // 0xc8:15
             u32 push_visible : 1;          // 0xc8:18
             u32 unknown_flags_019_023 : 5; // 0xc8:19
             u32 push_active : 1;           // 0xc8:24
             u32 progress_state : 1;        // 0xc8:25
-            u32 unknown_flags_026_031 : 6; // 0xc8:26
         };
     }; // 0xc8
 
@@ -2217,7 +2219,6 @@ struct pushblock_s { // size 0xd4
     u8 completed_snap_positions; // 0xd0
     u8 end_position_count;       // 0xd1
     u8 output_count;             // 0xd2
-    u8 unknown_0d3;              // 0xd3
 };
 
 struct GIZTURRETSYS_s {                  // size 0x10
