@@ -437,8 +437,7 @@ void Boulder_Kill(PART *part, i32 unused) {
 static void BoulderSpawn(i32 index) {
     ADDPART params;
     PART *part;
-    NUINSTANIM **instance = &LevInstAnim[index];
-    if (*instance != NULL && LevHSpecial[index].display_special != NULL) {
+    if (LevInstAnim[index] != NULL && LevHSpecial[index].display_special != NULL) {
         params = Default_ADDPART;
         params.matrix = &NuMtxSetIdentityTemplate;
         params.velocity = &v000;
@@ -456,9 +455,9 @@ static void BoulderSpawn(i32 index) {
         if (part != NULL) {
             boulder_part[index] = part;
         }
-        (*instance)->ltime = 1.0f;
-        (*instance)->flags |= NUINSTANIM_FLAG_PLAYING;
-        (*instance)->matrix = NuMtxSetIdentityTemplate;
+        LevInstAnim[index]->ltime = 1.0f;
+        LevInstAnim[index]->flags |= NUINSTANIM_FLAG_PLAYING;
+        LevInstAnim[index]->matrix = NuMtxSetIdentityTemplate;
         NuSpecialSetVisibility(&LevHSpecial[index], 1);
     }
 }
