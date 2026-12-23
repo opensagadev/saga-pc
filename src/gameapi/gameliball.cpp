@@ -20767,9 +20767,13 @@ extern "C" {
         NUMTX matrix;
         NUVEC position;
         i32 visible;
+        volatile i32 t = pass;
         i32 drawn = 0;
         if (debris_suspended != 0) {
             return;
+        }
+        if (pass == 4) {
+            pass = t;
         }
         _NuTimeBarSlotBegin(0, 12, "deb");
         DebMat[7]->texture_id = (i16)debris_rt;
