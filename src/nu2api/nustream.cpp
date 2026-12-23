@@ -273,10 +273,7 @@ i32 SoundQueue::FillBuffer(i32 bytes, u32 flags) {
             available += total;
         }
         if ((flags & 2) == 0) {
-            bytes = 2 * wave_format.nAvgBytesPerSec;
-            if (available < bytes) {
-                bytes = available;
-            }
+            bytes = MIN(available, 2 * (i32)wave_format.nAvgBytesPerSec);
             if (buffer_write_position + bytes > total) {
                 bytes = total - buffer_write_position;
             }
