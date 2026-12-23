@@ -8326,6 +8326,7 @@ extern "C" {
 extern "C" void PostBlur7x7Low(GRAPHICS_RENDER_TEXTURE *source, i32 source_lod, GRAPHICS_RENDER_TEXTURE *textures, i32 first_lod,
                                i32 iterations, i32 levels, bool mip_chain, f32 radius, POST_SHADER_PROGRAM *program) {
     f32 weights[4] = {.25f, .25f, .25f, .25f};
+    f32 offset = 1.0f;
     f32 rounded_radius = (f32)ceil((f64)radius);
     i32 guard = (i32)rounded_radius * 3;
     i32 work_width = PCGraphicsPostEffectWorkTexture->width;
@@ -8354,8 +8355,6 @@ extern "C" void PostBlur7x7Low(GRAPHICS_RENDER_TEXTURE *source, i32 source_lod, 
             i32 output_height = (output->height >> (u16)output_lod) & ~1;
             f32 step_x = radius / (f32)width;
             f32 step_y = radius / (f32)height;
-            f64 dx = step_x;
-            f64 dy = step_y;
             POST_BLUR_LOW_OFFSET horizontal[4];
             POST_BLUR_LOW_OFFSET vertical[4];
             horizontal[0].z = 0;
@@ -8374,22 +8373,22 @@ extern "C" void PostBlur7x7Low(GRAPHICS_RENDER_TEXTURE *source, i32 source_lod, 
             vertical[2].w = 0;
             vertical[3].z = 0;
             vertical[3].w = 0;
-            horizontal[0].x = dx * -.5;
-            horizontal[0].y = dy;
-            vertical[0].x = dx * .5;
-            vertical[0].y = dy;
-            horizontal[1].x = dx;
-            horizontal[1].y = dy * .5;
-            vertical[1].x = dx;
-            vertical[1].y = dy * -.5;
-            horizontal[2].x = dx * .5;
-            horizontal[2].y = dy * -1.0;
-            vertical[2].x = dx * -.5;
-            vertical[2].y = dy * -1.0;
-            horizontal[3].x = dx * -1.0;
-            horizontal[3].y = dy * .5;
-            vertical[3].x = dx * -1.0;
-            vertical[3].y = dy * -.5;
+            horizontal[0].x = step_x * -.5;
+            horizontal[0].y = step_y * offset;
+            vertical[0].x = step_x * .5;
+            vertical[0].y = step_y * offset;
+            horizontal[1].x = step_x * offset;
+            horizontal[1].y = step_y * .5;
+            vertical[1].x = step_x * offset;
+            vertical[1].y = step_y * -.5;
+            horizontal[2].x = step_x * .5;
+            horizontal[2].y = step_y * -offset;
+            vertical[2].x = step_x * -.5;
+            vertical[2].y = step_y * -offset;
+            horizontal[3].x = step_x * -offset;
+            horizontal[3].y = step_y * .5;
+            vertical[3].x = step_x * -offset;
+            vertical[3].y = step_y * -.5;
             f32 bias[4] = {1, 1, PostBlurInputBias / (f32)width, PostBlurInputBias / (f32)height};
             f32 output_bias[4] = {(f32)output_width / (f32)work_width, (f32)output_height / (f32)work_height,
                                   PostBlurOutputBias / (f32)work_width, PostBlurOutputBias / (f32)work_height};
