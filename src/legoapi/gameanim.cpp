@@ -852,8 +852,11 @@ void GameAnimSys_Update(GAMEANIMSYS *system) {
                 direction = object->start_frame > object->end_frame ? -1.0f : 1.0f;
                 previous_frame = object->instance_animation->ltime;
                 if (object->instance_animation->ltime * direction >= object->end_frame * direction) {
-                    if (object->instance_animation->tfactor * direction < 0.0f) {
-                        object->instance_animation->ltime = object->end_frame;
+                    f64 speed = object->instance_animation->tfactor;
+                    speed *= direction;
+                    if (speed < 0.0f) {
+                        f64 frame = object->end_frame;
+                        object->instance_animation->ltime = frame;
                     } else if (object->instance_animation->repeating) {
                         overshoot = object->instance_animation->ltime - object->end_frame;
                         object->instance_animation->ltime = overshoot + object->start_frame;
@@ -862,8 +865,11 @@ void GameAnimSys_Update(GAMEANIMSYS *system) {
                         object->instance_animation->playing = 0;
                     }
                 } else if (object->instance_animation->ltime * direction <= object->start_frame * direction) {
-                    if (object->instance_animation->tfactor * direction > 0.0f) {
-                        object->instance_animation->ltime = object->start_frame;
+                    f64 speed = object->instance_animation->tfactor;
+                    speed *= direction;
+                    if (speed > 0.0f) {
+                        f64 frame = object->start_frame;
+                        object->instance_animation->ltime = frame;
                     } else if (object->instance_animation->repeating) {
                         overshoot = object->start_frame - object->instance_animation->ltime;
                         object->instance_animation->ltime = object->end_frame - overshoot;
