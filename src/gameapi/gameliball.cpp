@@ -11121,8 +11121,8 @@ extern "C" {
     static i32 curSphereter = 0;
     static TERRAIN_POLYGON_INFO *TerrPoly = 0;
 
-    void *TerrainInitEx(i32 level_num, void *buf, void *buf_end, i32 options, char *path, void *gscn, i32 scene_id, u32 max_group_indices,
-                        u32 max_groups, u32 max_platforms) {
+    void *TerrainInitEx(i32 level_num, void *buf, void *buf_end, i32 options, char *path, void *gscn, i32 scene_id, i32 max_group_indices,
+                        i32 max_groups, i32 max_platforms) {
         i32 i;
         i32 platform_index;
         i32 shape_index;
