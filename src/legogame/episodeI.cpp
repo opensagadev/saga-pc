@@ -1553,18 +1553,18 @@ static void PodSprint_InitAISpline(WORLDINFO *world, PODSPRINT_AI *ai, char *nam
         NUVEC *next = &ai->spline->pts[i + 1];
         NUVEC *line;
         NUVEC *line_end;
-        i32 hit;
         if ((count & 1) != 0) {
             line = &podsprint.finish_line->pts[0];
             line_end = &podsprint.finish_line->pts[1];
-            hit = XZLinesIntersect(&ai->spline->pts[i], next, line, line_end, NULL, NULL);
+            if (XZLinesIntersect(&ai->spline->pts[i], next, line, line_end, NULL, NULL)) {
+                ai->vals[count++] = (i16)i;
+            }
         } else {
             line = &podsprint.halfway->pts[0];
             line_end = &podsprint.halfway->pts[1];
-            hit = XZLinesIntersect(&ai->spline->pts[i], next, line, line_end, NULL, NULL);
-        }
-        if (hit != 0) {
-            ai->vals[count++] = (i16)i;
+            if (XZLinesIntersect(&ai->spline->pts[i], next, line, line_end, NULL, NULL)) {
+                ai->vals[count++] = (i16)i;
+            }
         }
     }
     if (ai->vals[5] == 0) {
