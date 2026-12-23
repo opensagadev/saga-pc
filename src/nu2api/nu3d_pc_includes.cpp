@@ -9128,7 +9128,6 @@ extern "C" {
     i32 NuLgtLaserOldCnt = 0;
 
     void NuLgtLaserDraw(i32 paused) {
-        u8 *bytes;
         i32 i;
         i32 k;
         f32 tex_v[4];
@@ -9195,7 +9194,7 @@ extern "C" {
             if (vertices[4].w < 0.5f) {
                 if (NuLgtLaserData[i].arc == 0) {
                     colour = NuLgtLaserData[i].colour;
-                    bytes = (u8 *)&colour;
+                    u8 *bytes = (u8 *)&colour;
                     red = colour & 0xff;
                     green = (colour >> 8) & 0xff;
                     blue = bytes[2];
@@ -9217,7 +9216,7 @@ extern "C" {
                     NuLgtLaserData[i].end.z;
             } else {
                 colour = NuLgtLaserData[i].colour;
-                bytes = (u8 *)&colour;
+                u8 *bytes = (u8 *)&colour;
                 red = colour & 0xff;
                 green = (colour >> 8) & 0xff;
                 blue = bytes[2];
