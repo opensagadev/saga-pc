@@ -3200,7 +3200,7 @@ void KillParts(GAMEOBJECT *object, i32 animation, i32 excluded_layer, i32 mode, 
                     momentum.z += object->player.reset_velocity.z * 0.75f;
                 } else if (angle_override != NULL) {
                     momentum.x += NuTrigTable[(*angle_override >> 1) & 0x7fff] * 2.0f;
-                    momentum.z += NuTrigTable[((((u16)(*angle_override + 0x4000))) >> 1) & 0x7fff] * 2.0f;
+                    momentum.z += NuTrigTable[((*angle_override + 0x4000) >> 1) & 0x7fff] * 2.0f;
                 }
                 NuMtxMul(&matrix, &joint_matrices[joint], &object->transform);
                 params = Default_ADDPART;
@@ -3221,11 +3221,11 @@ void KillParts(GAMEOBJECT *object, i32 animation, i32 excluded_layer, i32 mode, 
             } else {
                 PART *part;
                 params.flags = mode == 0 ? 0x480 : 0x90;
-                params.impact_fn = PartImpact_Brick;
-                params.stop_fn = PartStop_Flickerer;
-                params.draw_fn = PartDraw_Flickerer;
                 params.time_step = FRAMETIME;
                 params.flicker_flags = 1;
+                params.stop_fn = PartStop_Flickerer;
+                params.draw_fn = PartDraw_Flickerer;
+                params.impact_fn = PartImpact_Brick;
                 part = AddPart(&params);
                 if (part != NULL) {
                     part->time_remaining = qrand() * (1.0f / 65535.0f) * 2.0f + 7.0f;
