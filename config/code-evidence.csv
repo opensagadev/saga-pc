@@ -273,7 +273,7 @@ address,size,symbol,evidence,proposed,compiland,signals,port
 0x004d55b0,18,?ZipUpFabs@@YAMM@Z,copy,,legogame/zipup.cpp,bytes equal _AttractoFabs,
 0x004d5710,27,?ZipupACos@@YAFM@Z,copy,,legogame/zipup.cpp,bytes equal _NuACos,
 0x004d5730,23,?ZipupVuVecCopy@@YAXPAUNUVEC4@@PBU1@@Z,copy,,legogame/zipup.cpp,bytes equal ?VuVecCopy@@YAXAAUVuVec@@ABU1@@Z,
-0x004d5750,28,?ZipupVuVecMake@@YA?AUNUVEC4@@MMMM@Z,copy,,legogame/zipup.cpp,bytes equal ?VuVecMake@@YA?AUVuVec@@MMMM@Z,
+0x004d5750,28,legogame/zipup.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,copy,,legogame/zipup.cpp,shared vector constant initializers retain the native setter copy,
 0x004d6040,28,?ZipUpFree@@YAHPAUzipup_s@@@Z,extent,,legogame/zipup.cpp,unreferenced,
 0x004d8190,1,_EpisodeINuError,copy,,legogame/episodeI.cpp,"empty static directly before the VuVecMake copy at 0x4d81a0; sibling build: the empty extern ""C"" NuError heads each object's header statics",
 0x004d81a0,28,legogame/episodeI.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,copy,,legogame/episodeI.cpp,shared vector constant initializers retain the native setter copy,

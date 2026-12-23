@@ -45,6 +45,9 @@
 #include "nu2api/numath/nutrig.h"
 #include "nu2api/numath/nuvec.h"
 #include "legoapi/ai/game/creature.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" void ZipupNuError(void) {
 }
@@ -110,22 +113,14 @@ static void ZipupVuVecCopy(NUVEC4 *destination, const NUVEC4 *source) {
     destination->w = source->w;
 }
 
-static NUVEC4 ZipupVuVecMake(f32 x, f32 y, f32 z, f32 w) {
-    NUVEC4 v;
-    v.x = x;
-    v.y = y;
-    v.z = z;
-    v.w = w;
-    return v;
-}
-
 static void RopeMtxSetRotationZ(NUMTX *m, NUANG a) {
     f32 cosz = NU_COS_LUT(a);
     f32 sinz = NU_SIN_LUT(a);
-    NUVEC4 row;
 
-    row = ZipupVuVecMake(cosz, sinz, 0.0f, 0.0f);
-    ZipupVuVecCopy(&m->rows[0], &row);
+    m->m00 = cosz;
+    m->m01 = sinz;
+    m->m02 = 0.0f;
+    m->m03 = 0.0f;
     m->m10 = -sinz;
     m->m11 = cosz;
     m->m12 = 0.0f;

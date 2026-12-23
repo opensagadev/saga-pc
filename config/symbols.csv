@@ -2500,7 +2500,7 @@ address,symbol,size,ctype
 0x4d55d0,?ZipUpArcSine@@YAFM@Z,320,
 0x4d5710,?ZipupACos@@YAFM@Z,27,
 0x4d5730,?ZipupVuVecCopy@@YAXPAUNUVEC4@@PBU1@@Z,23,
-0x4d5750,?ZipupVuVecMake@@YA?AUNUVEC4@@MMMM@Z,28,
+0x4d5750,legogame/zipup.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x4d5770,?RopeMtxSetRotationZ@@YAXPAUnumtx_s@@H@Z,160,
 0x4d5810,?RopeMtxRotateX@@YAXPAUnumtx_s@@H@Z,217,
 0x4d58f0,?RopeMtxRotateY@@YAXPAUnumtx_s@@H@Z,219,
@@ -38458,7 +38458,13 @@ address,symbol,size,ctype
 0x7ffc30,_ZipUpMarkerOffsetZ,4,f32
 0x7ffc34,_ZipUpMarkerOffsetY,4,f32
 0x7ffc38,_ZipUpOutputName,7,char[7]
-0x7ffc3f,_dat_007ffc3f,97,u8[97]
+0x7ffc3f,_dat_007ffc3f,1,u8[1]
+0x7ffc40,legogame/zipup.cpp:_VuVec_X,16,const VuVec
+0x7ffc50,legogame/zipup.cpp:_VuVec_Y,16,const VuVec
+0x7ffc60,legogame/zipup.cpp:_VuVec_Z,16,const VuVec
+0x7ffc70,legogame/zipup.cpp:_VuVec_Up,16,const VuVec
+0x7ffc80,legogame/zipup.cpp:_VuVec_Down,16,const VuVec
+0x7ffc90,legogame/zipup.cpp:_VuVec_Zero,16,const VuVec
 0x7ffca0,_ZipUpRiderOffsetScale,4,f32
 0x7ffca4,_ZipUpRiderHeight,4,f32
 0x7ffca8,_ZipUpSwingDuration,4,f32
