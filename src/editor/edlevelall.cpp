@@ -5722,8 +5722,8 @@ i32 EdManipulator::SelectRotator(EdInputContext &input, VuVec &center, VuVec &pl
     i32 axis = 0;
     i32 angle = 0;
     if (input.GetPress(3) == 0.0f && input.GetHold(3) != 0.0f) {
-        VuVecCopy(plane, first_axis);
         axis = selected_axis;
+        VuVecCopy(plane, first_axis);
         if (LineToPlaneIntersecion(input.ray_start, input.ray_direction, plane, &chosen)) {
             f32 x = chosen.x - center.x;
             f32 y = chosen.y - center.y;
@@ -5755,11 +5755,10 @@ i32 EdManipulator::SelectRotator(EdInputContext &input, VuVec &center, VuVec &pl
         for (i32 candidate = 0; candidate < 3; candidate++) {
             for (i32 hit = 0; hit < 2; hit++) {
                 VuVec &point = hits[hit];
-                VuVec &normal = normals[candidate];
                 VuVec projection;
                 __declspec(align(16)) VuVec screen_point;
-                f32 distance_to_plane = VuVecDot(normal, point) + normal.w;
-                VuVecCopy(projection, point - normal * distance_to_plane);
+                f32 distance_to_plane = VuVecDot(normals[candidate], point) + normals[candidate].w;
+                VuVecCopy(projection, point - normals[candidate] * distance_to_plane);
                 NuCameraTransformScreenClip(&projection.xyz, &projection.xyz, 1, NULL);
                 NuCameraTransformScreenClip(&screen_point.xyz, &point.xyz, 1, NULL);
                 f32 distance = VuVecLength(screen_point - projection);

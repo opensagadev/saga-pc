@@ -102,7 +102,7 @@ address,name,tried,lead
 0x00487ca0,TagCharacter,,"Same branches and loop (pointer walk over Player with ecx); registers only: retail keeps target in ebp and pushes ebx, ebp, esi, edi at the entry; ours keeps target in esi, pushes only ebx and esi at the entry and pushes ebp and edi after the search for the two player_controlled bits."
 0x00488770,TakeOverCode,,
 0x00489150,MakeFreePlayModelList,,
-0x0048afe0,LoadAreaData,,
+0x0048afe0,LoadAreaData,,"Registers only: retail saves ebp too and keeps level in ebx, area in ebp, 0 in esi and the constant 0x10 of the three render_flags |= 0x10 in edi; ours has area in edi (AreaSelectModelListsPrivate takes area in edi) and no register for 0x10. Retail therefore moves area into edi before that call (or edi, -1 on the area == -1 path), which is the rest of the diff. Find what raises the weight of 0x10 or lowers area's."
 0x0048b540,LoadAreaCharacters,,
 0x004903f0,?Levers_Draw@@YAXPAX0M@Z,,
 0x00491380,LSW_Hub_InitAI,,
@@ -462,9 +462,9 @@ address,name,tried,lead
 0x00679080,TerrainPlatformMoveCheck,,
 0x00679310,TerrainPlatformEmbedded,,
 0x0067af00,CubeImpact,old_position declared before transformed: same code,"Frame 0x10c against 0xfc, slots only: retail has current_distance, closest, selected, corners, then transformed at +0x6c, old_position at +0xec and 16 unused bytes at the top; ours puts old_position (+0x6c) below transformed. Retail's frame is not aligned, so the gap is a 16-byte local or temporary that lost its uses (stack-frames.md, space nobody uses), possibly a by-value NUVEC4 of an inlined helper"
-0x0067b280,NewRayCast,,
+0x0067b280,NewRayCast,,"Registers only, in the tail: retail reloads TerI into eax for the hit_type test and into ecx for the return, copies ShadNorm through ecx, edx, eax; ours swaps eax and ecx in both places and copies through edx, ecx, edx. The siblings NewRayCastMask, NewRayCastSet and NewRayCastSetMask share this tail; one fix should carry to all."
 0x0067b430,NewRayCastScaleYMask,,
-0x0067b9b0,NewRayCastMask,,
+0x0067b9b0,NewRayCastMask,,Scheduling: retail stores start_movement.x before loading the 0.01f constant and reads scan_flags in the middle of the start_movement copy; ours loads the constant first and reads scan_flags after compare_epsilon. The tail has the NewRayCast register swap.
 0x0067bb40,NewRayCastSet,,
 0x0067bcd0,NewRayCastSetMask,,
 0x0067cb40,?NewScanHandelFull@@YAPAFPAUnuvec_s@@0MHH@Z,,
@@ -501,7 +501,7 @@ address,name,tried,lead
 0x006c3240,?Update@EdInputContext@@QAEXPAUnucamera_s@@PAUFRAME_PAD@@M_N@Z,,
 0x006c4600,?SelectAxis@EdManipulator@@QAEHAAUEdInputContext@@AAUVuVec@@11PAUVuMtx@@@Z,,
 0x006c49b0,?DrawAxis@EdManipulator@@QAEXAAUVuVec@@PAUVuMtx@@@Z,,
-0x006c5190,?SelectRotator@EdManipulator@@QAEHAAUEdInputContext@@AAUVuVec@@1@Z,,
+0x006c5190,?SelectRotator@EdManipulator@@QAEHAAUEdInputContext@@AAUVuVec@@1@Z,"normals[candidate] indexed in place of a normal reference (retail strength-reduces &normals[candidate].w on its own): distance 3 to 1, kept; axis = selected_axis before the plane copy: 98.91 to 99.68, kept; hits[hit] in place of the point reference: distance 14; x, y, z declared once at function scope: 99.70, same distance, not kept.","Slots only: retail's frame is 16 bytes larger; the scalars sit lower (nearest_distance at +8, the axis/angle pair at +0x10/+0x18) and chosen at +0x60 against +0x4c. Needs the slot sort (stack-frames.md)."
 0x006c8260,?BeginBlock@EdFileInputStream@@UAEPBDPBD@Z,"if Count() >= 8 EdTrace then unconditional Push: 87.72 (two count tests); count < 8 with a direct items[count++] store plus an explicit Push instantiation: 90.17 (one test, copy after it); Count() >= 8 EdTrace else Push: 81.89","retail tests count once at the push: it loads the three pending_block words before cmp eax 8 and jumps to EdTrace on overflow, so the inlined Push compare is the only one and the caller's own test is gone. The out-of-line Push and Top copies are exact without EdTrace, so the trace stays in the caller. First spot is the same: retail re-reads count after cmp mem 0"
 0x006c8cc0,?FindNearestObject@ClassEditor@@QAEHAAUVuVec@@AAUClassObject@@H@Z,,
 0x006c9180,?FindNearestObject@ClassEditor@@QAEHAAUVuVec@@0AAUClassObject@@H@Z,"reference declared at the top before best: same code; reference without align(16): frame unaligned, 99.89 to 79.33","Frame only (open case in stack-frames.md): retail puts the aligned reference at -16 right under best (-12), ours gives the aligned pointer a 16-byte chunk at -32, so every slot below is 16 lower. Something must still align the frame"
