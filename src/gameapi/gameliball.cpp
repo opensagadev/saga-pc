@@ -3127,7 +3127,6 @@ extern "C" {
         i32 chunk_index;
         DEBRIS_CHUNK_CONTROL *control;
         DEBRIS_CHUNK_CONTROL **stack;
-        DEBRIS_PARTICLE_CHUNK *last_chunk;
 
         if (debris_suspended != 0 || update_debris_enabled == 0 || effect_index == -1 || effect_index == 0 ||
             effect_index >= debinf_count) {
@@ -3181,8 +3180,8 @@ extern "C" {
             return;
         }
         particle_count = emission_count * (effect->trail_count + 1);
-        particle_key_slot = -1;
         key = NULL;
+        particle_key_slot = -1;
         for (i = 0; i < 8; ++i) {
             if (effect->particle_keys[i] != -1) {
                 key = &debkeydata[effect->particle_keys[i]];
@@ -3335,10 +3334,9 @@ extern "C" {
             }
         }
         if (key->controlled_chunk_count == key->allocated_chunk_count) {
-            last_chunk = key->particle_chunks[key->allocated_chunk_count - 1];
             stack = &debris_chunk_control_stack[panel_time];
             for (control = *stack; control != NULL; control = control->next) {
-                if (control->particle_chunk == last_chunk) {
+                if (control->particle_chunk == key->particle_chunks[key->allocated_chunk_count - 1]) {
                     RemoveChunkControlFromStack(control, stack);
                     control->expiry_time = now + effect->particle_lifetime + (f32)effect->trail_count * effect->trail_time;
                     AddChunkControlToStack(control, stack);
