@@ -1538,11 +1538,8 @@ float PodSprint_RollMul(GAMEOBJECT *object) {
 }
 
 static void PodSprint_InitAISpline(WORLDINFO *world, PODSPRINT_AI *ai, char *name) {
-    NUGSPLINE *line;
-    NUVEC *pts;
-    i16 *vals;
     i32 count;
-    i32 i = 0;
+    i32 i;
     if (world == NULL || ai == NULL || name == NULL) {
         return;
     }
@@ -1552,19 +1549,16 @@ static void PodSprint_InitAISpline(WORLDINFO *world, PODSPRINT_AI *ai, char *nam
         return;
     }
     count = 0;
-    vals = ai->vals;
-    for (; i < ai->spline->length - 1; i++) {
-        if (count >= 6) {
-            break;
+    for (i = 0; i < ai->spline->length - 1 && count < 6; i++) {
+        NUVEC *next = &ai->spline->pts[i + 1];
+        i32 hit;
+        if ((count & 1) != 0) {
+            hit = XZLinesIntersect(&ai->spline->pts[i], next, &podsprint.finish_line->pts[0], &podsprint.finish_line->pts[1], NULL, NULL);
+        } else {
+            hit = XZLinesIntersect(&ai->spline->pts[i], next, &podsprint.halfway->pts[0], &podsprint.halfway->pts[1], NULL, NULL);
         }
-        pts = &ai->spline->pts[i];
-        line = podsprint.finish_line;
-        if ((count & 1) == 0) {
-            line = podsprint.halfway;
-        }
-        if (XZLinesIntersect(&pts[0], &pts[1], &line->pts[0], &line->pts[1], NULL, NULL) != 0) {
-            count++;
-            *vals++ = (i16)i;
+        if (hit != 0) {
+            ai->vals[count++] = (i16)i;
         }
     }
     if (ai->vals[5] == 0) {
