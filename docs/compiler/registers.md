@@ -926,6 +926,13 @@ joined that region, and `mode` was cut at the end of the entry block. An `else` 
 later, when the arm folds away. That makes it the newest edge, and the function is exact. An exit of its own
 (`if (file == 0) { ...; return NULL; }`) also loads `BX` at the entry but leaves two exits.
 
+**One constant can move the start of another.** Constants that fail for want of a register in the same retry
+are cut over the same regions. In `ZipUp_MoveCode` (open) zero is loaded in front of a `cmp byte ptr [m], bl`
+where retail compares with an immediate and loads zero one block later: the `0x4000` of the function and the
+`0x4000` of an inlined helper form one candidate, and it is cut together with zero. With another value in
+one of the two places zero starts in retail's block. So look at every constant that is split in the same pass,
+not only at the uses of the misplaced one.
+
 ### Zero in a register: three sources, and what decides (round 81)
 
 A zero in a register comes from one of three places, and retail shows which:

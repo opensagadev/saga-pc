@@ -621,6 +621,10 @@ in a local of its own, `Action_FaceLocator`; an expression more in front of the 
   (`Action_ProbeDroid`).
 - An index read twice through the expression instead of a pointer local (`CurrentStart`:
   `socks[index].current_speed`).
+- A sum with a global has a form of its own (micro-tests, and `WorldInfo_ReArrangeBuffers`): `a = b + size;`
+  loads `size` into a register of its own (`mov edx, [size] / add eax, edx`), also when written as `b += size;`
+  if the next statements in the same block move `b` on to `a`. `add eax, [size]` needs the `+=` in one block and
+  the use behind a join: a common tail of two arms, or a flag set in both arms and tested behind them.
 
 **I77: result variables and flags.**
 
