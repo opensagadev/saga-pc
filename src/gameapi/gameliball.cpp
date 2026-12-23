@@ -13234,6 +13234,7 @@ extern "C" {
         TERRAIN_SCAN_WORD *cursor;
         TERRAIN_SCAN_WORD *limit;
         i32 shape_count;
+        i32 count;
         f32 min_x;
         f32 max_x;
         f32 min_z;
@@ -13272,7 +13273,6 @@ extern "C" {
         groups = CurrentTerrain->groups;
         if (hit_index >= 0) {
             TERRAIN_SCAN_WORD *entry;
-            i16 count;
 
             oldest_index = hit_index;
             cache = &CurrentTerrain->index_levels[oldest_index];
@@ -13286,12 +13286,10 @@ extern "C" {
             limit = cursor + 508;
             shape_count = 0;
             entry = CurrentTerrain->index_levels[oldest_index].scan_words;
-            count = entry->header.shape_count;
-            while (count > 0) {
+            while (entry->header.shape_count > 0) {
                 group_index = entry->header.terrain_group;
                 group = &groups[group_index];
                 TERRAIN_SCAN_WORD *shapes = entry + 1;
-                i32 remaining;
 
                 if ((max_x >= group->bounds_min.x && max_z >= group->bounds_min.z && group->bounds_max.x >= min_x &&
                      group->bounds_max.z > min_z) &&
@@ -13300,18 +13298,14 @@ extern "C" {
                     local_max_z = max_z - group->origin.z;
                     local_min_x = min_x - group->origin.x;
                     local_min_z = min_z - group->origin.z;
-                    remaining = count;
-                    if (remaining > 0) {
-                        do {
-                            shape = shapes->shape;
-                            if ((local_max_x >= shape->min_x && shape->max_x > local_min_x && local_max_z >= shape->min_z &&
-                                 shape->max_z > local_min_z) &&
-                                cursor < limit && TERRAIN_SHAPE_MATERIAL_OK(shape, terrain_mask)) {
-                                (cursor++)->shape = shape;
-                                ++shape_count;
-                            }
-                            ++shapes;
-                        } while (--remaining > 0);
+                    for (count = entry->header.shape_count; count > 0; --count, ++shapes) {
+                        shape = shapes->shape;
+                        if ((local_max_x >= shape->min_x && shape->max_x > local_min_x && local_max_z >= shape->min_z &&
+                             shape->max_z > local_min_z) &&
+                            cursor < limit && TERRAIN_SHAPE_MATERIAL_OK(shape, terrain_mask)) {
+                            (cursor++)->shape = shape;
+                            ++shape_count;
+                        }
                     }
                     if (shape_count != 0) {
                         group_header->header.shape_count = (i16)shape_count;
@@ -13322,9 +13316,8 @@ extern "C" {
                     }
                     entry = shapes;
                 } else {
-                    entry = shapes + count;
+                    entry = shapes + entry->header.shape_count;
                 }
-                count = entry->header.shape_count;
             }
         } else {
             i32 cell_index;
@@ -13348,65 +13341,58 @@ extern "C" {
             limit = cursor + 508;
             shape_count = 0;
             for (cell_index = 0; cell_index < CurrentTerrain->used_cell_count; ++cell_index) {
-                const TERRAIN_CELL *cell = &CurrentTerrain->cells[cell_index];
-
-                if (!(max_x >= cell->min_x && cell->max_x >= min_x && max_z >= cell->min_z && cell->max_z >= min_z)) {
+                if (!(max_x >= CurrentTerrain->cells[cell_index].min_x && CurrentTerrain->cells[cell_index].max_x >= min_x &&
+                      max_z >= CurrentTerrain->cells[cell_index].min_z && CurrentTerrain->cells[cell_index].max_z >= min_z)) {
                     continue;
                 }
-                indices = CurrentTerrain->group_indices + cell->first_group;
+                indices = CurrentTerrain->group_indices + CurrentTerrain->cells[cell_index].first_group;
                 for (i = 0; i < CurrentTerrain->cells[cell_index].group_count; ++i, ++indices) {
                     group = &groups[*indices];
 
-                    if (!(max_x >= group->bounds_min.x && max_z >= group->bounds_min.z && group->bounds_max.x >= min_x &&
-                          group->bounds_max.z > min_z) ||
-                        group->chunk_type == -1) {
-                        continue;
-                    }
-                    local_max_x = max_x - group->origin.x;
-                    local_max_z = max_z - group->origin.z;
-                    local_min_x = min_x - group->origin.x;
-                    local_min_z = min_z - group->origin.z;
-                    if (group->scene_index < 0) {
-                        TerrainSkinAllocate(group);
-                    }
-                    batch = group->data;
-                    while (batch->header.kind >= 0) {
-                        shape = batch->polygons;
-                        const i32 count = batch->header.count;
-
-                        if (local_max_x >= batch->header.min_x && batch->header.max_x > local_min_x && local_max_z >= batch->header.min_z &&
-                            batch->header.max_z > local_min_z) {
-                            i32 remaining;
-
-                            remaining = count;
-                            if (remaining > 0) {
-                                do {
-                                    if ((local_max_x >= shape->min_x && shape->max_x > local_min_x && local_max_z >= shape->min_z &&
-                                         shape->max_z > local_min_z) &&
-                                        cursor < limit && TERRAIN_SHAPE_MATERIAL_OK(shape, terrain_mask)) {
-                                        (cursor++)->shape = shape;
-                                        ++shape_count;
-                                    }
-                                    ++shape;
-                                } while (--remaining > 0);
-                            }
-                            batch = (TERRAIN_SKIN_STREAM *)shape;
-                        } else {
-                            batch = (TERRAIN_SKIN_STREAM *)(shape + count);
+                    if (max_x >= group->bounds_min.x && max_z >= group->bounds_min.z && group->bounds_max.x >= min_x &&
+                        group->bounds_max.z > min_z && group->chunk_type != -1) {
+                        local_max_x = max_x - group->origin.x;
+                        local_max_z = max_z - group->origin.z;
+                        local_min_x = min_x - group->origin.x;
+                        local_min_z = min_z - group->origin.z;
+                        if (group->scene_index < 0) {
+                            TerrainSkinAllocate(group);
                         }
-                    }
-                    if (shape_count != 0) {
-                        group_header->header.shape_count = (i16)shape_count;
-                        group_header->header.terrain_group = *indices;
-                        group_header = cursor;
-                        cursor++;
-                        shape_count = 0;
+                        batch = group->data;
+                        while (batch->header.kind >= 0) {
+                            shape = batch->polygons;
+                            count = batch->header.count;
+
+                            if (local_max_x >= batch->header.min_x && batch->header.max_x > local_min_x) {
+                                if (local_max_z >= batch->header.min_z && batch->header.max_z > local_min_z) {
+                                    for (; count > 0; --count, ++shape) {
+                                        if ((local_max_x >= shape->min_x && shape->max_x > local_min_x && local_max_z >= shape->min_z &&
+                                             shape->max_z > local_min_z) &&
+                                            cursor < limit && TERRAIN_SHAPE_MATERIAL_OK(shape, terrain_mask)) {
+                                            (cursor++)->shape = shape;
+                                            ++shape_count;
+                                        }
+                                    }
+                                    batch = (TERRAIN_SKIN_STREAM *)shape;
+                                } else {
+                                    batch = (TERRAIN_SKIN_STREAM *)(shape + count);
+                                }
+                            } else {
+                                batch = (TERRAIN_SKIN_STREAM *)(shape + count);
+                            }
+                        }
+                        if (shape_count != 0) {
+                            group_header->header.shape_count = (i16)shape_count;
+                            group_header->header.terrain_group = *indices;
+                            group_header = cursor;
+                            cursor++;
+                            shape_count = 0;
+                        }
                     }
                 }
             }
             if (CurrentTerrain->index_levels[oldest_index].cache_age < 2) {
                 TERRAIN_SCAN_WORD *entry;
-                i16 count;
 
                 CurrentTerrain->index_levels[oldest_index].cache_age = 8;
                 CurrentTerrain->index_levels[oldest_index].center_x = position->x;
@@ -13422,12 +13408,10 @@ extern "C" {
                 min_x = saved_position.x - 0.1f;
                 min_z = saved_position.z - 0.1f;
                 entry = CurrentTerrain->index_levels[oldest_index].scan_words;
-                count = entry->header.shape_count;
-                while (count > 0) {
+                while (entry->header.shape_count > 0) {
                     group_index = entry->header.terrain_group;
                     group = &groups[group_index];
                     TERRAIN_SCAN_WORD *shapes = entry + 1;
-                    i32 remaining;
 
                     if ((max_x >= group->bounds_min.x && group->bounds_max.x >= min_x && max_z >= group->bounds_min.z &&
                          group->bounds_max.z > min_z) &&
@@ -13436,18 +13420,14 @@ extern "C" {
                         local_max_z = max_z - group->origin.z;
                         local_min_x = min_x - group->origin.x;
                         local_min_z = min_z - group->origin.z;
-                        remaining = count;
-                        if (remaining > 0) {
-                            do {
-                                shape = shapes->shape;
-                                if ((local_max_x >= shape->min_x && shape->max_x > local_min_x && local_max_z >= shape->min_z &&
-                                     shape->max_z > local_min_z) &&
-                                    TERRAIN_SHAPE_MATERIAL_OK(shape, terrain_mask) && cursor < limit) {
-                                    (cursor++)->shape = shape;
-                                    ++shape_count;
-                                }
-                                ++shapes;
-                            } while (--remaining > 0);
+                        for (count = entry->header.shape_count; count > 0; --count, ++shapes) {
+                            shape = shapes->shape;
+                            if ((local_max_x >= shape->min_x && shape->max_x > local_min_x && local_max_z >= shape->min_z &&
+                                 shape->max_z > local_min_z) &&
+                                TERRAIN_SHAPE_MATERIAL_OK(shape, terrain_mask) && cursor < limit) {
+                                (cursor++)->shape = shape;
+                                ++shape_count;
+                            }
                         }
                         if (shape_count != 0) {
                             group_header->header.shape_count = (i16)shape_count;
@@ -13458,9 +13438,8 @@ extern "C" {
                         }
                         entry = shapes;
                     } else {
-                        entry = shapes + count;
+                        entry = shapes + entry->header.shape_count;
                     }
-                    count = entry->header.shape_count;
                 }
             }
         }
@@ -13510,7 +13489,7 @@ extern "C" {
                     local_max_z = max_z - group->origin.z;
                     local_min_z = min_z - group->origin.z;
                 }
-                if ((TERRAIN_GROUP_PLATFORM(group).flags & TERRAIN_PLATFORM_FLAG_ROTATING) != 0) {
+                if (TERRAIN_GROUP_PLATFORM(group).rotating) {
                     f64 dz;
                     f64 dx;
                     f32 distance_squared;
@@ -13529,7 +13508,7 @@ extern "C" {
                     i32 visible = 1;
 
                     if (TERRAIN_GROUP_PLATFORM(group).instance_flags != NULL) {
-                        if ((TERRAIN_GROUP_PLATFORM(group).flags & TERRAIN_PLATFORM_FLAG_DISPLAY_LIST_BACKED) != 0) {
+                        if (TERRAIN_GROUP_PLATFORM(group).display_list_backed) {
                             visible = *TERRAIN_GROUP_PLATFORM(group).instance_flags & 2;
                         } else if ((*TERRAIN_GROUP_PLATFORM(group).instance_flags & 1) == 0) {
                             visible = 0;
@@ -13538,11 +13517,9 @@ extern "C" {
                     if (visible) {
                         batch = group->data;
                         while (batch->header.kind >= 0) {
-                            i32 remaining;
-
-                            remaining = batch->header.count;
+                            count = batch->header.count;
                             shape = batch->polygons;
-                            for (; remaining > 0; --remaining, ++shape) {
+                            for (; count > 0; --count, ++shape) {
                                 f32 length;
                                 f32 inverse;
 
@@ -13669,7 +13646,7 @@ extern "C" {
                     i32 visible = 1;
 
                     if (TERRAIN_GROUP_PLATFORM(group).instance_flags != NULL) {
-                        if ((TERRAIN_GROUP_PLATFORM(group).flags & TERRAIN_PLATFORM_FLAG_DISPLAY_LIST_BACKED) != 0) {
+                        if (TERRAIN_GROUP_PLATFORM(group).display_list_backed) {
                             visible = *TERRAIN_GROUP_PLATFORM(group).instance_flags & 2;
                         } else if ((*TERRAIN_GROUP_PLATFORM(group).instance_flags & 1) == 0) {
                             visible = 0;
@@ -13678,23 +13655,22 @@ extern "C" {
                     if (visible) {
                         batch = group->data;
                         while (batch->header.kind >= 0) {
+                            count = batch->header.count;
                             shape = batch->polygons;
-                            i32 count = batch->header.count;
-
-                            if (local_max_x >= batch->header.min_x && batch->header.max_x > local_min_x &&
-                                local_max_z >= batch->header.min_z && batch->header.max_z > local_min_z) {
-                                if (count > 0) {
-                                    do {
+                            if (local_max_x >= batch->header.min_x && batch->header.max_x > local_min_x) {
+                                if (local_max_z >= batch->header.min_z && batch->header.max_z > local_min_z) {
+                                    for (; count > 0; --count, ++shape) {
                                         if ((local_max_x >= shape->min_x && shape->max_x > local_min_x && local_max_z >= shape->min_z &&
                                              shape->max_z > local_min_z) &&
                                             cursor < limit && TERRAIN_SHAPE_MATERIAL_OK(shape, terrain_mask)) {
                                             (cursor++)->shape = shape;
                                             ++shape_count;
                                         }
-                                        ++shape;
-                                    } while (--count > 0);
+                                    }
+                                    batch = (TERRAIN_SKIN_STREAM *)shape;
+                                } else {
+                                    batch = (TERRAIN_SKIN_STREAM *)(shape + count);
                                 }
-                                batch = (TERRAIN_SKIN_STREAM *)shape;
                             } else {
                                 batch = (TERRAIN_SKIN_STREAM *)(shape + count);
                             }
