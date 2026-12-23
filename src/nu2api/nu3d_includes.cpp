@@ -12114,8 +12114,8 @@ extern "C" {
         f32 radius;
         i32 i;
         for (i = 0; i < frustum->plane_count; ++i) {
-            distance = frustum->planes[i].a * center->x + frustum->planes[i].b * center->y + frustum->planes[i].c * center->z +
-                       frustum->planes[i].d;
+            distance = frustum->planes[i].d +
+                       (center->z * frustum->planes[i].c + (center->x * frustum->planes[i].a + center->y * frustum->planes[i].b));
             radius = extent->x * Nu3dIncludesFabs(frustum->planes[i].a) + extent->y * Nu3dIncludesFabs(frustum->planes[i].b) +
                      extent->z * Nu3dIncludesFabs(frustum->planes[i].c);
             if (distance < -radius) {
