@@ -259,7 +259,7 @@ address,size,symbol,evidence,proposed,compiland,signals,port
 0x004d2020,27,?TorpedoACos@@YAFM@Z,copy,,legogame/torpedo.cpp,bytes equal _NuACos,
 0x004d2040,28,?TorpedoMtxSetRotationXY@@YAXPAUnumtx_s@@HH@Z,extent,,legogame/torpedo.cpp,unreferenced,
 0x004d2060,23,?TorpedoVuVecCopy@@YAXPAUNUVEC4@@PBU1@@Z,copy,,legogame/torpedo.cpp,bytes equal ?VuVecCopy@@YAXAAUVuVec@@ABU1@@Z,
-0x004d2080,28,?TorpedoVuVecMake@@YA?AUNUVEC4@@MMMM@Z,copy,,legogame/torpedo.cpp,bytes equal ?VuVecMake@@YA?AUVuVec@@MMMM@Z,
+0x004d2080,28,legogame/torpedo.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,copy,,legogame/torpedo.cpp,shared vector constant initializers retain the native setter copy,
 0x004d20a0,95,?TorpedoMtxCopy@@YAXPAUnumtx_s@@PBU1@@Z,extent,,legogame/torpedo.cpp,unreferenced,
 0x004d2290,21,_InitTorpedoPackets,extent,,legogame/torpedo.cpp,unreferenced,
 0x004d3450,1,_fun_004d3450,extent,,legogame/torpedo.cpp,unreferenced,

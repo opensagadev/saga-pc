@@ -2446,7 +2446,7 @@ address,symbol,size,ctype
 0x4d2020,?TorpedoACos@@YAFM@Z,27,
 0x4d2040,?TorpedoMtxSetRotationXY@@YAXPAUnumtx_s@@HH@Z,28,
 0x4d2060,?TorpedoVuVecCopy@@YAXPAUNUVEC4@@PBU1@@Z,23,
-0x4d2080,?TorpedoVuVecMake@@YA?AUNUVEC4@@MMMM@Z,28,
+0x4d2080,legogame/torpedo.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x4d20a0,?TorpedoMtxCopy@@YAXPAUnumtx_s@@PBU1@@Z,95,
 0x4d2100,?TorpedoSetRotationY@@YAXPAUnumtx_s@@H@Z,162,"static void(NUMTX *, NUANG)"
 0x4d21b0,?TorpedoRotateY@@YAXPAUnumtx_s@@H@Z,219,"static void(NUMTX *, NUANG)"
@@ -38423,15 +38423,15 @@ address,symbol,size,ctype
 0x7ffa60,legogame/tightrope.cpp:_VuVec_Zero,16,const VuVec
 0x007ffa70,_TightRopeRegistryName,4,char *
 0x7ffa74,_dat_007ffa74,12,u8[12]
-0x7ffa80,_dat_007ffa80,4,const char *
+0x7ffa80,legogame/torpedo.cpp:__bad_alloc_Message,4,const char *
 0x7ffa84,_TorpedoStealTimer,4,f32
 0x7ffa88,_TorpedoStealRange,4,f32
-0x7ffa90,_dat_007ffa90,16,f32[4]
-0x7ffaa0,_dat_007ffaa0,16,f32[4]
-0x7ffab0,_dat_007ffab0,16,f32[4]
-0x7ffac0,_dat_007ffac0,16,f32[4]
-0x7ffad0,_dat_007ffad0,16,f32[4]
-0x7ffae0,_dat_007ffae0,16,f32[4]
+0x7ffa90,legogame/torpedo.cpp:_VuVec_X,16,const VuVec
+0x7ffaa0,legogame/torpedo.cpp:_VuVec_Y,16,const VuVec
+0x7ffab0,legogame/torpedo.cpp:_VuVec_Z,16,const VuVec
+0x7ffac0,legogame/torpedo.cpp:_VuVec_Up,16,const VuVec
+0x7ffad0,legogame/torpedo.cpp:_VuVec_Down,16,const VuVec
+0x7ffae0,legogame/torpedo.cpp:_VuVec_Zero,16,const VuVec
 0x7ffaf0,legogame/traffic.cpp:__bad_alloc_Message,4,const char *
 0x7ffaf4,_traffic_portalling,4,i32
 0x7ffaf8,_TrafficAnim_ConfigKeywords,16,NUFPCOMJMP[2]
