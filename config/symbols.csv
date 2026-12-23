@@ -37466,8 +37466,8 @@ address,symbol,size,ctype
 0x7f39a0,legogame/dropinout.cpp:_VuVec_Up,16,const VuVec
 0x7f39b0,legogame/dropinout.cpp:_VuVec_Down,16,const VuVec
 0x7f39c0,legogame/dropinout.cpp:_VuVec_Zero,16,const VuVec
-0x007f39d0,_DropInCaptureDelay,2,u8[2]
-0x007f39d4,_DropInCapturePort,4,i16[2]
+0x007f39d0,?Debounce@?1??PlayersDropInOut@@9@4PAEA,2,u8[2]
+0x007f39d4,?DebouncePort@?1??PlayersDropInOut@@9@4PAFA,4,i16[2]
 0x7f39d8,_dat_007f39d8,8,u8[8]
 0x7f39e0,_dat_007f39e0,4,const char *
 0x007f39e4,_StartupGameFlag1,4,i32

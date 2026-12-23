@@ -223,14 +223,14 @@ void DropOut(i32 player, i32 resume, i32 silent, i32 unused) {
 
 i8 DropInPendingPlayer = -1;
 i8 DropInConfigurationPlayer = -1;
-extern "C" u8 DropInCaptureDelay[2] = {5, 5};
-extern "C" i16 DropInCapturePort[2] = {-1, -1};
 extern "C" f32 DropBackInDelay = 2.0f;
 i32 PlayerDevicePorts[2] = {-1, -1};
 i32 drop_in_teleport = 3;
 i32 teleport_all_freeplay_modes = 1;
 
 i32 PlayersDropInOut(void) {
+    static u8 Debounce[2] = {5, 5};
+    static i16 DebouncePort[2] = {-1, -1};
     i32 force_join = 0;
     i32 changed = 0;
     i32 menu;
@@ -278,22 +278,22 @@ i32 PlayersDropInOut(void) {
         input_join = 0;
         port0 = NuPadGetPort(0);
         if (port0 >= 0) {
-            DropInCapturePort[0] = (i16)port0;
+            DebouncePort[0] = (i16)port0;
         }
         port = NuPadGetPort(1);
         if (port >= 0) {
-            DropInCapturePort[1] = (i16)port;
+            DebouncePort[1] = (i16)port;
         }
         if (GetMenuID() == -1) {
             i32 kind;
             i32 value;
-            if (object->player_controlled == 0 && DropInCaptureDelay[index]) {
-                --DropInCaptureDelay[index];
-                if (DropInCapturePort[index] >= 0) {
-                    u32 mask = 1u << DropInCapturePort[index];
+            if (object->player_controlled == 0 && Debounce[index]) {
+                --Debounce[index];
+                if (DebouncePort[index] >= 0) {
+                    u32 mask = 1u << DebouncePort[index];
                     port = PcInput_ScanForAnyInput(~mask, 0x1a, &kind, &value, 1);
                     if (port >= 0) {
-                        DropInCaptureDelay[index] = 5;
+                        Debounce[index] = 5;
                     }
                 }
             } else if (object->player_controlled == 0) {
@@ -309,8 +309,8 @@ i32 PlayersDropInOut(void) {
                 excluded &= ~(1u << PcInput_GetFirstKeyboardPort());
                 port = PcInput_ScanForAnyInput(excluded, 0x1a, &kind, &value, 1);
                 if (port >= 0 && port != port0 && port != port1) {
-                    DropInCapturePort[index] = (i16)port;
-                    DropInCaptureDelay[index] = 5;
+                    DebouncePort[index] = (i16)port;
+                    Debounce[index] = 5;
                     input_join = 1;
                     if (PcInput_PortIsKeyboard(port)) {
                         port = PcInput_RemapVirtualKeyboard(port, index);
