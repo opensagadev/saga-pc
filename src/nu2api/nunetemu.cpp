@@ -223,42 +223,40 @@ i32 NuNetEmu::SplitSendPacket(EmuPacket *packet) {
     u32 start_time = UtilGetTime();
     packed_size = refpack(packet->payload, packet->payload_size, packed_buffer);
     packet_stats.pack_time[0] += UtilGetTime() - start_time;
-    i32 size = packed_size;
+    i32 sent = packed_size;
 
-    if (size <= 0x4f0) {
-        packet_stats.totals.values[0] += size;
+    if (sent <= 0x4f0) {
+        packet_stats.totals.values[0] += sent;
         packet_stats.totals.values[2]++;
-        theNetSessionManager->SendTo(packed_buffer, size, &packet->address);
-        return size;
-    }
+        theNetSessionManager->SendTo(packed_buffer, sent, &packet->address);
+    } else {
+        packet_stats.split_packets++;
+        NuNetEmuSegment segments[256];
+        u32 segment_count = 0;
+        u32 offset = 0;
+        while (offset < packet->payload_size && segment_count < 256) {
+            i32 length = packet->payload[offset] | (packet->payload[offset + 1] << 8);
+            segments[segment_count].offset = (u16)offset;
+            segments[segment_count].size = (u16)(length + 2);
+            segment_count++;
+            offset += length + 2;
+        }
+        qsort(segments, segment_count, sizeof(NuNetEmuSegment), cbSortSeg);
 
-    packet_stats.split_packets++;
-    NuNetEmuSegment segments[256];
-    u32 segment_count = 0;
-    u32 offset = 0;
-    while (offset < packet->payload_size && segment_count < 256) {
-        u8 *payload = &packet->payload[offset];
-        i32 payload_size = (payload[0] | (payload[1] << 8)) + 2;
-        segments[segment_count].offset = (u16)offset;
-        segments[segment_count].size = (u16)payload_size;
-        segment_count++;
-        offset += payload_size;
-    }
-    qsort(segments, segment_count, sizeof(NuNetEmuSegment), cbSortSeg);
+        EmuPacket *halves[2];
+        halves[0] = new EmuPacket(&packet->address);
+        halves[1] = new EmuPacket(&packet->address);
+        for (u32 i = 0; i < segment_count; i++) {
+            i32 smaller = halves[1]->payload_size < halves[0]->payload_size;
+            PCByteCopy(&halves[smaller]->payload[halves[smaller]->payload_size], &packet->payload[segments[i].offset], segments[i].size);
+            halves[smaller]->payload_size += segments[i].size;
+        }
 
-    EmuPacket *halves[2];
-    halves[0] = new EmuPacket(&packet->address);
-    halves[1] = new EmuPacket(&packet->address);
-    for (u32 i = 0; i < segment_count; i++) {
-        EmuPacket *half = halves[halves[1]->payload_size < halves[0]->payload_size];
-        PCByteCopy(&half->payload[half->payload_size], &packet->payload[segments[i].offset], segments[i].size);
-        half->payload_size += segments[i].size;
+        sent = SplitSendPacket(halves[0]);
+        sent += SplitSendPacket(halves[1]);
+        delete halves[0];
+        delete halves[1];
     }
-
-    i32 sent = SplitSendPacket(halves[0]);
-    sent += SplitSendPacket(halves[1]);
-    delete halves[0];
-    delete halves[1];
     return sent;
 }
 
