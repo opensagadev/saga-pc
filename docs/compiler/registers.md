@@ -723,6 +723,14 @@ address `p + offset` of the field, counted as in [x87: where the number comes fr
   advanced (`cursor = base; cursor.dlist_ptr += n;`) instead of `cursor.dlist_ptr = &base.dlist_ptr[n];` at
   least +1.
 
+`Signals_Load` is the shared `index * size` case solved from the other side: `n` has to pass 256, so the first
+table must grow past the next multiple of 64. Dead `i32 probe = p->field;` locals in a scratch copy measure the
+distance: 22 of them turned all six pairs. A callback's `void *` parameter with a typed local
+(`WORLDINFO *world = (WORLDINFO *)world_info;`) is worth 16 there, since every use of the alias is entered again; a
+`u32` index with a signed limit test (`(i32)index < world->signal_count`) covers the last six, one conversion per
+subscript, and the function is exact. The unsigned index without the alias, or a call result in a local before
+its store (1), is not enough.
+
 So a swap of this kind is the same finding as a lone swapped x87 pair: the code **before** the first use
 of the pointer has 1 to 3 expressions more or fewer than retail's. The same count decides other operand
 orders too. `BackFlipCode`: retail loads the animation index before the model pointer in
@@ -734,8 +742,7 @@ more, and the function is exact. The same member in `JumpCode` and the three pla
 compiles to the same code as the mask.
 
 Needed and not found (each would be a statement that adds or removes expressions without changing the
-emitted code): `Signals_Load` (`N` = 165, retail offset first: one less or three more),
-`NuPortalResetActive` (`N` = 164, retail pointer first: any other residue; its sibling
+emitted code): `NuPortalResetActive` (`N` = 164, retail pointer first: any other residue; its sibling
 `NuPortalSetActive` has the same swap), `DrawMiniKitCount` (`N` = 283 against the shared `model * 16`
 at 284, retail offset first: one or two more), `Hub_UpdateMiniKits` (residue 0, retail pointer first).
 
