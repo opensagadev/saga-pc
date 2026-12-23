@@ -2833,7 +2833,7 @@ extern "C" i32 QueueKeyPress(i32 scan_code, i32 modifiers) {
 }
 
 extern "C" {
-    u8 PcPressedScanCodes[256] = {0};
+    volatile u8 PcPressedScanCodes[256] = {0};
 }
 
 extern "C" void PcKeyDown(i32 scan_code) {
