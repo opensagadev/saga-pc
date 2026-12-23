@@ -644,6 +644,13 @@ address `p + offset` of the field, counted as in [x87: where the number comes fr
   `N mod 4 != 0` (entry numbers start at 128, and a later pass of the optimizer continues at the next
   multiple of 32); above entry 256 the pointer needs residue 2 or 3, above 512 residue 3, above 768 it
   never wins, and at 1024 the cycle starts again.
+- Offset is a shared `index * size` and the pointer is a member of a global struct at a constant address: the
+  pointer is a plain global here, and the offset gets its number in a later pass, whose first number is
+  rounded up to a multiple of 32 behind the first table. Statements anywhere in the function, also behind the
+  pair, then move nothing until the first table crosses such a multiple, and move the offset by 32 at once.
+  `DisplayListLinkDynamicMtls`: entry 0x3ed has key 0x1fb40, above every global, and the offset is the base;
+  with 17 to 20 more entries in the first table it is 0x40d, the key wraps to 0x10340, and all 14 pairs turn
+  to the original's order (measured with extra statements, no source form found yet).
 
 So a swap of this kind is the same finding as a lone swapped x87 pair: the code **before** the first use
 of the pointer has 1 to 3 expressions more or fewer than retail's. The same count decides other operand
