@@ -177,10 +177,12 @@ void NuBridgeUpdate(NUVEC *position) {
     NUBRIDGE *bridge;
     f32 t;
     f32 side;
+    f32 scale;
     i32 n;
     f32 left;
     f32 right;
     NUVEC delta;
+    NUCAMERA *camera = &global_camera;
     if (NuBridgeProc) {
         bridge = Bridges;
         for (b = 0; b < 8; ++b, ++bridge) {
@@ -188,7 +190,7 @@ void NuBridgeUpdate(NUVEC *position) {
                 if ((bridge->centre.x - global_camera.mtx.m30) * (bridge->centre.x - global_camera.mtx.m30) +
                         (bridge->centre.y - global_camera.mtx.m31) * (bridge->centre.y - global_camera.mtx.m31) +
                         (bridge->centre.z - global_camera.mtx.m32) * (bridge->centre.z - global_camera.mtx.m32) <
-                    global_camera.far_clip * global_camera.far_clip + bridge->cull_radius_squared) {
+                    camera->far_clip * camera->far_clip + bridge->cull_radius_squared) {
                     bridge->in_range = 1;
                     if (bridge->was_drawn) {
                         if (bridge->contact_frames) {
@@ -211,10 +213,10 @@ void NuBridgeUpdate(NUVEC *position) {
                             }
                             n = t;
                             t -= n;
-                            side = 2.0f / (NuFsqrt(delta.x * delta.x + delta.z * delta.z) * bridge->width);
-                            side =
-                                side * (delta.z * (position->x - (bridge->edge_positions[0][0].x + bridge->edge_positions[0][1].x) * 0.5f) +
-                                        delta.x * ((bridge->edge_positions[0][0].z + bridge->edge_positions[0][1].z) * 0.5f - position->z));
+                            scale = 2.0f / (NuFsqrt(delta.x * delta.x + delta.z * delta.z) * bridge->width);
+                            side = scale *
+                                   (delta.z * (position->x - (bridge->edge_positions[0][0].x + bridge->edge_positions[0][1].x) * 0.5f) +
+                                    delta.x * ((bridge->edge_positions[0][0].z + bridge->edge_positions[0][1].z) * 0.5f - position->z));
                             if (side > 1.0f) {
                                 side = 1.0f;
                             }
