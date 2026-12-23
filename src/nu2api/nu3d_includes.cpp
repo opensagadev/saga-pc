@@ -22224,7 +22224,7 @@ void DrawAlphaImage(i32 rows, i32 cols, NUMTL *material, i32 use_pixel_offsets, 
     for (row = 0; row < rows - 1; ++row) {
         const i32 strip_row = row > 0;
         NuPrim2DBegin(13, 7, material);
-        for (col = 0; col < cols; ++col) {
+        for (col = 0; col < cols; ++col, y0 += step_y) {
             VuVec direction;
             f32 brightness;
             const f32 direction_y = ((1.0f + y0) - 1.0f) * -camera.aspect;
@@ -22311,18 +22311,14 @@ void DrawAlphaImage(i32 rows, i32 cols, NUMTL *material, i32 use_pixel_offsets, 
             NuRndrPrimSetColourLocal(((u32)cacheValues[col] << 24) | 0x808080);
             NuRndrPrimUV((f32)(row + 1) * inv_row + pixelOffsetX, ((f32)col * inv_col + pixelOffsetY) * 0.9f);
             NuPrim2DAddXYZ(x1, y0, 0.0f);
-            y0 += step_y;
         }
         NuPrim2DEnd();
         y0 = y_start;
         x0 += step_x;
         x1 += step_x;
     }
-    {
-        i32 restore_mode = NuPrimCoordSystemStack[NuPrimCSPos - 1];
-        --NuPrimCSPos;
-        NuPrimSetCoordinateSystem(restore_mode);
-    }
+    --NuPrimCSPos;
+    NuPrimSetCoordinateSystem(NuPrimCoordSystemStack[NuPrimCSPos]);
     RenderPostViewportPrefix = saved_prefix;
 }
 
