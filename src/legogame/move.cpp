@@ -3549,6 +3549,7 @@ void MakeThrowVector(NUVEC *result, NUVEC *origin, NUVEC *target, NUVEC *target_
     NUVEC horizontal_origin;
     NUVEC delta;
     f32 time;
+    f32 distance;
     f32 vertical_delta;
     f32 vertical_speed;
     u16 angle;
@@ -3561,8 +3562,9 @@ void MakeThrowVector(NUVEC *result, NUVEC *origin, NUVEC *target, NUVEC *target_
         time = NuVecMag(&delta) / speed;
         NuVecAddScale(&predicted, target, target_velocity, time);
     }
-    time = NuVecXZDist(&predicted, origin, NULL) / speed;
+    distance = NuVecXZDist(&predicted, origin, NULL);
     vertical_delta = predicted.y - origin->y;
+    time = distance / speed;
     vertical_speed = vertical_delta / (FRAMETIME + time) - gravity * 0.5 * time;
     angle = (u16)NuAtan2D(predicted.x - origin->x, predicted.z - origin->z);
     result->x = speed * NuTrigTable[angle >> 1];
