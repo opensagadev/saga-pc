@@ -1059,7 +1059,7 @@ extern "C" {
         }
         NuGCutCharAnimProcess(character, frame, &matrix, &visible, NULL, NULL, NULL, NULL, NULL);
         INSTNUGCUTSCENE *state = owner;
-        if ((state->flags_88 & 0x80) != 0) {
+        if (state->own_matrix != 0) {
             NuMtxMul(&matrix, &matrix, &state->matrix);
         }
         if (object != NULL) {
@@ -1395,7 +1395,7 @@ extern "C" {
                 layer_mask = static_cast<i32>(game_data->layer_mask_special);
             }
         }
-        if ((cutscene_instance->flags_88 & 0x80) != 0) {
+        if (cutscene_instance->own_matrix != 0) {
             NuMtxMul(&world_matrix, &world_matrix, &cutscene_instance->matrix);
         }
         if (scene_object != NULL) {
@@ -1997,9 +1997,9 @@ extern "C" {
         cut->instance->rate = rate;
         instNuGCutSceneStart(cut->instance);
         if ((cut->flags & CUTINFO_LOOPING) != 0) {
-            cut->instance->flags_88 |= NUGCUTSCENE_INST_LOOP;
+            cut->instance->loop = 1;
         } else {
-            cut->instance->flags_88 &= ~NUGCUTSCENE_INST_LOOP;
+            cut->instance->loop = 0;
         }
         cut->current_frame = 0.0f;
         if (cut->music_handle != -1) {
@@ -2038,7 +2038,7 @@ extern "C" {
         Panel_Clear();
         CutFrame = 0;
         for (i32 i = 0; i < world->cutscene_sys->count; ++i) {
-            if ((world->cutscene_sys->records[i]->instance->flags_88 & NUGCUTSCENE_INST_PLAYING) != 0) {
+            if (world->cutscene_sys->records[i]->instance->playing != 0) {
                 if (world->cutscene_sys->records[i] != cut && world->cutscene_sys->records[i]->instance != NULL &&
                     (world->cutscene_sys->records[i]->flags & 1) != 0) {
                     world->cutscene_sys->records[i]->instance->rate = 0.0f;
@@ -2152,7 +2152,7 @@ extern "C" {
         for (stop_index = 0; stop_index < world->cutscene_sys->count; ++stop_index) {
             CUTINFO *cut = world->cutscene_sys->records[stop_index];
             INSTNUGCUTSCENE *instance = cut->instance;
-            if (instance != NULL && (instance->flags_88 & NUGCUTSCENE_INST_PLAYING) != 0) {
+            if (instance != NULL && instance->playing != 0) {
                 if ((cut->flags & 1) != 0) {
                     SetStopCutFlags(cut);
                     CutFrame = static_cast<i32>(static_cast<u32>(CutFrame) + 1U);
@@ -2175,7 +2175,7 @@ extern "C" {
             if (instance == NULL) {
                 continue;
             }
-            if ((instance->flags_88 & NUGCUTSCENE_INST_PLAYING) != 0) {
+            if (instance->playing != 0) {
                 cut->previous_frame = instance->current_frame;
                 active_before[i] = 1;
                 cut->current_frame += FRAMETIME;
@@ -2240,7 +2240,7 @@ extern "C" {
                     if (CutInstEndCount < 4) {
                         INSTNUGCUTSCENE *ended_instance = cut->instance;
                         CutInstEnd[CutInstEndCount] = ended_instance;
-                        ended_instance->flags_88 |= NUGCUTSCENE_INST_PLAYING;
+                        ended_instance->playing = 1;
                         ++CutInstEndCount;
                     }
                 }
@@ -2308,7 +2308,7 @@ extern "C" {
         if (CutInstEndCount < 4) {
             INSTNUGCUTSCENE *ended_instance = stop_cut->instance;
             CutInstEnd[CutInstEndCount] = ended_instance;
-            ended_instance->flags_88 |= NUGCUTSCENE_INST_PLAYING;
+            ended_instance->playing = 1;
             CutInstEndStop = CutInstEndCount;
             ++CutInstEndCount;
         }
