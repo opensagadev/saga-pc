@@ -237,7 +237,7 @@ address,name,tried,lead
 0x0056b160,GizmoBlowupBurstDraw,,
 0x0056b8f0,LedgeTerrain_MoveCode,,
 0x0056e710,UpdateExplosion_Generic,,
-0x00570280,?GizmoPickups_CollideList@@YAPAUGIZMOPICKUP@@PAUgameobject_s@@PAU1@H@Z,,
+0x00570280,?GizmoPickups_CollideList@@YAPAUGIZMOPICKUP@@PAUgameobject_s@@PAU1@H@Z,"radius_x/radius_y declarations swapped: no change; radius_y as if/else on coin_magnet in both arms: slots right, but position.z + radius_x flips (fld [esi+10h] / fadd st(2)), 99.52; if/else in one arm only: 95.75 and 95.27; default then if (coin_magnet) override: 96.25","With radius_y assigned by if/else in both arms (stack-frames.md, ?: against if/else) the slots are retail; what is left is the x87 rule 3 pair in the z test, so the code before the first use of pickup->position.z has 1 to 3 expressions more or fewer than retail with that form"
 0x00571ea0,MakePartVector,"(S * 2 + 1) * 65536 for the shift, S + S + 1: no change","Retail keeps (PartVectorSpreadDegrees * 2 + 1) as lea [eax+eax+1] and then shl 16; ours distributes it into shl 17 / add 10000h (and later mov/add where retail has lea edi, [eax+1]). The spread value was likely formed apart from the shift, e.g. a local or a macro argument that VC8 did not fold, or a variable of another type"
 0x00573ca0,Area_Configure,,
 0x00574e50,GetParentMenuID,,
@@ -511,7 +511,7 @@ address,name,tried,lead
 0x006ca110,?Set@ClassObject@@QAEXPAD@Z,,"Frame only, the FindNearestObject case (stack-frames.md): retail gives the aligned member its 8 bytes at a 16-byte multiple right under class_name (frame 0x194), ours pads it to a 16-byte chunk (0x1a4), so the three buffers sit 16 higher in ours"
 0x006cb250,??0LevelEditor@@QAE@XZ,,
 0x006cc360,?Process@EdManScale@@UAEHAAUEdInputContext@@AAUClassObjectList@@@Z,,
-0x006cd370,?DistanceToObject@EdClassInterface@@UAEMAAUVuVec@@PAXPAPAVEdRef@@@Z,,
+0x006cd370,?DistanceToObject@EdClassInterface@@UAEMAAUVuVec@@PAXPAPAVEdRef@@@Z,delta = point - position with VuVecLength(delta); VuVecLength(point - position) with no delta; a subtract helper writing through a VuVec reference then VuVecLength: all the same code (y still loaded before x),"One pair: retail loads the difference x before y for the squared length, ours y first. The x87.md local-vector case, but helper forms (by value, through a reference) do not change it here: the order comes from elsewhere, e.g. the delta local declared in another scope or position read through the member call"
 0x006ce2b0,?Smooth@SplineKnot@@QAEXXZ,"The two drop tests as spline->DropPoint(after) and DropPoint(before), as Android: same code, kept",x87 order only: retail computes after.x/z and before.x/z through extra stack copies (fst to the before/after slots) and keeps 10.0 loaded across both drop tests; read the operand order rules in x87.md for the centre +/- step sums
 0x006d0240,?Save@LevelEditor@@QAEHXZ,,"Registers: retail keeps this in ebp, ours in ebx (registers.md, EBX against EBP), and the other callee-saved roles follow; every this access differs by register only"
 0x006d0a40,?ProcessMenu@PropertyTool@@QAEHAAUEdInputContext@@@Z,,
