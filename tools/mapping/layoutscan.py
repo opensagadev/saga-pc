@@ -287,6 +287,10 @@ REVIEW = {
     0x6dddf0: dict(name="windows", area="nu2api/nuwin32", lang="cpp", conf="medium",
                    why="retail .\\windows.cpp from PcCreateCursorMaterial, Batman WinMain in windows.cpp; "
                    "start between 0x6ddd40 and 0x6ddec0 (no marker)"),
+    0x6de660: dict(name="nuwin32_empty", area="nu2api/nuwin32", lang="cpp", conf="low",
+                   why="a lone vector-set copy after CreateGameWindow whose .data is one constant set right after the "
+                   "windows set (no bad_alloc pointer): a unit whose code is compiled out on PC; no build or string "
+                   "names it, the name is descriptive"),
     0x6de6d0: dict(name="Stubs", area="nu2api/nuwin32", lang="cpp", conf="low",
                    why="Batman nuwin32 Stubs.cpp (NuScratch*, NuPs2*); start between 0x6de6d0 and 0x6de8c0"),
     0x6df010: dict(name="d3dApiCalls", area="nu2api/nuwin32", lang="cpp", conf="high",

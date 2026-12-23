@@ -13614,11 +13614,11 @@ address,symbol,size,ctype
 0x6de1b0,_PcQuitToWindows,13,void __cdecl(void)
 0x6de1c0,_WindowProc@16,751,"LRESULT __stdcall(HWND,UINT,WPARAM,LPARAM)"
 0x6de4b0,_CreateGameWindow,420,"i32 __cdecl(HINSTANCE,i32,u16)"
-0x6de660,nu2api/nuwin32/Stubs.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
+0x6de660,nu2api/nuwin32/nuwin32_empty.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x6de680,_fun_006de680,1,
 0x6de690,_fun_006de690,1,
 0x6de6a0,_StubsNuError,1,
-0x6de6b0,_fun_006de6b0,28,
+0x6de6b0,nu2api/nuwin32/Stubs.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x006de6d0,_NuPadSetDeviceMotors,1,"void __cdecl(NUPAD_INIT_STATE *, i32, i32)"
 0x6de6e0,_fun_006de6e0,1,
 0x6de6f0,_fun_006de6f0,1,
@@ -41004,12 +41004,12 @@ address,symbol,size,ctype
 0x8276a0,nu2api/pc_window.cpp:_VuVec_Up,16,const VuVec
 0x8276b0,nu2api/pc_window.cpp:_VuVec_Down,16,const VuVec
 0x8276c0,nu2api/pc_window.cpp:_VuVec_Zero,16,const VuVec
-0x8276d0,_dat_008276d0,16,f32[4]
-0x8276e0,_dat_008276e0,16,f32[4]
-0x8276f0,_dat_008276f0,16,f32[4]
-0x827700,_dat_00827700,16,f32[4]
-0x827710,_dat_00827710,16,f32[4]
-0x827720,_dat_00827720,16,f32[4]
+0x8276d0,nu2api/nuwin32/nuwin32_empty.cpp:_VuVec_X,16,const VuVec
+0x8276e0,nu2api/nuwin32/nuwin32_empty.cpp:_VuVec_Y,16,const VuVec
+0x8276f0,nu2api/nuwin32/nuwin32_empty.cpp:_VuVec_Z,16,const VuVec
+0x827700,nu2api/nuwin32/nuwin32_empty.cpp:_VuVec_Up,16,const VuVec
+0x827710,nu2api/nuwin32/nuwin32_empty.cpp:_VuVec_Down,16,const VuVec
+0x827720,nu2api/nuwin32/nuwin32_empty.cpp:_VuVec_Zero,16,const VuVec
 0x00827730,_ps2_scratch_free,4,
 0x827734,_dat_00827734,180,u8[180]
 0x8277e8,_dat_008277e8,8,u8[8]
