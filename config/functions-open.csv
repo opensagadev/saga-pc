@@ -519,7 +519,7 @@ address,name,tried,lead
 0x006d2a20,?Process@CursorTool@@UAEHAAUEdInputContext@@@Z,,
 0x006d2cd0,?Process@ClassEditor@@UAEXAAUEdInputContext@@@Z,,
 0x006d3150,PcConfigureInputGraphicsCaps,,
-0x006d4070,?ExportConfig@PC_INPUT_RUNTIME@@QAEXHPAUPC_INPUT_CONFIG@@HHH@Z,,
+0x006d4070,?ExportConfig@PC_INPUT_RUNTIME@@QAEXHPAUPC_INPUT_CONFIG@@HHH@Z,"button kinds as nine == tests in retail order (2,3,1,7,4,5,6,12,13) instead of kind >= 1 && kind <= 7: 83.68 to 90.20; active == 3 stores kind == JOYSTICK_AXIS ? 2 : 3 and kind == MOUSE_AXIS ? 5 : 6 (retail setne/add): 92.56, both kept; active declared before axis: 92.55","Distance 0, same count. Retail loads button, active, axis before kind is tested and keeps button in a slot; ours loads active and axis after kind. Retail places the KEY arm after the joystick-button arm and cross-jumps it into the button arm's active test; ours the reverse"
 0x006d4880,?NormalizeAxisPair@PC_INPUT_RUNTIME@@QAEXPAF0@Z,,
 0x006d4a80,?fun_006d4a80@PC_INPUT_RUNTIME@@QAEIHI@Z,,
 0x006d5990,?PollKeyboard@NuKeyboardOwner@@QAEPAEXZ,(u32) cast on the acquire-failure memset count: same code,"Tail merge: retail keeps two copies of the memset and return, the acquire-failure one pushing key_count from eax and jumping into the final copy after its own push (ecx), so key_count is read three times; ours merges the whole statement (jl to the final copy). The two statements differed in retail before register allocation; the difference is in or before the count push"

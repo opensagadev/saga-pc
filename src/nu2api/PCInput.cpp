@@ -715,7 +715,7 @@ void PC_INPUT_RUNTIME::ExportConfig(i32 port, PC_INPUT_CONFIG *config, i32 auxil
                 config->all_axes[axis][1] = (u8)bindings[action].value;
                 config->all_axes[axis][2] = (u8)bindings[action].value;
                 if (active == 3) {
-                    config->all_axes[axis][0] = (u8)kind;
+                    config->all_axes[axis][0] = kind == PC_BINDING_JOYSTICK_AXIS ? 2 : 3;
                 } else if ((active == 2 && kind == PC_BINDING_JOYSTICK_AXIS) ||
                            (active == 1 && kind == PC_BINDING_JOYSTICK_AXIS_REVERSED)) {
                     config->all_axes[axis][0] = 2;
@@ -726,7 +726,7 @@ void PC_INPUT_RUNTIME::ExportConfig(i32 port, PC_INPUT_CONFIG *config, i32 auxil
                 config->all_axes[axis][1] = (u8)bindings[action].value;
                 config->all_axes[axis][2] = (u8)bindings[action].value;
                 if (active == 3) {
-                    config->all_axes[axis][0] = (u8)kind;
+                    config->all_axes[axis][0] = kind == PC_BINDING_MOUSE_AXIS ? 5 : 6;
                 } else if ((active == 2 && kind == PC_BINDING_MOUSE_AXIS) || (active == 1 && kind == PC_BINDING_MOUSE_AXIS_REVERSED)) {
                     config->all_axes[axis][0] = 5;
                 } else {
@@ -748,7 +748,9 @@ void PC_INPUT_RUNTIME::ExportConfig(i32 port, PC_INPUT_CONFIG *config, i32 auxil
                 }
             }
         }
-        if (button >= 0 && (kind >= 1 && kind <= 7 || kind == 12 || kind == 13)) {
+        if (button >= 0 && (kind == PC_BINDING_JOYSTICK_AXIS || kind == PC_BINDING_JOYSTICK_AXIS_REVERSED ||
+                            kind == PC_BINDING_JOYSTICK_BUTTON || kind == PC_BINDING_KEY || kind == PC_BINDING_MOUSE_BUTTON ||
+                            kind == PC_BINDING_MOUSE_AXIS || kind == PC_BINDING_MOUSE_AXIS_REVERSED || kind == 12 || kind == 13)) {
             config->buttons[button][0] = (u8)kind;
             config->buttons[button][1] = (u8)bindings[action].value;
         }
