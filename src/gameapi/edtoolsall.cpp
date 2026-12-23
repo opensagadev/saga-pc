@@ -45,8 +45,9 @@
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
-#ifdef __cplusplus
-#endif
+extern "C" void EdtoolsallNuError(void) {
+}
+
 extern "C" {
     static eduimenu_s *EduiDeepestChild(eduimenu_s *menu);
     extern f32 EduiScaleX;
