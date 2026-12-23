@@ -712,6 +712,7 @@ void CollideGameObjects(WORLDINFO *world) {
 }
 
 void GameObjectRotation(GAMEOBJECT *object, i32 mode) {
+    CHARACTERDATA *character;
     PLAYERCHARACTERCONFIG *game;
     u16 x;
     u16 z;
@@ -726,18 +727,22 @@ void GameObjectRotation(GAMEOBJECT *object, i32 mode) {
     NUVEC direction;
     f32 distance;
 
-    if ((object->character_data->game_character->flags_090 & CHARACTER_RUNTIME_SHADOW_ORIENTATION) != 0) {
+    character = object->character_data;
+    game = character->game_character;
+    flags = game->flags_090;
+    if ((flags & CHARACTER_RUNTIME_SHADOW_ORIENTATION) != 0) {
         NUVEC normal;
         NUVEC corner[3];
         NUVEC first_edge;
         NUVEC second_edge;
         NUVEC points[4];
         const NUVEC *offsets;
-        PLAYERSUSPENSION *suspension = object->player.suspension;
+        PLAYERSUSPENSION *suspension;
         distance = object->position.y - object->start_position.y;
         f32 rate = distance / FRAMETIME;
         f32 height;
         i32 index;
+        suspension = object->player.suspension;
         if (object->id == GameObjectRotationBuggyId) {
             offsets = GAMEOBJECT_ROTATION_BUGGY_OFFSETS;
         } else if (object->id == GameObjectRotationRadioCarId) {
