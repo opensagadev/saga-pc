@@ -1,6 +1,6 @@
 # Mapping status: what the map covers
 
-The README's mapping badges count bytes of the original sections that a sized row of
+The README's mapping numbers count bytes of the original sections that a sized row of
 [`config/symbols.csv`](../../config/symbols.csv) (or a typed data member in `matching.json`) covers. This
 page says what the numbers measure and how the bytes they do not cover are classified. The format and
 naming rules of the map are in [symbols.md](symbols.md).
@@ -19,23 +19,24 @@ python3 tools/unmapped.py --write KIND    # add the provable rows of one kind (s
 
 ## What the README numbers measure
 
-| Badge | Numerator | Denominator |
+| Number | Numerator | Denominator |
 | --- | --- | --- |
 | fuzzy code match | objdiff's fuzzy match of each original function, weighted by its original size; unported and unidentified code count as 0 (the same definition as the Android decompilation's whole-binary objdiff fuzzy match) | all original code: `.text` without alignment padding and without the data stored in it |
 | exact code match | byte-identical functions after relocation, the alignment padding that follows an exact function, and the exact data stored in `.text` (`exact_match_bytes`). All or nothing per function: one differing instruction in a 6 KB function costs all 6 KB. Linked library code counts | original `.text` without the import thunks and the padding after them (`exact_match_total_bytes`): the linker writes those from the import libraries, no object holds them. The number reads 100 when nothing differs. `matching_with_padding_percent` keeps the older measure over all of `.text` |
-| functions (under exact) | game functions that are byte-identical (`exact_game_functions`) | all game functions (`game_functions`); counts functions, not bytes. A function is an address with a sized map row: an alias on the same address and a row without a size do not count again. Game functions are the ones no unit under `lib/` provides; the row's text gives how many differ and how many have no source yet. The library functions (`library_functions`: the compiler's runtime, the SDK objects, Ogg/Vorbis) are linked or built from their own source, so they say nothing about the decompilation |
-| mapped code | union of sized map rows in `.text`, plus proven alignment padding between known extents (the padding is about 3.3 % of the section; the README row says so) | original `.text` (VirtualSize) |
+| functions exact | game functions that are byte-identical (`exact_game_functions`) | all game functions (`game_functions`); counts functions, not bytes. A function is an address with a sized map row: an alias on the same address and a row without a size do not count again. Game functions are the ones no unit under `lib/` provides; the README sentence gives how many differ and how many have no source yet. The library functions (`library_functions`: the compiler's runtime, the SDK objects, Ogg/Vorbis) are linked or built from their own source, so they say nothing about the decompilation |
+| mapped code | union of sized map rows in `.text`, plus proven alignment padding between known extents (the padding is about 3.3 % of the section) | original `.text` (VirtualSize) |
 | mapped file-backed data | union of sized map rows and typed data members in the raw-data part of `.rdata` and `.data`, plus proven zero padding between known extents | file-backed `.rdata` + `.data` |
 | mapped zero-fill/BSS | the same union in the zero-filled tail of `.data` | VirtualSize minus raw size of `.data` |
-| named code | mapped function bytes whose row has an identified name (`mapping_code_named_bytes`) | mapped function bytes without padding: named plus address-named (`fun_XXXXXXXX`, `mapping_code_address_named_bytes`); the row's text gives the number of address-named functions, which are small, so their share by count is larger than by size. The report keeps `mapping_code_named_percent` over original `.text` |
-| reproduced file-backed data | file-backed bytes our objects define exactly plus bytes pinned library members provide exactly ([Reproduced data](#reproduced-data)) | file-backed `.rdata` + `.data` without the proven padding between known extents (`reproduced_file_backed_data_total_bytes`), unlike the mapped row above it, which counts that padding |
+| named code | mapped function bytes whose row has an identified name (`mapping_code_named_bytes`) | mapped function bytes without padding: named plus address-named (`fun_XXXXXXXX`, `mapping_code_address_named_bytes`); the README sentence gives the number of address-named functions, which are small, so their share by count is larger than by size. The report keeps `mapping_code_named_percent` over original `.text` |
+| reproduced file-backed data | file-backed bytes our objects define exactly plus bytes pinned library members provide exactly ([Reproduced data](#reproduced-data)) | file-backed `.rdata` + `.data` without the proven padding between known extents (`reproduced_file_backed_data_total_bytes`), unlike the mapped number, which counts that padding |
 
 The three code measures do not share one total, so they do not add up: the fuzzy match leaves padding and
 text data out (and stays below 100 by the import thunks), the exact match counts both, and the function row
 counts functions. `objdiff_fuzzy_percent` in the report is objdiff's own total over the compiled functions,
 where a copy that several units emit counts once per unit; the README does not show it.
 
-A badge shows 100.000 only when nothing is missing; a value that would round up to it reads 99.999.
+A badge shows 100.000 only when nothing is missing; a value that would round up to it reads 99.999. The
+README sentences cut their numbers off after two decimals for the same reason.
 
 "Mapped" means identified: an address, a linker name and a complete extent. It does not mean compiled
 or matched; the exact badge measures that.
@@ -43,12 +44,12 @@ or matched; the exact badge measures that.
 String literal rows (`??_C@`) get their size from the name: the MSVC literal name encodes the length and a
 CRC of the bytes, and the size is checked against retail.
 
-The mapped badges count alignment fill that a rule proves, the way the exact badge does. In `.text`:
+The mapped numbers count alignment fill that a rule proves, the way the exact badge does. In `.text`:
 int3/nop filler between two known extents that is shorter than the alignment of the start it ends on, at
 most 16 (`match.pads_to`: functions start on 16-byte boundaries, runtime assembler and import thunks on
 smaller ones; `match.padding_runs`). In file-backed data: fewer than 4 zero bytes between two known extents,
 ending where the next one starts on a 4-byte boundary (`match.data_padding_runs`). The symbol-only numbers
-are in the report as `mapping_<kind>_percent`; the badges use `mapping_<kind>_with_padding_percent`.
+are in the report as `mapping_<kind>_percent`; the README uses `mapping_<kind>_with_padding_percent`.
 
 **What verifies a mapped byte.** `check.py` only checks that a row lies in the
 image and does not cross `.text`; a sized row counts as mapped whether or not
@@ -64,7 +65,7 @@ mechanical proof. Two checks cover the rows that can be proven:
   double), the PE-structure rows, the archive-member data layout and the C++
   EH table sizes. It fails on any contradiction.
 
-The data badges are not a statement about compiled data: `matched_data_region_bytes` in `matching.json`
+The data numbers are not a statement about compiled data: `matched_data_region_bytes` in `matching.json`
 is that number.
 
 ## Code rows by evidence class

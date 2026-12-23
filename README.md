@@ -1,22 +1,13 @@
 # saga-pc
 
 <!-- matching-badge -->
-<img src="docs/badges/fuzzy-code-match.svg" alt="fuzzy code match: 99.480%" width="232" height="28"><!-- /matching-badge --> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/saga-pc/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/saga-pc/actions/workflows/build.yml)
+<img src="docs/badges/functions-exact.svg" alt="functions exact: 98.326%" width="223" height="28"> <img src="docs/badges/exact.svg" alt="exact code: 90.857%" width="186" height="28"> <img src="docs/badges/fuzzy-code-match.svg" alt="fuzzy code match: 99.480%" width="232" height="28"><!-- /matching-badge --> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/saga-pc/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/saga-pc/actions/workflows/build.yml)
 
 <!-- mapping-badge -->
 
-| Metric | Coverage&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; |
-| --- | --- |
-| **Code** | |
-| &nbsp;&nbsp;↳ **Fuzzy match**: how close our code is to the original, by size ([details](docs/mapping/status.md#what-the-readme-numbers-measure)). | <img src="docs/badges/fuzzy.svg" alt="99.480%" width="84" height="28"> |
-| &nbsp;&nbsp;↳ **Exact match**: code in byte-identical functions, by size; linked libraries count. | <img src="docs/badges/exact.svg" alt="90.857%" width="84" height="28"> |
-| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;↳ **Functions**: 13,976 of 14,214 game functions exact; 180 differ, 58 unwritten. | <img src="docs/badges/functions-exact.svg" alt="98.326%" width="84" height="28"> |
-| &nbsp;&nbsp;↳ **Mapped**: known code, with the padding between functions (3.3%). | <img src="docs/badges/mapped-code.svg" alt="99.999%" width="84" height="28"> |
-| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;↳ **Named**: mapped code under real names, by size; 495 functions are `fun_XXXXXXXX`. | <img src="docs/badges/named-code.svg" alt="99.756%" width="84" height="28"> |
-| **Data** | |
-| &nbsp;&nbsp;↳ **Mapped file-backed**: known data in the executable, with its padding. | <img src="docs/badges/mapped-data.svg" alt="98.998%" width="84" height="28"> |
-| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;↳ **Reproduced**: file-backed data we define byte-exactly ([details](docs/mapping/status.md#reproduced-data)). | <img src="docs/badges/reproduced-data.svg" alt="98.397%" width="84" height="28"> |
-| &nbsp;&nbsp;↳ **Mapped zero-fill/BSS**: known zero-initialized storage. | <img src="docs/badges/mapped-bss.svg" alt="99.977%" width="84" height="28"> |
+- **13,976 of 14,214 game functions** compile to the same bytes as the original; 180 still differ and 58 are not written yet. The 1,588 functions of linked libraries are not counted.
+- By code size, **90.85%** sits in byte-identical functions (linked libraries included), and **99.48%** of all code lines up with the original.
+- Identified: **99.99%** of the code (99.75% of it by size under real names; 495 small functions are still `fun_XXXXXXXX`), **98.99%** of the data stored in the executable (98.39% reproduced byte for byte) and **99.97%** of the zero-filled storage.
 
 <!-- /mapping-badge -->
 
