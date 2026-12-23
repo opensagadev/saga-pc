@@ -164,7 +164,10 @@ field or a bitfield of a smaller unit. Signature only; more in I81.
 
 **I29: two guards instead of one `||` guard.** `if (a == NULL || a->x == 0) return 0;` jumps both tests
 to one return at the end; two guards keep the first return inline and send the second test back to it.
-The reverse occurs too (`Teleport_UpdateHints`, `ShinyMetal_UpdateHint`). Examples:
+The reverse occurs too (`Teleport_UpdateHints`, `ShinyMetal_UpdateHint`). In a loop, a call test
+that ends in `jmp` into a sibling arm's `add esp` / `test eax` / `je continue` tail was a guard of its own,
+`if (!active) continue; if (f() == 0) continue;`; inside one `||` it keeps its own inverted tail
+(`Player_ToggleCharacter`, exact). Examples:
 `SoundQueue::SetStreamFlags`, `Teleport_ActivateRev`, `createGizRandom`, `CoinsGoToMainTotal`,
 `AddMSituExtraTerrRot`. The block rule is in [Returns, guards and loops](control-flow.md).
 
