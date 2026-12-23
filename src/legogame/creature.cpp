@@ -2755,7 +2755,7 @@ void UpdateCharacterLoad(void) {
         BGLOAD == 0) {
         return;
     }
-    if (waiting_for_character != -1 || hub_character_ready != -1 || bgGetProcActive() != NULL || PCDisplaySceneList.count > 0xfd) {
+    if (waiting_for_character != -1 || hub_character_ready != -1 || bgGetProcActive() != NULL || display_list_manager.scene_count > 0xfd) {
         return;
     }
     required = (0x3ff - (i32)(((f64)CHARACTERBUFFERSIZE / 7077888.0) * -1048576.0)) & ~0x3ff;

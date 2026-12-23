@@ -29,9 +29,6 @@
 #include <string.h>
 #include <float.h>
 
-NUDISPLAYLISTITEM nudlist_2d_static = {0};
-NUDISPLAYLISTRENDERSCENE *PCSafeRenderScenes[24] = {0};
-struct PC_MATERIAL_ANIM_SET *PCMaterialAnimSets = NULL;
 u32 nudlist_field_fe4 = 0;
 i32 DisplaySceneRenderDisabled = 0;
 i32 noscenespecials = 0;

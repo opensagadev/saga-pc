@@ -3690,7 +3690,7 @@ extern "C" {
     }
 
     NUDISPLAYLIST *NuDisplayList2dGetPlatform(void) {
-        return &PCDisplayList2d;
+        return &display_list_manager.list_2d;
     }
 
     u32 nudlist_field_1598 = 0;
@@ -6109,8 +6109,8 @@ extern "C" {
         i32 i;
         FrameShaderMaterialAnimationTime += frame_time;
         if (FrameShaderMaterialFirstCall != 0) {
-            for (i = 0; i < PCDisplaySceneList.count; ++i) {
-                NUDISPLAY_LIST *scene = PCDisplaySceneList.scenes[i];
+            for (i = 0; i < display_list_manager.scene_count; ++i) {
+                NUDISPLAY_LIST *scene = display_list_manager.scenes[i];
                 if (scene->gscene->shader_texture_animation_enabled != 0) {
                     i32 j;
                     for (j = 0; j < (i32)scene->material_count; ++j) {
@@ -7178,11 +7178,11 @@ extern "C" {
 
     void NuDisplayListInit(VARIPTR *cursor, i32 arg2) {
         NuRndrStateInit();
-        PCDisplaySceneList.count = 0;
-        nudlist_field_e80 = 0;
-        sort_list = NULL;
-        PCMaterialAnimSets = NULL;
-        PCDisplayList2d.first = &nudlist_2d_static;
+        display_list_manager.scene_count = 0;
+        display_list_manager.default_sort_flags = 0;
+        display_list_manager.sort_list = NULL;
+        display_list_manager.material_animations = NULL;
+        display_list_manager.list_2d.first = &display_list_manager.list_2d_first;
         {
             VARIPTR end;
             end.addr = (u32)arg2;
@@ -7193,7 +7193,7 @@ extern "C" {
         NuDisplayListStreamAlloc(cursor, arg2, 0x40);
         NuDisplayListStreamCursor = &nudlist_stream_cursor;
         nudlist_field_1598 = nuprim_field_ba8;
-        nudlist_field_fc4 = PCThreadCriticalSectionCreate_candidate();
+        display_list_manager.loading_critical_section = PCThreadCriticalSectionCreate_candidate();
         NuDisplayListSwapBuffersEndFrame();
         NuDisplayListBeginFrame();
     }
@@ -8883,7 +8883,7 @@ extern "C" {
             list->scene->render_flags |= 2;
             list->scene->material_used[(list->scene->render_flags >> 15) & 1][list->material_id / 8] |= (u8)(1 << (list->material_id % 8));
         } else {
-            list = &PCDisplayList2d;
+            list = &display_list_manager.list_2d;
             NuDisplayListLinkMtl(list, material);
         }
 
@@ -8937,7 +8937,7 @@ extern "C" {
             list->scene->render_flags |= 2;
             list->scene->material_used[(list->scene->render_flags >> 15) & 1][list->material_id / 8] |= (u8)(1 << (list->material_id % 8));
         } else {
-            list = &PCDisplayList2d;
+            list = &display_list_manager.list_2d;
         }
         DisplayListUpdateRenderState(list, &render_state);
         NuDisplayListStreamCursor->addr = (NuDisplayListStreamCursor->addr + 15) & ~15u;

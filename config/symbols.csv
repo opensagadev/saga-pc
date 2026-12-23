@@ -44344,30 +44344,7 @@ address,symbol,size,ctype
 0x9739c8,_CutSceneBoundingBoxTrackRoot,1,u8
 0x009739d0,_nudlist_field_9d0,4,i32
 0x9739d4,_NuWindDlistValue,4,i32
-0x009739d8,_PCDisplaySceneList,1028,PC_DISPLAY_SCENE_LIST
-0x973ddc,_PCDynamicDisplayScene,144,NUDISPLAY_LIST
-0x973e6c,_PCDisplayMaterialAddCount,4,i32
-0x973e70,_PCDisplayMaterialAddQueue,4,NUMTL **
-0x973e74,_PCDisplayMaterialDeleteCount,4,i32
-0x973e78,_PCDisplayMaterialDeleteQueue,4,NUMTL **
-0x973e7c,_PCDisplayMaterialReferenceCounts,4,u8 *
-0x00973e80,_nudlist_field_e80,4,u32
-0x973e84,_PCDisplayMaterialStreamStart,4,VARIPTR
-0x973e88,_PCDisplayMaterialStreamEnd,4,VARIPTR
-0x973e8c,_PCDisplayMaterialStreamUsed,4,u8 *
-0x973e90,_PCDisplayList2d,68,NUDISPLAYLIST
-0x00973ed4,_nudlist_2d_static,16,NUDISPLAYLISTITEM
-0x00973ee8,_nused_sort_pris,4,i32
-0x00973eec,_sort_list,4,NUSORTPRI *
-0x00973ef0,_render_scene_index,4,i32
-0x00973ef4,_render_scene_ptrs,96,NUDISPLAYLISTRENDERSCENE *[24]
-0x973f54,_PCSafeRenderScenes,96,NUDISPLAYLISTRENDERSCENE *[24]
-0x00973fb4,_nudlist_alloc_count,4,i32
-0x00973fb8,_nudlist_alloc_base,4,u32
-0x00973fbc,_nudlist_alloc_end,4,u32
-0x00973fc0,_nudlist_item_base,4,u32
-0x00973fc4,_nudlist_field_fc4,4,i32
-0x00973fc8,_PCMaterialAnimSets,4,PC_MATERIAL_ANIM_SET *
+0x009739d8,_display_list_manager,1524,NUDISPLAYLISTMANAGER
 0x973fcc,_dat_00973fcc,24,u8[0x18]
 0x00973fe4,_nudlist_field_fe4,4,u32
 0x973fec,_DisplaySceneRenderDisabled,4,i32

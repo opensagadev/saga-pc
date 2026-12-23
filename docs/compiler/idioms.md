@@ -1016,6 +1016,11 @@ from `fingerprint.py` before any register work, on a function of 2 KB or more.
   Retail reloading a union field after a store to another field of the same struct means the union was
   written through a pointer local (`VARIPTR *buffer = &world->giz_buffer;`, micro-tested;
   `GizmoPushBlockInitAndReset`).
+- Retail reloads a global at the end of each round of a loop where ours loads it once before the loop, or copies
+  one global array into the next one word by word where ours calls `memcpy`: several globals that lie next to
+  each other are one struct, and the function reads it through a pointer local
+  (`NUDISPLAYLISTMANAGER *manager = &display_list_manager;`). With the direct name VC8 knows the members do not
+  overlap (`NuDisplayListSwapBuffersEndFrame` exact, `DisplayListLinkDynamicMtls` gets retail's size).
 - Retail `fstp dword [esp+N]; fld dword [esp+N]` on a call result right before the epilogue means the
   returned float is one variable assigned in both arms of an `if`/`else` and returned once after the
   join; an early `return length;` in the first arm keeps the result in st(0) (`BezierLineLength` exact).
