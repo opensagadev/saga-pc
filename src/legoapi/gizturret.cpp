@@ -590,103 +590,103 @@ extern "C" {
                                     NUVEC *target_velocity = NULL;
                                     NUVEC *target_position = NULL;
                                     f32 distance;
-                                    if (turret->aim_locked) {
-                                        goto autonomous_apply;
-                                    }
-                                    if (turret->aim_at_fixed_angles) {
-                                        desired_pitch = turret->fixed_pitch;
-                                        desired_yaw = turret->fixed_yaw;
-                                        goto autonomous_apply;
-                                    }
-                                    if ((turret->behavior_flags & (TURRET_NO_PITCH | TURRET_NO_YAW)) == (TURRET_NO_PITCH | TURRET_NO_YAW)) {
-                                        if ((turret->behavior_flags & TURRET_ON_SCREEN_ONLY) && turret->primary_anim_obj != NULL &&
-                                            NuSpecialExistsFn(&turret->primary_anim_obj->special) &&
-                                            !NuSpecialGetOnScreenFn(&turret->primary_anim_obj->special)) {
-                                            goto autonomous_apply;
-                                        }
-                                        if (turret->fire_cooldown == 0.0f) {
-                                            turret->fire_cooldown = (NuRandFloat() + 0.5f) * turret->fire_interval;
-                                            should_fire = 1;
-                                        }
-                                        goto autonomous_apply;
-                                    }
-                                    if (turret->opponent != NULL) {
-                                        switch (static_cast<i8>(turret->opponent_type)) {
-                                            case 0: {
-                                                GAMEOBJECT *target = static_cast<GAMEOBJECT *>(turret->opponent);
-                                                target_position = &target->collision_position;
-                                                target_velocity = &target->velocity;
-                                                distance = NuVecDistSqr(target_position, &turret->initial_origin, &local_direction);
-                                                break;
+                                    if (!turret->aim_locked) {
+                                        if (turret->aim_at_fixed_angles) {
+                                            desired_pitch = turret->fixed_pitch;
+                                            desired_yaw = turret->fixed_yaw;
+                                        } else if ((turret->behavior_flags & (TURRET_NO_PITCH | TURRET_NO_YAW)) ==
+                                                   (TURRET_NO_PITCH | TURRET_NO_YAW)) {
+                                            if (!((turret->behavior_flags & TURRET_ON_SCREEN_ONLY) && turret->primary_anim_obj != NULL &&
+                                                  NuSpecialExistsFn(&turret->primary_anim_obj->special) &&
+                                                  !NuSpecialGetOnScreenFn(&turret->primary_anim_obj->special))) {
+                                                if (turret->fire_cooldown == 0.0f) {
+                                                    turret->fire_cooldown = (NuRandFloat() + 0.5f) * turret->fire_interval;
+                                                    should_fire = 1;
+                                                }
                                             }
-                                            case 1:
-                                                target_position = reinterpret_cast<NUVEC *>(static_cast<u8 *>(turret->opponent) + 0x11c);
-                                                distance = NuVecDistSqr(target_position, &turret->initial_origin, &local_direction);
-                                                break;
-                                            case 2:
-                                                target_position = static_cast<NUVEC *>(turret->opponent);
-                                                distance = NuVecDistSqr(target_position, &turret->initial_origin, &local_direction);
-                                                break;
-                                        }
-                                    } else {
-                                        // The original performs this initial home seek before the common aiming seek.
-                                        turret->pitch = SeekRot(turret->pitch, 0, turret->pitch_turn_speed);
-                                        turret->yaw = SeekRot(turret->yaw, home_yaw, turret->yaw_turn_speed);
-                                        turret->rapid_fire_pending = 0;
-                                    }
-                                    if (target_position != NULL) {
-                                        u32 player_controlled = 0;
-                                        if (turret->controller != NULL) {
-                                            player_controlled = 1;
-                                        }
-                                        if ((turret->behavior_flags & TURRET_LEAD_TARGET) && target_velocity != NULL && bolt_type != NULL) {
-                                            GizTurret_CalculateInterceptVector(&reference->translation, primary_draw, target_position,
-                                                                               target_velocity, bolt_type->speed, &direction, NULL,
-                                                                               player_controlled);
                                         } else {
-                                            NuVecSub(&direction, target_position, &reference->translation);
-                                        }
-                                        if ((turret->behavior_flags & (TURRET_NO_PITCH | TURRET_NO_YAW)) !=
-                                            (TURRET_NO_PITCH | TURRET_NO_YAW)) {
-                                            NuVecInvMtxRotate(&local_direction, &direction, reference);
-                                            if (!(turret->behavior_flags & TURRET_NO_YAW)) {
-                                                i32 angle = static_cast<i32>(NuAtan2(-local_direction.x, -local_direction.z) * 10430.378f);
-                                                desired_yaw = NuAngAdd(angle, 0);
-                                                if (turret->yaw_upper != 0 && desired_yaw > turret->yaw_upper) {
-                                                    desired_yaw = turret->yaw_upper;
-                                                } else if (turret->yaw_lower != 0 && desired_yaw < turret->yaw_lower) {
-                                                    desired_yaw = turret->yaw_lower;
+                                            if (turret->opponent != NULL) {
+                                                switch (static_cast<i8>(turret->opponent_type)) {
+                                                    case 0: {
+                                                        GAMEOBJECT *target = static_cast<GAMEOBJECT *>(turret->opponent);
+                                                        target_position = &target->collision_position;
+                                                        target_velocity = &target->velocity;
+                                                        distance = NuVecDistSqr(target_position, &turret->initial_origin, &local_direction);
+                                                        break;
+                                                    }
+                                                    case 1:
+                                                        target_position =
+                                                            reinterpret_cast<NUVEC *>(static_cast<u8 *>(turret->opponent) + 0x11c);
+                                                        distance = NuVecDistSqr(target_position, &turret->initial_origin, &local_direction);
+                                                        break;
+                                                    case 2:
+                                                        target_position = static_cast<NUVEC *>(turret->opponent);
+                                                        distance = NuVecDistSqr(target_position, &turret->initial_origin, &local_direction);
+                                                        break;
+                                                }
+                                            } else {
+                                                // The original performs this initial home seek before the common aiming seek.
+                                                turret->pitch = SeekRot(turret->pitch, 0, turret->pitch_turn_speed);
+                                                turret->yaw = SeekRot(turret->yaw, home_yaw, turret->yaw_turn_speed);
+                                                turret->rapid_fire_pending = 0;
+                                            }
+                                            if (target_position != NULL) {
+                                                u32 player_controlled = 0;
+                                                if (turret->controller != NULL) {
+                                                    player_controlled = 1;
+                                                }
+                                                if ((turret->behavior_flags & TURRET_LEAD_TARGET) && target_velocity != NULL &&
+                                                    bolt_type != NULL) {
+                                                    GizTurret_CalculateInterceptVector(&reference->translation, primary_draw,
+                                                                                       target_position, target_velocity, bolt_type->speed,
+                                                                                       &direction, NULL, player_controlled);
+                                                } else {
+                                                    NuVecSub(&direction, target_position, &reference->translation);
+                                                }
+                                                if ((turret->behavior_flags & (TURRET_NO_PITCH | TURRET_NO_YAW)) !=
+                                                    (TURRET_NO_PITCH | TURRET_NO_YAW)) {
+                                                    NuVecInvMtxRotate(&local_direction, &direction, reference);
+                                                    if (!(turret->behavior_flags & TURRET_NO_YAW)) {
+                                                        i32 angle =
+                                                            static_cast<i32>(NuAtan2(-local_direction.x, -local_direction.z) * 10430.378f);
+                                                        desired_yaw = NuAngAdd(angle, 0);
+                                                        if (turret->yaw_upper != 0 && desired_yaw > turret->yaw_upper) {
+                                                            desired_yaw = turret->yaw_upper;
+                                                        } else if (turret->yaw_lower != 0 && desired_yaw < turret->yaw_lower) {
+                                                            desired_yaw = turret->yaw_lower;
+                                                        }
+                                                    }
+                                                    if (!(turret->behavior_flags & TURRET_NO_PITCH)) {
+                                                        NuVecRotateY(&local_direction, &local_direction, -desired_yaw);
+                                                        if (secondary_base != NULL) {
+                                                            local_direction.y -= turret->relative_matrix.m31;
+                                                            NuVecInvMtxRotate(&local_direction, &local_direction, &turret->relative_matrix);
+                                                            local_direction.y -= turret->muzzle_offsets[0].y;
+                                                        }
+                                                        f32 length = NuFsqrt(local_direction.x * local_direction.x +
+                                                                             local_direction.z * local_direction.z);
+                                                        i32 angle = static_cast<i32>(NuAtan2(local_direction.y, length) * 10430.378f);
+                                                        desired_pitch = NuAngAdd(angle, 0);
+                                                        if (turret->pitch_upper != 0 && desired_pitch > turret->pitch_upper) {
+                                                            desired_pitch = turret->pitch_upper;
+                                                        } else if (turret->pitch_lower != 0 && desired_pitch < turret->pitch_lower) {
+                                                            desired_pitch = turret->pitch_lower;
+                                                        }
+                                                    }
+                                                }
+                                                if (!((turret->behavior_flags & TURRET_ON_SCREEN_ONLY) &&
+                                                      turret->primary_anim_obj != NULL &&
+                                                      NuSpecialExistsFn(&turret->primary_anim_obj->special) &&
+                                                      !NuSpecialGetOnScreenFn(&turret->primary_anim_obj->special))) {
+                                                    if (distance < turret->fire_range * turret->fire_range &&
+                                                        turret->fire_cooldown == 0.0f) {
+                                                        turret->fire_cooldown = (NuRandFloat() + 0.5f) * turret->fire_interval;
+                                                        should_fire = 1;
+                                                    }
                                                 }
                                             }
-                                            if (!(turret->behavior_flags & TURRET_NO_PITCH)) {
-                                                NuVecRotateY(&local_direction, &local_direction, -desired_yaw);
-                                                if (secondary_base != NULL) {
-                                                    local_direction.y -= turret->relative_matrix.m31;
-                                                    NuVecInvMtxRotate(&local_direction, &local_direction, &turret->relative_matrix);
-                                                    local_direction.y -= turret->muzzle_offsets[0].y;
-                                                }
-                                                f32 length =
-                                                    NuFsqrt(local_direction.x * local_direction.x + local_direction.z * local_direction.z);
-                                                i32 angle = static_cast<i32>(NuAtan2(local_direction.y, length) * 10430.378f);
-                                                desired_pitch = NuAngAdd(angle, 0);
-                                                if (turret->pitch_upper != 0 && desired_pitch > turret->pitch_upper) {
-                                                    desired_pitch = turret->pitch_upper;
-                                                } else if (turret->pitch_lower != 0 && desired_pitch < turret->pitch_lower) {
-                                                    desired_pitch = turret->pitch_lower;
-                                                }
-                                            }
-                                        }
-                                        if ((turret->behavior_flags & TURRET_ON_SCREEN_ONLY) && turret->primary_anim_obj != NULL &&
-                                            NuSpecialExistsFn(&turret->primary_anim_obj->special) &&
-                                            !NuSpecialGetOnScreenFn(&turret->primary_anim_obj->special)) {
-                                            goto autonomous_apply;
-                                        }
-                                        if (distance < turret->fire_range * turret->fire_range && turret->fire_cooldown == 0.0f) {
-                                            turret->fire_cooldown = (NuRandFloat() + 0.5f) * turret->fire_interval;
-                                            should_fire = 1;
                                         }
                                     }
-                                autonomous_apply:
                                     if (!(turret->primary_anim_obj != NULL && NuSpecialExistsFn(&turret->primary_anim_obj->special))) {
                                         desired_yaw = NuAngAdd(desired_yaw, turret->base_y_rotation);
                                     }
