@@ -1017,12 +1017,14 @@ typedef struct PLAYERPACKET {        // size 0x788
             u8 unknown_7bf[0x1];     // 0x0fb
         };
 
-        struct {                      // size 0x4
-            u32 : 8;                  // 0x0f8:0
-            u32 r2q5_zapped : 1;      // 0x0f8:8 (zapped by R2-Q5 rather than another droid)
-            u32 : 1;                  // 0x0f8:9
-            u32 teleport_reverse : 1; // 0x0f8:10 (APIOBJECT_TELEPORT_REVERSE)
-            u32 : 21;                 // 0x0f8:11
+        struct {                          // size 0x4
+            u32 : 8;                      // 0x0f8:0
+            u32 r2q5_zapped : 1;          // 0x0f8:8 (zapped by R2-Q5 rather than another droid)
+            u32 : 1;                      // 0x0f8:9
+            u32 teleport_reverse : 1;     // 0x0f8:10 (APIOBJECT_TELEPORT_REVERSE)
+            u32 : 6;                      // 0x0f8:11
+            u32 context_invulnerable : 1; // 0x0f8:17 (APIOBJECT_CONTEXT_INVULNERABLE)
+            u32 : 14;                     // 0x0f8:18
         };
     }; // 0x0f8
 
@@ -1570,14 +1572,16 @@ typedef struct gameobject_s { // size 0x10d8
     union { // size 0x4
         u32 portal_flags;
 
-        struct {                          // size 0x4
-            u32 portal_bits_0_19 : 20;    // 0x0eec:0
-            u32 respawnable : 1;          // 0x0eec:20
-            u32 respawn_at_origin : 1;    // 0x0eec:21
-            u32 portal : 1;               // 0x0eec:22
-            u32 portal_update_room : 1;   // 0x0eec:23
-            u32 targets_players_only : 1; // 0x0eec:24
-            u32 : 7;                      // 0x0eec:25
+        struct {                           // size 0x4
+            u32 : 6;                       // 0x0eec:0
+            u32 can_hit_force_objects : 1; // 0x0eec:6 (APIOBJECT_CAN_HIT_FORCE_OBJECTS)
+            u32 : 13;                      // 0x0eec:7
+            u32 respawnable : 1;           // 0x0eec:20
+            u32 respawn_at_origin : 1;     // 0x0eec:21
+            u32 portal : 1;                // 0x0eec:22
+            u32 portal_update_room : 1;    // 0x0eec:23
+            u32 targets_players_only : 1;  // 0x0eec:24
+            u32 : 7;                       // 0x0eec:25
         };
 
         struct {              // size 0x4

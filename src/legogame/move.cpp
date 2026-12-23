@@ -3704,7 +3704,7 @@ static void LightSabreStreakCode(GAMEOBJECT *object, i32 blade, i32 effect) {
             object->player.blade_states[blade] = 3;
         } else if (object->id == id_GRIEVOUS && (blade == 0 || blade == 3)) {
             object->player.blade_states[blade] = 2;
-        } else if (AnakinGreenSabre(object) || (object->id == id_BOB && (object->flags_ef0 & 0x200) != 0)) {
+        } else if (AnakinGreenSabre(object) || (object->id == id_BOB && object->alternate_variant != 0)) {
             object->player.blade_states[blade] = 1;
         } else {
             object->player.blade_states[blade] = GCDataList[object->id].blade_colour;
@@ -3798,12 +3798,11 @@ static void LightSabreStreakCode(GAMEOBJECT *object, i32 blade, i32 effect) {
         for (i = 0; i < HIGHGAMEOBJECT; ++i, ++target) {
             PLAYERCHARACTERCONFIG *target_data;
             i32 point;
-            if (target == object || (target->flags_1fc_word & APIOBJECT_FLAG_IN_USE) == 0 ||
-                (target->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) == 0 || target->use_model_origin < 2 || target->dead != 0 ||
-                target->player.character_context == CHARACTER_CONTEXT_BEEN_TAKEN_OVER ||
+            if (target == object || target->flags_1fc_bit_0 == 0 || target->character == 0 || target->use_model_origin < 2 ||
+                target->dead != 0 || target->player.character_context == CHARACTER_CONTEXT_BEEN_TAKEN_OVER ||
                 target->player.character_context == CHARACTER_CONTEXT_EATEN ||
                 target->player.character_context == CHARACTER_CONTEXT_GET_IN ||
-                (CInfo[target->player.character_context].flags & 0x8000) != 0) {
+                CInfo[target->player.character_context].cannot_be_targeted != 0) {
                 continue;
             }
             target_data = target->character_data->game_character;
@@ -3820,9 +3819,8 @@ static void LightSabreStreakCode(GAMEOBJECT *object, i32 blade, i32 effect) {
                     continue;
                 }
                 if ((object->player.sabre_flags & SABRE_PUSH) != 0) {
-                    if ((target->flags_1fc_word & APIOBJECT_FLAG_DONT_PUSH) == 0 &&
-                        (target->character_data->game_character->flags_090 &
-                         (CHARACTER_RUNTIME_CAN_TAKE_OVER | CHARACTER_RUNTIME_CAN_FLATTEN)) == 0) {
+                    if (target->flags_1fc_bit_1 == 0 && (target->character_data->game_character->flags_090 &
+                                                         (CHARACTER_RUNTIME_CAN_TAKE_OVER | CHARACTER_RUNTIME_CAN_FLATTEN)) == 0) {
                         f32 maximum_speed;
                         f32 magnitude_squared;
                         NuVecSub(&difference, &target->collision_position, &object->collision_position);
@@ -3850,16 +3848,14 @@ static void LightSabreStreakCode(GAMEOBJECT *object, i32 blade, i32 effect) {
                         object->player.character_context != CHARACTER_CONTEXT_SWIPE &&
                         object->player.character_context != CHARACTER_CONTEXT_LAND_LUNGE &&
                         object->player.character_context != CHARACTER_CONTEXT_LAND_SLAM &&
-                        (CInfo[object->player.character_context].flags & 0x04000000) == 0 &&
-                        ((CInfo[object->player.character_context].flags & 0x08000000) == 0 ||
-                         (APIOBJECT_CONTEXT_INVULNERABLE & object->player.context_variant_flags) == 0) &&
+                        CInfo[object->player.character_context].always_invulnerable == 0 &&
+                        (CInfo[object->player.character_context].variant_invulnerable == 0 || object->player.context_invulnerable == 0) &&
                         target->player.character_context != CHARACTER_CONTEXT_COMBO &&
                         target->player.character_context != CHARACTER_CONTEXT_SWIPE &&
                         target->player.character_context != CHARACTER_CONTEXT_LAND_LUNGE &&
                         target->player.character_context != CHARACTER_CONTEXT_LAND_SLAM &&
-                        (CInfo[target->player.character_context].flags & 0x04000000) == 0 &&
-                        ((CInfo[target->player.character_context].flags & 0x08000000) == 0 ||
-                         (target->player.context_variant_flags & APIOBJECT_CONTEXT_INVULNERABLE) == 0)) {
+                        CInfo[target->player.character_context].always_invulnerable == 0 &&
+                        (CInfo[target->player.character_context].variant_invulnerable == 0 || target->player.context_invulnerable == 0)) {
                         PlaySfx("SaberSparks", &points[point]);
                         SaberSparksTimer = (f32)((qrand() * (f64)(1.0f / 65535.0f)) * 0.3f + 0.3f);
                         NewRumble(object->player.pad->bound_pad, (f32)(qrand() * (f64)(1.0f / 65535.0f) * 0.2f + 0.2f), 0);
@@ -3891,7 +3887,7 @@ static void LightSabreStreakCode(GAMEOBJECT *object, i32 blade, i32 effect) {
             }
             return;
         }
-        if ((object->player_controlled != 0 || (object->portal_flags & APIOBJECT_CAN_HIT_FORCE_OBJECTS) != 0 || object->use_action == 5) &&
+        if ((object->player_controlled != 0 || object->can_hit_force_objects != 0 || object->use_action == 5) &&
             (object->player.sabre_flags & SABRE_DAMAGE) != 0) {
             if (object->player_controlled == 0 && object->model_draw_result == 0) {
                 if (object->player.blowup_target != NULL) {
@@ -3913,7 +3909,7 @@ static void LightSabreStreakCode(GAMEOBJECT *object, i32 blade, i32 effect) {
     if ((object->player.sabre_flags & (SABRE_STREAK | SABRE_DAMAGE)) != 0) {
         PART *part = HitParts(object, points, 3, object->player.sabre_collision_radius, &minimum, &maximum, 0x08000008);
         if (part != NULL) {
-            if ((part->flags & PART_FLAG_DAMAGE_CHARACTERS) == 0) {
+            if (part->damage_characters == 0) {
                 KillPart(part, 0);
             } else {
                 DeflectPart(part, object, GameDeflectPartSpeed, GameDeflectPartGravity, 0, effect);
