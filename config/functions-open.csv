@@ -128,7 +128,7 @@ address,name,tried,lead
 0x004a3270,FindForcePushTarget,,
 0x004a3eb0,ForcePushed_SetTargetMom,,
 0x004a4a20,ForcedBackCode,if (MosEisleyC_PastBarrier(object) != 0): no change,"First pair: context_hover_target_y += FRAMETIME, retail fld FRAMETIME / fadd [esi+778h], ours the field first. By x87.md rule 3 the field address (used twice) has entry residue 0 in retail, so the code before it (the distance test and call, the context compare, the barrier store) has 1 to 3 expressions more or fewer than ours"
-0x004a6c30,?FireCode@@YAXPAUgameobject_s@@HHMH@Z,,
+0x004a6c30,?FireCode@@YAXPAUgameobject_s@@HHMH@Z,,"Slots only: retail's frame is 4 bytes larger; progress sits at +4 in retail and +8 in ours, every local above it is 4 higher in retail, and two float temps of the aim block swap slots (retail +0x30/+0x34, ours +0x34/+0x38). Needs the slot sort (stack-frames.md) for progress and the aim temps."
 0x004a74e0,StartSlide,,
 0x004a7da0,PooCode,,
 0x004a82a0,AwkwardShapeCode,,"Registers only: an ESI/EDI swap between the zero constant (array initialisers, NULL compares, the pushed NULL arguments) and position / the sphere fields; retail has the constant in ESI. Per registers.md the two have the other priority order in retail: compare their reference counts per block with c2trace registers"
