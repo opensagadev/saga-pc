@@ -1723,10 +1723,11 @@ extern "C" {
             DrawQuickBolts(&space->quick_buffer);
         }
         for (i = 0; i < 4; ++i) {
-            player = Player[i >> 1];
-            if (player == NULL) {
+            j = i >> 1;
+            if (Player[j] == NULL) {
                 continue;
             }
+            player = Player[j];
             if (player->id != id_JEDISTARFIGHTERYELLOWEP3 && player->id != id_JEDISTARFIGHTERREDEP3) {
                 if (DogfightDebrisKeys[i] != -1) {
                     DebFreeInstantly(&DogfightDebrisKeys[i]);
