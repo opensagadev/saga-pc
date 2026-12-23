@@ -4521,47 +4521,44 @@ extern "C" BOOL __stdcall InputEnumDevices(const PC_DI_INSTANCE *instance, void 
         if (factory->methods->create_device(factory, instance->instance, &device, NULL) < 0) {
             return TRUE;
         }
-        i32 port;
-        for (port = 4; port < 10; ++port) {
+        for (i32 port = 4; port < 10; ++port) {
             if (devices[port].kind == PC_INPUT_DEVICE_NONE) {
-                break;
+                PC_INPUT_DEVICE *record = &devices[port];
+                if (PcInputSelectedPort == -1) {
+                    PcInputSelectedPort = port;
+                }
+                PC_DI_CAPS caps;
+                caps.size = sizeof(caps);
+                HRESULT result = device->methods->get_caps(device, &caps);
+                record->button_count = (i8)caps.buttons;
+                record->capabilities_valid = result == 0;
+                record->pov_count = (u8)caps.povs;
+                record->device = device;
+                record->axis_count = (u8)caps.axes;
+                record->deadzone = 32;
+                record->kind = PC_INPUT_DEVICE_DIRECTINPUT;
+                record->config_dirty = 1;
+                record->product = instance->product;
+                i32 length = (i32)strlen(instance->product_name);
+                if (length > 63) {
+                    length = 63;
+                }
+                memset(record->name, 0, 63);
+                PCByteCopy(record->name, instance->product_name, length);
+                if (NuStrIStr((char *)instance->product_name, "Saitek") != NULL &&
+                    (NuStrIStr((char *)instance->product_name, "P2600") != NULL ||
+                     NuStrIStr((char *)instance->product_name, "P2900") != NULL)) {
+                    record->button_count -= 2;
+                }
+                device->methods->set_format(device, &PcJoystickDataFormat);
+                device->methods->set_cooperative_level(device, PCInputInstance, 9);
+                device->methods->acquire(device);
+                ConfigureJoystickRanges(device);
+                state->BindPreferredConfig(7, port);
+                ++nu_keyboard_owner.device_count;
+                return TRUE;
             }
         }
-        if (port >= 10) {
-            return TRUE;
-        }
-        PC_INPUT_DEVICE *record = &devices[port];
-        if (PcInputSelectedPort == -1) {
-            PcInputSelectedPort = port;
-        }
-        PC_DI_CAPS caps;
-        caps.size = sizeof(caps);
-        HRESULT result = device->methods->get_caps(device, &caps);
-        record->button_count = (i8)caps.buttons;
-        record->capabilities_valid = result == 0;
-        record->pov_count = (u8)caps.povs;
-        record->device = device;
-        record->axis_count = (u8)caps.axes;
-        record->deadzone = 32;
-        record->kind = PC_INPUT_DEVICE_DIRECTINPUT;
-        record->config_dirty = 1;
-        record->product = instance->product;
-        i32 length = (i32)strlen(instance->product_name);
-        if (length > 63) {
-            length = 63;
-        }
-        memset(record->name, 0, 63);
-        PCByteCopy(record->name, instance->product_name, length);
-        if (NuStrIStr((char *)instance->product_name, "Saitek") != NULL &&
-            (NuStrIStr((char *)instance->product_name, "P2600") != NULL || NuStrIStr((char *)instance->product_name, "P2900") != NULL)) {
-            record->button_count -= 2;
-        }
-        device->methods->set_format(device, &PcJoystickDataFormat);
-        device->methods->set_cooperative_level(device, PCInputInstance, 9);
-        device->methods->acquire(device);
-        ConfigureJoystickRanges(device);
-        state->BindPreferredConfig(7, port);
-        ++nu_keyboard_owner.device_count;
         return TRUE;
     }
     if (factory->methods->create_device(factory, PcSystemKeyboardId, &nu_keyboard_owner.device, NULL) != 0) {
