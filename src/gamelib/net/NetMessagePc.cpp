@@ -16,6 +16,3 @@ extern "C" void fun_0060f2e0() {
 
 extern "C" void fun_0060f300() {
 }
-
-extern "C" void fun_0060f3c0() {
-}

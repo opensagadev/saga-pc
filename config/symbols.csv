@@ -9191,7 +9191,7 @@ address,symbol,size,ctype
 0x60ddc0,_Nu360MtlInit,265,void __cdecl(void)
 0x60ded0,_NuMtlInitExPS,5,void __cdecl(VARIPTR*)
 0x60dee0,_Nu3dPlatformNuError,1,
-0x60def0,gamelib/net/NetStats.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
+0x60def0,gamelib/net/Transporter.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x60df10,??0NetStatCounters@@QAE@XZ,16,
 0x60df20,??0NetSmallStats@@QAE@PBD@Z,32,
 0x60df40,?Update@NetSmallStats@@UAEXXZ,1,
@@ -9293,7 +9293,7 @@ address,symbol,size,ctype
 0x60f310,??0?$TPool@UMessageData@NETMESSAGE@@$0CAA@@@QAE@XZ,35,
 0x60f340,??1?$TPool@UMessageData@NETMESSAGE@@$0CAA@@@QAE@XZ,43,
 0x60f370,?ClearReferences@?$TPool@UMessageData@NETMESSAGE@@$0CAA@@@QAEXXZ,43,
-0x60f3a0,_fun_0060f3a0,28,
+0x60f3a0,gamelib/net/NetStats.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x60f3c0,_fun_0060f3c0,1,
 0x60f3d0,?NetPrimSetColour@@YAXH@Z,108,
 0x60f440,?NetPrimPosition@@YAXMMM@Z,51,
@@ -40329,13 +40329,13 @@ address,symbol,size,ctype
 0x0080ea20,??_R0?AVlogic_error@std@@@8,30,
 0x0080ea40,??_R0?AVlength_error@std@@@8,31,
 0x80ea5f,_dat_0080ea5f,1,u8[1]
-0x80ea60,gamelib/net/NetStats.cpp:__bad_alloc_Message,4,const char *
-0x80ea70,gamelib/net/NetStats.cpp:_VuVec_X,16,const VuVec
-0x80ea80,gamelib/net/NetStats.cpp:_VuVec_Y,16,const VuVec
-0x80ea90,gamelib/net/NetStats.cpp:_VuVec_Z,16,const VuVec
-0x80eaa0,gamelib/net/NetStats.cpp:_VuVec_Up,16,const VuVec
-0x80eab0,gamelib/net/NetStats.cpp:_VuVec_Down,16,const VuVec
-0x80eac0,gamelib/net/NetStats.cpp:_VuVec_Zero,16,const VuVec
+0x80ea60,gamelib/net/Transporter.cpp:__bad_alloc_Message,4,const char *
+0x80ea70,gamelib/net/Transporter.cpp:_VuVec_X,16,const VuVec
+0x80ea80,gamelib/net/Transporter.cpp:_VuVec_Y,16,const VuVec
+0x80ea90,gamelib/net/Transporter.cpp:_VuVec_Z,16,const VuVec
+0x80eaa0,gamelib/net/Transporter.cpp:_VuVec_Up,16,const VuVec
+0x80eab0,gamelib/net/Transporter.cpp:_VuVec_Down,16,const VuVec
+0x80eac0,gamelib/net/Transporter.cpp:_VuVec_Zero,16,const VuVec
 0x0080ead0,??_R0?AVNetSmallStats@@@8,28,
 0x0080eaec,??_R0?AVNetStats@@@8,23,
 0x80eb03,_dat_0080eb03,13,u8[13]
@@ -40358,13 +40358,13 @@ address,symbol,size,ctype
 0x80ec40,gamelib/net/NetMessagePc.cpp:_VuVec_Up,16,const VuVec
 0x80ec50,gamelib/net/NetMessagePc.cpp:_VuVec_Down,16,const VuVec
 0x80ec60,gamelib/net/NetMessagePc.cpp:_VuVec_Zero,16,const VuVec
-0x80ec70,_dat_0080ec70,4,const char *
-0x80ec80,_dat_0080ec80,16,f32[4]
-0x80ec90,_dat_0080ec90,16,f32[4]
-0x80eca0,_dat_0080eca0,16,f32[4]
-0x80ecb0,_dat_0080ecb0,16,f32[4]
-0x80ecc0,_dat_0080ecc0,16,f32[4]
-0x80ecd0,_dat_0080ecd0,16,f32[4]
+0x80ec70,gamelib/net/NetStats.cpp:__bad_alloc_Message,4,const char *
+0x80ec80,gamelib/net/NetStats.cpp:_VuVec_X,16,const VuVec
+0x80ec90,gamelib/net/NetStats.cpp:_VuVec_Y,16,const VuVec
+0x80eca0,gamelib/net/NetStats.cpp:_VuVec_Z,16,const VuVec
+0x80ecb0,gamelib/net/NetStats.cpp:_VuVec_Up,16,const VuVec
+0x80ecc0,gamelib/net/NetStats.cpp:_VuVec_Down,16,const VuVec
+0x80ecd0,gamelib/net/NetStats.cpp:_VuVec_Zero,16,const VuVec
 0x80ece0,gamelib/net/V2SessionManager.cpp:__bad_alloc_Message,4,const char *
 0x80ecf0,gamelib/net/V2SessionManager.cpp:_VuVec_X,16,const VuVec
 0x80ed00,gamelib/net/V2SessionManager.cpp:_VuVec_Y,16,const VuVec

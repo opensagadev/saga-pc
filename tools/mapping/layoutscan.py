@@ -258,8 +258,18 @@ REVIEW = {
                    why="Batman pc/nufloat_pc.cpp is its own object; no marker here, may be part of numath_includes"),
     0x5c0310: dict(name="numaths", conf="low",
                    why="Batman pc/numaths.cpp is its own object; no marker here, may be part of numath_includes"),
+    0x60dee0: dict(name="Transporter", area="gamelib/net", lang="cpp", conf="medium",
+                   why="NuError and vector-set copy, then the NetStats constructors, NetTransportEntry, NetTransporter "
+                   "and the TTNetwork listener callbacks; Android unit Transporter.cpp for its NetTransporter members"),
+    0x60e180: dict(name="Transporter", join=True, why="continues Transporter, no vector-set copy before TtNetworkNuError"),
+    0x60e1b0: dict(name="Transporter", join=True, why="continues Transporter, no vector-set copy before TtNetworkNuError"),
     0x60ed30: dict(name=None, why="C++ members that Batman has in supportall; probably COMDAT inlines placed "
                    "with the first network object that uses them"),
+    0x60f3a0: dict(name="NetStats", area="gamelib/net", lang="cpp", conf="medium",
+                   why="vector-set copy pairing with the constant set at 0x80ec80; the NetPrim helpers, NetStatCounters "
+                   "operators and the NetStats overlays"),
+    0x60f4b0: dict(name="NetStats", join=True, why="continues NetStats, no vector-set copy before V2SessionManager"),
+    0x60f550: dict(name="NetStats", join=True, why="continues NetStats, no vector-set copy before V2SessionManager"),
     0x630d60: dict(name="nufmv_gen", area="nu2api/nufmv", conf="low",
                    why="bare-RET FmvOptionError opens it, then the Fmv overlay and poll helpers before NuFmv; Batman "
                    "nufmv/nufmv_gen.cpp; TCS spelling unknown"),
