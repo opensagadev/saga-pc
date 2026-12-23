@@ -273,6 +273,12 @@ whose loads are hoisted into the same block go from the last parameter to the fi
   range as `if`/`else if` (as `NuToUpperW` writes it) takes the second character of `NuStrICmpWC` from 64 to 72,
   past the loop's guard temporary (68), and that function is exact; `NuToUpper` was exact in both forms. When a
   register differs around an inlined helper, check the helper's shape first, also when the helper is exact.
+- **A global read beside its own local copy changes the register order without changing the code.** With
+  `TERRAIN_SET *terrain = CurrentTerrain;` at the top, the five array sizes read as `CurrentTerrain->max_groups`
+  instead of `terrain->max_groups` compile to the same loads, but the base of the group array wins its tie against
+  the group type and takes `EBX` (`TerrainSkinRebuildIndex`, exact). It works only where no store in between can
+  change the global: later in that function the same change makes a real second load. Try it when the trace asks
+  for a little more priority in the entry block.
 - **One shared loop step in the code can be a step in every arm of the source.** `if (reject) { ++index;
   ++light; continue; }` for each of four tests, with the same two steps at the end of a `while` body, is
   merged into one step, but each copy is counted first: `index` (224) had to be coloured before the byte
