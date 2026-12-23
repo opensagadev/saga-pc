@@ -197,7 +197,7 @@ address,name,tried,lead
 0x0051c6a0,RowMoveWander,,
 0x0051d7b0,AIMoveToDestination,,
 0x0051e910,AIRetreatFromDestinationPath,,
-0x0051fc60,CheckAIMessage,,
+0x0051fc60,CheckAIMessage,result = message once after the free-list block: 93.71 to 88.76 (ours then threads the found exit straight to the return).,"Retail threads the search loop's NULL fall-out past the result/message test straight into the free-list block (jmp), and the break path runs test esi / mov eax, esi / jne; ours falls out of the loop into the test. Also pop edi placed after mov eax, esi in retail."
 0x00520a90,FindAIDirectionedRandomPointOnNetwork2D,,
 0x00525cb0,pathEditor_Enter,,
 0x00526350,AiEditorRenameRoute,,"Loop load placement: retail keeps the aieditor loaded for the path tests (edx) into the first pass and reloads it at the bottom of the loop after NuStrICmp, the strcpy using that copy; ours holds aieditor in ebx (one more saved register), reloads it at the loop head every pass after a jmp over the alignment, and loads it again after the loop. Another loop form (do-while, or the route test written so the load sits at the latch)"
@@ -265,7 +265,7 @@ address,name,tried,lead
 0x0059db00,ProcessConditionFlowBox,required as if/else on operation == 1: same code; required = threshold then if (operation == 1) required = 1: 64.08 to 59.97,"Retail's jump table gives case 1 its own entry (required = 1 in ecx and the slot, then jmp into the shared count loop) and cases 3 and 5 another, so the operation == 1 test is threaded into the switch; ours tests the byte in al that the switch load left. Also retail zeroes i per loop (xor ebp ebp after the parent test) and places the operation == 4 tail right after case 0"
 0x0059eeb0,?GizFlowConfigAction@@YAXPAUnufpar_s@@@Z,,"Registers and frame: retail frame 0x418 (ours 0x414) holds an extra spilled copy of parser and of the action pointer; retail keeps previous in ebp (xor ebp, ebp at entry, mov [ebp], ebx for previous->next), parser in edi and action in ebx; ours gives parser ebx and previous edi. Both walk parameters with a strength-reduced pointer (ours edi, retail ebp), so the word loop form is not the cause: a priority difference between previous and parser"
 0x0059ff80,Tag_UpdateTransfers,,
-0x005a1270,GameAnimSet_JumpToAnimPos,,
+0x005a1270,GameAnimSet_JumpToAnimPos,end clamp written as ltime * direction > end_frame * direction: 96.01 to 89.48 (fcompp).,"Retail loads ltime before end_frame in the end clamp and tests test ah, 5 / jp, ours end_frame first with test ah, 0x41 / jne; x87.md operand order of the two products."
 0x005a1780,GameAnimSys_Update,,
 0x005a22b0,ResetRippleSet,"u16 count = set->capacity with memset sized from set->capacity: 69.83 to 56.30 (one load, two movzx, ebp saved)","Retail reads the u16 at offset 0 twice before the memset (movzx eax for the size, then nodes, then movzx edi for the count kept in di and widened again for SetupMainPoolPtrs). VC8 merges two reads of one field, so the two reads were different lvalues: capacity reached through two names (a union or another field at offset 0) or one read through a cast"
 0x005a2400,?RippleAlloc@@YAPAUripple_node_s@@PAUripple_set_s@@@Z,,"Retail compares active_count with capacity first, then loads free_head and newest, forms lea edx, [node+78h] and does every node->next read and write through [edx] (node->previous stays [eax+7Ch]); three registers saved (ebx, esi, edi) against two. The link pair at 78h was likely reached through an address: an array RIPPLE_NODE *link[2] or a link sub-struct whose address VC8 kept as a base. The access order and the newest/next_free logic already agree"
@@ -274,7 +274,7 @@ address,name,tried,lead
 0x005a51f0,MoveBlocksOverBlock,,
 0x005a5bd0,UpdatePushBlocks,,
 0x005a70e0,?PushBlock_GetOutput@@YAHPAUpushblock_s@@H@Z,,
-0x005a7120,?GizPush_GetOutput@@YAHPAUgizmo_s@@HH@Z,both arms as if (...) return 1 with one return 0 after: 97.39 to 81.52; each arm with its own return 0 / return 1: 52.57,"One instruction: retail ends the bit-test arm with je to the first arm's xor eax, eax / pop / ret and falls into its own mov eax, 1; ours ends it with jmp back to the first arm's jne (the shared test-and-branch). VC8 cross-jumps the conditional jump in ours, not in retail"
+0x005a7120,?GizPush_GetOutput@@YAHPAUgizmo_s@@HH@Z,both arms as if (...) return 1 with one return 0 after: 97.39 to 81.52; each arm with its own return 0 / return 1: 52.57; bit-test arm first (if (output_index != 0)): 27.83.,"One instruction: retail ends the bit-test arm with je to the first arm's xor eax, eax / pop / ret and falls into its own mov eax, 1; ours ends it with jmp back to the first arm's jne (the shared test-and-branch). VC8 cross-jumps the conditional jump in ours, not in retail"
 0x005a7a00,GizmoPushBlockInitAndReset,,
 0x005a9d40,UpdateMiniSnowTroopers,,
 0x005aa7f0,DrawMiniSnowTroopers,,
