@@ -99,7 +99,8 @@ start,end,unit,inner_files,area,evidence,confidence,marker,functions,bytes,imple
 0x553700,0x557088,src/legoapi/gizspinner.cpp,,legoapi,batman+marker,high,ret ret fabs 23 28 162,49,14316,14316,14316,0,0,legoapi/gizspinner.cpp:14316
 0x557090,0x55956e,src/legoapi/gizobstacle.cpp,,legoapi,batman+marker,high,ret 28,49,9078,9078,9078,0,0,legoapi/gizobstacle.cpp:9078
 0x559570,0x55b172,src/legoapi/gizmo.cpp,,legoapi,batman+marker,high,ret ret 28,48,6730,6730,6730,0,0,legoapi/gizmo.cpp:6730
-0x55b180,0x55c0ec,src/legoapi/characters.cpp,,legoapi,batman+marker,high,,29,3726,3698,3698,0,0,legoapi/characters.cpp:3698
+0x55b180,0x55b19c,src/legoapi/contexts.cpp,,legoapi,review,medium,,1,28,28,28,0,0,legoapi/characters.cpp:28
+0x55b1a0,0x55c0ec,src/legoapi/characters.cpp,,legoapi,batman+review,high,,28,3698,3670,3670,0,0,legoapi/characters.cpp:3670
 0x55c0f0,0x55c92b,src/legoapi/gamestructure.cpp,,legoapi,batman+code+marker,high,ret 28,17,2002,2002,2002,0,0,legoapi/gamestructure.cpp:2002
 0x55c930,0x55ddbc,src/legoapi/gameobjects.cpp,,legoapi,batman+marker,high,,20,5132,5132,5132,0,0,legoapi/gameobjects.cpp:5104 legoapi/players.cpp:28
 0x55ddc0,0x55f3a7,src/legoapi/players.cpp,,legoapi,batman,medium,,22,5436,5436,5436,0,0,legoapi/players.cpp:5436

@@ -191,6 +191,10 @@ REVIEW = {
     0x543ed0: dict(name="nubridge", conf="medium", why="marker; PS2 sibling dump: gamelib\\ps2\\nubridge.c"),
     0x546fd0: dict(name="glutils", conf="medium", why="PS2 sibling dump: gamelib\\glutils.c; Android glutils.c"),
     0x547060: dict(name="listman", lang="c", conf="high", why="retail gamelib\\listman.c"),
+    0x55b180: dict(name="contexts", conf="medium",
+                   why="a lone vector-set copy whose .data (bad_alloc pointer, the LEGOCONTEXT ids, one constant "
+                   "set) sits between gizmo and characters; Batman legoapi/contexts.cpp holds only those ids"),
+    0x55b1a0: dict(name="characters", conf="high", why="second vector-set copy; pairs with the characters constant set"),
     0x56cdb0: dict(name="guidelines", conf="medium", why="marker at 0x56cd80; Android guidelines; Batman has none"),
     0x5925c0: dict(name="customiser", conf="medium", why="marker; TCS only; Android customiser.c"),
     0x5950e0: dict(name="lighting", conf="medium",

@@ -5054,8 +5054,8 @@ address,symbol,size,ctype
 0x55afd0,_GizmoTypeGetProgress,119,
 0x55b050,_GizmoTypeStoreProgress,139,"void __cdecl(GIZMOSYS *, void *, i32, i32, char *)"
 0x0055b0e0,_GizmoActivateReverse,146,"void __cdecl(void *system, void *gizmo, i32 reverse, i32 visibility, i32 mode)"
-0x55b180,legoapi/characters.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
-0x55b1a0,_fun_0055b1a0,28,
+0x55b180,legoapi/contexts.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
+0x55b1a0,legoapi/characters.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x0055b1c0,_CharIDFromName,69,i32 __cdecl (char *)
 0x55b210,_CDataFromName,77,
 0x55b260,_RedirectAnim,112,"i32 __cdecl (char *, void *, CHARACTERANIM_CONFIG *, char *)"
@@ -39117,7 +39117,7 @@ address,symbol,size,ctype
 0x8027f0,legoapi/gizmo.cpp:_VuVec_Zero,16,const VuVec
 0x802800,_GizmoInfoVersion,4,i32
 0x802804,_dat_00802804,12,u8[12]
-0x802810,_dat_00802810,4,const char *
+0x802810,legoapi/contexts.cpp:__bad_alloc_Message,4,const char *
 0x00802814,_LEGOCONTEXT_TUBE,4,i32
 0x00802818,_LEGOCONTEXT_GLIDE,4,i32
 0x80281c,_BoltBlockContext,4,i32
@@ -39158,12 +39158,12 @@ address,symbol,size,ctype
 0x008028a8,_LEGOCONTEXT_BUCK,4,i32
 0x008028ac,_LEGOCONTEXT_WHIP,4,i32
 0x8028b0,_LegoContextNetWait,4,i32
-0x8028c0,_dat_008028c0,16,f32[4]
-0x8028d0,_dat_008028d0,16,f32[4]
-0x8028e0,_dat_008028e0,16,f32[4]
-0x8028f0,_dat_008028f0,16,f32[4]
-0x802900,_dat_00802900,16,f32[4]
-0x802910,_dat_00802910,16,f32[4]
+0x8028c0,legoapi/contexts.cpp:_VuVec_X,16,const VuVec
+0x8028d0,legoapi/contexts.cpp:_VuVec_Y,16,const VuVec
+0x8028e0,legoapi/contexts.cpp:_VuVec_Z,16,const VuVec
+0x8028f0,legoapi/contexts.cpp:_VuVec_Up,16,const VuVec
+0x802900,legoapi/contexts.cpp:_VuVec_Down,16,const VuVec
+0x802910,legoapi/contexts.cpp:_VuVec_Zero,16,const VuVec
 0x802920,_dat_00802920,4,const char *
 0x802924,_drawcharicon_i_panel,4,i32
 0x802928,_AreaIconPathPrivate,64,char[64]
