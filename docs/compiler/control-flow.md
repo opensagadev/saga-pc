@@ -295,10 +295,9 @@ one only at the very end.
   `FgDoLateFlowOpts` in `dop2_FinalFlowOpts`, just before `FgCodeMotion`. A variable assigned in both
   arms and tested once behind them is a real join instead, and the second arm falls into it.
 - `FgDoCommonTailMerge` takes two jumps to the same label and keeps the code of one of them; the other
-  block keeps only its differing head and gets a `jmp` into the kept copy. The pass is handed the two
-  blocks as a pair and keeps the second of the pair; the pair came as (second arm, first arm) when the
-  label was the function's exit and as (first arm, second arm) when it was a pop block (observed in
-  the arguments, the list code itself was not read):
+  block keeps only its differing head and gets a `jmp` into the kept copy. Which arm is kept follows from
+  the order of the label's list of jumps, as listed here for two common cases (how the order comes about:
+  [Which copy of a shared tail is kept](#which-copy-of-a-shared-tail-is-kept)):
 
   | the arms run on to | kept copy | shape |
   |---|---|---|
@@ -331,6 +330,25 @@ With `if (packet == NULL || ...) return 0.0f;` in front and the same two arms, t
 and the code equals the one-test form except for the place of `push esi`; with the one-test form no
 guard shape reaches retail. So read the three signs together (block behind the `ret` with a backward
 `jmp`, entry pushes, operand order) before writing a statement twice.
+
+### Which copy of a shared tail is kept
+
+Symptom: every register agrees and only the place of one shared tail differs (retail keeps the first arm's
+copy and the second arm jumps back, ours the reverse). Read from c2.dll and traced on
+`PC_INPUT_RUNTIME::ExportConfig` (open: the button and key arms).
+
+- The jumps to the label are compared in list order, each with every later one. Both tails of `ExportConfig`
+  stayed with the **earlier** jump of the list, in both orders of the list. (The code also has a path that keeps
+  the later one, for a tail that cannot be cut off cleanly; not seen in a trace.)
+- The jumps of the two arms start in source order. When the register allocator
+  splits a variable or a constant into pieces and a piece must be loaded on the way into the label, a
+  conditional jump to that label gets a small block of its own for the load. If the load goes away again the
+  block is merged into the label, and that merge **reverses the whole list**. One such block turns the kept
+  copies round, two put them back.
+- So the source of the tail itself is the wrong place to look: two spellings of the arms that compile alike
+  leave the order alone. In `ExportConfig` reading `kind` before `button` turns it round (two blocks instead
+  of one), but also exchanges the registers of `this` and `port`. What decides is which constants and
+  variables are split over the tests in front of the label.
 
 The same pass explains a **hoisted return value**. When both arms of the last `if` end in a `return K;`
 of their own, each arm holds a `mov eax, K` when the late flow optimisation runs; the two are merged
