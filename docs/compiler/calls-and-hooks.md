@@ -313,6 +313,12 @@ now dead, goes with it: no instruction of the test survives. `DebrisDrawGlassEx(
   so it gets a stack slot; the late optimizer then deletes the test, the stores and the compares, and the slot and
   the separate pops stay (`MenuUpdateButtonHistory`, exact). Without the test at the end the front end removes the
   local, and the slot with it. A local passed to a deleted variadic hook by address keeps its stores.
+  The slot is never shared with a parameter's home: in `FmvFrame` the same form splits the pops but adds
+  `push ecx`, which the original lacks, so its test is not on such a local. A local that is only tested around a
+  deleted hook call leaves neither trace.
+- `__assume(expression)` leaves no instruction and does not split pops (`FmvFrame`), but its operands are
+  evaluated as a test that is removed late: a value read again behind it is loaded before the first `push` of a
+  call, like a conditional argument (`ShaderManagerHLSL::CreateShader`, not exact with it).
 - Open case with the same trace, where the test is not known: `FmvFrame` (between `FmvDecode` and `FmvDraw`; any
   side-effect-free test around `FmvDraw(movie)` gives the retail bytes).
 
