@@ -379,7 +379,7 @@ void Minicam_Update(void) {
     i32 type;
     i32 done = 0;
 
-    for (; MiniCam.current_command < MiniCam.command_count; ++MiniCam.current_command) {
+    while (!done && MiniCam.current_command < MiniCam.command_count) {
         switch (MiniCam.commands[MiniCam.current_command].type) {
             case 0:
                 return;
@@ -422,47 +422,56 @@ void Minicam_Update(void) {
                 if (old_distance == distance) {
                     distance = MiniCam.target_distance;
                 }
+                ++MiniCam.current_command;
                 break;
             }
             case MINICAM_COMMAND_EASING:
                 MiniCam.easing = MiniCam.commands[MiniCam.current_command].argument;
+                ++MiniCam.current_command;
                 break;
             case MINICAM_COMMAND_FOCUS:
                 focus = MiniCam.commands[MiniCam.current_command].target;
+                ++MiniCam.current_command;
                 break;
             case MINICAM_COMMAND_DISTANCE:
                 distance = MiniCam.commands[MiniCam.current_command].duration;
+                ++MiniCam.current_command;
                 break;
             case MINICAM_COMMAND_PITCH:
                 pitch = MiniCam.commands[MiniCam.current_command].argument;
+                ++MiniCam.current_command;
                 break;
             case MINICAM_COMMAND_YAW:
                 yaw = MiniCam.commands[MiniCam.current_command].argument;
+                ++MiniCam.current_command;
                 break;
             case MINICAM_COMMAND_ROLL:
                 roll = MiniCam.commands[MiniCam.current_command].argument;
+                ++MiniCam.current_command;
                 break;
             case MINICAM_COMMAND_PITCH_RATE:
                 pitch_rate = MiniCam.commands[MiniCam.current_command].argument;
+                ++MiniCam.current_command;
                 break;
             case MINICAM_COMMAND_YAW_RATE:
                 yaw_rate = MiniCam.commands[MiniCam.current_command].argument;
+                ++MiniCam.current_command;
                 break;
             case MINICAM_COMMAND_ROLL_RATE:
                 roll_rate = MiniCam.commands[MiniCam.current_command].argument;
+                ++MiniCam.current_command;
                 break;
             case MINICAM_COMMAND_POSITION:
                 position = MiniCam.commands[MiniCam.current_command].position;
+                ++MiniCam.current_command;
                 break;
             case MINICAM_COMMAND_SPLINE:
                 MiniCam.position_spline = (NUGSPLINE *)MiniCam.commands[MiniCam.current_command].target;
+                ++MiniCam.current_command;
                 break;
             default:
                 ++MiniCam.current_command;
                 return;
-        }
-        if (done) {
-            break;
         }
     }
 
@@ -553,7 +562,7 @@ void Minicam_Update(void) {
             MiniCam.target_distance = distance;
             MiniCam.start_roll = MiniCam.roll;
             MiniCam.start_distance = MiniCam.distance;
-            if (MiniCam.focus != focus) {
+            if (focus != MiniCam.focus) {
                 NuVecSub(&MiniCam.focus_offset, MiniCam.focus, focus);
                 NuVecScale(&MiniCam.focus_velocity, &MiniCam.focus_offset, 1.0f / command_duration);
                 MiniCam.focus = focus;
