@@ -20695,10 +20695,14 @@ extern "C" {
         }
         if (key->previous_allocated_chunk_count == 0) {
             if (forced_debris_thinning != 0) {
-                DebReAlloc(key, (i32)(effect->max_particles / debris_thinning_level));
+                f64 particles = effect->max_particles;
+                particles /= debris_thinning_level;
+                DebReAlloc(key, (i32)particles);
             } else {
-                DebReAlloc(key, (i32)(effect->max_particles /
-                                      (effect->thinning < debris_thinning_level ? effect->thinning : debris_thinning_level)));
+                f32 thinning = effect->thinning < debris_thinning_level ? effect->thinning : debris_thinning_level;
+                f64 particles = effect->max_particles;
+                particles /= thinning;
+                DebReAlloc(key, (i32)particles);
             }
         }
         key->finite = 1;
@@ -20707,10 +20711,14 @@ extern "C" {
             f32 next_emission_time;
             f32 interval;
             if (forced_debris_thinning != 0) {
-                interval = 1.0f / (effect->frequency / debris_thinning_level);
+                f64 rate = effect->frequency;
+                rate /= debris_thinning_level;
+                interval = 1.0f / rate;
             } else {
-                interval =
-                    1.0f / (effect->frequency / (effect->thinning < debris_thinning_level ? effect->thinning : debris_thinning_level));
+                f32 thinning = effect->thinning < debris_thinning_level ? effect->thinning : debris_thinning_level;
+                f64 rate = effect->frequency;
+                rate /= thinning;
+                interval = 1.0f / rate;
             }
             key->emission_epoch = emission_time;
             next_emission_time = emission_time + interval;
