@@ -2357,10 +2357,7 @@ NUDATHDR *NuDatOpenEx(const char *filepath, VARIPTR *arena, i32 *size_out, i16 m
         } else {
             header = NULL;
         }
-        if (header == NULL) {
-            NuFileError();
-            NuFileClose(file);
-        } else {
+        if (header != NULL) {
             data.char_ptr = (char *)(header + 1) + name_len;
             header->name = (char *)(header + 1);
             NuStrCpy(header->name, formatted_name);
@@ -2444,6 +2441,8 @@ NUDATHDR *NuDatOpenEx(const char *filepath, VARIPTR *arena, i32 *size_out, i16 m
             nufile_buffering_enabled = saved_buffering;
             return header;
         }
+        NuFileError();
+        NuFileClose(file);
     }
     nufile_buffering_enabled = saved_buffering;
     return NULL;
