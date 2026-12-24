@@ -116,14 +116,13 @@
 
 extern "C" {
     // @@PREAMBLE
-    /* The unit's two error reports. Their prints are compiled out of the shipped build; what is left stores through
-     * a pointer to its own local, which emits nothing but keeps every call. */
+    /* The unit's two error reports. Their prints are compiled out of the shipped build. The first is called with
+     * arguments in one place, which keeps every call of the empty function. */
     void PCGraphicsError(...) {
-        i32 length;
-        i32 *out = &length;
-        *out = 0;
     }
 
+    /* No call of this one passes an argument, so an empty body would lose them all; what is left stores through a
+     * pointer to its own local, which emits nothing but keeps every call. */
     void NuPtlDmaSlotsExhausted(...) {
         i32 length;
         i32 *out = &length;

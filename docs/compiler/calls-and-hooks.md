@@ -62,6 +62,18 @@ owner. A hook behind which retail also keeps memory values has another form
   they are that unit's hooks, defined before their callers.
 - Changing a hook's declaration in a shared header can flip fragile functions ([Symbol ids and fragile functions](symbol-ids.md)), so a hook
   move that needs a header change is checked with a full match.
+- **An empty variadic hook keeps its calls when one call passes arguments.** `void PCGraphicsError(...) { }` in
+  `nu3d_pc_includes.cpp` keeps all its call instructions, because `NuTexLoadBmp` calls it with two
+  arguments. With that call written without arguments only the calls behind the second argument call
+  (`DisplayListUpdateSpecialTransformPS`, later in the file) stay; with neither, all but one are deleted. A hook that no call gives
+  an argument (`NuPtlDmaSlotsExhausted`) loses every call with an empty body and keeps the stand-in.
+- **Symptom of the stand-in where the empty body is right: a store and a pop swapped before the hook call.**
+  The stand-in's store makes every hook call depend on the memory stores before it in the instruction
+  scheduler's graph (`DagChkMemrefDefs`); the empty body does not. `fun_00602d90` copies seven words
+  (`rep movsd`), stores one field and calls the hook: with the stand-in the copy is on the critical path
+  (copy, store, call) and is issued before the pending `add esp, 18h`; with the empty body the store no
+  longer precedes the call, the copy and the pop tie and the pop comes first, as in retail. No other function
+  of the unit changed, and emptying the other units' hooks moved none of the open functions.
 
 ## A hook that keeps memory: the structure result
 

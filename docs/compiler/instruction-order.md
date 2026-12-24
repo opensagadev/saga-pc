@@ -325,6 +325,12 @@ has the same two lines.
   (`UpdateRippleSet`).
 - The reverse (retail moves a load or test up, ours keeps it) names a dependence we add: an alias local, a
   store through a pointer where the original named the member, a `volatile` we invented.
+- **A call depends on the stores before it only if the callee is known to touch memory.** The rank is the chain
+  length times 1024, plus 1024 on the longest chain of the block; `SchSelectInstrs` takes the highest-ranked
+  ready node each cycle, the one that became ready first on a tie. A store in front of a call to a same-unit
+  function with a clean summary has no chain behind it, so the instructions it depends on drop in rank. Retail
+  issuing a pending `add esp, N` before a block copy that ours issues first was this: the hook behind the store
+  was empty in the original ([The empty hooks](calls-and-hooks.md#the-empty-hooks), `fun_00602d90`).
 - **A member tested in memory and loaded again in the body (`cmp dword ptr [eax+N], 0 / je / mov esi, [eax+N]`)
   where ours loads it once and tests the register.** VC8 commons the same member read twice inside one block
   first and holds the pair in a compiler temporary. A later pass joins reads of different blocks, and it only
