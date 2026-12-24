@@ -853,7 +853,7 @@ static f32 CustomiseNameArrowOffset = 0.1f;
 static f32 CustomiseNameBracketOffsetX = 0.01f;
 static f32 CustomiseNameBracketOffsetY = 0.0075f;
 
-static void CustomiserDrawNameEditor(CUSTOMISER_CONFIG *customiser) {
+void CustomiserDrawNameEditor(CUSTOMISER_CONFIG *customiser) {
     i32 side;
     i32 active_count;
     i32 index;
@@ -866,12 +866,21 @@ static void CustomiserDrawNameEditor(CUSTOMISER_CONFIG *customiser) {
         side = side == 0;
     }
     for (index = 0; index < active_count; ++index, ++side) {
-        const i32 red = side == 0 ? 0 : 127;
-        const i32 green = side == 0 ? 191 : 255;
-        const i32 blue = side == 0 ? 255 : 0;
+        i32 red;
+        i32 green;
+        i32 blue;
         f32 x;
         f32 alpha;
         i32 icon;
+        if (side == 0) {
+            red = 0;
+            green = 191;
+            blue = 255;
+        } else {
+            red = 127;
+            green = 255;
+            blue = 0;
+        }
         if (CustomiseMode[side] == 1) {
             char letter[2];
             f32 gap = CustomiseNameGap;
