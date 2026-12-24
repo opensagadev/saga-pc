@@ -141,6 +141,10 @@ a `mov`: the field was the **middle of a chained assignment** earlier in the fun
 member `b` is also read as a value, and after that VC8 no longer shares two later loads of `b`, although the
 scheduler still moves both loads up over the stores between them. Loads of the outermost target `a` stay shared.
 The chain itself compiles to the same stores as separate statements.
+A compound assignment is the same mark, and it may stand behind the loads: `buffer_write_position += bytes;
+buffer_write_position %= size;` at the end of `SoundQueue::FillBuffer` keeps the read for the free space apart from
+the read for the clamp two blocks later, which frees `EBP` for the play cursor. Written as one plain assignment both
+reads share one load.
 
 ```c
 object->movement_angle = object->facing_angle = object->movement_facing_angle = (u16)starts[player_index].angle;
