@@ -120,7 +120,7 @@ extern "C" {
             entry_->draw = draw_fn;                                                                                                        \
             entry_->leave = NULL;                                                                                                          \
         } else {                                                                                                                           \
-            AI_SCRIPT_DIAGNOSTIC_BARE(AIScriptMissingStateDiagnostic);                                                                     \
+            AIScriptMissingStateDiagnostic();                                                                                              \
         }                                                                                                                                  \
         (id) = index_;                                                                                                                     \
     } while (0)

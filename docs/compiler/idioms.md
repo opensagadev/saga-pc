@@ -128,7 +128,7 @@ I57.
 
 **I17: an early-return guard shares one epilogue.** `if (!x) return; body;` against `if (x) { body; }`
 with a second return path: the guard form jumps to the common epilogue (`Action_CanSeeBehind` and eight
-siblings in `aisysall.c`). Which form retail has follows from its return blocks and push positions
+siblings in `aisysall.cpp`). Which form retail has follows from its return blocks and push positions
 ([Returns, guards and loops](control-flow.md)).
 
 **I18: struct assignment instead of word copy loops.** Retail's `mov ecx, 0x23 / rep movsd` is a struct
