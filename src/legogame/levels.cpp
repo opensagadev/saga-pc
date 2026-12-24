@@ -245,6 +245,7 @@ void MakeFreePlayModelList(i32 model1, i32 model2, i32 area, i32 level, i32 para
     i32 models[2];
     i32 index;
     u32 flags;
+    i32 list_models = 0;
     if (WORLD != NULL && WORLD->area != NULL && WORLD->area == HUB_ADATA && bonusmodearcade != 0) {
         flags = Arcade_Mode[ArcadeItem.mode].flags;
     } else {
@@ -305,6 +306,12 @@ void MakeFreePlayModelList(i32 model1, i32 model2, i32 area, i32 level, i32 para
             ++FreePlayResidentCount;
         }
     }
+    // MATCH-EXCEPTION: the original had a loop here under a local that stays 0: it leaves no code, only the
+    // alignment of what follows. That it walked the list is assumed.
+    if (list_models != 0) {
+        for (index = 0; index < FreePlayModelCount; ++index) {
+        }
+    }
     if (StartupGameFlag1 == 0 || LOSTTEMPLE_ADATA == NULL || area != LOSTTEMPLE_ADATA->index) {
         if ((ADataList[area].flags & AREAFLAG_VEHICLE_AREA) != 0) {
             i16 second = PlayerList[1];
@@ -360,7 +367,7 @@ void MakeFreePlayModelList(i32 model1, i32 model2, i32 area, i32 level, i32 para
             }
             if (CharCategory != NULL) {
                 for (index = 0; index < CHARCATEGORYCOUNT; ++index) {
-                    i32 model;
+                    i32 model = -1;
                     if (InModelListDataFlags(FreePlayModelList, CharCategory[index].model_flags, CharCategory[index].game_flags, 0, 1) !=
                         0) {
                         continue;
@@ -369,10 +376,9 @@ void MakeFreePlayModelList(i32 model1, i32 model2, i32 area, i32 level, i32 para
                         model = RandomIDFromFlags(CharCategory[index].model_flags, CharCategory[index].game_flags, 1, NULL, 1);
                         if (model != -1) {
                             hats = 1;
-                        } else {
-                            model = RandomIDFromFlags(CharCategory[index].model_flags, CharCategory[index].game_flags, 0, NULL, 1);
                         }
-                    } else {
+                    }
+                    if (model == -1) {
                         model = RandomIDFromFlags(CharCategory[index].model_flags, CharCategory[index].game_flags, 0, NULL, 1);
                     }
                     if (model != -1 && World_AppendFreePlayPrivate(model) != 0) {
