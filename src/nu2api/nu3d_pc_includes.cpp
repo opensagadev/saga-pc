@@ -4847,11 +4847,12 @@ extern "C" {
 
     /* Uncalled: sets the effect plane height and its colour, given as 0xAARRGGBB and kept as 0xAABBGGRR. */
     void NuRndrFxSet(f32 height, u32 colour) {
-        NuRndrFxHeight = height;
         u32 swapped = colour >> 24;
-        swapped = (swapped << 8) + colour % 256;
+        NuRndrFxHeight = height;
+        swapped = (swapped << 8) + (colour & 0xff);
         swapped = (swapped << 8) + ((colour >> 8) & 0xff);
-        NuRndrFxColour = (swapped << 8) + ((colour >> 16) & 0xff);
+        i32 packed = (swapped << 8) + ((colour >> 16) & 0xff);
+        NuRndrFxColour = packed;
     }
 
     i32 dat_0080e21c = 1;

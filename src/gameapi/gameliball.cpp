@@ -12025,45 +12025,45 @@ extern "C" {
     }
 
     void TerrDrawSitu(TERRAIN_POLYGON_INFO *terrain, NUVEC *situation) {
-        TERRAIN_POLYGON_INFO *record = terrain;
         i32 i;
         f32 t;
 
-        if (record->normals[1].y > 65535.0) {
+        if (terrain->normals[1].y > 65535.0) {
             for (i = 0; i <= 1; ++i) {
                 t = (f32)(i);
-                NuRndrLine3dDbg(situation->x + record->vertices[0].x, situation->y + record->vertices[0].y,
-                                situation->z + record->vertices[0].z,
-                                situation->x + record->vertices[1].x + (record->vertices[2].x - record->vertices[1].x) * t,
-                                situation->y + record->vertices[1].y + (record->vertices[2].y - record->vertices[1].y) * t,
-                                situation->z + record->vertices[1].z + (record->vertices[2].z - record->vertices[1].z) * t, 0x003f7f80);
+                f32 x1 = terrain->vertices[1].x;
+                f32 y0 = terrain->vertices[0].y;
+                NuRndrLine3dDbg(situation->x + terrain->vertices[0].x, situation->y + y0, situation->z + terrain->vertices[0].z,
+                                situation->x + x1 + (terrain->vertices[2].x - terrain->vertices[1].x) * t,
+                                situation->y + terrain->vertices[1].y + (terrain->vertices[2].y - terrain->vertices[1].y) * t,
+                                situation->z + terrain->vertices[1].z + (terrain->vertices[2].z - terrain->vertices[1].z) * t, 0x003f7f80);
             }
             for (i = 0; i <= 1; ++i) {
                 t = (f32)(i);
-                NuRndrLine3dDbg(situation->x + record->vertices[1].x, situation->y + record->vertices[1].y,
-                                situation->z + record->vertices[1].z,
-                                situation->x + record->vertices[0].x + (record->vertices[2].x - record->vertices[0].x) * t,
-                                situation->y + record->vertices[0].y + (record->vertices[2].y - record->vertices[0].y) * t,
-                                situation->z + record->vertices[0].z + (record->vertices[2].z - record->vertices[0].z) * t, 0x003f7f80);
+                NuRndrLine3dDbg(situation->x + terrain->vertices[1].x, situation->y + terrain->vertices[1].y,
+                                situation->z + terrain->vertices[1].z,
+                                situation->x + terrain->vertices[0].x + (terrain->vertices[2].x - terrain->vertices[0].x) * t,
+                                situation->y + terrain->vertices[0].y + (terrain->vertices[2].y - terrain->vertices[0].y) * t,
+                                situation->z + terrain->vertices[0].z + (terrain->vertices[2].z - terrain->vertices[0].z) * t, 0x003f7f80);
             }
         } else {
             for (i = 0; i <= 1; ++i) {
                 t = (f32)(i);
-                NuRndrLine3dDbg(situation->x + record->vertices[0].x + (record->vertices[1].x - record->vertices[0].x) * t,
-                                situation->y + record->vertices[0].y + (record->vertices[1].y - record->vertices[0].y) * t,
-                                situation->z + record->vertices[0].z + (record->vertices[1].z - record->vertices[0].z) * t,
-                                situation->x + record->vertices[2].x + (record->vertices[3].x - record->vertices[2].x) * t,
-                                situation->y + record->vertices[2].y + (record->vertices[3].y - record->vertices[2].y) * t,
-                                situation->z + record->vertices[2].z + (record->vertices[3].z - record->vertices[2].z) * t, 0xffff7f80);
+                NuRndrLine3dDbg(situation->x + terrain->vertices[0].x + (terrain->vertices[1].x - terrain->vertices[0].x) * t,
+                                situation->y + terrain->vertices[0].y + (terrain->vertices[1].y - terrain->vertices[0].y) * t,
+                                situation->z + terrain->vertices[0].z + (terrain->vertices[1].z - terrain->vertices[0].z) * t,
+                                situation->x + terrain->vertices[2].x + (terrain->vertices[3].x - terrain->vertices[2].x) * t,
+                                situation->y + terrain->vertices[2].y + (terrain->vertices[3].y - terrain->vertices[2].y) * t,
+                                situation->z + terrain->vertices[2].z + (terrain->vertices[3].z - terrain->vertices[2].z) * t, 0xffff7f80);
             }
             for (i = 0; i <= 1; ++i) {
                 t = (f32)(i);
-                NuRndrLine3dDbg(situation->x + record->vertices[0].x + (record->vertices[2].x - record->vertices[0].x) * t,
-                                situation->y + record->vertices[0].y + (record->vertices[2].y - record->vertices[0].y) * t,
-                                situation->z + record->vertices[0].z + (record->vertices[2].z - record->vertices[0].z) * t,
-                                situation->x + record->vertices[1].x + (record->vertices[3].x - record->vertices[1].x) * t,
-                                situation->y + record->vertices[1].y + (record->vertices[3].y - record->vertices[1].y) * t,
-                                situation->z + record->vertices[1].z + (record->vertices[3].z - record->vertices[1].z) * t, 0xffff7f80);
+                NuRndrLine3dDbg(situation->x + terrain->vertices[0].x + (terrain->vertices[2].x - terrain->vertices[0].x) * t,
+                                situation->y + terrain->vertices[0].y + (terrain->vertices[2].y - terrain->vertices[0].y) * t,
+                                situation->z + terrain->vertices[0].z + (terrain->vertices[2].z - terrain->vertices[0].z) * t,
+                                situation->x + terrain->vertices[1].x + (terrain->vertices[3].x - terrain->vertices[1].x) * t,
+                                situation->y + terrain->vertices[1].y + (terrain->vertices[3].y - terrain->vertices[1].y) * t,
+                                situation->z + terrain->vertices[1].z + (terrain->vertices[3].z - terrain->vertices[1].z) * t, 0xffff7f80);
             }
         }
     }

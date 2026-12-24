@@ -603,6 +603,12 @@ in a local of its own, `Action_FaceLocator`; an expression more in front of the 
 - A dead zero store into an otherwise unused slot is a small struct built in a local: `SYS sys;
   memset(&sys, 0, sizeof(sys)); sys.first = ...; *world->sys = sys;` (`Plugs_ReserveBufferSpace`; `SYS
   sys = {0};` loses the slot).
+- A `memset` call whose destination is formed in `eax`, where `memset` in the source takes another register,
+  is a byte loop VC8 turned into the call: `i32 n = 0; do { bytes[n] = 0; } while (++n < size);`
+  (`PC_INPUT_RUNTIME` constructor exact). The `for` form of the same loop stopped the inlining of the member
+  function called after it.
+- A sum of shifted parts stored to a global: the last step went through an `i32` local (`i32 packed = (swapped
+  << 8) + ...; global = packed;`, `NuRndrFxSet`, 83.33 -> exact). A `u32` local for an earlier part did nothing.
 - `memset` before a base-class pointer adjustment keeps its null test ([Marks of an inlined helper or a second variable](inlining.md#marks-of-an-inlined-helper-or-a-second-variable)).
 
 **I76: a pointer chain written out at each use (memory operand folding).**
