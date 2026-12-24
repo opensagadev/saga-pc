@@ -35,4 +35,7 @@ extern "C" {
 #endif
 #ifdef __cplusplus
 extern "C" void refpack_init(void);
+
+/* RefPack decompressor (unref.cpp); returns the number of bytes written to destination. */
+i32 unref(u8 *source, u8 *destination);
 #endif

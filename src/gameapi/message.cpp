@@ -54,20 +54,16 @@ void AINet::Register() {
     theTTNetwork.AddListener(this, 10, "AINet");
 }
 
-void NETMESSAGE::MessageData::AddReference() {
-    references++;
-}
-
 void NETMESSAGE::ReadI8(i8 &value) {
     if (data != NULL) {
-        PCByteCopy(&value, data->GetBytes() + read_offset, 1);
+        PCByteCopy(&value, data->GetItem()->GetBytes() + read_offset, 1);
         read_offset++;
     }
 }
 
 void NETMESSAGE::ReadI16(i16 &value) {
     if (data != NULL) {
-        PCByteCopy(&value, data->GetBytes() + read_offset, 2);
+        PCByteCopy(&value, data->GetItem()->GetBytes() + read_offset, 2);
         if (swap_endianness) {
             EdFileSwapEndianess16(&value);
         }
@@ -75,15 +71,11 @@ void NETMESSAGE::ReadI16(i16 &value) {
     }
 }
 
-i32 NETMESSAGE::MessageData::IsReferenced() const {
-    return references > 0;
-}
-
 /* Writes the string with a leading length byte. */
 void NETMESSAGE::WriteString(char *text) {
     if (data != NULL) {
         i32 length = NuStrLen(text);
-        u8 *destination = data->GetBytes() + write_offset;
+        u8 *destination = data->GetItem()->GetBytes() + write_offset;
         *destination++ = (u8)length;
         PCByteCopy(destination, text, length);
         write_offset += length + 1;
@@ -93,26 +85,17 @@ void NETMESSAGE::WriteString(char *text) {
 /* Reads a string written by WriteString into a cleared buffer. */
 void NETMESSAGE::ReadString(char *text, i32 size) {
     if (data != NULL) {
-        i32 length = (i8)data->GetBytes()[read_offset];
+        i32 length = (i8)data->GetItem()->GetBytes()[read_offset];
         read_offset++;
         memset(text, 0, size);
-        PCByteCopy(text, data->GetBytes() + read_offset, length);
+        PCByteCopy(text, data->GetItem()->GetBytes() + read_offset, length);
         read_offset += length;
     }
 }
 
-NETMESSAGE::MessageData *NETMESSAGE::MessageData::AcquireFirstReference() {
-    references = 1;
-    return this;
-}
-
-void NETMESSAGE::MessageData::ResetReferences() {
-    references = 0;
-}
-
 void NETMESSAGE::ReadI16Copy(i16 &value) {
     if (data != NULL) {
-        PCByteCopy(&value, data->GetBytes() + read_offset, 2);
+        PCByteCopy(&value, data->GetItem()->GetBytes() + read_offset, 2);
         if (swap_endianness) {
             EdFileSwapEndianess16(&value);
         }
@@ -122,14 +105,14 @@ void NETMESSAGE::ReadI16Copy(i16 &value) {
 
 void NETMESSAGE::ReadI8Copy(i8 &value) {
     if (data != NULL) {
-        PCByteCopy(&value, data->GetBytes() + read_offset, 1);
+        PCByteCopy(&value, data->GetItem()->GetBytes() + read_offset, 1);
         read_offset++;
     }
 }
 
 void NETMESSAGE::ReadU32(u32 &value) {
     if (data != NULL) {
-        PCByteCopy(&value, data->GetBytes() + read_offset, 4);
+        PCByteCopy(&value, data->GetItem()->GetBytes() + read_offset, 4);
         if (swap_endianness) {
             EdFileSwapEndianess32(&value);
         }

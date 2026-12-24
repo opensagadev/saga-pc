@@ -202,6 +202,10 @@ template <class T> class CSListLink {
         return next;
     }
 
+    T *Next() const {
+        return next;
+    }
+
     T *Previous() {
         return previous;
     }
@@ -628,9 +632,9 @@ class EdRef : public CSListLink<EdRef> { // size 0x28
     EdRef() {
     }
 
-    virtual void *GetMemberObject(void *object);
-    virtual void GetMemberData(void *object, i32 requested_type, void *data, i32 data_size);
-    virtual void SetMemberData(void *object, i32 requested_type, void *data, i32 data_size, i16 *);
+    virtual void *GetMemberObject(void *object) const;
+    virtual void GetMemberData(void *object, i32 requested_type, void *data, i32 data_size) const;
+    virtual void SetMemberData(void *object, i32 requested_type, void *data, i32 data_size, i16 *) const;
 
     i32 type_id;           // 0x0c
     char *name;            // 0x10
@@ -642,8 +646,8 @@ class EdRef : public CSListLink<EdRef> { // size 0x28
 
     i32 GetAttributeData(void *object, i32 attribute, i32 requested_type, void *data, i32 data_size);
     i32 SetAttributeData(void *object, i32 attribute, i32 requested_type, void *data, i32 data_size);
-    void CheckType(i32 requested_type);
-    i32 GetTypeSize(i32 requested_type, i32 data_size);
+    void CheckType(i32 requested_type) const;
+    i32 GetTypeSize(i32 requested_type, i32 data_size) const;
     void Serialise(EdStream &stream, i32 *class_mapping);
 };
 
@@ -774,18 +778,11 @@ struct ClassObjectListEntry : public CSListLink<ClassObjectListEntry> { // size 
     ClassObjectListEntry();
 };
 
-struct ClassObjectList {         // size 0xc
-    ClassObjectListEntry *first; // 0x0
-    ClassObjectListEntry *last;  // 0x4
-    i32 count;                   // 0x8
+struct ClassObjectList : public CSList<ClassObjectListEntry> { // size 0xc
 
-    ClassObjectList() : first(NULL), last(NULL), count(0) {
+    ClassObjectList() {
     }
 
-    ClassObjectListEntry *GetFirst();
-    void InsertEntryAfter(ClassObjectListEntry *entry, ClassObjectListEntry *position);
-    void Remove(ClassObjectListEntry *entry);
-    i32 GetObjectCount();
     i32 GetAveragePosition(struct VuVec &average);
     i32 GetAveragePosition(struct VuVec &average, f32 &radius);
     i32 IsInList(ClassObject object);

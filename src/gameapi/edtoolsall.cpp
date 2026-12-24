@@ -1133,6 +1133,24 @@ extern "C" {
         return 0;
     }
 
+    static i32 EduiProcessSelButtons(eduimenu_s *menu, eduiitem_s *item, FRAME_PAD *pad) {
+        edui_sel_s *selection = (edui_sel_s *)(item);
+        if (pad->digital_buttons_pressed & EDUI_CURSOR_PRIMARY) {
+            eduiMenuHighlight(menu, item);
+            if (selection->selected) {
+                selection->selected(menu, item, pad->digital_buttons);
+            }
+            return 0;
+        }
+        if (pad->digital_buttons & EDUI_CURSOR_PRIMARY) {
+            if (selection->held) {
+                selection->held(menu, item, pad->digital_buttons);
+            }
+            return 0;
+        }
+        return 0;
+    }
+
     static void EduiDrawDisabledItem(eduiitem_s *item, i32 x, i32 y, i32 width, i32 height) {
         if (item->disabled) {
             x <<= 4;
@@ -5693,18 +5711,7 @@ extern "C" {
     }
 
     static i32 eduicbProcessSel(eduimenu_s *menu, eduiitem_s *item, f32 unused2, FRAME_PAD *pad) {
-        edui_sel_s *selection = (edui_sel_s *)(item);
-        if (pad->digital_buttons_pressed & EDUI_CURSOR_PRIMARY) {
-            eduiMenuHighlight(menu, item);
-            if (selection->selected) {
-                selection->selected(menu, item, pad->digital_buttons);
-            }
-            return 0;
-        }
-        if ((pad->digital_buttons & EDUI_CURSOR_PRIMARY) && selection->held) {
-            selection->held(menu, item, pad->digital_buttons);
-        }
-        return 0;
+        return EduiProcessSelButtons(menu, item, pad);
     }
 
     void eduicbItemTextPickDestroy(eduimenu_s *menu, eduiitem_s *item) {

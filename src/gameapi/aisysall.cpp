@@ -1,3 +1,4 @@
+#include <new>
 #define _CRT_SECURE_NO_DEPRECATE // NOLINT(readability-identifier-naming): VC8 CRT selector.
 #include "decomp.h"
 #include "editor/aieditor_state.h"
@@ -17790,10 +17791,6 @@ void fun_0053d130(void) {
 
 /* Empty trace hook called from AINet::Receive message.cpp. */
 void AINetTrace(const char *format, ...) {
-}
-
-i32 fun_0053d170(i32 first, i32 second) {
-    return second;
 }
 
 /* Script diagnostics, compiled empty in the shipped build. They take a format and its arguments; callers pass

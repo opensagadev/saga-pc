@@ -105,10 +105,6 @@ extern "C" void fun_00617400() {
 void FtpFile::RecvData(NETMESSAGE &message) {
 }
 
-u32 NETMESSAGE::MessageData::GetReferences() const {
-    return references;
-}
-
 extern "C" void fun_006174b0() {
 }
 
@@ -116,7 +112,7 @@ u32 NETMESSAGE::GetReferenceCount() const {
     if (data == NULL) {
         return 0;
     }
-    return data->references;
+    return data->GetReferences();
 }
 
 i32 FtpFile::Accept(i32 new_size) {

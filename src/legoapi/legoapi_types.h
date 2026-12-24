@@ -1085,8 +1085,16 @@ class FadeSystem : public FADEINFO_s { // size 0x2c
         return fade_started;
     }
 
+    f32 GetFade() {
+        return fade;
+    }
+
     void SetFade(f32 value) {
         fade = value;
+    }
+
+    FADEINFO_s *GetInfo() {
+        return this;
     }
 
     FADETYPE_VALUE GetPendingType() {

@@ -1,5 +1,4 @@
 #include "gamelib/util/CRC16.h"
-#include "gamelib/util/gamelib_util_types.h"
 #include <stdio.h>
 #include "nu2api/nucore/nuvuvec.h"
 

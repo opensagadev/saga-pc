@@ -1,3 +1,4 @@
+#include <new>
 #include "legoapi/props/objects/legoapi_signal.h"
 #include "gameapi/ai/aisys/aipath.h"
 #include "gameapi/ai/aisys/aisys.h"

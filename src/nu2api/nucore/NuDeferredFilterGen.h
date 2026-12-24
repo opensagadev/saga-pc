@@ -16,6 +16,7 @@ class NuDeferredFilterGen : public NuPostFilter { // size 0x2f8
     NuDeferredFilterGen();
     void setEnabled(bool enable);
     void AddDynamicLight(NuDynamicLight *light);
+    void RemoveDynamicLight(NuDynamicLight *light);
     i32 getDynamicLightCount();
     void SetParameters(const f32 *parameters);
     virtual void initResources();

@@ -39,9 +39,6 @@ extern "C" bool ShaderConditionHigherPrecedence(const char *left, const char *ri
     return ShaderConditionPrecedence(left) > ShaderConditionPrecedence(right);
 }
 
-extern "C" void fun_0074bef0(void) {
-}
-
 void ShaderCompilerParser::DefineMacro(const char *name, const char *value) {
     FlushText();
     char *copy_name;
@@ -215,6 +212,10 @@ ShaderConditionNode *ShaderCompilerParser::ParseExpression(ShaderCompilerBufferA
     return stack[0];
 }
 
+/* #pragma nu2_debug: accepted, but does nothing in this build. */
+inline void ShaderCompilerParser::ParseDebug(ShaderCompilerBufferAllocator *input, i32 *cursor) {
+}
+
 void ShaderCompilerParser::ParseDeclaration(ShaderCompilerBufferAllocator *input, i32 *cursor) {
     char temporary[200];
     VirtualStackAllocator memory(temporary, sizeof(temporary));
@@ -244,7 +245,9 @@ void ShaderCompilerParser::ParseDeclaration(ShaderCompilerBufferAllocator *input
                 } else if (token.Equals("nu2_showDefine")) {
                     state = SHADER_PARSE_SHOW_DEFINE_VALUE;
                 } else {
-                    token.Equals("nu2_debug");
+                    if (token.Equals("nu2_debug")) {
+                        ParseDebug(input, cursor);
+                    }
                     state = SHADER_PARSE_DONE;
                 }
                 break;
@@ -534,9 +537,6 @@ template void std::vector<ShaderParserInclude *>::clear();
 
 ShaderCompilerParser::~ShaderCompilerParser() {
     ClearIncludes();
-}
-
-extern "C" void fun_0074b9f0(void) {
 }
 
 extern "C" void ShaderParserNuError(void) {

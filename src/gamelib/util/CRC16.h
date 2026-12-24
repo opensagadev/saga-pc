@@ -2,7 +2,7 @@
 
 #include "nu2api/nucore/common.h"
 
-#include "gamelib/util/gamelib_util_types.h"
+#include "gamelib/util/VirtualStackAllocator.h"
 
 #ifdef __cplusplus
 class CRC16 {

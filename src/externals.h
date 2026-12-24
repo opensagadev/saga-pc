@@ -7,8 +7,8 @@ typedef DWORD D3DCOLOR;
 typedef struct _D3DXMACRO D3DXMACRO;
 typedef struct _D3DXIMAGE_INFO D3DXIMAGE_INFO;
 #ifdef __cplusplus
-typedef struct D3DXMATRIX D3DXMATRIX;
-typedef struct D3DXVECTOR3 D3DXVECTOR3;
+struct D3DXMATRIX;
+struct D3DXVECTOR3;
 #else
 typedef struct _D3DMATRIX D3DXMATRIX;
 typedef struct _D3DVECTOR D3DXVECTOR3;

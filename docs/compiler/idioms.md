@@ -425,7 +425,7 @@ deleting destructor: with no inlined `operator delete` call anywhere near, that 
 (`FtpFile::Close` destroys its message that way). A 25-byte one around an empty body is an empty
 destructor called that way (VC8 emits nothing for a pseudo-destructor call on a class with no declared
 destructor): retail lays it out just before its first user, so `TPool::Allocate` destroys the old
-`MessageData` before reusing the slot, and the light pool frees through `light->~PC_SPECIAL_SHADOW_LIGHT()`.
+item before reusing its slot, and the light pool frees through `light->~PC_SPECIAL_SHADOW_LIGHT()`.
 
 **I49: `fabs` on a float in a C++ unit is the float overload.** Under C++ `<math.h>` adds inline `float
 fabs(float)` and `fabsf`, which leave COMDATs (`?fabs@@YAMM@Z`, `_fabsf`). Retail's uncalled `NuFabs`
@@ -817,7 +817,7 @@ destructor. Retail shows it three ways: a temporary passed by reference straight
 `FtpFile::Update`), an uncalled scalar deleting destructor (`test byte ptr [esp+8], 1` /
 `call operator delete` / `ret 4`) where the source has `p->Release(); delete p;`, and an uncalled copy
 of the cleanup under the destructor's name. The out-of-line copy rule then also says which helpers the
-destructor used: retail keeps `MessageData::DropReference` next to `~NETMESSAGE` and no copy of
+destructor used: retail keeps `TPool::CSlot::DropReference` next to `~NETMESSAGE` and no copy of
 `Release`, so the destructor called `data->DropReference()` itself.
 
 **I86: shape differences that show in the call, branch and access counts.** Each of these was found

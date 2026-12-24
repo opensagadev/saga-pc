@@ -9,6 +9,7 @@
 #include <process.h>
 #include <string.h>
 #include "nu2api/nucore/nuvuvec.h"
+#include "nu2api/nuwin32/d3dx9math.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
@@ -146,31 +147,17 @@ void PC_NATIVE_DEBUG_STATE::InitializeHeader() {
     header.inner_colour = 0xff3e4637;
 }
 
-// Builds each position in one shared 16-byte temporary (UpdateGeometry's position) and copies it in.
-struct PC_NATIVE_DEBUG_POSITION {
-    f32 x;
-    f32 y;
-    f32 z;
-    f32 w;
-};
-
-static void DebugPoint(PC_NATIVE_DEBUG_VERTEX *vertex, f32 x, f32 y) {
-    PC_NATIVE_DEBUG_POSITION position;
-    position.x = x;
-    position.y = y;
-    position.z = 0.5f;
-    position.w = 1.0f;
-    *(PC_NATIVE_DEBUG_POSITION *)&vertex->x = position;
-}
+/* One corner of a debug shape, at the next vertex. */
+#define DEBUG_POINT(x_value, y_value) *(D3DXVECTOR4 *)&vertices[count++].x = D3DXVECTOR4(x_value, y_value, 0.5f, 1.0f)
 
 // Two triangles covering the rectangle, at vertices[count] and the next five.
 #define DEBUG_RECT(left, top, right, bottom)                                                                                               \
-    DebugPoint(&vertices[count++], left, top);                                                                                             \
-    DebugPoint(&vertices[count++], right, top);                                                                                            \
-    DebugPoint(&vertices[count++], right, bottom);                                                                                         \
-    DebugPoint(&vertices[count++], left, top);                                                                                             \
-    DebugPoint(&vertices[count++], right, bottom);                                                                                         \
-    DebugPoint(&vertices[count++], left, bottom)
+    DEBUG_POINT(left, top);                                                                                                                \
+    DEBUG_POINT(right, top);                                                                                                               \
+    DEBUG_POINT(right, bottom);                                                                                                            \
+    DEBUG_POINT(left, top);                                                                                                                \
+    DEBUG_POINT(right, bottom);                                                                                                            \
+    DEBUG_POINT(left, bottom)
 
 void PC_NATIVE_DEBUG_STATE::UpdateGeometry() {
     i32 count = 0;

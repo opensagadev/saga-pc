@@ -110,6 +110,7 @@
 #include "legoapi/menus/screens/gamemenuall.h"
 #include "nu2api/huffdecode.h"
 #include "nu2api/nufmv/pc/Bink/dsplay_bink.h"
+#include "nu2api/nuwin32/d3dx9math.h"
 #include <stdlib.h>
 #include <vector>
 
@@ -2705,24 +2706,6 @@ static void PCDisplayHandlerBindPrograms(struct POST_SHADER_PROGRAM *programs) {
         NuDisplayHandlerVertexShaderCache = NULL;
         NuDisplayHandlerPixelShaderCache = NULL;
     }
-}
-
-extern "C" void NuDlistCopyChar(char *dst, const char *src) {
-    *dst = *src;
-}
-
-extern "C" u32 PCStrLen(const char *text) {
-    return strlen(text);
-}
-
-extern "C" char *PCMemCpyS(char *dst, u32 size, const char *src, u32 count) {
-    memcpy_s(dst, size, src, count);
-    return dst;
-}
-
-extern "C" char *PCMemMoveS(char *dst, u32 size, const char *src, u32 count) {
-    memmove_s(dst, size, src, count);
-    return dst;
 }
 
 extern "C" void fun_005fa210(void) {
@@ -7580,9 +7563,9 @@ extern "C" void NuCameraLookAt(NUMTX *camera, NUVEC *target) {
     if (camera != NULL) {
         NUVEC position;
         NUMTX positioned;
-        NUVEC at;
-        NUVEC eye;
-        NUMTX view;
+        D3DXVECTOR3 at;
+        D3DXVECTOR3 eye;
+        D3DXMATRIX view;
         NUMTX result;
 
         NuMtxGetTranslation(camera, &position);
@@ -7593,7 +7576,7 @@ extern "C" void NuCameraLookAt(NUMTX *camera, NUVEC *target) {
         eye.x = position.x;
         eye.y = position.y;
         eye.z = position.z;
-        D3DXMatrixLookAtLH((D3DXMATRIX *)&view, (D3DXVECTOR3 *)&eye, (D3DXVECTOR3 *)&at, (D3DXVECTOR3 *)&up);
+        D3DXMatrixLookAtLH(&view, &eye, &at, (D3DXVECTOR3 *)&up);
         memcpy(&result, &view, sizeof(result));
         NuMtxInv(&result, &result);
         *camera = result;
@@ -10374,7 +10357,7 @@ extern "C" {
         texture->dimensions.width = target->width;
         texture->dimensions.height = target->height;
         texture->dimensions.ref_count = 1;
-        memset(texture->dimensions.checksum, 0, sizeof(texture->dimensions.checksum));
+        texture->dimensions.checksum.Clear();
         texture->dimensions.image_data = NULL;
         texture->dimensions.image_size = 0;
         texture->dimensions.resource = target->resource;

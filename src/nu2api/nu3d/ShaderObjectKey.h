@@ -3,7 +3,7 @@
 #include "nu2api/nucore/common.h"
 
 #include "gamelib/util/CRC16.h"
-#include "gamelib/util/gamelib_util_types.h"
+#include "gamelib/util/VirtualStackAllocator.h"
 #include "nu2api/nu3d/numtl.h"
 
 struct PC_SHADER_MATERIAL_FILTER;

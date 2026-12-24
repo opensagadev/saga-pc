@@ -244,7 +244,7 @@ void PC_CONTROL_SCREEN::SetPlaySoundFn(void (*callback)(i32)) {
     play_sound = callback;
 }
 
-PC_CONTROL_SCREEN *PC_CONTROL_SCREEN::InitDefaults(void) {
+PC_CONTROL_SCREEN::PC_CONTROL_SCREEN() {
     fade = 0.0f;
     deadzone[3] = 32.0f;
     active = 0;
@@ -267,7 +267,9 @@ PC_CONTROL_SCREEN *PC_CONTROL_SCREEN::InitDefaults(void) {
         saved_ports[i] = -1;
     }
     play_sound = NULL;
-    return this;
+}
+
+PC_CONTROL_SCREEN::~PC_CONTROL_SCREEN() {
 }
 
 void PC_CONTROL_SCREEN::Register(PC_CONTROL_CONFIG *config, VARIPTR *, VARIPTR *) {
@@ -419,42 +421,7 @@ extern "C" {
         {4, 0, 3, 0, 0.0f},   {4, 0, 40, 0, 0.0f},  {4, 0, 0, 0, 0.0f},   {4, 0, 1, 0, 0.0f},   {255, 255, 255, 0, 0.0f},
     };
     PC_CONTROL_ITEM *PcControlRows[2] = {PcControlItems, NULL};
-    PC_CONTROL_SCREEN PcControlScreen = {0,
-                                         0,
-                                         0,
-                                         0,
-                                         0,
-                                         0,
-                                         0.0f,
-                                         0.0f,
-                                         0.0f,
-                                         0,
-                                         0,
-                                         0,
-                                         0,
-                                         0,
-                                         0,
-                                         0.9f,
-                                         0.8f,
-                                         0,
-                                         {0, 0, 0, 0},
-                                         {0, 0, 0, 0},
-                                         {-1, -1, -1, -1},
-                                         0,
-                                         0,
-                                         {0, 0, 0},
-                                         NULL,
-                                         {32.0f, 32.0f, 32.0f, 32.0f},
-                                         {0, 0, 0, 0},
-                                         5.0f,
-                                         0.0f,
-                                         NULL,
-                                         {{0}},
-                                         {0},
-                                         {{0}},
-                                         0.0f,
-                                         NULL,
-                                         NULL};
+    PC_CONTROL_SCREEN PcControlScreen;
     char *PcControlText[45] = {0};
     i16 PcControlTextId = 0;
     i16 *PcControlTextIds[45] = {&tACCEPT,      &dat_00880890,    &dat_00880f00, &dat_00880f04, &dat_00880f0c, &dat_00880f10, &dat_00880f08,
@@ -950,9 +917,6 @@ static void PcControlPrimColour(i32 colour) {
         converted = ((colour & 0xfe) << 15) + ((colour >> 1) & 0x7f00) + ((colour >> 17) & 0x7f) + (colour & 0xff000000);
     }
     NuPrimStreamBufferPointer->vertex_ptr->colour = converted;
-}
-
-extern "C" void fun_00420210() {
 }
 
 i32 PC_CONTROL_SCREEN::CountPlayerRows(PC_CONTROL_ROW *row) {

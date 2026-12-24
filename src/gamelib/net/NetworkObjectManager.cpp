@@ -46,16 +46,12 @@ void NETMESSAGE::SkipRead(u32 size) {
     }
 }
 
-i32 NETMESSAGE::MessageData::GetCapacity() const {
-    return sizeof(bytes);
-}
-
 /* Bytes left in the message buffer after the written data. */
 i32 NETMESSAGE::FreeSpace() {
     if (data == NULL) {
         return 0;
     }
-    return data->GetCapacity() - write_offset - 1;
+    return data->GetItem()->GetCapacity() - write_offset - 1;
 }
 
 u8 V2Peer::IsLocalPeer() const {
@@ -722,9 +718,9 @@ template <class T> void NETMESSAGE::Prepend(const T &value) {
         i32 count = 1;
         i32 bytes = size * count;
         read_offset -= bytes;
-        PCByteCopy(data->GetBytes() + read_offset, &value, bytes);
+        PCByteCopy(data->GetItem()->GetBytes() + read_offset, &value, bytes);
         if (swap_endianness && size > 1) {
-            u8 *element = data->GetBytes() + read_offset;
+            u8 *element = data->GetItem()->GetBytes() + read_offset;
             for (i32 i = 0; i < count; i++) {
                 switch (size) {
                     case 2:
@@ -1631,7 +1627,7 @@ i32 NetReplicator::SerialiseObject(EdStream &stream, V2Peer *peer, const EdClass
                                    i16 *class_mapping) {
     u8 member_data[256];
     memset(member_data, 0, sizeof(member_data));
-    for (EdRef *member = object_class->members.First(); member != NULL; member = member->Next()) {
+    for (const EdRef *member = object_class->members.First(); member != NULL; member = member->Next()) {
         if (member->attributes & EDREF_ATTR_CLASS) {
             EdClass *member_class = theRegistry.GetClass(member->type_id);
             void *member_object = member->GetMemberObject(object);
@@ -1687,7 +1683,7 @@ i32 NetSimpleReplicator::AllowPush(const EdClass *, const void *, ReplicatorData
 }
 
 void NetChangedReplicator::CheckSumObject(const EdClass *object_class, const void *object, u32 &checksum) const {
-    for (EdRef *member = object_class->members.First(); member != NULL; member = member->Next()) {
+    for (const EdRef *member = object_class->members.First(); member != NULL; member = member->Next()) {
         if (member->attributes & EDREF_ATTR_CLASS) {
             EdClass *member_class = theRegistry.GetClass(member->type_id);
             void *member_object = member->GetMemberObject((void *)object);
@@ -1763,7 +1759,7 @@ i32 NetPredictor::SerialiseObject(EdStream &stream, V2Peer *peer, const EdClass 
     } member_data;
 
     u8 continuity_break = (replication_group >> 3) & 1;
-    for (EdRef *member = object_class->members.First(); member != NULL; member = member->Next()) {
+    for (const EdRef *member = object_class->members.First(); member != NULL; member = member->Next()) {
         if (member->attributes & EDREF_ATTR_CLASS) {
             EdClass *member_class = theRegistry.GetClass(member->type_id);
             void *member_object = member->GetMemberObject(object);
@@ -1829,7 +1825,7 @@ i32 NetPredictor::DoPrediction(const EdClass *object_class, void *object, Replic
         i8 char_value;
     } member_data;
 
-    for (EdRef *member = object_class->members.First(); member != NULL; member = member->Next()) {
+    for (const EdRef *member = object_class->members.First(); member != NULL; member = member->Next()) {
         if (member->attributes & EDREF_ATTR_CLASS) {
             object_class = theRegistry.GetClass(member->type_id);
             void *member_object = member->GetMemberObject(object);

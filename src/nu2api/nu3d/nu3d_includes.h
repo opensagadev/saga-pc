@@ -1,5 +1,7 @@
 #pragma once
 
+#include <string.h>
+
 #include "nu2api/nucore/common.h"
 
 #include "legoapi/render/fx/game_deb.h"
@@ -489,10 +491,20 @@ extern "C" {
 }
 #endif
 
+/* The content hash that identifies a texture across scenes. */
+typedef struct NUTEXCHECKSUM { // size 0x10
+    u8 bytes[0x10];            // 0x0
+#ifdef __cplusplus
+    void Clear() {
+        memset(bytes, 0, sizeof(bytes));
+    }
+#endif
+} NUTEXCHECKSUM;
+
 typedef struct nutexdim_s {        // size 0x28
     i32 width;                     // 0x00
     i32 height;                    // 0x04
-    u8 checksum[0x10];             // 0x08
+    NUTEXCHECKSUM checksum;        // 0x08
     i32 ref_count;                 // 0x18
     void *image_data;              // 0x1c
     u32 image_size;                // 0x20

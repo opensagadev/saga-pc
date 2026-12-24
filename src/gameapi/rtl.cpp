@@ -222,8 +222,8 @@ class EdRefRTL : public EdRef {
         : EdRef(type_name, member_name, offset, member_size, member_attributes, member_control, 0) {
     }
 
-    virtual void GetMemberData(void *object, i32 requested_type, void *data, i32 data_size);
-    virtual void SetMemberData(void *object, i32 requested_type, void *data, i32 data_size, i16 *);
+    virtual void GetMemberData(void *object, i32 requested_type, void *data, i32 data_size) const;
+    virtual void SetMemberData(void *object, i32 requested_type, void *data, i32 data_size, i16 *) const;
 };
 
 /* Light types offered by the "Type" row. */
@@ -248,8 +248,8 @@ class EdRefFog : public EdRef {
         : EdRef(type_name, member_name, offset, member_size, member_attributes, member_control, 0) {
     }
 
-    virtual void GetMemberData(void *object, i32 requested_type, void *data, i32 data_size);
-    virtual void SetMemberData(void *object, i32 requested_type, void *data, i32 data_size, i16 *);
+    virtual void GetMemberData(void *object, i32 requested_type, void *data, i32 data_size) const;
+    virtual void SetMemberData(void *object, i32 requested_type, void *data, i32 data_size, i16 *) const;
 };
 
 extern "C" {
@@ -808,7 +808,7 @@ RTLHelper::RTLHelper() : set(NULL) {
 FogHelper::FogHelper() {
 }
 
-void EdRefRTL::SetMemberData(void *object, i32 requested_type, void *data, i32, i16 *) {
+void EdRefRTL::SetMemberData(void *object, i32 requested_type, void *data, i32, i16 *) const {
     RTL_LIGHT *light = static_cast<RTL_LIGHT *>(object);
     f32 radius;
     CheckType(requested_type);
@@ -1029,7 +1029,7 @@ void RTLHelper::PreLoadInitialisation(MemoryBuffer *, MemoryBuffer *) {
     curr_set = set;
 }
 
-void EdRefFog::GetMemberData(void *object, i32 requested_type, void *data, i32) {
+void EdRefFog::GetMemberData(void *object, i32 requested_type, void *data, i32) const {
     RTL_FOG_MIGRATION *fog = static_cast<RTL_FOG_MIGRATION *>(object);
     CheckType(requested_type);
     switch (member_offset) {
@@ -1078,7 +1078,7 @@ void EdRefFog::GetMemberData(void *object, i32 requested_type, void *data, i32) 
     }
 }
 
-void EdRefFog::SetMemberData(void *object, i32 requested_type, void *data, i32, i16 *) {
+void EdRefFog::SetMemberData(void *object, i32 requested_type, void *data, i32, i16 *) const {
     RTL_FOG_MIGRATION *fog = static_cast<RTL_FOG_MIGRATION *>(object);
     CheckType(requested_type);
     switch (member_offset) {
@@ -4621,7 +4621,7 @@ static void RtlLightSetIdentity(NUMTX *matrix) {
     RtlHelperCopyMtx(matrix, &ANI3_EVAL_IDENTITY_MATRIX);
 }
 
-void EdRefRTL::GetMemberData(void *object, i32 requested_type, void *data, i32) {
+void EdRefRTL::GetMemberData(void *object, i32 requested_type, void *data, i32) const {
     RTL_LIGHT *light = static_cast<RTL_LIGHT *>(object);
     CheckType(requested_type);
     switch (member_offset) {

@@ -197,6 +197,7 @@ class ShaderCompilerParser { // size 0x45c
     void BeginElseIf(ShaderConditionNode *condition);
     void EndIf();
     void ParseDeclaration(ShaderCompilerBufferAllocator *, i32 *);
+    void ParseDebug(ShaderCompilerBufferAllocator *, i32 *);
     void SetShowDefinitions(u8);
     void UseDeclaration(u32, i32, const char *);
     void AddDeclaration(u32, i32, i32, const char *, i32, const char *, i32, i32);
