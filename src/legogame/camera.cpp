@@ -699,7 +699,10 @@ void MoveGameCamera(GAMECAMERA *camera) {
                     if (avg_currentspeed_mul <= 0.333f) {
                         distance = 3.0f;
                     } else if (avg_currentspeed_mul < 1.0f) {
-                        distance = 3.0f - (avg_currentspeed_mul - 0.333f) / 0.667f;
+                        /* From 3 at a third of the speed down to 2 at full speed. */
+                        f64 blend = (avg_currentspeed_mul - 0.333f) / 0.667f;
+                        blend *= 2.0 - 3.0;
+                        distance = (f32)(blend + 3.0);
                     } else {
                         distance = 2.0f;
                     }
