@@ -57,6 +57,7 @@
 #include "nu2api/nu3d/nuportal_platform.h"
 #include "nu2api/nu3d/nupostfilter.h"
 #include "nu2api/nu3d/nupostresources.h"
+#include "nu2api/nu3d/nuprimcs.h"
 #include "nu2api/nu3d/nuprim.h"
 #include "nu2api/nu3d/nuqfnt.h"
 #include "nu2api/nu3d/nurndr.h"
@@ -984,68 +985,62 @@ static inline void OccluderCross(NUVEC *dst, const NUVEC4 &a, const NUVEC4 &b) {
     NuVecCross(dst, &a.xyz, &b.xyz);
 }
 
-/* SSE quaternion helpers of the joint players (16-byte aligned f32[4]). */
-static void AnimQuatNegate(f32 *quat) {
-    _mm_store_ps(quat, _mm_sub_ps(_mm_setzero_ps(), _mm_load_ps(quat)));
+/* SSE quaternion helpers of the joint players. */
+static void AnimQuatNegate(__m128 *quat) {
+    *quat = _mm_sub_ps(_mm_setzero_ps(), *quat);
 }
 
-static f32 AnimQuatDot(const f32 *a, const f32 *b) {
-    __m128 products = _mm_mul_ps(_mm_load_ps(b), _mm_load_ps(a));
+static f32 AnimQuatDot(const __m128 *a, const __m128 *b) {
+    __m128 products = _mm_mul_ps(*a, *b);
     products = _mm_add_ps(_mm_shuffle_ps(products, products, 0x4e), products);
     products = _mm_add_ss(_mm_shuffle_ps(products, products, 0xb1), products);
     return products.m128_f32[0];
 }
 
 /* Flips quat onto the hemisphere of reference, so the blend takes the short way. */
-static void AnimQuatAlign(f32 *quat, const f32 *reference) {
+static void AnimQuatAlign(const __m128 *reference, __m128 *quat) {
     if (AnimQuatDot(reference, quat) < 0.0f) {
         AnimQuatNegate(quat);
     }
 }
 
-static void AnimQuatLerp(f32 *out, const f32 *a, const f32 *b, f32 fraction) {
-    _mm_store_ps(out, _mm_add_ps(_mm_mul_ps(_mm_sub_ps(_mm_load_ps(b), _mm_load_ps(a)), _mm_set1_ps(fraction)), _mm_load_ps(a)));
+static void AnimQuatLerp(__m128 *out, const __m128 *a, const __m128 *b, f32 fraction) {
+    *out = _mm_add_ps(_mm_mul_ps(_mm_sub_ps(*b, *a), _mm_load1_ps(&fraction)), *a);
 }
 
-static void AnimQuatNormalise(f32 *out, const f32 *quat) {
-    __m128 value = _mm_load_ps(quat);
-    __m128 products = _mm_mul_ps(value, value);
+static void AnimQuatNormalise(__m128 *out, const __m128 *quat) {
+    __m128 products = _mm_mul_ps(*quat, *quat);
     products = _mm_add_ps(_mm_shuffle_ps(products, products, 0x4e), products);
     products = _mm_add_ps(_mm_shuffle_ps(products, products, 0xb1), products);
-    _mm_store_ps(out, _mm_mul_ps(_mm_rsqrt_ps(products), value));
+    *out = _mm_mul_ps(_mm_rsqrt_ps(products), *quat);
 }
 
 extern "C" {
 
     static void NuQuatMulAligned(NUQUAT *out, const NUQUAT *parent, const NUQUAT *rotation) {
-        __m128 q = _mm_load_ps(&rotation->x);
         __m128 p = _mm_load_ps(&parent->x);
-        __m128 a = q;
-        __m128 b;
-        __m128 c;
-        __m128 d;
-        __m128 lo0;
-        __m128 lo1;
-        __m128 hi1;
-        __m128 sum;
+        __m128 q = _mm_load_ps(&rotation->x);
+        __m128 a = _mm_mul_ps(q, p);
         q = _mm_shuffle_ps(q, q, 0x1b);
-        b = q;
+        __m128 b = _mm_mul_ps(q, p);
         q = _mm_shuffle_ps(q, q, 0xb1);
-        c = q;
-        a = _mm_sub_ps(_mm_setzero_ps(), _mm_mul_ps(a, p));
-        b = _mm_mul_ps(b, p);
-        c = _mm_mul_ps(c, p);
+        __m128 c = _mm_mul_ps(q, p);
+        a = _mm_sub_ps(_mm_setzero_ps(), a);
         q = _mm_shuffle_ps(q, q, 0x1b);
-        d = _mm_mul_ps(q, p);
+        __m128 d = _mm_mul_ps(q, p);
         c = _mm_shuffle_ps(c, c, 0x36);
         d = _mm_shuffle_ps(d, d, 0x6c);
         b = _mm_shuffle_ps(b, b, 0xb4);
-        lo0 = _mm_unpacklo_ps(d, a);
+        __m128 t0 = _mm_unpacklo_ps(b, c);
+        __m128 t1 = _mm_unpacklo_ps(d, a);
+        b = _mm_unpackhi_ps(b, c);
         d = _mm_unpackhi_ps(d, a);
-        lo1 = _mm_unpacklo_ps(b, c);
-        hi1 = _mm_unpackhi_ps(b, c);
-        sum = _mm_add_ps(_mm_add_ps(_mm_movelh_ps(lo1, lo0), _mm_movehl_ps(lo0, lo1)), _mm_movelh_ps(hi1, d));
-        _mm_store_ps(&out->x, _mm_sub_ps(sum, _mm_movehl_ps(d, hi1)));
+        c = _mm_movelh_ps(b, d);
+        a = _mm_movelh_ps(t0, t1);
+        a = _mm_add_ps(a, _mm_movehl_ps(t1, t0));
+        a = _mm_add_ps(a, c);
+        d = _mm_movehl_ps(d, b);
+        _mm_store_ps(&out->x, _mm_sub_ps(a, d));
     }
 }
 
@@ -3660,7 +3655,7 @@ extern "C" void PostShadowComputeClippingPlanes(const NUMTX *matrix, bool zero_n
     VuVec corners[8];
     for (i32 i = 0; i < 8; ++i) {
         VisibilityTransformFour(&corners[i], &source[i].xyz, matrix);
-        corners[i] /= corners[i].w;
+        Nu3dIncludesVecScale(corners[i].xyz, corners[i].xyz, 1.0f / corners[i].w);
     }
     VuVec depth_left = corners[4] - corners[0];
     VuVec near_up = corners[1] - corners[0];
@@ -3789,7 +3784,7 @@ extern "C" void PostShadowComputeCapsule(const VuVec *direction, const VuVec *co
     for (i32 i = 1; i < 8; ++i) {
         *center += corners[i];
     }
-    *center *= 0.125;
+    *center /= 8.0f;
     *radius = 0.0f;
     f32 distance;
     for (i32 i = 0; i < 8; ++i) {
@@ -4891,7 +4886,8 @@ extern "C" {
                         _mm_store_ps(second, to);
                     }
                     result = _mm_add_ps(_mm_mul_ps(_mm_sub_ps(to, from), _mm_set1_ps(fraction)), from);
-                    AnimQuatNormalise(out, (f32 *)&result);
+                    AnimQuatNormalise(&result, &result);
+                    _mm_store_ps(out, result);
                     out += 4;
                 } else {
                     for (i = 3; i != 0; --i) {
@@ -5206,7 +5202,7 @@ extern "C" {
                     f32 second[3];
                     NUQUAT first_quat;
                     NUQUAT second_quat;
-                    NUQUAT sampled;
+                    __m128 sampled;
                     i32 constant_count = 0;
                     for (i = 0; i < 3; ++i) {
                         u16 type = *curve_types++;
@@ -5249,9 +5245,11 @@ extern "C" {
                                            (NUANG)(first[2] * 10430.378f));
                         NuQuatFromEulerXYZ(&second_quat, (NUANG)(second[0] * 10430.378f), (NUANG)(second[1] * 10430.378f),
                                            (NUANG)(second[2] * 10430.378f));
-                        AnimQuatAlign(&second_quat.x, &first_quat.x);
-                        AnimQuatLerp(&sampled.x, &first_quat.x, &second_quat.x, fraction);
-                        AnimQuatNormalise(out, &sampled.x);
+                        __m128 *to = (__m128 *)&second_quat;
+                        const __m128 *from = (const __m128 *)&first_quat;
+                        AnimQuatAlign(from, to);
+                        AnimQuatLerp(&sampled, from, to, fraction);
+                        AnimQuatNormalise((__m128 *)out, &sampled);
                     }
                     out += 4;
                 } else {
@@ -5786,8 +5784,9 @@ extern "C" {
                                 break;
                         }
                     }
-                    result = _mm_add_ps(_mm_mul_ps(_mm_sub_ps(_mm_load_ps(second), _mm_load_ps(first)), _mm_set1_ps(fraction)),
-                                        _mm_load_ps(first));
+                    const __m128 *from = (const __m128 *)first;
+                    const __m128 *to = (const __m128 *)second;
+                    AnimQuatLerp(&result, from, to, fraction);
                     squared = _mm_mul_ps(result, result);
                     squared = _mm_add_ps(_mm_shuffle_ps(squared, squared, 0x4e), squared);
                     squared = _mm_add_ps(_mm_shuffle_ps(squared, squared, 0xb1), squared);
@@ -21795,30 +21794,30 @@ extern "C" NUDISPLAY_LIST *NuDisplaySceneClone(NUDISPLAY_LIST *source, VARIPTR *
     NUMTL *materials;
     i32 i;
     i32 j;
-    i32 clip_bytes;
-    i32 material_bytes;
-    NuThreadCriticalSectionBegin(display_list_manager.loading_critical_section);
+    i32 nbytes;
+    NUDISPLAYLISTMANAGER *manager = &display_list_manager;
+    NuThreadCriticalSectionBegin(manager->loading_critical_section);
     scene = reinterpret_cast<NUDISPLAY_LIST *>(ALIGN_UP(buffer->addr, 4));
     buffer->addr = ALIGN_UP(buffer->addr, 4) + sizeof(*scene);
-    *scene = *source;
+    memcpy(scene, source, sizeof(*scene));
     scene->items = reinterpret_cast<NUDISPLAYLISTITEM *>(ALIGN_UP(buffer->addr, 4));
     buffer->addr = ALIGN_UP(buffer->addr, 4);
     buffer->addr += source->item_count * sizeof(NUDISPLAYLISTITEM);
     memcpy(scene->items, source->items, source->item_count * sizeof(NUDISPLAYLISTITEM));
-    clip_bytes = (((source->clip_count + 7) / 8) * 2 / 16 + 1) * 16;
+    nbytes = (((source->clip_count + 7) / 8) * 2 / 16 + 1) * 16;
     scene->clip_used[0] = reinterpret_cast<u8 *>(ALIGN_UP(buffer->addr, 16));
-    buffer->addr = ALIGN_UP(buffer->addr, 16) + clip_bytes;
+    buffer->addr = ALIGN_UP(buffer->addr, 16) + nbytes;
     scene->clip_used[1] = reinterpret_cast<u8 *>(ALIGN_UP(buffer->addr, 16));
-    buffer->addr = ALIGN_UP(buffer->addr, 16) + clip_bytes;
-    memset(scene->clip_used[0], 0, clip_bytes);
-    memset(scene->clip_used[1], 0, clip_bytes);
-    material_bytes = (static_cast<i32>((source->material_count + 7) / 8) / 16 + 1) * 16;
+    buffer->addr = ALIGN_UP(buffer->addr, 16) + nbytes;
+    memset(scene->clip_used[0], 0, nbytes);
+    memset(scene->clip_used[1], 0, nbytes);
+    nbytes = (static_cast<i32>((source->material_count + 7) / 8) / 16 + 1) * 16;
     scene->material_used[0] = reinterpret_cast<u8 *>(ALIGN_UP(buffer->addr, 16));
-    buffer->addr = ALIGN_UP(buffer->addr, 16) + material_bytes;
+    buffer->addr = ALIGN_UP(buffer->addr, 16) + nbytes;
     scene->material_used[1] = reinterpret_cast<u8 *>(ALIGN_UP(buffer->addr, 16));
-    buffer->addr = ALIGN_UP(buffer->addr, 16) + material_bytes;
-    memset(scene->material_used[0], 0, material_bytes);
-    memset(scene->material_used[1], 0, material_bytes);
+    buffer->addr = ALIGN_UP(buffer->addr, 16) + nbytes;
+    memset(scene->material_used[0], 0, nbytes);
+    memset(scene->material_used[1], 0, nbytes);
     first_list = reinterpret_cast<NUDISPLAYLIST *>(ALIGN_UP(buffer->addr, 4));
     buffer->addr = ALIGN_UP(buffer->addr, 4);
     buffer->addr += source->material_count * sizeof(*first_list);
@@ -21835,7 +21834,7 @@ extern "C" NUDISPLAY_LIST *NuDisplaySceneClone(NUDISPLAY_LIST *source, VARIPTR *
     memset(heads, 0, source->material_count * sizeof(*heads));
     for (i = 0; i < static_cast<i32>(source->material_count); ++i) {
         scene->material_lists[i] = &first_list[i];
-        *scene->material_lists[i] = *source->material_lists[i];
+        memcpy(scene->material_lists[i], source->material_lists[i], sizeof(*scene->material_lists[i]));
         scene->material_lists[i]->scene = scene;
         scene->material_lists[i]->state = &states[i];
         scene->material_lists[i]->mtl_item = scene->items + (source->material_lists[i]->mtl_item - source->items);
@@ -21858,7 +21857,7 @@ extern "C" NUDISPLAY_LIST *NuDisplaySceneClone(NUDISPLAY_LIST *source, VARIPTR *
     buffer->addr += source->material_count * sizeof(*scene->display_materials);
     for (i = 0; i < static_cast<i32>(source->material_count); ++i) {
         scene->display_materials[i] = &materials[i];
-        *scene->display_materials[i] = *source->display_materials[i];
+        memcpy(scene->display_materials[i], source->display_materials[i], sizeof(*scene->display_materials[i]));
         scene->display_materials[i]->display_list = &first_list[source->display_materials[i]->display_list - source->material_lists[0]];
         NuMtlUpdate(scene->display_materials[i]);
     }
@@ -21892,10 +21891,10 @@ extern "C" NUDISPLAY_LIST *NuDisplaySceneClone(NUDISPLAY_LIST *source, VARIPTR *
     if (source->material_animations != NULL) {
         scene->material_animations = reinterpret_cast<PC_MATERIAL_ANIM_SET *>(ALIGN_UP(buffer->addr, 4));
         buffer->addr = ALIGN_UP(buffer->addr, 4) + sizeof(PC_MATERIAL_ANIM_SET);
-        *scene->material_animations = *source->material_animations;
+        memcpy(scene->material_animations, source->material_animations, sizeof(*scene->material_animations));
         scene->material_animations->scene = scene;
-        scene->material_animations->next = display_list_manager.material_animations;
-        display_list_manager.material_animations = scene->material_animations;
+        scene->material_animations->next = manager->material_animations;
+        manager->material_animations = scene->material_animations;
     } else {
         scene->material_animations = NULL;
     }
@@ -21903,7 +21902,7 @@ extern "C" NUDISPLAY_LIST *NuDisplaySceneClone(NUDISPLAY_LIST *source, VARIPTR *
     buffer->addr = ALIGN_UP(buffer->addr, 4) + sizeof(*scene->local_state);
     memset(scene->local_state, 0, sizeof(*scene->local_state));
     NuDisplaySceneClonePS(source, scene, buffer);
-    display_list_manager.scenes[display_list_manager.scene_count++] = scene;
+    manager->scenes[manager->scene_count++] = scene;
     ResetSceneBeforeFramePC(scene, 1);
     for (i = 0; i < scene->sort_count; ++i) {
         scene->sort_pris[i].sort_pri &= 0x1ffff;
@@ -21914,7 +21913,7 @@ extern "C" NUDISPLAY_LIST *NuDisplaySceneClone(NUDISPLAY_LIST *source, VARIPTR *
     }
     scene->render_flags = (scene->render_flags & ~16u) | 0x2000;
     NuDisplaySceneAddPS(scene);
-    NuThreadCriticalSectionEnd(display_list_manager.loading_critical_section);
+    NuThreadCriticalSectionEnd(manager->loading_critical_section);
     return scene;
 }
 

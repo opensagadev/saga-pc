@@ -38,8 +38,8 @@ extern "C" {
     extern const DWORD NuSpeedBlurFilterPixelShader[131];
     extern const DWORD NuSpeedBlurFilterVertexShaderSw[175];
     extern const DWORD NuSpeedBlurFilterPixelShaderSw[100];
-    HRESULT PCDeviceCreateVertexShader(const DWORD *, struct PC_TEXTURE_RESOURCE **);
-    HRESULT PCDeviceCreatePixelShader(const DWORD *, struct PC_TEXTURE_RESOURCE **);
+    HRESULT PCDeviceCreateVertexShader(const DWORD *, struct IDirect3DVertexShader9 **);
+    HRESULT PCDeviceCreatePixelShader(const DWORD *, struct IDirect3DPixelShader9 **);
 #ifdef __cplusplus
 }
 #endif

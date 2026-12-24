@@ -49,6 +49,11 @@ source:
   the top (`i32 packed = colour;`) and so died in the first block (`OccluderDrawTriangle`). A local
   that takes a parameter's slot in ours while retail gives it its own: the local was declared before the
   declaration that reads the parameter (`NetworkObjectManager::SendPushMessage`).
+- **A value with a slot of its own that sorts like a parameter.** The original adds `x` before the value (key below
+  the parameter `x`), yet the value has a local's slot and no parameter home is used for it: a dead parameter was
+  reused for a field, and the field is read a second time in the next statements (`width = picker->width;
+  graph_width = picker->width - 60;`). The two loads become one compiler temporary, which gets its own slot, while
+  the sums keep the order of the parameter's number (`eduicbRenderGraph`).
 - **A local loaded from a slot before any store to it.** Retail reading a pointer local from a slot
   that holds a parameter or an earlier temporary (`mov ebx, [esp+0x24]` where ours has `xor ebx, ebx`)
   and a frame 4 bytes smaller: the original left the local uninitialised (`void *previous;` assigned
@@ -86,6 +91,10 @@ source:
 - **Merged assignments still count.** Slot order can need one more reference than the final code
   shows: an assignment the source wrote on two paths, which VC8 merged into one store
   (`GizmoBlowupCheckProximity`).
+- **One body behind an odd negated condition.** `if (!(a > k) || b <= a) { A } else { B }` can be two
+  levels in the original, with `A` written twice: `if (a > k) { if (b > a) { B } else { A } } else { A }`. VC8
+  merges the two copies of `A`, but each of its stores counts twice, which orders the four tied slots and
+  the entry stores of the result (`NewCast`, the last water branch: 69 -> 33 differing lines).
 - **Entry store order.** In small frames the declaration order of initialised locals sets the order of
   their stores at entry, even when the slots already match (`GizmoBlowupCheckProximity`).
 - **A one-byte parameter.** Two locals packed into two parameter home slots the other way round, in a

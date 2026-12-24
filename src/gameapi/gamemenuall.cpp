@@ -23,6 +23,7 @@
 #include "legogame/pcbatman.h"
 #include "legogame/startup.h"
 #include "nu2api/PCInput.h"
+#include "nu2api/nu3d/nuprimcs.h"
 #include "nu2api/nu3d/nuprim.h"
 #include "nu2api/nucore/nucore_includes.h"
 #include "nu2api/nucore/nukeyboard.h"

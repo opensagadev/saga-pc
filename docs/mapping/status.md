@@ -77,7 +77,7 @@ Every row that bounded or named a previously unmapped `.text` range is recorded 
 | Class | Evidence |
 | --- | --- |
 | owner extension | the mapped function's own branches or jump tables reach past its mapped end (`unmapped.py --functions`, `--write owner-extents`) |
-| `libmatch` | masked bytes of a pinned runtime member, placed by object order, by tiling between placed neighbours of the same member, or where its relocations point at names the map already binds; byte-exact after relocation |
+| `libmatch` | masked bytes of a pinned runtime member, placed by object order, by tiling between placed neighbours of the same member (or from the mapped code before its first one), or where its relocations point at names the map already binds; byte-exact after relocation |
 | `copy` | byte-identical (near calls masked) to a known header-static helper (`VuVecMake`, `Fabs`, `VuVecCopy`, `NuFdiv`, ...); named per compiland |
 | `compiler` | `.CRT$XC` initializers and the `atexit` destructors they register; `??__E`/`??__F` names where the stub passes its object as `this` |
 | `sibling` | the sibling build has one function of that name between the same named neighbours of the same file, and at least one content signal agrees; C++ compilands get proposals only |
@@ -118,7 +118,9 @@ ranges shorter than 16 bytes stay out (they are probably padding). A pointer to 
 `const char *` variable, so the literal is shared with the code that owns it; tables that point to anything
 else stay unmapped. Ranges were selected by decoded references, not by byte patterns, since float and
 integer constants can look like addresses. Move a range to its real unit, with its name and type, once a
-function that uses it is recovered.
+function that uses it is recovered. A range with globals of one unit on both sides belongs to that unit even
+without a reader: those of `nu3d_pc_includes.cpp` are defined there, and the unit's symbol numbers are then
+right for `NuRndrParticleGroup` (exact with them).
 
 `python3 tools/unmapped.py --worklist` lists the unmapped code and data bytes per original compiland, with
 the compilands whose mapped code references each range; `--list "unknown data, referenced"` and

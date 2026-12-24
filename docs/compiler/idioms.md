@@ -185,10 +185,6 @@ An inner loop also keeps the outer one rolled: a long constant-count loop (`i < 
 body copies four elements one by one stays rolled, with the array walked by a pointer against a constant end and
 a signed `jl`, when the source copies them with `for (k = 0; k < 4; ++k)`. The inner loop itself is fully unrolled
 and leaves no trace (`edppFindAllSounds`, 84.7 -> exact).
-A search loop over a global index with a known start: retail pops a saved register at the shared exit behind
-the loop where ours pops it on the fall-through first. That was `i = 0; do { if (...) { ...; break; } i++; }
-while (i < 10);`, not `for (i = 0; i < 10; i++)`, although both test at the bottom (`Stage5_Alt_Update`,
-97.48 -> exact; its second search, with an unknown start, is a `for`).
 The index decides too. A seven-element loop with a division in its body is unrolled when its index is used by
 constant-count loops only, also when an `i32` is declared per loop; it stays rolled when the index variable is
 also the index of a variable-count loop without calls in the same function. A register the original does not
@@ -501,6 +497,9 @@ writes `dest[i] = '\0'`, not `dest[info->len]` (`NuFileExtGetExt`).
 keeps one pointer to a field and addresses the others from it, picking the field the source reads most.
 Caching one field in a local moves the base and every displacement (`MenuUpdateMissions`,
 `UpdateStatusScreen`, `AITriggerSetSysProcess`).
+A field offset that retail keeps in the address (`[base + reg + 4]`) while ours adds it to the start value of the
+offset: the index variable is one that an earlier loop of the function also uses. In `Episodes_ConfigureList` one
+`i` runs over the area slots and then over the prior episodes (exact).
 
 - Retail recomputing a 2D index each iteration (`shl`/`add` of row and index, then `[reg*8+array]`)
   where ours walks a pointer: the read before the loop uses the literal `[row][0]`, not the index
@@ -508,7 +507,8 @@ Caching one field in a local moves the base and every displacement (`MenuUpdateM
   (`oneAtOnce_GetHoldRange`).
 - A loop that only stores fields of `array[i]` (micro test, four- and five-field records): the base is the
   field of the second store in source order (`force, anim, dist` gives `anim`; `anim, force` gives
-  `force`). Writing the stores in another order moves the base, but it also moves the registers
+  `force`; `InitShop` became exact with `type` stored before `item_id`). Writing the stores in another order
+  moves the base, but it also moves the registers
   (`GizForce_FindBestForceTarget`: base right, distance worse). An element pointer local, an
   `++element` cursor and a direct `array[i].field` give the same object (`edgraCalculatePage`).
 
@@ -529,10 +529,7 @@ nothing calls, with register arguments, is the copy of a `static` helper whose e
 (I48). Compare it with mapped functions of other units (relocations masked); a twin names the helper,
 then replace the written-out copies with calls (`SnakeMtxSetRotationXY`, `TorpedoMtxCopy`,
 `VuMtxSetIdentity`, `AiEditorSetCameraPos`, `GuideLine_Init`). If the written-out form compiles
-differently from the copy, the sites did not use that helper. A body with several `return 0` shows it:
-inlined, every arm jumps to the first `xor eax, eax` return, written out to the last one
-(`eduicbProcessSel` against `fun_00619520`, which has the same body and is exact as a helper, but the
-call to it then moves two jumps of the callback).
+differently from the copy, the sites did not use that helper.
 
 **I66: a flag another thread sets is volatile.** VC8 never folds a `volatile` load into a memory compare
 and reads it again at every use: `mov edx, [AreaDataLoaded] / test edx, edx` against our `cmp
@@ -610,6 +607,8 @@ in a local of its own, `Action_FaceLocator`; an expression more in front of the 
   is a byte loop VC8 turned into the call: `i32 n = 0; do { bytes[n] = 0; } while (++n < size);`
   (`PC_INPUT_RUNTIME` constructor exact). The `for` form of the same loop stopped the inlining of the member
   function called after it.
+- A sum of shifted parts stored to a global: the last step went through an `i32` local (`i32 packed = (swapped
+  << 8) + ...; global = packed;`, `NuRndrFxSet`, 83.33 -> exact). A `u32` local for an earlier part did nothing.
 - `memset` before a base-class pointer adjustment keeps its null test ([Marks of an inlined helper or a second variable](inlining.md#marks-of-an-inlined-helper-or-a-second-variable)).
 
 **I76: a pointer chain written out at each use (memory operand folding).**
@@ -631,6 +630,10 @@ in a local of its own, `Action_FaceLocator`; an expression more in front of the 
   (`Action_ProbeDroid`).
 - An index read twice through the expression instead of a pointer local (`CurrentStart`:
   `socks[index].current_speed`).
+- A sum with a global has a form of its own (micro-tests, and `WorldInfo_ReArrangeBuffers`): `a = b + size;`
+  loads `size` into a register of its own (`mov edx, [size] / add eax, edx`), also when written as `b += size;`
+  if the next statements in the same block move `b` on to `a`. `add eax, [size]` needs the `+=` in one block and
+  the use behind a join: a common tail of two arms, or a flag set in both arms and tested behind them.
 
 **I77: result variables and flags.**
 
@@ -683,12 +686,6 @@ in a local of its own, `Action_FaceLocator`; an expression more in front of the 
 - An `if`/`else` storing one of two values to a global, with retail loading the second value into a dead
   register: a local set from the first source and replaced in the `if` (`i32 aspect = a; if (aspect ==
   AUTO) aspect = b; global = aspect;`, `PC_DEVICE_BACKEND::ApplyAspectMode`).
-- A `return` or a check at the end of each arm that VC8 merges into one still counts twice for register
-  priorities and slots. When only registers or slots differ in front of a join, write the tail in each arm:
-  `return 1;` closing the `if` block as well as the function (`Action_SetScaleOverride`, exact), the maximum
-  kept in both arms (`NuQFntCreateFromBmp`, 96.40 -> 99.86 together with a `u16 *str = text` cursor).
-- A sum of shifted parts stored to a global: the last step went through an `i32` local (`i32 packed = (swapped
-  << 8) + ...; global = packed;`, `NuRndrFxSet`, 83.33 -> exact). A `u32` local for an earlier part did nothing.
 - A `?:` that selects a variable or 0 (`cond ? rotation : 0`) was `if (!cond) rotation = 0;`
   (`DrawSubItems`).
 - A byte compared and widened at once (`cmp cl, 5 / movzx ecx, cl / mov edx, 8 / jbe / mov edx, 9 /
@@ -843,6 +840,11 @@ from `fingerprint.py` before any register work, on a function of 2 KB or more.
   `ChrisVuVecSub`, `Scale`, `Add` and `Length` in place of the written-out components).
   The same helpers with the matrix rows passed directly (`ChrisVuVecDot(fighter->matrix.rows[2], offset)`),
   and no row pointer locals, made `ProcessFlightGroup`, `CollideBoltStarFighter` and `StarFighterFire` exact.
+- Two twin loops that split a register differently from retail, together with `mask & global_mask` tests whose
+  operands stand the other way round: the pointer locals of a global array (`player = Player[i]`) leave the
+  function over a hundred temporaries short, and the sort key of a temporary wraps. The full expression at each
+  use (`Player[i]->`, `LevGameObject[0]->`) turned the tests, the split and the later scratch registers
+  (`EmperorFightA_Update`, still open in two places).
 - Declare vector locals in the block that uses them when retail schedules stores freely around them and
   gives them shared slots (`ProcessStarFighter`: `direction` per block); declare them at function scope
   when retail holds a load back until after the store before it (`ChrisAnakinCUpdate`: `position` copied
@@ -871,6 +873,11 @@ from `fingerprint.py` before any register work, on a function of 2 KB or more.
 - One shared `return 0` block at the very end of a function that ours places between the arms: the arms
   set a flag and the common code sits in `if (hit != 0) { ...; return 1; } return 0;`, not behind early
   `return 0;` guards (`CollideBoltStarFighter`; the threaded flag leaves no trace).
+- The bodies of a nest of inside tests come in the order test, set, next, with every failure going to the loop
+  end, where ours, written with `continue` guards, has other x87 pairs and block ends: the tests are positive
+  and set a flag, tested once per shape (`if (facing == 0) { continue; }`). Two alternatives chosen by a side
+  value are one condition, `(side != 0 && ...) || (side == 0 && ...)`, with one store of the flag; a store in
+  each arm lets VC8 thread the later test of `side` (`NewCast` 96.6 -> 98.9, not exact).
 - Retail `add [field], -1; cmp [field], 0; je` where ours branches on the flags of the `add`: the
   decrement goes through a second pointer (`i32 *remaining = &spline->remaining; --*remaining;`) and the
   test reads the member (`ProcessFlightSpline` exact; micro test: both through the same pointer, a `u32`,

@@ -54,8 +54,24 @@ position of a variable in step 3 decides. An initialised declaration moves it: t
 initialises `icon_stage`, `skip_text_scroll` and `load_type` decides its slots (a header change can turn the
 needed order round, so try the others when only its slots are swapped); `DrawSubItems` needs `ypush` and `items`
 initialised at the top (as its sibling `SubItemMenu` has them), which gives `item_scale` a lower number than
-`normal_push`. `NuRndrParticleGroup` has only parameters in the affected positions: it needs the id of
+`normal_push`. A pointer local that only holds the address of a static array
+(`list = DrawList;`) is substituted away but still shifts the numbers: `Hub_DrawFreePlaySelect` reloaded `0.0f` last
+in its icon loop until the array became a `static` array inside the function, indexed directly.
+`NuRndrParticleGroup` has only parameters in the affected positions: it needs the id of
 `NuDebrisVertexData` in bucket 49 to 62, which nothing inside the function decides.
+
+`normal_push`. `NuRndrParticleGroup` has only parameters in the affected positions: it needs the id of
+`NuDebrisVertexData` in bucket 49 to 62, which nothing inside the function decides. What was missing were
+globals of the unit in front of it: data that no recovered code reads, but that lies between this unit's
+globals in the original, had been kept in `src/unreferenced_data.c`. Defined in the unit, it makes the
+function exact. Dummy globals behind the includes (scratch only) show in one compile whether a function
+depends on the unit's numbers at all; `Signals_Load` does not.
+
+A function that needs a few hundred more numbers of its own can have lost a calculation: one whose only user
+is compiled out on PC. The optimiser removes it, but its locals and inlined helpers have taken their numbers.
+A vector helper with three arguments takes 18. `DrawSelectedSock` computes the frame's axes and corners for a
+drawing that is not in the PC code: 16 `ChrisVuVec` calls give the 288 numbers that were missing. The marks are
+constants of the unit that no code reads (`DogfightSockHalfWidth`) and a loop that ends without using its results.
 
 ## Measuring what a header edit costs
 

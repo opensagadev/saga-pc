@@ -2444,9 +2444,11 @@ NUDATHDR *NuDatOpenEx(const char *filepath, VARIPTR *arena, i32 *size_out, i16 m
             nufile_buffering_enabled = saved_buffering;
             return header;
         }
+    } else {
+        header = NULL;
     }
     nufile_buffering_enabled = saved_buffering;
-    return NULL;
+    return header;
 }
 
 NUDATHDR *NuDatOpen(const char *filepath, VARIPTR *buf, i32 *unused) {
@@ -6484,8 +6486,10 @@ void NuStrToLower(char *text) {
 }
 
 u8 NuToUpper(u8 character) {
-    if ((u8)(character - 'a') <= 'z' - 'a' || character >= 0xe0) {
-        character = (u8)(character - 0x20);
+    if (character >= 'a' && character <= 'z') {
+        character -= 0x20;
+    } else if (character >= 0xe0) {
+        character -= 0x20;
     }
     return character;
 }

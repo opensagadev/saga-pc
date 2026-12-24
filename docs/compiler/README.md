@@ -142,8 +142,7 @@ and [two adjacent words copied as one structure](instruction-order.md#two-adjace
 - A store that retail emits later than every source order gives (store sinking in large functions), a
   copy of a loop bound that retail emits behind the zero-trip test (`AITriggerSetSysProcess`), and
   slot order in frames above 0x80 bytes where the sort permutes ties.
-- Block placement: a shared return block in the middle of a function (`AddGameMsg`),
-  and a join block with several predecessors laid out behind its first
+- Block placement: a shared return block in the middle of a function (`AddGameMsg`), and a join block with several predecessors laid out behind its first
   predecessor in retail and its last in ours (`SelectShopItem`, `TakeHitCode`).
 - A loop register pushed in one run with the registers of the block in front of the loop
   (`PCBuildModelLayerList`):

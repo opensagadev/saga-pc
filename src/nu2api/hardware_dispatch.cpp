@@ -8,6 +8,7 @@
 #include "nu2api/nu3d/numtl.h"
 #include "nu2api/nu3d/nuocclusion.h"
 #include "nu2api/nu3d/nupostfilter.h"
+#include "nu2api/nu3d/nuprimcs.h"
 #include "nu2api/nu3d/nuprim.h"
 #include "nu2api/nu3d/nuptl.h"
 #include "nu2api/nu3d/nuqfnt.h"

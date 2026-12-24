@@ -16,7 +16,7 @@ typedef struct nulgtlaser_s { // size 0x38
     u8 type;                  // 0x2c
     u8 arc;                   // 0x2d
     u8 padding[2];            // 0x2e
-    u32 colour;               // 0x30
+    i32 colour;               // 0x30
     i32 seed;                 // 0x34
 } NULGTLASER;
 

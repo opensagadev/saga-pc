@@ -308,8 +308,9 @@ def assembler_extents(obj):
     (memcpy's helpers, `_CIsin`/`_sin`, `_ftol2`/`_ftol2_sse`). Each function-typed
     or public label extends to the next such label or the section end, which is
     exactly how the linker lays the section out. A sole procedure keeps its
-    section-end extent, public labels inside it included. Any compiler TotalSize
-    disables this.
+    section-end extent, public labels inside it included. Code before the first
+    label is MASM's segment-start symbol `$$000000`'s, up to that label. Any
+    compiler TotalSize disables this.
 
     The compiler emits no TotalSize around C++ EH funclets either. A `.text$x`
     section of unwind funclets followed by the `__ehhandler$` gets the same
@@ -336,6 +337,18 @@ def assembler_extents(obj):
                 parents[0]["procedure_extent"] = True
             continue
         procedures = [s for s in labels if s["type"] & 0x20]
+        first = min(s["value"] for s in labels)
+        lead = [s for s in obj.symbols if s["section"] == number and s["storage_class"] == 3
+                and s.get("local_name") == "$$000000" and s["value"] == 0]
+        if first > 0 and lead:
+            # Code before the first procedure (strchr.asm's `found_bx` exit, 87tran.asm's
+            # code before `_fFEXP`) belongs to no label but MASM's segment-start symbol.
+            lead[0]["type"] |= 0x20
+            lead[0]["aux"] = [struct.pack("<IIIIH", 0, first, 0, 0, 0)]
+            lead[0]["procedure_extent"] = True
+            if len(procedures) == 1:
+                procedures[0]["aux"] = [struct.pack("<IIIIH", 0, section["raw_size"] - procedures[0]["value"], 0, 0, 0)]
+                procedures[0]["procedure_extent"] = True
         if len(procedures) == 1:
             continue  # a sole procedure already extends to the section end, public labels included
         starts = sorted({s["value"] for s in labels})

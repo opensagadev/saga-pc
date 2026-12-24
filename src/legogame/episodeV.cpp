@@ -140,31 +140,32 @@ void ResetTrooperCannons(WORLDINFO *world, i32 trooper_id) {
             if (troopercannons[index].object != NULL) {
                 ++index;
             }
-            continue;
         }
-        if (troopercannons[index].buildit != NULL && troopercannons[index].object != NULL) {
-            if ((world->level_progress->destroyed_trooper_cannon_mask & (1u << cannon)) == 0) {
-                if (troopercannons[index].base != NULL) {
-                    GizmoSetVisibility(world->gizmo_sys, troopercannons[index].base, 1, 1);
-                    GizObstacle_PlayBackwards((GIZOBSTACLE *)troopercannons[index].base->object);
+        if (netclient == 0) {
+            if (troopercannons[index].buildit != NULL && troopercannons[index].object != NULL) {
+                if ((world->level_progress->destroyed_trooper_cannon_mask & (1u << cannon)) == 0) {
+                    if (troopercannons[index].base != NULL) {
+                        GizmoSetVisibility(world->gizmo_sys, troopercannons[index].base, 1, 1);
+                        GizObstacle_PlayBackwards((GIZOBSTACLE *)troopercannons[index].base->object);
+                    }
+                    GizBuildIt_Finish(troopercannons[index].buildit);
+                    GizBuildit_SetVisibility(troopercannons[index].buildit, 0);
+                    troopercannons[cannon].rebuilding = 0;
+                    ActivateCharacter(name, NULL, 0);
+                    AddGameDebris(world->game_debris_sys, 0x5c, &troopercannons[index].object->collision_position);
+                    trooper = AddDynamicCreature(trooper_id, &troopercannons[index].object->collision_position,
+                                                 troopercannons[index].object->movement_angle, "CannonTrooper",
+                                                 &troopercannons[index].object->ai_packet.path_info, NULL, 0, NULL, NULL, 0, 0);
+                    if (trooper != NULL) {
+                        TakeOverGameObject(trooper, troopercannons[index].object, 0, 1);
+                    }
+                } else {
+                    GizBuildIt_SetToStart(troopercannons[index].buildit, 0, 0);
+                    troopercannons[cannon].rebuilding = 1;
                 }
-                GizBuildIt_Finish(troopercannons[index].buildit);
-                GizBuildit_SetVisibility(troopercannons[index].buildit, 0);
-                troopercannons[cannon].rebuilding = 0;
-                ActivateCharacter(name, NULL, 0);
-                AddGameDebris(world->game_debris_sys, 0x5c, &troopercannons[index].object->collision_position);
-                trooper = AddDynamicCreature(trooper_id, &troopercannons[index].object->collision_position,
-                                             troopercannons[index].object->movement_angle, "CannonTrooper",
-                                             &troopercannons[index].object->ai_packet.path_info, NULL, 0, NULL, NULL, 0, 0);
-                if (trooper != NULL) {
-                    TakeOverGameObject(trooper, troopercannons[index].object, 0, 1);
-                }
-            } else {
-                GizBuildIt_SetToStart(troopercannons[index].buildit, 0, 0);
-                troopercannons[cannon].rebuilding = 1;
             }
+            ++index;
         }
-        ++index;
     }
     troopercannons_beenReset = 1;
 }

@@ -75,7 +75,7 @@ which is then split. That decides `value += NuStrLen("time") + 1; f(value);`: `l
 split comes between the old value and the advanced one (the trace shows `edi-1`), `lea eax, [edi+eax+1]` when not.
 So a wrong register there is a question of priority: in `Action_Idle` and `GizActions_SetPickupVisibility` a split
 comes first; `Action_SetScaleOverride` needs `processor` (30) placed before the advanced value (32), and a
-trial that raised it gave retail's `lea`. The source form was a second `return 1;` closing its last `if` block.
+trial that raised it gave retail's `lea`.
 
 **A variable that gets no register** (`SpillOrDefer`) stays in memory when a register would not pay (a
 parameter with `n` straight-line uses has the benefit `2n - 2`, so one use never earns a register) or
@@ -267,6 +267,18 @@ whose loads are hoisted into the same block go from the last parameter to the fi
   through it loses `pressure x weight`. `GameObjectStuffAfterAnimation`: the blade state (84) had to go
   behind the combo branch (80); with the mask split into its three flags it does, and the function is
   exact. Look for a raw mask of several flags, each set or tested alone elsewhere, near the pair.
+- **A helper body with `a || b` in front of one statement can be two arms with the statement in each.** The two
+  arms are merged after the priorities are summed, so the helper's own code is the same either way, but every
+  inlined copy of its parameter gets one more reference. `NuToUpper` with the letter range and the `>= 0xe0`
+  range as `if`/`else if` (as `NuToUpperW` writes it) takes the second character of `NuStrICmpWC` from 64 to 72,
+  past the loop's guard temporary (68), and that function is exact; `NuToUpper` was exact in both forms. When a
+  register differs around an inlined helper, check the helper's shape first, also when the helper is exact.
+- **A global read beside its own local copy changes the register order without changing the code.** With
+  `TERRAIN_SET *terrain = CurrentTerrain;` at the top, the five array sizes read as `CurrentTerrain->max_groups`
+  instead of `terrain->max_groups` compile to the same loads, but the base of the group array wins its tie against
+  the group type and takes `EBX` (`TerrainSkinRebuildIndex`, exact). It works only where no store in between can
+  change the global: later in that function the same change makes a real second load. Try it when the trace asks
+  for a little more priority in the entry block.
 - **One shared loop step in the code can be a step in every arm of the source.** `if (reject) { ++index;
   ++light; continue; }` for each of four tests, with the same two steps at the end of a `while` body, is
   merged into one step, but each copy is counted first: `index` (224) had to be coloured before the byte
@@ -339,6 +351,11 @@ count of references; each time one statement had another form, and the swap was 
   zero has nothing to end at, stays an immediate, and the loop ends in `sub / test / jne`. The order
   of the three `xor` at the top followed the order of the `= NULL` statements (`first_object` before
   `nearest_object`), and the two `-1` stores the order of the initialised declarations.
+- **Bytes read from a stack copy of a field** (`mov eax, [data+30h]; mov [esp+10h], eax; movzx edx, byte
+  ptr [esp+13h]`) do not prove a `u8 *` into a local: a field written out at every use (`data[i].colour & 0xff`,
+  `(data[i].colour >> 8) & 0xff`, `>> 16`, `>> 24`) is one shared temporary, and where it is spilled VC8 reads
+  the shifted bytes from its slot. `NuLgtLaserDraw` is exact with the `i32` field at each use; every form with
+  a `colour` local put the spill store on the wrong side of the first `and`.
 - **A value retail spills that ours keeps** can also be an array: `PC_CONTROL_SCREEN::Update` (open)
   has a two-element local array of button words in retail (`or dword ptr [esp+ecx*4+0x14], 0x2000`,
   frame 0x14) where ours has a scalar in `EAX`; with the array the loop is retail's, but `device` is
@@ -524,6 +541,18 @@ copies. A calling-convention annotation would conceal the wrong source language.
   `__declspec(noinline)` callees that store each parameter to a different global, and one caller each
   that loads the arguments from globals; the caller shows which arguments are pushed.
 
+### SSE values (`__m128`)
+
+`__m128` variables go through the same allocator: `c2trace.py registers` lists them as class 6, with `r84` for
+`xmm0` up to `r91` for `xmm7`. The copies a two-operand instruction needs count as references, a variable
+that is assigned again is a new candidate per lifetime, and a value takes the lowest free register that no
+overlapping value holds. A local with one assignment and one use is still moved to that use, also past other
+statements; a sum built in steps (`a = _mm_add_ps(a, b);`) can keep its operands where the source has them.
+
+`NuQuatMulAligned`: with `lo, hi` of one pair unpacked before the other pair, the second low half was placed in
+`xmm1`, already free, and pushed the first high half into a copy of its own. Both low unpacks in front of both high
+ones make the values overlap, the second low half goes to `xmm3`, and the function is exact.
+
 ## Temporaries: the rotation EAX, ECX, EDX
 
 Read from c2.dll (`RegSimpleAssignBody`, `RegAssign`). Temporaries are assigned after the variables,
@@ -626,6 +655,14 @@ Natural changes that move a value between the kinds or add or remove a turn:
 - a value read into a local that is then passed and assigned again (`layers = c->layer_mask;
   layers = AdjustLayerBits(layers, o);`): the first piece is a variable that does not live across a
   call, so it takes `EAX` without a turn (`DrawParaphernalia`).
+- a test chain that guards nothing leaves no code, but a value computed only for it can still take a turn.
+  When every branch of the chain already leads to the same block, the last dead-store pass
+  (`GdfRemoveDeadStores`) removes the tests and their values together: no turn. When an early `return` of
+  an inlined helper still jumps over a later test, the pass finds nothing, `FgDoEarlyLateFlowOptsOnce`
+  takes the branches away afterwards, and the value stays through register assignment. `CutScenes_Update`:
+  the button mask of its skip test takes `EAX` only when `CutScene_IsSkippable` has a `return 0;` inside
+  its condition as well as behind it. The helper's own copy decides between the forms: its last condition
+  must join another failing path, or its tests fold as well and the copy gets shorter.
 
 ## Base and index order in an address (U1)
 
@@ -683,12 +720,16 @@ the offset into a local (`u32 offset = read_offset;`) before its test of `data`.
 stays the same.
 
 Open in this rule: `NetworkObjectManager::RemoteCall`, `ObjectCall` and `ObjectOwnerCall`. The pair is
-`data->bytes + read_offset` of the inlined `PrependByte`/`Prepend16` on the copied message. The inlined copy
+`data->bytes + read_offset` of the inlined `Prepend<T>` on the copied message. The inlined copy
 constructor stores `data` first, so `read_offset` gets the higher number and is the base; the original has
 `data` as the base. A member is numbered late when its address (`this + 4`) has two uses in one helper: with
 `data` set through a helper that returns the reference, all pairs of the three functions turn and the exact
 `ObjectOtherCall` stays exact, but the copies built on the argument stack then read `data` again. The original
-also aligns behind some inlined `PrependByte` calls: the trace of a loop over one element that was removed late.
+also aligns behind some inlined `Prepend<u8>` calls: the trace of a loop over one element that was removed late.
+The step written through a local (`offset = read_offset - bytes; read_offset = offset;`, the local in the address) also
+turns both pairs of `RemoteCall`, because the local is numbered before the members, but the step becomes `add reg, -1`
+for `sub reg, 1` and the out-of-line copies and `ObjectOtherCall` stop matching: the original steps the member in place.
+A base class or a member class for `data` or for the two offsets keeps the order while its copy is implicit.
 
 **2. A pointer loaded from a field against an offset.** `N` is the number the optimizer gave the
 address `p + offset` of the field, counted as in [x87: where the number comes from](x87.md#the-key)
@@ -717,6 +758,14 @@ address `p + offset` of the field, counted as in [x87: where the number comes fr
   advanced (`cursor = base; cursor.dlist_ptr += n;`) instead of `cursor.dlist_ptr = &base.dlist_ptr[n];` at
   least +1.
 
+`Signals_Load` is the shared `index * size` case solved from the other side: `n` has to pass 256, so the first
+table must grow past the next multiple of 64. Dead `i32 probe = p->field;` locals in a scratch copy measure the
+distance: 22 of them turned all six pairs. A callback's `void *` parameter with a typed local
+(`WORLDINFO *world = (WORLDINFO *)world_info;`) is worth 16 there, since every use of the alias is entered again; a
+`u32` index with a signed limit test (`(i32)index < world->signal_count`) covers the last six, one conversion per
+subscript, and the function is exact. The unsigned index without the alias, or a call result in a local before
+its store (1), is not enough.
+
 So a swap of this kind is the same finding as a lone swapped x87 pair: the code **before** the first use
 of the pointer has 1 to 3 expressions more or fewer than retail's. The same count decides other operand
 orders too. `BackFlipCode`: retail loads the animation index before the model pointer in
@@ -728,8 +777,7 @@ more, and the function is exact. The same member in `JumpCode` and the three pla
 compiles to the same code as the mask.
 
 Needed and not found (each would be a statement that adds or removes expressions without changing the
-emitted code): `Signals_Load` (`N` = 165, retail offset first: one less or three more),
-`NuPortalResetActive` (`N` = 164, retail pointer first: any other residue; its sibling
+emitted code): `NuPortalResetActive` (`N` = 164, retail pointer first: any other residue; its sibling
 `NuPortalSetActive` has the same swap), `DrawMiniKitCount` (`N` = 283 against the shared `model * 16`
 at 284, retail offset first: one or two more), `Hub_UpdateMiniKits` (residue 0, retail pointer first).
 
@@ -903,6 +951,58 @@ So a constant that ends one block too early (retail `cmp ebp, esi` and `push esi
 exit blocks, and the newer one put the end block into the wrong region. Written as one condition,
 `if (a || (b && c))`, there is one exit block, the end block joins the region of the entry, and the function
 is exact. The instructions of the condition itself are the same in both forms.
+
+The order of that predecessor list, as traced: direct jumps first, the last one in code order in front; then
+jumps that VC8 threaded through a later test; the fall-through edge last. A flag can therefore also be what is
+missing. `CodeMenu`: ours kept -1 in one register over the slide part, the `else` arm and the exit block, the
+original loads it only in the exit block. The failure arm of the code entry jumped straight to the slide test,
+so that edge came first and tied the test to the region of the code entry. With a flag set in both arms
+(`accepted = 0;` / `accepted = 1;`) and tested once behind them for the two statements of the success path, the
+jump is a threaded one, the edge of `if (confirm)` comes first, the constant is cut on both sides of the slide
+test, and the function is exact. The flag leaves no instruction.
+
+`NuDatOpenEx` is the same with a variable: retail loads `mode` into `BX` at the entry, ours used it from memory
+there and loaded `BX` behind the `file != 0` test. The shared exit had the failure block as its newest edge,
+joined that region, and `mode` was cut at the end of the entry block. An `else` arm on the first test
+(`} else { header = NULL; }`, then one `return header;` below) sends the jump of the entry block to the exit
+later, when the arm folds away. That makes it the newest edge, and the function is exact. An exit of its own
+(`if (file == 0) { ...; return NULL; }`) also loads `BX` at the entry but leaves two exits.
+
+**One constant can move the start of another.** Constants that fail for want of a register in the same retry
+are cut over the same regions. In `ZipUp_MoveCode` (open) zero is loaded in front of a `cmp byte ptr [m], bl`
+where retail compares with an immediate and loads zero one block later: the `0x4000` of the function and the
+`0x4000` of an inlined helper form one candidate, and it is cut together with zero. With another value in
+one of the two places zero starts in retail's block. So look at every constant that is split in the same pass,
+not only at the uses of the misplaced one.
+
+**The order of several loads in one reload block** (`fldz` against `fld1` first, `fld [size]` before or after them)
+is the ascending candidate number of the pieces. The pieces are numbered in the order of the candidates they were cut
+from (function-scope locals, globals, block-scope locals, temporaries, constants), but each takes a number from the
+list of freed candidates first, last freed first, and a new number only when that list is empty. Freed before the
+first cut are the temporaries that were folded into their one use. `Hub_DrawFreePlaySelect` has five of them, the first
+five pieces use them up, and the loop-top loads come as size, dy, 0.0f, 1.0f; the original has 0.0f first. A
+longer list would allow that (not reproduced; open). Moving the constant in the source does not change this order,
+and naming a value once more (`selected`, `item`) adds no entry.
+
+### Two reloads at the end of a loop change places (read from c2.dll, traced)
+
+Several values that were split around a loop are loaded again on its back edge. Two of those loads, or the
+stack slots behind them, can stand in the other order. The loads follow the **ascending candidate number** of
+the split pieces, and their slots follow the loads. A piece does not get a new number: it takes the number of
+a candidate that was removed before, the last one removed first. Two passes remove candidates:
+
+- copies that become one with their source, such as the pointer parameters of inlined helpers. The copy that
+  stands first in the code is removed last, so it is reused first;
+- after that, addresses `[reg + k]` that are cheaper inside the instruction. These are reused before the copies.
+
+So the order depends on how many inlined pointer arguments and folded addresses the whole function has, not on
+the two values. In `PostBlur7x7Low` (open) five split constants take the numbers of five folded addresses, and the
+width and the height then take those of the `tuple` copies of the first two sampler tests. The original has
+height before width. Naming the width in the loop, or reading the helper's values first, does not move them. The
+number order of the `tuple` copies follows their symbol numbers, and plain inlined functions release those last in,
+first out, so the first copy always gets the lower one. One more copied address in front of the first test, numbered
+above it (a pointer local behind three parameters of an inlined setter), does turn width and height, but the setter's
+stores then no longer merge.
 
 ### Zero in a register: three sources, and what decides (round 81)
 

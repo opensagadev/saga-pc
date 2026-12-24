@@ -51,6 +51,7 @@
 #include "nu2api/nu3d/nucamera.h"
 #include "nu2api/nu3d/nuhspecial.h"
 #include "nu2api/nu3d/numtl.h"
+#include "nu2api/nu3d/nuprimcs.h"
 #include "nu2api/nu3d/nuprim.h"
 #include "nu2api/nu3d/nuprim_internal.h"
 #include "nu2api/nu3d/nurndr.h"

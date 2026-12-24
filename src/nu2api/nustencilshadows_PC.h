@@ -321,8 +321,8 @@ extern "C" {
     extern struct PC_TEXTURE_RESOURCE *NuTexturePhongCube;
     void PCDeviceCreateDepthSurface(u32, u32, i32, i32, u32, BOOL, struct PC_TEXTURE_RESOURCE **, HANDLE *);
     void PCDeviceCreateTexture(u32, u32, u32, u32, i32, i32, struct PC_TEXTURE_RESOURCE **);
-    extern struct PC_TEXTURE_RESOURCE *NuDisplayHandlerVertexShaderCache;
-    extern struct PC_TEXTURE_RESOURCE *NuDisplayHandlerPixelShaderCache;
+    extern struct IDirect3DVertexShader9 *NuDisplayHandlerVertexShaderCache;
+    extern struct IDirect3DPixelShader9 *NuDisplayHandlerPixelShaderCache;
     extern struct PC_TEXTURE_RESOURCE *NuDisplayMaterialDebrisDeclaration;
     extern struct PC_TEXTURE_RESOURCE *NuDisplayMaterialFaceOnDeclaration;
     extern struct PC_TEXTURE_RESOURCE *NuDisplayMaterialDefaultDeclaration;

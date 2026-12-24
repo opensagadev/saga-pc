@@ -170,10 +170,6 @@ i32 PlayerID[2] = {-1, -1};
 f32 TOGGLEHOLDTIME = 1.0f;
 f32 TOGGLEREPEATTIME = 0.25f;
 i32 LEGOHINT_FREEPLAYTOGGLE = -1;
-i32 hub_from_superstory = -1;
-i32 hub_from_mission = -1;
-i32 hub_startoutsidebonusdoor_area = -1;
-i32 hub_from_arcade = -1;
 
 void RememberPlayerIDs(i32 force, i32 first_id, i32 second_id) {
     i32 ids[2];

@@ -1219,8 +1219,8 @@ void LoadAreaCharacters(void) {
     static const char *crawl_music[] = {"Ep1_TextCrawl", "Ep2_TextCrawl", "Ep3_TextCrawl",
                                         "Ep4_TextCrawl", "Ep5_TextCrawl", "Ep6_TextCrawl"};
     i32 icon_stage = 0;
-    i32 load_type = 2;
     i32 skip_text_scroll = 0;
+    i32 load_type = 2;
     i32 saved_override;
     i32 reload_same_area = 0;
     i32 fade_scene_active = 0;
@@ -1469,7 +1469,7 @@ void LoadAreaCharacters(void) {
         theGameThings->DisplayThings(NULL);
         NuRndrEndScene();
         if (AreaDataLoaded != 0 && (f64)LoadWait < (f64)0.1f &&
-            (FadeSys.pending_type == FADE_TYPE_NONE || FadeSys.pending_type == FADE_TYPE_STILL)) {
+            (FadeSys.GetPendingType() == FADE_TYPE_NONE || FadeSys.GetPendingType() == FADE_TYPE_STILL)) {
             FADETYPE wipe = {FADE_TYPE_STILL_WIPE};
             FadeSys.SetFade(wipe, 0);
             NeedScreenGrab(1);

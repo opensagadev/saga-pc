@@ -223,14 +223,14 @@ void DropOut(i32 player, i32 resume, i32 silent, i32 unused) {
 
 i8 DropInPendingPlayer = -1;
 i8 DropInConfigurationPlayer = -1;
-extern "C" u8 DropInCaptureDelay[2] = {5, 5};
-extern "C" i16 DropInCapturePort[2] = {-1, -1};
 extern "C" f32 DropBackInDelay = 2.0f;
 i32 PlayerDevicePorts[2] = {-1, -1};
 i32 drop_in_teleport = 3;
 i32 teleport_all_freeplay_modes = 1;
 
 i32 PlayersDropInOut(void) {
+    static u8 Debounce[2] = {5, 5};
+    static i16 DebouncePort[2] = {-1, -1};
     i32 force_join = 0;
     i32 changed = 0;
     i32 menu;
@@ -278,22 +278,22 @@ i32 PlayersDropInOut(void) {
         input_join = 0;
         port0 = NuPadGetPort(0);
         if (port0 >= 0) {
-            DropInCapturePort[0] = (i16)port0;
+            DebouncePort[0] = (i16)port0;
         }
         port = NuPadGetPort(1);
         if (port >= 0) {
-            DropInCapturePort[1] = (i16)port;
+            DebouncePort[1] = (i16)port;
         }
         if (GetMenuID() == -1) {
             i32 kind;
             i32 value;
-            if (object->player_controlled == 0 && DropInCaptureDelay[index]) {
-                --DropInCaptureDelay[index];
-                if (DropInCapturePort[index] >= 0) {
-                    u32 mask = 1u << DropInCapturePort[index];
+            if (object->player_controlled == 0 && Debounce[index]) {
+                --Debounce[index];
+                if (DebouncePort[index] >= 0) {
+                    u32 mask = 1u << DebouncePort[index];
                     port = PcInput_ScanForAnyInput(~mask, 0x1a, &kind, &value, 1);
                     if (port >= 0) {
-                        DropInCaptureDelay[index] = 5;
+                        Debounce[index] = 5;
                     }
                 }
             } else if (object->player_controlled == 0) {
@@ -309,8 +309,8 @@ i32 PlayersDropInOut(void) {
                 excluded &= ~(1u << PcInput_GetFirstKeyboardPort());
                 port = PcInput_ScanForAnyInput(excluded, 0x1a, &kind, &value, 1);
                 if (port >= 0 && port != port0 && port != port1) {
-                    DropInCapturePort[index] = (i16)port;
-                    DropInCaptureDelay[index] = 5;
+                    DebouncePort[index] = (i16)port;
+                    Debounce[index] = 5;
                     input_join = 1;
                     if (PcInput_PortIsKeyboard(port)) {
                         port = PcInput_RemapVirtualKeyboard(port, index);
@@ -342,43 +342,34 @@ i32 PlayersDropInOut(void) {
             continue;
         }
         object->model_draw_result = 1;
-        join = VehicleArea != 0 && object->player.character_context != CHARACTER_CONTEXT_DROP_OUT;
-        if (!join && CUTSTOPGAME == 0 && MiniCutCam != 2 && !(object->player.tag_flags & APIOBJECT_TAG_DISABLED) &&
-            !(object->portal_flags & APIOBJECT_CANNOT_DROP_IN) && object->player.character_context != CHARACTER_CONTEXT_DROP_OUT &&
-            object->player.character_context != CHARACTER_CONTEXT_BIG_JUMP) {
-            if ((object->player.camera_screen_position.x > -0.8500000238418579 &&
+        if (!((VehicleArea != 0 && object->player.character_context != CHARACTER_CONTEXT_DROP_OUT) ||
+              (CUTSTOPGAME == 0 && MiniCutCam != 2 && !(object->player.tag_flags & APIOBJECT_TAG_DISABLED) &&
+               !(object->portal_flags & APIOBJECT_CANNOT_DROP_IN) && object->player.character_context != CHARACTER_CONTEXT_DROP_OUT &&
+               object->player.character_context != CHARACTER_CONTEXT_BIG_JUMP &&
+               ((object->player.camera_screen_position.x > -0.8500000238418579 &&
                  object->player.camera_screen_position.x < 0.8500000238418579 &&
                  object->player.camera_screen_position.y > -0.8500000238418579 &&
-                 object->player.camera_screen_position.y < 0.8500000238418579) &&
-                (force_join || object->ground_flags != 0 || object->id == id_SPEEDERBIKE ||
-                 (object->player.jump_variant_state == 1 && object->character_data->game_character->hover_height > 0.0f))) {
-                join = 1;
-            }
-            if (!join && force_join) {
-                join = 1;
-            }
-        }
-        if (!join) {
+                 object->player.camera_screen_position.y < 0.8500000238418579) ||
+                force_join) &&
+               (force_join || object->ground_flags != 0 || object->id == id_SPEEDERBIKE ||
+                (object->player.jump_variant_state == 1 && object->character_data->game_character->hover_height > 0.0f))))) {
             i32 target_index;
+            join = 0;
             for (target_index = 2; target_index < 8; ++target_index) {
                 GAMEOBJECT *target = Player[target_index];
-                u8 tag;
-                if (target == NULL) {
-                    continue;
-                }
-                tag = VehicleArea != 0 && object->player.character_context != CHARACTER_CONTEXT_DROP_OUT;
-                if (!tag && CUTSTOPGAME == 0 && MiniCutCam != 2 && !(target->player.tag_flags & APIOBJECT_TAG_DISABLED) &&
-                    !(target->portal_flags & APIOBJECT_CANNOT_DROP_IN) && target->player.character_context != CHARACTER_CONTEXT_DROP_OUT &&
-                    target->player.character_context != CHARACTER_CONTEXT_BIG_JUMP && target->model_draw_result != 0 &&
-                    (target->ground_flags != 0 ||
-                     (target->player.jump_variant_state == 1 && target->character_data->game_character->hover_height > 0.0f)) &&
-                    (target->player.camera_screen_position.x > -0.8500000238418579 &&
-                     target->player.camera_screen_position.x < 0.8500000238418579 &&
-                     target->player.camera_screen_position.y > -0.8500000238418579 &&
-                     target->player.camera_screen_position.y < 0.8500000238418579)) {
-                    tag = 1;
-                }
-                if (tag && TagCharacter(object, target, 1)) {
+                if (target != NULL &&
+                    ((VehicleArea != 0 && object->player.character_context != CHARACTER_CONTEXT_DROP_OUT) ||
+                     (CUTSTOPGAME == 0 && MiniCutCam != 2 && !(target->player.tag_flags & APIOBJECT_TAG_DISABLED) &&
+                      !(target->portal_flags & APIOBJECT_CANNOT_DROP_IN) &&
+                      target->player.character_context != CHARACTER_CONTEXT_DROP_OUT &&
+                      target->player.character_context != CHARACTER_CONTEXT_BIG_JUMP && target->model_draw_result != 0 &&
+                      (target->ground_flags != 0 ||
+                       (target->player.jump_variant_state == 1 && target->character_data->game_character->hover_height > 0.0f)) &&
+                      (target->player.camera_screen_position.x > -0.8500000238418579 &&
+                       target->player.camera_screen_position.x < 0.8500000238418579 &&
+                       target->player.camera_screen_position.y > -0.8500000238418579 &&
+                       target->player.camera_screen_position.y < 0.8500000238418579))) &&
+                    TagCharacter(object, target, 1)) {
                     object = target;
                     join = 1;
                     break;

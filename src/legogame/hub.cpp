@@ -1266,12 +1266,7 @@ extern "C" {
 }
 
 extern "C" void Hub_UpdateFreePlaySelect(void) {
-    COLLECTION_BUILD *collection;
-    if ((ADataList[hub_freeplay_area].flags & AREAFLAG_VEHICLE_AREA) != 0) {
-        collection = (ADataList[hub_freeplay_area].flags & AREAFLAG_BONUS_AREA) != 0 ? &MiniKitCollection : &VehicleCollection;
-    } else {
-        collection = &CharacterCollection;
-    }
+    COLLECTION_BUILD *collection = HubFreePlayCollection(hub_freeplay_area);
     if (freeplay_time[0] > 0) {
         freeplay_time[0] -= FRAMETIME;
     }
@@ -1441,7 +1436,7 @@ extern "C" void Hub_UpdateFreePlaySelect(void) {
                 NextArea_FreePlay = 1;
                 FreePlay = 1;
                 NewLData = Area_FindNextPlayLevel(NewLData->index);
-                ((FADEINFO *)&FadeSys)->fade = 1;
+                FadeSys.SetFade(1.0f);
                 loadareacharacters_no_backdrop_reset = 1;
                 FinishLoop_On = 0;
                 if (hub_freeplaysource == 0) {
@@ -2744,12 +2739,12 @@ void HubInitFreePlaySelect(i32 area, i32 first_model, i32 second_model) {
 static f32 COLLECTION_Y_HUB = -0.5f;
 static f32 HubFreePlayBigSize = 0.35f;
 static f32 HubFreePlayBigY = 0.35f;
-static APICHARACTERMODELLIST HubFreePlayDrawList[341] = {0};
 static f32 HubFreePlayFinalSize = 0.35f;
 static f32 HubFreePlayNameY = 0.125f;
 
 static void Hub_DrawFreePlaySelect(void) {
-    COLLECTION_BUILD *collection;
+    static APICHARACTERMODELLIST list[341];
+    COLLECTION_BUILD *collection = HubFreePlayCollection(hub_freeplay_area);
     f32 alpha;
     f32 progress;
     f32 opacity;
@@ -2758,11 +2753,6 @@ static void Hub_DrawFreePlaySelect(void) {
     f32 t;
     f32 target_size;
     f32 source_y;
-    if ((ADataList[hub_freeplay_area].flags & AREAFLAG_VEHICLE_AREA) != 0) {
-        collection = (ADataList[hub_freeplay_area].flags & AREAFLAG_BONUS_AREA) != 0 ? &MiniKitCollection : &VehicleCollection;
-    } else {
-        collection = &CharacterCollection;
-    }
     if (((FADEINFO *)&FadeSys)->fade > 0.0f) {
         return;
     }
@@ -2894,7 +2884,6 @@ static void Hub_DrawFreePlaySelect(void) {
             }
         }
     }
-    APICHARACTERMODELLIST *list = HubFreePlayDrawList;
     if (freeplaymode == FREEPLAY_MENU_OPENING) {
         list[0].model_id = MissionMenuPacket.player_model[0];
         list[1].model_id = MissionMenuPacket.player_model[1];
@@ -4095,7 +4084,7 @@ static void HubUpdateBonusMode(void) {
                 return;
             }
             InitSuperStory(SuperStoryEpisode);
-            ((FADEINFO *)&FadeSys)->fade = 1;
+            FadeSys.SetFade(1.0f);
             FinishLoop_On = 0;
             NewLData = &LDataList[HubDoorNewLevel];
             loadareacharacters_no_backdrop_reset = 1;
@@ -4108,7 +4097,7 @@ static void HubUpdateBonusMode(void) {
             }
             MakeFreePlayModelList(MissionMenuPacket.player_model[0], MissionMenuPacket.player_model[1],
                                   LDataList[HubDoorNewLevel].area_index, -1, 1);
-            ((FADEINFO *)&FadeSys)->fade = 1;
+            FadeSys.SetFade(1.0f);
             NextArea_FreePlay = 1;
             FreePlay = 1;
             loadareacharacters_no_backdrop_reset = 1;
