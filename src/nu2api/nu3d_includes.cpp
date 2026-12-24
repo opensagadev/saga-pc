@@ -22009,7 +22009,7 @@ extern "C" {
     i32 NuDisplayListRndrSpecial(nuhspecial_s *handle, NUMTX *matrix, i32 skinned, NUMTX *skin_matrices, void *blend_values) {
         NUMTX wind_matrix;
         NUVEC center;
-        void *transform_packet;
+        void *transform_packet = NULL;
         if (handle == NULL) {
             return 0;
         }
@@ -22074,7 +22074,6 @@ extern "C" {
                 return 0;
             }
         }
-        transform_packet = NULL;
         for (u32 i = 0; i < static_cast<u32>(object->material_count); ++i) {
             NUMTL *material = scene->display_materials[object->material_ids[i]];
             NUMTL *replacement = NULL;
