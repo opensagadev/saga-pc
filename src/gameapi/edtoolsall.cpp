@@ -7031,10 +7031,13 @@ extern "C" {
         tpent->flags |= EDUI_MENU_HORIZONTAL;
         picker = ((edui_textpicker_s *)(eduiItemTextPickCreate(((size_t)(source)), &ed_attr, callback, ((char *)("")))));
         eduiMenuAddItem(tpent, &picker->base);
-        eduiMenuAttach(menu, tpent);
-        picker->editing = 1;
-        eduiMenuFitWidth(tpent, 8);
-        picker->cursor = NuStrLen(picker->value);
+        // MATCH-EXCEPTION: assumed NULL check; it leaves no code, but without it VC8 inlines eduiMenuAttach.
+        if (picker != NULL) {
+            eduiMenuAttach(menu, tpent);
+            picker->editing = 1;
+            eduiMenuFitWidth(tpent, 8);
+            picker->cursor = NuStrLen(picker->value);
+        }
         return picker;
     }
 

@@ -1497,8 +1497,6 @@ extern "C" {
     void *NuDisplayHandlerGetMaterial(void) {
         return NuDisplayHandlerMaterial;
     }
-
-    i32 NuDisplayHandlerZMode = -1;
 }
 
 /* Private helper; takes mode in EAX. */
@@ -4215,6 +4213,7 @@ extern "C" {
     }
 
     i32 PCGraphicsFrameState = 1;
+    f32 NuDisplayHandlerOpacity = -1.0f;
     f32 NuDisplayHandlerShadow = 0.0f;
 
     void NuDisplayHandlerSetShadow(f32 shadow) {
@@ -5360,8 +5359,7 @@ extern "C" {
     u8 dat_0080e220[8] = {0x80, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80, 0x3f};
     RENDER_POST_VIEWPORT_PREFIX RenderPostViewportPrefix = {
         0.0f, 0.0f, 640.0f, 224.0f, 0.0f, 0.0f, 640.0f, 224.0f, 1.0f, 1.0f, 0.0f, 0.0f, {1.0f, 1.0f, 0.0f, 0.0f}};
-    i32 PS2_VREZ_W = 640;
-    i32 PS2_VREZ_H = 224;
+    u32 NuDebrisIdealDynamicVBSize = 262144u;
 
     void RenderPostViewportSet(f32 source_x, f32 source_y, f32 source_right, f32 source_bottom, f32 dest_x, f32 dest_y, f32 dest_right,
                                f32 dest_bottom) {
@@ -5877,8 +5875,15 @@ extern "C" {
     f32 NuPrimXBias = 0;
     f32 NuPrimYBias = 0;
     i32 NuPrimCurrentPrimitiveType = 10000;
+    __declspec(align(16)) NUMTX numtx_identity = {1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,
+                                                  0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f};
     f32 NuPrimXScale = 1.0f;
     f32 NuPrimYScale = 1.0f;
+    i32 NuDisplayHandlerZMode = -1;
+    i32 PS2_VREZ_W = 640;
+    i32 PS2_VREZ_H = 224;
+    i32 NuCameraScissorWidth = 0x1000;
+    i32 NuCameraScissorHeight = 0x1000;
 
     void NuPrim2DAddXYZ(f32 x, f32 y, f32 z) {
         NuPrimStreamBufferPointer->vertex_ptr->x = NuPrimXScale * x + NuPrimXBias;
@@ -6348,6 +6353,11 @@ extern "C" {
     }
 
     i32 dat_0080e6a4 = 1;
+    f32 NuRndrFogDensity = 0.015f;
+    u8 dat_0080e6ac[8] = {0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80};
+    i32 NuLgtStateCapacity = 8;
+    i32 NuLgtStateActiveCount = -1;
+    i32 NuLgtStateFreeHead = -1;
 
     i32 fun_00601800(void) {
         return dat_0080e6a4;
@@ -6544,6 +6554,57 @@ extern "C" {
     VARIPTR SceneUploadBufferCursorPC = {0};
     VARIPTR SceneUploadBufferEndPC = {0};
     i32 SceneUploadBufferSizePC = 41943040;
+    PC_DISPLAY_ITEM_HANDLER PCDisplayItemHandlerPrefix[49] = {
+        NuDisplayListMaterial,             /* item type 0x80 */
+        NULL,                              /* item type 0x81 */
+        NuDisplayListDrawGeometry,         /* item type 0x82 */
+        NuDisplayListTransform,            /* item type 0x83 */
+        NULL,                              /* item type 0x84 */
+        NULL,                              /* item type 0x85 */
+        NULL,                              /* item type 0x86 */
+        NULL,                              /* item type 0x87 */
+        NULL,                              /* item type 0x88 */
+        NULL,                              /* item type 0x89 */
+        NULL,                              /* item type 0x8a */
+        NuDisplayListDrawGeometry,         /* item type 0x8b */
+        NuDisplayListTransformTranspose,   /* item type 0x8c */
+        NULL,                              /* item type 0x8d */
+        NULL,                              /* item type 0x8e */
+        NuDisplayListDrawFaceOn,           /* item type 0x8f */
+        NuDisplayListFaceOnTransform,      /* item type 0x90 */
+        NULL,                              /* item type 0x91 */
+        NULL,                              /* item type 0x92 */
+        NuDisplayListDrawPrimitive2D,      /* item type 0x93 */
+        NuDisplayListLights,               /* item type 0x94 */
+        NULL,                              /* item type 0x95 */
+        NULL,                              /* item type 0x96 */
+        NULL,                              /* item type 0x97 */
+        NuDisplayListDrawGeometry,         /* item type 0x98 */
+        NuDisplayListSkinPalette,          /* item type 0x99 */
+        NuDisplayListCamera,               /* item type 0x9a */
+        NULL,                              /* item type 0x9b */
+        NULL,                              /* item type 0x9c */
+        NULL,                              /* item type 0x9d */
+        NULL,                              /* item type 0x9e */
+        NULL,                              /* item type 0x9f */
+        NULL,                              /* item type 0xa0 */
+        NULL,                              /* item type 0xa1 */
+        NULL,                              /* item type 0xa2 */
+        NULL,                              /* item type 0xa3 */
+        NULL,                              /* item type 0xa4 */
+        NuDisplayListTint,                 /* item type 0xa5 */
+        NuDisplayListFog,                  /* item type 0xa6 */
+        NuDisplayListDrawDebris,           /* item type 0xa7 */
+        NULL,                              /* item type 0xa8 */
+        NuDisplayListVertexGroups,         /* item type 0xa9 */
+        NuDisplayListVertexOffsets,        /* item type 0xaa */
+        NuDisplayListReflection,           /* item type 0xab */
+        NULL,                              /* item type 0xac */
+        NuDisplayListPacketAd,             /* item type 0xad */
+        NuDisplayListLegacyLightmap,       /* item type 0xae */
+        NuDisplayListLegacyLightmapOffset, /* item type 0xaf */
+        NuDisplayListLightmapPacket,       /* item type 0xb0 */
+    };
     static SCENE_VIDEO_RESOURCE_HEADER SceneVideoResourcesPC = {0};
 
     i32 NuGScnUploadGfxDataFromFilePS(VARIPTR *cursor, VARIPTR end, NUFILE file) {
@@ -7233,6 +7294,55 @@ extern "C" {
     }
 
     static PC_DISPLAY_ITEM_HANDLER *CurrentItemTable = PCDisplayItemHandlerPrefix;
+    PC_DISPLAY_ITEM_HANDLER PCDisplayShadowItemHandlers[49] = {NuDisplayListShadowMaterial,
+                                                               NULL,
+                                                               NuDisplayListDrawGeometry,
+                                                               NuDisplayListShadowTransform,
+                                                               NULL,
+                                                               NULL,
+                                                               NULL,
+                                                               NULL,
+                                                               NULL,
+                                                               NULL,
+                                                               NULL,
+                                                               NuDisplayListDrawGeometry,
+                                                               NuDisplayListShadowTransformTranspose,
+                                                               NULL,
+                                                               NULL,
+                                                               NULL,
+                                                               NULL,
+                                                               NULL,
+                                                               NULL,
+                                                               NULL,
+                                                               NULL,
+                                                               NULL,
+                                                               NULL,
+                                                               NULL,
+                                                               NuDisplayListDrawGeometry,
+                                                               NuDisplayListSkinPalette,
+                                                               NULL,
+                                                               NULL,
+                                                               NULL,
+                                                               NULL,
+                                                               NULL,
+                                                               NULL,
+                                                               NULL,
+                                                               NULL,
+                                                               NULL,
+                                                               NULL,
+                                                               NULL,
+                                                               NULL,
+                                                               NULL,
+                                                               NULL,
+                                                               NULL,
+                                                               NuDisplayListVertexGroups,
+                                                               NuDisplayListVertexOffsets,
+                                                               NULL,
+                                                               NULL,
+                                                               NULL,
+                                                               NULL,
+                                                               NULL,
+                                                               NULL};
 
     void NuDisplayListDrawItems(NUDISPLAYLISTITEM *items) {
         NuDisplayListExecute(items, CurrentItemTable);
@@ -8504,6 +8614,7 @@ extern "C" {
 }
 f32 NuSpeedBlurVertexScale = 40000.0f;
 extern "C" {
+    u8 PostBloomAttachPending = 1;
     POST_SHADER_PROGRAM *PostCopyTexProgram = 0;
 }
 
@@ -8835,7 +8946,6 @@ extern "C" {
     }
 
     u32 NuDebrisMaxVertexCount = 0;
-    u32 NuDebrisIdealDynamicVBSize = 262144u;
 
     void NuInitDebrisRenderer(VARIPTR *buffer, VARIPTR buffer_end) {
         i32 index;
@@ -8922,9 +9032,6 @@ extern "C" {
         list->items->next = packet;
         list->items++;
     }
-
-    __declspec(align(16)) NUMTX numtx_identity = {1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,
-                                                  0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f};
 
     void NuPrim3DBegin(u32 primitive_type, u32 vertex_format, NUMTL *material, NUMTX *world_matrix) {
         NUDISPLAYLIST *list;
@@ -9121,8 +9228,6 @@ extern "C" {
     u32 NuRndrFogColour = 0;
     u32 dat_02854d88 = 0;
     u32 dat_02854dac = 0;
-    f32 NuRndrFogDensity = 0.015f;
-    u8 dat_0080e6ac[8] = {0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80};
 
     void NuRndrSetFog(f32 near_distance, f32 far_distance, u32 colour, u32 alpha, i32 mode) {
         NuRndrFogNear = near_distance;
@@ -9410,9 +9515,6 @@ extern "C" {
     }
 
     i32 NuLgtArcLaserOldCnt = 0;
-    i32 NuLgtStateCapacity = 8;
-    i32 NuLgtStateActiveCount = -1;
-    i32 NuLgtStateFreeHead = -1;
     PC_LIGHT_STATE_SLOT NuLgtStateSlots[8] = {0};
 
     void NuLgtInitializeState(void) {

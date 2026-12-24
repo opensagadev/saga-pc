@@ -750,58 +750,8 @@ extern "C" {
     PC_POST_DATA_PORT<PC_POST_BUFFER_PROXY *> PostLocalPortMainNormalBuffer;
     PC_POST_DATA_PORT<PC_POST_BUFFER_PROXY *> PostLocalPortMainDepthBuffer;
     PC_POST_DATA_PORT<PC_POST_BUFFER_PROXY *> PostLocalPortMotionVelocityBuffer;
-    u8 PostBloomAttachPending = 1;
     u8 OcclusionBitArray[0x320] = {0};
 }
-extern "C" PC_DISPLAY_ITEM_HANDLER PCDisplayShadowItemHandlers[49] = {NuDisplayListShadowMaterial,
-                                                                      NULL,
-                                                                      NuDisplayListDrawGeometry,
-                                                                      NuDisplayListShadowTransform,
-                                                                      NULL,
-                                                                      NULL,
-                                                                      NULL,
-                                                                      NULL,
-                                                                      NULL,
-                                                                      NULL,
-                                                                      NULL,
-                                                                      NuDisplayListDrawGeometry,
-                                                                      NuDisplayListShadowTransformTranspose,
-                                                                      NULL,
-                                                                      NULL,
-                                                                      NULL,
-                                                                      NULL,
-                                                                      NULL,
-                                                                      NULL,
-                                                                      NULL,
-                                                                      NULL,
-                                                                      NULL,
-                                                                      NULL,
-                                                                      NULL,
-                                                                      NuDisplayListDrawGeometry,
-                                                                      NuDisplayListSkinPalette,
-                                                                      NULL,
-                                                                      NULL,
-                                                                      NULL,
-                                                                      NULL,
-                                                                      NULL,
-                                                                      NULL,
-                                                                      NULL,
-                                                                      NULL,
-                                                                      NULL,
-                                                                      NULL,
-                                                                      NULL,
-                                                                      NULL,
-                                                                      NULL,
-                                                                      NULL,
-                                                                      NULL,
-                                                                      NuDisplayListVertexGroups,
-                                                                      NuDisplayListVertexOffsets,
-                                                                      NULL,
-                                                                      NULL,
-                                                                      NULL,
-                                                                      NULL,
-                                                                      NULL,
-                                                                      NULL};
 extern "C" {
     static i32 Ledges_Load(WORLDINFO *world_info, void *) {
         WORLDINFO *world = world_info;
@@ -20608,8 +20558,6 @@ PC_GLOBAL_LIGHTING_STATE PCGlobalLightingState = {0};
 i32 NuCameraClipScissorToViewport = 0;
 i32 NuCameraPreviousClipScissorToViewport = 0;
 i32 NuCameraOrthographic = 0;
-i32 NuCameraScissorWidth = 0x1000;
-i32 NuCameraScissorHeight = 0x1000;
 
 void NuCameraSetEx(NUCAMERA *camera, i32 fast) {
     global_camera = *camera;

@@ -775,9 +775,9 @@ void NuPPUnpack(void *source, void *destination) {
             distance.l >>= 8;
             distance.l |= temp.l;
         }
-        temp.l = distance.l & 0xff00;
-        distance.l = *src.b_ptr;
+        temp.l = *src.b_ptr;
         src.b_ptr++;
+        distance.l &= 0xff00;
         distance.l |= temp.l;
         copy.l = dst.l - distance.l;
         copy.l--;

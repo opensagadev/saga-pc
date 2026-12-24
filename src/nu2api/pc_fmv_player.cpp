@@ -246,7 +246,12 @@ extern "C" void FmvFrame(PC_FMV_MOVIE *movie) {
         }
         if (BinkWait(movie->bink) == 0) {
             FmvDecode(movie, movie->image, 3);
-            FmvDraw(movie);
+            // MATCH-EXCEPTION: the original drew in both arms of a test that left no code; which test is assumed.
+            if (movie->target != NULL) {
+                FmvDraw(movie);
+            } else {
+                FmvDraw(movie);
+            }
             if (movie->bink->frame_number == movie->bink->frames) {
                 movie->playing = 0;
             } else {

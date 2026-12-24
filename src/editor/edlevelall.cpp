@@ -9654,10 +9654,11 @@ i32 PropertyTool::ProcessMenu(EdInputContext &input) {
             menus.Remove(menu);
             list.InsertSorted(menu);
         } else {
-            menu = FindItemMenu(list.First(), entry);
-            if (menu != NULL) {
-                menu->AddObject(entry->item);
-            } else {
+            PropertyMenu *listed = FindItemMenu(list.First(), entry);
+            if (listed != NULL) {
+                listed->AddObject(entry->item);
+                // MATCH-EXCEPTION: assumed test, always true here; without it VC8 inlines the second InsertSorted.
+            } else if (menu == NULL) {
                 PropertyMenu *other = menus.First();
                 while (other != NULL) {
                     ediMenuStoreMetrics(other->menu);
