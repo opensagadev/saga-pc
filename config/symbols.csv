@@ -3857,136 +3857,136 @@ address,symbol,size,ctype
 0x512850,_AIScriptMissingStateDiagnostic,1,void __cdecl ()
 0x512860,_AIScriptMissingStateDiagnosticAlternate,1,void __cdecl ()
 0x00512870,_AIScriptMissingConditionDiagnostic,1,void __cdecl ()
-0x512880,_AIPathFabs,18,f32 __cdecl(f32)
-0x005128a0,_AIPathSafeDivide,54,"f32 __cdecl (f32, f32)"
-0x5128e0,_AiAngDiff,22,"static i32 (i32, i32) [private EAX]"
+0x512880,?AIPathFabs@@YAMM@Z,18,f32 __cdecl(f32)
+0x005128a0,?AIPathSafeDivide@@YAMMM@Z,54,"f32 __cdecl (f32, f32)"
+0x5128e0,?AiAngDiff@@YAHHH@Z,22,"static i32 (i32, i32) [private EAX]"
 0x00512900,_PCPathArcSine,320,i16 __cdecl (f32)
-0x512a40,_PCPathArcCos,27,"static i16 (f32)"
-0x512a60,_AisysallVecZero,11,
-0x512a70,?AisysallVuVecMake@@YA?AUVuVec@@MMMM@Z,28,
-0x512a90,_AiVecSub,29,"static void (NUVEC *, NUVEC *, NUVEC *) [private ECX/EAX]"
-0x512ab0,_AiVecMagSqr,33,"static f32 (NUVEC *) [private EAX]"
-0x512ae0,_AiVecMtxTransform,16,"static void (NUVEC *, NUVEC *, NUMTX *) [private ECX/EAX]"
-0x512af0,_AiRndrSetCullDistance,11,"static void (f32)"
+0x512a40,?PCPathArcCos@@YAFM@Z,27,"static i16 (f32)"
+0x512a60,?AisysallVecZero@@YAXPAUnuvec_s@@@Z,11,
+0x512a70,gameapi/aisysall.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
+0x512a90,?AiVecSub@@YAXPAUnuvec_s@@00@Z,29,"static void (NUVEC *, NUVEC *, NUVEC *) [private ECX/EAX]"
+0x512ab0,?AiVecMagSqr@@YAMPAUnuvec_s@@@Z,33,"static f32 (NUVEC *) [private EAX]"
+0x512ae0,?AiVecMtxTransform@@YAXPAUnuvec_s@@0PAUnumtx_s@@@Z,16,"static void (NUVEC *, NUVEC *, NUMTX *) [private ECX/EAX]"
+0x512af0,?AiRndrSetCullDistance@@YAXM@Z,11,"static void (f32)"
 0x512b00,_AiRndrLine3d,434,
 0x512cc0,_AiRndrLine3dDbg,388,
 0x512e50,_SetScriptErrorLevel,15,
-0x00512e60,_AIScriptBufferAlloc,55,
-0x00512ea0,_AIConditionFind,86,
-0x00512f00,_AIActionFind,87,
+0x00512e60,?AIScriptBufferAlloc@@YAPAXPATvariptr_u@@0I@Z,55,
+0x00512ea0,?AIConditionFind@@YAPAUAICONDITIONDEF@@PAD@Z,86,
+0x00512f00,?AIActionFind@@YAPAUAIACTIONDEF@@PAD@Z,87,
 0x512f60,_RegisterAIScriptActions,71,
 0x512fb0,_RegisterAIScriptConditions,10,
 0x00512fc0,_AIStateFind,78,"AISTATE *__cdecl (const char *, AISCRIPT *)"
 0x00513010,_AIScriptFind,229,"AISCRIPT *__cdecl (AISYS *, const char *, i32, i32, i32)"
-0x513100,_AIScriptCopyString,93,
-0x513160,_AIScriptNameFromIx,199,
-0x00513230,_AiParseExpressionNameLoopup,103,
-0x005132a0,_AiParseExpression,78,
-0x005132f0,_ConditionsParseFinalise,254,
-0x005133f0,_xEndState,5,void __cdecl (NUFPAR *)
-0x513400,_AIScriptOpenParser,309,
+0x513100,?AIScriptCopyString@@YAPADPADPATvariptr_u@@1@Z,93,
+0x513160,?AIScriptNameFromIx@@YAPADPAUAISYS@@H@Z,199,
+0x00513230,?AiParseExpressionNameLoopup@@YAHPADPAMPAH@Z,103,
+0x005132a0,?AiParseExpression@@YAMPAD@Z,78,
+0x005132f0,?ConditionsParseFinalise@@YAXPAUAICONDITION@@PAUnufpar_s@@@Z,254,
+0x005133f0,?xEndState@@YAXPAUnufpar_s@@@Z,5,void __cdecl (NUFPAR *)
+0x513400,?AIScriptOpenParser@@YAPAUnufpar_s@@PAXPAD1PATvariptr_u@@2@Z,309,
 0x00513540,_xState,372,void __cdecl (NUFPAR *)
 0x005136c0,_xParam,101,void __cdecl (NUFPAR *)
 0x513730,_xConst,110,void __cdecl(NUFPAR *)
-0x5137a0,_AIScriptParseCommands,122,
+0x5137a0,?AIScriptParseCommands@@YAXPAUnufpar_s@@PATvariptr_u@@1PAUAISCRIPT@@@Z,122,
 0x00513820,_xDeriveFromScript,365,void __cdecl (NUFPAR *)
 0x00513990,_AIScriptCopyConditions,401,"void __cdecl (NULISTHDR *, NULISTHDR *, VARIPTR *, VARIPTR *)"
 0x00513b30,_AIScriptCopyActions,388,"void __cdecl (NULISTHDR *, NULISTHDR *, VARIPTR *, VARIPTR *)"
-0x00513cc0,_AIScriptCopyState,599,
+0x00513cc0,?AIScriptCopyState@@YAPAUAISTATE@@PAU1@PATvariptr_u@@1@Z,599,
 0x00513f20,_AIScriptBuildDerivedScript,536,"i32 __cdecl (AISCRIPT *, VARIPTR *, VARIPTR *, AISYS *)"
-0x514140,_AIScriptFindRefScripts,601,
+0x514140,?AIScriptFindRefScripts@@YAXPAUAISYS@@PAUAISCRIPT@@@Z,601,
 0x5143a0,_AIScriptInitConditions,423,
-0x00514550,_AIScriptNextAction,77,
+0x00514550,?AIScriptNextAction@@YAHPAUAISCRIPTPROCESS@@@Z,77,
 0x005145a0,_AIScriptSetState,59,"void __cdecl (AISCRIPTPROCESS *, AISTATE *)"
-0x005145e0,_AIScriptForceParamReEval,28,void __cdecl (AISCRIPTPROCESS *)
-0x514600,_AIScriptSetStateByName,59,
+0x005145e0,?AIScriptForceParamReEval@@YAXPAUAISCRIPTPROCESS@@@Z,28,void __cdecl (AISCRIPTPROCESS *)
+0x514600,?AIScriptSetStateByName@@YAHPAUAISCRIPTPROCESS@@PAD@Z,59,
 0x00514640,_AIScriptProcessorInit,384,"void __cdecl (AISYS *, AIPACKET *, AISCRIPTPROCESS *, AICREATURE *, char *, char *, i32, AISCRIPT *, AISTATE *)"
 0x005147c0,_AIParamToFloat,142,"f32 __cdecl (AISCRIPTPROCESS *, char *)"
-0x00514850,_AiEvalExpressionNameLoopup,206,"i32 __cdecl (char *, f32 *, i32 *)"
+0x00514850,?AiEvalExpressionNameLoopup@@YAHPADPAMPAH@Z,206,"i32 __cdecl (char *, f32 *, i32 *)"
 0x00514920,_AIParamToFloatEx,100,"f32 __cdecl (AIPACKET *, AISCRIPTPROCESS *, char *)"
 0x00514990,_Condition_Timer,8,"f32 __cdecl (void *, void *, void *, char *, void *)"
 0x005149a0,_Condition_Random,5,"f32 __cdecl (void *, void *, void *, char *, void *)"
-0x5149b0,_Condition_AlwaysTrueInit,49,
+0x5149b0,?Condition_AlwaysTrueInit@@YAPAXPAUAISYS@@PADPAUAISCRIPT@@@Z,49,
 0x005149f0,_Condition_AlwaysTrue,13,"f32 __cdecl (void *, void *, void *, char *, void *)"
-0x514a00,_Condition_LocatorRange,79,"f32 __cdecl(AISYS *,AISCRIPTPROCESS *,AIPACKET *,char *,void *)"
-0x514a50,_Condition_LocatorRangeXZ,79,"f32 __cdecl(AISYS *, AISCRIPTPROCESS *, AIPACKET *, char *, void *)"
-0x514aa0,_Condition_LocatorRangeY,58,
-0x514ae0,_Condition_GotLocator,19,"f32 __cdecl(AISYS *,AISCRIPTPROCESS *,AIPACKET *,char *,void *)"
-0x514b00,_Condition_GotLocatorSet,19,
-0x514b20,_Condition_OnPath,23,
-0x514b40,_Condition_PlayerOnPath,32,
-0x514b60,_Condition_OpponentOnPath,36,"f32 __cdecl(AISYS *,AISCRIPTPROCESS *,AIPACKET *,char *,void *)"
-0x514b90,_Condition_TimeOffPath,18,
-0x514bb0,_Condition_CurrentLocatorIs,26,
-0x514bd0,_Condition_InTriggerArea,86,
-0x514c30,_Condition_PlayerRange,73,"f32 __cdecl(AISYS *,AISCRIPTPROCESS *,AIPACKET *,char *,void *)"
-0x514c80,_Condition_NearestPlayerRange,208,
-0x514d50,_Condition_NearestPlayerXZRange,208,
-0x514e20,_Condition_InLevelNode,74,
-0x514e70,_Condition_PlayerInLevelNode,79,
-0x514ec0,_Condition_EitherPlayerInLevelNode,137,
-0x514f50,_Condition_NodeRange,63,
-0x514f90,_Condition_GotTriggerArea,19,"f32 __cdecl(AISYS *, AISCRIPTPROCESS *, AIPACKET *, char *, void *)"
-0x514fb0,_Condition_PlayerInTriggerArea,92,
-0x515010,_Condition_Player2InTriggerArea,86,
-0x515070,_Condition_EitherPlayerInTriggerArea,143,
-0x515100,_Condition_BaddyInTriggerArea,34,
-0x515130,_Condition_GoodyInTriggerArea,34,
-0x515160,_Condition_OpponentInTriggerArea,95,
-0x5151c0,_Condition_GotOpponent,23,"f32 __cdecl(AISYS *,AISCRIPTPROCESS *,AIPACKET *,char *,void *)"
-0x5151e0,_Condition_OpponentIsAThreat,35,"f32 __cdecl(AISYS *,AISCRIPTPROCESS *,AIPACKET *,char *,void *)"
-0x515210,_Condition_OpponentOnSamePath,49,"f32 __cdecl(AISYS *,AISCRIPTPROCESS *,AIPACKET *,char *,void *)"
-0x515250,_Condition_OpponentRange,31,"f32 __cdecl(AISYS *,AISCRIPTPROCESS *,AIPACKET *,char *,void *)"
-0x515270,_Condition_NearestOpponentRange,31,"f32 __cdecl(AISYS *,AISCRIPTPROCESS *,AIPACKET *,char *,void *)"
-0x515290,_Condition_YawToOpponent,135,
-0x515320,_Condition_OpponentBelow,51,"f32 __cdecl(AISYS *,AISCRIPTPROCESS *,AIPACKET *,char *,void *)"
-0x515360,_Condition_OriginRange,91,
-0x5153c0,_Condition_OpponentToOrigin,129,
-0x515450,_Condition_PlayerToOrigin,129,
-0x5154e0,_Condition_OpponentToLocator,77,
-0x515530,_Condition_OpponentToLocatorXZ,77,
-0x515580,_Condition_OpponentToLocatorY,62,
-0x5155c0,_Condition_PlayerToLocator,84,
-0x515620,_Condition_NearestPlayerToLocator,206,
-0x5156f0,_Condition_PathBlocked,26,
-0x515710,_Condition_InterruptID,31,
-0x515730,_Condition_IAmInit,32,
-0x515750,_Condition_IAm,62,
-0x515790,_Condition_StuckTime,28,
-0x5157b0,_Condition_Param,24,
-0x5157d0,_Action_SetState,177,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
-0x515890,_Action_ResetTimer,269,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
-0x5159a0,_Action_Idle,499,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
-0x515ba0,_Action_SetCircleDirection,246,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
-0x515ca0,_Action_FacePlayer,332,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
-0x515df0,_AIPointWithinFacingAngle,116,"i32 __cdecl (NUVEC *, NUVEC *, i32, i32)"
-0x515e70,_Action_FaceOpponent,565,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
-0x5160b0,_Action_IgnoreWallSplines,97,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
-0x516120,_Action_CheckWallSplines,121,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
+0x514a00,?Condition_LocatorRange@@YAMPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PADPAX@Z,79,"f32 __cdecl(AISYS *,AISCRIPTPROCESS *,AIPACKET *,char *,void *)"
+0x514a50,?Condition_LocatorRangeXZ@@YAMPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PADPAX@Z,79,"f32 __cdecl(AISYS *, AISCRIPTPROCESS *, AIPACKET *, char *, void *)"
+0x514aa0,?Condition_LocatorRangeY@@YAMPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PADPAX@Z,58,
+0x514ae0,?Condition_GotLocator@@YAMPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PADPAX@Z,19,"f32 __cdecl(AISYS *,AISCRIPTPROCESS *,AIPACKET *,char *,void *)"
+0x514b00,?Condition_GotLocatorSet@@YAMPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PADPAX@Z,19,
+0x514b20,?Condition_OnPath@@YAMPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PADPAX@Z,23,
+0x514b40,?Condition_PlayerOnPath@@YAMPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PADPAX@Z,32,
+0x514b60,?Condition_OpponentOnPath@@YAMPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PADPAX@Z,36,"f32 __cdecl(AISYS *,AISCRIPTPROCESS *,AIPACKET *,char *,void *)"
+0x514b90,?Condition_TimeOffPath@@YAMPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PADPAX@Z,18,
+0x514bb0,?Condition_CurrentLocatorIs@@YAMPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PADPAX@Z,26,
+0x514bd0,?Condition_InTriggerArea@@YAMPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PADPAX@Z,86,
+0x514c30,?Condition_PlayerRange@@YAMPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PADPAX@Z,73,"f32 __cdecl(AISYS *,AISCRIPTPROCESS *,AIPACKET *,char *,void *)"
+0x514c80,?Condition_NearestPlayerRange@@YAMPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PADPAX@Z,208,
+0x514d50,?Condition_NearestPlayerXZRange@@YAMPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PADPAX@Z,208,
+0x514e20,?Condition_InLevelNode@@YAMPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PADPAX@Z,74,
+0x514e70,?Condition_PlayerInLevelNode@@YAMPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PADPAX@Z,79,
+0x514ec0,?Condition_EitherPlayerInLevelNode@@YAMPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PADPAX@Z,137,
+0x514f50,?Condition_NodeRange@@YAMPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PADPAX@Z,63,
+0x514f90,?Condition_GotTriggerArea@@YAMPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PADPAX@Z,19,"f32 __cdecl(AISYS *, AISCRIPTPROCESS *, AIPACKET *, char *, void *)"
+0x514fb0,?Condition_PlayerInTriggerArea@@YAMPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PADPAX@Z,92,
+0x515010,?Condition_Player2InTriggerArea@@YAMPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PADPAX@Z,86,
+0x515070,?Condition_EitherPlayerInTriggerArea@@YAMPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PADPAX@Z,143,
+0x515100,?Condition_BaddyInTriggerArea@@YAMPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PADPAX@Z,34,
+0x515130,?Condition_GoodyInTriggerArea@@YAMPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PADPAX@Z,34,
+0x515160,?Condition_OpponentInTriggerArea@@YAMPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PADPAX@Z,95,
+0x5151c0,?Condition_GotOpponent@@YAMPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PADPAX@Z,23,"f32 __cdecl(AISYS *,AISCRIPTPROCESS *,AIPACKET *,char *,void *)"
+0x5151e0,?Condition_OpponentIsAThreat@@YAMPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PADPAX@Z,35,"f32 __cdecl(AISYS *,AISCRIPTPROCESS *,AIPACKET *,char *,void *)"
+0x515210,?Condition_OpponentOnSamePath@@YAMPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PADPAX@Z,49,"f32 __cdecl(AISYS *,AISCRIPTPROCESS *,AIPACKET *,char *,void *)"
+0x515250,?Condition_OpponentRange@@YAMPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PADPAX@Z,31,"f32 __cdecl(AISYS *,AISCRIPTPROCESS *,AIPACKET *,char *,void *)"
+0x515270,?Condition_NearestOpponentRange@@YAMPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PADPAX@Z,31,"f32 __cdecl(AISYS *,AISCRIPTPROCESS *,AIPACKET *,char *,void *)"
+0x515290,?Condition_YawToOpponent@@YAMPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PADPAX@Z,135,
+0x515320,?Condition_OpponentBelow@@YAMPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PADPAX@Z,51,"f32 __cdecl(AISYS *,AISCRIPTPROCESS *,AIPACKET *,char *,void *)"
+0x515360,?Condition_OriginRange@@YAMPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PADPAX@Z,91,
+0x5153c0,?Condition_OpponentToOrigin@@YAMPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PADPAX@Z,129,
+0x515450,?Condition_PlayerToOrigin@@YAMPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PADPAX@Z,129,
+0x5154e0,?Condition_OpponentToLocator@@YAMPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PADPAX@Z,77,
+0x515530,?Condition_OpponentToLocatorXZ@@YAMPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PADPAX@Z,77,
+0x515580,?Condition_OpponentToLocatorY@@YAMPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PADPAX@Z,62,
+0x5155c0,?Condition_PlayerToLocator@@YAMPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PADPAX@Z,84,
+0x515620,?Condition_NearestPlayerToLocator@@YAMPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PADPAX@Z,206,
+0x5156f0,?Condition_PathBlocked@@YAMPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PADPAX@Z,26,
+0x515710,?Condition_InterruptID@@YAMPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PADPAX@Z,31,
+0x515730,?Condition_IAmInit@@YAPAXPAUAISYS@@PADPAUAISCRIPT@@@Z,32,
+0x515750,?Condition_IAm@@YAMPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PADPAX@Z,62,
+0x515790,?Condition_StuckTime@@YAMPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PADPAX@Z,28,
+0x5157b0,?Condition_Param@@YAMPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PADPAX@Z,24,
+0x5157d0,?Action_SetState@@YAHPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PAPADHHM@Z,177,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
+0x515890,?Action_ResetTimer@@YAHPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PAPADHHM@Z,269,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
+0x5159a0,?Action_Idle@@YAHPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PAPADHHM@Z,499,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
+0x515ba0,?Action_SetCircleDirection@@YAHPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PAPADHHM@Z,246,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
+0x515ca0,?Action_FacePlayer@@YAHPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PAPADHHM@Z,332,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
+0x515df0,?AIPointWithinFacingAngle@@YAHPAUnuvec_s@@0HH@Z,116,"i32 __cdecl (NUVEC *, NUVEC *, i32, i32)"
+0x515e70,?Action_FaceOpponent@@YAHPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PAPADHHM@Z,565,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
+0x5160b0,?Action_IgnoreWallSplines@@YAHPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PAPADHHM@Z,97,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
+0x516120,?Action_CheckWallSplines@@YAHPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PAPADHHM@Z,121,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
 0x005161a0,_Action_NoTerrain,116,"i32 __cdecl (void *, void *, void *, char **, i32, i32, f32)"
 0x00516220,_Action_NoLosCheck,119,"i32 __cdecl (void *, void *, void *, char **, i32, i32, f32)"
 0x005162a0,_Action_FlatTerrain,116,"i32 __cdecl (void *, void *, void *, char **, i32, i32, f32)"
-0x516320,_Action_ShadowTerrain,116,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
+0x516320,?Action_ShadowTerrain@@YAHPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PAPADHHM@Z,116,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
 0x005163a0,_Action_DontUseShadowTerrain,116,"i32 __cdecl (void *, void *, void *, char **, i32, i32, f32)"
 0x00516420,_Action_DontPush,116,"i32 __cdecl (void *, void *, void *, char **, i32, i32, f32)"
 0x005164a0,_Action_CanSeeBehind,119,"i32 __cdecl (void *, void *, void *, char **, i32, i32, f32)"
 0x00516520,_Action_RequiresLOS,97,"i32 __cdecl (void *, void *, void *, char **, i32, i32, f32)"
 0x00516590,_Action_SetFullPathSearch,119,"i32 __cdecl (void *, void *, void *, char **, i32, i32, f32)"
-0x516610,_Action_SetViewDistance,190,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
-0x5166d0,_Action_SetMinViewHeight,190,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
-0x516790,_Action_SetMaxViewHeight,190,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
-0x516850,_Action_SetHearDistance,190,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
-0x516910,_Action_SetMoveRadius,103,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
-0x516980,_Action_OverrideAnimation,310,
-0x516ac0,_Action_ResetToOrigin,121,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
-0x516b40,_Action_SetIgnoreAntinodes,171,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
+0x516610,?Action_SetViewDistance@@YAHPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PAPADHHM@Z,190,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
+0x5166d0,?Action_SetMinViewHeight@@YAHPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PAPADHHM@Z,190,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
+0x516790,?Action_SetMaxViewHeight@@YAHPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PAPADHHM@Z,190,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
+0x516850,?Action_SetHearDistance@@YAHPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PAPADHHM@Z,190,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
+0x516910,?Action_SetMoveRadius@@YAHPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PAPADHHM@Z,103,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
+0x516980,?Action_OverrideAnimation@@YAHPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PAPADHHM@Z,310,
+0x516ac0,?Action_ResetToOrigin@@YAHPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PAPADHHM@Z,121,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
+0x516b40,?Action_SetIgnoreAntinodes@@YAHPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PAPADHHM@Z,171,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
 0x00516bf0,_Action_NoShadows,119,"i32 __cdecl (void *, void *, void *, char **, i32, i32, f32)"
-0x516c70,_Action_SetParam,436,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
-0x516e30,_Action_SetReturnToState,174,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
-0x516ee0,_Action_ReturnToState,37,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
-0x00516f10,_AiSysUsePackFile,10,void __cdecl (i32)
-0x00516f20,_AiSysOnlyUsePakFile,10,void __cdecl (i32)
-0x00516f30,_AiSysSetStateDebugee,10,void __cdecl (AISCRIPTPROCESS *)
+0x516c70,?Action_SetParam@@YAHPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PAPADHHM@Z,436,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
+0x516e30,?Action_SetReturnToState@@YAHPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PAPADHHM@Z,174,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
+0x516ee0,?Action_ReturnToState@@YAHPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PAPADHHM@Z,37,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
+0x00516f10,?AiSysUsePackFile@@YAXH@Z,10,void __cdecl (i32)
+0x00516f20,?AiSysOnlyUsePakFile@@YAXH@Z,10,void __cdecl (i32)
+0x00516f30,?AiSysSetStateDebugee@@YAXPAUAISCRIPTPROCESS@@@Z,10,void __cdecl (AISCRIPTPROCESS *)
 0x516f40,_InitFn_LevelCharacterTypeID,15,
 0x516f50,_InitFn_SpecialRouteCharacterTypeID,10,
 0x516f60,_InitFn_LevelCharacterName,15,
@@ -4002,7 +4002,7 @@ address,symbol,size,ctype
 0x00517000,_InitFn_APIOBJECTFromObjIDFn,10,void __cdecl (APIOBJECT_FROM_ID)
 0x517010,_InitFn_GameAILoad,10,
 0x00517020,_InitFn_GameParamToFloat,10,void __cdecl (AI_GAME_PARAM_TO_FLOAT)
-0x00517030,_InitFn_ScriptProcessFirstTimeAction,10,void __cdecl (AI_SCRIPT_FIRST_ACTION)
+0x00517030,?InitFn_ScriptProcessFirstTimeAction@@YAXP6AXPAUAISYS@@PAUAIPACKET@@PAUAISCRIPTPROCESS@@@Z@Z,10,void __cdecl (AI_SCRIPT_FIRST_ACTION)
 0x517040,_InitFn_AIActionParseSpeed,10,
 0x517050,_InitFn_AIRespawnOnPath,10,
 0x517060,_InitFn_AIBigJumpToDestination,10,void __cdecl (AI_BIG_JUMP_TO_DESTINATION)
@@ -4010,34 +4010,34 @@ address,symbol,size,ctype
 0x517080,_InitFn_GetHearDistance,10,
 0x517090,_InitFn_GlobalGetMaxViewHeight,10,
 0x5170a0,_InitFn_GlobalGetMinViewHeight,10,
-0x5170b0,_AISetPathHeightTol,11,void __cdecl (f32)
+0x5170b0,?AISetPathHeightTol@@YAXM@Z,11,void __cdecl (f32)
 0x5170c0,_AIScriptSetInterrupt,84,"i32 __cdecl (AISCRIPTPROCESS *, u8, u8, char *, f32)"
-0x00517120,_AIScriptClearInterrupt,64,"void __cdecl (AISCRIPTPROCESS *, char *)"
+0x00517120,?AIScriptClearInterrupt@@YAXPAUAISCRIPTPROCESS@@PAD@Z,64,"void __cdecl (AISCRIPTPROCESS *, char *)"
 0x00517160,_AISysBufferAlloc,74,"void *__cdecl (VARIPTR *, VARIPTR *, u32)"
 0x005171b0,_AISysSetLevelPath,106,"i32 __cdecl (AISYS *, char *)"
 0x517220,_AIPathCalcExtents,393,void __cdecl(AIPATH *)
 0x005173b0,_AIPathCheckExtents,123,"i32 __cdecl (AIPATH *, NUVEC *)"
-0x517430,_AISysLoadPaths,2967,
+0x517430,?AISysLoadPaths@@YAPAUAIPATHSYS@@PATvariptr_u@@HPAUNUGSCN_s@@0@Z,2967,
 0x517fd0,_CreateAIGroup,105,"AIGROUP * __cdecl(AISYS *, i32, f32, f32, f32)"
 0x00518040,_AddToAIGroup,401,"void __cdecl (AIGROUP *, APIOBJECT *)"
 0x5181e0,_DestroyAIGroup,25,void __cdecl(AIGROUP *)
-0x00518200,_AIScriptSetLevelPath,10,void __cdecl (char *)
+0x00518200,?AIScriptSetLevelPath@@YAXPAD@Z,10,void __cdecl (char *)
 0x00518210,_AISysProcess,854,"void __cdecl (AISYS *, APIOBJECT *, APIOBJECT *)"
 0x00518570,_AIAntinodeCreate,103,"AIANTINODE *__cdecl (NUVEC *, f32)"
 0x005185e0,_AIAntinodeCreateSingleFrame,103,"AIANTINODE *__cdecl (NUVEC *, f32)"
 0x00518650,_AIAntinodeDestroy,24,void __cdecl (AIANTINODE *)
 0x00518670,_AIAntinodeCullSingleFrame,46,void __cdecl (void)
 0x005186a0,_AIAntinodeMove,56,"void __cdecl (AIANTINODE *, NUVEC *, f32, f32, f32)"
-0x5186e0,_AISysCheckAntinode_Circle,561,
-0x518920,_AISysCheckAntinode_Ellipse,1030,
-0x518d30,_AISysCheckAntinode_Rectangle,1203,
-0x005191f0,_AISysDrawBox,1163,
-0x00519680,_AISysDrawAntinode_Rectangle,110,"void __cdecl (AIANTINODE *, u32)"
+0x5186e0,?AISysCheckAntinode_Circle@@YAXPAUAPIOBJECT@@PAUAIANTINODE@@PAUnuvec_s@@M@Z,561,
+0x518920,?AISysCheckAntinode_Ellipse@@YAXPAUAPIOBJECT@@PAUAIANTINODE@@PAUnuvec_s@@M@Z,1030,
+0x518d30,?AISysCheckAntinode_Rectangle@@YAXPAUAPIOBJECT@@PAUAIANTINODE@@PAUnuvec_s@@M@Z,1203,
+0x005191f0,?AISysDrawBox@@YAXPAUnuvec_s@@0PAUnumtx_s@@I@Z,1163,
+0x00519680,?AISysDrawAntinode_Rectangle@@YAXPAUAIANTINODE@@I@Z,110,"void __cdecl (AIANTINODE *, u32)"
 0x5196f0,_AISysCreatureAntinodeInteraction,608,"void __cdecl(AISYS *, i32, APIOBJECT **, i32 *)"
-0x519950,_AISysCreatureInteraction2D,1189,"void __cdecl(AISYS *, i32, APIOBJECT **, i32 *, f32)"
+0x519950,?AISysCreatureInteraction2D@@YAXPAUAISYS@@HPAPAUAPIOBJECT@@PAHM@Z,1189,"void __cdecl(AISYS *, i32, APIOBJECT **, i32 *, f32)"
 0x519e00,_LEGO_AISysCreatureInteraction2D,1408,"void __cdecl(AISYS *, i32, APIOBJECT **, i32 *, f32)"
-0x51a380,_AISysCreatureInteraction3D,992,"void __cdecl(AISYS *, i32, APIOBJECT **, i32 *, f32)"
-0x0051a760,_AISysResetPathSearchConnectionChecks,86,
+0x51a380,?AISysCreatureInteraction3D@@YAXPAUAISYS@@HPAPAUAPIOBJECT@@PAHM@Z,992,"void __cdecl(AISYS *, i32, APIOBJECT **, i32 *, f32)"
+0x0051a760,?AISysResetPathSearchConnectionChecks@@YAXPAUAIPATH@@@Z,86,
 0x0051a7c0,_AISysCharacterSetPath,198,"void __cdecl (AIPACKET *, AIPATH *)"
 0x0051a890,_AIPathNodeDistanceToPathNode,883,"f32 __cdecl (AIPATH *, i32, i32, i32, u32)"
 0x0051ac10,_AIPathFindLocator,87,"AILOCATOR *__cdecl (AISYS *, char *)"
@@ -4046,235 +4046,235 @@ address,symbol,size,ctype
 0x0051ad20,_AISysFindPath,81,"AIPATH *__cdecl (AISYS *, char *)"
 0x0051ad80,_AIPathFindNode,111,"AIPATHNODE *__cdecl (AISYS *, AIPATH *, char *)"
 0x0051adf0,_AIPAthFindPathCnx,194,"void *__cdecl (AISYS *, AIPATH *, char *, char *, i32 *)"
-0x0051aec0,_AIPathFindPathCnxFromIX,115,"AIPATHCNX *__cdecl (AISYS *, AIPATH *, u8, u8)"
+0x0051aec0,?AIPathFindPathCnxFromIX@@YAPAUAIPATHCNX@@PAUAISYS@@PAUAIPATH@@EE@Z,115,"AIPATHCNX *__cdecl (AISYS *, AIPATH *, u8, u8)"
 0x0051af40,_AIPathNodeUpdatePos,683,"void __cdecl (void *, AIPATH *, AIPATHNODE *)"
 0x0051b1f0,_WithinConnection,1532,"i32 __cdecl (void *, NUVEC *, AIPATH *, AIPATHCNX *, i32, AIPATHCNX *, i32, i32, AIPATHINFO *, f32, i32)"
 0x0051b7f0,_AISysFindRoute,151,void __cdecl (AIPACKET *)
 0x0051b890,_AISysCharacterSetPathCnx,381,"void __cdecl (AIPACKET *, NUVEC *, AIPATHCNX *, i32)"
 0x0051ba10,_AISysGetPathPosEx,1145,"void __cdecl (AISYS *, NUVEC *, AIPATHINFO *, AIPATH *, i32, i32, f32 *)"
-0x0051be90,_GetNextConnection,703,
-0x0051c150,_CalculateRightIntersection,736,
-0x0051c430,_CalculateIntersection,618,"u32 __cdecl (AISYS *, AIPACKET *, APIOBJECT *, AIPATHCNX *, AIPATHCNX *)"
-0x0051c6a0,_RowMoveWander,1309,"i32 __cdecl (AIGROUP *, AIROW *, AIROW *, APIOBJECT *)"
-0x0051cbc0,_RowMoveTowards,1388,"i32 __cdecl (AIGROUP *, AIROW *, AIROW *, APIOBJECT *)"
-0x0051d130,_FormationMove,192,
-0x0051d1f0,_AIMoveFindNearestSpecialRouteNode,148,
-0x51d290,_AIPathSpecialRouteReaches,125,
-0x0051d310,_AIMoveFindDivertNode,492,
-0x0051d500,_AIMoveApplyDivertNode,218,
-0x0051d5e0,_AIMoveChooseExitNodePath,367,"i32 __cdecl (AISYS *, AIPACKET *)"
-0x0051d750,_AIMoveAdjustDestinationPath,89,
-0x0051d7b0,_AIMoveToDestination,4355,"void __cdecl (AISYS *, AIPACKET *, APIOBJECT *, i32)"
-0x0051e8c0,_AIMoveToDestinationAvoidingCamera,73,"void __cdecl (AISYS *, AIPACKET *, APIOBJECT *, i32)"
-0x0051e910,_AIRetreatFromDestinationPath,1925,
+0x0051be90,?GetNextConnection@@YAPAUAIPATHCNX@@PBUAIPACKET@@PAH@Z,703,
+0x0051c150,?CalculateRightIntersection@@YAIPAUAPIOBJECT@@PAUAIPATHCNX@@1HHPAUAIPATHNODE@@22PAUnuvec_s@@@Z,736,
+0x0051c430,?CalculateIntersection@@YAIPAUAISYS@@PAUAIPACKET@@PAUAPIOBJECT@@PAUAIPATHCNX@@3@Z,618,"u32 __cdecl (AISYS *, AIPACKET *, APIOBJECT *, AIPATHCNX *, AIPATHCNX *)"
+0x0051c6a0,?RowMoveWander@@YAHPAUAIGROUP@@PAUAIROW@@1PAUAPIOBJECT@@@Z,1309,"i32 __cdecl (AIGROUP *, AIROW *, AIROW *, APIOBJECT *)"
+0x0051cbc0,?RowMoveTowards@@YAHPAUAIGROUP@@PAUAIROW@@1PAUAPIOBJECT@@@Z,1388,"i32 __cdecl (AIGROUP *, AIROW *, AIROW *, APIOBJECT *)"
+0x0051d130,?FormationMove@@YAXPAUAIGROUP@@P6AH0PAUAIROW@@1PAUAPIOBJECT@@@Z@Z,192,
+0x0051d1f0,?AIMoveFindNearestSpecialRouteNode@@YAHPAUAIPATH@@PAUnuvec_s@@PAHPAM@Z,148,
+0x51d290,?AIPathSpecialRouteReaches@@YAHPAUAISYS@@PAUAIPATH@@1@Z,125,
+0x0051d310,?AIMoveFindDivertNode@@YAXPAUAISYS@@PAUAIPATH@@PAUAIPACKET@@PAUnuvec_s@@@Z,492,
+0x0051d500,?AIMoveApplyDivertNode@@YAHPAUAIPACKET@@@Z,218,
+0x0051d5e0,?AIMoveChooseExitNodePath@@YAHPAUAISYS@@PAUAIPACKET@@@Z,367,"i32 __cdecl (AISYS *, AIPACKET *)"
+0x0051d750,?AIMoveAdjustDestinationPath@@YAHPAUAISYS@@PAUAIPACKET@@@Z,89,
+0x0051d7b0,?AIMoveToDestination@@YAXPAUAISYS@@PAUAIPACKET@@PAUAPIOBJECT@@H@Z,4355,"void __cdecl (AISYS *, AIPACKET *, APIOBJECT *, i32)"
+0x0051e8c0,?AIMoveToDestinationAvoidingCamera@@YAXPAUAISYS@@PAUAIPACKET@@PAUAPIOBJECT@@H@Z,73,"void __cdecl (AISYS *, AIPACKET *, APIOBJECT *, i32)"
+0x0051e910,?AIRetreatFromDestinationPath@@YAXPAUAISYS@@PAUAIPACKET@@PAUAPIOBJECT@@H@Z,1925,
 0x0051f0a0,_AICircle,263,"void __cdecl (AISYS *, AIPACKET *, APIOBJECT *, i32)"
-0x0051f1b0,_AIWander,1104,"void __cdecl (AISYS *, AIPACKET *, APIOBJECT *, i32)"
+0x0051f1b0,?AIWander@@YAXPAUAISYS@@PAUAIPACKET@@PAUAPIOBJECT@@H@Z,1104,"void __cdecl (AISYS *, AIPACKET *, APIOBJECT *, i32)"
 0x0051f600,_AIMoveDirectlyToDestination,169,"void __cdecl (AISYS *, AIPACKET *, APIOBJECT *, i32)"
-0x0051f6b0,_AISysGetCharacterWaypoint,103,"i32 __cdecl (AIPACKET *, NUVEC *)"
-0x51f720,_LocaledbitsDrawSolidCircleXY,409,
-0x51f8c0,_LocaledbitsDrawSolidEllipseXY,484,
-0x51fab0,_LocaledbitsDrawCircleXY,261,
-0x0051fbc0,_ResetAIMessageSys,94,void __cdecl (AIMESSAGESYS *)
-0x0051fc20,_ClearAIMessageSys,53,void __cdecl (AIMESSAGESYS *)
-0x0051fc60,_CheckAIMessage,152,"AIMESSAGE *__cdecl (AIMESSAGESYS *, char *, AIMESSAGE *)"
-0x0051fd00,_QueryAIMessage,45,"AIMESSAGE *__cdecl (AIMESSAGESYS *, AIMESSAGE *)"
-0x0051fd30,_RemoveAIMessage,130,"void __cdecl (AIMESSAGESYS *, char *, AIMESSAGE *)"
-0x0051fdc0,_FindLocalAIMessage,54,"AILOCALMESSAGE *__cdecl (AISCRIPTPROCESS *, char *)"
-0x0051fe00,_AddLocalAIMessage,60,"void __cdecl (AISCRIPTPROCESS *, AILOCALMESSAGE *, char *)"
-0x0051fe40,_QueryLocalAIMessage,23,"AILOCALMESSAGE *__cdecl (AISCRIPTPROCESS *, AILOCALMESSAGE *)"
+0x0051f6b0,?AISysGetCharacterWaypoint@@YAHPAUAIPACKET@@PAUnuvec_s@@@Z,103,"i32 __cdecl (AIPACKET *, NUVEC *)"
+0x51f720,?LocaledbitsDrawSolidCircleXY@@YAXPAUnuvec_s@@MMMIHH@Z,409,
+0x51f8c0,?LocaledbitsDrawSolidEllipseXY@@YAXPAUnuvec_s@@MMHMMIHH@Z,484,
+0x51fab0,?LocaledbitsDrawCircleXY@@YAXPAUnuvec_s@@MIHH@Z,261,
+0x0051fbc0,?ResetAIMessageSys@@YAXPAUAIMESSAGESYS@@@Z,94,void __cdecl (AIMESSAGESYS *)
+0x0051fc20,?ClearAIMessageSys@@YAXPAUAIMESSAGESYS@@@Z,53,void __cdecl (AIMESSAGESYS *)
+0x0051fc60,?CheckAIMessage@@YAPAUAIMESSAGE@@PAUAIMESSAGESYS@@PADPAU1@@Z,152,"AIMESSAGE *__cdecl (AIMESSAGESYS *, char *, AIMESSAGE *)"
+0x0051fd00,?QueryAIMessage@@YAPAUAIMESSAGE@@PAUAIMESSAGESYS@@PAU1@@Z,45,"AIMESSAGE *__cdecl (AIMESSAGESYS *, AIMESSAGE *)"
+0x0051fd30,?RemoveAIMessage@@YAXPAUAIMESSAGESYS@@PADPAUAIMESSAGE@@@Z,130,"void __cdecl (AIMESSAGESYS *, char *, AIMESSAGE *)"
+0x0051fdc0,?FindLocalAIMessage@@YAPAUAILOCALMESSAGE@@PAUAISCRIPTPROCESS@@PAD@Z,54,"AILOCALMESSAGE *__cdecl (AISCRIPTPROCESS *, char *)"
+0x0051fe00,?AddLocalAIMessage@@YAXPAUAISCRIPTPROCESS@@PAUAILOCALMESSAGE@@PAD@Z,60,"void __cdecl (AISCRIPTPROCESS *, AILOCALMESSAGE *, char *)"
+0x0051fe40,?QueryLocalAIMessage@@YAPAUAILOCALMESSAGE@@PAUAISCRIPTPROCESS@@PAU1@@Z,23,"AILOCALMESSAGE *__cdecl (AISCRIPTPROCESS *, AILOCALMESSAGE *)"
 0x0051fe60,_AILocatorSet_CheckLocatorsStillAssigned,137,"void __cdecl (AISYS *, AILOCATORSET *)"
 0x0051fef0,_AILocatorSet_AssignNearestLocator,400,"void __cdecl (AISYS *, AILOCATORSET *, APIOBJECT *, f32, NUVEC *, NUVEC *, f32, i32)"
 0x00520080,_AILocatorSet_AssignFurthestLocator,408,"void __cdecl (AISYS *, AILOCATORSET *, APIOBJECT *, f32, NUVEC *, NUVEC *, f32, i32)"
 0x00520220,_AILocatorSet_AssignRandomLocator,428,"void __cdecl (AISYS *, AILOCATORSET *, APIOBJECT *, f32, NUVEC *, f32, i32)"
-0x005203d0,_AISysGetPathColour,12,u32 __cdecl (i32)
-0x005203e0,_AISysGetPathColourCount,6,i32 __cdecl (void)
-0x005203f0,_InitFn_GameAISYSRebuildFromEditorData,10,"void __cdecl (void (__cdecl *)(AISYS *, VARIPTR *, VARIPTR *))"
-0x00520400,_InitFn_GameAISave,10,void __cdecl (void (__cdecl *)(AIPATHSYS *))
-0x00520410,_InitFn_AIPathNodeDeleted,10,void __cdecl (void (__cdecl *)(EDAIPATHNODE_s *))
-0x00520420,_InitFn_AIPathNodeMoved,10,void __cdecl (void (__cdecl *)(EDAIPATHNODE_s *))
-0x00520430,_InitFn_AIPathDeleted,10,void __cdecl (void (__cdecl *)(EDAIPATH_s *))
+0x005203d0,?AISysGetPathColour@@YAIH@Z,12,u32 __cdecl (i32)
+0x005203e0,?AISysGetPathColourCount@@YAHXZ,6,i32 __cdecl (void)
+0x005203f0,?InitFn_GameAISYSRebuildFromEditorData@@YAXP6AXPAUAISYS@@PATvariptr_u@@1@Z@Z,10,"void __cdecl (void (__cdecl *)(AISYS *, VARIPTR *, VARIPTR *))"
+0x00520400,?InitFn_GameAISave@@YAXP6AXPAUAIPATHSYS@@@Z@Z,10,void __cdecl (void (__cdecl *)(AIPATHSYS *))
+0x00520410,?InitFn_AIPathNodeDeleted@@YAXP6AXPAUEDAIPATHNODE_s@@@Z@Z,10,void __cdecl (void (__cdecl *)(EDAIPATHNODE_s *))
+0x00520420,?InitFn_AIPathNodeMoved@@YAXP6AXPAUEDAIPATHNODE_s@@@Z@Z,10,void __cdecl (void (__cdecl *)(EDAIPATHNODE_s *))
+0x00520430,?InitFn_AIPathDeleted@@YAXP6AXPAUEDAIPATH_s@@@Z@Z,10,void __cdecl (void (__cdecl *)(EDAIPATH_s *))
 0x520440,_InitFn_PreparingForSpecialMove,10,
 0x520450,_InitFn_MidSpecialMove,10,
 0x520460,_InitFn_GetNamedAPIObject,10,
 0x520470,_InitFn_GetAICreatureOrigin,10,
-0x520480,_aieditor_Register,96,
-0x5204e0,_AiEditorChangeMode,102,
-0x00520550,_aieditor_Enter,167,"void __cdecl (AISYS *, NUVEC *, void *, void *, char *, char *, char *)"
-0x520600,_NuSpecialFindByPlatformID,163,
-0x005206b0,_AISysSetPathCylinderCheck,16,void __cdecl (i32)
-0x005206c0,_aieditor_Render,787,"void __cdecl (f32, f32)"
-0x5209e0,_AIPathDirectionXZ,32,
-0x520a00,_AIOrientConnection,136,
-0x520a90,_FindAIDirectionedRandomPointOnNetwork2D,890,
-0x520e10,_areaEditorCreateArea,131,
-0x520ea0,_areaEditorDestroyArea,54,
-0x520ee0,_areaEditorSaveData,256,
-0x520fe0,_areaEditorFindHover,373,
-0x521160,_AiEditorRenameArea,146,
-0x521200,_areaEditor_cbCylinderToggle,40,
-0x521230,_AiEditorRenameAreaCancel,12,
-0x521240,_DrawAreaBox,1366,
-0x005217a0,_DrawAreaCylinder,87,"void __cdecl (NUVEC *, NUVEC *, i32)"
-0x521800,_areaEditorDrawAreas,274,
-0x521920,_areaEditor_Enter,165,
-0x005219d0,_AiEditorCreateLocator,95,EDLOCATOR_s * private EDI position / stack i32 direction
-0x521a30,_AiEditorCreateLocatorSet,84,
-0x521a90,_AiEditorDestroyLocatorSet,57,
-0x521ad0,_AiEditorRemoveLocatorFromSet,87,
-0x521b30,_AiEditorAddLocatorToSet,225,
-0x521c20,_AiEditorLocatorInSet,46,
-0x521c50,_locatorEditor_FindLocatorSet,85,
-0x521cb0,_locatorEditorSaveData,794,
-0x00521fd0,_locatorEditor_GetNearest,295,EDLOCATOR_s *__cdecl (i32)
+0x520480,?aieditor_Register@@YAHPADP6AXXZP6APAUeduimenu_s@@PAUFRAME_PAD@@@ZP6AXHHMM@Z1@Z,96,
+0x5204e0,?AiEditorChangeMode@@YAXH@Z,102,
+0x00520550,?aieditor_Enter@@YAXPAUAISYS@@PAUnuvec_s@@PAX2PAD33@Z,167,"void __cdecl (AISYS *, NUVEC *, void *, void *, char *, char *, char *)"
+0x520600,?NuSpecialFindByPlatformID@@YAHPAUNUGSCN_s@@PAUnuhspecial_s@@H@Z,163,
+0x005206b0,?AISysSetPathCylinderCheck@@YAXH@Z,16,void __cdecl (i32)
+0x005206c0,?aieditor_Render@@YAXMM@Z,787,"void __cdecl (f32, f32)"
+0x5209e0,?AIPathDirectionXZ@@YAXPAUnuvec_s@@00M@Z,32,
+0x520a00,?AIOrientConnection@@YAHPAPAUAIPATHNODE@@0PAUAIPACKET@@PAUAIPATHCNX@@PAUnuvec_s@@@Z,136,
+0x520a90,?FindAIDirectionedRandomPointOnNetwork2D@@YAXPAUAIPACKET@@PAUnuvec_s@@1MMH1@Z,890,
+0x520e10,?areaEditorCreateArea@@YAPAUEDAIAREA_s@@PAUnuvec_s@@0HH@Z,131,
+0x520ea0,?areaEditorDestroyArea@@YAXPAUEDAIAREA_s@@@Z,54,
+0x520ee0,?areaEditorSaveData@@YAXXZ,256,
+0x520fe0,?areaEditorFindHover@@YAPAUEDAIAREA_s@@H@Z,373,
+0x521160,?AiEditorRenameArea@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,146,
+0x521200,?areaEditor_cbCylinderToggle@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,40,
+0x521230,?AiEditorRenameAreaCancel@@YAXPAUeduimenu_s@@0@Z,12,
+0x521240,?DrawAreaBox@@YAXPAUnuvec_s@@0HH@Z,1366,
+0x005217a0,?DrawAreaCylinder@@YAXPAUnuvec_s@@0H@Z,87,"void __cdecl (NUVEC *, NUVEC *, i32)"
+0x521800,?areaEditorDrawAreas@@YAXXZ,274,
+0x521920,?areaEditor_Enter@@YAXXZ,165,
+0x005219d0,?AiEditorCreateLocator@@YAPAUEDLOCATOR_s@@PBUnuvec_s@@H@Z,95,EDLOCATOR_s * private EDI position / stack i32 direction
+0x521a30,?AiEditorCreateLocatorSet@@YAPAUEDLOCATORSET_s@@XZ,84,
+0x521a90,?AiEditorDestroyLocatorSet@@YAXPAUEDLOCATORSET_s@@@Z,57,
+0x521ad0,?AiEditorRemoveLocatorFromSet@@YAHPAUEDLOCATORSET_s@@PAUEDLOCATOR_s@@@Z,87,
+0x521b30,?AiEditorAddLocatorToSet@@YAHPAUEDLOCATORSET_s@@PAUEDLOCATOR_s@@1@Z,225,
+0x521c20,?AiEditorLocatorInSet@@YAHPAUEDLOCATORSET_s@@PAUEDLOCATOR_s@@@Z,46,
+0x521c50,?locatorEditor_FindLocatorSet@@YAPAUEDLOCATORSET_s@@PAD@Z,85,
+0x521cb0,?locatorEditorSaveData@@YAXPAUAIPATHSYS@@@Z,794,
+0x00521fd0,?locatorEditor_GetNearest@@YAPAUEDLOCATOR_s@@H@Z,295,EDLOCATOR_s *__cdecl (i32)
 0x522100,_locatorEditor_PathNodeMoved,387,void __cdecl (EDAIPATHNODE_s *)
-0x522290,_AiEditorRenameLocator,146,
-0x522330,_AiEditorRenameLocatorCancel,12,
-0x522340,_AiEditorRenameLocatorSet,178,
-0x522400,_AiEditorSetPendingLocatorName,67,
+0x522290,?AiEditorRenameLocator@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,146,
+0x522330,?AiEditorRenameLocatorCancel@@YAXPAUeduimenu_s@@0@Z,12,
+0x522340,?AiEditorRenameLocatorSet@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,178,
+0x522400,?AiEditorSetPendingLocatorName@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,67,
 0x522450,_locatorEditor_cbCancelSelectLocatorSet,12,
-0x00522460,_AiEditorNextLocatorInSet,59,EDLOCATOR_s * private EDX set / ESI current
-0x005224a0,_AiEditorPrevLocatorInSet,84,EDLOCATOR_s * private ESI set / EDX current
+0x00522460,?AiEditorNextLocatorInSet@@YAPAUEDLOCATOR_s@@PAUEDLOCATORSET_s@@PAU1@@Z,59,EDLOCATOR_s * private EDX set / ESI current
+0x005224a0,?AiEditorPrevLocatorInSet@@YAPAUEDLOCATOR_s@@PAUEDLOCATORSET_s@@PAU1@@Z,84,EDLOCATOR_s * private ESI set / EDX current
 0x522500,_DrawLocator,430,
-0x5226b0,_locatorEditorDrawLocators,428,
-0x00522860,_aieditor_ClearAllPathCnxTypes,31,void __cdecl (void)
-0x522880,_aieditor_RegisterPathCnxType,150,
-0x00522920,_pathEditorAllocPath,71,EDAIPATH_s *__cdecl (void)
-0x522970,_pathEditor_CreateNode,140,
-0x522a00,_pathEditor_GetNearestNode,280,
-0x522b20,_AiEditorSetCameraPos,64,
-0x522b60,_pathEditor_GetNearestPathNode,202,
-0x522c30,_pathEditor_SelectNearestPath,80,
-0x522c80,_pathEditor_GetNearestRuntimeNode,151,
-0x522d20,_pathEditor_FindConnection,42,
-0x522d50,_pathEditor_ConnectNodes,108,
-0x522dc0,_pathEditor_DisconnectNodes,99,
-0x522e30,_AiPathDrawSolidEdge,1000,
-0x523220,_AiPathDrawWireEdge,893,
-0x5235a0,_AiPathDrawCross,157,
-0x523640,_pathEditorDrawNode,137,
-0x5236d0,_pathEditorDrawConnectionInfo,1387,
-0x523c40,_pathEditorDrawPath,1343,
-0x524180,_fun_00524180,1,
-0x524190,_pathEditorDrawPaths,273,
-0x5242b0,_pathEditor_CalcNodeIXs,106,
-0x524320,_pathEditor_UpdateNodesOnPlatforms,142,
-0x5243b0,_TestPointPathCheck,516,
-0x5245c0,_TestPointWithinPathCheck,582,"static compiler-private i32 (NUVEC *, EDAIPATHNODE_s *, EDAIPATHNODE_s *, f32 *, f32 *, i32 *, f32)"
-0x524810,_pathEditor_QuickOnPathCheck,228,"void __cdecl (NUVEC *, EDAIPATHCHECK_s *, EDAIPATHCHECK_s *)"
-0x524900,_pathEditor_OnPathCheck,506,"void __cdecl (NUVEC *, EDAIPATHCHECK_s *, EDAIPATH_s *, f32)"
-0x524b00,_pathEditor_GetPath,98,
-0x524b70,_pathEditorDrawRoute,317,
-0x524cb0,_pathEditorCalcRouteIterator,306,
-0x524df0,_pathEditorCalculateDistanceTable,306,
-0x524f30,_pathEditorPopulateRouteMatrix,325,
-0x525080,_pathEditorSaveData,1558,
+0x5226b0,?locatorEditorDrawLocators@@YAXXZ,428,
+0x00522860,?aieditor_ClearAllPathCnxTypes@@YAXXZ,31,void __cdecl (void)
+0x522880,?aieditor_RegisterPathCnxType@@YAXPBDIP6AXPAUnuvec_s@@M1IH@ZI@Z,150,
+0x00522920,?pathEditorAllocPath@@YAPAUEDAIPATH_s@@XZ,71,EDAIPATH_s *__cdecl (void)
+0x522970,?pathEditor_CreateNode@@YAPAUEDAIPATHNODE_s@@PAUEDAIPATH_s@@@Z,140,
+0x522a00,?pathEditor_GetNearestNode@@YAPAUEDAIPATHNODE_s@@PAUEDAIPATH_s@@H@Z,280,
+0x522b20,?AiEditorSetCameraPos@@YAXPAUnuvec_s@@H@Z,64,
+0x522b60,?pathEditor_GetNearestPathNode@@YAPAUEDAIPATHNODE_s@@PAPAUEDAIPATH_s@@HPAU2@@Z,202,
+0x522c30,?pathEditor_SelectNearestPath@@YAXXZ,80,
+0x522c80,?pathEditor_GetNearestRuntimeNode@@YAHPAUAIPATH@@@Z,151,
+0x522d20,?pathEditor_FindConnection@@YAPAUEDAIPATHCNX_s@@PAUEDAIPATHNODE_s@@0@Z,42,
+0x522d50,?pathEditor_ConnectNodes@@YAHPAUEDAIPATHNODE_s@@0@Z,108,
+0x522dc0,?pathEditor_DisconnectNodes@@YAHPAUEDAIPATHNODE_s@@0@Z,99,
+0x522e30,?AiPathDrawSolidEdge@@YAXPAUEDAIPATHNODE_s@@0I@Z,1000,
+0x523220,?AiPathDrawWireEdge@@YAXPAUEDAIPATHNODE_s@@0I@Z,893,
+0x5235a0,?AiPathDrawCross@@YAXPAUnuvec_s@@MI@Z,157,
+0x523640,?pathEditorDrawNode@@YAXPAUnuvec_s@@MMMIHHH@Z,137,
+0x5236d0,?pathEditorDrawConnectionInfo@@YAXPAUnuvec_s@@M0IH@Z,1387,
+0x523c40,?pathEditorDrawPath@@YAXPAUEDAIPATH_s@@H@Z,1343,
+0x524180,?fun_00524180@@YAXXZ,1,
+0x524190,?pathEditorDrawPaths@@YAXXZ,273,
+0x5242b0,?pathEditor_CalcNodeIXs@@YAXXZ,106,
+0x524320,?pathEditor_UpdateNodesOnPlatforms@@YAXXZ,142,
+0x5243b0,?TestPointPathCheck@@YAXPAUnuvec_s@@PAUEDAIPATHNODE_s@@1PAM2PAHM@Z,516,
+0x5245c0,?TestPointWithinPathCheck@@YAHPAUnuvec_s@@PAUEDAIPATHNODE_s@@1PAM2PAHM@Z,582,"static compiler-private i32 (NUVEC *, EDAIPATHNODE_s *, EDAIPATHNODE_s *, f32 *, f32 *, i32 *, f32)"
+0x524810,?pathEditor_QuickOnPathCheck@@YAXPAUnuvec_s@@PAUEDAIPATHCHECK_s@@1@Z,228,"void __cdecl (NUVEC *, EDAIPATHCHECK_s *, EDAIPATHCHECK_s *)"
+0x524900,?pathEditor_OnPathCheck@@YAXPAUnuvec_s@@PAUEDAIPATHCHECK_s@@PAUEDAIPATH_s@@M@Z,506,"void __cdecl (NUVEC *, EDAIPATHCHECK_s *, EDAIPATH_s *, f32)"
+0x524b00,?pathEditor_GetPath@@YAPAUEDAIPATH_s@@PAD@Z,98,
+0x524b70,?pathEditorDrawRoute@@YAXXZ,317,
+0x524cb0,?pathEditorCalcRouteIterator@@YAXPAUAIPATH@@PAMPAEHHMH@Z,306,
+0x524df0,?pathEditorCalculateDistanceTable@@YAPAPAMPAUAIPATH@@HPATvariptr_u@@1@Z,306,
+0x524f30,?pathEditorPopulateRouteMatrix@@YAXPAUAIPATH@@HPAPAMPAPAE@Z,325,
+0x525080,?pathEditorSaveData@@YAXPAUAIPATHSYS@@@Z,1558,
 0x5256a0,_pathEditor_cbCancelSelectMenu,12,
-0x5256b0,_AiEditorRenamePath,146,
-0x525750,_AiEditorRenamePathCancel,12,
-0x525760,_pathEditor_cbRenamePathMenu,208,
-0x525830,_AiEditorRenameNode,185,
-0x5258f0,_AiEditorRenameNodeCancel,12,
-0x525900,_pathEditor_cbRenameNodeMenu,209,
-0x5259e0,_pathEditor_cbDrawWallsplinesToggle,32,
-0x525a00,_pathEditor_cbCnxFlagsToggle,170,
-0x525ab0,_pathEditor_cbNodeFlagsToggle,117,
-0x525b30,_pathEditor_AllocSharedNode,71,
-0x525b80,_pathEditor_DestroySharedNode,197,
-0x525c50,_pathEditor_ReleaseSharedNode,48,
-0x525c80,_pathEditor_SetSharedNode,42,
-0x525cb0,_pathEditor_Enter,1696,
-0x526350,_AiEditorRenameRoute,134,
-0x5263e0,_AiEditorRenameRouteCancel,12,
-0x5263f0,_routeEditor_cbRenameRouteMenu,209,
-0x5264d0,_AiEditorRouteUsersCancel,12,
-0x5264e0,_AiEditorSetRouteUsers,114,
-0x526560,_routeEditor_cbRouteUsers,327,
-0x5266b0,_routeEditor_AddToRoute,333,
-0x526800,_pathEditorCreateSpecialRouteData,2382,
-0x527150,_AiEditorClearMainMenu,37,
-0x527180,_aieditor_cbDrawAllToggle,28,
-0x5271a0,_AiEditorDisplayBit4,29,
-0x5271c0,_aieditor_cbSolidPathDisplayToggle,32,
-0x5271e0,_AiEditorDisplayBit8,30,
-0x527200,_AiEditorDisplayBit6,29,
-0x527220,_aieditor_cbShowCreaturesToggle,32,
-0x527240,_aieditor_cbShowCreaturesSetToggle,32,
-0x527260,_AiEditorModeCancel,12,
-0x527270,_AiEditorModeSelect,63,
-0x5272b0,_AiEditorModeMenu,161,
-0x527360,_AiEditorMessageCloseMenu,37,
-0x527390,_AiEditorSaveCloseSelection,37,
-0x5273c0,_AiEditorCameraToPlayer,72,
-0x00527410,_InitFn_AIEditorMovePlayers,10,void __cdecl (void (__cdecl *)(NUVEC *))
-0x527420,_AiEditorMovePlayers,60,
-0x527460,_aieditor_AddMessage,135,
-0x5274f0,_CreateAntinode,240,
-0x5275e0,_AiEditorFreeAntinode,54,
-0x527620,_antinodeEditor_AntinodeMoved,185,
-0x5276e0,_AiEditorAntinodeGameFlags,83,
-0x527740,_antinodeEditor_UpdateAntiNodesOnPlatforms,176,
-0x5277f0,_AiEditorAntinodeTypeCancel,12,
-0x527800,_AiEditorAntinodeTypeSetter,123,
-0x527880,_AiEditorAntinodeTypeMenu,210,
-0x527960,_antinodeEditor_InsideEllipse,358,
-0x527ad0,_antinodeEditor_InsideRectangle,238,
-0x527bc0,_antinodeEditor_GetNearestAntinode,370,EDANTINODE_s *__cdecl (i32)
-0x527d40,_AiEditorDeleteAntinodeCancel,37,
-0x527d70,_AiEditorDeleteAntinodeAnswer,98,
-0x527de0,_antinodeEditor_DeleteAntinodeMenu,153,
-0x00527e80,_antinodeEditorDrawOne,394,
-0x00528010,_antinodeEditorDrawAntinodes,226,void __cdecl(void)
-0x528100,_antinodeEditor_Enter,257,
-0x528210,_antinodeEditorSaveData,567,
-0x528450,_CreateCreature,350,
-0x5285b0,_creatureEditorDestroyCreature,57,
-0x5285f0,_creatureEditorSaveData,1273,
-0x528af0,_creatureEditor_IsSelectable,53,
-0x00528b30,_creatureEditor_GetNearest,451,AI_EDITOR_CREATURE_SAVE_PC *__cdecl (i32)
-0x528d00,_AiEditorRespawnCancelMenu,12,
-0x528d10,_AiEditorSetActivation,25,
-0x528d30,_AiEditorSetAreaActivation,119,
-0x528db0,_AiEditorActivationDifficulty,67,
-0x528e00,_creatureEditor_cbActivationMenu,464,
-0x528fd0,_AiEditorRespawnMinCount,122,
-0x529050,_AiEditorRespawnMaxCount,122,
-0x5290d0,_AiEditorRespawnMinTime,116,
-0x529150,_AiEditorRespawnMaxTime,116,
-0x005291d0,_creatureEditor_cb_stagger_start,34,"void __cdecl (eduimenu_s *, eduiitem_s *, u32)"
-0x529200,_creatureEditor_cb_assigntoset,64,
-0x529240,_AiEditorSetRespawnLocator,122,
-0x5292c0,_AiEditorSelectRespawnLocator,261,
-0x5293d0,_creatureEditor_cbRespawnMenu,502,
-0x5295d0,_AiEditorViewDistance,116,
-0x529650,_AiEditorHearDistance,116,
-0x5296d0,_AiEditorMaxViewHeight,34,
-0x529700,_AiEditorMinViewHeight,36,
-0x529730,_creatureEditor_cbVisionMenu,397,
-0x5298c0,_creatureEditor_cbSetType,313,
-0x529a00,_creatureEditor_cbSelectType,195,"void __cdecl (eduimenu_s *, eduiitem_s *, u32)"
-0x529ad0,_aieditor_SetCurrentScript,218,"void __cdecl (char *, EDAICREATURE_s *)"
-0x529bb0,_creatureEditor_cbSetScript,209,
-0x529c90,_creatureEditor_cbSelectScript,223,
-0x529d70,_AiEditorSetTriggerArea,122,
-0x529df0,_creatureEditor_cbSelectTriggerArea,290,
-0x529f20,_AiEditorSetLocator,130,
-0x529fb0,_AiEditorSelectLocatorMenu,271,
-0x52a0c0,_AiEditorRenameCreature,146,
-0x52a160,_creatureEditor_cbRenameCreatureMenu,192,
-0x52a220,_creatureEditor_cbDeleteCreature,98,
-0x52a290,_pathEditor_cbCancelDeleteCreatureMenu,37,
-0x52a2c0,_creatureEditor_cbFlagsToggle,45,
+0x5256b0,?AiEditorRenamePath@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,146,
+0x525750,?AiEditorRenamePathCancel@@YAXPAUeduimenu_s@@0@Z,12,
+0x525760,?pathEditor_cbRenamePathMenu@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,208,
+0x525830,?AiEditorRenameNode@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,185,
+0x5258f0,?AiEditorRenameNodeCancel@@YAXPAUeduimenu_s@@0@Z,12,
+0x525900,?pathEditor_cbRenameNodeMenu@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,209,
+0x5259e0,?pathEditor_cbDrawWallsplinesToggle@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,32,
+0x525a00,?pathEditor_cbCnxFlagsToggle@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,170,
+0x525ab0,?pathEditor_cbNodeFlagsToggle@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,117,
+0x525b30,?pathEditor_AllocSharedNode@@YAPAUEDAISHAREDPATHNODE_s@@XZ,71,
+0x525b80,?pathEditor_DestroySharedNode@@YAXPAUEDAISHAREDPATHNODE_s@@@Z,197,
+0x525c50,?pathEditor_ReleaseSharedNode@@YAXPAUEDAIPATHNODE_s@@@Z,48,
+0x525c80,?pathEditor_SetSharedNode@@YAXPAUEDAIPATHNODE_s@@PAUEDAISHAREDPATHNODE_s@@@Z,42,
+0x525cb0,?pathEditor_Enter@@YAXXZ,1696,
+0x526350,?AiEditorRenameRoute@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,134,
+0x5263e0,?AiEditorRenameRouteCancel@@YAXPAUeduimenu_s@@0@Z,12,
+0x5263f0,?routeEditor_cbRenameRouteMenu@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,209,
+0x5264d0,?AiEditorRouteUsersCancel@@YAXPAUeduimenu_s@@0@Z,12,
+0x5264e0,?AiEditorSetRouteUsers@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,114,
+0x526560,?routeEditor_cbRouteUsers@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,327,
+0x5266b0,?routeEditor_AddToRoute@@YAHPAUEDAIPATHNODE_s@@0@Z,333,
+0x526800,?pathEditorCreateSpecialRouteData@@YAXPAUAIPATH@@PAUEDAIPATH_s@@PATvariptr_u@@2@Z,2382,
+0x527150,?AiEditorClearMainMenu@@YAXXZ,37,
+0x527180,?aieditor_cbDrawAllToggle@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,28,
+0x5271a0,?AiEditorDisplayBit4@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,29,
+0x5271c0,?aieditor_cbSolidPathDisplayToggle@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,32,
+0x5271e0,?AiEditorDisplayBit8@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,30,
+0x527200,?AiEditorDisplayBit6@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,29,
+0x527220,?aieditor_cbShowCreaturesToggle@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,32,
+0x527240,?aieditor_cbShowCreaturesSetToggle@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,32,
+0x527260,?AiEditorModeCancel@@YAXPAUeduimenu_s@@0@Z,12,
+0x527270,?AiEditorModeSelect@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,63,
+0x5272b0,?AiEditorModeMenu@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,161,
+0x527360,?AiEditorMessageCloseMenu@@YAXPAUeduimenu_s@@0@Z,37,
+0x527390,?AiEditorSaveCloseSelection@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,37,
+0x5273c0,?AiEditorCameraToPlayer@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,72,
+0x00527410,?InitFn_AIEditorMovePlayers@@YAXP6AXPAUnuvec_s@@@Z@Z,10,void __cdecl (void (__cdecl *)(NUVEC *))
+0x527420,?AiEditorMovePlayers@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,60,
+0x527460,?aieditor_AddMessage@@YAPAUeduimenu_s@@PAD0@Z,135,
+0x5274f0,?CreateAntinode@@YAPAUEDANTINODE_s@@PAUnuvec_s@@@Z,240,
+0x5275e0,?AiEditorFreeAntinode@@YAXPAUEDANTINODE_s@@@Z,54,
+0x527620,?antinodeEditor_AntinodeMoved@@YAXPAUEDANTINODE_s@@@Z,185,
+0x5276e0,?AiEditorAntinodeGameFlags@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,83,
+0x527740,?antinodeEditor_UpdateAntiNodesOnPlatforms@@YAXXZ,176,
+0x5277f0,?AiEditorAntinodeTypeCancel@@YAXPAUeduimenu_s@@0@Z,12,
+0x527800,?AiEditorAntinodeTypeSetter@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,123,
+0x527880,?AiEditorAntinodeTypeMenu@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,210,
+0x527960,?antinodeEditor_InsideEllipse@@YAHPAUEDANTINODE_s@@PAUnuvec_s@@@Z,358,
+0x527ad0,?antinodeEditor_InsideRectangle@@YAHPAUEDANTINODE_s@@PAUnuvec_s@@@Z,238,
+0x527bc0,?antinodeEditor_GetNearestAntinode@@YAPAUEDANTINODE_s@@H@Z,370,EDANTINODE_s *__cdecl (i32)
+0x527d40,?AiEditorDeleteAntinodeCancel@@YAXPAUeduimenu_s@@0@Z,37,
+0x527d70,?AiEditorDeleteAntinodeAnswer@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,98,
+0x527de0,?antinodeEditor_DeleteAntinodeMenu@@YAPAUeduimenu_s@@XZ,153,
+0x00527e80,?antinodeEditorDrawOne@@YAXPAUEDANTINODE_s@@HIH@Z,394,
+0x00528010,?antinodeEditorDrawAntinodes@@YAXXZ,226,void __cdecl(void)
+0x528100,?antinodeEditor_Enter@@YAXXZ,257,
+0x528210,?antinodeEditorSaveData@@YAXXZ,567,
+0x528450,?CreateCreature@@YAPAUEDAICREATURE_s@@HPAUnuvec_s@@H@Z,350,
+0x5285b0,?creatureEditorDestroyCreature@@YAXPAUEDAICREATURE_s@@@Z,57,
+0x5285f0,?creatureEditorSaveData@@YAXPAUAIPATHSYS@@@Z,1273,
+0x528af0,?creatureEditor_IsSelectable@@YAHPAUEDAICREATURE_s@@@Z,53,
+0x00528b30,?creatureEditor_GetNearest@@YAPAUEDAICREATURE_s@@H@Z,451,AI_EDITOR_CREATURE_SAVE_PC *__cdecl (i32)
+0x528d00,?AiEditorRespawnCancelMenu@@YAXPAUeduimenu_s@@0@Z,12,
+0x528d10,?AiEditorSetActivation@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,25,
+0x528d30,?AiEditorSetAreaActivation@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,119,
+0x528db0,?AiEditorActivationDifficulty@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,67,
+0x528e00,?creatureEditor_cbActivationMenu@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,464,
+0x528fd0,?AiEditorRespawnMinCount@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,122,
+0x529050,?AiEditorRespawnMaxCount@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,122,
+0x5290d0,?AiEditorRespawnMinTime@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,116,
+0x529150,?AiEditorRespawnMaxTime@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,116,
+0x005291d0,?creatureEditor_cb_stagger_start@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,34,"void __cdecl (eduimenu_s *, eduiitem_s *, u32)"
+0x529200,?creatureEditor_cb_assigntoset@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,64,
+0x529240,?AiEditorSetRespawnLocator@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,122,
+0x5292c0,?AiEditorSelectRespawnLocator@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,261,
+0x5293d0,?creatureEditor_cbRespawnMenu@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,502,
+0x5295d0,?AiEditorViewDistance@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,116,
+0x529650,?AiEditorHearDistance@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,116,
+0x5296d0,?AiEditorMaxViewHeight@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,34,
+0x529700,?AiEditorMinViewHeight@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,36,
+0x529730,?creatureEditor_cbVisionMenu@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,397,
+0x5298c0,?creatureEditor_cbSetType@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,313,
+0x529a00,?creatureEditor_cbSelectType@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,195,"void __cdecl (eduimenu_s *, eduiitem_s *, u32)"
+0x529ad0,?aieditor_SetCurrentScript@@YAXPADPAUEDAICREATURE_s@@@Z,218,"void __cdecl (char *, EDAICREATURE_s *)"
+0x529bb0,?creatureEditor_cbSetScript@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,209,
+0x529c90,?creatureEditor_cbSelectScript@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,223,
+0x529d70,?AiEditorSetTriggerArea@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,122,
+0x529df0,?creatureEditor_cbSelectTriggerArea@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,290,
+0x529f20,?AiEditorSetLocator@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,130,
+0x529fb0,?AiEditorSelectLocatorMenu@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,271,
+0x52a0c0,?AiEditorRenameCreature@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,146,
+0x52a160,?creatureEditor_cbRenameCreatureMenu@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,192,
+0x52a220,?creatureEditor_cbDeleteCreature@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,98,
+0x52a290,?pathEditor_cbCancelDeleteCreatureMenu@@YAXPAUeduimenu_s@@0@Z,37,
+0x52a2c0,?creatureEditor_cbFlagsToggle@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,45,
 0x52a2f0,_creatureEditor_PathNodeMoved,446,void __cdecl (EDAIPATHNODE_s *)
-0x52a4b0,_creatureEditor_PathNodeDeleted,212,"void __cdecl (EDAIPATHNODE_s *)"
-0x52a590,_creatureEditor_PathDeleted,146,"void __cdecl (EDAIPATH_s *)"
-0x52a630,_creatureEditor_CalculatePos,224,
-0x52a710,_creatureEditor_Updated,76,
-0x52a760,_creatureEditor_RenderAllCreatures,389,
-0x52a8f0,_creatureEditor_Render,1318,
-0x52ae20,_creatureEditor_Enter,1369,
-0x0052b380,_AITerrInit,1,void __cdecl (void)
-0x0052b390,_AITerrShadow,55,"f32 __cdecl (NUVEC *, f32, f32, i32)"
-0x0052b3d0,_AITerrShadowOnPlatform,18,i32 __cdecl (void)
+0x52a4b0,?creatureEditor_PathNodeDeleted@@YAXPAUEDAIPATHNODE_s@@@Z,212,"void __cdecl (EDAIPATHNODE_s *)"
+0x52a590,?creatureEditor_PathDeleted@@YAXPAUEDAIPATH_s@@@Z,146,"void __cdecl (EDAIPATH_s *)"
+0x52a630,?creatureEditor_CalculatePos@@YAHPAUEDAICREATURE_s@@HPAUnuvec_s@@H@Z,224,
+0x52a710,?creatureEditor_Updated@@YAXPAUEDAICREATURE_s@@@Z,76,
+0x52a760,?creatureEditor_RenderAllCreatures@@YAXXZ,389,
+0x52a8f0,?creatureEditor_Render@@YAXHHMM@Z,1318,
+0x52ae20,?creatureEditor_Enter@@YAXXZ,1369,
+0x0052b380,?AITerrInit@@YAXXZ,1,void __cdecl (void)
+0x0052b390,?AITerrShadow@@YAMPAUnuvec_s@@MMH@Z,55,"f32 __cdecl (NUVEC *, f32, f32, i32)"
+0x0052b3d0,?AITerrShadowOnPlatform@@YAHXZ,18,i32 __cdecl (void)
 0x0052b3f0,_xConditions,1476,void __cdecl (NUFPAR *)
 0x0052b9c0,_xActions,749,void __cdecl (NUFPAR *)
 0x52bcb0,_AIScriptOpenPakFileParse,308,"void __cdecl(AISCRIPT **, void *, char *, char *, VARIPTR *, VARIPTR *)"
@@ -4282,149 +4282,149 @@ address,symbol,size,ctype
 0x0052bec0,_xActionMacro,178,void __cdecl (NUFPAR *)
 0x0052bf80,_xInclude,114,void __cdecl (NUFPAR *)
 0x0052c000,_xRefScript,794,void __cdecl (NUFPAR *)
-0x52c320,_AIScriptLoadPakFile,328,
+0x52c320,?AIScriptLoadPakFile@@YAPAUAISCRIPT@@PAXPAD1PATvariptr_u@@2@Z,328,
 0x0052c470,_AIScriptLoadAllPakFile,607,"void __cdecl (void *, char *, VARIPTR *, VARIPTR *, AISYS *)"
 0x52c6d0,_AIScriptLoadAll,190,"void __cdecl(char *, VARIPTR *, VARIPTR *, AISYS *)"
 0x0052c790,_AIScriptSetBaseScriptStateByName,103,"i32 __cdecl (AISCRIPTPROCESS *, char *)"
-0x0052c800,_AIScriptFillRemainingComplexOperands,114,
-0x0052c880,_AIScriptProcessStateConditions,612,
-0x0052caf0,_AIScriptProcessReferences,401,
+0x0052c800,?AIScriptFillRemainingComplexOperands@@YAXPAUnulisthdr_s@@PAUAIPACKET@@PAUAISCRIPTPROCESS@@PAUAICONDITION@@H@Z,114,
+0x0052c880,?AIScriptProcessStateConditions@@YAPAUAICONDITION@@PAUAISYS@@PAUnulisthdr_s@@PAUAIPACKET@@PAUAISCRIPTPROCESS@@H@Z,612,
+0x0052caf0,?AIScriptProcessReferences@@YAHPAUAISYS@@PAUAIPACKET@@PAUAISCRIPTPROCESS@@@Z,401,
 0x0052cc90,_AIScriptProcess,989,"void __cdecl (AISYS *, APIOBJECT *, AIPACKET *, AISCRIPTPROCESS *, f32)"
-0x52d070,_Condition_LocatorRangeInit,26,"void *__cdecl(AISYS *,char *,AISCRIPT *)"
-0x52d090,_Condition_CurrentLocatorIsInit,26,
-0x52d0b0,_Condition_InTriggerAreaInit,26,
-0x52d0d0,_Condition_InLevelNodeInit,47,
-0x52d100,_Condition_PlayerInLevelNodeInit,47,
-0x52d130,_Condition_NodeRangeInit,47,
-0x52d160,_Condition_PlayerInTriggerAreaInit,26,
-0x52d180,_Condition_BaddyInTriggerAreaInit,26,
-0x52d1a0,_Condition_GoodyInTriggerAreaInit,26,
-0x52d1c0,_Condition_OpponentInTriggerAreaInit,26,
-0x52d1e0,_Condition_OpponentToLocatorInit,26,
-0x52d200,_Condition_PlayerToLocatorInit,26,
-0x52d220,_Action_FaceLocator,240,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
-0x52d310,_Action_SetLocator,506,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
-0x52d510,_Action_SetRespawnLocator,224,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
-0x52d5f0,_AIPathCnxSetTemporaryBlock,192,"void __cdecl (AIPATH *, char *, char *, i32)"
-0x52d6b0,_Action_BlockPath,269,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
-0x52d7c0,_Action_PathConnectionMaxLength,298,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
-0x52d8f0,_Action_PathConnectionObstacle,199,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
-0x52d9c0,_Action_SetInterrupt,353,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
-0x52db30,_Action_ClearInterrupt,189,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
-0x52dbf0,_Action_NotifyStateChange,106,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
-0x52dc60,_AISysLoadPrivate,3001,
+0x52d070,?Condition_LocatorRangeInit@@YAPAXPAUAISYS@@PADPAUAISCRIPT@@@Z,26,"void *__cdecl(AISYS *,char *,AISCRIPT *)"
+0x52d090,?Condition_CurrentLocatorIsInit@@YAPAXPAUAISYS@@PADPAUAISCRIPT@@@Z,26,
+0x52d0b0,?Condition_InTriggerAreaInit@@YAPAXPAUAISYS@@PADPAUAISCRIPT@@@Z,26,
+0x52d0d0,?Condition_InLevelNodeInit@@YAPAXPAUAISYS@@PADPAUAISCRIPT@@@Z,47,
+0x52d100,?Condition_PlayerInLevelNodeInit@@YAPAXPAUAISYS@@PADPAUAISCRIPT@@@Z,47,
+0x52d130,?Condition_NodeRangeInit@@YAPAXPAUAISYS@@PADPAUAISCRIPT@@@Z,47,
+0x52d160,?Condition_PlayerInTriggerAreaInit@@YAPAXPAUAISYS@@PADPAUAISCRIPT@@@Z,26,
+0x52d180,?Condition_BaddyInTriggerAreaInit@@YAPAXPAUAISYS@@PADPAUAISCRIPT@@@Z,26,
+0x52d1a0,?Condition_GoodyInTriggerAreaInit@@YAPAXPAUAISYS@@PADPAUAISCRIPT@@@Z,26,
+0x52d1c0,?Condition_OpponentInTriggerAreaInit@@YAPAXPAUAISYS@@PADPAUAISCRIPT@@@Z,26,
+0x52d1e0,?Condition_OpponentToLocatorInit@@YAPAXPAUAISYS@@PADPAUAISCRIPT@@@Z,26,
+0x52d200,?Condition_PlayerToLocatorInit@@YAPAXPAUAISYS@@PADPAUAISCRIPT@@@Z,26,
+0x52d220,?Action_FaceLocator@@YAHPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PAPADHHM@Z,240,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
+0x52d310,?Action_SetLocator@@YAHPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PAPADHHM@Z,506,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
+0x52d510,?Action_SetRespawnLocator@@YAHPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PAPADHHM@Z,224,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
+0x52d5f0,?AIPathCnxSetTemporaryBlock@@YAXPAUAIPATH@@PAD1H@Z,192,"void __cdecl (AIPATH *, char *, char *, i32)"
+0x52d6b0,?Action_BlockPath@@YAHPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PAPADHHM@Z,269,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
+0x52d7c0,?Action_PathConnectionMaxLength@@YAHPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PAPADHHM@Z,298,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
+0x52d8f0,?Action_PathConnectionObstacle@@YAHPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PAPADHHM@Z,199,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
+0x52d9c0,?Action_SetInterrupt@@YAHPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PAPADHHM@Z,353,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
+0x52db30,?Action_ClearInterrupt@@YAHPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PAPADHHM@Z,189,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
+0x52dbf0,?Action_NotifyStateChange@@YAHPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PAPADHHM@Z,106,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
+0x52dc60,?AISysLoadPrivate@@YAPAUAISYS@@PAXPAUNUGSCN_s@@PADPATvariptr_u@@3H222@Z,3001,
 0x52e820,_AISysLoadEx,250,"AISYS*__cdecl(VARIPTR*,VARIPTR*,i32,NUGSCN*,char*,char*,char*,char*)"
 0x52e920,_AISysLoad,45,"AISYS*__cdecl(VARIPTR*,VARIPTR*,i32,NUGSCN*,char*,char*,char*)"
-0x0052e950,_AISysDrawAntinode_Circle,46,"void __cdecl (AIANTINODE *, u32)"
-0x0052e980,_AISysDrawAntinode_Ellipse,59,"void __cdecl (AIANTINODE *, u32)"
-0x0052e9c0,_CharacterTestPathCnx,3645,
+0x0052e950,?AISysDrawAntinode_Circle@@YAXPAUAIANTINODE@@I@Z,46,"void __cdecl (AIANTINODE *, u32)"
+0x0052e980,?AISysDrawAntinode_Ellipse@@YAXPAUAIANTINODE@@I@Z,59,"void __cdecl (AIANTINODE *, u32)"
+0x0052e9c0,?CharacterTestPathCnx@@YAIPAUAISYS@@PAUAPIOBJECT@@PAUAIPACKET@@PAUAIPATHCNX@@HPAM@Z,3645,
 0x0052f800,_AISysGetCharacterPathPos,1147,"void __cdecl (AISYS *, APIOBJECT *, AIPACKET *, i32, i32)"
 0x0052fc80,_AISysGetPathPos,38,"void __cdecl (AISYS *, NUVEC *, AIPATHINFO *, AIPATH *, i32)"
 0x0052fcb0,_AIMoveInstruction,239,"void __cdecl (AIPACKET *, NUVEC *, f32, AIPATHINFO *, i32, f32)"
 0x0052fda0,_AIFormationFollow,401,void __cdecl (AIPACKET *)
 0x0052ff40,_AIRetreatFromDestination2,517,"void __cdecl (AISYS *, AIPACKET *, APIOBJECT *, i32)"
-0x00530150,_AIRetreatFromDestination,237,"void __cdecl (AISYS *, AIPACKET *, APIOBJECT *, i32)"
-0x00530240,_AISysCharacterMovement,464,"void __cdecl (AISYS *, AIPACKET *, APIOBJECT *, i32)"
-0x00530410,_CreateAIMessageSys,142,"AIMESSAGESYS *__cdecl (VARIPTR *, VARIPTR *, i32)"
-0x005304a0,_SetAIMessage,35,"void __cdecl (AIMESSAGESYS *, char *, f32, AIMESSAGE *)"
-0x005304d0,_GetAIMessage,34,"f32 __cdecl (AIMESSAGESYS *, char *, AIMESSAGE *)"
-0x00530500,_aieditor_Reset,42,void __cdecl (void)
-0x530530,_aieditor_Proc,1060,"i32 __cdecl (f32, FRAME_PAD *, f32, u32)"
-0x530960,_areaEditor_cbRenameAreaMenu,192,
-0x530a20,_areaEditor_cbDeleteArea,214,
-0x530b00,_areaEditor_cbCancelDeleteAreaMenu,37,
+0x00530150,?AIRetreatFromDestination@@YAXPAUAISYS@@PAUAIPACKET@@PAUAPIOBJECT@@H@Z,237,"void __cdecl (AISYS *, AIPACKET *, APIOBJECT *, i32)"
+0x00530240,?AISysCharacterMovement@@YAXPAUAISYS@@PAUAIPACKET@@PAUAPIOBJECT@@H@Z,464,"void __cdecl (AISYS *, AIPACKET *, APIOBJECT *, i32)"
+0x00530410,?CreateAIMessageSys@@YAPAUAIMESSAGESYS@@PATvariptr_u@@0H@Z,142,"AIMESSAGESYS *__cdecl (VARIPTR *, VARIPTR *, i32)"
+0x005304a0,?SetAIMessage@@YAXPAUAIMESSAGESYS@@PADMPAUAIMESSAGE@@@Z,35,"void __cdecl (AIMESSAGESYS *, char *, f32, AIMESSAGE *)"
+0x005304d0,?GetAIMessage@@YAMPAUAIMESSAGESYS@@PADPAUAIMESSAGE@@@Z,34,"f32 __cdecl (AIMESSAGESYS *, char *, AIMESSAGE *)"
+0x00530500,?aieditor_Reset@@YAXXZ,42,void __cdecl (void)
+0x530530,?aieditor_Proc@@YAHMPAUFRAME_PAD@@MI@Z,1060,"i32 __cdecl (f32, FRAME_PAD *, f32, u32)"
+0x530960,?areaEditor_cbRenameAreaMenu@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,192,
+0x530a20,?areaEditor_cbDeleteArea@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,214,
+0x530b00,?areaEditor_cbCancelDeleteAreaMenu@@YAXPAUeduimenu_s@@0@Z,37,
 0x530b30,_areaEditor_Render,672,
-0x530dd0,_AiEditorDestroyLocator,118,
-0x530e50,_locatorEditor_PathNodeDeleted,148,"void __cdecl (EDAIPATHNODE_s *)"
-0x530ef0,_locatorEditor_PathDeleted,101,"void __cdecl (EDAIPATH_s *)"
-0x530f60,_locatorEditor_cbRenameLocatorMenu,192,
-0x531020,_AiEditorDeleteLocatorSelection,176,
-0x5310d0,_AiEditorDeleteLocatorCancel,37,
-0x531100,_locatorEditor_cbCreateLocatorSet,236,
-0x5311f0,_locatorEditor_cbDeleteLocatorSet,257,
-0x531300,_locatorEditor_cbEmptyLocatorSet,276,
-0x531420,_AiEditorRenameLocatorSetCancel,37,
-0x531450,_locatorEditor_cbRenameLocatorSetMenu,192,
-0x531510,_locatorEditor_cbAddLocatorsByNameYesNo,496,
-0x531700,_locatorEditor_cbAddLocatorsByName,252,
+0x530dd0,?AiEditorDestroyLocator@@YAXPAUEDLOCATOR_s@@@Z,118,
+0x530e50,?locatorEditor_PathNodeDeleted@@YAXPAUEDAIPATHNODE_s@@@Z,148,"void __cdecl (EDAIPATHNODE_s *)"
+0x530ef0,?locatorEditor_PathDeleted@@YAXPAUEDAIPATH_s@@@Z,101,"void __cdecl (EDAIPATH_s *)"
+0x530f60,?locatorEditor_cbRenameLocatorMenu@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,192,
+0x531020,?AiEditorDeleteLocatorSelection@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,176,
+0x5310d0,?AiEditorDeleteLocatorCancel@@YAXPAUeduimenu_s@@0@Z,37,
+0x531100,?locatorEditor_cbCreateLocatorSet@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,236,
+0x5311f0,?locatorEditor_cbDeleteLocatorSet@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,257,
+0x531300,?locatorEditor_cbEmptyLocatorSet@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,276,
+0x531420,?AiEditorRenameLocatorSetCancel@@YAXPAUeduimenu_s@@0@Z,37,
+0x531450,?locatorEditor_cbRenameLocatorSetMenu@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,192,
+0x531510,?locatorEditor_cbAddLocatorsByNameYesNo@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,496,
+0x531700,?locatorEditor_cbAddLocatorsByName@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,252,
 0x531800,_locatorEditor_cbSetLocatorSet,280,
-0x531920,_locatorEditor_cbSelectLocatorSet,197,
-0x5319f0,_locatorEditor_Render,1276,
-0x531ef0,_locatorEditor_Enter,745,
-0x005321e0,_aieditor_RegisterDefaultPathCnxTypes,61,void __cdecl (void)
-0x532220,_pathEditor_DestroyNode,162,"void __cdecl (EDAIPATHNODE_s *, EDAIPATH_s *)"
-0x5322d0,_pathEditorCreateData,2941,
+0x531920,?locatorEditor_cbSelectLocatorSet@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,197,
+0x5319f0,?locatorEditor_Render@@YAXHHMM@Z,1276,
+0x531ef0,?locatorEditor_Enter@@YAXXZ,745,
+0x005321e0,?aieditor_RegisterDefaultPathCnxTypes@@YAXXZ,61,void __cdecl (void)
+0x532220,?pathEditor_DestroyNode@@YAXPAUEDAIPATHNODE_s@@PAUEDAIPATH_s@@@Z,162,"void __cdecl (EDAIPATHNODE_s *, EDAIPATH_s *)"
+0x5322d0,?pathEditorCreateData@@YAPAUAIPATHSYS@@PATvariptr_u@@0PAPAX1@Z,2941,
 0x532e50,_pathEditor_cbSetCurrentPath,219,
-0x532f30,_pathEditor_cbCreatePath,289,
-0x533060,_pathEditor_cbSelectPathMenu,158,"void __cdecl (eduimenu_s *, eduiitem_s *, u32)"
-0x533100,_pathEditor_cbSetShareNode,994,
-0x5334f0,_pathEditor_cbShareNodeMenu,369,
-0x533670,_pathEditor_cbDeletePathNode,143,
-0x533700,_pathEditor_cbCancelDeleteNodeMenu,37,
-0x533730,_pathEditor_cbDisconnectPathNode,171,
-0x5337e0,_pathEditor_cbCancelDisconnectNodeMenu,37,
-0x533810,_pathEditor_PathNodeMoved,435,
-0x5339d0,_pathEditor_Render,960,
-0x533d90,_routeEditor_cbCreateRoute,308,"void __cdecl (eduimenu_s *, eduiitem_s *, u32)"
-0x533ed0,_routeEditor_cbDeleteRoute,571,"void __cdecl (eduimenu_s *, eduiitem_s *, u32)"
+0x532f30,?pathEditor_cbCreatePath@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,289,
+0x533060,?pathEditor_cbSelectPathMenu@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,158,"void __cdecl (eduimenu_s *, eduiitem_s *, u32)"
+0x533100,?pathEditor_cbSetShareNode@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,994,
+0x5334f0,?pathEditor_cbShareNodeMenu@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,369,
+0x533670,?pathEditor_cbDeletePathNode@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,143,
+0x533700,?pathEditor_cbCancelDeleteNodeMenu@@YAXPAUeduimenu_s@@0@Z,37,
+0x533730,?pathEditor_cbDisconnectPathNode@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,171,
+0x5337e0,?pathEditor_cbCancelDisconnectNodeMenu@@YAXPAUeduimenu_s@@0@Z,37,
+0x533810,?pathEditor_PathNodeMoved@@YAXPAUEDAIPATHNODE_s@@@Z,435,
+0x5339d0,?pathEditor_Render@@YAXHHMM@Z,960,
+0x533d90,?routeEditor_cbCreateRoute@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,308,"void __cdecl (eduimenu_s *, eduiitem_s *, u32)"
+0x533ed0,?routeEditor_cbDeleteRoute@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,571,"void __cdecl (eduimenu_s *, eduiitem_s *, u32)"
 0x534110,_routeEditor_Render,437,
-0x5342d0,_antinodeEditor_Render,1010,
-0x5346d0,_creatureEditor_cbResetParams,108,"void __cdecl (eduimenu_s *, eduiitem_s *, u32)"
-0x534740,_creatureEditorAddResetParamsItem,55,
-0x534780,_creatureEditor_cbSetScriptParam,138,
-0x534810,_creatureEditor_cbScriptParams,623,
-0x534a80,_creatureEditor_cb_ngroup,87,"void __cdecl (eduimenu_s *, eduiitem_s *, u32)"
-0x534ae0,_creatureEditor_cb_nacross,87,"void __cdecl (eduimenu_s *, eduiitem_s *, u32)"
-0x534b40,_creatureEditor_cb_xspacing,50,"void __cdecl (eduimenu_s *, eduiitem_s *, u32)"
-0x534b80,_creatureEditor_cb_zspacing,50,"void __cdecl (eduimenu_s *, eduiitem_s *, u32)"
-0x534bc0,_creatureEditor_cbGroupMenu,417,"void __cdecl (eduimenu_s *, eduiitem_s *, u32)"
-0x534d70,_creatureEditorDeleteMenu,153,
+0x5342d0,?antinodeEditor_Render@@YAXHHMM@Z,1010,
+0x5346d0,?creatureEditor_cbResetParams@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,108,"void __cdecl (eduimenu_s *, eduiitem_s *, u32)"
+0x534740,?creatureEditorAddResetParamsItem@@YAXPAUeduimenu_s@@@Z,55,
+0x534780,?creatureEditor_cbSetScriptParam@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,138,
+0x534810,?creatureEditor_cbScriptParams@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,623,
+0x534a80,?creatureEditor_cb_ngroup@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,87,"void __cdecl (eduimenu_s *, eduiitem_s *, u32)"
+0x534ae0,?creatureEditor_cb_nacross@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,87,"void __cdecl (eduimenu_s *, eduiitem_s *, u32)"
+0x534b40,?creatureEditor_cb_xspacing@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,50,"void __cdecl (eduimenu_s *, eduiitem_s *, u32)"
+0x534b80,?creatureEditor_cb_zspacing@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,50,"void __cdecl (eduimenu_s *, eduiitem_s *, u32)"
+0x534bc0,?creatureEditor_cbGroupMenu@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,417,"void __cdecl (eduimenu_s *, eduiitem_s *, u32)"
+0x534d70,?creatureEditorDeleteMenu@@YAPAUeduimenu_s@@XZ,153,
 0x534e10,_FollowAPIObject,266,"void __cdecl (APIOBJECT *, APIOBJECT *, i32, f32)"
-0x534f20,_Action_FollowOpponent,214,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
-0x535000,_Action_FollowPlayer,218,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
-0x5350e0,_Action_Circle,821,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
-0x535420,_Action_CirclePlayer,648,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
-0x5356b0,_Action_CircleOpponent,652,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
-0x535940,_Action_MoveAwayFromOpponent,352,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
-0x535aa0,_Action_MoveAwayFromPlayer,347,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
-0x535c00,_Action_MoveAwayFromPlayer2,347,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
-0x535d60,_Action_RetreatFromOpponent,299,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
-0x535e90,_Action_RetreatFromNearestOpponent,289,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
-0x535fc0,_Action_GoToNode,463,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
-0x536190,_Action_GoToNodeRandom,415,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
-0x536330,_Action_GoToOrigin,975,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
-0x536700,_Action_GoToLocator,1715,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
-0x536dc0,_Action_FollowPath,501,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
-0x536fc0,_Action_MoveAwayFromNode,478,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
+0x534f20,?Action_FollowOpponent@@YAHPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PAPADHHM@Z,214,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
+0x535000,?Action_FollowPlayer@@YAHPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PAPADHHM@Z,218,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
+0x5350e0,?Action_Circle@@YAHPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PAPADHHM@Z,821,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
+0x535420,?Action_CirclePlayer@@YAHPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PAPADHHM@Z,648,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
+0x5356b0,?Action_CircleOpponent@@YAHPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PAPADHHM@Z,652,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
+0x535940,?Action_MoveAwayFromOpponent@@YAHPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PAPADHHM@Z,352,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
+0x535aa0,?Action_MoveAwayFromPlayer@@YAHPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PAPADHHM@Z,347,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
+0x535c00,?Action_MoveAwayFromPlayer2@@YAHPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PAPADHHM@Z,347,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
+0x535d60,?Action_RetreatFromOpponent@@YAHPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PAPADHHM@Z,299,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
+0x535e90,?Action_RetreatFromNearestOpponent@@YAHPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PAPADHHM@Z,289,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
+0x535fc0,?Action_GoToNode@@YAHPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PAPADHHM@Z,463,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
+0x536190,?Action_GoToNodeRandom@@YAHPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PAPADHHM@Z,415,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
+0x536330,?Action_GoToOrigin@@YAHPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PAPADHHM@Z,975,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
+0x536700,?Action_GoToLocator@@YAHPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PAPADHHM@Z,1715,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
+0x536dc0,?Action_FollowPath@@YAHPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PAPADHHM@Z,501,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
+0x536fc0,?Action_MoveAwayFromNode@@YAHPAUAISYS@@PAUAISCRIPTPROCESS@@PAUAIPACKET@@PAPADHHM@Z,478,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
 0x005371a0,_AISysUpdateCharacterPathPos,458,"void __cdecl (AISYS *, APIOBJECT *, AIPACKET *, i32, f32)"
 0x00537370,_AISysProcessCharacter,1424,"void __cdecl (AISYS *, APIOBJECT *, AIPACKET *, i32, f32, i32, i32)"
-0x537900,_AISYSRebuildFromEditorData,3327,
-0x538600,_aieditor_Save,539,
-0x538820,_aieditor_Leave,216,
-0x538900,_areaEditorDeleteMenu,153,
-0x5389a0,_locatorEditor_DeleteLocatorMenu,153,
-0x538a40,_pathEditor_DestroyPath,95,
-0x538aa0,_pathEditor_cbDeletePath,353,"void __cdecl (eduimenu_s *, eduiitem_s *, u32)"
-0x538c10,_pathEditor_DeleteNodeMenu,156,eduimenu_s *__cdecl (void)
-0x538cb0,_pathEditor_DisconnectNodeMenu,166,eduimenu_s *__cdecl (void)
-0x538d60,_aieditor_cbSave,235,
-0x538e50,_antinodeEditor_MainMenu,509,
-0x539050,_antinodeEditor_Process,2218,
-0x539900,_creatureEditorOptionsMenu,777,
-0x539c10,_creatureEditor_Process,1911,
-0x53a390,_areaEditorOptionsMenu,492,
-0x53a580,_areaEditor_Process,1673,
-0x53ac10,_locatorEditor_MainMenu,614,
-0x53ae80,_locatorEditor_Process,2338,
-0x53b7b0,_pathEditor_MainMenu,1180,eduimenu_s *__cdecl (void)
-0x53bc50,_pathEditor_Process,2624,eduimenu_s *__cdecl (FRAME_PAD *)
-0x53c690,_routeEditor_MainMenu,301,eduimenu_s *__cdecl (void)
-0x53c7c0,_routeEditor_Process,1313,
-0x53ccf0,_aieditor_Init,1081,
-0x53d130,_fun_0053d130,1,
+0x537900,?AISYSRebuildFromEditorData@@YAXXZ,3327,
+0x538600,?aieditor_Save@@YAHXZ,539,
+0x538820,?aieditor_Leave@@YAXXZ,216,
+0x538900,?areaEditorDeleteMenu@@YAPAUeduimenu_s@@XZ,153,
+0x5389a0,?locatorEditor_DeleteLocatorMenu@@YAPAUeduimenu_s@@XZ,153,
+0x538a40,?pathEditor_DestroyPath@@YAXPAUEDAIPATH_s@@@Z,95,
+0x538aa0,?pathEditor_cbDeletePath@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,353,"void __cdecl (eduimenu_s *, eduiitem_s *, u32)"
+0x538c10,?pathEditor_DeleteNodeMenu@@YAPAUeduimenu_s@@XZ,156,eduimenu_s *__cdecl (void)
+0x538cb0,?pathEditor_DisconnectNodeMenu@@YAPAUeduimenu_s@@XZ,166,eduimenu_s *__cdecl (void)
+0x538d60,?aieditor_cbSave@@YAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,235,
+0x538e50,?antinodeEditor_MainMenu@@YAPAUeduimenu_s@@XZ,509,
+0x539050,?antinodeEditor_Process@@YAPAUeduimenu_s@@PAUFRAME_PAD@@@Z,2218,
+0x539900,?creatureEditorOptionsMenu@@YAPAUeduimenu_s@@XZ,777,
+0x539c10,?creatureEditor_Process@@YAPAUeduimenu_s@@PAUFRAME_PAD@@@Z,1911,
+0x53a390,?areaEditorOptionsMenu@@YAPAUeduimenu_s@@XZ,492,
+0x53a580,?areaEditor_Process@@YAPAUeduimenu_s@@PAUFRAME_PAD@@@Z,1673,
+0x53ac10,?locatorEditor_MainMenu@@YAPAUeduimenu_s@@XZ,614,
+0x53ae80,?locatorEditor_Process@@YAPAUeduimenu_s@@PAUFRAME_PAD@@@Z,2338,
+0x53b7b0,?pathEditor_MainMenu@@YAPAUeduimenu_s@@XZ,1180,eduimenu_s *__cdecl (void)
+0x53bc50,?pathEditor_Process@@YAPAUeduimenu_s@@PAUFRAME_PAD@@@Z,2624,eduimenu_s *__cdecl (FRAME_PAD *)
+0x53c690,?routeEditor_MainMenu@@YAPAUeduimenu_s@@XZ,301,eduimenu_s *__cdecl (void)
+0x53c7c0,?routeEditor_Process@@YAPAUeduimenu_s@@PAUFRAME_PAD@@@Z,1313,
+0x53ccf0,?aieditor_Init@@YAXPAUAIEDITOR_RENDER_STATE@@PAPAX1@Z,1081,
+0x53d130,?fun_0053d130@@YAXXZ,1,
 0x53d140,_AINetTrace,1,"void __cdecl (const char *, ...)"
 0x53d150,gameapi/message.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
-0x53d170,_fun_0053d170,5,
+0x53d170,?fun_0053d170@@YAHHH@Z,5,
 0x53d180,?GetSize@NETMESSAGE@@QAEHXZ,16,
 0x53d190,??1NetListenerInterface@@UAE@XZ,7,
 0x53d1a0,??0NetListenerInterface@@QAE@XZ,9,
@@ -38876,12 +38876,12 @@ address,symbol,size,ctype
 0x8016a0,_MenuAutoSaveCancelFirst,1,u8
 0x008016a8,_HubButtonStringBuffer,72,char[72]
 0x8016f0,_dat_008016f0,4,const char *
-0x008016f4,_AIScriptStateCommands,40,NUFPCOMJMP[5]
+0x008016f4,?AIScriptStateCommands@@3PAUnufpcomjmp_s@@A,40,NUFPCOMJMP[5]
 0x80171c,_aidata_version,4,i32
 0x801720,_AIScriptCommands,72,NUFPCOMJMP[9]
-0x801768,_api_aiconditiondefs,600,AICONDITIONDEF[50]
+0x801768,?api_aiconditiondefs@@3PAUAICONDITIONDEF@@A,600,AICONDITIONDEF[50]
 0x8019c0,_api_aiactiondefs,660,AIACTIONDEF[55]
-0x801c54,_default_path_radius,4,f32
+0x801c54,?default_path_radius@@3MA,4,f32
 0x00801c58,_default_path_heighttol,4,f32
 0x801c5c,_AiLoadActivationDifficulty,1,u8
 0x801c5d,_default_ngroup,1,u8
@@ -38893,27 +38893,32 @@ address,symbol,size,ctype
 0x801c70,_AiLevelPathName,4,char *
 0x801c74,_antinode_time,4,f32
 0x801c78,_antinode_reverse_time,4,f32
-0x801c7c,_checkantinodefns,12,CHECK_ANTINODE_FN[3]
+0x801c7c,?checkantinodefns@@3PAP6AXPAUAPIOBJECT@@PAUAIANTINODE@@PAUnuvec_s@@M@ZA,12,CHECK_ANTINODE_FN[3]
 0x00801c88,_AIPathConnectionMargin,4,f32
 0x00801c8c,_AIMovementInstructionPositiveThreshold,4,f32
 0x00801c90,_AIMovementInstructionNegativeThreshold,4,f32
 0x00801c94,_new_retreat,4,i32
-0x801c98,_AiEditorPathsModeId,4,i32
-0x801c9c,_AiEditorRouteModeId,4,i32
-0x801ca0,_AiEditorCreaturesModeId,4,i32
-0x801ca4,_AiEditorAreasModeId,4,i32
-0x801ca8,_AiEditorLocatorsModeId,4,i32
-0x801cac,_AiEditorAntinodeModeId,4,i32
-0x00801cb0,_AiEditorCursorRayScale,4,f32
+0x801c98,?AiEditorPathsModeId@@3HA,4,i32
+0x801c9c,?AiEditorRouteModeId@@3HA,4,i32
+0x801ca0,?AiEditorCreaturesModeId@@3HA,4,i32
+0x801ca4,?AiEditorAreasModeId@@3HA,4,i32
+0x801ca8,?AiEditorLocatorsModeId@@3HA,4,i32
+0x801cac,?AiEditorAntinodeModeId@@3HA,4,i32
+0x00801cb0,?AiEditorCursorRayScale@@3MA,4,f32
 0x801cb4,_AiEditorSaveMessageColours,16,struct eduiiattr_s
 0x801cc4,_aiEditor_LocatorWidth,4,f32
 0x801cc8,_aiEditor_DrawYOffset,4,f32
-0x801ccc,_AiEditorRouteYOffset,4,f32
+0x801ccc,?AiEditorRouteYOffset@@3MA,4,f32
 0x801cd0,_AiEditorAntinodeTypeNames,12,const char *[3]
-0x801cdc,_aisys_maxnumcreaturesets,4,i32
-0x00801ce0,_AiEditorPickHeightTolerance,4,f32
-0x801ce4,_dat_00801ce4,108,u8[108]
-0x00801d50,_AiEditorNearClipOffset,4,f32
+0x801cdc,?aisys_maxnumcreaturesets@@3HA,4,i32
+0x00801ce0,?AiEditorPickHeightTolerance@@3MA,4,f32
+0x801cf0,gameapi/aisysall.cpp:_VuVec_X,16,const VuVec
+0x801d00,gameapi/aisysall.cpp:_VuVec_Y,16,const VuVec
+0x801d10,gameapi/aisysall.cpp:_VuVec_Z,16,const VuVec
+0x801d20,gameapi/aisysall.cpp:_VuVec_Up,16,const VuVec
+0x801d30,gameapi/aisysall.cpp:_VuVec_Down,16,const VuVec
+0x801d40,gameapi/aisysall.cpp:_VuVec_Zero,16,const VuVec
+0x00801d50,?AiEditorNearClipOffset@@3MA,4,f32
 0x801d54,_AIPathDefaultChecks,4,i32
 0x801d58,_dat_00801d58,8,u8[8]
 0x801d60,gameapi/message.cpp:__bad_alloc_Message,4,const char *
@@ -43356,7 +43361,7 @@ address,symbol,size,ctype
 0x921efc,_MenuSaveResultShown,4,i32
 0x921f00,_MenuLoadResultShown,4,i32
 0x00921f08,_global_aiscripts,8,NULISTHDR
-0x921f10,_aieditorsettings,512,AIEDITORSETTINGS
+0x921f10,?aieditorsettings@@3UAIEDITORSETTINGS@@A,512,AIEDITORSETTINGS
 0x922110,_AIScriptConstantRecords,288,AISCRIPT_CONST_RECORD[8]
 0x922230,_AiRndrCullDistance,4,f32
 0x00922234,_aiscript_load_buffer,4,VARIPTR *
@@ -43375,7 +43380,7 @@ address,symbol,size,ctype
 0x00922268,_AIActionDiagnosticMode,4,i32
 0x0092226c,_ExpressionRequiredNameLookup,4,
 0x00922270,_ExpressionNameLookupFailed,4,
-0x00922274,_AiParseExpressionFailed,4,
+0x00922274,?AiParseExpressionFailed@@3HA,4,
 0x0092227c,_current_packet,4,AIPACKET *
 0x00922280,_current_processor,4,AISCRIPTPROCESS *
 0x922284,_AiLoadMinimumRespawnCount,1,i8
@@ -43384,7 +43389,7 @@ address,symbol,size,ctype
 0x923888,_AiLoadMinimumRespawnTime,4,f32
 0x92388c,_AiLoadMaximumRespawnTime,4,f32
 0x923890,_AiLoadStartStagger,4,f32
-0x923894,_ai_onlyusepackfile,4,i32
+0x923894,?ai_onlyusepackfile@@3HA,4,i32
 0x00923898,_AiSysStateDebugee,4,AISCRIPTPROCESS *
 0x92389c,_active_goody_count,4,i32
 0x9238a0,_active_baddy_count,4,i32
@@ -43412,26 +43417,26 @@ address,symbol,size,ctype
 0x009238f8,_AISysSpecialNodeCallback,4,AISYS_SPECIAL_NODE_CALLBACK
 0x009238fc,_APIOBJECTFromObjIDFn,4,APIOBJECT_FROM_ID
 0x923904,_aieditor,4,struct AIEDITOR_RENDER_STATE *
-0x923908,_GameAISYSRebuildFromEditorDataFn,4,"void (__cdecl *)(AISYS *, VARIPTR *, VARIPTR *)"
+0x923908,?GameAISYSRebuildFromEditorDataFn@@3P6AXPAUAISYS@@PATvariptr_u@@1@ZA,4,"void (__cdecl *)(AISYS *, VARIPTR *, VARIPTR *)"
 0x92390c,_GameAISaveFn,4,void (__cdecl *)(struct AIPATHSYS *)
 0x923910,_AIPathNodeDeletedFn,4,void (__cdecl *)(struct EDAIPATHNODE_s *)
-0x923914,_AIPathNodeMovedFn,4,void (__cdecl *)(struct EDAIPATHNODE_s *)
+0x923914,?AIPathNodeMovedFn@@3P6AXPAUEDAIPATHNODE_s@@@ZA,4,void (__cdecl *)(struct EDAIPATHNODE_s *)
 0x923918,_AIPathDeletedFn,4,void (__cdecl *)(struct EDAIPATH_s *)
 0x0092391c,_PreparingForSpecialMoveFn,4,AI_PREPARING_SPECIAL_MOVE
 0x00923920,_MidSpecialMoveFn,4,AI_MID_SPECIAL_MOVE
 0x00923924,_GetNamedGameObjectCallback,4,GAMEOBJECT_LOOKUP_CALLBACK
 0x00923928,_GetOriginPositionFn,4,AI_ORIGIN_POSITION
 0x0092392c,_disable_cylinder_check,2,i16
-0x923934,_AIPathConnectionTypeCount,4,i32
-0x923938,_AIPathConnectionTypes,2432,
-0x9242b8,_AiEditorUpperHeightOverride,4,f32
-0x9242bc,_AiEditorLowerHeightOverride,4,f32
+0x923934,?AIPathConnectionTypeCount@@3HA,4,i32
+0x923938,?AIPathConnectionTypes@@3PAUAI_PATH_CONNECTION_TYPE@@A,2432,
+0x9242b8,?AiEditorUpperHeightOverride@@3MA,4,f32
+0x9242bc,?AiEditorLowerHeightOverride@@3MA,4,f32
 0x9242c0,_iterator_count,4,i32
 0x9242c4,_distance_tables,4,f32 ***
-0x9242c8,_edpath_addoffset,12,NUVEC
-0x9242d4,_AiEditorMovePlayersCallback,4,
-0x9242d8,_creatureEditor_ResetParamsItem,4,eduiitem_s *
-0x009242dc,_geom,4,i32
+0x9242c8,?edpath_addoffset@@3Unuvec_s@@A,12,NUVEC
+0x9242d4,?AiEditorMovePlayersCallback@@3P6AXPAUnuvec_s@@@ZA,4,
+0x9242d8,?creatureEditor_ResetParamsItem@@3PAUeduiitem_s@@A,4,eduiitem_s *
+0x009242dc,?geom@@3HA,4,i32
 0x9242e0,?sm_instance@AINet@@2PAV1@A,4,AINet *
 0x009242e4,_sockpar_buffer_ptr,4,VARIPTR *
 0x9242e8,_SocksOnPreviousStatus,8,u32[2]

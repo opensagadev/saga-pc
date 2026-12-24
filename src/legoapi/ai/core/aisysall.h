@@ -22,28 +22,15 @@ extern "C" {
     void AIScriptCopyActions(NULISTHDR *, NULISTHDR *, VARIPTR *, VARIPTR *);
     i32 AIScriptBuildDerivedScript(AISCRIPT *, VARIPTR *, VARIPTR *, AISYS *);
 
+    /* Defined variadic in aisysall.cpp; C has no prototype for a function whose only parameter is `...`. */
 #ifdef __cplusplus
     void AIScriptMissingStateDiagnostic(...);
     void AIScriptMissingStateDiagnosticAlternate(...);
     void AIScriptMissingConditionDiagnostic(...);
-#ifdef __cplusplus
-}
-#endif
-#elif !defined(AISYSALL_SCRIPT_DIAGNOSTIC_PROTOTYPES)
-#ifdef __cplusplus
-extern "C" {
-#endif
-    /* aisysall.c defines these variadic and declares their prototypes itself; other C units keep this form, since
-     * VC8's code generation for unrelated units shifts with the declarations it sees here. */
-    void AIScriptMissingStateDiagnostic();
-    void AIScriptMissingStateDiagnosticAlternate();
-    void AIScriptMissingConditionDiagnostic();
-#ifdef __cplusplus
-}
-#endif
-#endif
-#ifdef __cplusplus
-extern "C" {
+#else
+void AIScriptMissingStateDiagnostic();
+void AIScriptMissingStateDiagnosticAlternate();
+void AIScriptMissingConditionDiagnostic();
 #endif
     void AddToAIGroup(AIGROUP *, APIOBJECT *);
     i32 AIPathCheckExtents(AIPATH *, NUVEC *);
@@ -121,10 +108,6 @@ extern "C" {
 }
 #endif
 
-/* MATCH-EXCEPTION: the original also calls the variadic script diagnostics with no arguments at all; C allows that
- * call only through a function type without a prototype. */
-#define AI_SCRIPT_DIAGNOSTIC_BARE(diagnostic) ((void (*)())(diagnostic))()
-
 // Inlined AISysBufferAlloc: the failure diagnostic and publication follow the
 // allocation memset. Size arithmetic is unsigned 32-bit.
 #define AISYS_BUFFER_ALLOCATE(type, destination, input_cursor, input_end, input_size)                                                      \
@@ -139,10 +122,10 @@ extern "C" {
                 allocation_cursor->addr = ((allocation_cursor->addr + 15) & ~15u) + allocation_size;                                       \
                 memset(allocation_result, 0, allocation_size);                                                                             \
             } else {                                                                                                                       \
-                AI_SCRIPT_DIAGNOSTIC_BARE(AIScriptMissingStateDiagnostic);                                                                 \
+                AIScriptMissingStateDiagnostic();                                                                                          \
             }                                                                                                                              \
         } else {                                                                                                                           \
-            AI_SCRIPT_DIAGNOSTIC_BARE(AIScriptMissingStateDiagnostic);                                                                     \
+            AIScriptMissingStateDiagnostic();                                                                                              \
         }                                                                                                                                  \
         destination = (type)allocation_result;                                                                                             \
     } while (0)

@@ -1,5 +1,4 @@
 #define _CRT_SECURE_NO_DEPRECATE // NOLINT(readability-identifier-naming): VC8 CRT selector.
-#define AISYSALL_SCRIPT_DIAGNOSTIC_PROTOTYPES
 #include "decomp.h"
 #include "editor/aieditor_state.h"
 #include "editor/antinode_editor_private.h"
@@ -44,9 +43,11 @@
 #include "nu2api/nu3d/nuqfnt.h"
 #include "nu2api/nu3d/nurndr.h"
 #include "nu2api/nuanimation_gen.h"
+#include "nu2api/nucore/nucore_includes.h"
 #include "nu2api/nucore/nulist.h"
 #include "nu2api/nucore/nurdp.h"
 #include "nu2api/nucore/nustring.h"
+#include "nu2api/nucore/nuvuvec.h"
 #include "nu2api/nufile/nufile.h"
 #include "nu2api/nufile/nufilepak.h"
 #include "nu2api/nufile/nufpar.h"
@@ -63,18 +64,14 @@
 #include "nu2api/numath/nuvec.h"
 #include <float.h>
 #include <math.h>
-#include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static VARIPTR *aiscript_load_end_buffer = 0;
 AISCRIPT *aiscript_load_script = 0;
 AISTATE *aiscript_load_state = 0;
-
-/* Script diagnostics, defined variadic at the end of this unit (no header declares them). */
-void AIScriptMissingStateDiagnostic(const char *format, ...);
-void AIScriptMissingStateDiagnosticAlternate(const char *format, ...);
-void AIScriptMissingConditionDiagnostic(const char *format, ...);
 
 enum { AIPATHINFO_FLAG_ON_PATH_LOCAL = 0x01, AIPATHINFO_FLAG_ROUTE_CHECKED_LOCAL = 0x04 };
 
@@ -521,10 +518,10 @@ static void *AIScriptBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, u32 size) {
             buf->addr = ((address + 15) & ~15u) + size;
             memset(ret, 0, size);
         } else {
-            AI_SCRIPT_DIAGNOSTIC_BARE(AIScriptMissingStateDiagnostic);
+            AIScriptMissingStateDiagnostic();
         }
     } else {
-        AI_SCRIPT_DIAGNOSTIC_BARE(AIScriptMissingStateDiagnostic);
+        AIScriptMissingStateDiagnostic();
     }
     return ret;
 }
@@ -656,7 +653,7 @@ static char *AIScriptCopyString(char *text, VARIPTR *buffer, VARIPTR *end) {
     if (text != NULL) {
         length = NuStrLen(text);
         if (length != 0) {
-            copy = AIScriptBufferAlloc(buffer, end, length + 1);
+            copy = (char *)AIScriptBufferAlloc(buffer, end, length + 1);
             /* Copies even after a failed allocation; the NULL destination hazard is kept. */
             NuStrCpy(copy, text);
         }
@@ -829,7 +826,7 @@ void xState(NUFPAR *parser) {
         buffer->addr = ((buffer->addr + 15) & ~15u) + sizeof(AISTATE);
         memset(state, 0, sizeof(AISTATE));
     } else {
-        AI_SCRIPT_DIAGNOSTIC_BARE(AIScriptMissingStateDiagnostic);
+        AIScriptMissingStateDiagnostic();
     }
     aiscript_load_state = state;
     aiscript_load_refs = &state->reference_scripts;
@@ -940,7 +937,7 @@ static void AIScriptCopyConditions(NULISTHDR *src, NULISTHDR *dst, VARIPTR *buf,
     while (src_cond != NULL) {
         AICONDITION *dst_cond;
 
-        dst_cond = AIScriptBufferAlloc(buf, buf_end, sizeof(AICONDITION));
+        dst_cond = (AICONDITION *)AIScriptBufferAlloc(buf, buf_end, sizeof(AICONDITION));
         if (dst_cond != NULL) {
             memset(dst_cond, 0, sizeof(AICONDITION));
             PCByteCopy(dst_cond, src_cond, sizeof(AICONDITION));
@@ -965,9 +962,9 @@ static void AIScriptCopyActions(NULISTHDR *src, NULISTHDR *dst, VARIPTR *buf, VA
         AIACTION *dst_action;
         i32 i;
 
-        dst_action = AIScriptBufferAlloc(buf, buf_end, sizeof(AIACTION));
+        dst_action = (AIACTION *)AIScriptBufferAlloc(buf, buf_end, sizeof(AIACTION));
         if (dst_action != NULL) {
-            dst_action->params = AIScriptBufferAlloc(buf, buf_end, src_action->param_count * sizeof(char *));
+            dst_action->params = (char **)AIScriptBufferAlloc(buf, buf_end, src_action->param_count * sizeof(char *));
             dst_action->param_count = src_action->param_count;
 
             for (i = 0; i < dst_action->param_count; i++) {
@@ -988,7 +985,7 @@ static AISTATE *AIScriptCopyState(AISTATE *source_state, VARIPTR *buffer, VARIPT
     AIREFSCRIPT *source_reference;
     NULISTHDR *references;
 
-    copy = AIScriptBufferAlloc(buffer, end_buffer, sizeof(AISTATE));
+    copy = (AISTATE *)AIScriptBufferAlloc(buffer, end_buffer, sizeof(AISTATE));
     if (copy != NULL) {
         copy->name = AIScriptCopyString(source_state->name, buffer, end_buffer);
         AIScriptCopyConditions(&source_state->conditions, &copy->conditions, buffer, end_buffer);
@@ -997,7 +994,7 @@ static AISTATE *AIScriptCopyState(AISTATE *source_state, VARIPTR *buffer, VARIPT
         source_reference = (AIREFSCRIPT *)NuLinkedListGetHead(references);
         while (source_reference != NULL) {
             AIREFSCRIPT *reference_copy;
-            reference_copy = AIScriptBufferAlloc(buffer, end_buffer, sizeof(AIREFSCRIPT));
+            reference_copy = (AIREFSCRIPT *)AIScriptBufferAlloc(buffer, end_buffer, sizeof(AIREFSCRIPT));
             if (reference_copy != NULL) {
                 reference_copy->name = AIScriptCopyString(source_reference->name, buffer, end_buffer);
                 reference_copy->return_state_name = AIScriptCopyString(source_reference->return_state_name, buffer, end_buffer);
@@ -1466,7 +1463,7 @@ f32 Condition_LocatorRange(AISYS *system, AISCRIPTPROCESS *process, AIPACKET *pa
     AILOCATOR *locator;
     NUVEC delta;
     if (packet != NULL && packet->owner != NULL) {
-        locator = argument;
+        locator = (AILOCATOR *)argument;
         if (locator == NULL) {
             locator = process->locator;
         }
@@ -1481,7 +1478,7 @@ f32 Condition_LocatorRangeXZ(AISYS *system, AISCRIPTPROCESS *process, AIPACKET *
     AILOCATOR *locator;
     NUVEC delta;
     if (packet != NULL && packet->owner != NULL) {
-        locator = argument;
+        locator = (AILOCATOR *)argument;
         if (locator == NULL) {
             locator = process->locator;
         }
@@ -1495,7 +1492,7 @@ f32 Condition_LocatorRangeXZ(AISYS *system, AISCRIPTPROCESS *process, AIPACKET *
 f32 Condition_LocatorRangeY(AISYS *system, AISCRIPTPROCESS *process, AIPACKET *packet, char *name, void *argument) {
     AILOCATOR *locator;
     if (packet != NULL && packet->owner != NULL) {
-        locator = argument;
+        locator = (AILOCATOR *)argument;
         if (locator == NULL) {
             locator = process->locator;
         }
@@ -1559,7 +1556,7 @@ f32 Condition_CurrentLocatorIs(AISYS *system, AISCRIPTPROCESS *process, AIPACKET
 f32 Condition_InTriggerArea(AISYS *system, AISCRIPTPROCESS *process, AIPACKET *packet, char *name, void *argument) {
     if (packet != NULL && packet->owner != NULL) {
         GAMEOBJECT *object = packet->owner;
-        AIAREA *area = argument;
+        AIAREA *area = (AIAREA *)argument;
         if (area == NULL) {
             area = process->trigger_area;
         }
@@ -1617,7 +1614,7 @@ f32 Condition_NearestPlayerXZRange(AISYS *system, AISCRIPTPROCESS *process, AIPA
 }
 
 f32 Condition_InLevelNode(AISYS *system, AISCRIPTPROCESS *process, AIPACKET *packet, char *name, void *argument) {
-    AIPATHNODE *node = argument;
+    AIPATHNODE *node = (AIPATHNODE *)argument;
     if (packet != NULL && node != NULL && system != NULL) {
         if (packet->inside_path_node == node - system->path_sys->active_path->nodes) {
             return 1.0f;
@@ -1627,7 +1624,7 @@ f32 Condition_InLevelNode(AISYS *system, AISCRIPTPROCESS *process, AIPACKET *pac
 }
 
 f32 Condition_PlayerInLevelNode(AISYS *system, AISCRIPTPROCESS *process, AIPACKET *packet, char *name, void *argument) {
-    AIPATHNODE *node = argument;
+    AIPATHNODE *node = (AIPATHNODE *)argument;
     if (system != NULL && system->player_1 != NULL && node != NULL) {
         if (system->player_1->ai->inside_path_node == node - system->path_sys->active_path->nodes) {
             return 1.0f;
@@ -1637,7 +1634,7 @@ f32 Condition_PlayerInLevelNode(AISYS *system, AISCRIPTPROCESS *process, AIPACKE
 }
 
 f32 Condition_EitherPlayerInLevelNode(AISYS *system, AISCRIPTPROCESS *process, AIPACKET *packet, char *name, void *argument) {
-    AIPATHNODE *node = argument;
+    AIPATHNODE *node = (AIPATHNODE *)argument;
     if (system != NULL && node != NULL) {
         if (system->player_1 != NULL && system->player_1->ai->inside_path_node == node - system->path_sys->active_path->nodes) {
             return 1.0f;
@@ -1650,7 +1647,7 @@ f32 Condition_EitherPlayerInLevelNode(AISYS *system, AISCRIPTPROCESS *process, A
 }
 
 f32 Condition_NodeRange(AISYS *system, AISCRIPTPROCESS *process, AIPACKET *packet, char *name, void *argument) {
-    AIPATHNODE *node = argument;
+    AIPATHNODE *node = (AIPATHNODE *)argument;
     if (packet != NULL && packet->owner != NULL && node != NULL) {
         NUVEC difference;
         return NuVecDist(&node->position, &packet->owner->position, &difference);
@@ -1668,7 +1665,7 @@ f32 Condition_GotTriggerArea(AISYS *system, AISCRIPTPROCESS *process, AIPACKET *
 f32 Condition_PlayerInTriggerArea(AISYS *system, AISCRIPTPROCESS *process, AIPACKET *packet, char *name, void *argument) {
     if (system != NULL && system->player_1 != NULL && system->areas != NULL) {
         GAMEOBJECT *object = (GAMEOBJECT *)system->player_1;
-        AIAREA *area = argument;
+        AIAREA *area = (AIAREA *)argument;
         if (area == NULL) {
             area = process->trigger_area;
         }
@@ -1685,7 +1682,7 @@ f32 Condition_Player2InTriggerArea(AISYS *system, AISCRIPTPROCESS *process, AIPA
     if (system != NULL) {
         GAMEOBJECT *object = (GAMEOBJECT *)system->player_2;
         if (object != NULL) {
-            AIAREA *area = argument;
+            AIAREA *area = (AIAREA *)argument;
             if (area == NULL) {
                 area = process->trigger_area;
             }
@@ -1708,7 +1705,7 @@ f32 Condition_EitherPlayerInTriggerArea(AISYS *system, AISCRIPTPROCESS *process,
     i32 index;
     i64 mask;
     if (system != NULL) {
-        area = argument;
+        area = (AIAREA *)argument;
         if (area == NULL) {
             area = process->trigger_area;
         }
@@ -1736,7 +1733,7 @@ f32 Condition_EitherPlayerInTriggerArea(AISYS *system, AISCRIPTPROCESS *process,
 }
 
 f32 Condition_BaddyInTriggerArea(AISYS *system, AISCRIPTPROCESS *process, AIPACKET *packet, char *name, void *argument) {
-    AIAREA *area = argument;
+    AIAREA *area = (AIAREA *)argument;
     if (area == NULL) {
         area = process->trigger_area;
     }
@@ -1747,7 +1744,7 @@ f32 Condition_BaddyInTriggerArea(AISYS *system, AISCRIPTPROCESS *process, AIPACK
 }
 
 f32 Condition_GoodyInTriggerArea(AISYS *system, AISCRIPTPROCESS *process, AIPACKET *packet, char *name, void *argument) {
-    AIAREA *area = argument;
+    AIAREA *area = (AIAREA *)argument;
     if (area == NULL) {
         area = process->trigger_area;
     }
@@ -1760,7 +1757,7 @@ f32 Condition_GoodyInTriggerArea(AISYS *system, AISCRIPTPROCESS *process, AIPACK
 f32 Condition_OpponentInTriggerArea(AISYS *system, AISCRIPTPROCESS *process, AIPACKET *packet, char *name, void *argument) {
     if (packet != NULL && packet->opponent != NULL && packet->owner != NULL) {
         APIOBJECT *object = packet->opponent;
-        AIAREA *area = argument;
+        AIAREA *area = (AIAREA *)argument;
         if (area == NULL) {
             area = process->trigger_area;
         }
@@ -1880,7 +1877,7 @@ f32 Condition_PlayerToOrigin(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET
 f32 Condition_OpponentToLocator(AISYS *system, AISCRIPTPROCESS *process, AIPACKET *packet, char *name, void *argument) {
     NUVEC difference;
     if (packet != NULL && packet->opponent != NULL) {
-        AILOCATOR *locator = argument;
+        AILOCATOR *locator = (AILOCATOR *)argument;
         if (locator == NULL) {
             locator = process->locator;
         }
@@ -1894,7 +1891,7 @@ f32 Condition_OpponentToLocator(AISYS *system, AISCRIPTPROCESS *process, AIPACKE
 f32 Condition_OpponentToLocatorXZ(AISYS *system, AISCRIPTPROCESS *process, AIPACKET *packet, char *name, void *argument) {
     NUVEC difference;
     if (packet != NULL && packet->opponent != NULL) {
-        AILOCATOR *locator = argument;
+        AILOCATOR *locator = (AILOCATOR *)argument;
         if (locator == NULL) {
             locator = process->locator;
         }
@@ -1907,7 +1904,7 @@ f32 Condition_OpponentToLocatorXZ(AISYS *system, AISCRIPTPROCESS *process, AIPAC
 
 f32 Condition_OpponentToLocatorY(AISYS *system, AISCRIPTPROCESS *process, AIPACKET *packet, char *name, void *argument) {
     if (packet != NULL && packet->opponent != NULL) {
-        AILOCATOR *locator = argument;
+        AILOCATOR *locator = (AILOCATOR *)argument;
         if (locator == NULL) {
             locator = process->locator;
         }
@@ -1921,7 +1918,7 @@ f32 Condition_OpponentToLocatorY(AISYS *system, AISCRIPTPROCESS *process, AIPACK
 f32 Condition_PlayerToLocator(AISYS *system, AISCRIPTPROCESS *process, AIPACKET *packet, char *name, void *argument) {
     NUVEC difference;
     if (packet != NULL && system != NULL && system->player_1 != NULL) {
-        AILOCATOR *locator = argument;
+        AILOCATOR *locator = (AILOCATOR *)argument;
         if (locator == NULL) {
             locator = process->locator;
         }
@@ -1936,7 +1933,7 @@ f32 Condition_NearestPlayerToLocator(AISYS *system, AISCRIPTPROCESS *process, AI
     NUVEC difference;
     f32 distance = FLT_MAX;
     if (packet != NULL && system != NULL) {
-        AILOCATOR *locator = argument;
+        AILOCATOR *locator = (AILOCATOR *)argument;
         if (locator == NULL) {
             locator = process->locator;
         }
@@ -2741,10 +2738,10 @@ void *AISysBufferAlloc(VARIPTR *cursor, VARIPTR *end, i32 size) {
             cursor->addr = ((cursor->int_addr + 15) & ~15) + size;
             memset(result, 0, size);
         } else {
-            AI_SCRIPT_DIAGNOSTIC_BARE(AIScriptMissingStateDiagnostic);
+            AIScriptMissingStateDiagnostic();
         }
     } else {
-        AI_SCRIPT_DIAGNOSTIC_BARE(AIScriptMissingStateDiagnostic);
+        AIScriptMissingStateDiagnostic();
     }
     return result;
 }
@@ -2834,13 +2831,13 @@ static AIPATHSYS *AISysLoadPaths(VARIPTR *cursor, i32 version, NUGSCN *scene, VA
     f32 distance;
     char special_name[256];
     if (count != 0) {
-        system = AISysBufferAlloc(cursor, end, sizeof(*system));
+        system = (AIPATHSYS *)AISysBufferAlloc(cursor, end, sizeof(*system));
         if (system != NULL) {
             system->path_count = (u8)count;
-            system->paths = AISysBufferAlloc(cursor, end, system->path_count * sizeof(AIPATH *));
+            system->paths = (AIPATH **)AISysBufferAlloc(cursor, end, system->path_count * sizeof(AIPATH *));
             for (path_index = 0; path_index < system->path_count; ++path_index) {
                 AIPATH *path;
-                system->paths[path_index] = AISysBufferAlloc(cursor, end, sizeof(AIPATH));
+                system->paths[path_index] = (AIPATH *)AISysBufferAlloc(cursor, end, sizeof(AIPATH));
                 path = system->paths[path_index];
                 EdFileRead(path->name, 16);
                 path->node_count = (u8)EdFileReadChar();
@@ -2852,7 +2849,7 @@ static AIPATHSYS *AISysLoadPaths(VARIPTR *cursor, i32 version, NUGSCN *scene, VA
                     path->connection_count = EdFileReadShort();
                 }
                 if (path->connection_count != 0) {
-                    path->connections = AISysBufferAlloc(cursor, end, path->connection_count * sizeof(AIPATHCNX));
+                    path->connections = (AIPATHCNX *)AISysBufferAlloc(cursor, end, path->connection_count * sizeof(AIPATHCNX));
                     for (index = 0; index < path->connection_count; ++index) {
                         AIPATHCNX *connection = &path->connections[index];
                         connection->node_indices[0] = (u8)EdFileReadChar();
@@ -2883,12 +2880,12 @@ static AIPATHSYS *AISysLoadPaths(VARIPTR *cursor, i32 version, NUGSCN *scene, VA
                     EdFileReadChar();
                 }
                 if (path->node_count != 0) {
-                    path->nodes = AISysBufferAlloc(cursor, end, path->node_count * sizeof(AIPATHNODE));
+                    path->nodes = (AIPATHNODE *)AISysBufferAlloc(cursor, end, path->node_count * sizeof(AIPATHNODE));
                     for (index = 0; index < path->node_count; ++index) {
                         AIPATHNODE *node = &path->nodes[index];
                         length = EdFileReadInt();
                         if (length != 0) {
-                            node->name = AISysBufferAlloc(cursor, end, length + 1);
+                            node->name = (char *)AISysBufferAlloc(cursor, end, length + 1);
                             EdFileRead(node->name, length);
                         }
                         node->position.x = EdFileReadFloat();
@@ -2919,13 +2916,13 @@ static AIPATHSYS *AISysLoadPaths(VARIPTR *cursor, i32 version, NUGSCN *scene, VA
                         length = EdFileReadChar();
                         if (length != 0) {
                             EdFileRead(special_name, length);
-                            node->has_special = (u8)(NuSpecialFind(scene, &node->special_handle, special_name, 1) != 0);
+                            node->has_special = NuSpecialFind(scene, &node->special_handle, special_name, 1) != 0;
                             node->special_position.x = EdFileReadFloat();
                             node->special_position.y = EdFileReadFloat();
                             node->special_position.z = EdFileReadFloat();
                         }
                         if (path->connections != NULL && node->connection_count != 0) {
-                            node->connections = AISysBufferAlloc(cursor, end, node->connection_count * sizeof(AIPATHCNX *));
+                            node->connections = (AIPATHCNX **)AISysBufferAlloc(cursor, end, node->connection_count * sizeof(AIPATHCNX *));
                             for (row = 0; row < node->connection_count; ++row) {
                                 node->connections[row] = &path->connections[EdFileReadShort()];
                             }
@@ -2942,37 +2939,37 @@ static AIPATHSYS *AISysLoadPaths(VARIPTR *cursor, i32 version, NUGSCN *scene, VA
                     }
                     AIPathCalcExtents(path);
                 }
-                path->route_matrix = AISysBufferAlloc(cursor, end, path->node_count * sizeof(u8 *));
+                path->route_matrix = (u8 **)AISysBufferAlloc(cursor, end, path->node_count * sizeof(u8 *));
                 for (index = 0; index < path->node_count; ++index) {
-                    path->route_matrix[index] = AISysBufferAlloc(cursor, end, path->node_count);
+                    path->route_matrix[index] = (u8 *)AISysBufferAlloc(cursor, end, path->node_count);
                     EdFileRead(path->route_matrix[index], path->node_count);
                 }
                 if (version >= 5) {
                     path->route_count = (u8)EdFileReadChar();
                     if (path->route_count != 0) {
-                        path->routes = AISysBufferAlloc(cursor, end, path->route_count * sizeof(AIPATHROUTE));
+                        path->routes = (AIPATHROUTE *)AISysBufferAlloc(cursor, end, path->route_count * sizeof(AIPATHROUTE));
                         for (index = 0; index < path->route_count; ++index) {
                             AIPATHROUTE *route = &path->routes[index];
                             length = EdFileReadChar();
                             if (length != 0) {
-                                route->name = AISysBufferAlloc(cursor, end, length);
+                                route->name = (char *)AISysBufferAlloc(cursor, end, length);
                                 EdFileRead(route->name, length);
                                 route->route_count = (u8)EdFileReadChar();
                                 route->exit_node_count = (u8)EdFileReadChar();
                                 EdFileReadChar();
                                 EdFileReadChar();
                                 if (path->node_count != 0 && route->route_count != 0) {
-                                    route->node_routes = AISysBufferAlloc(cursor, end, path->node_count);
+                                    route->node_routes = (u8 *)AISysBufferAlloc(cursor, end, path->node_count);
                                     EdFileRead(route->node_routes, path->node_count);
-                                    route->node_directions = AISysBufferAlloc(cursor, end, route->route_count);
+                                    route->node_directions = (u8 *)AISysBufferAlloc(cursor, end, route->route_count);
                                     EdFileRead(route->node_directions, route->route_count);
-                                    route->route_nodes = AISysBufferAlloc(cursor, end, route->route_count * sizeof(u8 *));
+                                    route->route_nodes = (u8 **)AISysBufferAlloc(cursor, end, route->route_count * sizeof(u8 *));
                                     for (row = 0; row < route->route_count; ++row) {
-                                        route->route_nodes[row] = AISysBufferAlloc(cursor, end, route->route_count);
+                                        route->route_nodes[row] = (u8 *)AISysBufferAlloc(cursor, end, route->route_count);
                                         EdFileRead(route->route_nodes[row], route->route_count);
                                     }
                                     if (route->exit_node_count != 0) {
-                                        route->exit_nodes = AISysBufferAlloc(cursor, end, route->exit_node_count);
+                                        route->exit_nodes = (u8 *)AISysBufferAlloc(cursor, end, route->exit_node_count);
                                         EdFileRead(route->exit_nodes, route->exit_node_count);
                                     }
                                 }
@@ -3001,7 +2998,8 @@ static AIPATHSYS *AISysLoadPaths(VARIPTR *cursor, i32 version, NUGSCN *scene, VA
                     path->special_route_count = (u8)EdFileReadChar();
                     if (path->special_route_count != 0) {
                         AIPATHNODELINK *link;
-                        path->special_routes = AISysBufferAlloc(cursor, end, path->special_route_count * sizeof(AIPATHNODELINK));
+                        path->special_routes =
+                            (AIPATHNODELINK *)AISysBufferAlloc(cursor, end, path->special_route_count * sizeof(AIPATHNODELINK));
                         link = path->special_routes;
                         for (index = 0; index < path->special_route_count; ++index, ++link) {
                             link->node_index = EdFileReadUnsignedChar();
@@ -3014,12 +3012,13 @@ static AIPATHSYS *AISysLoadPaths(VARIPTR *cursor, i32 version, NUGSCN *scene, VA
                 system->special_route_count = (u16)EdFileReadShort();
                 if (system->special_route_count != 0) {
                     AIPATHSPECIALROUTE *route;
-                    system->special_routes = AISysBufferAlloc(cursor, end, system->special_route_count * sizeof(AIPATHSPECIALROUTE));
+                    system->special_routes =
+                        (AIPATHSPECIALROUTE *)AISysBufferAlloc(cursor, end, system->special_route_count * sizeof(AIPATHSPECIALROUTE));
                     route = system->special_routes;
                     for (path_index = 0; path_index < system->special_route_count; ++path_index, ++route) {
                         route->path_count = (u8)EdFileReadChar();
                         if (route->path_count != 0) {
-                            route->paths = AISysBufferAlloc(cursor, end, route->path_count * sizeof(AIPATH *));
+                            route->paths = (AIPATH **)AISysBufferAlloc(cursor, end, route->path_count * sizeof(AIPATH *));
                             for (row = 0; row < route->path_count; ++row) {
                                 i32 path_number = EdFileReadChar();
                                 route->paths[row] = system->paths[path_number];
@@ -3813,7 +3812,7 @@ void LEGO_AISysCreatureInteraction2D(AISYS *system, i32 object_count, APIOBJECT 
                     first->ai_resolved_collision_priority = second->ai_collision_priority;
                 }
             } else {
-                AI_SCRIPT_DIAGNOSTIC_BARE(AIScriptMissingStateDiagnostic);
+                AIScriptMissingStateDiagnostic();
                 NuVecScale(&difference, &difference, AIPathSafeDivide(overlap, distance));
                 NuVecSub(&second->ai->movement_position, &second->ai->movement_position, &difference);
             }
@@ -4065,7 +4064,11 @@ f32 AIPathNodeDistanceToPathNode(AIPATH *path, i32 start_node, i32 destination_n
             break;
         }
         previous_connection = connection;
-        node_index = node_index == connection->node_indices[0] ? connection->node_indices[1] : connection->node_indices[0];
+        if (node_index == connection->node_indices[0]) {
+            node_index = connection->node_indices[1];
+        } else {
+            node_index = connection->node_indices[0];
+        }
         distance += connection->distance;
         node = &nodes[node_index];
     }
@@ -4269,8 +4272,8 @@ void AIPathNodeUpdatePos(void *context, AIPATH *path, AIPATHNODE *node) {
     }
 
     if (node->position.x != previous_position.x || node->position.y != previous_position.y || node->position.z != previous_position.z ||
-        ((animation = NuSpecialGetInstAnim(&node->special_handle)) != NULL && (animation->flags & NUINSTANIM_FLAG_PLAYING) != 0 &&
-         animation->tfactor != 0.0f)) {
+        ((animation = (NUINSTANIM *)NuSpecialGetInstAnim(&node->special_handle)) != NULL &&
+         (animation->flags & NUINSTANIM_FLAG_PLAYING) != 0 && animation->tfactor != 0.0f)) {
         node->runtime_flags |= 0x02;
     } else {
         node->runtime_flags &= (u8)~0x02;
@@ -5106,9 +5109,11 @@ static i32 RowMoveTowards(AIGROUP *group, AIROW *row, AIROW *previous, APIOBJECT
         } else if (group->leader != NULL) {
             ai = group->leader->ai;
             if (ai->script_destination_path_info.path == row->path_info.path) {
-                direction_node = ai->script_destination_path_info.distance > 0.5f
-                                     ? ai->script_destination_path_info.connection->node_indices[1]
-                                     : ai->script_destination_path_info.connection->node_indices[0];
+                if (ai->script_destination_path_info.distance > 0.5f) {
+                    direction_node = ai->script_destination_path_info.connection->node_indices[1];
+                } else {
+                    direction_node = ai->script_destination_path_info.connection->node_indices[0];
+                }
                 connection_index = row->path_info.path->route_matrix[node_index][direction_node];
                 if (connection_index != 0xff) {
                     row->next_connection = row->path_info.path->nodes[node_index].connections[connection_index];
@@ -6375,7 +6380,7 @@ void RemoveAIMessage(AIMESSAGESYS *sys, char *name, AIMESSAGE *message) {
 
 AILOCALMESSAGE *FindLocalAIMessage(AISCRIPTPROCESS *processor, char *name) {
     AILOCALMESSAGE *message;
-    for (message = processor->local_messages; message != NULL; message = message->next) {
+    for (message = (AILOCALMESSAGE *)processor->local_messages; message != NULL; message = message->next) {
         if (NuStrICmp(message->message.name, name) == 0) {
             return message;
         }
@@ -6389,14 +6394,14 @@ void AddLocalAIMessage(AISCRIPTPROCESS *processor, AILOCALMESSAGE *message, char
         processor->local_messages = message;
         message->next = NULL;
     } else {
-        message->next = processor->local_messages;
+        message->next = (AILOCALMESSAGE *)processor->local_messages;
         processor->local_messages = message;
     }
 }
 
 AILOCALMESSAGE *QueryLocalAIMessage(AISCRIPTPROCESS *processor, AILOCALMESSAGE *message) {
     if (message == NULL) {
-        return processor->local_messages;
+        return (AILOCALMESSAGE *)processor->local_messages;
     }
     return message->next;
 }
@@ -6626,7 +6631,7 @@ i32 aieditor_Register(char *name, void (*enter)(void), eduimenu_s *(*process)(FR
         entry->draw = draw;
         entry->leave = leave;
     } else {
-        AI_SCRIPT_DIAGNOSTIC_BARE(AIScriptMissingStateDiagnostic);
+        AIScriptMissingStateDiagnostic();
     }
     return index;
 }
@@ -7499,7 +7504,7 @@ void aieditor_RegisterPathCnxType(const char *name, u32 connection_flag, void (*
     if (name != NULL && strlen(name) < 64 && connection_flag != 0 && (count = AIPathConnectionTypeCount) < 32) {
         for (i = 0; i < count; ++i) {
             if (AIPathConnectionTypes[i].connection_flag & connection_flag) {
-                AI_SCRIPT_DIAGNOSTIC_BARE(AIScriptMissingStateDiagnostic);
+                AIScriptMissingStateDiagnostic();
             }
         }
         type = &AIPathConnectionTypes[count];
@@ -7510,7 +7515,7 @@ void aieditor_RegisterPathCnxType(const char *name, u32 connection_flag, void (*
         type->flags = flags;
         return;
     }
-    AI_SCRIPT_DIAGNOSTIC_BARE(AIScriptMissingStateDiagnostic);
+    AIScriptMissingStateDiagnostic();
 }
 
 EDAIPATH_s *pathEditorAllocPath(void) {
@@ -8360,11 +8365,11 @@ static f32 **pathEditorCalculateDistanceTable(AIPATH *path, i32 route_mask, VARI
     if (distance_tables == NULL || path == NULL || path->nodes == NULL) {
         return NULL;
     }
-    distances = AISysBufferAlloc(cursor, end, path->node_count * sizeof(f32 *));
+    distances = (f32 **)AISysBufferAlloc(cursor, end, path->node_count * sizeof(f32 *));
     if (distances != NULL) {
         memset(distances, 0, path->node_count * sizeof(f32 *));
         for (i = 0; i < path->node_count; ++i) {
-            distances[i] = AISysBufferAlloc(cursor, end, path->node_count * sizeof(f32));
+            distances[i] = (f32 *)AISysBufferAlloc(cursor, end, path->node_count * sizeof(f32));
             for (j = 0; j < path->node_count; ++j) {
                 distances[i][j] = FLT_MAX;
             }
@@ -8550,7 +8555,7 @@ void pathEditorSaveData(AIPATHSYS *path_system) {
                     }
                     if ((*(u64 *)&route->character_mask[2] & 0x8000000000000000ull) != 0) {
                         EdFileWriteChar(9);
-                        EdFileWrite("Everyone", 9);
+                        EdFileWrite((void *)"Everyone", 9);
                     }
                 } else {
                     EdFileWriteChar(0);
@@ -9075,7 +9080,7 @@ static void pathEditorCreateSpecialRouteData(AIPATH *path, EDAIPATH_s *editor_pa
     if (path->route_count == 0) {
     } else {
         EDAIPATHNODE_s *editor_node;
-        path->routes = AISysBufferAlloc(cursor, end, path->route_count * sizeof(AIPATHROUTE));
+        path->routes = (AIPATHROUTE *)AISysBufferAlloc(cursor, end, path->route_count * sizeof(AIPATHROUTE));
         memset(path->routes, 0, path->route_count * sizeof(AIPATHROUTE));
         for (i = 0; i < 16; ++i) {
             AIPATHROUTE *route;
@@ -9086,7 +9091,7 @@ static void pathEditorCreateSpecialRouteData(AIPATH *path, EDAIPATH_s *editor_pa
             route = &path->routes[route_indices[i]];
             name_length = strlen(editor_path->routes[i].name);
             if ((name_length != 0)) {
-                route->name = AISysBufferAlloc(cursor, end, name_length + 1);
+                route->name = (char *)AISysBufferAlloc(cursor, end, name_length + 1);
                 strcpy(route->name, editor_path->routes[i].name);
             }
             route->character_masks[0] = editor_path->routes[i].user_mask;
@@ -9146,15 +9151,15 @@ static void pathEditorCreateSpecialRouteData(AIPATH *path, EDAIPATH_s *editor_pa
                 }
             }
             if (path->node_count != 0) {
-                route->node_routes = AISysBufferAlloc(cursor, end, path->node_count);
+                route->node_routes = (u8 *)AISysBufferAlloc(cursor, end, path->node_count);
                 memset(route->node_routes, 0, path->node_count);
             }
             if (route->route_count != 0) {
-                route->node_directions = AISysBufferAlloc(cursor, end, route->route_count);
+                route->node_directions = (u8 *)AISysBufferAlloc(cursor, end, route->route_count);
                 memset(route->node_directions, 0, route->route_count);
             }
             if (route->exit_node_count != 0) {
-                route->exit_nodes = AISysBufferAlloc(cursor, end, route->exit_node_count);
+                route->exit_nodes = (u8 *)AISysBufferAlloc(cursor, end, route->exit_node_count);
                 memset(route->exit_nodes, 0, route->exit_node_count);
             }
             k = 0;
@@ -9175,10 +9180,10 @@ static void pathEditorCreateSpecialRouteData(AIPATH *path, EDAIPATH_s *editor_pa
             if (route->route_count == 0) {
                 continue;
             }
-            route->route_nodes = AISysBufferAlloc(cursor, end, route->route_count * sizeof(u8 *));
+            route->route_nodes = (u8 **)AISysBufferAlloc(cursor, end, route->route_count * sizeof(u8 *));
             memset(route->route_nodes, 0, route->route_count * sizeof(u8 *));
             for (j = 0; j < route->route_count; ++j) {
-                route->route_nodes[j] = AISysBufferAlloc(cursor, end, route->route_count);
+                route->route_nodes[j] = (u8 *)AISysBufferAlloc(cursor, end, route->route_count);
                 memset(route->route_nodes[j], 0, route->route_count);
             }
             // The distance and full-node next-hop tables are temporary. Keep their
@@ -9188,10 +9193,10 @@ static void pathEditorCreateSpecialRouteData(AIPATH *path, EDAIPATH_s *editor_pa
             if (distances == NULL) {
                 continue;
             }
-            next_hops = AISysBufferAlloc(&scratch, end, path->node_count * sizeof(u8 *));
+            next_hops = (u8 **)AISysBufferAlloc(&scratch, end, path->node_count * sizeof(u8 *));
             memset(next_hops, 0, path->node_count * sizeof(u8 *));
             for (j = 0; j < path->node_count; ++j) {
-                next_hops[j] = AISysBufferAlloc(&scratch, end, path->node_count);
+                next_hops[j] = (u8 *)AISysBufferAlloc(&scratch, end, path->node_count);
                 memset(next_hops[j], 0, path->node_count);
             }
             pathEditorPopulateRouteMatrix(path, (i32)(((u64)1) << i), distances, next_hops);
@@ -9941,7 +9946,7 @@ EDAICREATURE_s *creatureEditor_GetNearest(i32 use_radius) {
             if (!creatureEditor_IsSelectable(creature)) {
                 continue;
             }
-            model = GlobalCharacterHGobjFn(creature->character_type);
+            model = (AI_CREATURE_MODEL_BOUNDS *)GlobalCharacterHGobjFn(creature->character_type);
             if (model != NULL) {
                 radius = model->radius;
                 min_height = model->min_height;
@@ -10809,7 +10814,7 @@ void creatureEditor_Enter(void) {
             if (source->area != NULL) {
                 for (area = (EDAIAREA_s *)NuLinkedListGetHead(&aieditor->areas); area != NULL;
                      area = (EDAIAREA_s *)NuLinkedListGetNext(&aieditor->areas, &area->link)) {
-                    if (NuStrICmp(area->name, source->area) == 0) {
+                    if (NuStrICmp(area->name, (char *)source->area) == 0) {
                         creature->trigger_area = area;
                         break;
                     }
@@ -10818,7 +10823,7 @@ void creatureEditor_Enter(void) {
             if (source->locator != NULL) {
                 for (locator = (EDLOCATOR_s *)NuLinkedListGetHead(&aieditor->locators); locator != NULL;
                      locator = (EDLOCATOR_s *)NuLinkedListGetNext(&aieditor->locators, &locator->link)) {
-                    if (NuStrICmp(locator->name, source->locator) == 0) {
+                    if (NuStrICmp(locator->name, (char *)source->locator) == 0) {
                         creature->locator = locator;
                         break;
                     }
@@ -10827,7 +10832,7 @@ void creatureEditor_Enter(void) {
             if (source->respawn_locator != NULL) {
                 for (locator = (EDLOCATOR_s *)NuLinkedListGetHead(&aieditor->locators); locator != NULL;
                      locator = (EDLOCATOR_s *)NuLinkedListGetNext(&aieditor->locators, &locator->link)) {
-                    if (NuStrICmp(locator->name, source->respawn_locator) == 0) {
+                    if (NuStrICmp(locator->name, (char *)source->respawn_locator) == 0) {
                         creature->respawn_locator = locator;
                         break;
                     }
@@ -10918,7 +10923,7 @@ void xConditions(NUFPAR *parser) {
 
             definition = AIConditionFind(parser->word_buffer_ptr);
             if (definition != NULL) {
-                cond = AIScriptBufferAlloc(aiscript_load_buffer, aiscript_load_end_buffer, sizeof(AICONDITION));
+                cond = (AICONDITION *)AIScriptBufferAlloc(aiscript_load_buffer, aiscript_load_end_buffer, sizeof(AICONDITION));
                 if (cond == NULL) {
                     continue;
                 }
@@ -11107,7 +11112,7 @@ void xActions(NUFPAR *parser) {
                 i32 param_count;
                 i32 i;
 
-                action = AIScriptBufferAlloc(aiscript_load_buffer, aiscript_load_end_buffer, sizeof(AIACTION));
+                action = (AIACTION *)AIScriptBufferAlloc(aiscript_load_buffer, aiscript_load_end_buffer, sizeof(AIACTION));
                 if (action == NULL) {
                     continue;
                 }
@@ -11129,7 +11134,8 @@ void xActions(NUFPAR *parser) {
                 }
 
                 if (param_count != 0) {
-                    action->params = AIScriptBufferAlloc(aiscript_load_buffer, aiscript_load_end_buffer, param_count * sizeof(char *));
+                    action->params =
+                        (char **)AIScriptBufferAlloc(aiscript_load_buffer, aiscript_load_end_buffer, param_count * sizeof(char *));
                     if (action->params != NULL) {
                         action->param_count = param_count;
 
@@ -11158,7 +11164,7 @@ void AIScriptOpenPakFileParse(AISCRIPT **script_ref, void *pak, char *filename, 
     AISCRIPT *script;
     if (parser != NULL) {
         if (*script_ref == NULL) {
-            script = AIScriptBufferAlloc(buffer, end, sizeof(AISCRIPT));
+            script = (AISCRIPT *)AIScriptBufferAlloc(buffer, end, sizeof(AISCRIPT));
             *script_ref = script;
             if (script != NULL) {
                 memset(script, 0, sizeof(AISCRIPT));
@@ -11189,7 +11195,7 @@ void xConditionMacro(NUFPAR *parser) {
     }
     buffer = aiscript_load_buffer;
     buffer_end = aiscript_load_end_buffer;
-    macro = AIScriptBufferAlloc(buffer, buffer_end, sizeof(AICONDITIONMACRO));
+    macro = (AICONDITIONMACRO *)AIScriptBufferAlloc(buffer, buffer_end, sizeof(AICONDITIONMACRO));
     if (macro != NULL) {
         memset(macro, 0, sizeof(AICONDITIONMACRO));
         macro->name = AIScriptCopyString(parser->word_buffer_ptr, buffer, buffer_end);
@@ -11212,7 +11218,7 @@ void xActionMacro(NUFPAR *parser) {
     }
     buffer = aiscript_load_buffer;
     buffer_end = aiscript_load_end_buffer;
-    macro = AIScriptBufferAlloc(buffer, buffer_end, sizeof(AIACTIONMACRO));
+    macro = (AIACTIONMACRO *)AIScriptBufferAlloc(buffer, buffer_end, sizeof(AIACTIONMACRO));
     if (macro != NULL) {
         memset(macro, 0, sizeof(AIACTIONMACRO));
         macro->name = AIScriptCopyString(parser->word_buffer_ptr, buffer, buffer_end);
@@ -11247,7 +11253,7 @@ void xRefScript(NUFPAR *parser) {
         return;
     }
     saved_buffer = *aiscript_load_buffer;
-    reference = AIScriptBufferAlloc(aiscript_load_buffer, aiscript_load_end_buffer, sizeof(AIREFSCRIPT));
+    reference = (AIREFSCRIPT *)AIScriptBufferAlloc(aiscript_load_buffer, aiscript_load_end_buffer, sizeof(AIREFSCRIPT));
     if (reference == NULL) {
         return;
     }
@@ -11286,7 +11292,7 @@ void xRefScript(NUFPAR *parser) {
         }
         NuLinkedListAppend(aiscript_load_refs, &reference->link);
     } else {
-        AI_SCRIPT_DIAGNOSTIC_BARE(AIScriptMissingStateDiagnosticAlternate);
+        AIScriptMissingStateDiagnosticAlternate();
         *aiscript_load_buffer = saved_buffer;
     }
 }
@@ -11360,18 +11366,18 @@ void AIScriptLoadAllPakFile(void *pak, char *path, VARIPTR *buffer, VARIPTR *end
             NuFilePakGetItemInfo(pak, item_index, &memfile, &memfile_size);
             file = NuMemFileOpen(memfile, memfile_size, 0);
             if (file == 0) {
-                AI_SCRIPT_DIAGNOSTIC_BARE(AIScriptMissingConditionDiagnostic);
+                AIScriptMissingConditionDiagnostic();
             }
         } else if (AIActionDiagnosticMode == 1) {
-            AI_SCRIPT_DIAGNOSTIC_BARE(AIScriptMissingConditionDiagnostic);
+            AIScriptMissingConditionDiagnostic();
         } else {
-            AI_SCRIPT_DIAGNOSTIC_BARE(AIScriptMissingStateDiagnostic);
+            AIScriptMissingStateDiagnostic();
         }
         if (file == 0 && ai_onlyusepackfile == 1) {
             if (AIActionDiagnosticMode == 1) {
-                AI_SCRIPT_DIAGNOSTIC_BARE(AIScriptMissingStateDiagnosticAlternate);
+                AIScriptMissingStateDiagnosticAlternate();
             } else {
-                AI_SCRIPT_DIAGNOSTIC_BARE(AIScriptMissingStateDiagnostic);
+                AIScriptMissingStateDiagnostic();
             }
         }
     }
@@ -11841,7 +11847,7 @@ i32 Action_FaceLocator(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet,
             }
         }
     }
-    locator = processor->action_data_3;
+    locator = (AILOCATOR *)processor->action_data_3;
     if (locator != NULL) {
         packet->movement_look_target = &locator->position;
         return 1;
@@ -12013,7 +12019,7 @@ i32 Action_PathConnectionMaxLength(AISYS *sys, AISCRIPTPROCESS *processor, AIPAC
             }
         }
         if (from != NULL && to != NULL) {
-            connection = AIPAthFindPathCnx(sys, sys->path_sys->active_path, from, to, &direction);
+            connection = (AIPATHCNX *)AIPAthFindPathCnx(sys, sys->path_sys->active_path, from, to, &direction);
             if (connection != NULL) {
                 connection->max_horizontal_distance = length;
                 if (length == 0.0f) {
@@ -12056,7 +12062,7 @@ i32 Action_PathConnectionObstacle(AISYS *sys, AISCRIPTPROCESS *processor, AIPACK
             }
         }
         if (from != NULL && to != NULL) {
-            connection = AIPAthFindPathCnx(sys, NULL, from, to, &direction);
+            connection = (AIPATHCNX *)AIPAthFindPathCnx(sys, NULL, from, to, &direction);
             if (connection != NULL && (connection->traversal_flags[0] & AIPATHCNX_LINK_OBSTACLE) != 0) {
                 connection->open = open;
             }
@@ -12152,7 +12158,7 @@ static AISYS *AISysLoadPrivate(void *pak, NUGSCN *scene, char *directory, VARIPT
     i32 search;
     u16 connection_index;
     sprintf(ai2_path, "%sLevels\\%s\\%s\\%s.ai2", AiLevelPathName, load_directory, parameter, name);
-    system = AISysBufferAlloc(buffer, buffer_end, sizeof(AISYS));
+    system = (AISYS *)AISysBufferAlloc(buffer, buffer_end, sizeof(AISYS));
     if (system != NULL) {
         memset(system, 0, sizeof(*system));
         system->storage_size = storage_size;
@@ -12178,7 +12184,8 @@ static AISYS *AISysLoadPrivate(void *pak, NUGSCN *scene, char *directory, VARIPT
             if (version >= 4) {
                 system->area_count = EdFileReadInt();
                 if (system->area_count != 0) {
-                    system->areas = AISysBufferAlloc(&system->storage_cursor, &system->storage_end, system->area_count * sizeof(AIAREA));
+                    system->areas =
+                        (AIAREA *)AISysBufferAlloc(&system->storage_cursor, &system->storage_end, system->area_count * sizeof(AIAREA));
                     for (index = 0; index < system->area_count; ++index) {
                         AIAREA *area = &system->areas[index];
                         EdFileRead(area->name, 16);
@@ -12203,8 +12210,8 @@ static AISYS *AISysLoadPrivate(void *pak, NUGSCN *scene, char *directory, VARIPT
                 if (version >= 6) {
                     system->locator_count = EdFileReadInt();
                     if (system->locator_count != 0) {
-                        system->locators =
-                            AISysBufferAlloc(&system->storage_cursor, &system->storage_end, system->locator_count * sizeof(AILOCATOR));
+                        system->locators = (AILOCATOR *)AISysBufferAlloc(&system->storage_cursor, &system->storage_end,
+                                                                         system->locator_count * sizeof(AILOCATOR));
                         for (index = 0; index < system->locator_count; ++index) {
                             AILOCATOR *locator = &system->locators[index];
                             EdFileRead(locator->name, 16);
@@ -12226,18 +12233,18 @@ static AISYS *AISysLoadPrivate(void *pak, NUGSCN *scene, char *directory, VARIPT
                     if (version > 17) {
                         system->locator_set_count = EdFileReadInt();
                         if (system->locator_set_count != 0) {
-                            system->locator_sets = AISysBufferAlloc(&system->storage_cursor, &system->storage_end,
-                                                                    system->locator_set_count * sizeof(AILOCATORSET));
+                            system->locator_sets = (AILOCATORSET *)AISysBufferAlloc(&system->storage_cursor, &system->storage_end,
+                                                                                    system->locator_set_count * sizeof(AILOCATORSET));
                             for (index = 0; index < system->locator_set_count; ++index) {
                                 AILOCATORSET *set = &system->locator_sets[index];
                                 EdFileRead(set->name, 16);
                                 set->locator_count = (i8)EdFileReadInt();
-                                set->locator_entries = AISysBufferAlloc(&system->storage_cursor, &system->storage_end,
-                                                                        set->locator_count * sizeof(AILOCATORSET));
+                                set->locator_entries = (u8 *)AISysBufferAlloc(&system->storage_cursor, &system->storage_end,
+                                                                              set->locator_count * sizeof(AILOCATORSET));
                                 for (search = 0; search < set->locator_count; ++search) {
                                     set->locator_entries[search] = (u8)EdFileReadChar();
                                 }
-                                set->assigned = AISysBufferAlloc(&system->storage_cursor, &system->storage_end, set->locator_count);
+                                set->assigned = (u8 *)AISysBufferAlloc(&system->storage_cursor, &system->storage_end, set->locator_count);
                                 memset(set->assigned, 0, set->locator_count);
                             }
                         }
@@ -12245,8 +12252,8 @@ static AISYS *AISysLoadPrivate(void *pak, NUGSCN *scene, char *directory, VARIPT
                 }
                 system->creature_count = EdFileReadInt();
                 if (system->creature_count != 0) {
-                    system->creatures =
-                        AISysBufferAlloc(&system->storage_cursor, &system->storage_end, system->creature_count * sizeof(AICREATURE));
+                    system->creatures = (AICREATURE *)AISysBufferAlloc(&system->storage_cursor, &system->storage_end,
+                                                                       system->creature_count * sizeof(AICREATURE));
                     for (index = 0; index < system->creature_count; ++index) {
                         AICREATURE *creature = &system->creatures[index];
                         EdFileRead(creature->name, 16);
@@ -12391,8 +12398,8 @@ static AISYS *AISysLoadPrivate(void *pak, NUGSCN *scene, char *directory, VARIPT
                 if (version > 12) {
                     system->antinode_count = EdFileReadInt();
                     if (system->antinode_count != 0) {
-                        system->antinodes =
-                            AISysBufferAlloc(&system->storage_cursor, &system->storage_end, system->antinode_count * sizeof(AIANTINODE));
+                        system->antinodes = (AIANTINODE *)AISysBufferAlloc(&system->storage_cursor, &system->storage_end,
+                                                                           system->antinode_count * sizeof(AIANTINODE));
                         for (index = 0; index < system->antinode_count; ++index) {
                             AIANTINODE *antinode = &system->antinodes[index];
                             i32 length;
@@ -12421,7 +12428,7 @@ static AISYS *AISysLoadPrivate(void *pak, NUGSCN *scene, char *directory, VARIPT
                             length = EdFileReadChar();
                             if (length != 0) {
                                 EdFileRead(special_name, length);
-                                antinode->has_special = (u8)(NuSpecialFind(scene, &antinode->special_handle, special_name, 1) != 0);
+                                antinode->has_special = NuSpecialFind(scene, &antinode->special_handle, special_name, 1) != 0;
                                 antinode->special_position.x = EdFileReadFloat();
                                 antinode->special_position.y = EdFileReadFloat();
                                 antinode->special_position.z = EdFileReadFloat();
@@ -13145,10 +13152,10 @@ void AISysCharacterMovement(AISYS *system, AIPACKET *packet, APIOBJECT *object, 
 
 AIMESSAGESYS *CreateAIMessageSys(VARIPTR *cursor, VARIPTR *end, i32 count) {
     AIMESSAGESYS *sys;
-    sys = AISysBufferAlloc(cursor, end, sizeof(AIMESSAGESYS));
+    sys = (AIMESSAGESYS *)AISysBufferAlloc(cursor, end, sizeof(AIMESSAGESYS));
     if (sys != NULL) {
         memset(sys, 0, sizeof(*sys));
-        sys->messages = AISysBufferAlloc(cursor, end, count * sizeof(AIMESSAGE));
+        sys->messages = (AIMESSAGE *)AISysBufferAlloc(cursor, end, count * sizeof(AIMESSAGE));
         if (sys->messages != NULL) {
             sys->count = count;
             ResetAIMessageSys(sys);
@@ -13216,7 +13223,7 @@ i32 aieditor_Proc(f32 menu_delta_time, FRAME_PAD *pad, f32 frame_delta_time, u32
     aieditor->camera_position = aieditor->cursor_position;
     terrain_height = AITerrShadow(&aieditor->cursor_position, 0.0f, 5.0f, -1);
     platform = AITerrShadowOnPlatform();
-    NuSpecialFindByPlatformID(aieditor->enter_context, &aieditor->cursor_platform, platform);
+    NuSpecialFindByPlatformID((NUGSCN *)aieditor->enter_context, &aieditor->cursor_platform, platform);
     if (aieditorsettings.display_options.snap_height) {
         ground_height = EShadY;
         roof_height = GetSurfaceInfoRoofHeight;
@@ -13878,14 +13885,14 @@ AIPATHSYS *pathEditorCreateData(VARIPTR *cursor, VARIPTR *end, void **scratch_cu
             path_iter = (EDAIPATH_s *)NuLinkedListGetNext(&aieditor->paths, &path_iter->link);
         }
         if (path_count != 0) {
-            system = AISysBufferAlloc(cursor, end, sizeof(AIPATHSYS));
+            system = (AIPATHSYS *)AISysBufferAlloc(cursor, end, sizeof(AIPATHSYS));
             if (system != NULL) {
                 memset(system, 0, sizeof(*system));
                 system->path_count = path_count;
                 distance_tables = NULL;
                 scratch_limit = (VARIPTR *)scratch_end;
                 if (system->path_count != 0) {
-                    distance_tables = AISysBufferAlloc(&scratch, scratch_limit, system->path_count * sizeof(f32 **));
+                    distance_tables = (f32 ***)AISysBufferAlloc(&scratch, scratch_limit, system->path_count * sizeof(f32 **));
                     memset(distance_tables, 0, system->path_count * sizeof(f32 **));
                 }
 
@@ -13896,18 +13903,18 @@ AIPATHSYS *pathEditorCreateData(VARIPTR *cursor, VARIPTR *end, void **scratch_cu
                     shared = (EDAISHAREDPATHNODE_s *)NuLinkedListGetNext(&aieditor->shared_path_nodes, &shared->link);
                 }
                 if (system->special_route_count != 0) {
-                    system->special_routes =
-                        AISysBufferAlloc(&scratch, scratch_limit, system->special_route_count * sizeof(AIPATHSPECIALROUTE));
+                    system->special_routes = (AIPATHSPECIALROUTE *)AISysBufferAlloc(
+                        &scratch, scratch_limit, system->special_route_count * sizeof(AIPATHSPECIALROUTE));
                     memset(system->special_routes, 0, system->special_route_count * sizeof(AIPATHSPECIALROUTE));
                     shared = (EDAISHAREDPATHNODE_s *)NuLinkedListGetHead(&aieditor->shared_path_nodes);
                     while (shared != NULL) {
                         AIPATHSPECIALROUTE *route = &system->special_routes[shared->runtime_index];
-                        route->paths = AISysBufferAlloc(&scratch, scratch_limit, shared->reference_count * sizeof(AIPATH));
+                        route->paths = (AIPATH **)AISysBufferAlloc(&scratch, scratch_limit, shared->reference_count * sizeof(AIPATH));
                         memset(route->paths, 0, shared->reference_count * sizeof(AIPATH));
                         shared = (EDAISHAREDPATHNODE_s *)NuLinkedListGetNext(&aieditor->shared_path_nodes, &shared->link);
                     }
                 }
-                system->paths = AISysBufferAlloc(cursor, end, system->path_count * sizeof(AIPATH *));
+                system->paths = (AIPATH **)AISysBufferAlloc(cursor, end, system->path_count * sizeof(AIPATH *));
                 if (system->paths != NULL) {
                     memset(system->paths, 0, system->path_count * sizeof(AIPATH *));
                     for (editor_path = (EDAIPATH_s *)NuLinkedListGetHead(&aieditor->paths), path_index = 0; editor_path != NULL;
@@ -13915,7 +13922,7 @@ AIPATHSYS *pathEditorCreateData(VARIPTR *cursor, VARIPTR *end, void **scratch_cu
                         AIPATH *path;
                         EDAIPATHNODE_s *node;
                         f32 ***distance_slot;
-                        system->paths[path_index] = AISysBufferAlloc(cursor, end, sizeof(AIPATH));
+                        system->paths[path_index] = (AIPATH *)AISysBufferAlloc(cursor, end, sizeof(AIPATH));
                         if (system->paths[path_index] == NULL) {
                             continue;
                         }
@@ -13939,18 +13946,19 @@ AIPATHSYS *pathEditorCreateData(VARIPTR *cursor, VARIPTR *end, void **scratch_cu
                         }
                         if (path->connection_count != 0) {
                             path->connection_count /= 2;
-                            path->connections = AISysBufferAlloc(cursor, end, path->connection_count * sizeof(AIPATHCNX));
+                            path->connections = (AIPATHCNX *)AISysBufferAlloc(cursor, end, path->connection_count * sizeof(AIPATHCNX));
                             if (path->connections != NULL) {
                                 memset(path->connections, 0, path->connection_count * sizeof(AIPATHCNX));
                             }
                         }
                         if (path->special_route_count != 0) {
-                            path->special_routes = AISysBufferAlloc(cursor, end, path->special_route_count * sizeof(AIPATHNODELINK));
+                            path->special_routes =
+                                (AIPATHNODELINK *)AISysBufferAlloc(cursor, end, path->special_route_count * sizeof(AIPATHNODELINK));
                             memset(path->special_routes, 0, path->special_route_count * sizeof(AIPATHNODELINK));
                             path->special_route_count = 0;
                         }
                         if (path->node_count != 0) {
-                            path->nodes = AISysBufferAlloc(cursor, end, path->node_count * sizeof(AIPATHNODE));
+                            path->nodes = (AIPATHNODE *)AISysBufferAlloc(cursor, end, path->node_count * sizeof(AIPATHNODE));
                             if (path->nodes != NULL) {
                                 i32 connection_index;
                                 memset(path->nodes, 0, path->node_count * sizeof(AIPATHNODE));
@@ -13962,7 +13970,7 @@ AIPATHSYS *pathEditorCreateData(VARIPTR *cursor, VARIPTR *end, void **scratch_cu
                                     i32 length = strlen(node->name);
                                     u8 slot;
                                     if (length != 0) {
-                                        runtime->name = AISysBufferAlloc(cursor, end, length + 1);
+                                        runtime->name = (char *)AISysBufferAlloc(cursor, end, length + 1);
                                         strcpy(runtime->name, node->name);
                                     }
                                     runtime->position = node->position;
@@ -13986,8 +13994,8 @@ AIPATHSYS *pathEditorCreateData(VARIPTR *cursor, VARIPTR *end, void **scratch_cu
                                     if ((path->connections != NULL)) {
                                         if (runtime->connection_count != 0) {
                                             i32 next;
-                                            runtime->connections =
-                                                AISysBufferAlloc(cursor, end, runtime->connection_count * sizeof(AIPATHCNX *));
+                                            runtime->connections = (AIPATHCNX **)AISysBufferAlloc(
+                                                cursor, end, runtime->connection_count * sizeof(AIPATHCNX *));
                                             if (runtime->connections != NULL) {
                                                 memset(runtime->connections, 0, runtime->connection_count * sizeof(AIPATHCNX *));
                                             }
@@ -14052,10 +14060,10 @@ AIPATHSYS *pathEditorCreateData(VARIPTR *cursor, VARIPTR *end, void **scratch_cu
                             u8 **route_matrix;
                             f32 **distances;
                             i32 source;
-                            path->route_matrix = AISysBufferAlloc(cursor, end, path->node_count * sizeof(u8 *));
+                            path->route_matrix = (u8 **)AISysBufferAlloc(cursor, end, path->node_count * sizeof(u8 *));
                             memset(path->route_matrix, 0, path->node_count * sizeof(u8 *));
                             for (source = 0; source < path->node_count; ++source) {
-                                path->route_matrix[source] = AISysBufferAlloc(cursor, end, path->node_count);
+                                path->route_matrix[source] = (u8 *)AISysBufferAlloc(cursor, end, path->node_count);
                                 memset(path->route_matrix[source], 0, path->node_count);
                             }
                             route_matrix = path->route_matrix;
@@ -14930,7 +14938,7 @@ i32 Action_Circle(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char
         path = &packet->path_info;
         position = &processor->action_pos;
     } else if ((processor->action_data_1 & AICIRCLE_LOCATOR) != 0) {
-        locator = processor->action_data_3;
+        locator = (AILOCATOR *)processor->action_data_3;
         path = &locator->path_info;
         position = &locator->position;
     } else if ((processor->action_data_1 & AICIRCLE_ORIGIN) != 0) {
@@ -15210,7 +15218,7 @@ i32 Action_GoToNode(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, ch
                 }
             }
             processor->action_data_3 = AIPathFindNode(sys, packet->path_info.path, params[0]);
-            node = processor->action_data_3;
+            node = (AIPATHNODE *)processor->action_data_3;
             if (node != NULL && node->connection_count != 0) {
                 node_index = node - packet->path_info.path->nodes;
                 processor->path_info.path = packet->path_info.path;
@@ -15232,7 +15240,7 @@ i32 Action_GoToNode(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, ch
         return 0;
     }
 
-    node_2 = processor->action_data_3;
+    node_2 = (AIPATHNODE *)processor->action_data_3;
     if (node_2 == NULL) {
         return 1;
     }
@@ -15264,7 +15272,7 @@ i32 Action_GoToNodeRandom(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *pack
                 selected = param_count - 1;
             }
             processor->action_data_3 = AIPathFindNode(sys, packet->path_info.path, params[selected]);
-            node = processor->action_data_3;
+            node = (AIPATHNODE *)processor->action_data_3;
             if (node != NULL && node->connection_count != 0) {
                 node_index = node - packet->path_info.path->nodes;
                 processor->path_info.path = packet->path_info.path;
@@ -15285,7 +15293,7 @@ i32 Action_GoToNodeRandom(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *pack
         }
         return 0;
     }
-    node_2 = processor->action_data_3;
+    node_2 = (AIPATHNODE *)processor->action_data_3;
     if (node_2 == NULL) {
         return 1;
     }
@@ -15430,7 +15438,7 @@ i32 Action_GoToLocator(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet,
                         processor->action_data_3 = AIPathFindLocator(sys, locator_name);
                     }
                     if (NuStrIStr(params[index - 1], "teleport") != NULL) {
-                        locator_2 = processor->action_data_3;
+                        locator_2 = (AILOCATOR *)processor->action_data_3;
                         if (locator_2 == NULL) {
                             return 1;
                         }
@@ -15504,7 +15512,7 @@ i32 Action_GoToLocator(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet,
             }
         }
 
-        locator_3 = processor->action_data_3;
+        locator_3 = (AILOCATOR *)processor->action_data_3;
         if (locator_3 == NULL) {
             return 1;
         }
@@ -15524,7 +15532,7 @@ i32 Action_GoToLocator(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet,
         NuVecAdd(&processor->action_pos, &processor->action_pos, &locator_3->position);
         return 0;
     }
-    locator = processor->action_data_3;
+    locator = (AILOCATOR *)processor->action_data_3;
     if (locator == NULL) {
         return 1;
     }
@@ -15660,7 +15668,7 @@ i32 Action_MoveAwayFromNode(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *pa
         }
         return 0;
     }
-    node_2 = processor->action_data_3;
+    node_2 = (AIPATHNODE *)processor->action_data_3;
     if (node_2 != NULL) {
         distance = NuVecXZDistSqr(&packet->terrain_origin, &node_2->position, &difference);
         if (!(distance < node_2->radius_squared)) {
@@ -15882,8 +15890,8 @@ void AISYSRebuildFromEditorData(void) {
         area = (EDAIAREA_s *)NuLinkedListGetNext(&aieditor->areas, &area->link);
     }
     if (aieditor->ai_system->area_count != 0) {
-        aieditor->ai_system->areas = AISysBufferAlloc(&aieditor->ai_system->storage_cursor, &aieditor->ai_system->storage_end,
-                                                      aieditor->ai_system->area_count * sizeof(AIAREA));
+        aieditor->ai_system->areas = (AIAREA *)AISysBufferAlloc(&aieditor->ai_system->storage_cursor, &aieditor->ai_system->storage_end,
+                                                                aieditor->ai_system->area_count * sizeof(AIAREA));
         index = 0;
         area = (EDAIAREA_s *)NuLinkedListGetHead(&aieditor->areas);
         while (area != NULL) {
@@ -15903,8 +15911,9 @@ void AISYSRebuildFromEditorData(void) {
             locator = (EDLOCATOR_s *)NuLinkedListGetNext(&aieditor->locators, &locator->link);
         }
         if (aieditor->ai_system->locator_count != 0) {
-            aieditor->ai_system->locators = AISysBufferAlloc(&aieditor->ai_system->storage_cursor, &aieditor->ai_system->storage_end,
-                                                             aieditor->ai_system->locator_count * sizeof(AILOCATOR));
+            aieditor->ai_system->locators =
+                (AILOCATOR *)AISysBufferAlloc(&aieditor->ai_system->storage_cursor, &aieditor->ai_system->storage_end,
+                                              aieditor->ai_system->locator_count * sizeof(AILOCATOR));
             index = 0;
             locator = (EDLOCATOR_s *)NuLinkedListGetHead(&aieditor->locators);
             while (locator != NULL) {
@@ -15958,8 +15967,8 @@ void AISYSRebuildFromEditorData(void) {
             set = (EDLOCATORSET_s *)NuLinkedListGetNext(&aieditor->locator_sets, &set->link);
         }
         if (aieditor->ai_system->locator_set_count != 0) {
-            aieditor->ai_system->locator_sets = AISysBufferAlloc(&aieditor->ai_system->storage_cursor, &aieditor->ai_system->storage_end,
-                                                                 aieditor->ai_system->locator_set_count * 0x3c);
+            aieditor->ai_system->locator_sets = (AILOCATORSET *)AISysBufferAlloc(
+                &aieditor->ai_system->storage_cursor, &aieditor->ai_system->storage_end, aieditor->ai_system->locator_set_count * 0x3c);
             if (aieditor->ai_system->locator_sets != NULL) {
                 index = 0;
                 for (set = (EDLOCATORSET_s *)NuLinkedListGetHead(&aieditor->locator_sets); set != NULL;
@@ -15973,15 +15982,15 @@ void AISYSRebuildFromEditorData(void) {
                         }
                     }
                     if (runtime_set->locator_count != 0) {
-                        runtime_set->locator_entries = AISysBufferAlloc(&aieditor->ai_system->storage_cursor,
-                                                                        &aieditor->ai_system->storage_end, runtime_set->locator_count);
+                        runtime_set->locator_entries = (u8 *)AISysBufferAlloc(
+                            &aieditor->ai_system->storage_cursor, &aieditor->ai_system->storage_end, runtime_set->locator_count);
                         for (item = 0; item < runtime_set->locator_count; ++item) {
                             if (set->locators[item]->runtime_index != 0xff) {
                                 runtime_set->locator_entries[item] = set->locators[item]->runtime_index;
                             }
                         }
-                        runtime_set->assigned = AISysBufferAlloc(&aieditor->ai_system->storage_cursor, &aieditor->ai_system->storage_end,
-                                                                 runtime_set->locator_count);
+                        runtime_set->assigned = (u8 *)AISysBufferAlloc(&aieditor->ai_system->storage_cursor,
+                                                                       &aieditor->ai_system->storage_end, runtime_set->locator_count);
                         memset(runtime_set->assigned, 0, runtime_set->locator_count);
                     }
                 }
@@ -15993,8 +16002,9 @@ void AISYSRebuildFromEditorData(void) {
             ++aieditor->ai_system->creature_count;
         }
         if (aieditor->ai_system->creature_count != 0) {
-            aieditor->ai_system->creatures = AISysBufferAlloc(&aieditor->ai_system->storage_cursor, &aieditor->ai_system->storage_end,
-                                                              aieditor->ai_system->creature_count * sizeof(AICREATURE));
+            aieditor->ai_system->creatures =
+                (AICREATURE *)AISysBufferAlloc(&aieditor->ai_system->storage_cursor, &aieditor->ai_system->storage_end,
+                                               aieditor->ai_system->creature_count * sizeof(AICREATURE));
             index = 0;
             for (creature = (EDAICREATURE_s *)NuLinkedListGetHead(&aieditor->creatures); creature != NULL;
                  creature = (EDAICREATURE_s *)NuLinkedListGetNext(&aieditor->creatures, &creature->link)) {
@@ -16111,8 +16121,9 @@ void AISYSRebuildFromEditorData(void) {
         ++aieditor->ai_system->antinode_count;
     }
     if (aieditor->ai_system->antinode_count != 0) {
-        aieditor->ai_system->antinodes = AISysBufferAlloc(&aieditor->ai_system->storage_cursor, &aieditor->ai_system->storage_end,
-                                                          aieditor->ai_system->antinode_count * sizeof(AIANTINODE));
+        aieditor->ai_system->antinodes =
+            (AIANTINODE *)AISysBufferAlloc(&aieditor->ai_system->storage_cursor, &aieditor->ai_system->storage_end,
+                                           aieditor->ai_system->antinode_count * sizeof(AIANTINODE));
         index = 0;
         for (node = (EDANTINODE_s *)NuLinkedListGetHead(&aieditor->antinodes); node != NULL;
              node = (EDANTINODE_s *)NuLinkedListGetNext(&aieditor->antinodes, &node->link), ++index) {
@@ -17786,23 +17797,19 @@ i32 fun_0053d170(i32 first, i32 second) {
 }
 
 /* Script diagnostics, compiled empty in the shipped build. They take a format and its arguments; callers pass
- * anything from nothing to a format with two values. Defined variadic after their last argument-less caller, so
- * the calls stay out of line while callers still know they preserve every register. The first only walks
- * its argument list, so a buffer passed to it counts as escaped: with the stand-in store below, VC8 would stop
- * inlining AIScriptBufferAlloc into its callers. */
-void AIScriptMissingStateDiagnostic(const char *format, ...) {
-    va_list args;
-    va_start(args, format);
-    va_end(args);
+ * anything from nothing to two values. Defined variadic after their last argument-less caller, so
+ * the calls stay out of line while callers still know they preserve every register. The first is plainly
+ * empty: with the stand-in store below, VC8 would stop inlining AIScriptBufferAlloc into its callers. */
+void AIScriptMissingStateDiagnostic(...) {
 }
 
-void AIScriptMissingStateDiagnosticAlternate(const char *format, ...) {
+void AIScriptMissingStateDiagnosticAlternate(...) {
     i32 length;
     i32 *out = &length;
     *out = 0;
 }
 
-void AIScriptMissingConditionDiagnostic(const char *format, ...) {
+void AIScriptMissingConditionDiagnostic(...) {
     i32 length;
     i32 *out = &length;
     *out = 0;
