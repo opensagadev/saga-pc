@@ -10,12 +10,14 @@ no mapped code keep their given order after the others.
     python3 tools/linkorder.py build/obj/a.obj build/obj/b.obj ...
 """
 import csv
+import functools
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
+@functools.cache
 def source_keys(units=ROOT / "config/units.csv"):
     best = {}
     with open(units, newline="") as handle:

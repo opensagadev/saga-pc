@@ -10,20 +10,33 @@ import subprocess
 import sys
 
 if __package__:
-    from . import diffclass, idiomscan
+    from . import diffclass, idiomscan, linkorder
     from .matching import fingerprint
     from .binary import COFF, _COFFAnalysis, _PreparedBindings, compare_data, relocate_function, write_function
     from .lib import (ROOT, DefinitionIndex, bindings_for, compiled_objects, dependency_files, covered_bytes,
                       digest, external_symbols, load_code_groups, prepare_code_group_objects, library_objects, load_json, load_symbols, mapping_progress, number, object_path, project, retail, section_mapping_progress, sha256)
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-    from tools import diffclass, idiomscan
+    from tools import diffclass, idiomscan, linkorder
     from tools.matching import fingerprint
     from tools.binary import COFF, _COFFAnalysis, _PreparedBindings, compare_data, relocate_function, write_function
     from tools.lib import (ROOT, DefinitionIndex, bindings_for, compiled_objects, dependency_files, covered_bytes,
                      digest, external_symbols, load_code_groups, prepare_code_group_objects, library_objects, load_json, load_symbols, mapping_progress, number, object_path, project, retail, section_mapping_progress, sha256)
 
 OUT = ROOT / "build/objdiff"
+
+
+def linked_first(definitions, keys):
+    """Order a function's (unit, object) pairs so that the copy the linker keeps comes first.
+
+    Several units may emit the same inline function or template. The linker keeps the first copy
+    in link order and drops the others, so only that copy is in the executable and is scored."""
+    def key(item):
+        index, (unit, _) = item
+        path = Path(unit)
+        stem = str(path.relative_to("src").with_suffix("")) if path.parts[0] == "src" else None
+        return (0, keys[stem], index) if stem in keys else (1, 0, index)
+    return [definition for _, definition in sorted(enumerate(definitions), key=key)]
 
 
 def run(command):
@@ -398,7 +411,7 @@ def progress(functions, target, padding=(), data=(), externals=()):
                or not 0 <= score <= 100 for score in scores):
             raise ValueError(f"Invalid objdiff score for {row['name']}")
         address = number(row["address"])
-        score = min(scores)
+        score = scores[0]  # the copy the linker keeps
         endpoints.extend(((address, 1, index, score),
                           (address + row["target_size"], -1, index, score)))
     active = {}
@@ -933,7 +946,9 @@ def main():
                 row["status"] = "uncompared candidate-only relocations"
                 row["candidate_only_references"] = uncompared
                 continue
-        for unit, obj in definitions:
+        if is_function and len(definitions) > 1:
+            definitions = linked_first(definitions, linkorder.source_keys())
+        for copy, (unit, obj) in enumerate(definitions):
             result = {"unit": unit}
             if not is_function:
                 result.update(compare_data(pe, obj, symbol, va, record["size"], prepared))
@@ -962,13 +977,16 @@ def main():
                         hit.update(diffclass.describe(original, base, va))
                         hit["idioms"] = idiomscan.signatures(original, base, va)
                 fresh[key] = hit
-                if original != base and "diff_class" not in row:
+                if original != base and copy == 0:
                     row.update({k: v for k, v in hit.items() if k != "stem"})
-                if original != base and "structure" not in row and diffclass.available():
+                if original != base and copy == 0 and diffclass.available():
                     # Not cached: the hints carry symbol names, which change without the bytes.
                     row.update(fingerprint.fields(original, base, va, name_of))
             row["objects"].append(result)
         row["exact_match"] = all(result["exact_match"] for result in row["objects"])
+        if is_function and row["objects"][0]["exact_match"] and not row["exact_match"]:
+            row["exact_match"] = True
+            row["dropped_copies_differ"] = [r["unit"] for r in row["objects"] if not r["exact_match"]]
         row["status"] = "exact" if row["exact_match"] else "different"
     (OUT / "objdiff.json").write_text(json.dumps({"build_target": False, "build_base": False,
                                                  "units": units}, indent=2) + "\n")
@@ -987,7 +1005,7 @@ def main():
                 result["objdiff_percent"] = percentages[key]
             scores = [r["objdiff_percent"] for r in row["objects"]]
             if scores:
-                row["objdiff_percent"] = min(scores)
+                row["objdiff_percent"] = scores[0]
     cache_path.write_text(json.dumps({"key": cache_key,
                                       "results": stored_comparisons(cache, fresh, partial=bool(args.function))}))
     data_rows = {row["symbol"]: row for row in data}

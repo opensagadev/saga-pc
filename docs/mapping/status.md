@@ -35,6 +35,10 @@ text data out (and stays below 100 by the import thunks), the exact match counts
 counts functions. `objdiff_fuzzy_percent` in the report is objdiff's own total over the compiled functions,
 where a copy that several units emit counts once per unit; the README does not show it.
 
+Several units can emit the same inline function or template. The linker keeps the first copy in link
+order (`tools/linkorder.py`) and drops the others, so only the kept copy is scored. A dropped copy that differs
+is listed in its row as `dropped_copies_differ`. Data has to match in every copy.
+
 A badge shows 100.000 only when nothing is missing; a value that would round up to it reads 99.999. The
 README sentences cut their numbers off after two decimals for the same reason.
 
