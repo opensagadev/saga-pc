@@ -646,8 +646,8 @@ void InitShop(WORLDINFO *world) {
     }
     SHOPCUTCOUNT = CutScenePlayCount;
     for (i = 0; i < SHOPCUTCOUNT && i < 128; ++i) {
-        CutItems[i].item_id = (u16)i;
         CutItems[i].type = SHOP_SHELF_CUTSCENES;
+        CutItems[i].item_id = (u16)i;
         CutItems[i].price = 0;
         CutItems[i].special = TopShelf[5].special;
         CutItems[i].unlocked = 0;
@@ -706,7 +706,7 @@ void InitShop(WORLDINFO *world) {
     ShopSubInitB = ShopNativeSubInitB;
     SubBigCharPush = 0.05f;
     SubNormCharPush = 0.02f;
-    subpush[0] = subpush[2] = SubNormCharPush;
+    subpush[2] = subpush[0] = SubNormCharPush;
     subpush[1] = SubBigCharPush;
     for (i = 0; i < 6; ++i) {
         codebigscale[i] = (f32)((TopShelfScale[3] * (f64)ShopNativeBigFactor[3]) * (f64)0.8f);
@@ -1294,6 +1294,7 @@ extern "C" i32 CodeMenu(void *menu) {
     i8 area;
     char code[7];
     u32 crc;
+    i32 accepted;
     Shop_GetInput(&input);
     if (ShopSlideTimer >= 0.0f) {
         ShopSlideTimer -= FRAMETIME;
@@ -1434,6 +1435,7 @@ extern "C" i32 CodeMenu(void *menu) {
         if (i >= 144) {
             PlaySfx("Shop_NotEnufMuny", &SubShelfPos[3]);
             ShopCheatName = NULL;
+            accepted = 0;
         } else {
             if (i < charcheatix) {
                 if (Game_CharacterSave && !(Game_CharacterSave[CharItems[i].item_id] & SAVE_CHARACTER_UNLOCKED)) {
@@ -1462,6 +1464,9 @@ extern "C" i32 CodeMenu(void *menu) {
                 }
                 ShopCheatName = ExtrasCheats[i].text_id ? TTab[*ExtrasCheats[i].text_id] : TTab[tUNKNOWN];
             }
+            accepted = 1;
+        }
+        if (accepted) {
             ShopPurchasePulse = ShopPurchasePulseDuration;
             ShopCheatTimer = 3.1499999f;
         }

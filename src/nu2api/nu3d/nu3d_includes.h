@@ -566,10 +566,10 @@ extern "C" {
 #endif
 #ifdef __cplusplus
 
-struct POST_SHADER_PROGRAM {            // size 0x10
-    PC_TEXTURE_RESOURCE *vertex_shader; // 0x0
-    PC_TEXTURE_RESOURCE *pixel_shader;  // 0x4
-    u32 unknown_08[2];                  // 0x8
+struct POST_SHADER_PROGRAM {                      // size 0x10
+    struct IDirect3DVertexShader9 *vertex_shader; // 0x0
+    struct IDirect3DPixelShader9 *pixel_shader;   // 0x4
+    u32 unknown_08[2];                            // 0x8
 };
 
 #endif

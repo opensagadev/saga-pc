@@ -8,7 +8,6 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-    extern i32 NuPrimCSPos;
     extern i32 NuPrimCoordSystemStack[];
     void NuPrimSetCoordinateSystem(i32 scale_mode);
     void NuPrim2DEnd(void);

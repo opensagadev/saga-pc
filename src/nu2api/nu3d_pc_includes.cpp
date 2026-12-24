@@ -234,16 +234,16 @@ extern "C" {
     };
 
     struct PC_GEOMETRY_BASIS_INPUT_RECORD { // size 0x40
-        PC_GEOMETRY_BASIS_VECTOR rows[3];   // 0x00
+        VuVec rows[3];                      // 0x00
         NUVEC weights;                      // 0x30
         u8 bones[3];                        // 0x3c
         u8 unknown_3f;                      // 0x3f
     };
 
-    struct PC_GEOMETRY_MORPH_DELTA {       // size 0xc
-        u32 unknown_00;                    // 0x0
-        u32 unknown_04;                    // 0x4
-        PC_GEOMETRY_BASIS_VECTOR *vectors; // 0x8
+    struct PC_GEOMETRY_MORPH_DELTA { // size 0xc
+        u32 unknown_00;              // 0x0
+        u32 unknown_04;              // 0x4
+        VuVec *vectors;              // 0x8
     };
 
     struct PC_GEOMETRY_MORPH_WEIGHTS { // size 0x4
@@ -289,7 +289,7 @@ extern "C" {
     } PC_GEOMETRY_GROUP;
 
     typedef struct PC_GEOMETRY_BASIS_MATRIX {
-        PC_GEOMETRY_BASIS_VECTOR rows[4];
+        VuVec rows[4];
     } PC_GEOMETRY_BASIS_MATRIX;
 }
 extern "C" PC_GEOMETRY_BASIS_MATRIX *PcGeometryTransforms;
@@ -707,6 +707,7 @@ extern "C" {
     __declspec(align(16)) u32 ClipOutcodeMask8[4] = {8, 8, 8, 8};
     __declspec(align(16)) u32 ClipOutcodeMask4[4] = {4, 4, 4, 4};
     __declspec(align(16)) f32 ClipOutcodeMinusOne[4] = {-1.0f, -1.0f, -1.0f, -1.0f};
+    u8 dat_0080e8e0[16] = {0x00, 0x00, 0x80, 0x3f, 0x00, 0x00, 0x80, 0x3f, 0x00, 0x00, 0x80, 0x3f, 0x00, 0x00, 0x80, 0x3f};
 
     /* A launched particle: start position, launch time, velocity and the time scale of its shape keys. */
     struct PC_PARTICLE_LAUNCH { // size 0x20
@@ -774,7 +775,7 @@ extern "C" f32 NuSpeedBlurVertexScale;
 
 struct POST_VERTEX_SHADER_CACHE_ENTRY { // size 0x8
 
-    POST_VERTEX_SHADER_CACHE_ENTRY(const DWORD *new_tokens, PC_TEXTURE_RESOURCE *new_shader) : shader(new_shader), tokens(new_tokens) {
+    POST_VERTEX_SHADER_CACHE_ENTRY(const DWORD *new_tokens, IDirect3DVertexShader9 *new_shader) : shader(new_shader), tokens(new_tokens) {
     }
 
     bool operator==(const POST_VERTEX_SHADER_CACHE_ENTRY &other) const {
@@ -787,13 +788,13 @@ struct POST_VERTEX_SHADER_CACHE_ENTRY { // size 0x8
         return *this;
     }
 
-    PC_TEXTURE_RESOURCE *shader; // 0x0
-    const DWORD *tokens;         // 0x4
+    IDirect3DVertexShader9 *shader; // 0x0
+    const DWORD *tokens;            // 0x4
 };
 
 struct POST_PIXEL_SHADER_CACHE_ENTRY { // size 0x8
 
-    POST_PIXEL_SHADER_CACHE_ENTRY(const DWORD *new_tokens, PC_TEXTURE_RESOURCE *new_shader) : shader(new_shader), tokens(new_tokens) {
+    POST_PIXEL_SHADER_CACHE_ENTRY(const DWORD *new_tokens, IDirect3DPixelShader9 *new_shader) : shader(new_shader), tokens(new_tokens) {
     }
 
     bool operator==(const POST_PIXEL_SHADER_CACHE_ENTRY &other) const {
@@ -806,8 +807,8 @@ struct POST_PIXEL_SHADER_CACHE_ENTRY { // size 0x8
         return *this;
     }
 
-    PC_TEXTURE_RESOURCE *shader; // 0x0
-    const DWORD *tokens;         // 0x4
+    IDirect3DPixelShader9 *shader; // 0x0
+    const DWORD *tokens;           // 0x4
 };
 
 struct POST_SHADER_PROGRAM_POOL {     // size 0x40c
@@ -867,13 +868,13 @@ static void fun_005f74c0(PC_GEOMETRY_BASIS_VECTOR &output, f32 x, f32 y, f32 z, 
     output.w = w;
 }
 
-static void fun_005f74e0(PC_GEOMETRY_BASIS_VECTOR &result, const PC_GEOMETRY_BASIS_VECTOR &a, const PC_GEOMETRY_BASIS_VECTOR &b) {
+static void fun_005f74e0(VuVec &result, const VuVec &a, const VuVec &b) {
     result.x = a.x + b.x;
     result.y = a.y + b.y;
     result.z = a.z + b.z;
 }
 
-static void fun_005f7520(PC_GEOMETRY_BASIS_VECTOR &product, const PC_GEOMETRY_BASIS_VECTOR &a, f32 scale) {
+static void fun_005f7520(VuVec &product, const VuVec &a, f32 scale) {
     product.x = a.x * scale;
     product.y = a.y * scale;
     product.z = a.z * scale;
@@ -883,15 +884,15 @@ inline PC_GEOMETRY_BASIS_VECTOR::PC_GEOMETRY_BASIS_VECTOR(const NUVEC4 &vector) 
     fun_005f74c0(*this, vector.x, vector.y, vector.z, vector.w);
 }
 
-inline PC_GEOMETRY_BASIS_VECTOR operator+(const PC_GEOMETRY_BASIS_VECTOR &a, const PC_GEOMETRY_BASIS_VECTOR &b) {
-    PC_GEOMETRY_BASIS_VECTOR sum;
-    fun_005f74e0(sum, a, b);
+inline VuVec VuVec::operator+(const VuVec &other) const {
+    VuVec sum;
+    fun_005f74e0(sum, *this, other);
     return sum;
 }
 
-inline PC_GEOMETRY_BASIS_VECTOR operator*(const PC_GEOMETRY_BASIS_VECTOR &a, f32 scale) {
-    PC_GEOMETRY_BASIS_VECTOR product;
-    fun_005f7520(product, a, scale);
+inline VuVec VuVec::operator*(f32 scale) const {
+    VuVec product;
+    fun_005f7520(product, *this, scale);
     return product;
 }
 
@@ -929,7 +930,7 @@ extern "C" {
         NuVecMtxTransform(result, v, matrix);
     }
 
-    static void fun_005f76a0(PC_GEOMETRY_BASIS_VECTOR &output, const PC_GEOMETRY_BASIS_VECTOR &input, const NUMTX &matrix) {
+    static void fun_005f76a0(VuVec &output, const VuVec &input, const NUMTX &matrix) {
         f32 x = (input.x * matrix.m00) + (input.y * matrix.m10) + (input.z * matrix.m20);
         f32 y = (input.x * matrix.m01) + (input.y * matrix.m11) + (input.z * matrix.m21);
         output.z = (input.x * matrix.m02) + (input.y * matrix.m12) + (input.z * matrix.m22);
@@ -1189,7 +1190,8 @@ extern "C" {
     }
 
     void PCGraphicsEffectTextureSetLowNibbles(GRAPHICS_RENDER_TEXTURE *texture, i32 low, i32 high) {
-        texture->flags = (texture->flags & ~0xffu) | (((u32)high & 0xfu) << 4) | ((u32)low & 0xfu);
+        texture->flags = (texture->flags & ~0xfu) | (low & 0xf);
+        texture->flags = (texture->flags & ~0xf0u) | ((high & 0xf) << 4);
     }
 
     void PCGraphicsEffectTextureSetSamplerExtra(GRAPHICS_RENDER_TEXTURE *texture, i32 value) {
@@ -3102,10 +3104,10 @@ extern "C" {
         NUTEXBMP *bitmap;
         VUCHARIDX map[NUQFNT_ATLAS_MAP_SIZE];
         VUFNTCHAR glyphs[NUQFNT_ATLAS_GLYPH_SIZE];
-        PC_LOCKED_RECT locked;
         PC_TEXTURE_RESOURCE *resource;
         NUTEXDIM *texture;
         VUFNT *font;
+        u16 *character;
         u8 *source;
         u8 *destination;
         i32 row_size;
@@ -3137,10 +3139,10 @@ extern "C" {
                 }
             }
 
-            NuQFntScanReset();
             index = 1;
+            NuQFntScanReset();
             max_count = 0;
-            for (; *text != 0; text++) {
+            for (character = text; *character != 0; character++) {
                 /* Skip the slots that characters with their own fixed slot occupy. */
                 if (index == ' ') {
                     index = '!';
@@ -3175,20 +3177,24 @@ extern "C" {
                 if (index == ']') {
                     index = '^';
                 }
-                if (*text == ' ') {
+                if (*character == ' ') {
                     continue;
                 }
-                if ((*text >= 'a' && *text <= 'z') || (*text >= 'A' && *text <= 'Z') || (*text >= '0' && *text <= '9') || *text == '!' ||
-                    *text == '?' || *text == '.' || *text == ',' || *text == '%' || *text == '[' || *text == ']') {
+                if ((*character >= 'a' && *character <= 'z') || (*character >= 'A' && *character <= 'Z') ||
+                    (*character >= '0' && *character <= '9') || *character == '!' || *character == '?' || *character == '.' ||
+                    *character == ',' || *character == '%' || *character == '[' || *character == ']') {
                     if (bitmap->type == 5) {
                         NuQFntNextGlyph8(bitmap, cell_height, key_colour, &x, &y, &width);
                     } else {
                         NuQFntNextGlyph32(bitmap, cell_height, &x, &y, &width);
                     }
-                    glyphs[*text].x = x;
-                    glyphs[*text].y = y;
-                    glyphs[*text].width = width;
-                    next = NuQFntMapAdd(map, *text, *text, *text);
+                    glyphs[*character].x = x;
+                    glyphs[*character].y = y;
+                    glyphs[*character].width = width;
+                    next = NuQFntMapAdd(map, *character, *character, *character);
+                    if (max_count <= next) {
+                        max_count = next;
+                    }
                 } else {
                     if (bitmap->type == 5) {
                         NuQFntNextGlyph8(bitmap, cell_height, key_colour, &x, &y, &width);
@@ -3198,11 +3204,11 @@ extern "C" {
                     glyphs[index].x = x;
                     glyphs[index].y = y;
                     glyphs[index].width = width;
-                    index = NuQFntMapAdd(map, index, *text, (u16)index);
+                    index = NuQFntMapAdd(map, index, *character, (u16)index);
                     next = index + 1;
-                }
-                if (max_count <= next) {
-                    max_count = next;
+                    if (max_count <= next) {
+                        max_count = next;
+                    }
                 }
             }
 
@@ -3262,18 +3268,21 @@ extern "C" {
             if (texture_id == 0) {
                 PCGraphicsError();
             }
-            resource = NuTextureGetDimensions(texture_id)->resource;
-            if (resource->LockRect(0, &locked, NULL, 0) >= 0) {
-                source = bitmap->data;
-                row_size = bitmap->width * 4;
-                destination = (u8 *)locked.bits;
-                for (row = 0; row < bitmap->height; row++) {
-                    memcpy(destination, source, row_size);
-                    destination += locked.pitch;
-                    source += row_size;
-                }
+            {
+                PC_LOCKED_RECT locked;
                 resource = NuTextureGetDimensions(texture_id)->resource;
-                resource->UnlockRect(0);
+                if (resource->LockRect(0, &locked, NULL, 0) >= 0) {
+                    source = bitmap->data;
+                    row_size = bitmap->width * 4;
+                    destination = (u8 *)locked.bits;
+                    for (row = 0; row < bitmap->height; row++) {
+                        memcpy(destination, source, row_size);
+                        destination += locked.pitch;
+                        source += row_size;
+                    }
+                    resource = NuTextureGetDimensions(texture_id)->resource;
+                    resource->UnlockRect(0);
+                }
             }
             NuFree(bitmap->data, "d:\\projects\\game_saga\\nu2api.saga\\nu3d\\pc\\nuqfnt_PC.cpp", 0x264);
             NuFree(bitmap, "d:\\projects\\game_saga\\nu2api.saga\\nu3d\\pc\\nuqfnt_PC.cpp", 0x265);
@@ -3574,18 +3583,17 @@ extern "C" {
             for (u32 element = 0; element < group->element_count; ++element) {
                 PC_GEOMETRY_INPUT *input = &mesh->elements[group->first_element + element];
                 PC_GEOMETRY_OUTPUT *output = &PcGeometryOutput[*output_index];
-                PC_GEOMETRY_BASIS_VECTOR row0 = basis0->rows[0] * input->basis_weights.x + basis1->rows[0] * input->basis_weights.y +
-                                                basis2->rows[0] * input->basis_weights.z;
-                PC_GEOMETRY_BASIS_VECTOR row1 = basis0->rows[1] * input->basis_weights.x + basis1->rows[1] * input->basis_weights.y +
-                                                basis2->rows[1] * input->basis_weights.z;
-                PC_GEOMETRY_BASIS_VECTOR row2 = basis0->rows[2] * input->basis_weights.x + basis1->rows[2] * input->basis_weights.y +
-                                                basis2->rows[2] * input->basis_weights.z;
-                PC_GEOMETRY_BASIS_VECTOR cross;
-                i32 corner;
+                VuVec row0 = basis0->rows[0] * input->basis_weights.x + basis1->rows[0] * input->basis_weights.y +
+                             basis2->rows[0] * input->basis_weights.z;
+                VuVec row1 = basis0->rows[1] * input->basis_weights.x + basis1->rows[1] * input->basis_weights.y +
+                             basis2->rows[1] * input->basis_weights.z;
+                VuVec row2 = basis0->rows[2] * input->basis_weights.x + basis1->rows[2] * input->basis_weights.y +
+                             basis2->rows[2] * input->basis_weights.z;
+                VuVec cross;
                 PcVecCross(&cross.xyz, &row1.xyz, &row2.xyz);
                 if (input->skin_indices[0] >= 0 && geometry->matrix_count > 1) {
                     output->corners[0] = input->corners[0];
-                    for (corner = 1; corner < 4; ++corner) {
+                    for (i32 corner = 1; corner < 4; ++corner) {
                         NUVEC delta;
                         NuVecSub(&delta, &input->corners[corner].position, &input->corners[corner - 1].position);
                         output->corners[corner] = output->corners[corner - 1];
@@ -3600,20 +3608,20 @@ extern "C" {
                         }
                     }
                 } else {
-                    for (corner = 0; corner < 4; ++corner) {
+                    for (i32 corner = 0; corner < 4; ++corner) {
                         output->corners[corner] = input->corners[corner];
                     }
                 }
                 PC_GEOMETRY_TRANSFORM transform(row2.x, row2.y, row2.z, 0.0f, cross.x, cross.y, cross.z, 0.0f, row1.x, row1.y, row1.z, 0.0f,
                                                 row0.x, row0.y, row0.z, 1.0f);
-                for (corner = 0; corner < 4; ++corner) {
+                for (i32 corner = 0; corner < 4; ++corner) {
                     NuVecMtxTransform(&output->corners[corner].position, &output->corners[corner].position, &transform);
                 }
                 output->basis_axis.x = row1.x;
                 output->basis_axis.y = row1.y;
                 output->basis_axis.z = row1.z;
                 output->distance_squared = 0;
-                for (corner = 0; corner < 4; ++corner) {
+                for (i32 corner = 0; corner < 4; ++corner) {
                     output->corners[corner].w = input->output_w[corner];
                 }
                 ++*output_index;
@@ -4659,7 +4667,13 @@ extern "C" {
     i32 rndr_blend_shape_deformer_wt_cnt = 61184;
     i32 rndr_blend_shape_deformer_wt_ptrs_cnt = 2048;
     i32 DwaEnabled = 1;
+    u8 dat_0080e1b4[48] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80, 0x3f, 0x00, 0x00, 0x80, 0x3f,
+                           0x00, 0x00, 0x80, 0x3f, 0x00, 0x00, 0x80, 0x3f, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80, 0x3f,
+                           0x00, 0x00, 0x80, 0x3f, 0x01, 0x00, 0x00, 0x00, 0x80, 0x02, 0x00, 0x00, 0xe0, 0x01, 0x00, 0x00};
     i32 DwaStreamCapacity = 0x2000;
+    u8 dat_0080e1e8[44] = {0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x08, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00,
+                           0x00, 0x00, 0x00, 0x80, 0x42, 0x00, 0x00, 0x00, 0x42, 0x00, 0x02, 0x00, 0x00, 0x00, 0x02,
+                           0x00, 0x00, 0xbc, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x43, 0x00, 0x00, 0x00, 0x42};
     i32 DwaBlockCount = 0;
     u8 DwaBlockTable[0x400] = {0};
 
@@ -4687,6 +4701,7 @@ extern "C" {
 
     u32 PCFogColour = 0;
     i32 PCFogColourSuppressed = 0;
+    u8 dat_02854cb4[0x28] = {0};
 
     void PCFogSetColour(u32 colour) {
         PCFogColour = colour & 0xffffff;
@@ -4874,6 +4889,24 @@ extern "C" {
     u8 dat_0097fc60[0x2000] = {0};
     u8 dat_02849110[0x200] = {0};
 
+    /* Storage among this unit's zero-filled data that no recovered code reads: every range has globals of this
+     * unit on both sides in the original. */
+    u8 dat_0097bb58[0x600] = {0};
+    u8 dat_0097c15c[0x64] = {0};
+    u8 dat_0097c1f0[0x60] = {0};
+    u8 dat_0097e290[0x1700] = {0};
+    u8 dat_00981c78[0x38] = {0};
+    u8 dat_009821c0[0x42c0] = {0};
+    u8 dat_00986a64[0x44] = {0};
+    u8 dat_00987530[0xa890] = {0};
+    u8 dat_027e9eb8[0x20400] = {0};
+    u8 dat_0280a581[0x17] = {0};
+    u8 dat_0280c4e0[0x280] = {0};
+    u8 dat_0280d400[0x400] = {0};
+    u8 dat_0280d8c0[0x28000] = {0};
+    u8 dat_028368d0[0x12800] = {0};
+    u8 dat_0284931c[0xb848] = {0};
+
     i32 fun_005fe8b0(void *owner, i32 value) {
         if (dat_02854cf0 != NULL) {
             PCGraphicsError();
@@ -4963,6 +4996,7 @@ extern "C" {
         NuRndrClear(clear_flags, bottom_colour, alpha);
     }
 
+    u8 dat_02854c6c[0x24] = {0};
     i32 dat_02854c94 = 0;
 
     void fun_005fead0(i32 value) {
@@ -5339,6 +5373,7 @@ extern "C" {
         }
     }
 
+    u8 dat_0080e220[8] = {0x80, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80, 0x3f};
     RENDER_POST_VIEWPORT_PREFIX RenderPostViewportPrefix = {
         0.0f, 0.0f, 640.0f, 224.0f, 0.0f, 0.0f, 640.0f, 224.0f, 1.0f, 1.0f, 0.0f, 0.0f, {1.0f, 1.0f, 0.0f, 0.0f}};
     i32 PS2_VREZ_W = 640;
@@ -5894,6 +5929,14 @@ extern "C" {
     void NuPrimInit(VARIPTR *buffer, VARIPTR end) {
     }
 
+    /* Declares the position itself, ahead of the definition: VC8 then takes the two for different variables, and
+     * where this is inlined the mode lands in the entry that was current before the step (NuLgtLaserDraw). */
+    static void NuPrimPushCoordinateSystem2(i32 system) {
+        extern i32 NuPrimCSPos;
+        ++NuPrimCSPos;
+        NuPrimSetCoordinateSystem(system);
+    }
+
     i32 NuPrimCSPos = 0;
     i32 NuPrimCoordSystemStack[2] = {0};
 
@@ -6330,6 +6373,7 @@ extern "C" {
         dat_0080e6a4 = value;
     }
 
+    u8 dat_0080e6c0[8] = {0x00, 0x00, 0xc0, 0x41, 0x00, 0x00, 0xc0, 0x41};
     i32 NuLgtSeed = 12345;
 
     i32 NuLgtRand(void) {
@@ -6395,6 +6439,7 @@ extern "C" {
 
     i32 NuLgtStateEnabled = 0;
     i32 NuLgtStateUnknown = 0;
+    u8 dat_02854d98[0x14] = {0};
 
     void NuLgtStateReset(void) {
         NuLgtStateUnknown = 0;
@@ -6524,7 +6569,6 @@ extern "C" {
         void *data;
         i32 skip_texture;
         SCENE_FILE_TEXTURE_HEADER texture;
-        void *locked_data;
         i32 padding_read_count;
         i32 total_size;
         section_size = 0;
@@ -6587,50 +6631,54 @@ extern "C" {
                 SceneUploadBufferCursorPC.addr -= texture.size;
             }
         }
-        locked_data = NULL;
-        bytes_read += NuFileRead(file, &SceneVideoResourcesPC.vertex_buffer_count, sizeof(SceneVideoResourcesPC.vertex_buffer_count));
-        SceneVideoResourcesPC.vertex_buffers = (PC_BUFFER_RESOURCE **)SceneUploadBufferCursorPC.void_ptr;
-        SceneUploadBufferCursorPC.addr += SceneVideoResourcesPC.vertex_buffer_count * sizeof(PC_BUFFER_RESOURCE *);
-        for (i = 0; i != SceneVideoResourcesPC.vertex_buffer_count; ++i) {
-            u32 size = 0;
-            bytes_read += NuFileRead(file, &size, sizeof(size));
-            if (size == 0) {
-                NuPtlDmaSlotsExhausted();
-                SceneVideoResourcesPC.vertex_buffers[i] = NULL;
-            } else {
-                data = SceneUploadBufferCursorPC.void_ptr;
-                SceneUploadBufferCursorPC.addr += size;
-                bytes_read += NuFileRead(file, data, size);
-                NudxFw_D3DBeginCriticalSection();
-                PCDeviceCreateVertexBuffer(size, 0, 0, 1, &SceneVideoResourcesPC.vertex_buffers[i]);
-                SceneVideoResourcesPC.vertex_buffers[i]->Lock(0, 0, &locked_data, 0);
-                memcpy(locked_data, data, size);
-                SceneVideoResourcesPC.vertex_buffers[i]->Unlock();
-                NudxFw_D3DEndCriticalSection();
-                SceneUploadBufferCursorPC.addr -= size;
+        {
+            void *locked_data = NULL;
+            bytes_read += NuFileRead(file, &SceneVideoResourcesPC.vertex_buffer_count, sizeof(SceneVideoResourcesPC.vertex_buffer_count));
+            SceneVideoResourcesPC.vertex_buffers = (PC_BUFFER_RESOURCE **)SceneUploadBufferCursorPC.void_ptr;
+            SceneUploadBufferCursorPC.addr += SceneVideoResourcesPC.vertex_buffer_count * sizeof(PC_BUFFER_RESOURCE *);
+            for (i = 0; i != SceneVideoResourcesPC.vertex_buffer_count; ++i) {
+                u32 size = 0;
+                bytes_read += NuFileRead(file, &size, sizeof(size));
+                if (size == 0) {
+                    NuPtlDmaSlotsExhausted();
+                    SceneVideoResourcesPC.vertex_buffers[i] = NULL;
+                } else {
+                    data = SceneUploadBufferCursorPC.void_ptr;
+                    SceneUploadBufferCursorPC.addr += size;
+                    bytes_read += NuFileRead(file, data, size);
+                    NudxFw_D3DBeginCriticalSection();
+                    PCDeviceCreateVertexBuffer(size, 0, 0, 1, &SceneVideoResourcesPC.vertex_buffers[i]);
+                    SceneVideoResourcesPC.vertex_buffers[i]->Lock(0, 0, &locked_data, 0);
+                    memcpy(locked_data, data, size);
+                    SceneVideoResourcesPC.vertex_buffers[i]->Unlock();
+                    NudxFw_D3DEndCriticalSection();
+                    SceneUploadBufferCursorPC.addr -= size;
+                }
             }
         }
-        locked_data = NULL;
-        bytes_read += NuFileRead(file, &SceneVideoResourcesPC.index_buffer_count, sizeof(SceneVideoResourcesPC.index_buffer_count));
-        SceneVideoResourcesPC.index_buffers = (PC_BUFFER_RESOURCE **)SceneUploadBufferCursorPC.void_ptr;
-        SceneUploadBufferCursorPC.addr += SceneVideoResourcesPC.index_buffer_count * sizeof(PC_BUFFER_RESOURCE *);
-        for (i = 0; i != SceneVideoResourcesPC.index_buffer_count; ++i) {
-            u32 size = 0;
-            bytes_read += NuFileRead(file, &size, sizeof(size));
-            if (size == 0) {
-                NuPtlDmaSlotsExhausted();
-                SceneVideoResourcesPC.index_buffers[i] = NULL;
-            } else {
-                data = SceneUploadBufferCursorPC.void_ptr;
-                SceneUploadBufferCursorPC.addr += size;
-                bytes_read += NuFileRead(file, data, size);
-                NudxFw_D3DBeginCriticalSection();
-                PCDeviceCreateIndexBuffer(size, 0, 0x65, 1, &SceneVideoResourcesPC.index_buffers[i], NULL);
-                SceneVideoResourcesPC.index_buffers[i]->Lock(0, 0, &locked_data, 0);
-                memcpy(locked_data, data, size);
-                SceneVideoResourcesPC.index_buffers[i]->Unlock();
-                NudxFw_D3DEndCriticalSection();
-                SceneUploadBufferCursorPC.addr -= size;
+        {
+            void *locked_data = NULL;
+            bytes_read += NuFileRead(file, &SceneVideoResourcesPC.index_buffer_count, sizeof(SceneVideoResourcesPC.index_buffer_count));
+            SceneVideoResourcesPC.index_buffers = (PC_BUFFER_RESOURCE **)SceneUploadBufferCursorPC.void_ptr;
+            SceneUploadBufferCursorPC.addr += SceneVideoResourcesPC.index_buffer_count * sizeof(PC_BUFFER_RESOURCE *);
+            for (i = 0; i != SceneVideoResourcesPC.index_buffer_count; ++i) {
+                u32 size = 0;
+                bytes_read += NuFileRead(file, &size, sizeof(size));
+                if (size == 0) {
+                    NuPtlDmaSlotsExhausted();
+                    SceneVideoResourcesPC.index_buffers[i] = NULL;
+                } else {
+                    data = SceneUploadBufferCursorPC.void_ptr;
+                    SceneUploadBufferCursorPC.addr += size;
+                    bytes_read += NuFileRead(file, data, size);
+                    NudxFw_D3DBeginCriticalSection();
+                    PCDeviceCreateIndexBuffer(size, 0, 0x65, 1, &SceneVideoResourcesPC.index_buffers[i], NULL);
+                    SceneVideoResourcesPC.index_buffers[i]->Lock(0, 0, &locked_data, 0);
+                    memcpy(locked_data, data, size);
+                    SceneVideoResourcesPC.index_buffers[i]->Unlock();
+                    NudxFw_D3DEndCriticalSection();
+                    SceneUploadBufferCursorPC.addr -= size;
+                }
             }
         }
         total_size = section_size + 4;
@@ -6874,6 +6922,7 @@ extern "C" {
 
     PC_GOBJ_REGISTRY_ENTRY *NuGobjRegistryFirst = 0;
     static i32 NuGobjRegistryCount = 0;
+    u8 dat_02854f5c[0x14] = {0};
 
     PC_GOBJ_REGISTRY_ENTRY *NuGobjRegistryAlloc(void) {
         PC_GOBJ_REGISTRY_ENTRY *entry =
@@ -7589,6 +7638,7 @@ extern "C" {
         *portal_nearclip = global_camera.portal_nearclip;
     }
 
+    u8 dat_0080e860[4] = {0xcd, 0xcc, 0xcc, 0x3d};
     NU_CAMERA_STACK_ENTRY *NuCameraStackTop = NuCameraStack;
 
     void NuCameraStackReset(void) {
@@ -7640,6 +7690,18 @@ extern "C" {
     }
 
     __declspec(align(16)) f32 ClipFarLimits[4] = {1.0f, 1.0f, 1.0f, 1.0f};
+    u8 dat_0080e900[8] = {0x00, 0x00, 0x80, 0x3f, 0x00, 0x00, 0x80, 0x3f};
+    u8 dat_0080e908[4] = {0x00, 0x00, 0x80, 0x3f};
+    u8 dat_0080e90c[4] = {0x00, 0x00, 0x80, 0x3f};
+    u8 dat_0080e910[4] = {0x00, 0x00, 0x80, 0x3f};
+    u8 dat_0080e914[4] = {0x00, 0x00, 0x80, 0x3f};
+    u8 dat_0080e918[16] = {0x00, 0x00, 0x80, 0x3f, 0x00, 0x00, 0x80, 0x3f, 0x00, 0x00, 0x80, 0x3f, 0x00, 0x00, 0x00, 0x00};
+    u8 dat_0080e928[8] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80, 0x3f};
+    u8 dat_0080e930[80] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80, 0x3f, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80, 0x3f,
+                           0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80, 0x3f, 0x00, 0x00, 0x80, 0x3f,
+                           0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80, 0x3f, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80, 0x3f,
+                           0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80, 0xbf, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80, 0x3f,
+                           0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80, 0x3f};
 
     void PCVecMtxTransformClipBlocks(NUVEC4BLOCK *destination, NUVEC4BLOCK *source, NUMTX *matrix, i32 count, u32 *outcodes) {
         count = (count + 3) >> 2;
@@ -7769,7 +7831,9 @@ extern "C" {
     }
 
     NUVEC4BLOCK ClipCornerBlocks[2] = {0};
+    u8 dat_02854fd0[0x20] = {0};
     NUVEC4BLOCK ClipTransformedBlocks[2] = {0};
+    u8 dat_02855050[0x20] = {0};
     __declspec(align(16)) u32 clip_outcode_workspace_prefix[8] = {0};
     __declspec(align(16)) NUMTX clip_test_mtx = {0};
     i32 PCClipExtentsEnabled = 1;
@@ -8042,11 +8106,6 @@ extern "C" {
         PcGeometrySetIdentity(matrix);
     }
 
-    static void NuPrimPushCoordinateSystem2(i32 system) {
-        ++NuPrimCSPos;
-        NuPrimSetCoordinateSystem(system);
-    }
-
     void NuPrimPopCoordinateSystem2(void) {
         NuPrimSetCoordinateSystem(NuPrimCoordSystemStack[--NuPrimCSPos]);
     }
@@ -8107,7 +8166,7 @@ extern "C" {
         u32 width = PCDeviceBackend.parameters.width / (u32)divider;
         GRAPHICS_RENDER_TEXTURE *texture = PCGraphicsAllocRenderTexture();
         PCGraphicsInitRenderTexture(texture, width, height, levels, 1, 0, format);
-        texture->flags = (texture->flags & 0xffffdbffu) | 0x1b00;
+        PCGraphicsEffectTextureSetWrapFields(texture, 2, 2);
         return texture;
     }
 
@@ -8116,7 +8175,7 @@ extern "C" {
         u32 width = PCDeviceBackend.parameters.width / (u32)divider;
         GRAPHICS_RENDER_TEXTURE *texture = PCGraphicsAllocRenderTexture();
         PCGraphicsInitRenderTexture(texture, width, height, levels, 1, 0, format);
-        texture->flags = (texture->flags & 0xffffdbffu) | 0x1b00;
+        PCGraphicsEffectTextureSetWrapFields(texture, 2, 2);
         return texture;
     }
 
@@ -8124,7 +8183,7 @@ extern "C" {
         i32 format = PCGraphicsFormatFromD3d(PCDeviceBackend.parameters.format);
         GRAPHICS_RENDER_TEXTURE *texture = PCGraphicsAllocRenderTexture();
         PCGraphicsInitRenderTexture(texture, width, height, levels, 1, 0, format);
-        texture->flags = (texture->flags & 0xffffdbffu) | 0x1b00;
+        PCGraphicsEffectTextureSetWrapFields(texture, 2, 2);
         return texture;
     }
 
@@ -8137,33 +8196,14 @@ extern "C" {
         PCGraphicsResizeEffectTexture(texture, width, height, format);
     }
 
-    // View of the first sampler word in which the magnification and mip filters are one field,
-    // the way the setter stores them.
-    struct GRAPHICS_SAMPLER_FILTER_PAIR { // size 0x4
-        u32 : 20;                         // 0x0:0
-        u32 mag_mip_filter : 6;           // 0x0:20
-    };
-
-    static inline void PCGraphicsSetTextureFilter(GRAPHICS_RENDER_TEXTURE *texture, u32 min_filter, u32 mag_filter) {
-        texture->min_filter = min_filter;
-        ((GRAPHICS_SAMPLER_FILTER_PAIR *)&texture->flags)->mag_mip_filter = mag_filter;
-    }
-
-    static inline void PCGraphicsSetTextureAddress(GRAPHICS_RENDER_TEXTURE *texture, u32 address_u, u32 address_v) {
-        texture->address_u = address_u;
-        texture->address_v = address_v;
-    }
-
     static void PCGraphicsBindStageTexture(u32 stage, GRAPHICS_RENDER_TEXTURE *texture) {
         if (texture != NULL) {
-            const u32 *tuple = &texture->flags;
+            const u32 *tuple = PCGraphicsEffectTextureSampler(texture);
             if (!PCGraphicsSamplerTupleEqual(PCDeviceSamplerInvalidation[stage], tuple)) {
-                PCGraphicsSetSamplerTuple(stage, tuple);
+                PCGraphicsSetSamplerTuple(stage, PCGraphicsEffectTextureSampler(texture));
             }
-            PCDeviceSetTexture(stage, texture->resource);
-        } else {
-            PCDeviceSetTexture(stage, NULL);
         }
+        PCGraphicsBindEffectTexture(texture, stage);
     }
 
     PC_FRAMEBUFFER PcFramebufferPool[32];
@@ -8395,34 +8435,16 @@ extern "C" void PostBlur7x7Low(GRAPHICS_RENDER_TEXTURE *source, i32 source_lod, 
             PCDeviceSetVertexShaderConstantsF(0, &horizontal[0].x, 4);
             PCDeviceSetVertexShaderConstantsF(4, bias, 1);
             PCDeviceSetPixelShaderConstantsF(0, weights, 1);
-            PCGraphicsSetTextureAddress(input, 3, 3);
-            input->min_filter = 2;
-            input->mag_filter = 2;
-            input->mip_filter = 1;
-            input->flags = (input->flags & ~0xfu) | (input_lod & 0xf);
-            input->flags = (input->flags & ~0xf0u) | ((input_lod & 0xf) << 4);
-            if (!PCGraphicsSamplerTupleEqual(PCDeviceSamplerInvalidation[0], &input->flags)) {
-                PCGraphicsSetSamplerTuple(0, &input->flags);
-            }
-            PCDeviceSetTexture(0, input->resource);
-            if (!PCGraphicsSamplerTupleEqual(PCDeviceSamplerInvalidation[1], &input->flags)) {
-                PCGraphicsSetSamplerTuple(1, &input->flags);
-            }
-            PCDeviceSetTexture(1, input->resource);
-            if (!PCGraphicsSamplerTupleEqual(PCDeviceSamplerInvalidation[2], &input->flags)) {
-                PCGraphicsSetSamplerTuple(2, &input->flags);
-            }
-            PCDeviceSetTexture(2, input->resource);
-            if (!PCGraphicsSamplerTupleEqual(PCDeviceSamplerInvalidation[3], &input->flags)) {
-                PCGraphicsSetSamplerTuple(3, &input->flags);
-            }
-            PCDeviceSetTexture(3, input->resource);
+            PCGraphicsEffectTextureSetWrapFields(input, 2, 2);
+            PCGraphicsEffectTextureSetFilterFields(input, 2, 2, 1);
+            PCGraphicsEffectTextureSetLowNibbles(input, input_lod, input_lod);
+            PCGraphicsBindStageTexture(0, input);
+            PCGraphicsBindStageTexture(1, input);
+            PCGraphicsBindStageTexture(2, input);
+            PCGraphicsBindStageTexture(3, input);
             PCDeviceBackend.DrawPostEffectQuad();
             PCDisplayHandlerBindPrograms(PostBlurAuxProgram);
-            if (!PCGraphicsSamplerTupleEqual(PCDeviceSamplerInvalidation[0], &input->flags)) {
-                PCGraphicsSetSamplerTuple(0, &input->flags);
-            }
-            PCDeviceSetTexture(0, input->resource);
+            PCGraphicsBindStageTexture(0, input);
             if (output_height < work_height) {
                 f32 edge[4] = {1, 0, 0, 1};
                 PCDeviceSetVertexShaderConstantsF(0, edge, 1);
@@ -8442,14 +8464,11 @@ extern "C" void PostBlur7x7Low(GRAPHICS_RENDER_TEXTURE *source, i32 source_lod, 
             PCDeviceSetVertexShaderConstantsF(0, &vertical[0].x, 4);
             PCDeviceSetVertexShaderConstantsF(4, output_bias, 1);
             PCDeviceSetPixelShaderConstantsF(0, weights, 1);
-            PCGraphicsSetTextureAddress(output, 3, 3);
-            output->min_filter = 2;
-            output->mag_filter = 2;
-            output->mip_filter = 1;
-            output->flags = (output->flags & ~0xfu) | (output_lod & 0xf);
-            output->flags = (output->flags & ~0xf0u) | ((output_lod & 0xf) << 4);
-            PCGraphicsSetTextureAddress(PCGraphicsPostEffectWorkTexture, 3, 3);
-            PCGraphicsSetTextureFilter(PCGraphicsPostEffectWorkTexture, 2, 2);
+            PCGraphicsEffectTextureSetWrapFields(output, 2, 2);
+            PCGraphicsEffectTextureSetFilterFields(output, 2, 2, 1);
+            PCGraphicsEffectTextureSetLowNibbles(output, output_lod, output_lod);
+            PCGraphicsEffectTextureSetWrapFields(PCGraphicsPostEffectWorkTexture, 2, 2);
+            PCGraphicsEffectTextureSetFilterFields(PCGraphicsPostEffectWorkTexture, 2, 2, 0);
             PCGraphicsBindStageTexture(0, PCGraphicsPostEffectWorkTexture);
             PCGraphicsBindStageTexture(1, PCGraphicsPostEffectWorkTexture);
             PCGraphicsBindStageTexture(2, PCGraphicsPostEffectWorkTexture);
@@ -8519,15 +8538,15 @@ void NuSpeedBlurFilter::render() {
     fun_005f8810(0);
     PCGraphicsBindFramebuffer(output);
     if (output == PcBootSecondaryFramebuffer && PCDeviceBackend.textures[0] != NULL) {
-        color_texture->flags = (color_texture->flags & 0xfc13ffff) | 0x120000;
+        PCGraphicsEffectTextureSetFilterFields(color_texture, 1, 1, 0);
         PCDisplayHandlerBindPrograms(PostCopyTexProgram);
         PCGraphicsBindStageTexture(0, color_texture);
         PCDeviceBackend.DrawPostEffectQuad();
     }
     PCDisplayHandlerBindPrograms(programs[0]);
     PCDeviceSetVertexShaderConstantsF(platform_uniform, constants, 2);
-    PCGraphicsSetTextureFilter(PCGraphicsPostEffectBackBufferTexture, 2, 2);
-    PCGraphicsSetTextureAddress(PCGraphicsPostEffectBackBufferTexture, 3, 3);
+    PCGraphicsEffectTextureSetFilterFields(PCGraphicsPostEffectBackBufferTexture, 2, 2, 0);
+    PCGraphicsEffectTextureSetWrapFields(PCGraphicsPostEffectBackBufferTexture, 2, 2);
     PCGraphicsBindStageTexture(0, PCGraphicsPostEffectBackBufferTexture);
     if (PCDeviceHardwareVertexProcessingPC <= 1) {
         PCGraphicsBindStageTexture(1, PCGraphicsPostEffectBackBufferTexture);
@@ -8560,15 +8579,16 @@ extern "C" {
         for (u32 i = 0; i < (u32)source->record_count; ++i) {
             PC_GEOMETRY_BASIS_INPUT_RECORD *input = &source->records[i];
             if (morph_count == 0 && input->bones[0] == 0xff && input->bones[1] == 0xff && input->bones[2] == 0xff) {
-                PcGeometryTransforms[i].rows[0] = input->rows[0];
-                PcGeometryTransforms[i].rows[1] = input->rows[1];
-                PcGeometryTransforms[i].rows[2] = input->rows[2];
+                /* The rows are stored as plain vectors: VuVec has its own operator=. */
+                PcGeometryTransforms[i].rows[0].NUVEC4::operator=(input->rows[0]);
+                PcGeometryTransforms[i].rows[1].NUVEC4::operator=(input->rows[1]);
+                PcGeometryTransforms[i].rows[2].NUVEC4::operator=(input->rows[2]);
                 continue;
             }
-            PC_GEOMETRY_BASIS_VECTOR point = input->rows[0];
+            VuVec point = input->rows[0];
             for (i32 j = 0; j < morph_count; ++j) {
                 NUVEC delta;
-                PC_GEOMETRY_BASIS_VECTOR *target = source->morph_deltas[j].vectors;
+                VuVec *target = source->morph_deltas[j].vectors;
                 f32 weight = morph->weight_words[j + 2];
                 NuVecScale(&delta, &target[i].xyz, weight);
                 NuVecAdd(&point.xyz, &point.xyz, &delta);
@@ -8578,22 +8598,22 @@ extern "C" {
             matrices[1] = input->bones[1] < 0xff ? &palette[input->bones[1]] : &identity;
             matrices[2] = input->bones[2] < 0xff ? &palette[input->bones[2]] : &identity;
             const NUVEC &weights = input->weights;
-            const PC_GEOMETRY_BASIS_VECTOR *rows = input->rows;
-            PC_GEOMETRY_BASIS_VECTOR t0;
-            PC_GEOMETRY_BASIS_VECTOR t1;
-            PC_GEOMETRY_BASIS_VECTOR t2;
+            const VuVec *rows = input->rows;
+            VuVec t0;
+            VuVec t1;
+            VuVec t2;
             NuVecMtxTransform(&t0.xyz, &point.xyz, matrices[0]);
             NuVecMtxTransform(&t1.xyz, &point.xyz, matrices[1]);
             NuVecMtxTransform(&t2.xyz, &point.xyz, matrices[2]);
-            PcGeometryTransforms[i].rows[0] = t0 * weights.x + t1 * weights.y + t2 * weights.z;
+            PcGeometryTransforms[i].rows[0].NUVEC4::operator=(t0 * weights.x + t1 * weights.y + t2 * weights.z);
             fun_005f76a0(t0, rows[1], *matrices[0]);
             fun_005f76a0(t1, rows[1], *matrices[1]);
             fun_005f76a0(t2, rows[1], *matrices[2]);
-            PcGeometryTransforms[i].rows[1] = t0 * weights.x + t1 * weights.y + t2 * weights.z;
+            PcGeometryTransforms[i].rows[1].NUVEC4::operator=(t0 * weights.x + t1 * weights.y + t2 * weights.z);
             fun_005f76a0(t0, rows[2], *matrices[0]);
             fun_005f76a0(t1, rows[2], *matrices[1]);
             fun_005f76a0(t2, rows[2], *matrices[2]);
-            PcGeometryTransforms[i].rows[2] = t0 * weights.x + t1 * weights.y + t2 * weights.z;
+            PcGeometryTransforms[i].rows[2].NUVEC4::operator=(t0 * weights.x + t1 * weights.y + t2 * weights.z);
         }
         return 1;
     }
@@ -8868,6 +8888,7 @@ extern "C" {
         VARIPTR *primitive_buffer;
         VARIPTR *cursor;
         NUPRIM_PACKET *packet;
+        NUPRIM_PACKET *header;
 
         if (material == NULL) {
             material = numtl_defaultmtl2d;
@@ -8906,10 +8927,11 @@ extern "C" {
         cursor->addr += sizeof(NUDISPLAYLISTITEM);
         NuPrimStreamBufferPointer = primitive_buffer;
         packet = (NUPRIM_PACKET *)primitive_buffer->void_ptr;
+        header = (NUPRIM_PACKET *)NuPrimStreamBufferPointer->void_ptr;
         primitive_buffer->void_ptr = packet + 1;
-        packet->primitive_type = primitive_type;
+        header->primitive_type = primitive_type;
         NuPrimVertexCount = 0;
-        NuPrimVertexCountPointer = &packet->vertex_count;
+        NuPrimVertexCountPointer = &header->vertex_count;
         list->items->type = NUDLIST_GEOMCALL2D;
         NuPrimCurrentPrimitiveType = (i32)primitive_type;
         list->items->id = NUDLISTITEM_CALL;
@@ -9116,6 +9138,7 @@ extern "C" {
     u32 dat_02854d88 = 0;
     u32 dat_02854dac = 0;
     f32 NuRndrFogDensity = 0.015f;
+    u8 dat_0080e6ac[8] = {0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80};
 
     void NuRndrSetFog(f32 near_distance, f32 far_distance, u32 colour, u32 alpha, i32 mode) {
         NuRndrFogNear = near_distance;
@@ -9144,7 +9167,6 @@ extern "C" {
         NUVEC4 *vertices;
         NUMTX clip_matrix;
         f32 aspect;
-        u32 colour;
         i32 red;
         i32 green;
         i32 blue;
@@ -9201,17 +9223,15 @@ extern "C" {
 
             if (vertices[4].w < 0.5f) {
                 if (NuLgtLaserData[i].arc == 0) {
-                    colour = NuLgtLaserData[i].colour;
-                    u8 *bytes = (u8 *)&colour;
-                    red = colour & 0xff;
-                    green = (colour >> 8) & 0xff;
-                    blue = bytes[2];
-                    alpha = bytes[3];
+                    red = NuLgtLaserData[i].colour & 0xff;
+                    green = (NuLgtLaserData[i].colour >> 8) & 0xff;
+                    blue = (NuLgtLaserData[i].colour >> 16) & 0xff;
+                    alpha = (NuLgtLaserData[i].colour >> 24) & 0xff;
                 } else {
-                    red = (i32)((i32)(NuLgtLaserData[i].colour & 0xff) * (vertices[5].w - 0.5) / (vertices[5].w - vertices[4].w));
-                    green = (i32)((((i32)NuLgtLaserData[i].colour >> 8) & 0xff) * (vertices[5].w - 0.5) / (vertices[5].w - vertices[4].w));
-                    blue = (i32)((((i32)NuLgtLaserData[i].colour >> 16) & 0xff) * (vertices[5].w - 0.5) / (vertices[5].w - vertices[4].w));
-                    alpha = (i32)((((i32)NuLgtLaserData[i].colour >> 24) & 0xff) * (vertices[5].w - 0.5) / (vertices[5].w - vertices[4].w));
+                    red = (i32)((NuLgtLaserData[i].colour & 0xff) * (vertices[5].w - 0.5) / (vertices[5].w - vertices[4].w));
+                    green = (i32)(((NuLgtLaserData[i].colour >> 8) & 0xff) * (vertices[5].w - 0.5) / (vertices[5].w - vertices[4].w));
+                    blue = (i32)(((NuLgtLaserData[i].colour >> 16) & 0xff) * (vertices[5].w - 0.5) / (vertices[5].w - vertices[4].w));
+                    alpha = (i32)(((NuLgtLaserData[i].colour >> 24) & 0xff) * (vertices[5].w - 0.5) / (vertices[5].w - vertices[4].w));
                 }
                 vertices[6].x =
                     (NuLgtLaserData[i].start.x - NuLgtLaserData[i].end.x) * (vertices[5].w - 0.5) / (vertices[5].w - vertices[4].w) +
@@ -9223,12 +9243,10 @@ extern "C" {
                     (NuLgtLaserData[i].start.z - NuLgtLaserData[i].end.z) * (vertices[5].w - 0.5) / (vertices[5].w - vertices[4].w) +
                     NuLgtLaserData[i].end.z;
             } else {
-                colour = NuLgtLaserData[i].colour;
-                u8 *bytes = (u8 *)&colour;
-                red = colour & 0xff;
-                green = (colour >> 8) & 0xff;
-                blue = bytes[2];
-                alpha = bytes[3];
+                red = NuLgtLaserData[i].colour & 0xff;
+                green = (NuLgtLaserData[i].colour >> 8) & 0xff;
+                blue = (NuLgtLaserData[i].colour >> 16) & 0xff;
+                alpha = (NuLgtLaserData[i].colour >> 24) & 0xff;
                 vertices[6].x = NuLgtLaserData[i].start.x;
                 vertices[6].y = NuLgtLaserData[i].start.y;
                 vertices[6].z = NuLgtLaserData[i].start.z;
@@ -9375,9 +9393,7 @@ extern "C" {
                 vertices[2].y = vertices[5].y + offset.y + wobble_y;
                 vertices[0].z = vertices[5].z;
                 vertices[2].z = vertices[5].z;
-                /* Unlike the push helpers, this one overwrites the current entry before it steps the position. */
-                NuPrimSetCoordinateSystem(1);
-                ++NuPrimCSPos;
+                NuPrimPushCoordinateSystem2(1);
                 NuPrim2DBegin(13, 7, NuLgtArcMtl[0].material);
                 for (k = 0; k < 4; ++k) {
                     NuLgtSetVertexColor((alphas[1 - (k & 1)] << 24) | ((blues[1 - (k & 1)] & 0xff) << 16) |
@@ -9448,15 +9464,13 @@ extern "C" {
     void NuLgtArcLaserDraw(i32 paused) {
         i32 i;
         f32 tex_v[4];
+        f32 tex_u[4];
         NULGTVERTEX *vertex;
         NUVEC4 *vertices;
         NUMTX *clip;
         NUVEC perpendicular;
         f32 length;
         f32 factor;
-        f32 step;
-        f32 u;
-        f32 u1;
         f32 progress;
         f64 next;
         f64 wobble_limit;
@@ -9464,8 +9478,7 @@ extern "C" {
         f32 reciprocal;
         f32 jitter_x;
         f32 jitter_y;
-        f32 offset_x;
-        f32 offset_y;
+        NUVEC offset;
         f32 corner_x;
         f32 corner_y;
         tex_v[0] = NuLgtArcMtl[0].v0;
@@ -9536,15 +9549,17 @@ extern "C" {
             }
             vertices[7].w = 1.0f;
             NuVec4MtxTransformVU0(&vertices[4], &vertices[6], clip);
-            NuVec4ScaleXYZVU0(&vertices[4], &vertices[4], 1.0f / vertices[4].w);
+            reciprocal = 1.0f / vertices[4].w;
+            NuVec4ScaleXYZVU0(&vertices[4], &vertices[4], reciprocal);
             NuVec4MtxTransformVU0(&vertices[5], &vertices[7], clip);
-            NuVec4ScaleXYZVU0(&vertices[5], &vertices[5], 1.0f / vertices[5].w);
+            reciprocal = 1.0f / vertices[5].w;
+            NuVec4ScaleXYZVU0(&vertices[5], &vertices[5], reciprocal);
 
             perpendicular.x = (vertices[5].y - vertices[4].y) * ((f32)PS2_REZ_W / 240.0f);
             perpendicular.y = vertices[4].x - vertices[5].x;
             perpendicular.z = 0.0f;
             NuVecNorm(&perpendicular, &perpendicular);
-            perpendicular.x *= (((f32)PS2_REZ_W * 150.0f) / 240.0f) * NuLgtArcLaserData[i].width;
+            perpendicular.x *= ((f32)PS2_REZ_W * 150.0f / 240.0f) * NuLgtArcLaserData[i].width;
             perpendicular.y *= NuLgtArcLaserData[i].width * 150.0f;
             vertices[7].x -= vertices[6].x;
             vertices[7].y -= vertices[6].y;
@@ -9559,20 +9574,22 @@ extern "C" {
             vertices[10].y = NuLgtArcLaserData[i].bend.y;
             vertices[10].z = NuLgtArcLaserData[i].bend.z;
 
-            factor = (vertices[10].y * vertices[10].y) + (vertices[10].x * vertices[10].x) + vertices[10].z * vertices[10].z;
+            factor = vertices[10].x * vertices[10].x + vertices[10].y * vertices[10].y + vertices[10].z * vertices[10].z;
             if (factor > 0.0f) {
-                factor = (f64)NuLgtArcLaserData[i].bend_amount / NuFsqrt(factor);
+                factor = NuLgtArcLaserData[i].bend_amount / NuFsqrt(factor);
             }
             vertices[10].x *= factor;
             vertices[10].y *= factor;
             vertices[10].z *= factor;
             NuLgtSeed = NuLgtArcLaserData[i].seed;
 
-            step = NuLgtArcLaserData[i].segment_length / length;
-            step = step > 1.0f ? 1.0f : step;
+            length = NuLgtArcLaserData[i].segment_length / length;
+            if (length > 1.0f) {
+                length = 1.0f;
+            }
 
-            u = NuLgtArcMtl[0].u0;
-            u1 = NuLgtArcMtl[0].u1;
+            tex_u[0] = tex_u[2] = NuLgtArcMtl[0].u0;
+            tex_u[1] = tex_u[3] = NuLgtArcMtl[0].u1;
             vertices[4].x = vertices[6].x;
             vertices[4].y = vertices[6].y;
             vertices[4].z = vertices[6].z;
@@ -9587,14 +9604,14 @@ extern "C" {
             vertices[3].z = vertices[4].z;
 
             progress = 0.0f;
-            wobble_limit = 1.0 - 1.5 * step;
+            wobble_limit = 1.0 - 1.5 * length;
             while (progress < 1.0f) {
-                next = progress + step;
+                next = progress + length;
                 if (next >= 1.0f) {
                     vertices[5].x = vertices[6].x + vertices[7].x;
                     vertices[5].y = vertices[7].y + vertices[6].y;
                     vertices[5].z = vertices[6].z + vertices[7].z;
-                    u = NuLgtArcMtl[0].u1 + (1.0f - progress) * (NuLgtArcMtl[0].u0 - NuLgtArcMtl[0].u1) / step;
+                    tex_u[0] = tex_u[2] = NuLgtArcMtl[0].u1 + (1.0f - progress) * (NuLgtArcMtl[0].u0 - NuLgtArcMtl[0].u1) / length;
                 } else {
                     trig = &NuTrigTable[((i32)(next * 32768.0) >> 1) & 0x7fff];
                     vertices[5].x = vertices[7].x * next + vertices[6].x + vertices[10].x * *trig;
@@ -9612,26 +9629,26 @@ extern "C" {
                     jitter_x = jitter_y * perpendicular.x * NuLgtArcLaserData[i].wobble * reciprocal;
                     jitter_y = jitter_y * perpendicular.y * NuLgtArcLaserData[i].wobble * reciprocal;
                 } else {
-                    jitter_x = jitter_y = 0.0f;
+                    jitter_y = jitter_x = 0.0f;
                 }
-                offset_x = perpendicular.x * reciprocal;
-                offset_y = perpendicular.y * reciprocal;
-                corner_x = vertices[5].x - offset_x + jitter_x;
+                offset.x = perpendicular.x * reciprocal;
+                offset.y = perpendicular.y * reciprocal;
+                corner_x = vertices[5].x - offset.x + jitter_x;
                 vertices[0].x = corner_x;
-                corner_y = vertices[5].y - offset_y + jitter_y;
+                corner_y = vertices[5].y - offset.y + jitter_y;
                 vertices[0].y = corner_y;
                 vertices[0].z = vertices[5].z;
-                vertices[2].x = vertices[5].x + offset_x + jitter_x;
-                vertices[2].y = vertices[5].y + offset_y + jitter_y;
+                vertices[2].x = vertices[5].x + offset.x + jitter_x;
+                vertices[2].y = vertices[5].y + offset.y + jitter_y;
                 vertices[2].z = vertices[5].z;
                 if (!(corner_x < -50.0 && vertices[1].x < 50.0) && !(corner_x > 700.0f && vertices[1].x > 700.0f) &&
                     !(corner_y < -50.0 && vertices[1].y < -50.0) && !(corner_y > 530.0f && vertices[1].y > 530.0f)) {
-                    NU_LGT_ARC_VERTEX(vertex, &vertices[0], NuLgtArcLaserData[i].colour, u, tex_v[0]);
-                    NU_LGT_ARC_VERTEX(vertex, &vertices[1], NuLgtArcLaserData[i].colour, u1, tex_v[1]);
-                    NU_LGT_ARC_VERTEX(vertex, &vertices[2], NuLgtArcLaserData[i].colour, u, tex_v[2]);
-                    NU_LGT_ARC_VERTEX(vertex, &vertices[1], NuLgtArcLaserData[i].colour, u1, tex_v[1]);
-                    NU_LGT_ARC_VERTEX(vertex, &vertices[3], NuLgtArcLaserData[i].colour, u1, tex_v[3]);
-                    NU_LGT_ARC_VERTEX(vertex, &vertices[2], NuLgtArcLaserData[i].colour, u, tex_v[2]);
+                    NU_LGT_ARC_VERTEX(vertex, &vertices[0], NuLgtArcLaserData[i].colour, tex_u[2], tex_v[0]);
+                    NU_LGT_ARC_VERTEX(vertex, &vertices[1], NuLgtArcLaserData[i].colour, tex_u[3], tex_v[1]);
+                    NU_LGT_ARC_VERTEX(vertex, &vertices[2], NuLgtArcLaserData[i].colour, tex_u[2], tex_v[2]);
+                    NU_LGT_ARC_VERTEX(vertex, &vertices[1], NuLgtArcLaserData[i].colour, tex_u[3], tex_v[1]);
+                    NU_LGT_ARC_VERTEX(vertex, &vertices[3], NuLgtArcLaserData[i].colour, tex_u[3], tex_v[3]);
+                    NU_LGT_ARC_VERTEX(vertex, &vertices[2], NuLgtArcLaserData[i].colour, tex_u[2], tex_v[2]);
                 }
                 vertices[1].x = vertices[0].x;
                 vertices[1].y = vertices[0].y;
@@ -9645,7 +9662,8 @@ extern "C" {
         // NuPrim2DEnd.
         *NuPrimVertexCountPointer = NuPrimVertexCount;
         NuPrimVertexCount = 0;
-        NuPrimSetCoordinateSystem(NuPrimCoordSystemStack[--NuPrimCSPos]);
+        --NuPrimCSPos;
+        NuPrimSetCoordinateSystem(NuPrimCoordSystemStack[NuPrimCSPos]);
         NuRndrEndSceneEx(0);
         NuLgtArcLaserOldCnt = NuLgtArcLaserCnt;
         NuLgtArcLaserCnt = 0;
@@ -9946,11 +9964,11 @@ void NuMainFilter::RenderBloom() {
         PCDeviceSetVertexShaderConstantsF(platform_uniforms[3], &direction.x, 1);
     }
     if (output == PcBootSecondaryFramebuffer && PCDeviceBackend.textures[0] != NULL) {
-        PCGraphicsSetTextureFilter(color_texture, 2, 2);
+        PCGraphicsEffectTextureSetFilterFields(color_texture, 2, 2, 0);
         PCGraphicsBindStageTexture(0, color_texture);
     }
-    PCGraphicsSetTextureFilter(PCGraphicsPostEffectBackBufferTexture, 2, 2);
-    PCGraphicsSetTextureAddress(PCGraphicsPostEffectBackBufferTexture, 3, 3);
+    PCGraphicsEffectTextureSetFilterFields(PCGraphicsPostEffectBackBufferTexture, 2, 2, 0);
+    PCGraphicsEffectTextureSetWrapFields(PCGraphicsPostEffectBackBufferTexture, 2, 2);
     PCGraphicsBindStageTexture(3, PCGraphicsPostEffectBackBufferTexture);
     PCDeviceSetRenderState(D3DRS_CULLMODE, 1);
     PCDeviceSetRenderState(D3DRS_ALPHATESTENABLE, 0);

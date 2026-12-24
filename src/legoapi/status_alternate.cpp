@@ -1932,11 +1932,16 @@ extern "C" {
                     stage->step_time = 0.0f;
                     stage->step_duration = 1.5f;
                     stage->step = SUITS_ALT_STEP_NEW_SUIT;
-                    for (StatusAltSuitIndex = 0; StatusAltSuitIndex < 10; StatusAltSuitIndex++) {
+                    StatusAltSuitIndex = 0;
+                    while (1) {
                         if ((StatusAltSuitsShown & (1 << StatusAltSuitIndex)) == 0 && (areaSuitBits & (1 << StatusAltSuitIndex)) != 0) {
                             stage->step_time = 0.0f;
                             PlaySfx("LegoClicks", NULL);
                             StatusAltSuitAppearSfxPlayed = 0;
+                            break;
+                        }
+                        StatusAltSuitIndex++;
+                        if (StatusAltSuitIndex >= 10) {
                             break;
                         }
                     }

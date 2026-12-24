@@ -98,7 +98,7 @@ void NuRainProcess(i32 paused) {
                 delta.y = global_camera.mtx.m31 + global_camera.mtx.m21 * 3.5 - NuRainOldCameraMtx.m31 - NuRainOldCameraMtx.m21 * 3.5;
                 delta.z = global_camera.mtx.m32 + global_camera.mtx.m22 * 3.5 - NuRainOldCameraMtx.m32 - NuRainOldCameraMtx.m22 * 3.5;
                 for (i = 0; i < debkeydata[NuRainKey].allocated_chunk_count * 32; i++) {
-                    DEBRISPARTICLE *particle = &debkeydata[NuRainKey].particle_chunks[i / 32]->particles[i % 32];
+                    DEBRISPARTICLE *particle = &debkeydata[NuRainKey].particle_chunks[i / 32].normal->particles[i % 32];
                     particle->position.x += delta.x;
                     particle->position.y += delta.y;
                     particle->position.z += delta.z;
@@ -137,7 +137,7 @@ void NuRainProcess(i32 paused) {
                     }
                     particle = &debkeydata[NuRainKey]
                                     .particle_chunks[debkeydata[NuRainKey].particle_cursor / 32]
-                                    ->particles[debkeydata[NuRainKey].particle_cursor % 32];
+                                    .normal->particles[debkeydata[NuRainKey].particle_cursor % 32];
                     particle->start_time = globaltime + debris_time_increment;
                     particle->inverse_lifetime = 106.666664f;
                     spread = (1.0 - NU_COS_LUT(NuRainTilt)) * 3.0 + 1.0;

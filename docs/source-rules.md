@@ -23,6 +23,9 @@ why and what the original most likely looked like. Do not coax the compiler.
   Never as a quick way to an exact function.
 - A `NOLINT` on a line that is the original's form (the lint rules are general and have exceptions). Give the
   reason behind the mark.
+- A declaration block `{ T local; ... }` only where the original's stack layout proves the scope: an
+  address-taken local shares its slot with an earlier variable, no jump stands at the scope start, and no
+  `if`, loop or inlined helper fits. Name the function in the pull request.
 - `goto` for a shared cleanup or exit path.
 
 ## Banned, also when it would make a function exact
@@ -32,7 +35,7 @@ why and what the original most likely looked like. Do not coax the compiler.
 - Pragmas and per-function compiler flags.
 - Branch hints.
 - Doubled parentheses `((x))`.
-- Extra blocks `{ }` that only steer the compiler.
+- Extra blocks `{ }` that only steer the compiler, without the stack layout evidence named above.
 - `volatile` on data that is not shared, without evidence that the original had it.
 - Constant-first comparisons (`0 == x`).
 - `__declspec(noinline)`, `__forceinline` and other marks that force an inlining decision. The original

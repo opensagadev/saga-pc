@@ -337,6 +337,26 @@ struct PC_SHADER_MATERIAL_FILTER;
 struct PC_TEXTURE_RESOURCE;
 
 #ifdef __cplusplus
+// IDirect3DVertexShader9 as d3d9.h declares it for C++, methods in table order.
+struct IDirect3DVertexShader9 {
+    virtual HRESULT STDMETHODCALLTYPE QueryInterface(const IID *, void **) = 0; // 0x00
+    virtual ULONG STDMETHODCALLTYPE AddRef() = 0;                               // 0x04
+    virtual ULONG STDMETHODCALLTYPE Release() = 0;                              // 0x08
+    virtual HRESULT STDMETHODCALLTYPE GetDevice(struct PC_D3D9_DEVICE **) = 0;  // 0x0c
+    virtual HRESULT STDMETHODCALLTYPE GetFunction(void *, u32 *) = 0;           // 0x10
+};
+
+// IDirect3DPixelShader9 as d3d9.h declares it for C++, methods in table order.
+struct IDirect3DPixelShader9 {
+    virtual HRESULT STDMETHODCALLTYPE QueryInterface(const IID *, void **) = 0; // 0x00
+    virtual ULONG STDMETHODCALLTYPE AddRef() = 0;                               // 0x04
+    virtual ULONG STDMETHODCALLTYPE Release() = 0;                              // 0x08
+    virtual HRESULT STDMETHODCALLTYPE GetDevice(struct PC_D3D9_DEVICE **) = 0;  // 0x0c
+    virtual HRESULT STDMETHODCALLTYPE GetFunction(void *, u32 *) = 0;           // 0x10
+};
+#endif
+
+#ifdef __cplusplus
 extern "C" {
 #endif
     void NuShaderObjectKeyGenerate3(u32 *, const struct PC_SHADER_MATERIAL_FILTER *, i32);
@@ -365,8 +385,8 @@ class NuShaderObject { // size 0x4d8
     i32 version;                                  // 0x014
     u32 compiled_state;                           // 0x018
     PC_SHADER_PARAMETER_LOCAL parameters[100];    // 0x01c
-    struct PC_TEXTURE_RESOURCE *vertex_shader;    // 0x4cc
-    struct PC_TEXTURE_RESOURCE *pixel_shader;     // 0x4d0
+    struct IDirect3DVertexShader9 *vertex_shader; // 0x4cc
+    struct IDirect3DPixelShader9 *pixel_shader;   // 0x4d0
     u32 stage_flags;                              // 0x4d4
 
     void ShaderUnInit();
@@ -416,8 +436,8 @@ struct NuShaderObject {                           // size 0x4d8
     i32 version;                                  // 0x014
     u32 compiled_state;                           // 0x018
     PC_SHADER_PARAMETER_LOCAL parameters[100];    // 0x01c
-    struct PC_TEXTURE_RESOURCE *vertex_shader;    // 0x4cc
-    struct PC_TEXTURE_RESOURCE *pixel_shader;     // 0x4d0
+    struct IDirect3DVertexShader9 *vertex_shader; // 0x4cc
+    struct IDirect3DPixelShader9 *pixel_shader;   // 0x4d0
     u32 stage_flags;                              // 0x4d4
 };
 #endif

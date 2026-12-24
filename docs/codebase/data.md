@@ -65,7 +65,8 @@ move out by this rule, applied by script from the build objects' relocations:
    original object order), or by the subsystem its name gives. A range with
    no name, type or reader at all (`dat_XXXXXXXX`) waits in
    `src/unreferenced_data.c` ([mapping status](../mapping/status.md#unreferenced-data-srcunreferenced_datac))
-   until code that uses it is recovered.
+   until code that uses it is recovered, unless one unit's globals stand on both sides of it: then it is
+   defined in that unit.
 
 Two refinements keep the code identical and the files readable:
 

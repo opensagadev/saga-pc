@@ -626,6 +626,16 @@ class AssemblerExtentTests(unittest.TestCase):
         obj = self.load(code, [("_x", 0, 0, 2), ("_y", 4, 0, 2)])
         self.assertEqual(obj.extract_function("_y")["bytes"], code[4:])
 
+    def test_code_before_the_first_procedure_belongs_to_the_segment_start(self):
+        # strchr.asm: an exit path and alignment fill before `_strchr`, with an interior public label.
+        code = bytes(range(1, 21))
+        obj = self.load(code, [("$$000000", 0, 0, 3), ("_strchr", 8, 0x20, 2), ("_entry", 12, 0, 2)])
+        self.assertEqual(obj.extract_function("libtest#00007:$$000000")["bytes"], code[:8])
+        self.assertEqual(obj.extract_function("_strchr")["bytes"], code[8:])
+        # Without leading code the segment-start symbol stays a label.
+        obj = self.load(code, [("$$000000", 0, 0, 3), ("_a", 0, 0x20, 2), ("_b", 8, 0x20, 2)])
+        self.assertFalse(any(s["name"] == "libtest#00007:$$000000" and s["type"] & 0x20 for s in obj.symbols))
+
     def test_catch_blocks_stay_inside_their_function(self):
         code = bytes(range(1, 13))
         obj = self.load(code, [("_f", 0, 0x20, 2), ("__catch$_f$0", 8, 0x20, 3)])
@@ -717,6 +727,62 @@ class ObjectOrderPlacementTests(unittest.TestCase):
         self.assertEqual(place_between([[call, ret]], {id(call): 0x1000}, code, self.TEXT, [0x1003]),
                          {id(ret): 0x1002})
         self.assertEqual(place_between([[call, ret]], {id(call): 0x1000}, code, self.TEXT), {})
+
+    def test_leading_functions_of_a_member_tile_from_the_last_mapped_end(self):
+        from tools.mapping.libmatch import place_between
+        # 0x1000: other mapped code; 0x1002: lone `ret`; 0x1003: placed function of the member.
+        code = b"\x55\x5d\xc3\xff\xd0"
+
+        def item(raw, **extra):
+            return {"size": len(raw), "region": {"bytes": raw, "relocations": []}, **extra}
+        ret, call = item(b"\xc3"), item(b"\xff\xd0")
+        self.assertEqual(place_between([[ret, call]], {id(call): 0x1003}, code, self.TEXT, None, [0x1002]),
+                         {id(ret): 0x1002})
+        self.assertEqual(place_between([[ret, call]], {id(call): 0x1003}, code, self.TEXT), {})
+        # A COMDAT several members define, laid out elsewhere, is no left neighbour.
+        shared = item(b"\x90" * 4, shared=True)
+        self.assertEqual(place_between([[shared, ret, call]], {id(shared): 0x2000, id(call): 0x1003}, code,
+                                       self.TEXT, None, [0x1002]), {id(ret): 0x1002})
+
+    def test_twins_at_one_address_are_told_apart_by_a_settled_neighbour(self):
+        from tools.mapping.libmatch import resolve_claims
+        # __CIsin and its asin twin both claim 0x1000; the map binds __CIsin there.
+        # Their `_default` twins both claim 0x1008, beside their own member's first function.
+        empty = {"bytes": b"", "relocations": [], "symbol": {"section": 1}}
+
+        def candidate(symbol, va, item, beside=()):
+            return {"symbol": symbol, "va": va, "item": item, "beside": list(beside), "region": empty}
+        sin, asin = candidate("__CIsin", 0x1000, 1), candidate("__CIasin", 0x1000, 2)
+        sin_default, asin_default = candidate("__CIsin_default", 0x1008, 3, [1]), \
+            candidate("__CIasin_default", 0x1008, 4, [2])
+        kept = resolve_claims([sin, asin, sin_default, asin_default], {"__CIsin": 0x1000}, b"", self.TEXT)
+        self.assertEqual([c["symbol"] for c in kept], ["__CIsin", "__CIsin_default"])
+        self.assertEqual(resolve_claims([sin, asin, sin_default, asin_default], {}, b"", self.TEXT), [])
+
+    def test_open_rows_are_renamed_resized_or_contradict(self):
+        from tools.mapping.libmatch import open_rows, settle_rows
+        records = [{"address": 0x1000, "symbol": "_printf", "size": 40},     # holds _printf_l after it
+                   {"address": 0x1030, "symbol": "__CIsqrt", "size": 8},
+                   {"address": 0x1038, "symbol": "_fun_00001038", "size": 8},  # its interior `_sqrt`
+                   {"address": 0x1040, "symbol": "_fun_00001040", "size": 4},
+                   {"address": 0x1050, "symbol": "_ours", "size": 4},
+                   {"address": 0x1060, "symbol": "_fun_00002000", "size": 4}]  # not its own address
+        rows = open_rows(records, {"_ours"}, {"_printf", "__CIsqrt", "_ours"})
+        self.assertEqual([r["address"] for r in rows], [0x1000, 0x1030, 0x1038, 0x1040])
+
+        def c(symbol, va, size):
+            return {"symbol": symbol, "va": va, "size": size}
+        printf, printf_l, sqrt, getter = c("_printf", 0x1000, 24), c("__printf_l", 0x1018, 16), \
+            c("__CIsqrt", 0x1030, 16), c("____setlc_active_func", 0x1040, 4)
+        kept, replaced = settle_rows([printf, printf_l, sqrt, getter], rows)
+        self.assertEqual(kept, [printf, printf_l, sqrt, getter])
+        self.assertEqual({key: value["symbol"] for key, value in replaced.items()},
+                         {(0x1000, "_printf"): "_printf", (0x1030, "__CIsqrt"): "__CIsqrt",
+                          (0x1038, "_fun_00001038"): "__CIsqrt", (0x1040, "_fun_00001040"): "____setlc_active_func"})
+        # Without its own function the long row still covers __printf_l; a function running
+        # past an address name contradicts it.
+        self.assertEqual(settle_rows([printf_l], rows)[0], [])
+        self.assertEqual(settle_rows([c("_long", 0x1038, 10)], rows)[0], [])
 
     def test_short_function_is_placed_where_its_relocations_point_at_bound_names(self):
         from tools.mapping.libmatch import place_by_references

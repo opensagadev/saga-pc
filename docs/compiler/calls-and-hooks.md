@@ -307,9 +307,20 @@ now dead, goes with it: no instruction of the test survives. `DebrisDrawGlassEx(
 - `Ledges_Draw` (exact with `if ((ledge->flags & 1) != 0)` around two equal `NuSpecialDrawAt` calls): the
   siblings in `build/reference` still have both arms and name the field that is tested. The same test on
   `state_flags` moved the base of the ledge pointer.
-- Open cases with the same trace, where the test is not known: `FmvFrame` (between `FmvDecode` and `FmvDraw`;
-  any side-effect-free test around `FmvDraw(movie)` gives the retail bytes) and `MenuUpdateButtonHistory` (four `NuKeyboard_db` calls popped one by one and an unused 4-byte slot
-  allocated with `push ecx`).
+- **Separate pops and an unused 4-byte slot (`push ecx`) that nothing reads or writes.** An `i32` local is set under
+  an `if` behind each call and tested once at the end of the function (`if (command == 0) { return; }`, nothing
+  behind it). The test and the return below it are the two equal arms. The local is not worth a saved register,
+  so it gets a stack slot; the late optimizer then deletes the test, the stores and the compares, and the slot and
+  the separate pops stay (`MenuUpdateButtonHistory`, exact). Without the test at the end the front end removes the
+  local, and the slot with it. A local passed to a deleted variadic hook by address keeps its stores.
+  The slot is never shared with a parameter's home: in `FmvFrame` the same form splits the pops but adds
+  `push ecx`, which the original lacks, so its test is not on such a local. A local that is only tested around a
+  deleted hook call leaves neither trace.
+- `__assume(expression)` leaves no instruction and does not split pops (`FmvFrame`), but its operands are
+  evaluated as a test that is removed late: a value read again behind it is loaded before the first `push` of a
+  call, like a conditional argument (`ShaderManagerHLSL::CreateShader`, not exact with it).
+- Open case with the same trace, where the test is not known: `FmvFrame` (between `FmvDecode` and `FmvDraw`; any
+  side-effect-free test around `FmvDraw(movie)` gives the retail bytes).
 
 The reverse also holds: pops joined in retail and separate in ours mean our source has a join there that the
 original did not have (a statement we wrote in two branches, a `goto` target).

@@ -111,6 +111,29 @@ merged afterwards (both forms end in one `call` and one store), so the reload is
 (`NuQFntDuplicate`, exact by this). Separate pushes in each arm are the other mark of two calls in an
 `if`/`else`; a ternary argument becomes one selected value.
 
+## A global read before `add [global], 1`, and the old value used as the index
+
+`mov ecx, [pos]` / `add [pos], 1` / ... / `mov [ecx*4+Stack], mode`: the store goes to the entry that was current
+**before** the step, although every other copy of the helper steps first. Neither `Stack[pos++] = mode` nor a
+store before the step gives it: VC8 then shares one load of `pos` and writes the sum back. The source is the
+usual helper, but its `extern` for the variable stands **inside the function, before any declaration at file
+scope**:
+
+```c
+static void Push(i32 system) {
+    extern i32 NuPrimCSPos;          /* first declaration in the unit */
+    ++NuPrimCSPos;
+    NuPrimSetCoordinateSystem(system);   /* defined below: Stack[NuPrimCSPos] = system; */
+}
+i32 NuPrimCSPos = 0;
+```
+
+VC8 makes a second variable record for the name. Where both functions are inlined together it neither shares
+their loads nor keeps the read behind the step, so the program really writes the wrong entry. The same `extern`
+behind a declaration at file scope (also one from a header) joins that declaration and changes nothing. It is
+the third explanation of a global that looks `volatile`, next to an aliasing store and `volatile` itself.
+`NuLgtArcLaserDraw` is exact with it; the push in `NuLgtLaserDraw` is right with it too.
+
 ## A field loaded twice in one block, with no store to it in between
 
 `movzx eax, [esi+58h]` / `movzx ecx, [esi+58h]` side by side for two reads that our build does with one load and
@@ -136,6 +159,24 @@ differ. `MovePlayer_DIRECTIONAL` read the object flags as `flags_1fc` and `flags
 `context_flags` and `context_variant_flags`; with one member for each word the load of `wall_run_state` stands at
 the top of its block, as in the original, and the function is exact. Either change alone is not enough. So when
 the only difference in a very long function is a load that comes too late, read each word through one member.
+
+## A pointer and one field loaded again behind a test chain, while the next field is reused
+
+`mov edx, [esi+4868h]` / `movsx eax, word ptr [edx+30h]` / `cmp eax, ecx`: the test chain above has read the
+pointer and both fields already, yet only the second field (`ecx`) is reused. The block that loads again names
+the pointer **twice** in the source. VC8 then gives the pointer a temporary of that block, and a field read
+through it is no longer the expression that the chain read. The compare is a block of its own (the test on top
+of a `while`), names the pointer once, and finds the value of the chain. The second read of the pointer may
+leave no code at all:
+
+```c
+current = aieditor->current_path->runtime_start;
+end = aieditor->current_path->runtime_end;      /* not read again: no code, but the pointer is named twice */
+while (current != aieditor->current_path->runtime_end) {
+```
+
+Without the second statement the `while` form reuses the pointer and both fields; an `if` around a `do` puts the
+compare into the same block and loads all three again (`pathEditorDrawRoute`, exact).
 
 ## An argument read before the other arguments of an inlined helper
 
@@ -238,6 +279,14 @@ on everything), `SchComputeStaticPriority` ranks the nodes by the length of the 
 feeds a `push` and a call has a long chain behind it and moves up over every instruction it does not depend
 on; a `test` moves up the same way (first rule of this page).
 
+The rank also counts the instructions that depend on the node: two loads with equally long chains go in the
+order of their number of dependents, and the earlier one only on a tie. A load of an escaped local gets the
+next call as a dependent, and `_mm_load_ps(array)` of one also the 16-byte stores behind it, while
+`*pointer` through a `const __m128 *` set to the array gets neither. `_mm_load1_ps(&value)` marks `value` as
+escaped, `_mm_set1_ps(value)` does not; the instructions are the same. `ANI_SimpleAni3PlayerV4Joint_Blend_Quat3W`
+loads the fraction before the second quaternion only with both: the quaternions through `__m128` pointers and
+the fraction by address.
+
 So one instruction that stands later in retail than in ours, with nothing else changed, means a dependence
 that our source does not create: retail's compiler could not prove that a store in between leaves the loaded
 memory alone.
@@ -307,6 +356,14 @@ has the same two lines.
   `*list`, the bottom test stays `*ids`, and the body reloads. Retail jumping past the copy from the first test
   means that test was written on the source pointer: `if (*list != -1) { ids = list; while (...) { } }`
   (`newCharactersCollected`).
+- **`fxch` before or after an unrelated store (`mov [ecx+N], edx / fxch / fst` against `fxch / mov / fst`).** The rank
+  of an instruction is the length of the chain behind it plus the number of instructions behind it that depend on it,
+  inside a window of 81 instructions; a tie keeps the earlier one. A store counts every later store that may touch the
+  same memory. Stores through constant offsets from one pointer (`vertex[0]`, `vertex[1]`) are known to be apart and do
+  not count each other. Stores through a running index (`vertices[count++]`) are not, although the addresses in the
+  code are the same constants, so each store ranks higher and goes first. `PC_NATIVE_DEBUG_STATE::UpdateGeometry` is
+  exact with the running index; every form with constant indices left eight such pairs swapped. With constant indices
+  on `this->vertices` the members of `this` are also no longer loaded again after each store.
 - What the scheduler does not explain (looked at, left open): `fmul st(0), st(0)` one instruction early in
   `x * x + y * y` sums (`TakeOverCode`, `NearestFacingPushBlock`), a constant register loaded in another block
   (`ParaphernaliaCommunicate`, `Episode_CountOpenAreas`), the merged bitfield `and` of `bgPostRequest` against two parameter loads (the

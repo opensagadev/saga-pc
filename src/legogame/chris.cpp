@@ -303,6 +303,8 @@ extern "C" {
     i32 DogfightDrawSpline = 0;
     i32 DogfightDrawFighterSpline = 0;
     NUVEC DogfightJetOffset = {0.15f, 0.08f, 0.32f};
+    f32 DogfightSockHalfWidth = 3.75f;
+    f32 DogfightSockHalfHeight = 2.4f;
     i32 DogfightBoltModelsFirst[4] = {303, 305, 301, 301};
     i32 DogfightBoltModelsSecond[4] = {304, 306, 302, 302};
     extern i32 DogfightDebrisKeys[4];
@@ -2030,11 +2032,15 @@ extern "C" {
         return 0;
     }
 
+    /* Frames each cross-section of the selected sock around its centre. The code that draws the frame is compiled out
+     * of the shipped build; of what leads to it, only the lengths of the edges are left. */
     static void DrawSelectedSock(SOCKSYS *system, i32 radius, SOCKPOSITION *position, i32 mode, i32 count) {
         SOCK *sock;
         __declspec(align(16)) NUVEC4 corners[4];
-        __declspec(align(16)) NUVEC4 difference;
-        __declspec(align(16)) NUVEC4 other;
+        __declspec(align(16)) NUVEC4 across;
+        __declspec(align(16)) NUVEC4 up;
+        f32 first_width;
+        f32 first_height;
         i32 i;
         i32 end;
         if (position->sock_index == -1 || mode != 5) {
@@ -2045,31 +2051,54 @@ extern "C" {
         corners[1].xyz = sock->b->pts[0];
         corners[2].xyz = sock->c->pts[0];
         corners[3].xyz = sock->d->pts[0];
-        ChrisVuVecAdd(difference, corners[1], corners[2]);
-        ChrisVuVecSub(difference, difference, corners[0]);
-        ChrisVuVecSub(difference, difference, corners[3]);
-        ChrisVuVecLength(difference);
-        ChrisVuVecAdd(other, corners[1], corners[0]);
-        ChrisVuVecSub(other, other, corners[2]);
-        ChrisVuVecSub(other, other, corners[3]);
-        ChrisVuVecLength(other);
+        ChrisVuVecAdd(across, corners[1], corners[2]);
+        ChrisVuVecSub(across, across, corners[0]);
+        ChrisVuVecSub(across, across, corners[3]);
+        first_width = ChrisVuVecLength(across);
+        ChrisVuVecAdd(up, corners[1], corners[0]);
+        ChrisVuVecSub(up, up, corners[2]);
+        ChrisVuVecSub(up, up, corners[3]);
+        first_height = ChrisVuVecLength(up);
         i = position->segment - (count >> 1) * radius;
         end = i + radius * count;
         for (; i < end; ++i) {
-            __declspec(align(16)) NUVEC4 difference;
-            __declspec(align(16)) NUVEC4 other;
+            __declspec(align(16)) NUVEC4 across_axis;
+            __declspec(align(16)) NUVEC4 up_axis;
+            __declspec(align(16)) NUVEC4 centre;
+            f32 width;
+            f32 height;
+            f32 width_ratio;
+            f32 height_ratio;
             corners[0].xyz = sock->a->pts[i];
             corners[1].xyz = sock->b->pts[i];
             corners[2].xyz = sock->c->pts[i];
             corners[3].xyz = sock->d->pts[i];
-            ChrisVuVecAdd(difference, corners[1], corners[2]);
-            ChrisVuVecSub(difference, difference, corners[0]);
-            ChrisVuVecSub(difference, difference, corners[3]);
-            ChrisVuVecLength(difference);
-            ChrisVuVecAdd(other, corners[1], corners[0]);
-            ChrisVuVecSub(other, other, corners[2]);
-            ChrisVuVecSub(other, other, corners[3]);
-            ChrisVuVecLength(other);
+            ChrisVuVecAdd(centre, corners[0], corners[1]);
+            ChrisVuVecAdd(centre, centre, corners[2]);
+            ChrisVuVecAdd(centre, centre, corners[3]);
+            ChrisVuVecScale(centre, centre, 0.25f);
+            ChrisVuVecAdd(across_axis, corners[1], corners[2]);
+            ChrisVuVecSub(across_axis, across_axis, corners[0]);
+            ChrisVuVecSub(across_axis, across_axis, corners[3]);
+            width = ChrisVuVecLength(across_axis);
+            ChrisVuVecScale(across_axis, across_axis, 1.0f / width);
+            ChrisVuVecAdd(up_axis, corners[1], corners[0]);
+            ChrisVuVecSub(up_axis, up_axis, corners[2]);
+            ChrisVuVecSub(up_axis, up_axis, corners[3]);
+            height = ChrisVuVecLength(up_axis);
+            ChrisVuVecScale(up_axis, up_axis, 1.0f / height);
+            width_ratio = sock->camera_lateral_ratio / first_width * width;
+            height_ratio = sock->camera_lateral_ratio / first_height * height;
+            ChrisVuVecScale(across, across_axis, DogfightSockHalfWidth / (1.0f - width_ratio));
+            ChrisVuVecScale(up, up_axis, DogfightSockHalfHeight / (1.0f - height_ratio));
+            ChrisVuVecSub(corners[0], centre, across);
+            ChrisVuVecAdd(corners[0], corners[0], up);
+            ChrisVuVecAdd(corners[1], centre, across);
+            ChrisVuVecAdd(corners[1], corners[1], up);
+            ChrisVuVecAdd(corners[2], centre, across);
+            ChrisVuVecSub(corners[2], corners[2], up);
+            ChrisVuVecSub(corners[3], centre, across);
+            ChrisVuVecSub(corners[3], corners[3], up);
         }
     }
 

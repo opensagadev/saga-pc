@@ -46,22 +46,6 @@ extern "C" void GamepadsNuError(void) {
 
 u32 GAMEPAD_SKIP = PAD_BUTTON_TRIANGLE | PAD_BUTTON_CROSS | PAD_BUTTON_START;
 
-extern "C" void fun_00401810(void) {
-}
-
-/* PC sets no fog here; GameFog_Update programs it directly. */
-void GameFog_Set(void) {
-}
-
-/* Return 0 only; the D3D restore and release paths call them for the game layer. */
-i32 GameRestoreResources(void) {
-    return 0;
-}
-
-i32 GameReleaseResources(void) {
-    return 0;
-}
-
 /* The SDK's inline NuFabs (nufloat.h): a masked copy of the float bits. */
 static f32 HitsFabs(f32 f) {
     f32 rv;

@@ -126,7 +126,7 @@ extern "C" void PCDeviceSetPaletteEntries(u32 palette, const PALETTEENTRY *entri
     PCDeviceLastResult = PCDeviceBackend.device->SetPaletteEntries(palette, entries);
 }
 
-extern "C" void PCDeviceSetPixelShader(PC_TEXTURE_RESOURCE *shader) {
+extern "C" void PCDeviceSetPixelShader(IDirect3DPixelShader9 *shader) {
     PCDeviceLastResult = PCDeviceBackend.device->SetPixelShader(shader);
     SAGA_SKIN_CALL(skin_trace_bind, 1, (unsigned)shader, PCDeviceLastResult);
 }
@@ -269,7 +269,7 @@ extern "C" void PCDeviceSetVertexDeclaration(PC_TEXTURE_RESOURCE *declaration) {
     PCDeviceLastResult = PCDeviceBackend.device->SetVertexDeclaration(declaration);
 }
 
-extern "C" void PCDeviceSetVertexShader(PC_TEXTURE_RESOURCE *shader) {
+extern "C" void PCDeviceSetVertexShader(IDirect3DVertexShader9 *shader) {
     PCDeviceLastResult = PCDeviceBackend.device->SetVertexShader(shader);
     SAGA_SKIN_CALL(skin_trace_bind, 0, (unsigned)shader, PCDeviceLastResult);
 }

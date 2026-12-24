@@ -90,6 +90,7 @@ extern "C" {
 }
 extern "C" {
     i32 CUTSTOPGAME = 0;
+    static i32 cutaudiopaused = 0;
 }
 static VARIPTR *CS_buffend = 0;
 extern "C" {
@@ -1198,9 +1199,12 @@ void CutScenes_Destroy(CUTSYS *system) {
     }
 }
 
-/* PC never lets a cutscene be skipped here: both outcomes of the test return 0. */
+/* PC never lets a cutscene be skipped here: every outcome returns 0, and only the fade compare stays in the code. */
 i32 CutScene_IsSkippable(CUTINFO *cut) {
-    if (FadeSys.fade == 0.0f && cut != NULL && cut != CutStopInfo) {
+    if (FadeSys.fade == 0.0f && cut != NULL && (cut != CutStopInfo || CutSceneWaiting == 0 || cutaudiopaused == 0)) {
+        if (GAMEDEMO != 0) {
+            return 0;
+        }
         return 0;
     }
     return 0;
@@ -1975,7 +1979,6 @@ extern "C" {
         }
     }
 
-    static i32 cutaudiopaused = 0;
     i32 CUTCAMONLY = 0;
     i32 CUTCAM = 0;
     static i32 CutFrame = 0;

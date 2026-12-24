@@ -1339,9 +1339,11 @@ typedef struct gameobject_s { // size 0x10d8
     union { // size 0x4
         u32 flags_1f8;
 
-        struct {              // size 0x4
-            u32 : 10;         // 0x01f8:0
-            u32 creature : 1; // 0x01f8:10 (APIOBJECT_CREATURE)
+        struct {                        // size 0x4
+            u32 : 10;                   // 0x01f8:0
+            u32 creature : 1;           // 0x01f8:10 (APIOBJECT_CREATURE)
+            u32 : 7;                    // 0x01f8:11
+            u32 network_controlled : 1; // 0x01f8:18 (moved by MovePlayer_NETWORK)
         };
     }; // 0x01f8
 
@@ -1765,9 +1767,7 @@ typedef struct gameobject_s { // size 0x10d8
     union { // size 0x4
 
         struct {                // size 0x4
-            u8 unknown_108c[2]; // 0x108c
-            u8 unknown_108e;    // 0x108e
-            u8 unknown_108f;    // 0x108f
+            u8 unknown_108c[4]; // 0x108c
         };
 
         u32 creature_flags;

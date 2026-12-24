@@ -165,16 +165,29 @@ extern "C" {
         if (Paused != 0 || menu_id != -1) {
             memset(MenuButtonHistory, 0, sizeof(MenuButtonHistory));
         } else {
-            NuKeyboard_db(0x3f);
-            NuKeyboard_db(0x40);
-            NuKeyboard_db(0x41);
-            NuKeyboard_db(0x42);
+            /* F5 to F8 pick a command that this build no longer has: only the test for one is left at the end. */
+            i32 command = 0;
+            if (NuKeyboard_db(0x3f) != 0) {
+                command = 1;
+            }
+            if (NuKeyboard_db(0x40) != 0) {
+                command = 2;
+            }
+            if (NuKeyboard_db(0x41) != 0) {
+                command = 3;
+            }
+            if (NuKeyboard_db(0x42) != 0) {
+                command = 4;
+            }
             const u32 buttons = GamePadStorage[0].buttons_pressed;
             if (buttons != 0) {
                 for (i32 index = 14; index > 0; --index) {
                     MenuButtonHistory[index] = MenuButtonHistory[index - 1];
                 }
                 MenuButtonHistory[0] = buttons;
+            }
+            if (command == 0) {
+                return;
             }
         }
     }
