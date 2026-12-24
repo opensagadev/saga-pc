@@ -13793,6 +13793,11 @@ extern "C" {
                              InsideLineF(x, z, surface->vertices[2].x, surface->vertices[2].z, surface->vertices[3].x,
                                          surface->vertices[3].z))) {
                             facing = 1;
+                            if (side != 0) {
+                                side = 1;
+                            } else {
+                                side = 0;
+                            }
                         }
                     } else if (surface->normals[0].y < 0.0f) {
                         side = InsideLineF(x, z, surface->vertices[1].x, surface->vertices[1].z, surface->vertices[2].x,
