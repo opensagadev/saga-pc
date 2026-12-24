@@ -635,12 +635,15 @@ A rotated loop has one bottom test. Two backward `jmp top` come from an **unrota
 - **A label padded to 16 bytes (`lea esp, [esp]`, `lea ecx, [ecx]`) that no backward jump reaches** marks a loop
   the optimiser removed late. A loop under `if (swap && size > 1)` with `size` a local constant 1 leaves such a pad
   in `ObjectCall`; an empty loop, `do { } while (0)`, `for (;;) { ...; break; }` and a one-trip loop leave none.
+  The guard has to be a local that is not `const`: `i32 flag = 0; if (flag != 0) { for (...) { } }` leaves the
+  pad in `MakeFreePlayModelList`, while a literal, a `const` local and an empty table are folded before the
+  loop gets its label. What the dead block holds still shifts the numbers of later functions of the unit.
   Whether a loop label is padded also depends on its address (`AlignmentWins`, read from c2.dll). With more than 8
   bytes used in the 16-byte line it always is. With fewer, only when less than three whole instructions of the loop
   still fit in the line. So a missing pad, or one more, can be the consequence of another order of the first
   instructions: `Hub_DrawFreePlaySelect` differs in the order of its loop-top loads, `fldz` first fits three, and
   the 13-byte pad (`jmp` over two `lea esp, [esp]`) is not a block of the source. Open: the end of
-  `Prepend<u8>` in `ObjectCall` and `ObjectOwnerCall`, the second lost-temple test in `MakeFreePlayModelList`.
+  `Prepend<u8>` in `ObjectCall` and `ObjectOwnerCall`.
 - Both back edges jumping to the same loop top with no second loop header is one loop that returns from
   inside, not two nested `do while` loops (`NuQFntFindGlyphStart32` and its three siblings, which also
   made their callers exact).
