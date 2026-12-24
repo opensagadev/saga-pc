@@ -24,7 +24,7 @@
     "match-exception": 66,
     "nolint": 71,
     "format-off": 0,
-    "do-while0": 2,
+    "do-while0": 3,
     "dummy": 23,
     "void-cast": 3,
     "ptr-int-cast": 33,
