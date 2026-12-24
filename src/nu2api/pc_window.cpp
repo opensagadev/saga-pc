@@ -3,6 +3,7 @@
 #include "nu2api/huffdecode.h"
 #include "nu2api/nu3d/nu3d_includes.h"
 #include "nu2api/nu3d/numtl.h"
+#include "nu2api/nu3d/nuprimcs.h"
 #include "nu2api/nu3d/nuprim.h"
 #include "nu2api/nu3d/nutex.h"
 #include "nu2api/nucore/nuapi.h"

@@ -1294,6 +1294,7 @@ extern "C" i32 CodeMenu(void *menu) {
     i8 area;
     char code[7];
     u32 crc;
+    i32 accepted;
     Shop_GetInput(&input);
     if (ShopSlideTimer >= 0.0f) {
         ShopSlideTimer -= FRAMETIME;
@@ -1434,6 +1435,7 @@ extern "C" i32 CodeMenu(void *menu) {
         if (i >= 144) {
             PlaySfx("Shop_NotEnufMuny", &SubShelfPos[3]);
             ShopCheatName = NULL;
+            accepted = 0;
         } else {
             if (i < charcheatix) {
                 if (Game_CharacterSave && !(Game_CharacterSave[CharItems[i].item_id] & SAVE_CHARACTER_UNLOCKED)) {
@@ -1462,6 +1464,9 @@ extern "C" i32 CodeMenu(void *menu) {
                 }
                 ShopCheatName = ExtrasCheats[i].text_id ? TTab[*ExtrasCheats[i].text_id] : TTab[tUNKNOWN];
             }
+            accepted = 1;
+        }
+        if (accepted) {
             ShopPurchasePulse = ShopPurchasePulseDuration;
             ShopCheatTimer = 3.1499999f;
         }

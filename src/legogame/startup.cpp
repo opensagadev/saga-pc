@@ -54,6 +54,7 @@
 #include "nu2api/nu3d/nugscn.h"
 #include "nu2api/nu3d/nuhspecial.h"
 #include "nu2api/nu3d/numtl.h"
+#include "nu2api/nu3d/nuprimcs.h"
 #include "nu2api/nu3d/nuprim.h"
 #include "nu2api/nu3d/nuqfnt.h"
 #include "nu2api/nu3d/nurndr.h"

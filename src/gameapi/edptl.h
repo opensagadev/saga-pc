@@ -7,7 +7,6 @@
 #include "nu2api/numath/nuvec.h"
 
 struct NUGSCN_s;
-struct debris_collision_entry_s;
 struct debris_info_s;
 struct debris_particle_chunk_s;
 struct eduiitem_s;
@@ -17,9 +16,6 @@ struct eduimenu_s;
 extern "C" {
 #endif
     void edppStartPage(i32);
-    extern i32 EdppTypesError;
-    extern i32 EdppUnresolvedInstances;
-    extern i32 debris_rt;
     extern i32 debinf_count;
     void edanimUpdateObjects(f32 elapsed);
 
@@ -62,11 +58,7 @@ extern "C" {
 
     typedef struct debris_key_s DEBRISKEY;
 #define PCGrassTerrainScene CurrentTerrain // NOLINT(readability-identifier-naming)
-    extern i32 debrischunks;
-    extern i32 debrischunksglass;
-    extern i32 freechunkcontrolsptr;
     void edgraClearPage(i8 page);
-    extern void *debris_cutoff_camera_vec;
     void DebrisProcessAllocation(void);
     extern u8 debris_object_switches[];
     void PlaySfx(char *, NUVEC *);
@@ -75,14 +67,6 @@ extern "C" {
     void edppClearPage(i8);
     void DebrisCleanUpDmaDebTypeTables(void);
 
-    extern struct debris_collision_entry_s *spherecolldata;
-    extern i32 DebrisProcessingEnabled;
-    extern i32 debris_sort_delay;
-    extern i32 debris_sort_this_stack;
-    extern i32 debris_update_delay;
-    extern i32 debris_update_this_stack;
-    extern i32 DebrisDmaCleanupDelay;
-    extern i32 DebrisDmaCleanupIndex;
     void edbriMakePath(char *path);
 #ifdef __cplusplus
 }
@@ -92,61 +76,72 @@ extern "C" {
 extern "C" {
 #endif
 
-    struct debris_key_s {                                    // size 0x330
-        NUMTX clip_matrix;                                   // 0x000
-        NUMTX effect_orientation;                            // 0x040
-        NUMTX emitter_orientation;                           // 0x080
-        NUMTX particle_orientation;                          // 0x0c0
-        struct debris_particle_chunk_s *particle_chunks[32]; // 0x100
-        i16 allocated_chunk_count;                           // 0x180
-        i16 effect_index;                                    // 0x182
-        u8 finite;                                           // 0x184
-        u8 allocation_locked;                                // 0x185
-        i16 particle_count;                                  // 0x186
-        i16 controlled_chunk_count;                          // 0x188
-        i16 particle_cursor;                                 // 0x18a
-        i16 previous_allocated_chunk_count;                  // 0x18c
-        i16 previous_particle_count;                         // 0x18e
-        NUVEC position;                                      // 0x190
-        NUVEC emission_position;                             // 0x19c
-        NUVEC momentum;                                      // 0x1a8
-        NUVEC emitter_momentum;                              // 0x1b4
-        DEBRISGENERATOR generator;                           // 0x1c0
-        DEBRISMOMENTUMADJUSTER momentum_adjuster;            // 0x1c4
-        DEBRISKEY *previous;                                 // 0x1c8
-        DEBRISKEY *next;                                     // 0x1cc
-        i16 emitter_rotation_x;                              // 0x1d0
-        i16 emitter_rotation_y;                              // 0x1d2
-        i32 finite_count;                                    // 0x1d4
-        i16 emission_disabled;                               // 0x1d8
-        u8 orientation_flags;                                // 0x1da
-        u8 unknown_1db;                                      // 0x1db
-        f32 previous_emission_time;                          // 0x1dc
-        f32 emission_time;                                   // 0x1e0
-        f32 emission_end_time;                               // 0x1e4
-        DEBRIS_PROCESS_SPHERE process_spheres[8];            // 0x1e8
-        i16 sphere_index;                                    // 0x2c8
-        i16 sphere_skip_count;                               // 0x2ca
-        f32 sphere_next_time;                                // 0x2cc
-        i32 trigger_first;                                   // 0x2d0
-        i32 trigger_second;                                  // 0x2d4
-        f32 switch_variable;                                 // 0x2d8
-        i16 reflection_x;                                    // 0x2dc
-        i16 reflection_y;                                    // 0x2de
-        f32 collision_plane;                                 // 0x2e0
-        f32 reflection_scale;                                // 0x2e4
-        i16 collision_timers[4];                             // 0x2e8
-        i16 render_group;                                    // 0x2f0
-        i16 portal_room;                                     // 0x2f2
-        u8 status;                                           // 0x2f4
-        u8 process_collision_sound;                          // 0x2f5
-        u8 visible;                                          // 0x2f6
-        u8 draw_enabled;                                     // 0x2f7
-        i8 timed_flags;                                      // 0x2f8
-        u8 runtime_created;                                  // 0x2f9
-        u8 custom_facing;                                    // 0x2fa
-        u8 unknown_2fb;                                      // 0x2fb
-        struct NUGSCN_s *gscene;                             // 0x2fc
+    // The short chunk of the glass particle type.
+    struct debris_glass_chunk_s {
+        u8 fields_000[32];
+        DEBRISPARTICLE particles[12];
+        u32 end_command;
+    };
+
+    // Which member is valid follows the particle type of the effect.
+    union debris_chunk_pointer_u {
+        struct debris_particle_chunk_s *normal;
+        struct debris_glass_chunk_s *glass;
+    };
+
+    struct debris_key_s {                                 // size 0x330
+        NUMTX clip_matrix;                                // 0x000
+        NUMTX effect_orientation;                         // 0x040
+        NUMTX emitter_orientation;                        // 0x080
+        NUMTX particle_orientation;                       // 0x0c0
+        union debris_chunk_pointer_u particle_chunks[32]; // 0x100
+        i16 allocated_chunk_count;                        // 0x180
+        i16 effect_index;                                 // 0x182
+        u8 finite;                                        // 0x184
+        u8 allocation_locked;                             // 0x185
+        i16 particle_count;                               // 0x186
+        i16 controlled_chunk_count;                       // 0x188
+        i16 particle_cursor;                              // 0x18a
+        i16 previous_allocated_chunk_count;               // 0x18c
+        i16 previous_particle_count;                      // 0x18e
+        NUVEC position;                                   // 0x190
+        NUVEC emission_position;                          // 0x19c
+        NUVEC momentum;                                   // 0x1a8
+        NUVEC emitter_momentum;                           // 0x1b4
+        DEBRISGENERATOR generator;                        // 0x1c0
+        DEBRISMOMENTUMADJUSTER momentum_adjuster;         // 0x1c4
+        DEBRISKEY *previous;                              // 0x1c8
+        DEBRISKEY *next;                                  // 0x1cc
+        i16 emitter_rotation_x;                           // 0x1d0
+        i16 emitter_rotation_y;                           // 0x1d2
+        i32 finite_count;                                 // 0x1d4
+        i16 emission_disabled;                            // 0x1d8
+        u8 orientation_flags;                             // 0x1da
+        f32 previous_emission_time;                       // 0x1dc
+        f32 emission_time;                                // 0x1e0
+        f32 emission_end_time;                            // 0x1e4
+        DEBRIS_PROCESS_SPHERE process_spheres[8];         // 0x1e8
+        i16 sphere_index;                                 // 0x2c8
+        i16 sphere_skip_count;                            // 0x2ca
+        f32 sphere_next_time;                             // 0x2cc
+        i32 trigger_first;                                // 0x2d0
+        i32 trigger_second;                               // 0x2d4
+        f32 switch_variable;                              // 0x2d8
+        i16 reflection_x;                                 // 0x2dc
+        i16 reflection_y;                                 // 0x2de
+        f32 collision_plane;                              // 0x2e0
+        f32 reflection_scale;                             // 0x2e4
+        i16 collision_timers[4];                          // 0x2e8
+        i16 render_group;                                 // 0x2f0
+        i16 portal_room;                                  // 0x2f2
+        u8 status;                                        // 0x2f4
+        u8 process_collision_sound;                       // 0x2f5
+        u8 visible;                                       // 0x2f6
+        u8 draw_enabled;                                  // 0x2f7
+        i8 timed_flags;                                   // 0x2f8
+        u8 runtime_created;                               // 0x2f9
+        u8 custom_facing;                                 // 0x2fa
+        struct NUGSCN_s *gscene;                          // 0x2fc
 
         union { // size 0x4
             f32 orientation_dirty;
@@ -223,10 +218,8 @@ extern "C" {
         struct debris_render_chunk_s *previous;         // 0x58
         struct debris_render_chunk_s *next;             // 0x5c
         u16 render_priority;                            // 0x60
-        u8 fields_062[2];                               // 0x62
     } DEBRIS_RENDER_CHUNK;
 
-    extern i32 EdAnimLocalFrameCount;
     void cbPtlAddEffect(struct eduimenu_s *menu, struct eduiitem_s *unused1, u32 unused2);
     void cbPtlInstanceSettingsMenu(struct eduimenu_s *parent, struct eduiitem_s *unused1, u32 unused2);
     void cbPtlQuickDeleteMenu(struct eduimenu_s *menu, struct eduiitem_s *unused1, u32 unused2);

@@ -655,6 +655,14 @@
   },
   {
    "archive": "libcmt.lib",
+   "index": 149,
+   "member": "build\\intel\\mt_obj\\free.obj",
+   "symbols": [
+    "_free"
+   ]
+  },
+  {
+   "archive": "libcmt.lib",
    "index": 150,
    "member": "build\\intel\\mt_obj\\freea.obj",
    "symbols": [
@@ -1466,7 +1474,9 @@
     "___get_current_locale",
     "libcmt#00400:__setlocale_set_cat",
     "libcmt#00400:__setlocale_nolock",
-    "___init_dummy"
+    "___init_dummy",
+    "____setlc_active_func",
+    "____unguarded_readlc_active_add_func"
    ]
   },
   {
@@ -1913,7 +1923,8 @@
    "index": 515,
    "member": "build\\intel\\mt_obj\\fwrite.obj",
    "symbols": [
-    "__fwrite_nolock"
+    "__fwrite_nolock",
+    "_fwrite"
    ]
   },
   {
@@ -1931,7 +1942,13 @@
    "member": "build\\intel\\mt_obj\\printf.obj",
    "symbols": [
     "__set_printf_count_output",
-    "__get_printf_count_output"
+    "__get_printf_count_output",
+    "_printf",
+    "__printf_l",
+    "__printf_s_l",
+    "_printf_s",
+    "__printf_p_l",
+    "__printf_p"
    ]
   },
   {
@@ -1949,7 +1966,8 @@
     "__scprintf_l",
     "__scprintf_p_l",
     "__snprintf_s",
-    "__snprintf_s_l"
+    "__snprintf_s_l",
+    "_sprintf"
    ]
   },
   {
@@ -1960,7 +1978,8 @@
     "libcmt#00538:_vscan_fn",
     "__sscanf_l",
     "_sscanf_s",
-    "__sscanf_s_l"
+    "__sscanf_s_l",
+    "_sscanf"
    ]
   },
   {
@@ -2039,7 +2058,8 @@
     "__vscprintf",
     "__vscprintf_l",
     "__vscprintf_p",
-    "__vscprintf_p_l"
+    "__vscprintf_p_l",
+    "_vsprintf"
    ]
   },
   {
@@ -2047,7 +2067,8 @@
    "index": 552,
    "member": "build\\intel\\mt_obj\\vsnprint.obj",
    "symbols": [
-    "__vsnprintf_l"
+    "__vsnprintf_l",
+    "__vsnprintf"
    ]
   },
   {
@@ -2275,7 +2296,8 @@
    "index": 601,
    "member": "build\\intel\\mt_obj\\strchr.obj",
    "symbols": [
-    "_strchr"
+    "_strchr",
+    "libcmt#00601:$$000000"
    ]
   },
   {
@@ -2531,7 +2553,8 @@
    "symbols": [
     "__cfltcvt_init",
     "__fpmath",
-    "___setfflag"
+    "___setfflag",
+    "__fpclear"
    ]
   },
   {
@@ -2653,7 +2676,8 @@
     "__rtinfnpop",
     "__ffexpm1",
     "__rtinfpopse",
-    "__rtinfpop"
+    "__rtinfpop",
+    "libcmt#00860:$$000000"
    ]
   },
   {
@@ -2748,7 +2772,10 @@
    "index": 875,
    "member": "..\\build\\intel\\mt_obj\\ftol2.obj",
    "symbols": [
-    "__ftol2_sse_excpt"
+    "__ftol2_sse_excpt",
+    "__ftol2_sse",
+    "__ftol2_pentium4",
+    "__ftol2"
    ]
   },
   {
@@ -2831,7 +2858,9 @@
    "member": "..\\build\\intel\\mt_obj\\sin.obj",
    "symbols": [
     "_sin",
-    "__sin_default"
+    "__sin_default",
+    "__CIsin",
+    "__CIsin_default"
    ]
   },
   {
@@ -2885,6 +2914,14 @@
     "__CIpow",
     "__CIpow_default",
     "__pow_default"
+   ]
+  },
+  {
+   "archive": "libcmt.lib",
+   "index": 894,
+   "member": "..\\build\\intel\\mt_obj\\sqrt.obj",
+   "symbols": [
+    "__CIsqrt"
    ]
   },
   {

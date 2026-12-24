@@ -11,7 +11,9 @@ relocations point exactly at names the map binds (short runtime functions with
 many masked twins, at a decoded unmapped extent of their length),
 derives each relocation target's address from the retail bytes, and accepts a
 function only if it then compares byte-exact through the matcher's relocation
-code. Accepted functions and derived symbols are added to config/symbols.csv;
+code. Address-name rows and rows named after a runtime function nothing defines
+hold no compared code: a function proven there takes the row over. Accepted
+functions and derived symbols are added to config/symbols.csv;
 the archive members are recorded in config/library-objects.json so match.py
 compares them like compiled sources.
 """
@@ -171,7 +173,7 @@ def masked_match(item, code, text_va, va):
     return all(i in masked or code[offset + i] == byte for i, byte in enumerate(raw))
 
 
-def place_between(sequences, placed, code, text_va, mapped_starts=None):
+def place_between(sequences, placed, code, text_va, mapped_starts=None, mapped_ends=None):
     """Place the unplaced functions between two placed neighbours of one member by tiling.
 
     The linker keeps a member's functions in object order, so the code between
@@ -183,24 +185,31 @@ def place_between(sequences, placed, code, text_va, mapped_starts=None):
     ends exactly where the next placed function starts and is the only one
     (tried greedily, then checked by backtracking). With `mapped_starts` (sorted
     starts of mapped code), the functions after a member's last placed one tile
-    up to the next mapped start the same way. Returns {id(item): va} of the
-    newly placed functions.
+    up to the next mapped start the same way; with `mapped_ends` (sorted ends of
+    mapped code), the functions before its first placed one tile from the last
+    mapped end before it (fpinit.obj's one-byte `_fpclear`). Returns
+    {id(item): va} of the newly placed functions.
     """
     result = {}
     for sequence in sequences:
-        indices = [i for i, item in enumerate(sequence) if id(item) in placed]
-        spans = [(i, k, placed[id(sequence[k])]) for i, k in zip(indices, indices[1:])]
+        # A COMDAT several members define may be laid out with another member.
+        indices = [i for i, item in enumerate(sequence) if id(item) in placed and not item.get("shared")]
+        spans = [(sequence[i + 1:k], placed[id(sequence[i])] + sequence[i]["size"], placed[id(sequence[k])])
+                 for i, k in zip(indices, indices[1:])]
         if indices and mapped_starts and indices[-1] + 1 < len(sequence):
             last = indices[-1]
             end = placed[id(sequence[last])] + sequence[last]["size"]
             following = bisect.bisect_left(mapped_starts, end)
             if following < len(mapped_starts):
-                spans.append((last, len(sequence), mapped_starts[following]))
-        for i, k, stop in spans:
-            between = sequence[i + 1:k]
-            if not between or k - i - 1 > MAX_BETWEEN:
+                spans.append((sequence[last + 1:], end, mapped_starts[following]))
+        if indices and mapped_ends and indices[0] > 0:
+            first = placed[id(sequence[indices[0]])]
+            preceding = bisect.bisect_right(mapped_ends, first) - 1
+            if preceding >= 0:
+                spans.append((sequence[:indices[0]], mapped_ends[preceding], first))
+        for between, start, stop in spans:
+            if not between or len(between) > MAX_BETWEEN:
                 continue
-            start = placed[id(sequence[i])] + sequence[i]["size"]
             if stop <= start:
                 continue
             tilings = []
@@ -308,6 +317,79 @@ def reference_fields(c, code, text_va):
         yield relocation, address
 
 
+ADDRESS_NAME = re.compile(r"_fun_([0-9a-f]{8})")
+
+
+def open_rows(records, credited, library_names):
+    """Sized code rows that hold an address for code nobody defines yet.
+
+    An address name (`_fun_XXXXXXXX` at its own address) bounds code whose name is
+    unknown; a row named after a runtime function that neither our sources nor
+    library-objects.json define names code that nothing compares. Both may be a
+    library function's code: such a row is replaced or completed when one is
+    accepted there.
+    """
+    result = []
+    for record in records:
+        if record["address"] is None or not record["size"]:
+            continue
+        name = ADDRESS_NAME.fullmatch(record["symbol"])
+        if name and int(name.group(1), 16) == record["address"] \
+                or record["symbol"] in library_names and record["symbol"] not in credited:
+            result.append(record)
+    return result
+
+
+def settle_rows(accepted, rows):
+    """Keep the accepted functions that agree with the open rows; say what becomes of the rows.
+
+    A function's own row is the open row at its address with its name or an address
+    name; it takes the function's name and extent (`_printf`'s row also held the
+    `_printf_l` family after it). An address name inside a function is a piece of it
+    (`__CIsqrt` holds the public label `_sqrt`). Any other open row that overlaps a
+    function, after the own rows are resized, contradicts it. Returns the kept
+    functions and {(address, symbol): c} of the rows each replaces.
+    """
+    accepted = list(accepted)
+    while True:
+        own = {}
+        for c in accepted:
+            for record in rows:
+                if record["address"] == c["va"] and (record["symbol"] == c["symbol"]
+                                                     or ADDRESS_NAME.fullmatch(record["symbol"])):
+                    own[(record["address"], record["symbol"])] = c
+        replaced, kept = {}, []
+        for c in accepted:
+            start, end = c["va"], c["va"] + c["size"]
+            pieces, ok = {}, True
+            for record in rows:
+                key = (record["address"], record["symbol"])
+                a = record["address"]
+                b = a + (own[key]["size"] if key in own else record["size"])
+                if b <= start or a >= end:
+                    continue
+                if own.get(key) is c:
+                    pieces[key] = c
+                elif key not in own and start < a and b <= end and ADDRESS_NAME.fullmatch(record["symbol"]):
+                    pieces[key] = c
+                else:
+                    ok = False
+            if ok:
+                kept.append(c)
+                replaced.update(pieces)
+        if len(kept) == len(accepted):
+            return kept, replaced
+        accepted = kept
+
+
+def interior_labels(c):
+    """{offset: name} of the member's public labels inside a function (`_sqrt` in `__CIsqrt`)."""
+    symbol = c["region"]["symbol"]
+    return {s["value"] - symbol["value"]: s["name"] for s in c["obj"].defined_symbols()
+            if s["section"] == symbol["section"] and s["storage_class"] == 2
+            and symbol["value"] < s["value"] < symbol["value"] + c["size"]}
+
+
 def functions_at(records):
     """{address: names} of the sized code rows of the symbol map."""
     result = {}
@@ -352,6 +434,9 @@ def resolve_claims(candidates, bindings, code, text_va):
     A/W and similar twins compile to equal masked bytes, so both match where only one
     was linked. A claimant is kept when the map, or a relocation of an already
     unambiguous candidate, refers to its name at that address and to no rival's.
+    Failing that, it is kept when it alone sits `beside` a settled neighbour of its
+    own member: `__CIsin_default` directly after `__CIsin`, while its asin/tan twins
+    follow only their own `__CIasin`/`__CItan` twins of `__CIsin`, which lose there.
     """
     claims = {}
     for c in candidates:
@@ -367,6 +452,9 @@ def resolve_claims(candidates, bindings, code, text_va):
         progress = False
         for va, group in list(open_groups.items()):
             backed = [c for c in group if va in support.get(c["symbol"], ()) or bindings.get(c["symbol"]) == va]
+            if not backed:
+                neighbours = {c["item"] for c in settled if "item" in c}
+                backed = [c for c in group if neighbours.intersection(c.get("beside", ()))]
             if len(backed) == 1:
                 settled.append(backed[0])
                 del open_groups[va]
@@ -388,7 +476,6 @@ def main():
     code = pe.read_va(text_va, text_size)
     records = load_symbols()
     bindings = bindings_for(records)
-    mapped = code_ranges(records)
     ours = set()
     for obj in compiled_objects().values():
         ours.update(s["name"] for s in obj.defined_symbols())
@@ -437,29 +524,45 @@ def main():
                 if len(hits) > MAX_HITS and anchor is not None and 0 <= anchor - text_va <= len(code) - len(raw) \
                         and re.compile(pattern, re.S).match(code, anchor - text_va):
                     hits = [anchor]  # too common to place by order, but the map binds the name here
-                # Code the map gives to other functions is not this one's.
-                hits = [h for h in hits if h == anchor or not overlaps(mapped, h, h + len(raw))]
-                item = {"archive": archive, "index": index, "member": member, "file": file,
-                        "obj": obj, "symbol": symbol["name"], "hits": hits, "size": len(raw), "region": region}
-                if not hits or len(hits) > MAX_HITS:
-                    # Not placeable itself: a gap its neighbours may step over, or, when the
-                    # map binds this near-miss with the same layout, an anchor for them.
-                    item["hits"] = []
-                    item["anchor_only"] = anchor is not None and near_miss(raw, masked, code, anchor - text_va)
-                sequence.append(item)
+                sequence.append({"archive": archive, "index": index, "member": member, "file": file, "obj": obj,
+                                 "symbol": symbol["name"], "hits": hits, "size": len(raw), "region": region,
+                                 "_masked": masked})
             sequences.append(sequence)
+    # Code the map gives to other functions is not this one's; open rows hold code nobody defines.
+    credited = ours | {name for entry in library_entries() for name in entry["symbols"]}
+    unclaimed = open_rows(records, credited, defined)
+    claimed = {(r["address"], r["symbol"]) for r in unclaimed}
+    mapped = code_ranges([r for r in records if (r["address"], r["symbol"]) not in claimed])
+    for sequence in sequences:
+        for item in sequence:
+            anchor = bindings.get(item["symbol"])
+            item["hits"] = [h for h in item["hits"] if h == anchor or not overlaps(mapped, h, h + item["size"])]
+            if not item["hits"] or len(item["hits"]) > MAX_HITS:
+                # Not placeable itself: a gap its neighbours may step over, or, when the
+                # map binds this near-miss with the same layout, an anchor for them.
+                item["hits"] = []
+                item["anchor_only"] = anchor is not None and \
+                    near_miss(item["region"]["bytes"], item["_masked"], code, anchor - text_va)
     for sequence in sequences:
         for item in sequence:
             item["shared"] = len({(a, i) for a, i, _ in defined.get(item["symbol"], ())}) > 1
     placed = place_by_order(sequences, code, text_va, bindings)
-    placed.update(place_between(sequences, placed, code, text_va, sorted(a for a, _ in mapped)))
+    placed.update(place_between(sequences, placed, code, text_va, sorted(a for a, _ in mapped),
+                                sorted(b for _, b in mapped)))
     placed.update(place_by_references(sequences, placed, code, text_va, bindings, decoded_extents()))
     for sequence in sequences:
-        for item in sequence:
+        for i, item in enumerate(sequence):
             va = placed.get(id(item))
             if va is None or item.get("anchor_only") or overlaps(mapped, va, va + item["size"]):
                 continue
-            candidates.append({**item, "va": va})
+            beside = []
+            if i and id(sequence[i - 1]) in placed and \
+                    adjacent(code, text_va, placed[id(sequence[i - 1])] + sequence[i - 1]["size"], va):
+                beside.append(id(sequence[i - 1]))
+            if i + 1 < len(sequence) and id(sequence[i + 1]) in placed and \
+                    adjacent(code, text_va, va + item["size"], placed[id(sequence[i + 1])]):
+                beside.append(id(sequence[i + 1]))
+            candidates.append({**item, "va": va, "item": id(item), "beside": beside})
 
     # Names must identify one definition: skip duplicates and anything our sources define.
     def single(name):
@@ -471,11 +574,13 @@ def main():
     # tells A/W twins with equal masked bytes apart).
     unsized = {r["symbol"] for r in records if r["address"] is not None and not r["size"]}
 
+    open_names = {r["symbol"] for r in unclaimed}
+
     def known(c):
         name = c["symbol"]
-        return name not in bindings or (name in unsized and bindings[name] == c["va"])
+        return name not in bindings or (name in unsized | open_names and bindings[name] == c["va"])
 
-    occupants = functions_at(records)
+    occupants = functions_at([r for r in records if (r["address"], r["symbol"]) not in claimed])
 
     def consistent(c):
         return all(bindings.get(name, address) == address for name, address in references(c, code, text_va)) \
@@ -536,6 +641,7 @@ def main():
     for c in accepted:
         claims.setdefault(c["va"], []).append(c)
     accepted = [c for c in accepted if len(claims[c["va"]]) == 1]
+    accepted, replaced = settle_rows(accepted, unclaimed)
     # Bindings needed by accepted functions only.
     needed = {}
     for c in accepted:
@@ -564,9 +670,35 @@ def main():
         "description": "Statically linked VC8 runtime and DirectX SDK code and named observed data views "
                        "from pinned archives; unknown native data allocations receive zero credit.",
         "entries": sorted(members.values(), key=lambda e: (e["archive"], e["index"]))}, indent=1) + "\n")
+    # Address names an accepted function covers: its own row is renamed, a piece of it
+    # becomes the member's public label there (without an extent) or goes.
+    renamed = {}
+    for (address, symbol), c in replaced.items():
+        if not ADDRESS_NAME.fullmatch(symbol):
+            continue  # a named own row is resized below
+        if address == c["va"]:
+            renamed[(address, symbol)] = (c["symbol"], str(c["size"]))
+            needed.pop(c["symbol"], None)
+        else:
+            label = interior_labels(c).get(address - c["va"])
+            free = label and bindings.get(label, address) == address
+            renamed[(address, symbol)] = (label, "") if free else None
     path = ROOT / project()["symbols"]
     lines = path.read_text().splitlines()
     header, body = lines[0], lines[1:]
+    kept = []
+    for line in body:
+        row = next(csv.reader([line], skipinitialspace=True))
+        if row[0].strip() != "inlined" and (int(row[0], 16), row[1].strip()) in renamed:
+            replacement = renamed[(int(row[0], 16), row[1].strip())]
+            if replacement is None:
+                continue
+            row[1], row[2] = replacement
+            quoted = io.StringIO()
+            csv.writer(quoted, lineterminator="").writerow(row)
+            line = quoted.getvalue()
+        kept.append(line)
+    body = kept
     for i, line in enumerate(body):
         row = next(csv.reader([line], skipinitialspace=True))
         name = row[1].strip()
@@ -590,6 +722,16 @@ def main():
                 row[1].strip() if address == "inlined" else "")
     body.sort(key=sort_key)
     path.write_text("\n".join([header, *body]) + "\n")
+    if renamed:
+        # Library functions are recorded in library-objects.json, not in the evidence ledger.
+        ledger = ROOT / "config/code-evidence.csv"
+        lines = ledger.read_text().splitlines(keepends=True)
+        kept = lines[:1]
+        for line in lines[1:]:
+            row = next(csv.reader([line]))
+            if (int(row[0], 16), row[2]) not in renamed:
+                kept.append(line)
+        ledger.write_text("".join(kept))
     print(f"Updated {path.relative_to(ROOT)} and {CONFIG.relative_to(ROOT)}")
     return 0
 

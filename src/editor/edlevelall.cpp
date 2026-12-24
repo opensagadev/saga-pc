@@ -1248,7 +1248,7 @@ static inline f32 VuVecDot(const VuVec &a, const VuVec &b) {
 }
 
 static inline f32 VuVecLengthSq(const VuVec &v) {
-    return v.x * v.x + v.y * v.y + v.z * v.z;
+    return VuVecDot(v, v);
 }
 
 static inline f32 VuVecLength(const VuVec &v) {
@@ -8315,10 +8315,9 @@ i32 EdManScale::Process(EdInputContext &input, ClassObjectList &objects) {
         }
         for (ClassObjectListEntry *entry = objects.first; entry != NULL; entry = entry->Next()) {
             VuMtx scaling;
+            VuVec &translation = transform[3];
             f32 movement;
             f32 length;
-            VuVec unit;
-            VuVecSet(&unit, 1.0f, 1.0f, 1.0f, 1.0f);
             entry->item.GetAttributeData(0x20, EdType_VuMtx, &transform, 0);
             switch (axis) {
                 case 1:
@@ -8326,7 +8325,7 @@ i32 EdManScale::Process(EdInputContext &input, ClassObjectList &objects) {
                 case 3: {
                     VuMtxRotateVec(scale, first, transform);
                     length = VuVecLength(scale) * Scale;
-                    movement = VuVecDot(delta, first);
+                    movement = delta.DotPc(first);
                     if (movement == 0.0f) {
                         continue;
                     }
@@ -8334,12 +8333,12 @@ i32 EdManScale::Process(EdInputContext &input, ClassObjectList &objects) {
                     VuVecNormalise(first, first);
                     length = (movement + length) / length;
                     movement = length - 1.0f;
-                    scale = first * movement + unit;
+                    scale = first * movement + VuVec(1.0f, 1.0f, 1.0f, 1.0f);
                     scaling.SetScale(scale);
                     scaling[3].w = 1.0f;
-                    position = transform[3];
+                    position = translation;
                     transform = scaling * transform;
-                    transform[3] = position;
+                    translation = position;
                     break;
                 }
                 case 4:
@@ -8347,7 +8346,7 @@ i32 EdManScale::Process(EdInputContext &input, ClassObjectList &objects) {
                 case 6: {
                     VuMtxRotateVec(scale, first, transform);
                     length = VuVecLength(scale) * Scale;
-                    movement = VuVecDot(delta, second) + VuVecDot(delta, first);
+                    movement = delta.DotPc(second) + delta.DotPc(first);
                     if (movement == 0.0f) {
                         continue;
                     }
@@ -8355,12 +8354,12 @@ i32 EdManScale::Process(EdInputContext &input, ClassObjectList &objects) {
                     VuVecNormalise(first, first);
                     length = (movement + length) / length;
                     movement = length - 1.0f;
-                    scale = first * movement + second * movement + unit;
+                    scale = first * movement + second * movement + VuVec(1.0f, 1.0f, 1.0f, 1.0f);
                     scaling.SetScale(scale);
                     scaling[3].w = 1.0f;
-                    position = transform[3];
+                    position = translation;
                     transform = scaling * transform;
-                    transform[3] = position;
+                    translation = position;
                     break;
                 }
                 case 7: {
@@ -8369,13 +8368,12 @@ i32 EdManScale::Process(EdInputContext &input, ClassObjectList &objects) {
                         continue;
                     }
                     movement = movement * 0.005f;
-                    VuVecSet(&scale, movement, movement, movement, 1.0f);
-                    scale = scale + unit;
+                    scale = VuVec(movement, movement, movement, 1.0f) + VuVec(1.0f, 1.0f, 1.0f, 1.0f);
                     scaling.SetScale(scale);
                     scaling[3].w = 1.0f;
-                    position = transform[3];
+                    position = translation;
                     transform = scaling * transform;
-                    transform[3] = position;
+                    translation = position;
                     break;
                 }
                 default:

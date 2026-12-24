@@ -1,7 +1,7 @@
 # saga-pc
 
 <!-- matching-badge -->
-<img src="docs/badges/fuzzy-code-match.svg" alt="fuzzy match: 99.773%" width="194" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 96.768%" width="194" height="28"><!-- /matching-badge --> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/saga-pc/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/saga-pc/actions/workflows/build.yml)
+<img src="docs/badges/fuzzy-code-match.svg" alt="fuzzy match: 99.922%" width="194" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 98.773%" width="194" height="28"><!-- /matching-badge --> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/saga-pc/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/saga-pc/actions/workflows/build.yml)
 
 <!-- mapping-badge -->
 <details>
@@ -9,8 +9,8 @@
 
 - **Fuzzy match**: how much of all the code lines up with the original, by size. A function that differs still counts for the part that matches.
 - **Exact match**: how much of the code, by size, sits in functions that are byte-identical (linked libraries included). One differing instruction makes its whole function count as not exact.
-- By count, **14,089 of 14,214 game functions** (99.12%) are byte-identical; 72 still differ and 53 are not written yet. The 1,588 functions of linked libraries are not counted.
-- Identified: **99.99%** of the code (99.75% of it by size under real names; 490 small functions are still `fun_XXXXXXXX`), **98.99%** of the data stored in the executable (98.39% reproduced byte for byte) and **99.97%** of the zero-filled storage.
+- By count, **14,148 of 14,196 game functions** (99.66%) are byte-identical; 26 still differ and 22 are not written yet. The 1,611 functions of linked libraries are not counted.
+- Identified: **99.99%** of the code (99.77% of it by size under real names; 469 small functions are still `fun_XXXXXXXX`), **98.99%** of the data stored in the executable (98.40% reproduced byte for byte) and **99.97%** of the zero-filled storage.
 - What each number counts exactly, and every byte not yet covered: [docs/mapping/status.md](docs/mapping/status.md).
 
 </details>

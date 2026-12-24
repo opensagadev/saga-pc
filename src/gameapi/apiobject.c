@@ -1899,7 +1899,7 @@ void UpdateAnimPacket(CHARACTER_MODEL_LAYERS *model, ANIMPACKET *packet, f32 fra
     }
 
     if (packet->overlay_animation == ACTION_NONE) {
-        i32 transition = 0;
+        i32 transition; // 0: keep playing, 1: start the requested animation, 2: only adopt its index
         if (packet->blending != 0) {
             if (packet->requested_animation != ACTION_NONE && packet->requested_animation != packet->blend_target_animation &&
                 model->model_data_b[packet->requested_animation] != NULL &&
@@ -1916,6 +1916,7 @@ void UpdateAnimPacket(CHARACTER_MODEL_LAYERS *model, ANIMPACKET *packet, f32 fra
                 packet->blending = 0;
                 packet->previous_time = packet->current_time;
                 packet->flags |= 0x04;
+                transition = 0;
             } else {
                 packet->blend_elapsed += blend_step;
                 if (packet->blend_elapsed >= packet->blend_duration) {
@@ -1924,19 +1925,25 @@ void UpdateAnimPacket(CHARACTER_MODEL_LAYERS *model, ANIMPACKET *packet, f32 fra
                     packet->current_time = packet->blend_target_time;
                     packet->reversed_3e = packet->reversed_3d;
                     packet->flags |= 0x40;
-                } else if (AnimBlendMode == 1 && packet->requested_animation != packet->blend_target_animation &&
-                           model->model_data_b[packet->requested_animation] != NULL) {
-                    if (packet->blend_elapsed < packet->blend_duration * 0.5f) {
-                        packet->previous_animation = packet->blend_source_animation;
-                        interrupted_reversed = (i8)packet->reversed_3c;
-                        interrupted = 1;
+                    transition = 0;
+                } else if (AnimBlendMode == 1 && packet->requested_animation != packet->blend_target_animation) {
+                    if (model->model_data_b[packet->requested_animation] != NULL) {
+                        if (packet->blend_elapsed < packet->blend_duration * 0.5f) {
+                            packet->previous_animation = packet->blend_source_animation;
+                            interrupted_reversed = (i8)packet->reversed_3c;
+                            interrupted = 1;
+                        } else {
+                            packet->previous_animation = packet->blend_target_animation;
+                            interrupted_reversed = (i8)packet->reversed_3d;
+                            packet->blend_source_time = packet->blend_target_time;
+                            interrupted = 1;
+                        }
+                        transition = 1;
                     } else {
-                        packet->previous_animation = packet->blend_target_animation;
-                        interrupted_reversed = (i8)packet->reversed_3d;
-                        packet->blend_source_time = packet->blend_target_time;
-                        interrupted = 1;
+                        transition = 0;
                     }
-                    transition = 1;
+                } else {
+                    transition = 0;
                 }
             }
         } else if (packet->requested_animation != packet->previous_animation) {
@@ -1945,10 +1952,9 @@ void UpdateAnimPacket(CHARACTER_MODEL_LAYERS *model, ANIMPACKET *packet, f32 fra
                    model->model_data_b[packet->animation_index] != NULL) {
             transition = 1;
         } else {
-            packet->animation_index = packet->requested_animation;
-            packet->blending = 0;
+            transition = 2;
         }
-        if (transition) {
+        if (transition == 1) {
             if (packet->previous_animation != ACTION_NONE && packet->requested_animation != ACTION_NONE &&
                 model->model_data_b[packet->previous_animation] != NULL && model->model_data_b[packet->requested_animation] != NULL &&
                 model->animation_configs[packet->previous_animation]->blend_out_time > blend_step &&
@@ -1989,7 +1995,6 @@ void UpdateAnimPacket(CHARACTER_MODEL_LAYERS *model, ANIMPACKET *packet, f32 fra
                 if (model->animation_configs[packet->blend_source_animation]->blend_out_time < packet->blend_duration) {
                     packet->blend_duration = model->animation_configs[packet->blend_source_animation]->blend_out_time;
                 }
-                packet->flags |= 0x04;
             } else {
                 packet->animation_index = packet->requested_animation;
                 if (backwards != 0 && model->model_data_b[packet->animation_index] != NULL &&
@@ -2002,8 +2007,11 @@ void UpdateAnimPacket(CHARACTER_MODEL_LAYERS *model, ANIMPACKET *packet, f32 fra
                 }
                 packet->blending = 0;
                 packet->previous_time = packet->current_time;
-                packet->flags |= 0x04;
             }
+            packet->flags |= 0x04;
+        } else if (transition == 2) {
+            packet->animation_index = packet->requested_animation;
+            packet->blending = 0;
         }
     }
 

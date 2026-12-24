@@ -291,6 +291,7 @@ nu2api/nu3d/nupostfilter.h
 nu2api/nu3d/nupostresources.h
 nu2api/nu3d/nuprim.h
 nu2api/nu3d/nuprim_internal.h
+nu2api/nu3d/nuprimcs.h
 nu2api/nu3d/nuptl.h
 nu2api/nu3d/nuqfnt.h
 nu2api/nu3d/nurndr.h

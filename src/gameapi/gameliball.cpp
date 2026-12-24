@@ -2016,8 +2016,8 @@ extern "C" {
             key->particle_cursor = 0;
         }
         DEBRISPARTICLE *particle = effect->particle_type == 7
-                                       ? &key->particle_chunks[key->particle_cursor / 12]->particles[key->particle_cursor % 12]
-                                       : &key->particle_chunks[key->particle_cursor / 32]->particles[key->particle_cursor % 32];
+                                       ? &key->particle_chunks[key->particle_cursor / 12].glass->particles[key->particle_cursor % 12]
+                                       : &key->particle_chunks[key->particle_cursor / 32].normal->particles[key->particle_cursor % 32];
         key->particle_cursor++;
         particle->start_time = time;
         key->emission_epoch = time;
@@ -2056,9 +2056,9 @@ extern "C" {
             if (key->particle_cursor >= key->particle_count) {
                 key->particle_cursor = 0;
             }
-            DEBRISPARTICLE *trail_particle = effect->particle_type == 7
-                                                 ? &key->particle_chunks[key->particle_cursor / 12]->particles[key->particle_cursor % 12]
-                                                 : &key->particle_chunks[key->particle_cursor / 32]->particles[key->particle_cursor % 32];
+            DEBRISPARTICLE *trail_particle =
+                effect->particle_type == 7 ? &key->particle_chunks[key->particle_cursor / 12].glass->particles[key->particle_cursor % 12]
+                                           : &key->particle_chunks[key->particle_cursor / 32].normal->particles[key->particle_cursor % 32];
             key->particle_cursor++;
             *trail_particle = *particle;
             trail_particle->start_time += static_cast<f32>(trail + 1) * effect->trail_time;
@@ -2080,8 +2080,8 @@ extern "C" {
             return NULL;
         }
         DEBRISPARTICLE *particle = effect->particle_type == 7
-                                       ? &key->particle_chunks[key->particle_cursor / 12]->particles[key->particle_cursor % 12]
-                                       : &key->particle_chunks[key->particle_cursor / 32]->particles[key->particle_cursor % 32];
+                                       ? &key->particle_chunks[key->particle_cursor / 12].glass->particles[key->particle_cursor % 12]
+                                       : &key->particle_chunks[key->particle_cursor / 32].normal->particles[key->particle_cursor % 32];
         key->particle_cursor++;
         particle->start_time = time;
         key->emission_epoch = time;
@@ -2124,8 +2124,8 @@ extern "C" {
             if (key->particle_cursor >= key->particle_count) {
                 key->particle_cursor = 0;
             }
-            DEBRISPARTICLE *copy =
-                &key->particle_chunks[key->particle_cursor / (0 == 7 ? 12 : 32)]->particles[key->particle_cursor % (0 == 7 ? 12 : 32)];
+            DEBRISPARTICLE *copy = &key->particle_chunks[key->particle_cursor / (0 == 7 ? 12 : 32)]
+                                        .normal->particles[key->particle_cursor % (0 == 7 ? 12 : 32)];
             key->particle_cursor++;
             *copy = *particle;
             copy->start_time += static_cast<f32>(trail + 1) * effect->trail_time;
@@ -2144,8 +2144,8 @@ extern "C" {
             return NULL;
         }
         DEBRISPARTICLE *particle = effect->particle_type == 7
-                                       ? &key->particle_chunks[key->particle_cursor / 12]->particles[key->particle_cursor % 12]
-                                       : &key->particle_chunks[key->particle_cursor / 32]->particles[key->particle_cursor % 32];
+                                       ? &key->particle_chunks[key->particle_cursor / 12].glass->particles[key->particle_cursor % 12]
+                                       : &key->particle_chunks[key->particle_cursor / 32].normal->particles[key->particle_cursor % 32];
         key->particle_cursor++;
         particle->start_time = time;
         key->emission_epoch = particle->start_time;
@@ -2189,8 +2189,8 @@ extern "C" {
             if (key->particle_cursor >= key->particle_count) {
                 key->particle_cursor = 0;
             }
-            DEBRISPARTICLE *copy =
-                &key->particle_chunks[key->particle_cursor / (0 == 7 ? 12 : 32)]->particles[key->particle_cursor % (0 == 7 ? 12 : 32)];
+            DEBRISPARTICLE *copy = &key->particle_chunks[key->particle_cursor / (0 == 7 ? 12 : 32)]
+                                        .normal->particles[key->particle_cursor % (0 == 7 ? 12 : 32)];
             key->particle_cursor++;
             *copy = *particle;
             copy->start_time += static_cast<f32>(trail + 1) * effect->trail_time;
@@ -2219,8 +2219,8 @@ extern "C" {
             return NULL;
         }
         DEBRISPARTICLE *particle = effect->particle_type == 7
-                                       ? &key->particle_chunks[key->particle_cursor / 12]->particles[key->particle_cursor % 12]
-                                       : &key->particle_chunks[key->particle_cursor / 32]->particles[key->particle_cursor % 32];
+                                       ? &key->particle_chunks[key->particle_cursor / 12].glass->particles[key->particle_cursor % 12]
+                                       : &key->particle_chunks[key->particle_cursor / 32].normal->particles[key->particle_cursor % 32];
         key->particle_cursor++;
         particle->start_time = time;
         key->emission_epoch = time;
@@ -2267,8 +2267,8 @@ extern "C" {
             if (key->particle_cursor >= key->particle_count) {
                 key->particle_cursor = 0;
             }
-            DEBRISPARTICLE *copy =
-                &key->particle_chunks[key->particle_cursor / (0 == 7 ? 12 : 32)]->particles[key->particle_cursor % (0 == 7 ? 12 : 32)];
+            DEBRISPARTICLE *copy = &key->particle_chunks[key->particle_cursor / (0 == 7 ? 12 : 32)]
+                                        .normal->particles[key->particle_cursor % (0 == 7 ? 12 : 32)];
             key->particle_cursor++;
             *copy = *particle;
             copy->start_time += static_cast<f32>(trail + 1) * effect->trail_time;
@@ -2287,8 +2287,8 @@ extern "C" {
             return NULL;
         }
         DEBRISPARTICLE *particle = effect->particle_type == 7
-                                       ? &key->particle_chunks[key->particle_cursor / 12]->particles[key->particle_cursor % 12]
-                                       : &key->particle_chunks[key->particle_cursor / 32]->particles[key->particle_cursor % 32];
+                                       ? &key->particle_chunks[key->particle_cursor / 12].glass->particles[key->particle_cursor % 12]
+                                       : &key->particle_chunks[key->particle_cursor / 32].normal->particles[key->particle_cursor % 32];
         key->particle_cursor++;
         particle->start_time = time;
         key->emission_epoch = time;
@@ -2339,8 +2339,8 @@ extern "C" {
             if (key->particle_cursor >= key->particle_count) {
                 key->particle_cursor = 0;
             }
-            DEBRISPARTICLE *copy =
-                &key->particle_chunks[key->particle_cursor / (0 == 7 ? 12 : 32)]->particles[key->particle_cursor % (0 == 7 ? 12 : 32)];
+            DEBRISPARTICLE *copy = &key->particle_chunks[key->particle_cursor / (0 == 7 ? 12 : 32)]
+                                        .normal->particles[key->particle_cursor % (0 == 7 ? 12 : 32)];
             key->particle_cursor++;
             *copy = *particle;
             copy->start_time += static_cast<f32>(trail + 1) * effect->trail_time;
@@ -2660,7 +2660,7 @@ extern "C" {
 
         slot = freedebkeys[freedebkeyptr++];
         for (i = 0; i < 32; ++i) {
-            debkeydata[slot].particle_chunks[i] = NULL;
+            debkeydata[slot].particle_chunks[i].normal = NULL;
         }
         debkeydata[slot].allocated_chunk_count = 0;
         debkeydata[slot].particle_cursor = 0;
@@ -2782,8 +2782,8 @@ extern "C" {
         }
         DebrisGetControlStackLock();
         for (i = 0; i < debkeydata[*handle].allocated_chunk_count; ++i) {
-            RemoveAnyChunkControls(debkeydata[*handle].particle_chunks[i]);
-            freechunkcontrols[freechunkcontrolsptr]->particle_chunk = debkeydata[*handle].particle_chunks[i];
+            RemoveAnyChunkControls(debkeydata[*handle].particle_chunks[i].normal);
+            freechunkcontrols[freechunkcontrolsptr]->particle_chunk = debkeydata[*handle].particle_chunks[i].normal;
             if (effect->particle_type == DEBRIS_PARTICLE_GLASS) {
                 freechunkcontrols[freechunkcontrolsptr]->active = 9;
             } else {
@@ -2803,7 +2803,7 @@ extern "C" {
         }
         DebrisReleaseControlStackLock();
         for (i = 0; i < debrischunks + debrischunksglass; ++i) {
-            if (ParticleChunkToRender[i].particle_chunk == debkeydata[*handle].particle_chunks[0]) {
+            if (ParticleChunkToRender[i].particle_chunk == debkeydata[*handle].particle_chunks[0].normal) {
                 if (debkeydata[*handle].visible != 0) {
                     RemoveChunkFromRenderStack(&ParticleChunkToRender[i], &ParticleChunkRenderStack[effect->time_group]);
                 }
@@ -2812,7 +2812,7 @@ extern "C" {
             }
         }
         for (i = 0; i < debkeydata[*handle].allocated_chunk_count; ++i) {
-            debkeydata[*handle].particle_chunks[i] = NULL;
+            debkeydata[*handle].particle_chunks[i].normal = NULL;
         }
         debkeydata[*handle].particle_count = 0;
         debkeydata[*handle].allocated_chunk_count = 0;
@@ -3219,19 +3219,19 @@ extern "C" {
                     return;
                 }
                 for (i = 0; i < new_chunk_count; ++i) {
-                    key->particle_chunks[key->allocated_chunk_count] = freedebchunksglass[freedebchkptrg++];
+                    key->particle_chunks[key->allocated_chunk_count].normal = freedebchunksglass[freedebchkptrg++];
                     for (j = 0; j < 12; ++j) {
-                        key->particle_chunks[key->allocated_chunk_count]->particles[j].start_time = 0.0f;
-                        key->particle_chunks[key->allocated_chunk_count]->particles[j].inverse_lifetime = 32768.0f;
+                        key->particle_chunks[key->allocated_chunk_count].glass->particles[j].start_time = 0.0f;
+                        key->particle_chunks[key->allocated_chunk_count].glass->particles[j].inverse_lifetime = 32768.0f;
                     }
                     ++key->allocated_chunk_count;
                 }
                 key->allocated_chunk_count = (i16)required_chunks;
-                LinkDmaParticalSets(key->particle_chunks, required_chunks);
+                LinkDmaParticalSets(&key->particle_chunks[0].normal, required_chunks);
                 if (required_chunks == new_chunk_count) {
                     for (i = 0; i < debrischunks + debrischunksglass; ++i) {
                         if (ParticleChunkToRender[i].particle_chunk == NULL) {
-                            ParticleChunkToRender[i].particle_chunk = key->particle_chunks[0];
+                            ParticleChunkToRender[i].particle_chunk = key->particle_chunks[0].normal;
                             ParticleChunkToRender[i].effect = effect;
                             ParticleChunkToRender[i].key = key;
                             ParticleChunkToRender[i].render_priority = render_priority;
@@ -3252,19 +3252,19 @@ extern "C" {
                     return;
                 }
                 for (i = 0; i < new_chunk_count; ++i) {
-                    key->particle_chunks[key->allocated_chunk_count] = freedebchunks[freedebchkptr++];
+                    key->particle_chunks[key->allocated_chunk_count].normal = freedebchunks[freedebchkptr++];
                     for (j = 0; j < 32; ++j) {
-                        key->particle_chunks[key->allocated_chunk_count]->particles[j].start_time = 0.0f;
-                        key->particle_chunks[key->allocated_chunk_count]->particles[j].inverse_lifetime = 32768.0f;
+                        key->particle_chunks[key->allocated_chunk_count].normal->particles[j].start_time = 0.0f;
+                        key->particle_chunks[key->allocated_chunk_count].normal->particles[j].inverse_lifetime = 32768.0f;
                     }
                     ++key->allocated_chunk_count;
                 }
                 key->allocated_chunk_count = (i16)required_chunks;
-                LinkDmaParticalSets(key->particle_chunks, required_chunks);
+                LinkDmaParticalSets(&key->particle_chunks[0].normal, required_chunks);
                 if (required_chunks == new_chunk_count) {
                     for (i = 0; i < debrischunks + debrischunksglass; ++i) {
                         if (ParticleChunkToRender[i].particle_chunk == NULL) {
-                            ParticleChunkToRender[i].particle_chunk = key->particle_chunks[0];
+                            ParticleChunkToRender[i].particle_chunk = key->particle_chunks[0].normal;
                             ParticleChunkToRender[i].effect = effect;
                             ParticleChunkToRender[i].key = key;
                             ParticleChunkToRender[i].render_priority = render_priority;
@@ -3309,7 +3309,7 @@ extern "C" {
         if (key->controlled_chunk_count < key->allocated_chunk_count) {
             for (i = key->controlled_chunk_count; i < key->allocated_chunk_count; ++i) {
                 if (freechunkcontrolsptr < (debrischunks + debrischunksglass) * 2) {
-                    freechunkcontrols[freechunkcontrolsptr]->particle_chunk = key->particle_chunks[i];
+                    freechunkcontrols[freechunkcontrolsptr]->particle_chunk = key->particle_chunks[i].normal;
                     freechunkcontrols[freechunkcontrolsptr]->expiry_time =
                         now + effect->particle_lifetime + (f32)effect->trail_count * effect->trail_time;
                     freechunkcontrols[freechunkcontrolsptr]->active = 1;
@@ -3323,7 +3323,7 @@ extern "C" {
         if (key->controlled_chunk_count == key->allocated_chunk_count) {
             stack = &debris_chunk_control_stack[panel_time];
             for (control = *stack; control != NULL; control = control->next) {
-                if (control->particle_chunk == key->particle_chunks[key->allocated_chunk_count - 1]) {
+                if (control->particle_chunk == key->particle_chunks[key->allocated_chunk_count - 1].normal) {
                     RemoveChunkControlFromStack(control, stack);
                     control->expiry_time = now + effect->particle_lifetime + (f32)effect->trail_count * effect->trail_time;
                     AddChunkControlToStack(control, stack);
@@ -3564,15 +3564,15 @@ extern "C" {
                 DEBRIS_INFO *effect = debtab[control->owner->effect_index];
                 i32 chunk_index = 0;
                 for (i = 0; i < control->owner->allocated_chunk_count; ++i) {
-                    if (control->owner->particle_chunks[i] == control->particle_chunk) {
+                    if (control->owner->particle_chunks[i].normal == control->particle_chunk) {
                         chunk_index = i;
                         break;
                     }
                 }
                 for (i = chunk_index; i < control->owner->allocated_chunk_count - 1; ++i) {
-                    control->owner->particle_chunks[i] = control->owner->particle_chunks[i + 1];
+                    control->owner->particle_chunks[i].normal = control->owner->particle_chunks[i + 1].normal;
                 }
-                control->owner->particle_chunks[control->owner->allocated_chunk_count - 1] = NULL;
+                control->owner->particle_chunks[control->owner->allocated_chunk_count - 1].normal = NULL;
                 --control->owner->allocated_chunk_count;
                 --control->owner->previous_allocated_chunk_count;
                 --control->owner->controlled_chunk_count;
@@ -3596,7 +3596,7 @@ extern "C" {
                     control->owner->previous_particle_count = 0;
                 }
                 if (control->owner->allocated_chunk_count > 0) {
-                    LinkDmaParticalSets(control->owner->particle_chunks, control->owner->allocated_chunk_count);
+                    LinkDmaParticalSets(&control->owner->particle_chunks[0].normal, control->owner->allocated_chunk_count);
                 } else {
                     for (i = 0; i < 8; ++i) {
                         if (effect->particle_keys[i] != -1 && &debkeydata[effect->particle_keys[i]] == control->owner) {
@@ -3607,13 +3607,13 @@ extern "C" {
                             effect->particle_keys[i] = -1;
                         }
                     }
-                    control->owner->particle_chunks[0] = NULL;
+                    control->owner->particle_chunks[0].normal = NULL;
                 }
 
                 if (chunk_index == 0) {
                     for (i = 0; i < debrischunks + debrischunksglass; ++i) {
                         if (ParticleChunkToRender[i].particle_chunk == control->particle_chunk) {
-                            ParticleChunkToRender[i].particle_chunk = control->owner->particle_chunks[0];
+                            ParticleChunkToRender[i].particle_chunk = control->owner->particle_chunks[0].normal;
                             if (control->owner->allocated_chunk_count == 0) {
                                 RemoveChunkFromRenderStack(&ParticleChunkToRender[i], &ParticleChunkRenderStack[effect->time_group]);
                                 ParticleChunkToRender[i].effect = NULL;
@@ -3658,23 +3658,27 @@ extern "C" {
             }
         }
         for (i = 0; i < maxdebkeys; ++i) {
-            DEBRIS_INFO *effect = debtab[debkeydata[i].effect_index];
-            if ((effect->time_group == DEBRIS_DRAW_PANEL && group == 1) || (effect->time_group != DEBRIS_DRAW_PANEL && group == 0)) {
-                glass = effect->particle_type == DEBRIS_PARTICLE_GLASS;
+            if ((debtab[debkeydata[i].effect_index]->time_group == DEBRIS_DRAW_PANEL && group == 1) ||
+                (debtab[debkeydata[i].effect_index]->time_group != DEBRIS_DRAW_PANEL && group == 0)) {
+                if (debtab[debkeydata[i].effect_index]->particle_type == DEBRIS_PARTICLE_GLASS) {
+                    glass = 1;
+                } else {
+                    glass = 0;
+                }
                 debkeydata[i].last_update_time -= 800.0;
                 debkeydata[i].emission_epoch -= 800.0;
                 debkeydata[i].emission_time -= 800.0;
                 debkeydata[i].previous_emission_time -= 800.0;
                 debkeydata[i].emission_end_time -= 800.0;
                 for (chunk_index = 0; chunk_index < 32; ++chunk_index) {
-                    if (debkeydata[i].particle_chunks[chunk_index] != NULL) {
+                    if (debkeydata[i].particle_chunks[chunk_index].normal != NULL) {
                         if (glass) {
                             for (particle_index = 0; particle_index < 12; ++particle_index) {
-                                debkeydata[i].particle_chunks[chunk_index]->particles[particle_index].start_time -= 800.0;
+                                debkeydata[i].particle_chunks[chunk_index].glass->particles[particle_index].start_time -= 800.0;
                             }
                         } else {
                             for (particle_index = 0; particle_index < 32; ++particle_index) {
-                                debkeydata[i].particle_chunks[chunk_index]->particles[particle_index].start_time -= 800.0;
+                                debkeydata[i].particle_chunks[chunk_index].normal->particles[particle_index].start_time -= 800.0;
                             }
                         }
                     }
@@ -11121,11 +11125,10 @@ extern "C" {
     static i32 curSphereter = 0;
     static TERRAIN_POLYGON_INFO *TerrPoly = 0;
 
-    void *TerrainInitEx(i32 level_num, void *buf, void *buf_end, i32 options, char *path, void *gscn, i32 scene_id, u32 max_group_indices,
-                        u32 max_groups, u32 max_platforms) {
+    void *TerrainInitEx(i32 level_num, void *buf, void *buf_end, i32 options, char *path, void *gscn, i32 scene_id, i32 max_group_indices,
+                        i32 max_groups, i32 max_platforms) {
         i32 i;
         i32 platform_index;
-        i32 shape_index;
         i32 cell_index;
         i32 object_index;
         VARIPTR *cursor;
@@ -11146,8 +11149,6 @@ extern "C" {
         f32 max_y;
         f32 max_z;
         f32 radius_squared;
-        TERRAIN_SKIN_STREAM *batch;
-        TERRAIN_POLYGON_INFO *shape;
         f32 length_squared;
         i32 x_distance;
         i32 x_cell;
@@ -11269,10 +11270,10 @@ extern "C" {
             max_y = -200000000.0f;
             max_z = -200000000.0f;
 
-            batch = group->data;
+            TERRAIN_SKIN_STREAM *batch = group->data;
             while (batch->header.kind >= 0) {
-                shape_index = batch->header.count;
-                shape = batch->polygons;
+                i32 shape_index = batch->header.count;
+                TERRAIN_POLYGON_INFO *shape = batch->polygons;
                 for (; shape_index > 0; --shape_index, ++shape) {
                     NuVecCheckForSNANs(&shape->normals[0]);
                     NuVecCheckForSNANs(&shape->normals[1]);
@@ -11381,26 +11382,26 @@ extern "C" {
         max_x = -200000000.0f;
         max_z = -200000000.0f;
 
-        group = terrain->groups;
-        for (i = 0; i < terrain->group_count; ++i, ++group) {
-            if (group->chunk_type != TERRAIN_CHUNK_GROUP_PRIMARY) {
+        TERRAIN_GROUP *extent_group = terrain->groups;
+        for (i = 0; i < terrain->group_count; ++i, ++extent_group) {
+            if (extent_group->chunk_type != TERRAIN_CHUNK_GROUP_PRIMARY) {
                 continue;
             }
 
-            batch = group->data;
+            TERRAIN_SKIN_STREAM *batch = extent_group->data;
             while (batch->header.kind >= 0) {
-                shape_index = batch->header.count;
-                if (batch->header.min_x + group->origin.x < min_x) {
-                    min_x = batch->header.min_x + group->origin.x;
+                i32 shape_index = batch->header.count;
+                if (batch->header.min_x + extent_group->origin.x < min_x) {
+                    min_x = batch->header.min_x + extent_group->origin.x;
                 }
-                if (batch->header.max_x + group->origin.x > max_x) {
-                    max_x = batch->header.max_x + group->origin.x;
+                if (batch->header.max_x + extent_group->origin.x > max_x) {
+                    max_x = batch->header.max_x + extent_group->origin.x;
                 }
-                if (batch->header.min_z + group->origin.z < min_z) {
-                    min_z = batch->header.min_z + group->origin.z;
+                if (batch->header.min_z + extent_group->origin.z < min_z) {
+                    min_z = batch->header.min_z + extent_group->origin.z;
                 }
-                if (batch->header.max_z + group->origin.z > max_z) {
-                    max_z = batch->header.max_z + group->origin.z;
+                if (batch->header.max_z + extent_group->origin.z > max_z) {
+                    max_z = batch->header.max_z + extent_group->origin.z;
                 }
 
                 batch = (TERRAIN_SKIN_STREAM *)(batch->polygons + shape_index);
@@ -11408,30 +11409,30 @@ extern "C" {
         }
 
         terrain->group_index_count = 0;
-        group = terrain->groups;
-        for (i = 0; i < terrain->group_count; ++group, ++i) {
-            if (group->chunk_type != TERRAIN_CHUNK_GROUP_PRIMARY) {
+        TERRAIN_GROUP *primary_group = terrain->groups;
+        for (i = 0; i < terrain->group_count; ++primary_group, ++i) {
+            if (primary_group->chunk_type != TERRAIN_CHUNK_GROUP_PRIMARY) {
                 continue;
             }
 
-            batch = group->data;
+            TERRAIN_SKIN_STREAM *batch = primary_group->data;
             group_min_x[i] = 200000000.0f;
             group_min_z[i] = 200000000.0f;
             group_max_x[i] = -200000000.0f;
             group_max_z[i] = -200000000.0f;
             while (batch->header.kind >= 0) {
-                shape_index = batch->header.count;
-                if (batch->header.min_x + group->origin.x < group_min_x[i]) {
-                    group_min_x[i] = batch->header.min_x + group->origin.x;
+                i32 shape_index = batch->header.count;
+                if (batch->header.min_x + primary_group->origin.x < group_min_x[i]) {
+                    group_min_x[i] = batch->header.min_x + primary_group->origin.x;
                 }
-                if (batch->header.max_x + group->origin.x > group_max_x[i]) {
-                    group_max_x[i] = batch->header.max_x + group->origin.x;
+                if (batch->header.max_x + primary_group->origin.x > group_max_x[i]) {
+                    group_max_x[i] = batch->header.max_x + primary_group->origin.x;
                 }
-                if (batch->header.min_z + group->origin.z < group_min_z[i]) {
-                    group_min_z[i] = batch->header.min_z + group->origin.z;
+                if (batch->header.min_z + primary_group->origin.z < group_min_z[i]) {
+                    group_min_z[i] = batch->header.min_z + primary_group->origin.z;
                 }
-                if (batch->header.max_z + group->origin.z > group_max_z[i]) {
-                    group_max_z[i] = batch->header.max_z + group->origin.z;
+                if (batch->header.max_z + primary_group->origin.z > group_max_z[i]) {
+                    group_max_z[i] = batch->header.max_z + primary_group->origin.z;
                 }
 
                 batch = (TERRAIN_SKIN_STREAM *)(batch->polygons + shape_index);
@@ -11463,9 +11464,9 @@ extern "C" {
             min_z = 200000000.0f;
             max_x = -200000000.0f;
             max_z = -200000000.0f;
-            group = terrain->groups;
-            for (i = 0; i < terrain->group_count; ++group, ++i) {
-                if (group_cells[i] != cell_index || group->chunk_type != TERRAIN_CHUNK_GROUP_PRIMARY) {
+            TERRAIN_GROUP *cell_group = terrain->groups;
+            for (i = 0; i < terrain->group_count; ++cell_group, ++i) {
+                if (group_cells[i] != cell_index || cell_group->chunk_type != TERRAIN_CHUNK_GROUP_PRIMARY) {
                     continue;
                 }
 
@@ -11498,28 +11499,28 @@ extern "C" {
 
         terrain->platform_cell.first_group = (u16)(terrain->group_index_count);
 
-        group = terrain->groups;
-        for (i = 0; i < terrain->group_count; ++i, ++group) {
-            if (group->chunk_type != TERRAIN_CHUNK_GROUP_SECONDARY) {
+        TERRAIN_GROUP *platform_group = terrain->groups;
+        for (i = 0; i < terrain->group_count; ++i, ++platform_group) {
+            if (platform_group->chunk_type != TERRAIN_CHUNK_GROUP_SECONDARY) {
                 continue;
             }
             if (platform_count < terrain->max_platforms) {
-                debug_index = group->scene_index;
+                debug_index = platform_group->scene_index;
                 if (scene != NULL && scene->object_map_present != NULL) {
                     debug_index = scene->object_map[(u16)debug_index];
                 }
                 scene_object_index = (u16)debug_index;
-                group->scene_index = (u16)(platform_count);
+                platform_group->scene_index = (u16)(platform_count);
                 if (scene != NULL) {
                     if (scene->display_scene != NULL) {
                         terrain->group_indices[terrain->group_index_count] = (i16)i;
                         ++terrain->group_index_count;
                         ++terrain->platform_cell.group_count;
 
-                        terrain->platforms[group->scene_index].rotating = group->platform_flags;
-                        terrain->platforms[group->scene_index].scene_object_index = scene_object_index;
-                        terrain->platforms[group->scene_index].terrain_group_index = (i16)i;
-                        terrain->platforms[group->scene_index].flags &= ~TERRAIN_PLATFORM_FLAG_DISPLAY_LIST_BACKED;
+                        terrain->platforms[platform_group->scene_index].rotating = platform_group->platform_flags;
+                        terrain->platforms[platform_group->scene_index].scene_object_index = scene_object_index;
+                        terrain->platforms[platform_group->scene_index].terrain_group_index = (i16)i;
+                        terrain->platforms[platform_group->scene_index].flags &= ~TERRAIN_PLATFORM_FLAG_DISPLAY_LIST_BACKED;
 
                         found = 0;
                         for (object_index = 0; object_index < scene->display_scene->object_count; ++object_index) {
@@ -11527,19 +11528,20 @@ extern "C" {
                             if (candidate->scene_object_index == scene_object_index) {
                                 found = 1;
                                 if (candidate->object != ((void *)(-1)) && candidate->object != NULL) {
-                                    terrain->platforms[group->scene_index].scene_object = (numtx_s *)candidate->object;
+                                    terrain->platforms[platform_group->scene_index].scene_object = (numtx_s *)candidate->object;
                                 } else {
-                                    terrain->platforms[group->scene_index].scene_object = (NUMTX *)candidate->embedded_object;
+                                    terrain->platforms[platform_group->scene_index].scene_object = (NUMTX *)candidate->embedded_object;
                                 }
                                 break;
                             }
                         }
                         if (found) {
-                            terrain->platforms[group->scene_index].instance_flags = &scene->display_scene->objects[object_index].flags;
-                            terrain->platforms[group->scene_index].flags |= TERRAIN_PLATFORM_FLAG_DISPLAY_LIST_BACKED;
+                            terrain->platforms[platform_group->scene_index].instance_flags =
+                                &scene->display_scene->objects[object_index].flags;
+                            terrain->platforms[platform_group->scene_index].flags |= TERRAIN_PLATFORM_FLAG_DISPLAY_LIST_BACKED;
                             ++platform_count;
                         } else {
-                            group->chunk_type = -1;
+                            platform_group->chunk_type = -1;
                             TerrainDiagnosticNoOpPC(path);
                         }
                     } else if (scene_object_index < scene->object_count) {
@@ -11547,28 +11549,29 @@ extern "C" {
                         ++terrain->group_index_count;
                         ++terrain->platform_cell.group_count;
 
-                        terrain->platforms[group->scene_index].rotating = group->platform_flags;
-                        terrain->platforms[group->scene_index].scene_object_index = scene_object_index;
-                        terrain->platforms[group->scene_index].terrain_group_index = (i16)i;
-                        terrain->platforms[group->scene_index].flags &= ~TERRAIN_PLATFORM_FLAG_DISPLAY_LIST_BACKED;
+                        terrain->platforms[platform_group->scene_index].rotating = platform_group->platform_flags;
+                        terrain->platforms[platform_group->scene_index].scene_object_index = scene_object_index;
+                        terrain->platforms[platform_group->scene_index].terrain_group_index = (i16)i;
+                        terrain->platforms[platform_group->scene_index].flags &= ~TERRAIN_PLATFORM_FLAG_DISPLAY_LIST_BACKED;
 
                         if (scene->objects[scene_object_index].object != NULL) {
-                            terrain->platforms[group->scene_index].scene_object = (NUMTX *)scene->objects[scene_object_index].object;
+                            terrain->platforms[platform_group->scene_index].scene_object =
+                                (NUMTX *)scene->objects[scene_object_index].object;
                         } else {
-                            terrain->platforms[group->scene_index].scene_object = (NUMTX *)&scene->objects[scene_object_index];
+                            terrain->platforms[platform_group->scene_index].scene_object = (NUMTX *)&scene->objects[scene_object_index];
                         }
-                        terrain->platforms[group->scene_index].instance_flags = &scene->objects[scene_object_index].flags;
+                        terrain->platforms[platform_group->scene_index].instance_flags = &scene->objects[scene_object_index].flags;
                         ++platform_count;
                     } else {
-                        group->chunk_type = -1;
+                        platform_group->chunk_type = -1;
                         TerrainDiagnosticNoOpPC(path);
                     }
                 } else {
-                    group->chunk_type = -1;
+                    platform_group->chunk_type = -1;
                     TerrainDiagnosticNoOpPC(path);
                 }
             } else {
-                group->chunk_type = -1;
+                platform_group->chunk_type = -1;
                 TerrainDiagnosticNoOpPC(path);
             }
         }
@@ -12022,45 +12025,45 @@ extern "C" {
     }
 
     void TerrDrawSitu(TERRAIN_POLYGON_INFO *terrain, NUVEC *situation) {
-        TERRAIN_POLYGON_INFO *record = terrain;
         i32 i;
         f32 t;
 
-        if (record->normals[1].y > 65535.0) {
+        if (terrain->normals[1].y > 65535.0) {
             for (i = 0; i <= 1; ++i) {
                 t = (f32)(i);
-                NuRndrLine3dDbg(situation->x + record->vertices[0].x, situation->y + record->vertices[0].y,
-                                situation->z + record->vertices[0].z,
-                                situation->x + record->vertices[1].x + (record->vertices[2].x - record->vertices[1].x) * t,
-                                situation->y + record->vertices[1].y + (record->vertices[2].y - record->vertices[1].y) * t,
-                                situation->z + record->vertices[1].z + (record->vertices[2].z - record->vertices[1].z) * t, 0x003f7f80);
+                f32 x1 = terrain->vertices[1].x;
+                f32 y0 = terrain->vertices[0].y;
+                NuRndrLine3dDbg(situation->x + terrain->vertices[0].x, situation->y + y0, situation->z + terrain->vertices[0].z,
+                                situation->x + x1 + (terrain->vertices[2].x - terrain->vertices[1].x) * t,
+                                situation->y + terrain->vertices[1].y + (terrain->vertices[2].y - terrain->vertices[1].y) * t,
+                                situation->z + terrain->vertices[1].z + (terrain->vertices[2].z - terrain->vertices[1].z) * t, 0x003f7f80);
             }
             for (i = 0; i <= 1; ++i) {
                 t = (f32)(i);
-                NuRndrLine3dDbg(situation->x + record->vertices[1].x, situation->y + record->vertices[1].y,
-                                situation->z + record->vertices[1].z,
-                                situation->x + record->vertices[0].x + (record->vertices[2].x - record->vertices[0].x) * t,
-                                situation->y + record->vertices[0].y + (record->vertices[2].y - record->vertices[0].y) * t,
-                                situation->z + record->vertices[0].z + (record->vertices[2].z - record->vertices[0].z) * t, 0x003f7f80);
+                NuRndrLine3dDbg(situation->x + terrain->vertices[1].x, situation->y + terrain->vertices[1].y,
+                                situation->z + terrain->vertices[1].z,
+                                situation->x + terrain->vertices[0].x + (terrain->vertices[2].x - terrain->vertices[0].x) * t,
+                                situation->y + terrain->vertices[0].y + (terrain->vertices[2].y - terrain->vertices[0].y) * t,
+                                situation->z + terrain->vertices[0].z + (terrain->vertices[2].z - terrain->vertices[0].z) * t, 0x003f7f80);
             }
         } else {
             for (i = 0; i <= 1; ++i) {
                 t = (f32)(i);
-                NuRndrLine3dDbg(situation->x + record->vertices[0].x + (record->vertices[1].x - record->vertices[0].x) * t,
-                                situation->y + record->vertices[0].y + (record->vertices[1].y - record->vertices[0].y) * t,
-                                situation->z + record->vertices[0].z + (record->vertices[1].z - record->vertices[0].z) * t,
-                                situation->x + record->vertices[2].x + (record->vertices[3].x - record->vertices[2].x) * t,
-                                situation->y + record->vertices[2].y + (record->vertices[3].y - record->vertices[2].y) * t,
-                                situation->z + record->vertices[2].z + (record->vertices[3].z - record->vertices[2].z) * t, 0xffff7f80);
+                NuRndrLine3dDbg(situation->x + terrain->vertices[0].x + (terrain->vertices[1].x - terrain->vertices[0].x) * t,
+                                situation->y + terrain->vertices[0].y + (terrain->vertices[1].y - terrain->vertices[0].y) * t,
+                                situation->z + terrain->vertices[0].z + (terrain->vertices[1].z - terrain->vertices[0].z) * t,
+                                situation->x + terrain->vertices[2].x + (terrain->vertices[3].x - terrain->vertices[2].x) * t,
+                                situation->y + terrain->vertices[2].y + (terrain->vertices[3].y - terrain->vertices[2].y) * t,
+                                situation->z + terrain->vertices[2].z + (terrain->vertices[3].z - terrain->vertices[2].z) * t, 0xffff7f80);
             }
             for (i = 0; i <= 1; ++i) {
                 t = (f32)(i);
-                NuRndrLine3dDbg(situation->x + record->vertices[0].x + (record->vertices[2].x - record->vertices[0].x) * t,
-                                situation->y + record->vertices[0].y + (record->vertices[2].y - record->vertices[0].y) * t,
-                                situation->z + record->vertices[0].z + (record->vertices[2].z - record->vertices[0].z) * t,
-                                situation->x + record->vertices[1].x + (record->vertices[3].x - record->vertices[1].x) * t,
-                                situation->y + record->vertices[1].y + (record->vertices[3].y - record->vertices[1].y) * t,
-                                situation->z + record->vertices[1].z + (record->vertices[3].z - record->vertices[1].z) * t, 0xffff7f80);
+                NuRndrLine3dDbg(situation->x + terrain->vertices[0].x + (terrain->vertices[2].x - terrain->vertices[0].x) * t,
+                                situation->y + terrain->vertices[0].y + (terrain->vertices[2].y - terrain->vertices[0].y) * t,
+                                situation->z + terrain->vertices[0].z + (terrain->vertices[2].z - terrain->vertices[0].z) * t,
+                                situation->x + terrain->vertices[1].x + (terrain->vertices[3].x - terrain->vertices[1].x) * t,
+                                situation->y + terrain->vertices[1].y + (terrain->vertices[3].y - terrain->vertices[1].y) * t,
+                                situation->z + terrain->vertices[1].z + (terrain->vertices[3].z - terrain->vertices[1].z) * t, 0xffff7f80);
             }
         }
     }
@@ -13720,29 +13723,29 @@ extern "C" {
             TERRAIN_SCAN_WORD *entry = scan + 1;
             for (i = scan->header.shape_count; i > 0; --i, ++entry) {
                 TERRAIN_POLYGON_INFO *surface = entry->shape;
+                facing = 0;
                 if (surface->normals[1].y > 65535.0) {
                     /* Triangle: a single plane. */
                     if (surface->normals[0].y > 0.0f) {
-                        if (!InsideLineF(x, z, surface->vertices[1].x, surface->vertices[1].z, surface->vertices[0].x,
-                                         surface->vertices[0].z) ||
-                            !InsideLineF(x, z, surface->vertices[0].x, surface->vertices[0].z, surface->vertices[2].x,
-                                         surface->vertices[2].z) ||
-                            !InsideLineF(x, z, surface->vertices[2].x, surface->vertices[2].z, surface->vertices[1].x,
-                                         surface->vertices[1].z)) {
-                            continue;
+                        if (InsideLineF(x, z, surface->vertices[1].x, surface->vertices[1].z, surface->vertices[0].x,
+                                        surface->vertices[0].z) &&
+                            InsideLineF(x, z, surface->vertices[0].x, surface->vertices[0].z, surface->vertices[2].x,
+                                        surface->vertices[2].z) &&
+                            InsideLineF(x, z, surface->vertices[2].x, surface->vertices[2].z, surface->vertices[1].x,
+                                        surface->vertices[1].z)) {
+                            facing = 1;
                         }
-                        facing = 1;
                     } else if (surface->normals[0].y < 0.0f) {
-                        if (!InsideLineF(x, z, surface->vertices[0].x, surface->vertices[0].z, surface->vertices[1].x,
-                                         surface->vertices[1].z) ||
-                            !InsideLineF(x, z, surface->vertices[2].x, surface->vertices[2].z, surface->vertices[0].x,
-                                         surface->vertices[0].z) ||
-                            !InsideLineF(x, z, surface->vertices[1].x, surface->vertices[1].z, surface->vertices[2].x,
-                                         surface->vertices[2].z)) {
-                            continue;
+                        if (InsideLineF(x, z, surface->vertices[0].x, surface->vertices[0].z, surface->vertices[1].x,
+                                        surface->vertices[1].z) &&
+                            InsideLineF(x, z, surface->vertices[2].x, surface->vertices[2].z, surface->vertices[0].x,
+                                        surface->vertices[0].z) &&
+                            InsideLineF(x, z, surface->vertices[1].x, surface->vertices[1].z, surface->vertices[2].x,
+                                        surface->vertices[2].z)) {
+                            facing = 2;
                         }
-                        facing = 2;
-                    } else {
+                    }
+                    if (facing == 0) {
                         continue;
                     }
                     /* The height of the chosen plane under the point; keep the nearest floor below and roof above. */
@@ -13779,38 +13782,35 @@ extern "C" {
                     if (surface->normals[0].y > 0.0f) {
                         side = InsideLineF(x, z, surface->vertices[2].x, surface->vertices[2].z, surface->vertices[1].x,
                                            surface->vertices[1].z);
-                        if (side != 0) {
-                            if (!InsideLineF(x, z, surface->vertices[1].x, surface->vertices[1].z, surface->vertices[0].x,
-                                             surface->vertices[0].z) ||
-                                !InsideLineF(x, z, surface->vertices[0].x, surface->vertices[0].z, surface->vertices[2].x,
-                                             surface->vertices[2].z)) {
-                                continue;
-                            }
-                        } else if (!InsideLineF(x, z, surface->vertices[3].x, surface->vertices[3].z, surface->vertices[1].x,
-                                                surface->vertices[1].z) ||
-                                   !InsideLineF(x, z, surface->vertices[2].x, surface->vertices[2].z, surface->vertices[3].x,
-                                                surface->vertices[3].z)) {
-                            continue;
+                        if ((side != 0 &&
+                             InsideLineF(x, z, surface->vertices[1].x, surface->vertices[1].z, surface->vertices[0].x,
+                                         surface->vertices[0].z) &&
+                             InsideLineF(x, z, surface->vertices[0].x, surface->vertices[0].z, surface->vertices[2].x,
+                                         surface->vertices[2].z)) ||
+                            (side == 0 &&
+                             InsideLineF(x, z, surface->vertices[3].x, surface->vertices[3].z, surface->vertices[1].x,
+                                         surface->vertices[1].z) &&
+                             InsideLineF(x, z, surface->vertices[2].x, surface->vertices[2].z, surface->vertices[3].x,
+                                         surface->vertices[3].z))) {
+                            facing = 1;
                         }
-                        facing = 1;
                     } else if (surface->normals[0].y < 0.0f) {
                         side = InsideLineF(x, z, surface->vertices[1].x, surface->vertices[1].z, surface->vertices[2].x,
                                            surface->vertices[2].z);
-                        if (side != 0) {
-                            if (!InsideLineF(x, z, surface->vertices[0].x, surface->vertices[0].z, surface->vertices[1].x,
-                                             surface->vertices[1].z) ||
-                                !InsideLineF(x, z, surface->vertices[2].x, surface->vertices[2].z, surface->vertices[0].x,
-                                             surface->vertices[0].z)) {
-                                continue;
-                            }
-                        } else if (!InsideLineF(x, z, surface->vertices[1].x, surface->vertices[1].z, surface->vertices[3].x,
-                                                surface->vertices[3].z) ||
-                                   !InsideLineF(x, z, surface->vertices[3].x, surface->vertices[3].z, surface->vertices[2].x,
-                                                surface->vertices[2].z)) {
-                            continue;
+                        if ((side != 0 &&
+                             InsideLineF(x, z, surface->vertices[0].x, surface->vertices[0].z, surface->vertices[1].x,
+                                         surface->vertices[1].z) &&
+                             InsideLineF(x, z, surface->vertices[2].x, surface->vertices[2].z, surface->vertices[0].x,
+                                         surface->vertices[0].z)) ||
+                            (side == 0 &&
+                             InsideLineF(x, z, surface->vertices[1].x, surface->vertices[1].z, surface->vertices[3].x,
+                                         surface->vertices[3].z) &&
+                             InsideLineF(x, z, surface->vertices[3].x, surface->vertices[3].z, surface->vertices[2].x,
+                                         surface->vertices[2].z))) {
+                            facing = 2;
                         }
-                        facing = 2;
-                    } else {
+                    }
+                    if (facing == 0) {
                         continue;
                     }
                     /* The height of the chosen plane under the point; keep the nearest floor below and roof above. */
@@ -13911,18 +13911,25 @@ extern "C" {
                 GetSurfaceInfoWaterNormal.y = eroof_normal.y;
                 GetSurfaceInfoWaterNormal.z = eroof_normal.z;
             }
-        } else if (!(efloor_y > -2000000.0) || (floor_y > -2000000.0 && floor_y > efloor_y)) {
+        } else if (efloor_y > -2000000.0) {
+            if (floor_y > -2000000.0 && floor_y > efloor_y) {
+                TerrainWaterCastIndex = 3;
+                EShadPoly = NULL;
+                EShadY = 2000000.0f;
+                GetSurfaceInfoWaterNormal.y = 1.0f;
+            } else {
+                EShadY = efloor_y;
+                TerrainWaterCastIndex = 2;
+                GetSurfaceInfoWaterNormal.x = efloor_normal.x;
+                EShadPoly = efloor_poly;
+                GetSurfaceInfoWaterNormal.y = efloor_normal.y;
+                GetSurfaceInfoWaterNormal.z = efloor_normal.z;
+            }
+        } else {
             TerrainWaterCastIndex = 3;
             EShadPoly = NULL;
             EShadY = 2000000.0f;
             GetSurfaceInfoWaterNormal.y = 1.0f;
-        } else {
-            EShadY = efloor_y;
-            TerrainWaterCastIndex = 2;
-            GetSurfaceInfoWaterNormal.x = efloor_normal.x;
-            EShadPoly = efloor_poly;
-            GetSurfaceInfoWaterNormal.y = efloor_normal.y;
-            GetSurfaceInfoWaterNormal.z = efloor_normal.z;
         }
 
         if (roof_y < 2000000.0 && roof_normal.y < 0.0f && roof_y < position->y + roof_range) {
@@ -19268,16 +19275,16 @@ extern "C" {
         TERRAIN_GROUP *group;
         cursor.u8_ptr = TerrainSkinArenaEnd;
         cursor.addr &= ~1u;
-        cursor.addr -= terrain->max_groups * 2u;
+        cursor.addr -= CurrentTerrain->max_groups * 2u;
         selectors = cursor.i16_ptr;
         cursor.addr &= ~3u;
-        cursor.addr -= terrain->max_groups * 4u;
+        cursor.addr -= CurrentTerrain->max_groups * 4u;
         min_x = cursor.f32_ptr;
-        cursor.addr -= terrain->max_groups * 4u;
+        cursor.addr -= CurrentTerrain->max_groups * 4u;
         max_x = cursor.f32_ptr;
-        cursor.addr -= terrain->max_groups * 4u;
+        cursor.addr -= CurrentTerrain->max_groups * 4u;
         min_z = cursor.f32_ptr;
-        cursor.addr -= terrain->max_groups * 4u;
+        cursor.addr -= CurrentTerrain->max_groups * 4u;
         max_z = cursor.f32_ptr;
         for (i = 0, group = terrain->groups; i < terrain->group_count; ++group, ++i) {
             if (group->chunk_type == 0) {
@@ -19532,9 +19539,9 @@ extern "C" {
             key->particle_cursor = 0;
         }
         if (effect->particle_type == DEBRIS_PARTICLE_GLASS) {
-            particle = &key->particle_chunks[key->particle_cursor / 12]->particles[key->particle_cursor % 12];
+            particle = &key->particle_chunks[key->particle_cursor / 12].glass->particles[key->particle_cursor % 12];
         } else {
-            particle = &key->particle_chunks[key->particle_cursor / 32]->particles[key->particle_cursor % 32];
+            particle = &key->particle_chunks[key->particle_cursor / 32].normal->particles[key->particle_cursor % 32];
         }
         ++key->particle_cursor;
         particle->start_time = time;
@@ -19584,9 +19591,9 @@ extern "C" {
                 key->particle_cursor = 0;
             }
             if (effect->particle_type == DEBRIS_PARTICLE_GLASS) {
-                trail_particle = &key->particle_chunks[key->particle_cursor / 12]->particles[key->particle_cursor % 12];
+                trail_particle = &key->particle_chunks[key->particle_cursor / 12].glass->particles[key->particle_cursor % 12];
             } else {
-                trail_particle = &key->particle_chunks[key->particle_cursor / 32]->particles[key->particle_cursor % 32];
+                trail_particle = &key->particle_chunks[key->particle_cursor / 32].normal->particles[key->particle_cursor % 32];
             }
             ++key->particle_cursor;
             *trail_particle = *particle;
@@ -19606,7 +19613,7 @@ extern "C" {
         if (effect->particle_type == DEBRIS_PARTICLE_GLASS) {
             return NULL;
         }
-        DEBRIS_PARTICLE_CHUNK *chunk = key->particle_chunks[key->particle_cursor / 32];
+        DEBRIS_PARTICLE_CHUNK *chunk = key->particle_chunks[key->particle_cursor / 32].normal;
         DEBRISPARTICLE *particle = &chunk->particles[key->particle_cursor % 32];
         particle->start_time = time;
         key->emission_epoch = time;
@@ -19676,7 +19683,7 @@ extern "C" {
         if (effect->particle_type == DEBRIS_PARTICLE_GLASS) {
             return NULL;
         }
-        DEBRIS_PARTICLE_CHUNK *chunk = key->particle_chunks[key->particle_cursor / 32];
+        DEBRIS_PARTICLE_CHUNK *chunk = key->particle_chunks[key->particle_cursor / 32].normal;
         DEBRISPARTICLE *particle = &chunk->particles[key->particle_cursor % 32];
         particle->start_time = time;
         key->emission_epoch = time;
@@ -20023,16 +20030,16 @@ extern "C" {
                     return;
                 }
                 for (i = 0; i < extra; ++i) {
-                    key->particle_chunks[key->allocated_chunk_count + i] = freedebchunksglass[freedebchkptrg + i];
+                    key->particle_chunks[key->allocated_chunk_count + i].normal = freedebchunksglass[freedebchkptrg + i];
                     for (j = 0; j < 12; ++j) {
-                        key->particle_chunks[key->allocated_chunk_count + i]->particles[j].start_time = 0.0f;
-                        key->particle_chunks[key->allocated_chunk_count + i]->particles[j].inverse_lifetime = 32768.0f;
+                        key->particle_chunks[key->allocated_chunk_count + i].glass->particles[j].start_time = 0.0f;
+                        key->particle_chunks[key->allocated_chunk_count + i].glass->particles[j].inverse_lifetime = 32768.0f;
                     }
                 }
                 if (key->allocated_chunk_count == 0) {
                     for (i = 0; i < debrischunks + debrischunksglass; ++i) {
                         if (ParticleChunkToRender[i].particle_chunk == NULL) {
-                            ParticleChunkToRender[i].particle_chunk = key->particle_chunks[0];
+                            ParticleChunkToRender[i].particle_chunk = key->particle_chunks[0].normal;
                             ParticleChunkToRender[i].effect = effect;
                             ParticleChunkToRender[i].key = key;
                             ParticleChunkToRender[i].render_priority = key->render_priority;
@@ -20050,22 +20057,22 @@ extern "C" {
                     key->particle_count += 12;
                 }
                 freedebchkptrg += extra;
-                LinkDmaParticalSets(key->particle_chunks, key->allocated_chunk_count);
+                LinkDmaParticalSets(&key->particle_chunks[0].normal, key->allocated_chunk_count);
             } else {
                 if (freedebchkptr + extra >= debrischunks) {
                     return;
                 }
                 for (i = 0; i < extra; ++i) {
-                    key->particle_chunks[key->allocated_chunk_count + i] = freedebchunks[freedebchkptr + i];
+                    key->particle_chunks[key->allocated_chunk_count + i].normal = freedebchunks[freedebchkptr + i];
                     for (j = 0; j < 32; ++j) {
-                        key->particle_chunks[key->allocated_chunk_count + i]->particles[j].start_time = 0.0f;
-                        key->particle_chunks[key->allocated_chunk_count + i]->particles[j].inverse_lifetime = 32768.0f;
+                        key->particle_chunks[key->allocated_chunk_count + i].normal->particles[j].start_time = 0.0f;
+                        key->particle_chunks[key->allocated_chunk_count + i].normal->particles[j].inverse_lifetime = 32768.0f;
                     }
                 }
                 if (key->allocated_chunk_count == 0) {
                     for (i = 0; i < debrischunksglass + debrischunks; ++i) {
                         if (ParticleChunkToRender[i].particle_chunk == NULL) {
-                            ParticleChunkToRender[i].particle_chunk = key->particle_chunks[0];
+                            ParticleChunkToRender[i].particle_chunk = key->particle_chunks[0].normal;
                             ParticleChunkToRender[i].effect = effect;
                             ParticleChunkToRender[i].key = key;
                             ParticleChunkToRender[i].render_priority = key->render_priority;
@@ -20083,7 +20090,7 @@ extern "C" {
                     key->particle_count += 32;
                 }
                 freedebchkptr += extra;
-                LinkDmaParticalSets(key->particle_chunks, key->allocated_chunk_count);
+                LinkDmaParticalSets(&key->particle_chunks[0].normal, key->allocated_chunk_count);
             }
             return;
         }
@@ -20092,7 +20099,7 @@ extern "C" {
         }
         DebrisGetControlStackLock();
         for (i = extra; i < 0; ++i) {
-            freechunkcontrols[freechunkcontrolsptr]->particle_chunk = key->particle_chunks[key->allocated_chunk_count + i];
+            freechunkcontrols[freechunkcontrolsptr]->particle_chunk = key->particle_chunks[key->allocated_chunk_count + i].normal;
             if (effect->particle_type == DEBRIS_PARTICLE_GLASS) {
                 freechunkcontrols[freechunkcontrolsptr]->active = 7;
             } else {
@@ -20115,7 +20122,7 @@ extern "C" {
         DebrisReleaseControlStackLock();
         if (extra == -key->allocated_chunk_count) {
             for (i = 0; i < debrischunksglass + debrischunks; ++i) {
-                if (ParticleChunkToRender[i].particle_chunk == key->particle_chunks[0]) {
+                if (ParticleChunkToRender[i].particle_chunk == key->particle_chunks[0].normal) {
                     ParticleChunkToRender[i].effect = debtab[key->effect_index];
                     ParticleChunkToRender[i].key = NULL;
                     ParticleChunkToRender[i].effect_orientation = key->effect_orientation;
@@ -20127,10 +20134,10 @@ extern "C" {
                 }
             }
         } else {
-            LinkDmaParticalSets(&key->particle_chunks[key->allocated_chunk_count + extra], -extra);
+            LinkDmaParticalSets(&key->particle_chunks[key->allocated_chunk_count + extra].normal, -extra);
             for (i = 0; i < debrischunksglass + debrischunks; ++i) {
                 if (ParticleChunkToRender[i].particle_chunk == NULL) {
-                    ParticleChunkToRender[i].particle_chunk = key->particle_chunks[key->allocated_chunk_count + extra];
+                    ParticleChunkToRender[i].particle_chunk = key->particle_chunks[key->allocated_chunk_count + extra].normal;
                     ParticleChunkToRender[i].effect = debtab[key->effect_index];
                     ParticleChunkToRender[i].key = NULL;
                     ParticleChunkToRender[i].effect_orientation = key->effect_orientation;
@@ -20146,12 +20153,12 @@ extern "C" {
             }
         }
         for (i = extra; i < 0; ++i) {
-            key->particle_chunks[key->allocated_chunk_count + i] = NULL;
+            key->particle_chunks[key->allocated_chunk_count + i].normal = NULL;
         }
         key->allocated_chunk_count = key->previous_allocated_chunk_count;
         key->particle_count = key->previous_particle_count;
         if (key->previous_particle_count != 0) {
-            LinkDmaParticalSets(key->particle_chunks, key->previous_allocated_chunk_count);
+            LinkDmaParticalSets(&key->particle_chunks[0].normal, key->previous_allocated_chunk_count);
         }
     }
 
@@ -20202,8 +20209,8 @@ extern "C" {
         if (debkeydata[*handle].allocated_chunk_count != 0) {
             DebrisGetControlStackLock();
             for (i = 0; i < debkeydata[*handle].allocated_chunk_count; ++i) {
-                RemoveAnyChunkControls(debkeydata[*handle].particle_chunks[i]);
-                freechunkcontrols[freechunkcontrolsptr]->particle_chunk = debkeydata[*handle].particle_chunks[i];
+                RemoveAnyChunkControls(debkeydata[*handle].particle_chunks[i].normal);
+                freechunkcontrols[freechunkcontrolsptr]->particle_chunk = debkeydata[*handle].particle_chunks[i].normal;
                 if (effect->particle_type == DEBRIS_PARTICLE_GLASS) {
                     freechunkcontrols[freechunkcontrolsptr]->active = 7;
                 } else {
@@ -20227,7 +20234,7 @@ extern "C" {
             }
             DebrisReleaseControlStackLock();
             for (i = 0; i < debrischunks + debrischunksglass; ++i) {
-                if (ParticleChunkToRender[i].particle_chunk == debkeydata[*handle].particle_chunks[0]) {
+                if (ParticleChunkToRender[i].particle_chunk == debkeydata[*handle].particle_chunks[0].normal) {
                     ParticleChunkToRender[i].effect = effect;
                     ParticleChunkToRender[i].key = NULL;
                     ParticleChunkToRender[i].effect_orientation = debkeydata[*handle].effect_orientation;
@@ -20249,7 +20256,7 @@ extern "C" {
             RemoveDebrisEffectFromStack(&debkeydata[*handle]);
         }
         for (i = 0; i < debkeydata[*handle].allocated_chunk_count; ++i) {
-            debkeydata[*handle].particle_chunks[i] = NULL;
+            debkeydata[*handle].particle_chunks[i].normal = NULL;
         }
         debkeydata[*handle].allocated_chunk_count = 0;
         debkeydata[*handle].effect_index = 0;
@@ -20732,7 +20739,7 @@ extern "C" {
                     for (chunk = 0; chunk < key->controlled_chunk_count; ++chunk) {
                         DEBRIS_CHUNK_CONTROL *control;
                         for (control = debris_chunk_control_stack[group]; control != NULL; control = control->next) {
-                            if (control->particle_chunk == key->particle_chunks[chunk]) {
+                            if (control->particle_chunk == key->particle_chunks[chunk].normal) {
                                 RemoveChunkControlFromStack(control, &debris_chunk_control_stack[group]);
                                 freechunkcontrols[--freechunkcontrolsptr] = control;
                                 break;
@@ -20767,9 +20774,13 @@ extern "C" {
         NUMTX matrix;
         NUVEC position;
         i32 visible;
+        volatile i32 t = pass;
         i32 drawn = 0;
         if (debris_suspended != 0) {
             return;
+        }
+        if (pass == 4) {
+            pass = t;
         }
         _NuTimeBarSlotBegin(0, 12, "deb");
         DebMat[7]->texture_id = (i16)debris_rt;

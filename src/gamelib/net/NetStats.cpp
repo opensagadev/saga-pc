@@ -1,6 +1,7 @@
 #include <new>
 #include "gamelib/util/Utilities.h"
 #include "gamelib/util/gamelib_util_types.h"
+#include "nu2api/nu3d/nuprimcs.h"
 #include "nu2api/nu3d/nuprim.h"
 #include "nu2api/nu3d/nuqfnt.h"
 #include "nu2api/nucore/nucore_includes.h"
@@ -10,6 +11,9 @@
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* Network statistics overlays: NetSmallStats::Draw and NetStats::Draw. */
+
+extern "C" void fun_0060f3c0() {
+}
 
 static void NetPrimSetColour(i32 colour) {
     i32 converted;
@@ -37,22 +41,6 @@ static void NetPushCoordinateSystem(i32 system) {
 static void NetPopCoordinateSystem(void) {
     --NuPrimCSPos;
     NuPrimSetCoordinateSystem(NuPrimCoordSystemStack[NuPrimCSPos]);
-}
-
-NetStatCounters::NetStatCounters() {
-    values[0] = 0;
-    values[1] = 0;
-    values[2] = 0;
-    values[3] = 0;
-}
-
-NetSmallStats::NetSmallStats(const char *stats_name) : name(stats_name) {
-}
-
-void NetSmallStats::Update() {
-}
-
-NetStats::NetStats(const char *stats_name) : NetSmallStats(stats_name), history_index(0), last_time(0) {
 }
 
 void NetStatCounters::Clear() {

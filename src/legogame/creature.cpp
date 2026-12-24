@@ -815,18 +815,16 @@ void UpdateCharacterIdle(GAMEOBJECT *object) {
     CHARACTERDATA *character;
     i32 alternate;
     i32 default_idle;
-    i16 requested;
     if (object->character_model == NULL) {
         return;
     }
     character = object->character_data;
     alternate = character->game_character->use_standard_idle == 0 && (character->model_flags & CHARACTER_MODEL_BLASTER) != 0 ? 118 : 25;
-    requested = object->anim_packet.requested_animation;
-    if (requested != 1 && requested != alternate) {
+    if (object->anim_packet.requested_animation != 1 && object->anim_packet.requested_animation != alternate) {
         default_idle = GetDefaultIdle(object);
-    } else if (requested == 1 && object->anim_packet.previous_animation == alternate) {
+    } else if (object->anim_packet.requested_animation == 1 && object->anim_packet.previous_animation == alternate) {
         default_idle = 1;
-    } else if (requested == alternate && object->anim_packet.previous_animation == ACTION_IDLE) {
+    } else if (object->anim_packet.requested_animation == alternate && object->anim_packet.previous_animation == ACTION_IDLE) {
         default_idle = alternate;
     } else {
         default_idle = -1;
@@ -835,11 +833,11 @@ void UpdateCharacterIdle(GAMEOBJECT *object) {
         ResetCharacterIdle(object, 1, default_idle);
         return;
     }
-    if (requested == 1) {
+    if (object->anim_packet.requested_animation == 1) {
         object->idle_total_time += FRAMETIME;
         object->idle_animation_time += FRAMETIME;
         if (object->idle_animation_time >= object->idle_animation_limit) {
-            if (object->idle_animation == requested) {
+            if (object->idle_animation == object->anim_packet.requested_animation) {
                 NewCharacterIdle(object, 1);
             } else {
                 ResetCharacterIdle(object, 1, ACTION_IDLE);
@@ -848,7 +846,7 @@ void UpdateCharacterIdle(GAMEOBJECT *object) {
         object->anim_packet.requested_animation = object->idle_animation;
         return;
     }
-    if (requested == alternate) {
+    if (object->anim_packet.requested_animation == alternate) {
         object->idle_total_time += FRAMETIME;
         object->idle_animation_time += FRAMETIME;
         if (object->idle_animation_time >= object->idle_animation_limit) {

@@ -8280,8 +8280,8 @@ static void pathEditorDrawRoute(void) {
     AIPATHNODE *node;
     AIPATHNODE *next_node;
     i32 current;
-    i32 end;
     i32 next;
+    i32 end;
     u32 edge;
     NURND_VERTEX3D vertices[2];
 
@@ -8292,36 +8292,32 @@ static void pathEditorDrawRoute(void) {
     if (path == NULL) {
         return;
     }
-    if (aieditor->current_path->runtime_start < 0 || aieditor->current_path->runtime_start >= path->node_count ||
-        aieditor->current_path->runtime_end < 0 || (end = aieditor->current_path->runtime_end) >= path->node_count) {
-        return;
-    }
-    current = aieditor->current_path->runtime_start;
-    if (aieditor->current_path->runtime_start == end) {
-        return;
-    }
-    do {
-        edge = path->route_matrix[current][end];
-        if (edge == 0xff) {
-            break;
-        }
-        connection = path->nodes[current].connections[edge];
-        next = connection->node_indices[0];
-        if (next == current) {
-            next = connection->node_indices[1];
-        }
-        node = &path->nodes[current];
-        next_node = &path->nodes[next];
-        vertices[0].position = node->position;
-        vertices[0].position.y += AiEditorRouteYOffset;
-        vertices[0].colour = 0xff0000ff;
-        vertices[1].position = next_node->position;
-        vertices[1].position.y += AiEditorRouteYOffset;
-        vertices[1].colour = 0xff0000ff;
-        AiRndrLine3d(vertices, NULL, NULL);
-        current = next;
+    if (aieditor->current_path->runtime_start >= 0 && aieditor->current_path->runtime_start < path->node_count &&
+        aieditor->current_path->runtime_end >= 0 && aieditor->current_path->runtime_end < path->node_count) {
+        current = aieditor->current_path->runtime_start;
         end = aieditor->current_path->runtime_end;
-    } while (current != end);
+        while (current != aieditor->current_path->runtime_end) {
+            edge = path->route_matrix[current][aieditor->current_path->runtime_end];
+            if (edge == 0xff) {
+                break;
+            }
+            connection = path->nodes[current].connections[edge];
+            next = connection->node_indices[0];
+            if (next == current) {
+                next = connection->node_indices[1];
+            }
+            node = &path->nodes[current];
+            next_node = &path->nodes[next];
+            vertices[0].position = node->position;
+            vertices[0].position.y += AiEditorRouteYOffset;
+            vertices[0].colour = 0xff0000ff;
+            vertices[1].position = next_node->position;
+            vertices[1].position.y += AiEditorRouteYOffset;
+            vertices[1].colour = 0xff0000ff;
+            AiRndrLine3d(vertices, NULL, NULL);
+            current = next;
+        }
+    }
 }
 
 static void pathEditorCalcRouteIterator(AIPATH *path, f32 *distances, u8 *visited, i32 previous, i32 current, f32 distance,
@@ -12508,7 +12504,10 @@ static u32 CharacterTestPathCnx(AISYS *system, APIOBJECT *object, AIPACKET *pack
     f32 maximum;
 
     path = packet->path_info.path;
-    if (connection->last_search_checksum == path->search_checksum || path->nodes == NULL) {
+    if (connection->last_search_checksum == path->search_checksum) {
+        return 0;
+    }
+    if (path->nodes == NULL) {
         return 0;
     }
     connection->last_search_checksum = path->search_checksum;
@@ -12755,13 +12754,11 @@ static u32 CharacterTestPathCnx(AISYS *system, APIOBJECT *object, AIPACKET *pack
             if (NuVecXZDistSqr(&object->position, &first->position, &radial) <= first_radius * first_radius) {
                 path->inside_node_bits[connection->node_indices[0] / 8] |= 1 << (connection->node_indices[0] % 8);
                 packet->inside_path_node = connection->node_indices[0];
-                return 1;
             }
         } else if (local.z > length - second_radius) {
             if (NuVecXZDistSqr(&object->position, &second->position, &radial) <= second_radius * second_radius) {
                 path->inside_node_bits[connection->node_indices[1] / 8] |= 1 << (connection->node_indices[1] % 8);
                 packet->inside_path_node = connection->node_indices[1];
-                return 1;
             }
         }
         return 1;

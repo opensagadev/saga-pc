@@ -12,14 +12,9 @@
    "kind": "data"
   },
   {
-   "unit": "src/nu2api/shader_lexical.cpp",
+   "unit": "src/nu2api/shader_parser_util.cpp",
    "symbol": "__bad_alloc_Message",
    "kind": "data"
-  },
-  {
-   "unit": "src/nu2api/shader_lexical.cpp",
-   "symbol": "??2@YAPAXIPAX@Z",
-   "kind": "function"
   },
   {
    "unit": "src/nu2api/shader_parser.cpp",
@@ -317,23 +312,8 @@
    "kind": "function"
   },
   {
-   "unit": "src/nu2api/nu3d_pc_includes.cpp",
-   "symbol": "_PCGraphicsSetTextureFilter",
-   "kind": "function"
-  },
-  {
-   "unit": "src/nu2api/nu3d_pc_includes.cpp",
-   "symbol": "_PCGraphicsSetTextureAddress",
-   "kind": "function"
-  },
-  {
    "unit": "src/nu2api/VertexDeclarations.cpp",
    "symbol": "??0PC_VERTEX_DECL_ENTRY@@QAE@XZ",
-   "kind": "function"
-  },
-  {
-   "unit": "src/nu2api/shader_parser.cpp",
-   "symbol": "?AppendNode@ShaderCompilerParser@@QAEXPAUShaderParserNode@@@Z",
    "kind": "function"
   },
   {
@@ -374,16 +354,6 @@
   {
    "unit": "src/editor/edlevelall.cpp",
    "symbol": "??4VuMtx@@QAEAAU0@ABU0@@Z",
-   "kind": "function"
-  },
-  {
-   "unit": "src/nu2api/nu3d_pc_includes.cpp",
-   "symbol": "??D@YA?AUPC_GEOMETRY_BASIS_VECTOR@@ABU0@M@Z",
-   "kind": "function"
-  },
-  {
-   "unit": "src/nu2api/nu3d_pc_includes.cpp",
-   "symbol": "??H@YA?AUPC_GEOMETRY_BASIS_VECTOR@@ABU0@0@Z",
    "kind": "function"
   },
   {

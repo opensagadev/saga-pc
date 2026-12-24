@@ -71,8 +71,8 @@ COLUMNS = ("start", "end", "compiland", "inner_file", "language", "evidence", "c
 # where a retail or Mac `__FILE__` path proves it.
 AREAS = [
     (0x401000, 0x401870, "legogame", "saga\\ (project dir; Mac 1.0: saga/pcbatman.cpp)"),
-    (0x401870, 0x4eeae0, "legogame", "game library, files in alphabetical order"),
-    (0x4eeae0, 0x4fff00, "nu2api", "nu2api.saga\\nucore"),
+    (0x401870, 0x4eeaf0, "legogame", "game library, files in alphabetical order"),
+    (0x4eeaf0, 0x4fff00, "nu2api", "nu2api.saga\\nucore"),
     (0x4fff00, 0x508f30, "nu2api", "nu2api.saga\\gamelib (PS2 sibling dump: gamelib\\gcutscn.c)"),
     (0x508f30, 0x53d130, "gameapi", "gameapi.saga\\gui\\gamemenu, gameapi.saga\\ai\\aisys"),
     (0x53d130, 0x53db50, "gamelib/net", "network library (C++)"),
@@ -106,8 +106,11 @@ UNITY = {"nucore_includes", "nucore_pc_includes", "numath_includes", "nu3d_inclu
 REVIEW = {
     0x401000: dict(name="pcbatman", lang="cpp", conf="high",
                    why="retail .\\pcbatman.cpp referenced from InitOnce; Mac 1.0 saga/pcbatman.cpp"),
-    0x401810: dict(name=None, why="separate unit-start marker; Batman puts GameFog_Set in pcbatman.cpp; "
-                   "second project file before the game library, name unknown"),
+    0x401810: dict(name="win32api", conf="medium",
+                   why="separate unit-start marker; GameRestoreResources and GameReleaseResources, which the D3D "
+                   "restore and release paths call, are the counterparts of Batman's NUAPIRestoreDeviceObjects and "
+                   "NUAPIReleaseDeviceObjects in its second project file win32api.cpp; Batman puts GameFog_Set in "
+                   "pcbatman.cpp"),
     0x405d70: dict(name="batman_gameai", conf="low",
                    why="Batman batman_gameai block after batarang, no marker between; fits the alphabetical "
                    "order (batarang < batman_gameai < bolt)"),
@@ -157,6 +160,10 @@ REVIEW = {
                    "called only by shop code, so shop starts with them; shard ends with Shards_HandleLostObj"),
     0x4c11c0: dict(name="shop", join=True, why="continues 0x4c0d50"),
     0x4c8bd0: dict(name="speederchase", conf="medium", why="TCS only; Android speederchase; signal < sp < startup"),
+    0x4c88a0: dict(name="sonar", conf="medium",
+                   why="a vector-set copy and SuitBlowupCode, the sonar context move code; its .data is a bad_alloc "
+                   "pointer and one constant set; Batman legogame/sonar.cpp holds Sonar_MoveCode; signal < sonar < "
+                   "speederchase in the alphabetical game library"),
     0x4c9a40: dict(name="startup", conf="medium",
                    why="the NuPrim2D copies, the LoadPerm* helpers and the memorymanager_s::Init copy are called only "
                    "by LoadPermData, so startup starts with them"),
@@ -170,7 +177,11 @@ REVIEW = {
     0x4e5eb0: dict(name="episodeV", conf="medium",
                    why="RET marker, then AsteroidMtxSetRotateXYZ and EpisodeVVuVecMake, which only episodeV code calls; Android episodeV.c"),
     0x4e9f30: dict(name="episodeVI", conf="medium", why="no marker; Android episodeVI.c"),
-    0x4eeae0: dict(name=None, why="marker; DrawRopeCurved (Batman legoapi utilities) and Win32 imports thunks"),
+    0x4ee950: dict(name="fairgroundbad", conf="high",
+                   why="a vector-set copy, then FairgroundbadA_Init, _Update and _Draw; its .data is a bad_alloc "
+                   "pointer and one constant set; Batman legogame/fairgroundbad.cpp holds the same three functions"),
+    0x4eeae0: dict(name="fairgroundbad", join=True, why="FairgroundbadA_Draw, an empty function; continues 0x4ee950"),
+    0x4eeaf0: dict(name=None, why="marker; DrawRopeCurved (Batman legoapi utilities) and Win32 imports thunks"),
     0x4ef6e0: dict(name="nucore_includes", conf="high",
                    why="Batman nucore_includes.cpp; retail numem.c, nufile.c, numemblk.c, nupad.cpp inside"),
     0x4fe630: dict(name="nucore_pc_includes", conf="medium",
@@ -191,7 +202,16 @@ REVIEW = {
     0x543ed0: dict(name="nubridge", conf="medium", why="marker; PS2 sibling dump: gamelib\\ps2\\nubridge.c"),
     0x546fd0: dict(name="glutils", conf="medium", why="PS2 sibling dump: gamelib\\glutils.c; Android glutils.c"),
     0x547060: dict(name="listman", lang="c", conf="high", why="retail gamelib\\listman.c"),
+    0x55b180: dict(name="contexts", conf="medium",
+                   why="a lone vector-set copy whose .data (bad_alloc pointer, the LEGOCONTEXT ids, one constant "
+                   "set) sits between gizmo and characters; Batman legoapi/contexts.cpp holds only those ids"),
+    0x55b1a0: dict(name="characters", conf="high", why="second vector-set copy; pairs with the characters constant set"),
     0x56cdb0: dict(name="guidelines", conf="medium", why="marker at 0x56cd80; Android guidelines; Batman has none"),
+    0x56dfc0: dict(name="xboxlive", conf="low",
+                   why="a lone vector-set copy whose .data is only a bad_alloc pointer and one constant set, between "
+                   "tubes and cheats: a unit whose code is compiled out on PC; the name is a guess, Batman "
+                   "legoapi/xboxlive.cpp is the one legoapi file of the siblings that a PC build would empty"),
+    0x56dfe0: dict(name="cheats", conf="high", why="second vector-set copy; pairs with the cheats constant set"),
     0x5925c0: dict(name="customiser", conf="medium", why="marker; TCS only; Android customiser.c"),
     0x5950e0: dict(name="lighting", conf="medium",
                    why="a bare RET after Collection_Draw opens it; lighting code inlines PC_SPECIAL_SHADOW_LIGHT::BeginCapture "
@@ -204,6 +224,9 @@ REVIEW = {
                    why="CreditsFindType, CreditsReadColour and CreditsInitCredit are called only by "
                    "Credits_Load, so credits starts with them; pushing ends with ReleasePush"),
     0x59cd50: dict(name="credits", join=True, why="continues 0x59cb90"),
+    0x5a4390: dict(name="hub", conf="medium",
+                   why="a lone vector-set copy whose .data (bad_alloc pointer, the hub_from_* globals, one constant "
+                   "set) sits between streaks and pushblocks; Batman legoapi/hub.cpp defines those globals"),
     0x5ab2d0: dict(name="gizturret", conf="medium",
                    why="GizTurretClear and GizTurretReadAnimSetData (no Batman counterpart) are called only "
                    "by GizTurrets_Load; no marker at 0x5ab2d0 or 0x5ab3d0, so gizturret starts here"),
@@ -235,8 +258,18 @@ REVIEW = {
                    why="Batman pc/nufloat_pc.cpp is its own object; no marker here, may be part of numath_includes"),
     0x5c0310: dict(name="numaths", conf="low",
                    why="Batman pc/numaths.cpp is its own object; no marker here, may be part of numath_includes"),
+    0x60dee0: dict(name="Transporter", area="gamelib/net", lang="cpp", conf="medium",
+                   why="NuError and vector-set copy, then the NetStats constructors, NetTransportEntry, NetTransporter "
+                   "and the TTNetwork listener callbacks; Android unit Transporter.cpp for its NetTransporter members"),
+    0x60e180: dict(name="Transporter", join=True, why="continues Transporter, no vector-set copy before TtNetworkNuError"),
+    0x60e1b0: dict(name="Transporter", join=True, why="continues Transporter, no vector-set copy before TtNetworkNuError"),
     0x60ed30: dict(name=None, why="C++ members that Batman has in supportall; probably COMDAT inlines placed "
                    "with the first network object that uses them"),
+    0x60f3a0: dict(name="NetStats", area="gamelib/net", lang="cpp", conf="medium",
+                   why="vector-set copy pairing with the constant set at 0x80ec80; the NetPrim helpers, NetStatCounters "
+                   "operators and the NetStats overlays"),
+    0x60f4b0: dict(name="NetStats", join=True, why="continues NetStats, no vector-set copy before V2SessionManager"),
+    0x60f550: dict(name="NetStats", join=True, why="continues NetStats, no vector-set copy before V2SessionManager"),
     0x630d60: dict(name="nufmv_gen", area="nu2api/nufmv", conf="low",
                    why="bare-RET FmvOptionError opens it, then the Fmv overlay and poll helpers before NuFmv; Batman "
                    "nufmv/nufmv_gen.cpp; TCS spelling unknown"),
@@ -254,15 +287,25 @@ REVIEW = {
     0x6dddf0: dict(name="windows", area="nu2api/nuwin32", lang="cpp", conf="medium",
                    why="retail .\\windows.cpp from PcCreateCursorMaterial, Batman WinMain in windows.cpp; "
                    "start between 0x6ddd40 and 0x6ddec0 (no marker)"),
-    0x6de6d0: dict(name="Stubs", area="nu2api/nuwin32", lang="cpp", conf="low",
-                   why="Batman nuwin32 Stubs.cpp (NuScratch*, NuPs2*); start between 0x6de6d0 and 0x6de8c0"),
+    0x6de660: dict(name="nuwin32_empty", area="nu2api/nuwin32", lang="cpp", conf="low",
+                   why="a lone vector-set copy after CreateGameWindow whose .data is one constant set right after the "
+                   "windows set (no bad_alloc pointer): a unit whose code is compiled out on PC; no build or string "
+                   "names it, the name is descriptive"),
+    0x6de680: dict(name="Stubs", area="nu2api/nuwin32", lang="cpp", conf="low",
+                   why="Batman nuwin32 Stubs.cpp: three empty stubs, the vector-set copy at 0x6de6b0, NuPs2PadSetMotors, "
+                   "NuScratch*, vpDmaTag_RetEx with its static dmatag (0x8277f0, after the constant set at 0x827790), "
+                   "NuPs2ApplyDeadZone, up to NudxFw_GetPersistedSurface"),
+    0x6ded00: dict(name="menusettings", area="nu2api/nuwin32", lang="cpp", conf="low",
+                   why="third vector-set copy after windows.cpp; pairs with the constant set at 0x8280c0, after the "
+                   "per-language menu settings string tables; no build or string names it, the name is descriptive"),
     0x6df010: dict(name="d3dApiCalls", area="nu2api/nuwin32", lang="cpp", conf="high",
                    why="marker; retail .\\d3dApiCalls.cpp (Mac nuwin32/d3dApiCalls.cpp)"),
     0x6e1820: dict(name="d3dCore", area="nu2api/nuwin32", lang="cpp", conf="high",
                    why="marker; retail .\\d3dCore.cpp from PC_DEVICE_BACKEND_PC::CaptureScreenshot"),
     0x6e4ff0: dict(name="d3dCalls", area="nu2api/nuwin32", lang="cpp", conf="medium",
                    why="retail .\\d3dCalls.cpp at 0x6e58d0/0x6e5ab0; start from the Android split (no marker)"),
-    0x6dee30: dict(name=None, why="one Batman nucore vote (numc); separate from nucore_includes, which ends at 0x4fe640"),
+    0x6dede0: dict(name=None, why="one Batman nucore vote (numc); separate from nucore_includes, which ends at 0x4fe640; "
+                   "starts at the NuMc card queries, which Star Wars II has right before NuMcOpen"),
     0x740f00: dict(name="VirtualStackAllocator", area="gamelib/util", lang="cpp", conf="medium",
                    why="C++ class after the CRT; Batman includes VirtualStackAllocator_gen.cpp in nucore_includes"),
     0x740f60: dict(name="VirtualStackAllocator", join=True, why="continues 0x740f00"),
@@ -276,6 +319,9 @@ REVIEW = {
                    why="RET marker after the ShaderObjectKey block, and its code calls PC_SHADER_MATERIAL_FILTER::Initialize "
                    "(0x7443d0) with the full thiscall register save, so Initialize was not compiled in this unit; Batman "
                    "names both ranges ShaderObjectKey, and the HLSL builder code here is PC-only"),
+    0x74af80: dict(name="shader_parser_util", conf="low",
+                   why="descriptive name: a vector-set copy whose .data is one constant set without a bad_alloc "
+                   "pointer, then the small lexer and parser members and the shader parser header's inline copies"),
 }
 
 # ------------------------------------------------------------------ inputs

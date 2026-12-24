@@ -47,7 +47,14 @@ inline void *operator new(u32 size, VirtualStackAllocator &allocator) {
  * RTTI class names (NetStats, NetSmallStats, TTNetwork, V2SessionManager). */
 struct NetStatCounters { // size 0x10
     u32 values[4];       // 0x0
-    NetStatCounters();
+
+    NetStatCounters() {
+        values[0] = 0;
+        values[1] = 0;
+        values[2] = 0;
+        values[3] = 0;
+    }
+
     void Clear();
     NetStatCounters &KeepMax(const NetStatCounters &other);
     NetStatCounters &operator+=(const NetStatCounters &other);
@@ -246,7 +253,6 @@ struct NETMESSAGE { // size 0x10
     u32 GetReferenceCount() const;
     void SkipWrite(u32 size);
     void SkipRead(u32 size);
-    void PrependByte(const u8 &value);
 
     void Write8(const u8 &value) {
         if (data != NULL) {
@@ -345,15 +351,7 @@ struct NETMESSAGE { // size 0x10
     }
 
     /* Prepend writes go in front of the unread data (used to add headers). */
-    void Prepend16(const i16 &value) {
-        if (data != NULL) {
-            read_offset -= 2;
-            PCByteCopy(data->GetBytes() + read_offset, &value, 2);
-            if (swap_endianness) {
-                EdFileSwapEndianess16(data->GetBytes() + read_offset);
-            }
-        }
-    }
+    template <class T> void Prepend(const T &value);
 
     void Read8(u8 &value) {
         u32 offset = read_offset;

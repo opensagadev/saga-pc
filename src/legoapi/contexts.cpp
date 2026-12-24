@@ -1,0 +1,50 @@
+#include <new>
+#include "legoapi/characters/motion/contexts.h"
+#include "legoapi/core/net/netplay.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
+
+/* The character context ids; InitGameAfterConfig looks each one up by name. */
+extern "C" {
+    i32 LEGOCONTEXT_TUBE = -1;
+    i32 LEGOCONTEXT_GLIDE = -1;
+    i32 BoltBlockContext = -1;
+    i32 LEGOCONTEXT_HOLD = -1;
+    i32 LEGOCONTEXT_DROPIN = -1;
+    i32 LEGOCONTEXT_DOOMED = -1;
+    i32 LEGOCONTEXT_LEDGETERRAIN = -1;
+    i32 LEGOCONTEXT_CLIMB = -1;
+    i32 LEGOCONTEXT_HANG = -1;
+    i32 LEGOCONTEXT_JUMP = -1;
+    i32 LEGOCONTEXT_BIGJUMP = -1;
+    i32 ZipUpWallShuffleContext = -1;
+    i32 LEGOCONTEXT_COMBO = -1;
+    i32 LEGOCONTEXT_PUNCH = -1;
+    i32 LEGOCONTEXT_PUSH = -1;
+    i32 LEGOCONTEXT_PUSHSPINNER = -1;
+    i32 LEGOCONTEXT_PUSHOBSTACLE = -1;
+    i32 LEGOCONTEXT_BEENTAKENOVER = -1;
+    i32 LEGOCONTEXT_GETIN = -1;
+    i32 LEGOCONTEXT_BUILDIT = -1;
+    i32 LEGOCONTEXT_WEAPONIN = -1;
+    i32 LEGOCONTEXT_WEAPONOUT = -1;
+    i32 JumpBackFlipContext = -1;
+    i32 LEGOCONTEXT_WALLJUMPWAIT = -1;
+    i32 LEGOCONTEXT_GRAPPLE = -1;
+    i32 LEGOCONTEXT_SUPERCARRY = -1;
+    i32 LEGOCONTEXT_LAND_JUMP = -1;
+    i32 LEGOCONTEXT_LAND_JUMP2 = -1;
+    i32 LEGOCONTEXT_LAND_FLIP = -1;
+    i32 LEGOCONTEXT_LAND_COMBOJUMP = -1;
+    i32 LEGOCONTEXT_LAND_LUNGE = -1;
+    i32 LEGOCONTEXT_LAND_SLAM = -1;
+    i32 LEGOCONTEXT_LAND_SPECIAL = -1;
+    i32 ZipUpLandCombatRollContext = -1;
+    i32 LEGOCONTEXT_EATEN = -1;
+    i32 LEGOCONTEXT_SPECIALMOVE_ATTACKER = -1;
+    i32 LEGOCONTEXT_SPECIALMOVE_VICTIM = -1;
+    i32 LEGOCONTEXT_BUCK = -1;
+    i32 LEGOCONTEXT_WHIP = -1;
+    i32 LegoContextNetWait = -1;
+}

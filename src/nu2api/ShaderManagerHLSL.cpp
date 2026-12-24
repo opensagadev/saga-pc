@@ -38,9 +38,7 @@ void ShaderManagerHLSL::BuildPrecompiledShader(PC_SHADER_LAYER_WORD layers, cons
         index = shader->GetMarker();
         shader->ShaderUnInit();
     } else {
-        i32 free_index;
-        shader = AllocateSlot(&free_index);
-        index = free_index;
+        shader = AllocateSlot(&index);
     }
     PCShaderObjectInitHLSLPc(shader, &key, index, vertex_text, vertex_length, pixel_text, pixel_length, compiler->dictionary.profile);
 }

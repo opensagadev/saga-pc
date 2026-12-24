@@ -32,6 +32,7 @@
 #include <stdio.h>
 #include <float.h>
 #include "legoapi/legoapi_types.h"
+#include "nu2api/nu3d/nuprimcs.h"
 #include "nu2api/nu3d/nuprim.h"
 #include "nu2api/nufile/nufpar.h"
 #include "nu2api/nustencilshadows_PC.h"

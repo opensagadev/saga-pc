@@ -94,7 +94,12 @@ since the code-mapping pass also record why, in
 
 Runtime and SDK library functions are named by `tools/mapping/libmatch.py` and recorded
 in [`library-objects.json`](../../config/library-objects.json); they are not repeated in
-the ledger. Rows older than the ledger carry no recorded evidence (most come
+the ledger. An address-name row, or a row named after a runtime function that nothing
+defines, does not keep libmatch out: when a runtime function is proven there, the row takes
+its name and extent (`_printf` had held the `_printf_l` family after it), an address name
+inside it becomes the member's public label there without an extent (`_sqrt` in `__CIsqrt`),
+and its ledger row goes. Code before a MASM member's first procedure (`strchr.asm`'s exit
+path before `_strchr`) is named after the segment-start symbol, `libcmt#00601:$$000000`. Rows older than the ledger carry no recorded evidence (most come
 from reference symbol data).
 
 **Address names.** A function whose extent is known but whose name is not gets
