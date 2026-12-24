@@ -646,9 +646,9 @@ void InitShop(WORLDINFO *world) {
     }
     SHOPCUTCOUNT = CutScenePlayCount;
     for (i = 0; i < SHOPCUTCOUNT && i < 128; ++i) {
-        CutItems[i].price = 0;
-        CutItems[i].item_id = (u16)i;
         CutItems[i].type = SHOP_SHELF_CUTSCENES;
+        CutItems[i].item_id = (u16)i;
+        CutItems[i].price = 0;
         CutItems[i].special = TopShelf[5].special;
         CutItems[i].unlocked = 0;
     }
