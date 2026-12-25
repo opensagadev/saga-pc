@@ -26,7 +26,7 @@ i32 SoundQueue::FormatDiffers(const WAVEFORMATEX *format) {
     return wave_format.nChannels != format->nChannels;
 }
 
-extern "C" extern const IID PCSoundBuffer8IID = {0x6825a449, 0x7524, 0x4d82, {0x92, 0xf, 0x50, 0xe3, 0x6a, 0xb3, 0xab, 0x1e}};
+extern "C" const IID PCSoundBuffer8IID = {0x6825a449, 0x7524, 0x4d82, {0x92, 0xf, 0x50, 0xe3, 0x6a, 0xb3, 0xab, 0x1e}};
 
 i32 SoundQueue::SetFormat(const WAVEFORMATEX *format) {
     if (volume_sink != NULL) {

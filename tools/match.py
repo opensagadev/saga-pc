@@ -819,7 +819,7 @@ def refresh(path=None):
             raise ValueError("Typed data members changed: run tools/match.py --update")
         result["data_member_proof"] = repository_paths(proof)
     layout = linkorder.layout_progress(report["functions"])
-    if layout.items() - report["progress"].items():
+    if any(report["progress"].get(field) != value for field, value in layout.items()):
         report["progress"].update(layout)
         write_committed(ROOT / "matching.json", report)
         update_badge(report["progress"])
