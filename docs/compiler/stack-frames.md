@@ -50,6 +50,9 @@ source:
   `Trace("...", a_f, b_f)` in front of `a, b, a, b` gives the sequence `b, a, a, b, a, b`
   (`PostBlur7x7Low`, with an empty variadic `static inline` function; an unused local, an empty
   two-parameter inline function and a dead statement under a zero flag do not act).
+  Such a call does not move register priorities: integer variables, fields and sums as its arguments
+  leave every candidate where it was (`HothBattleE_Panel`, `CustomiserDrawNameEditor`,
+  `NuDisplayListRndrSpecial`). With a pointer or an array as an argument the call is no longer deleted.
 - **A parameter's home slot.** Retail without a frame, writing a local into `[esp+4+4k]` where ours has
   `push ecx` and a slot of its own: the original read parameter `k` before any branch, typically
   `T *typed = (T *)param;` at the top (`edpartChangeDebrisPerSec`, `cbPtlChangeCutOff`). A frame 4 bytes
