@@ -866,18 +866,30 @@ static void CustomiserDrawNameEditor(CUSTOMISER_CONFIG *customiser) {
         side = side == 0;
     }
     for (index = 0; index < active_count; ++index, ++side) {
-        const i32 red = side == 0 ? 0 : 127;
-        const i32 green = side == 0 ? 191 : 255;
-        const i32 blue = side == 0 ? 255 : 0;
+        i32 red;
+        i32 green;
+        i32 blue;
         f32 x;
         f32 alpha;
         i32 icon;
+        if (side == 0) {
+            red = 0;
+            green = 191;
+            blue = 255;
+        } else {
+            red = 127;
+            green = 255;
+            blue = 0;
+        }
         if (CustomiseMode[side] == 1) {
             char letter[2];
             f32 gap = CustomiseNameGap;
             i32 length;
             i32 column;
             letter[1] = 0;
+            i32 old_red = red;
+            i32 old_green = green;
+            i32 old_blue = blue;
             if (Game.options_save.widescreen != 0) {
                 gap = (f32)(gap * 0.800000011920929);
             }
@@ -892,40 +904,41 @@ static void CustomiserDrawNameEditor(CUSTOMISER_CONFIG *customiser) {
             }
             for (column = 0; column < 15; ++column) {
                 f32 scale;
-                i32 letter_red;
-                i32 letter_green;
-                i32 letter_blue;
                 if (column == CustomiseNameX[side]) {
-                    const i32 colour = menu_flash == 0 ? 255 : 191;
                     letter[0] = CustomiseLetter[CustomiseNameY[side]];
+                    const i32 colour = menu_flash == 0 ? 255 : 191;
                     Text3D((char *)InitAsciiUp, x, (f32)(CustomiseNameArrowOffset - (f64)0.65f), 1.0f, CustomiseNameArrowScale,
                            CustomiseNameArrowScale, CustomiseNameArrowScale, 0, colour, colour, colour);
                     Text3D((char *)TagAsciiDown, x, (f32)(-(f64)0.65f - CustomiseNameArrowOffset), 1.0f, CustomiseNameArrowScale,
                            CustomiseNameArrowScale, CustomiseNameArrowScale, 0, colour, colour, colour);
                     scale = CustomiseNameLetterBlipScale[side];
-                    letter_red = letter_blue = 255;
-                    letter_green = menu_flash == 0 ? 255 : 0;
+                    red = 255;
+                    green = menu_flash == 0 ? 255 : 0;
+                    blue = 255;
                 } else {
                     letter[0] = Game.customiser_start[side].name[column];
                     if (column > CustomiseNameX[side] && column >= length && letter[0] == ' ') {
                         letter[0] = '.';
                     }
                     scale = 1.0f;
-                    letter_red = red;
-                    letter_green = green;
-                    letter_blue = blue;
+                    red = old_red;
+                    green = old_green;
+                    blue = old_blue;
                 }
-                Text3D(letter, x, -0.65f, 1.0f, scale * CustomiseNameLetterScale, (f32)(scale * 0.5), 0.5f, 0, letter_red, letter_green,
-                       letter_blue);
+                Text3D(letter, x, -0.65f, 1.0f, scale * CustomiseNameLetterScale, (f32)(scale * 0.5), 0.5f, 0, red, green, blue);
                 if (column == 0) {
                     Text3D("[", (x - gap) + CustomiseNameBracketOffsetX, (f32)(CustomiseNameBracketOffsetY - (f64)0.65f), 1.0f, 0.5f, 0.6f,
-                           0.5f, 0, red, green, blue);
+                           0.5f, 0, old_red, old_green, old_blue);
                 } else if (column == 14) {
                     Text3D("]", (x + gap) - CustomiseNameBracketOffsetX, (f32)(CustomiseNameBracketOffsetY - (f64)0.65f), 1.0f, 0.5f, 0.6f,
-                           0.5f, 0, red, green, blue);
+                           0.5f, 0, old_red, old_green, old_blue);
                 }
                 x += gap;
             }
+        } else if (CustomiseMode[side] == 2) {
+            GameObj_GetName(customiser->character_ids[side], NULL, name);
+            SmartTextEx(name, CustomiseScreenPos[side].x, -0.65f, 1.0f, 0.5f, 0.5f, 0.5f, 0, red, green, blue, 0.75f, 2, NULL, 0,
+                        (i32)(CustomiseNameAlpha * 128.0));
         } else {
             GameObj_GetName(customiser->character_ids[side], NULL, name);
             SmartTextEx(name, CustomiseScreenPos[side].x, -0.65f, 1.0f, 0.5f, 0.5f, 0.5f, 0, red, green, blue, 0.75f, 2, NULL, 0,

@@ -341,6 +341,17 @@ count of references; each time one statement had another form, and the swap was 
   arm, live through everything) and gets no register when four values are live across the calls. In
   ours the copies had cut it into constant pieces, and the piece with the initial zero took a free
   register in the first blocks (`xor esi, esi` at the entry, `lea eax, [esi+1]`).
+- **Values set in registers, stored to slots one block later and read from the slots inside a loop**
+  (`CustomiserDrawNameEditor`). Retail sets `red`, `green`, `blue` in the two arms of an if/else in `ESI`,
+  `EBP`, `EBX`, pushes them from the registers in one branch, and in the other stores all three in source
+  order in the first block, then reads the slots in the loop. Ours wrote the constants to the slots in one
+  arm or stored before the branch. The stores are the definitions of saved copies (`i32 old_red = red;`
+  ...) and the loop assigns the variables themselves (`red = 255;` in one arm, `red = old_red;` in the
+  other) before the shared call. A copy whose source is assigned again while the copy is live is not
+  propagated, so the copies are candidates of their own that get no register, and the original variables
+  have short lifetimes that take the registers. A plain copy of a variable that is never assigned again is
+  propagated away and changes nothing. The allocator's split of one long-lived variable never gives this
+  picture: its store goes to the block where the arms join.
 - **A pointer stepped in the `for` header against one taken from the index in the body**
   (`Action_SetOpponent`). `candidate = Obj; for (i = 0; i < HIGHGAMEOBJECT; i++, candidate++)` loads
   `Obj` in front of the loop guard and makes the bound a variable with a higher priority than the
