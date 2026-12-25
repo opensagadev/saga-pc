@@ -4106,8 +4106,13 @@ void PC_INPUT_RUNTIME::AssignBinding(i32 action, i32 port, i32 kind, i32 value, 
         return;
     }
     if (simple && (value == 6 || value == 7)) {
-        bindings[action].value = (u16)value;
-        bindings[action].kind = (u8)kind;
+        if (active == 2) {
+            bindings[action].value = (u16)value;
+            bindings[action].kind = (u8)kind;
+        } else {
+            bindings[action].value = (u16)value;
+            bindings[action].kind = (u8)kind;
+        }
         return;
     }
     if (active == 2 || active == 1) {

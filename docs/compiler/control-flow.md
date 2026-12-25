@@ -332,6 +332,13 @@ one only at the very end.
   | the function's own exit: one `return` behind an enclosing `if`, registers pushed at entry | the **first** arm's | second arm = its head behind the `ret`, `jmp` back |
   | a pop block made by shrink wrapping: an early guard with a `return` of its own in front, registers pushed late | the **second** arm's | first arm = its head, `jmp` forward over the second head; the same bytes as an assignment in both arms and one test |
 
+- Arms that are equal as a whole leave nothing of the test in the code, but both copies and the test
+  are there during register allocation: each copy's references count for the priorities of its variables,
+  and the tested variable gets one more reference. `PC_INPUT_RUNTIME::AssignBinding`: the two stores of the
+  simple-device exit written in both arms of `if (active == 2)` raise the last web of `value` from -25 to
+  -19, level with the command cursor and the `value` web of the full-axis loop, which gives retail's
+  registers there (cursor in memory, `action` reloaded into ECX); `active` then also gets `bank`'s home
+  in front of the `this + action * 6` temporary. A test with `else if` in place of `else` does not do it.
 - Because the copies exist until after register allocation, the operand order can differ from the
   one-test form: here `packet->owner->object_id` is loaded before `opponent->object_id` in each copy
   and after it when the test is written once (measured, not explained).
