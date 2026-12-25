@@ -84,19 +84,20 @@ def is_padding(data):
     return bool(data)
 
 
-def padding_runs(functions, target, read, externals=()):
+def padding_runs(functions, target, read, externals=(), data=()):
     """Alignment padding between two mapped extents of the original .text.
 
     A run qualifies when it is shorter than the alignment, ends on an aligned
     address where the next mapped extent starts, and holds only fillers. It is
-    exact when every function ending where it starts is exact: the compiler and
-    linker emit this fill deterministically after that function. Padding after
+    exact when every extent ending where it starts is exact: the compiler and
+    linker emit this fill deterministically after it. Extents are functions,
+    import thunks and the data stored in .text (the DirectInput tables). Padding after
     import glue is classified but never exact; such a run carries "glue".
     """
     start, total = number(target["text_va"]), number(target["text_size"])
     extents = []
-    for row in functions:
-        if row.get("target_size"):
+    for row in [*functions, *data]:
+        if row.get("target_size") and start <= number(row["address"]) < start + total:
             extents.append((number(row["address"]), row["target_size"], bool(row["exact_match"]), False))
     for row in externals:
         if row["kind"] == "import thunk":
@@ -1035,7 +1036,7 @@ def main():
     if code_components:
         result["code_components"] = code_components
     if not args.function:
-        padding = padding_runs(functions, target, pe.read_va, externals.values())
+        padding = padding_runs(functions, target, pe.read_va, externals.values(), data)
         result["progress"] = progress(functions, target, padding, data, externals.values())
         result["text_coverage"] = text_coverage(functions, target, externals.values(), padding, data)
         result["progress"].update(objdiff_progress(report, functions))

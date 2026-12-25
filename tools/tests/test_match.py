@@ -392,6 +392,15 @@ class PaddingTests(unittest.TestCase):
         self.assertEqual(match.padding_runs(rows, self.target, self.reader(image)),
                          [{"address": 0x40100c, "size": 4, "exact": False}])
 
+    def test_fill_before_data_in_text_is_padding_and_data_elsewhere_is_ignored(self):
+        image = bytearray(b"\xcc" * 0x1000)
+        thunk = {"kind": "import thunk", "address": "0x401006", "size": 6}
+        table = self.row(0x401010, 28)
+        runs = match.padding_runs([], self.target, self.reader(image), [thunk], [table, self.row(0x501000, 4)])
+        self.assertEqual(runs, [{"address": 0x40100c, "size": 4, "exact": False, "glue": True}])
+        runs = match.padding_runs([self.row(0x401030, 4)], self.target, self.reader(image), (), [table])
+        self.assertEqual(runs, [{"address": 0x40102c, "size": 4, "exact": True}])
+
     def test_fillers_must_be_whole(self):
         self.assertTrue(match.is_padding(b"\xcc\x8b\xff\x8d\xa4\x24\x00\x00\x00\x00"))
         self.assertFalse(match.is_padding(b"\x8d\x49"))

@@ -49,7 +49,7 @@ String literal rows (`??_C@`) get their size from the name: the MSVC literal nam
 CRC of the bytes, and the size is checked against retail.
 
 The mapped numbers count alignment fill that a rule proves, the way the exact badge does. In `.text`:
-int3/nop filler between two known extents that is shorter than the alignment of the start it ends on, at
+int3/nop filler between two known extents (code, import thunks or data stored there) that is shorter than the alignment of the start it ends on, at
 most 16 (`match.pads_to`: functions start on 16-byte boundaries, runtime assembler and import thunks on
 smaller ones; `match.padding_runs`). In file-backed data: fewer than 4 zero bytes between two known extents,
 ending where the next one starts on a 4-byte boundary (`match.data_padding_runs`). The symbol-only numbers
