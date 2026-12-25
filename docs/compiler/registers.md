@@ -663,6 +663,12 @@ Natural changes that move a value between the kinds or add or remove a turn:
   the button mask of its skip test takes `EAX` only when `CutScene_IsSkippable` has a `return 0;` inside
   its condition as well as behind it. The helper's own copy decides between the forms: its last condition
   must join another failing path, or its tests fold as well and the copy gets shorter.
+- a test of a parameter written twice in a row (`if (c) { A } else { B }` and again `if (c) { C } else { D }`)
+  compiles to one branch with the arms joined, but the second compare still takes its turn where the first
+  arm ends. Retail then has every scratch register of the `else` arm one step on, with no instruction
+  between the arms to show for it. `FmvOpen`: the first `if (render_to_texture != 0)` sets up the target
+  and the sizes, the second one the position and the scales. One `if` with both parts in each arm, a
+  result variable, and a second test of the target pointer instead all lack the turn.
 
 ## Base and index order in an address (U1)
 
