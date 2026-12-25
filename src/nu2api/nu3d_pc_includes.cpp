@@ -8664,6 +8664,11 @@ void NuSpeedBlurFilter::render() {
 
 extern "C" {
 
+    // MATCH-EXCEPTION: the original expands an empty call with five parameters ahead of the first weighted sum of
+    // PcInitializeGeometryBasis, in code that compiles to nothing; a debug print is assumed, with its name and arguments
+    static void PcGeometryBasisTrace(const char *text, u32 index, f32 x, f32 y, f32 z) {
+    }
+
     u8 PcInitializeGeometryBasis(PC_GEOMETRY_BASIS_SOURCE *source, NUMTX *palette, PC_GEOMETRY_MORPH_WEIGHTS *morph) {
         NUMTX identity;
         i32 morph_count;
@@ -8689,21 +8694,21 @@ extern "C" {
             for (i32 j = 0; j < morph_count; ++j) {
                 NUVEC delta;
                 VuVec *target = source->morph_deltas[j].vectors;
-                f32 weight = morph->weight_words[j + 2];
-                NuVecScale(&delta, &target[i].xyz, weight);
+                NuVecScale(&delta, &target[i].xyz, morph->weight_words[j + 2]);
                 NuVecAdd(&point.xyz, &point.xyz, &delta);
             }
+            VuVec t0;
+            VuVec t1;
+            VuVec t2;
             NUMTX *matrices[3];
             matrices[0] = input->bones[0] < 0xff ? &palette[input->bones[0]] : &identity;
             matrices[1] = input->bones[1] < 0xff ? &palette[input->bones[1]] : &identity;
             matrices[2] = input->bones[2] < 0xff ? &palette[input->bones[2]] : &identity;
             const VuVec *rows = input->rows;
-            VuVec t0;
-            VuVec t1;
-            VuVec t2;
             NuVecMtxTransform(&t0.xyz, &point.xyz, matrices[0]);
             NuVecMtxTransform(&t1.xyz, &point.xyz, matrices[1]);
             NuVecMtxTransform(&t2.xyz, &point.xyz, matrices[2]);
+            PcGeometryBasisTrace("record %d weights %f %f %f", i, input->weights.x, input->weights.y, input->weights.z);
             PcGeometryTransforms[i].rows[0].NUVEC4::operator=(t0 * input->weights.x + t1 * input->weights.y + t2 * input->weights.z);
             fun_005f76a0(t0, rows[1], *matrices[0]);
             fun_005f76a0(t1, rows[1], *matrices[1]);
