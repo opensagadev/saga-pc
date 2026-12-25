@@ -3618,6 +3618,9 @@ extern "C" void PostShadowComputeClippingPlanes(const NUMTX *matrix, bool zero_n
                          VuVec(1.0f, 1.0f, 1.0f, 1.0f),   VuVec(1.0f, -1.0f, 1.0f, 1.0f)};
     const VuVec *source = zero_near ? positive : symmetric;
     VuVec corners[8];
+    // MATCH-EXCEPTION: the original default-constructs three VuVec arrays before this loop; what the other two held is unknown.
+    VuVec unknown_a[2];
+    VuVec unknown_b[2];
     for (i32 i = 0; i < 8; ++i) {
         VisibilityTransformFour(&corners[i], &source[i].xyz, matrix);
         Nu3dIncludesVecScale(corners[i].xyz, corners[i].xyz, 1.0f / corners[i].w);
