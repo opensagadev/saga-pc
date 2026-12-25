@@ -1,7 +1,7 @@
 # saga-pc
 
 <!-- matching-badge -->
-<img src="docs/badges/fuzzy-code-match.svg" alt="fuzzy match: 99.575%" width="194" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 99.176%" width="194" height="28"><!-- /matching-badge --> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/saga-pc/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/saga-pc/actions/workflows/build.yml)
+<img src="docs/badges/fuzzy-code-match.svg" alt="fuzzy match: 99.575%" width="194" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 99.246%" width="194" height="28"><!-- /matching-badge --> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/saga-pc/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/saga-pc/actions/workflows/build.yml)
 
 <!-- mapping-badge -->
 <details>
@@ -9,7 +9,7 @@
 
 - **Fuzzy match**: how much of all the code lines up with the original, by size. A function that differs still counts for the part that matches.
 - **Exact match**: how much of the code, by size, sits in functions that are byte-identical (linked libraries included). One differing instruction makes its whole function count as not exact.
-- By count, **14,185 of 14,196 game functions** (99.92%) are byte-identical; 11 still differ. The 1,611 functions of linked libraries are not counted.
+- By count, **14,186 of 14,196 game functions** (99.92%) are byte-identical; 10 still differ. The 1,611 functions of linked libraries are not counted.
 - Identified: **99.99%** of the code (99.78% of it by size under real names; 442 small functions are still `fun_XXXXXXXX`), **98.99%** of the data stored in the executable (98.40% reproduced byte for byte) and **99.97%** of the zero-filled storage.
 - What each number counts exactly, and every byte not yet covered: [docs/mapping/status.md](docs/mapping/status.md).
 
