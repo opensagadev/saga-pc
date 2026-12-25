@@ -184,6 +184,7 @@ profile data, `FgWeightFlowGraph` only by the inliner and the x87 stack mapping,
 | the shape of the second row with three tests, the return block behind the third, in a function whose registers are pushed after an earlier guard (shrink wrapping) | here separate guards `if (a) return 0; if (b) return 0; if (c) return 0;` give it too (`PcRegisterDynamicGeometry`; the `else if` chain compiles the same, `\|\|` puts the block at the end) |
 | an arm of one `if` laid out between the parts of another arm: test of a mode flag, a toggle with threaded copies, the other mode's body, the rest | a separate `if (!mode && key) { toggle }` in front of the `if (mode) ... else ...` chain, not the toggle nested in the `else` arm (`edanimDoInput`: the sound toggle beside the particle toggle) |
 | the failure block (error call, `return NULL` tail) in the middle of the function, right behind the first unconditional `jmp` of the main body, reached by one forward `je` | the pointer was set in both arms and tested again, failure arm first: `if (arena != NULL) { header = ...; } else { header = NULL; } if (header == NULL) { fail; } else { body; return header; }`. The second test is threaded away; the pull-up then moves the start of the body in front of the failure block (`NuDatOpenEx`) |
+| an arm that sets a pointer to an address jumps past the `test eax, eax` of a NULL fallback behind the `if` chain, where ours jumps to the test (one byte of a short jump, which a listing with jump targets left out does not show) | the fallback belongs to the other arm only: `if (a) { p = &x; } else { p = NULL; if (b) { p = f(); } if (p == NULL) { p = &y; } }`. With `p = NULL;` in front of the whole chain and the test behind it VC8 does not thread the address arm (`MoveGameCamera`, exact) |
 | the function's exit (pops, `ret`) stands in the middle, right behind a search loop's last test and the store of its counter, and the last arm of the function has a copied epilogue of its own | the loop leaves by a closing test inside the body, not by the loop condition: `i = 0; while (1) { if (match) { work; break; } i++; if (i >= n) { break; } }`. The way out is then a conditional jump to the exit; the counter's store gets a block of its own in front of the exit and is pulled up behind the loop together with it (`Stage5_Alt_Update`; with `for (i = 0; i < n; i++)` the last arm falls into the exit) |
 | an early test jumps to the closing clamp instead of to the `ret`, and every ending `case` of a script loop runs into the same clamp | the loop stands in an `if` and runs on a flag: `if (wait <= 0) { done = 0; do { switch (...) { ... done = 1; break; } } while (done == 0); } if (wait < 0) wait = 0;`, no `return` in the cases (`NuTexAnimEnvProc`) |
 | the `else` arm lies far below and its last store is a `jmp` back into the last store of the `if` arm's inner `if` | that inner `if` stood once behind the whole `if`/`else`; the `else` arm had already cleared its flag, so VC8 threads the second test away (`UpdateSaveSlots`) |
@@ -331,6 +332,13 @@ one only at the very end.
   | the function's own exit: one `return` behind an enclosing `if`, registers pushed at entry | the **first** arm's | second arm = its head behind the `ret`, `jmp` back |
   | a pop block made by shrink wrapping: an early guard with a `return` of its own in front, registers pushed late | the **second** arm's | first arm = its head, `jmp` forward over the second head; the same bytes as an assignment in both arms and one test |
 
+- Arms that are equal as a whole leave nothing of the test in the code, but both copies and the test
+  are there during register allocation: each copy's references count for the priorities of its variables,
+  and the tested variable gets one more reference. `PC_INPUT_RUNTIME::AssignBinding`: the two stores of the
+  simple-device exit written in both arms of `if (active == 2)` raise the last web of `value` from -25 to
+  -19, level with the command cursor and the `value` web of the full-axis loop, which gives retail's
+  registers there (cursor in memory, `action` reloaded into ECX); `active` then also gets `bank`'s home
+  in front of the `this + action * 6` temporary. A test with `else if` in place of `else` does not do it.
 - Because the copies exist until after register allocation, the operand order can differ from the
   one-test form: here `packet->owner->object_id` is loaded before `opponent->object_id` in each copy
   and after it when the test is written once (measured, not explained).
@@ -635,12 +643,15 @@ A rotated loop has one bottom test. Two backward `jmp top` come from an **unrota
 - **A label padded to 16 bytes (`lea esp, [esp]`, `lea ecx, [ecx]`) that no backward jump reaches** marks a loop
   the optimiser removed late. A loop under `if (swap && size > 1)` with `size` a local constant 1 leaves such a pad
   in `ObjectCall`; an empty loop, `do { } while (0)`, `for (;;) { ...; break; }` and a one-trip loop leave none.
+  The guard has to be a local that is not `const`: `i32 flag = 0; if (flag != 0) { for (...) { } }` leaves the
+  pad in `MakeFreePlayModelList`, while a literal, a `const` local and an empty table are folded before the
+  loop gets its label. What the dead block holds still shifts the numbers of later functions of the unit.
   Whether a loop label is padded also depends on its address (`AlignmentWins`, read from c2.dll). With more than 8
   bytes used in the 16-byte line it always is. With fewer, only when less than three whole instructions of the loop
   still fit in the line. So a missing pad, or one more, can be the consequence of another order of the first
   instructions: `Hub_DrawFreePlaySelect` differs in the order of its loop-top loads, `fldz` first fits three, and
   the 13-byte pad (`jmp` over two `lea esp, [esp]`) is not a block of the source. Open: the end of
-  `Prepend<u8>` in `ObjectCall` and `ObjectOwnerCall`, the second lost-temple test in `MakeFreePlayModelList`.
+  `Prepend<u8>` in `ObjectCall` and `ObjectOwnerCall`.
 - Both back edges jumping to the same loop top with no second loop header is one loop that returns from
   inside, not two nested `do while` loops (`NuQFntFindGlyphStart32` and its three siblings, which also
   made their callers exact).

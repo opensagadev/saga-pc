@@ -1,3 +1,4 @@
+#include <new>
 #include "gameapi/edptl.h"
 #include "globals.h"
 #include "legoapi/ai/game/lsw_hub_ai.h"

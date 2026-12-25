@@ -750,58 +750,8 @@ extern "C" {
     PC_POST_DATA_PORT<PC_POST_BUFFER_PROXY *> PostLocalPortMainNormalBuffer;
     PC_POST_DATA_PORT<PC_POST_BUFFER_PROXY *> PostLocalPortMainDepthBuffer;
     PC_POST_DATA_PORT<PC_POST_BUFFER_PROXY *> PostLocalPortMotionVelocityBuffer;
-    u8 PostBloomAttachPending = 1;
     u8 OcclusionBitArray[0x320] = {0};
 }
-extern "C" PC_DISPLAY_ITEM_HANDLER PCDisplayShadowItemHandlers[49] = {NuDisplayListShadowMaterial,
-                                                                      NULL,
-                                                                      NuDisplayListDrawGeometry,
-                                                                      NuDisplayListShadowTransform,
-                                                                      NULL,
-                                                                      NULL,
-                                                                      NULL,
-                                                                      NULL,
-                                                                      NULL,
-                                                                      NULL,
-                                                                      NULL,
-                                                                      NuDisplayListDrawGeometry,
-                                                                      NuDisplayListShadowTransformTranspose,
-                                                                      NULL,
-                                                                      NULL,
-                                                                      NULL,
-                                                                      NULL,
-                                                                      NULL,
-                                                                      NULL,
-                                                                      NULL,
-                                                                      NULL,
-                                                                      NULL,
-                                                                      NULL,
-                                                                      NULL,
-                                                                      NuDisplayListDrawGeometry,
-                                                                      NuDisplayListSkinPalette,
-                                                                      NULL,
-                                                                      NULL,
-                                                                      NULL,
-                                                                      NULL,
-                                                                      NULL,
-                                                                      NULL,
-                                                                      NULL,
-                                                                      NULL,
-                                                                      NULL,
-                                                                      NULL,
-                                                                      NULL,
-                                                                      NULL,
-                                                                      NULL,
-                                                                      NULL,
-                                                                      NULL,
-                                                                      NuDisplayListVertexGroups,
-                                                                      NuDisplayListVertexOffsets,
-                                                                      NULL,
-                                                                      NULL,
-                                                                      NULL,
-                                                                      NULL,
-                                                                      NULL,
-                                                                      NULL};
 extern "C" {
     static i32 Ledges_Load(WORLDINFO *world_info, void *) {
         WORLDINFO *world = world_info;
@@ -962,6 +912,13 @@ static inline void OccluderVertexSet(NUVEC4 *vertex, f32 x, f32 y, f32 z, f32 w)
     vertex->y = y;
     vertex->z = z;
     vertex->w = w;
+}
+
+static void Nu3dIncludesVec4SetOrigin(NUVEC4 &origin) {
+    origin.x = 0.0f;
+    origin.y = 0.0f;
+    origin.z = 0.0f;
+    origin.w = 1.0f;
 }
 
 static void Nu3dIncludesVecScale(NUVEC &product, const NUVEC &v, f32 scale) {
@@ -1186,6 +1143,14 @@ extern "C" {
         out->z = (point->x * matrix->m02) + (point->y * matrix->m12) + (point->z * matrix->m22) + matrix->m32;
         out->w = (point->x * matrix->m03) + (point->y * matrix->m13) + (point->z * matrix->m23) + matrix->m33;
     }
+}
+
+static void Nu3dIncludesVecMtxRotate(NUVEC *result, const NUVEC *v, const NUMTX *matrix) {
+    f32 x = matrix->m00 * v->x + matrix->m10 * v->y + matrix->m20 * v->z;
+    f32 y = matrix->m01 * v->x + matrix->m11 * v->y + matrix->m21 * v->z;
+    result->z = matrix->m02 * v->x + matrix->m12 * v->y + matrix->m22 * v->z;
+    result->x = x;
+    result->y = y;
 }
 
 inline VuVec VuVec::operator*(f32 scale) const {
@@ -3653,6 +3618,9 @@ extern "C" void PostShadowComputeClippingPlanes(const NUMTX *matrix, bool zero_n
                          VuVec(1.0f, 1.0f, 1.0f, 1.0f),   VuVec(1.0f, -1.0f, 1.0f, 1.0f)};
     const VuVec *source = zero_near ? positive : symmetric;
     VuVec corners[8];
+    // MATCH-EXCEPTION: the original default-constructs three VuVec arrays before this loop; what the other two held is unknown.
+    VuVec unknown_a[2];
+    VuVec unknown_b[2];
     for (i32 i = 0; i < 8; ++i) {
         VisibilityTransformFour(&corners[i], &source[i].xyz, matrix);
         Nu3dIncludesVecScale(corners[i].xyz, corners[i].xyz, 1.0f / corners[i].w);
@@ -3954,6 +3922,10 @@ void NuDeferredFilterGen::destroyTextureResources() {
         PCGraphicsDestroyRenderTexture(textures[i]);
         textures[i] = NULL;
     }
+}
+
+/* Uncalled and empty in this build; the name is a guess from its place and its one argument. */
+void NuDeferredFilterGen::RemoveDynamicLight(NuDynamicLight *light) {
 }
 
 extern "C" {
@@ -14504,11 +14476,7 @@ extern "C" {
         absolute.rows[0].z = Nu3dIncludesFabs(draw_matrix.m02);
         NuVec4AbsPrivate(&absolute.rows[1], &draw_matrix.rows[1]);
         NuVec4AbsPrivate(&absolute.rows[2], &draw_matrix.rows[2]);
-        f32 extent_x = absolute.rows[0].x * extent.x + absolute.rows[1].x * extent.y + absolute.rows[2].x * extent.z;
-        f32 extent_y = absolute.rows[0].y * extent.x + absolute.rows[1].y * extent.y + absolute.rows[2].y * extent.z;
-        extent.z = absolute.rows[0].z * extent.x + absolute.rows[1].z * extent.y + absolute.rows[2].z * extent.z;
-        extent.x = extent_x;
-        extent.y = extent_y;
+        Nu3dIncludesVecMtxRotate(&extent.xyz, &extent.xyz, &absolute);
         NuVecMtxTransform(&center.xyz, &center.xyz, &draw_matrix);
         center.w = NuFsqrt(extent.x + extent.y + extent.z);
         if ((display_scene->render_flags & 0x4000) != 0) {
@@ -16646,7 +16614,7 @@ extern "C" {
             if (texture == NULL || texture->ref_count < 0) {
                 continue;
             }
-            if (Nu3dIncludesChecksumEqual(texture->checksum, scene->textures[tid & 0x3fff]->checksum) &&
+            if (Nu3dIncludesChecksumEqual(texture->checksum.bytes, scene->textures[tid & 0x3fff]->checksum.bytes) &&
                 (u32)NuTextureLoadOrderPC[index] > latest) {
                 resolved = index + 1;
                 latest = NuTextureLoadOrderPC[index];
@@ -20593,8 +20561,6 @@ PC_GLOBAL_LIGHTING_STATE PCGlobalLightingState = {0};
 i32 NuCameraClipScissorToViewport = 0;
 i32 NuCameraPreviousClipScissorToViewport = 0;
 i32 NuCameraOrthographic = 0;
-i32 NuCameraScissorWidth = 0x1000;
-i32 NuCameraScissorHeight = 0x1000;
 
 void NuCameraSetEx(NUCAMERA *camera, i32 fast) {
     global_camera = *camera;
@@ -21185,10 +21151,11 @@ extern "C" {
                 resolved = NuTexGetUnresolvedTextureTIDPS();
                 NuTexAddReference(resolved);
                 texture = scene->textures[tid & 0x3fff];
-                PCSpecialEmptyHandler(texture->checksum[0], texture->checksum[1], texture->checksum[2], texture->checksum[3],
-                                      texture->checksum[4], texture->checksum[5], texture->checksum[6], texture->checksum[7],
-                                      texture->checksum[8], texture->checksum[9], texture->checksum[10], texture->checksum[11],
-                                      texture->checksum[12], texture->checksum[13], texture->checksum[14], texture->checksum[15]);
+                PCSpecialEmptyHandler(
+                    texture->checksum.bytes[0], texture->checksum.bytes[1], texture->checksum.bytes[2], texture->checksum.bytes[3],
+                    texture->checksum.bytes[4], texture->checksum.bytes[5], texture->checksum.bytes[6], texture->checksum.bytes[7],
+                    texture->checksum.bytes[8], texture->checksum.bytes[9], texture->checksum.bytes[10], texture->checksum.bytes[11],
+                    texture->checksum.bytes[12], texture->checksum.bytes[13], texture->checksum.bytes[14], texture->checksum.bytes[15]);
             }
             return resolved;
         }
@@ -21239,7 +21206,7 @@ extern "C" {
             } else {
                 texture = tid <= 0 ? NULL : NuTextureDimensions[tid - 1];
                 for (i = 0; i != (u32)scene->texture_count; ++i) {
-                    if (!Nu3dIncludesChecksumEqual(texture->checksum, scene->textures[i]->checksum)) {
+                    if (!Nu3dIncludesChecksumEqual(texture->checksum.bytes, scene->textures[i]->checksum.bytes)) {
                         continue;
                     }
                     if (scene->texture_ids[i] != tid) {
@@ -22092,7 +22059,7 @@ extern "C" {
                     material = replacement;
                 }
             }
-            for (; material != NULL; material = material->next) {
+            while (material != NULL) {
                 bool draw;
                 if (PCDeviceHardwareVertexProcessingPC == PC_SHADER_MODEL_1_1) {
                     draw = material->shader.blend_ops[0] == 255 ||
@@ -22101,6 +22068,7 @@ extern "C" {
                     draw = material->shader.blend_ops[0] != 255;
                 }
                 if (!draw) {
+                    material = material->next;
                     continue;
                 }
                 if (clip != 0) {
@@ -22149,6 +22117,7 @@ extern "C" {
                         }
                     }
                 }
+                material = material->next;
             }
         }
         RndrStateSetConstAlphaTint(0, 0, 0.0f, NULL, NULL);
@@ -22213,10 +22182,7 @@ void DrawAlphaImage(i32 rows, i32 cols, NUMTL *material, i32 use_pixel_offsets, 
                            NuTrigTable[(16384 - (i32)(half_fov * -10430.378f)) >> 1 & 0x7fff]);
         camera.fov = camFov;
     }
-    camera.mtx.m30 = 0.0f;
-    camera.mtx.m31 = 0.0f;
-    camera.mtx.m32 = 0.0f;
-    camera.mtx.m33 = 1.0f;
+    Nu3dIncludesVec4SetOrigin(camera.mtx.rows[3]);
 
     ++NuPrimCSPos;
     NuPrimSetCoordinateSystem(1);

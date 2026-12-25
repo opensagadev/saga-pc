@@ -5,7 +5,7 @@
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
-/* Network message pool support object. */
+/* The network message pool. */
 
 void NetMessagePoolError(void) {
     theNetSessionManager->SetMessagePoolError();
@@ -14,5 +14,4 @@ void NetMessagePoolError(void) {
 extern "C" void fun_0060f2e0() {
 }
 
-extern "C" void fun_0060f300() {
-}
+NETMESSAGE::MessagePool NETMESSAGE::sm_poolMessageData;

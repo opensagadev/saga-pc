@@ -46,6 +46,7 @@ gamelib/util/CRC16.h
 gamelib/util/Refpack.h
 gamelib/util/Utilities.h
 gamelib/util/V2SessionManager.h
+gamelib/util/VirtualStackAllocator.h
 gamelib/util/gamelib_util_types.h
 globals.h
 legoapi/actions/character/legoapi_tag.h
@@ -414,6 +415,7 @@ nu2api/nuwin32/Stubs.h
 nu2api/nuwin32/d3dApiCalls.h
 nu2api/nuwin32/d3dCalls.h
 nu2api/nuwin32/d3dCore.h
+nu2api/nuwin32/d3dx9math.h
 nu2api/nuwin32/nu2api_windows.h
 nu2api/nuwin32/pcapi.h
 nu2api/oggreader.h

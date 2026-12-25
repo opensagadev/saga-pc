@@ -8,6 +8,7 @@
 #include <stdio.h>
 #include "nu2api/nu3d/nushaderobject.h"
 #include "nu2api/nucore/nuvuvec.h"
+#include "decomp.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
@@ -257,6 +258,7 @@ extern "C" {
 }
 
 i32 SoundQueue::FillBuffer(i32 bytes, u32 flags) {
+    i32 filled = 0;
     u32 read_count;
     if (stream_state != SOUNDQUEUE_STATE_PRELOADING && stream_state != SOUNDQUEUE_STATE_PLAYING) {
         return 0;
@@ -264,22 +266,24 @@ i32 SoundQueue::FillBuffer(i32 bytes, u32 flags) {
     if (volume_sink == NULL) {
         return 0;
     }
+    char text[64];
     DWORD play_cursor;
     HRESULT result = volume_sink->GetCurrentPosition(&play_cursor, NULL);
     if (SUCCEEDED(result)) {
         i32 total = buffer_seconds * wave_format.nAvgBytesPerSec;
-        i32 available = (i32)play_cursor - buffer_write_position;
+        i32 available = play_cursor - buffer_write_position;
         if (available < 0) {
             available += total;
         }
+        DECOMP_VALUES_USED(text);
         if ((flags & 2) == 0) {
             bytes = MIN(available, 2 * (i32)wave_format.nAvgBytesPerSec);
-            if (buffer_write_position + bytes > total) {
+            if ((i32)buffer_write_position + bytes > total) {
                 bytes = total - buffer_write_position;
             }
         }
     }
-    if ((flags & 2) == 0 && (i32)play_cursor >= buffer_write_position && (i32)play_cursor < buffer_write_position + bytes) {
+    if ((flags & 2) == 0 && (i32)play_cursor >= (i32)buffer_write_position && (i32)play_cursor < (i32)buffer_write_position + bytes) {
         return 0;
     }
     i32 decoded = MIN(bytes, decoder->GetSize() - decoded_bytes);
@@ -289,10 +293,9 @@ i32 SoundQueue::FillBuffer(i32 bytes, u32 flags) {
     DWORD wrapped_bytes;
     result = volume_sink->Lock(buffer_write_position, bytes, &data, &data_bytes, &wrapped_data, &wrapped_bytes, 0);
     if (result == (HRESULT)0x88780096) {
-        if (FAILED(volume_sink->Restore())) {
-            return 0;
+        if (SUCCEEDED(volume_sink->Restore())) {
+            result = volume_sink->Lock(buffer_write_position, bytes, &data, &data_bytes, &wrapped_data, &wrapped_bytes, 0);
         }
-        result = volume_sink->Lock(buffer_write_position, bytes, &data, &data_bytes, &wrapped_data, &wrapped_bytes, 0);
     }
     if (SUCCEEDED(result)) {
         if (data_bytes < (u32)bytes) {
@@ -357,10 +360,11 @@ i32 SoundQueue::FillBuffer(i32 bytes, u32 flags) {
             volume_sink->Unlock(data, bytes, wrapped_data, 0);
         }
         decoded_bytes += decoded;
-        buffer_write_position = (u32)(buffer_write_position + bytes) % (u32)(buffer_seconds * wave_format.nAvgBytesPerSec);
-        return 1;
+        buffer_write_position += bytes;
+        buffer_write_position %= buffer_seconds * wave_format.nAvgBytesPerSec;
+        filled = 1;
     }
-    return 0;
+    return filled;
 }
 
 DWORD SoundQueue::Run(void) {

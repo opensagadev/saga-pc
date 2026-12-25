@@ -1,3 +1,4 @@
+#include <new>
 #include "legoapi/actions/combat/whip.h"
 #include "legoapi/actions/movement/carrying.h"
 #include "legoapi/actions/movement/climbing.h"

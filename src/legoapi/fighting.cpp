@@ -1,3 +1,4 @@
+#include <new>
 #include "globals.h"
 #include "legoapi/actions/character/speederchase.h"
 #include "legoapi/actions/combat/fighting.h"

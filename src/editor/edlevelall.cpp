@@ -652,8 +652,8 @@ class EdRefSpecialObject : public EdRef {
         : EdRef(type_name, member_name, offset, member_size, member_attributes, member_control, 0) {
     }
 
-    virtual void GetMemberData(void *object, i32 requested_type, void *data, i32 data_size);
-    virtual void SetMemberData(void *object, i32 requested_type, void *data, i32 data_size, i16 *);
+    virtual void GetMemberData(void *object, i32 requested_type, void *data, i32 data_size) const;
+    virtual void SetMemberData(void *object, i32 requested_type, void *data, i32 data_size, i16 *) const;
 };
 
 /* Property control of a special-object member: the button lists the
@@ -770,8 +770,8 @@ class EdRefPlaceable : public EdRef { // size 0x28
         : EdRef(type_name, member_name, offset, member_size, member_attributes, member_control, 0) {
     }
 
-    virtual void GetMemberData(void *object, i32 requested_type, void *data, i32 data_size);
-    virtual void SetMemberData(void *object, i32 requested_type, void *data, i32 data_size, i16 *);
+    virtual void GetMemberData(void *object, i32 requested_type, void *data, i32 data_size) const;
+    virtual void SetMemberData(void *object, i32 requested_type, void *data, i32 data_size, i16 *) const;
 };
 
 /* A string member naming an editor object as "Class.Object": the button
@@ -1020,8 +1020,8 @@ class EdRefSpline : public EdRef { // size 0x28
         : EdRef(type_name, member_name, offset, member_size, member_attributes, member_control, 0) {
     }
 
-    virtual void GetMemberData(void *object, i32 requested_type, void *data, i32 data_size);
-    virtual void SetMemberData(void *object, i32 requested_type, void *data, i32 data_size, i16 *);
+    virtual void GetMemberData(void *object, i32 requested_type, void *data, i32 data_size) const;
+    virtual void SetMemberData(void *object, i32 requested_type, void *data, i32 data_size, i16 *) const;
 };
 
 /* Member references of the "Knot" class: 0x80000001 spline name, 2 pick
@@ -1032,8 +1032,8 @@ class EdRefKnot : public EdRef { // size 0x28
         : EdRef(type_name, member_name, offset, member_size, member_attributes, member_control, 0) {
     }
 
-    virtual void GetMemberData(void *object, i32 requested_type, void *data, i32 data_size);
-    virtual void SetMemberData(void *object, i32 requested_type, void *data, i32 data_size, i16 *);
+    virtual void GetMemberData(void *object, i32 requested_type, void *data, i32 data_size) const;
+    virtual void SetMemberData(void *object, i32 requested_type, void *data, i32 data_size, i16 *) const;
 };
 
 KnotHelper theKnotHelper;
@@ -3605,7 +3605,7 @@ void *EdClassInterface::GetNextObject(void *current, i32 (*filter)(void *)) {
     return next;
 }
 
-void *EdRef::GetMemberObject(void *object) {
+void *EdRef::GetMemberObject(void *object) const {
     void *member = static_cast<u8 *>(object) + member_offset;
     if (member != NULL) {
         if (attributes & EDREF_ATTR_POINTER) {
@@ -4012,7 +4012,7 @@ nuhspecial_s *SpecialObject::GetNuHSpecial() {
     return &special;
 }
 
-void EdRefSpecialObject::GetMemberData(void *object, i32 requested_type, void *data, i32) {
+void EdRefSpecialObject::GetMemberData(void *object, i32 requested_type, void *data, i32) const {
     SpecialObject *special_object = static_cast<SpecialObject *>(object);
     CheckType(requested_type);
     switch (member_offset) {
@@ -4028,7 +4028,7 @@ void EdRefSpecialObject::GetMemberData(void *object, i32 requested_type, void *d
     }
 }
 
-void EdRefSpecialObject::SetMemberData(void *object, i32 requested_type, void *data, i32, i16 *) {
+void EdRefSpecialObject::SetMemberData(void *object, i32 requested_type, void *data, i32, i16 *) const {
     SpecialObject *special_object = static_cast<SpecialObject *>(object);
     CheckType(requested_type);
     switch (member_offset) {
@@ -4735,56 +4735,6 @@ i32 LineToSphereIntersection(VuVec &origin, VuVec &direction, VuVec &center, f32
     return 1;
 }
 
-ClassObjectListEntry *ClassObjectList::GetFirst() {
-    return first;
-}
-
-/* A NULL position appends the entry. */
-void ClassObjectList::InsertEntryAfter(ClassObjectListEntry *entry, ClassObjectListEntry *position) {
-    if (position != NULL) {
-        entry->previous = position;
-        entry->next = position->next;
-        if (position->next != NULL) {
-            position->next->previous = entry;
-        } else {
-            last = entry;
-        }
-        position->next = entry;
-        count++;
-    } else {
-        entry->next = NULL;
-        entry->previous = last;
-        if (last != NULL) {
-            last->next = entry;
-        }
-        last = entry;
-        if (first == NULL) {
-            first = entry;
-        }
-        count++;
-    }
-}
-
-void ClassObjectList::Remove(ClassObjectListEntry *entry) {
-    if (entry->next != NULL) {
-        entry->next->previous = entry->previous;
-    } else {
-        last = entry->previous;
-    }
-    if (entry->previous != NULL) {
-        entry->previous->next = entry->next;
-    } else {
-        first = entry->next;
-    }
-    entry->next = NULL;
-    entry->previous = NULL;
-    count--;
-}
-
-i32 ClassObjectList::GetObjectCount() {
-    return count;
-}
-
 SplineKnotList::SplineKnotList() {
 }
 
@@ -5096,7 +5046,7 @@ void ClassEditor::cbEdClassViewMenu(eduimenu_s *parent, eduiitem_s *item, u32) {
 /* Samples the camera, the cursor ray and every logical input for this frame.
  * While a property text field is being edited every input is released. */
 i32 ClassObjectList::IsInList(ClassObject object) {
-    for (ClassObjectListEntry *entry = first; entry != NULL; entry = entry->Next()) {
+    for (ClassObjectListEntry *entry = First(); entry != NULL; entry = entry->Next()) {
         if (entry->item.object == object.object && entry->item.reference == object.reference) {
             return 1;
         }
@@ -5106,7 +5056,7 @@ i32 ClassObjectList::IsInList(ClassObject object) {
 
 /* A NULL reference matches the object picked by any member. */
 i32 ClassObjectList::IsInList(void *object, EdRef *reference) {
-    for (ClassObjectListEntry *entry = first; entry != NULL; entry = entry->Next()) {
+    for (ClassObjectListEntry *entry = First(); entry != NULL; entry = entry->Next()) {
         if (entry->item.object == object && (reference == NULL || entry->item.reference == reference)) {
             return 1;
         }
@@ -5115,7 +5065,7 @@ i32 ClassObjectList::IsInList(void *object, EdRef *reference) {
 }
 
 i32 ClassObjectList::IsInList(EdClass *object_class) {
-    for (ClassObjectListEntry *entry = first; entry != NULL; entry = entry->Next()) {
+    for (ClassObjectListEntry *entry = First(); entry != NULL; entry = entry->Next()) {
         if (entry->item.ed_class == object_class) {
             return 1;
         }
@@ -5257,7 +5207,7 @@ void EdInputContext::Update(NUCAMERA *camera, FRAME_PAD *new_pad, f32 elapsed, b
  * another member of the same object is the selected sub-object. */
 void EdControl::SetMenuItemAttr(i32 mask, eduiitem_s *menu_item, eduiiattr_s *selected, eduiiattr_s *unselected) {
     if (reference->attributes & mask) {
-        ClassObjectListEntry *entry = theClassEditor.selected_objects.first;
+        ClassObjectListEntry *entry = theClassEditor.selected_objects.First();
         i32 subobject_count = 0;
         if (entry != NULL) {
             for (; entry != NULL; entry = entry->next) {
@@ -5770,7 +5720,7 @@ void PropertyTool::SelectAttr(i32 selected) {
 }
 
 void PropertyTool::AddPropertyMenuItems(eduimenu_s *menu, EdClass *ed_class, void *object, eduiitem_s *parent) {
-    for (EdRef *member = ed_class->members.First(); member != NULL; member = member->next) {
+    for (EdRef *member = ed_class->members.First(); member != NULL; member = member->Next()) {
         if (member->attributes & EDREF_ATTR_CLASS) {
             eduiitem_s *expander = eduiItemExpanderCreate(0, &EdLevelAttr, NULL, member->name);
             if (parent != NULL) {
@@ -5980,7 +5930,7 @@ void EdRef::Serialise(EdStream &stream, i32 *class_mapping) {
     stream.SerialiseBuffer(&attributes, sizeof(i32), 1);
 }
 
-void EdRef::CheckType(i32 requested_type) {
+void EdRef::CheckType(i32 requested_type) const {
     if (requested_type == type_id || (type_id == EdType_NuVec && requested_type == EdType_VuVec) ||
         (type_id == EdType_NuMtx && requested_type == EdType_VuMtx)) {
         return;
@@ -5990,7 +5940,7 @@ void EdRef::CheckType(i32 requested_type) {
     EdTrace(requested->name, actual->name);
 }
 
-i32 EdRef::GetTypeSize(i32 requested_type, i32 data_size) {
+i32 EdRef::GetTypeSize(i32 requested_type, i32 data_size) const {
     CheckType(requested_type);
     i32 type_size = size > 0 ? size : theRegistry.GetType(type_id)->size;
     if (data_size > 0 && type_size > data_size) {
@@ -5999,7 +5949,7 @@ i32 EdRef::GetTypeSize(i32 requested_type, i32 data_size) {
     return type_size;
 }
 
-void EdRef::GetMemberData(void *object, i32 requested_type, void *data, i32 data_size) {
+void EdRef::GetMemberData(void *object, i32 requested_type, void *data, i32 data_size) const {
     void *member = static_cast<u8 *>(object) + member_offset;
     i32 type_size = GetTypeSize(requested_type, data_size);
     if (member != NULL) {
@@ -6010,7 +5960,7 @@ void EdRef::GetMemberData(void *object, i32 requested_type, void *data, i32 data
     }
 }
 
-void EdRef::SetMemberData(void *object, i32 requested_type, void *data, i32 data_size, i16 *) {
+void EdRef::SetMemberData(void *object, i32 requested_type, void *data, i32 data_size, i16 *) const {
     void *member = static_cast<u8 *>(object) + member_offset;
     i32 type_size = GetTypeSize(requested_type, data_size);
     if (member != NULL) {
@@ -6120,7 +6070,7 @@ void EdClass::SerialiseObject(EdStream &stream, void *object) {
     }
     if (object != NULL) {
         u8 data[256];
-        for (EdRef *member = members.First(); member != NULL; member = member->next) {
+        for (EdRef *member = members.First(); member != NULL; member = member->Next()) {
             if (!EdStreamIncludesMember(stream, member, NULL)) {
                 continue;
             }
@@ -6159,7 +6109,7 @@ i32 EdClass::SerialiseObjectHeader(EdStream &stream, void *object) {
 /* Copies every plain member from source to destination, recursing into
  * embedded objects. */
 void EdClass::CopyObject(void *destination, void *source) {
-    for (EdRef *member = members.First(); member != NULL; member = member->next) {
+    for (EdRef *member = members.First(); member != NULL; member = member->Next()) {
         if (member->attributes & 0x1800000) {
             continue;
         }
@@ -6192,7 +6142,7 @@ i32 EdClass::GetStreamClasses(EdStream &stream, i32 *stream_classes, i32 &count,
         stream_classes[count] = theRegistry.GetClassId(this);
         count++;
     }
-    for (EdRef *member = members.First(); member != NULL; member = member->next) {
+    for (EdRef *member = members.First(); member != NULL; member = member->Next()) {
         if (!(member->attributes & EDREF_ATTR_CLASS)) {
             continue;
         }
@@ -6207,7 +6157,7 @@ i32 EdClass::GetStreamClasses(EdStream &stream, i32 *stream_classes, i32 &count,
 
 /* Kept out of line: SerialiseObject calls it. */
 EdRef *EdClass::FindTypeRef(char *member_name, i32 recursive) {
-    for (EdRef *member = members.First(); member != NULL; member = member->next) {
+    for (EdRef *member = members.First(); member != NULL; member = member->Next()) {
         if (member->attributes & EDREF_ATTR_CLASS) {
             if (recursive) {
                 EdRef *reference = theRegistry.GetClass(member->type_id)->FindTypeRef(member_name, 1);
@@ -6229,7 +6179,7 @@ EdRef *EdClass::FindTypeRef(char *member_name, i32 recursive) {
 /* First member carrying one of the attribute bits, searching embedded
  * classes when recursive. */
 EdRef *EdClass::FindTypeRef(i32 attributes, i32 recursive) {
-    for (EdRef *member = members.First(); member != NULL; member = member->next) {
+    for (EdRef *member = members.First(); member != NULL; member = member->Next()) {
         if (member->attributes & EDREF_ATTR_CLASS) {
             if (recursive) {
                 EdRef *reference = theRegistry.GetClass(member->type_id)->FindTypeRef(attributes, 1);
@@ -6248,7 +6198,7 @@ EdRef *EdClass::FindTypeRef(i32 attributes, i32 recursive) {
  * class-typed members when recursive. */
 i32 EdClass::FindMember(EdMember *result, void *object, i32 attributes, i32 recursive) {
     EdRef *member;
-    for (member = members.First(); member != NULL; member = member->next) {
+    for (member = members.First(); member != NULL; member = member->Next()) {
         if (member->attributes & EDREF_ATTR_CLASS) {
             if (recursive) {
                 EdClass *member_class;
@@ -6464,7 +6414,7 @@ void SplineObject::Draw(i32 selected, i32 straight, i32 show_points, f32) {
     }
 }
 
-void EdRefSpline::GetMemberData(void *object, i32 requested_type, void *data, i32 data_size) {
+void EdRefSpline::GetMemberData(void *object, i32 requested_type, void *data, i32 data_size) const {
     SplineObject *spline = static_cast<SplineObject *>(object);
     CheckType(requested_type);
     switch (member_offset) {
@@ -6488,7 +6438,7 @@ void EdRefSpline::GetMemberData(void *object, i32 requested_type, void *data, i3
 
 /* Each change drops the generated points when they regenerate
  * automatically; other members are read back. */
-void EdRefSpline::SetMemberData(void *object, i32 requested_type, void *data, i32 data_size, i16 *) {
+void EdRefSpline::SetMemberData(void *object, i32 requested_type, void *data, i32 data_size, i16 *) const {
     SplineObject *spline = static_cast<SplineObject *>(object);
     CheckType(requested_type);
     switch (member_offset) {
@@ -6528,7 +6478,7 @@ static inline void AddKnotVector(VuVec &vector, const VuVec &delta) {
     vector.z += delta.z;
 }
 
-void EdRefKnot::GetMemberData(void *object, i32 requested_type, void *data, i32 data_size) {
+void EdRefKnot::GetMemberData(void *object, i32 requested_type, void *data, i32 data_size) const {
     SplineKnot *knot = static_cast<SplineKnot *>(object);
     CheckType(requested_type);
     switch (member_offset) {
@@ -6621,7 +6571,7 @@ void SplineHelper::Render(void *object, i32 selected) {
 }
 
 SplineObject *SplineHelper::Find(char *name) {
-    for (SplineObject *spline = objects.first; spline != NULL; spline = spline->Next()) {
+    for (SplineObject *spline = objects.First(); spline != NULL; spline = spline->Next()) {
         if (NuStrICmp(name, spline->name) == 0) {
             return spline;
         }
@@ -6632,7 +6582,7 @@ SplineObject *SplineHelper::Find(char *name) {
 /* Collects up to capacity splines whose name contains the given text. */
 i32 SplineHelper::Find(char *name, SplineObject **objects, i32 capacity) {
     i32 count = 0;
-    for (SplineObject *spline = this->objects.first; spline != NULL && count < capacity; spline = spline->Next()) {
+    for (SplineObject *spline = this->objects.First(); spline != NULL && count < capacity; spline = spline->Next()) {
         if (NuStrIStr(spline->name, name) != NULL) {
             objects[count++] = spline;
         }
@@ -7317,7 +7267,7 @@ void ClassEditor::InitialiseObject(ClassObject &object) {
 /* Removes the selected objects: each leaves the selection and is destroyed
  * through the registry. */
 void ClassEditor::DestroySelectedObjectsNow() {
-    ClassObjectListEntry *entry = selected_objects.first;
+    ClassObjectListEntry *entry = selected_objects.First();
     while (entry != NULL) {
         if (current_object.object == entry->item.object && current_object.reference == entry->item.reference) {
             current_object.ed_class = NULL;
@@ -7326,7 +7276,7 @@ void ClassEditor::DestroySelectedObjectsNow() {
         theRegistry.DestroyObject(entry->item.ed_class->object_interface, entry->item.object, 0, 0);
         selected_objects.Remove(entry);
         theMemoryManager.FreePool(entry, sizeof(ClassObjectListEntry));
-        entry = selected_objects.first;
+        entry = selected_objects.First();
     }
 }
 
@@ -7383,7 +7333,7 @@ i32 ClassEditor::SelectObject(ClassObject &object, i32 mode) {
             goto done;
         }
         ClassObjectList *list = &selected_objects;
-        entry = selected_objects.first;
+        entry = selected_objects.First();
         while (entry != NULL && !entry->item.IsSameObject(object)) {
             entry = entry->next;
         }
@@ -7402,21 +7352,12 @@ i32 ClassEditor::SelectObject(ClassObject &object, i32 mode) {
             entry->item.ed_class = object.ed_class;
             entry->item.object = object.object;
             entry->item.reference = object.reference;
-            entry->next = NULL;
-            entry->previous = list->last;
-            if (list->last != NULL) {
-                list->last->next = entry;
-            }
-            list->last = entry;
-            if (list->first == NULL) {
-                list->first = entry;
-            }
-            list->count++;
+            list->InsertAfter(entry, NULL);
         }
     } else {
         if (mode == 2) {
             ClassObjectListEntry *next;
-            for (entry = selected_objects.first; entry != NULL; entry = next) {
+            for (entry = selected_objects.First(); entry != NULL; entry = next) {
                 next = entry->next;
                 if (entry->item.object == object.object) {
                     selected_objects.Remove(entry);
@@ -7424,7 +7365,7 @@ i32 ClassEditor::SelectObject(ClassObject &object, i32 mode) {
                 }
             }
         } else {
-            while ((entry = selected_objects.first) != NULL) {
+            while ((entry = selected_objects.First()) != NULL) {
                 selected_objects.Remove(entry);
                 theMemoryManager.FreePool(entry, sizeof(ClassObjectListEntry));
             }
@@ -7440,16 +7381,7 @@ i32 ClassEditor::SelectObject(ClassObject &object, i32 mode) {
                 entry->item.ed_class = object.ed_class;
                 entry->item.object = object.object;
                 entry->item.reference = object.reference;
-                entry->next = NULL;
-                entry->previous = selected_objects.last;
-                if (selected_objects.last != NULL) {
-                    selected_objects.last->next = entry;
-                }
-                selected_objects.last = entry;
-                if (selected_objects.first == NULL) {
-                    selected_objects.first = entry;
-                }
-                selected_objects.count++;
+                selected_objects.InsertAfter(entry, NULL);
             }
         }
     }
@@ -7461,7 +7393,7 @@ done:
 
 i32 ClassEditor::IsSelectedObject(ClassObject &object) {
     ClassObject selected = object;
-    for (ClassObjectListEntry *entry = selected_objects.first; entry != NULL; entry = entry->Next()) {
+    for (ClassObjectListEntry *entry = selected_objects.First(); entry != NULL; entry = entry->Next()) {
         if (entry->item.object == selected.object && entry->item.reference == selected.reference) {
             return 1;
         }
@@ -7471,7 +7403,7 @@ i32 ClassEditor::IsSelectedObject(ClassObject &object) {
 
 /* A NULL reference matches the object picked by any member. */
 i32 ClassEditor::IsSelectedObject(void *object, EdRef *reference) {
-    for (ClassObjectListEntry *entry = selected_objects.first; entry != NULL; entry = entry->Next()) {
+    for (ClassObjectListEntry *entry = selected_objects.First(); entry != NULL; entry = entry->Next()) {
         if (entry->item.object == object && (reference == NULL || entry->item.reference == reference)) {
             return 1;
         }
@@ -7480,7 +7412,7 @@ i32 ClassEditor::IsSelectedObject(void *object, EdRef *reference) {
 }
 
 i32 ClassEditor::IsSelectedClass(EdClass *object_class) {
-    for (ClassObjectListEntry *entry = selected_objects.first; entry != NULL; entry = entry->Next()) {
+    for (ClassObjectListEntry *entry = selected_objects.First(); entry != NULL; entry = entry->Next()) {
         if (entry->item.ed_class == object_class) {
             return 1;
         }
@@ -7583,7 +7515,7 @@ i32 ClassObjectList::GetAveragePosition(VuVec &average) {
     average.z = 0.0f;
     average.w = 1.0f;
     i32 count = 0;
-    for (ClassObjectListEntry *entry = first; entry != NULL; entry = entry->Next()) {
+    for (ClassObjectListEntry *entry = First(); entry != NULL; entry = entry->Next()) {
         VuVec position;
         if (entry->item.GetAttributeData(8, EdType_VuVec, &position, 0)) {
             average.x += position.x;
@@ -7612,7 +7544,7 @@ i32 ClassObjectList::GetAveragePosition(VuVec &average, f32 &radius) {
     sum.y = 0.0f;
     sum.z = 0.0f;
     sum.w = 1.0f;
-    for (ClassObjectListEntry *entry = first; entry != NULL && count < 64; entry = entry->Next()) {
+    for (ClassObjectListEntry *entry = First(); entry != NULL && count < 64; entry = entry->Next()) {
         if (entry->item.GetAttributeData(8, EdType_VuVec, &positions[count], 0)) {
             sum.x += positions[count].x;
             sum.y += positions[count].y;
@@ -7741,7 +7673,7 @@ void EdClassObjectNameControl::Process(EdInputContext &input) {
  * the select button held toggles it instead. */
 i32 EdControl::SelectSubObject() {
     ClassObjectListEntry *entry;
-    for (entry = theClassEditor.selected_objects.first; entry != NULL; entry = entry->next) {
+    for (entry = theClassEditor.selected_objects.First(); entry != NULL; entry = entry->next) {
         if (entry->item.object == object) {
             break;
         }
@@ -7755,7 +7687,7 @@ i32 EdControl::SelectSubObject() {
         i32 mode = static_cast<i32>(Input->GetHold(16)) != 0 ? 1 : 2;
         selection.reference = reference;
         theClassEditor.SelectObject(selection, mode);
-        for (entry = theClassEditor.selected_objects.first; entry != NULL; entry = entry->next) {
+        for (entry = theClassEditor.selected_objects.First(); entry != NULL; entry = entry->next) {
             if (entry->item.object == object) {
                 return 1;
             }
@@ -8114,7 +8046,7 @@ i32 EdManipulator::Process(EdInputContext &input, ClassObjectList &objects) {
     last_point.w = 1.0f;
     delta.w = 1.0f;
     cursor.w = 1.0f;
-    for (ClassObjectListEntry *entry = objects.first; entry != NULL; entry = entry->Next()) {
+    for (ClassObjectListEntry *entry = objects.First(); entry != NULL; entry = entry->Next()) {
         if (entry->item.ed_class->FindTypeRef(selected_attribute, 1) != NULL) {
             attribute_selected = 1;
             break;
@@ -8124,7 +8056,7 @@ i32 EdManipulator::Process(EdInputContext &input, ClassObjectList &objects) {
 }
 
 void EdManipulator::Render(ClassObjectList &objects) {
-    for (ClassObjectListEntry *entry = objects.first; entry != NULL; entry = entry->Next()) {
+    for (ClassObjectListEntry *entry = objects.First(); entry != NULL; entry = entry->Next()) {
         ClassObject &object = entry->item;
         theClassEditor.DrawObjectSphere(object, 0xff800000);
     }
@@ -8143,7 +8075,7 @@ i32 EdManMove::Process(EdInputContext &input, ClassObjectList &objects) {
         if (input.GetHold(3) == 0.0f && input.GetHold(38) == 0.0f) {
             return axis != 0;
         }
-        for (ClassObjectListEntry *entry = objects.first; entry != NULL; entry = entry->Next()) {
+        for (ClassObjectListEntry *entry = objects.First(); entry != NULL; entry = entry->Next()) {
             ClassObject *object = &entry->item;
             i32 moved;
             VuVecSetOrigin(position);
@@ -8213,7 +8145,7 @@ void EdManMove::Render(ClassObjectList &objects) {
 /* Turns every selected object's transform about one axis, keeping its
  * position. */
 i32 EdManRotate::RotateItem(EdInputContext &, ClassObjectList &objects, i32 angle, i32 axis) {
-    ClassObjectListEntry *entry = objects.first;
+    ClassObjectListEntry *entry = objects.First();
     VuVec position;
     objects.GetAveragePosition(position);
     if (angle == 0 || entry == NULL) {
@@ -8313,7 +8245,7 @@ i32 EdManScale::Process(EdInputContext &input, ClassObjectList &objects) {
         if (input.GetHold(3) == 0.0f) {
             return axis != 0;
         }
-        for (ClassObjectListEntry *entry = objects.first; entry != NULL; entry = entry->Next()) {
+        for (ClassObjectListEntry *entry = objects.First(); entry != NULL; entry = entry->Next()) {
             VuMtx scaling;
             VuVec &translation = transform[3];
             f32 movement;
@@ -8393,7 +8325,7 @@ void EdManScale::Render(ClassObjectList &objects) {
         EdManipulator::Render(objects);
     }
     if (objects.GetAveragePosition(position)) {
-        objects.first->item.GetAttributeData(0x20, EdType_VuMtx, &transform, 0);
+        objects.First()->item.GetAttributeData(0x20, EdType_VuMtx, &transform, 0);
         DrawAxis(position, &transform);
     }
 }
@@ -8419,7 +8351,7 @@ void PlaceableHelper::Initialise() {
     object_class->AddType(reference);
 }
 
-void EdRefPlaceable::GetMemberData(void *object, i32 requested_type, void *data, i32 data_size) {
+void EdRefPlaceable::GetMemberData(void *object, i32 requested_type, void *data, i32 data_size) const {
     Placeable *placeable = static_cast<Placeable *>(object);
     CheckType(requested_type);
     switch (member_offset) {
@@ -8461,7 +8393,7 @@ void EdRefPlaceable::GetMemberData(void *object, i32 requested_type, void *data,
     }
 }
 
-void EdRefPlaceable::SetMemberData(void *object, i32 requested_type, void *data, i32, i16 *) {
+void EdRefPlaceable::SetMemberData(void *object, i32 requested_type, void *data, i32, i16 *) const {
     Placeable *placeable = static_cast<Placeable *>(object);
     CheckType(requested_type);
     switch (member_offset) {
@@ -8690,14 +8622,14 @@ void EdClass::Serialise(EdStream &stream, i32 *class_mapping) {
     }
     if (stream.mode == 2) {
         count = 0;
-        for (EdRef *member = members.First(); member != NULL; member = member->next) {
+        for (EdRef *member = members.First(); member != NULL; member = member->Next()) {
             if (!EdStreamIncludesMember(stream, member, class_mapping)) {
                 continue;
             }
             count++;
         }
         stream.SerialiseBuffer(&count, sizeof(count), 1);
-        for (EdRef *member = members.First(); member != NULL; member = member->next) {
+        for (EdRef *member = members.First(); member != NULL; member = member->Next()) {
             if (!EdStreamIncludesMember(stream, member, class_mapping)) {
                 continue;
             }
@@ -8735,7 +8667,7 @@ void EdClass::SerialiseObject(EdStream &stream, void *object, EdClass *schema, E
     }
     if (object != NULL) {
         u8 data[256];
-        for (EdRef *source = schema->members.First(); source != NULL; source = source->next) {
+        for (EdRef *source = schema->members.First(); source != NULL; source = source->Next()) {
             EdRef *member = FindTypeRef(source->name, 0);
             if (member != NULL) {
                 if (stream.mode != 1) {
@@ -8946,7 +8878,7 @@ SplineObject *SplineObject::Clone() {
 
 /* Moving a knot carries its unselected tangents along (snapped); the spline
  * name and pick radius are read-only. */
-void EdRefKnot::SetMemberData(void *object, i32 requested_type, void *data, i32 data_size, i16 *) {
+void EdRefKnot::SetMemberData(void *object, i32 requested_type, void *data, i32 data_size, i16 *) const {
     SplineKnot *knot = static_cast<SplineKnot *>(object);
     CheckType(requested_type);
     switch (member_offset) {
@@ -9043,7 +8975,7 @@ void SplineHelper::Process(void *object, EdInputContext &input) {
 }
 
 void SplineHelper::cbEdSplineReGenPoints(eduimenu_s *, eduiitem_s *, u32) {
-    for (ClassObjectListEntry *entry = theClassEditor.selected_objects.first; entry != NULL; entry = entry->Next()) {
+    for (ClassObjectListEntry *entry = theClassEditor.selected_objects.First(); entry != NULL; entry = entry->Next()) {
         if (entry->item.ed_class == theSplineHelper.object_class) {
             static_cast<SplineObject *>(entry->item.object)->GenPoints();
         }
@@ -9051,7 +8983,7 @@ void SplineHelper::cbEdSplineReGenPoints(eduimenu_s *, eduiitem_s *, u32) {
 }
 
 void SplineHelper::cbEdSplineReverseSpline(eduimenu_s *, eduiitem_s *, u32) {
-    for (ClassObjectListEntry *entry = theClassEditor.selected_objects.first; entry != NULL; entry = entry->Next()) {
+    for (ClassObjectListEntry *entry = theClassEditor.selected_objects.First(); entry != NULL; entry = entry->Next()) {
         if (entry->item.ed_class == theSplineHelper.object_class) {
             SplineObject *spline = static_cast<SplineObject *>(entry->item.object);
             spline->ReverseKnots();
@@ -9063,7 +8995,7 @@ void SplineHelper::cbEdSplineReverseSpline(eduimenu_s *, eduiitem_s *, u32) {
 }
 
 void SplineHelper::cbEdSplineSmoothSpline(eduimenu_s *, eduiitem_s *, u32) {
-    for (ClassObjectListEntry *entry = theClassEditor.selected_objects.first; entry != NULL; entry = entry->Next()) {
+    for (ClassObjectListEntry *entry = theClassEditor.selected_objects.First(); entry != NULL; entry = entry->Next()) {
         if (entry->item.ed_class == theSplineHelper.object_class) {
             SplineObject *spline = static_cast<SplineObject *>(entry->item.object);
             for (SplineKnot *knot = spline->knots.first; knot != NULL; knot = knot->next) {
@@ -9080,7 +9012,7 @@ void SplineHelper::cbEdSplineSmoothSpline(eduimenu_s *, eduiitem_s *, u32) {
 void SplineHelper::cbEdSplineSmoothKnot(eduimenu_s *, eduiitem_s *, u32) {
     SplineObject *changed[64];
     i32 changed_count = 0;
-    for (ClassObjectListEntry *entry = theClassEditor.selected_objects.first; entry != NULL; entry = entry->Next()) {
+    for (ClassObjectListEntry *entry = theClassEditor.selected_objects.First(); entry != NULL; entry = entry->Next()) {
         if (entry->item.ed_class != theKnotHelper.object_class) {
             continue;
         }
@@ -9119,7 +9051,7 @@ void *KnotHelper::CreateObject(void *, i32, i32) {
     SplineObject *spline = NULL;
     SplineKnot *selected_knot = NULL;
     SplineKnot *knot = NULL;
-    for (ClassObjectListEntry *entry = theClassEditor.selected_objects.first; entry != NULL; entry = entry->Next()) {
+    for (ClassObjectListEntry *entry = theClassEditor.selected_objects.First(); entry != NULL; entry = entry->Next()) {
         if (spline == NULL && entry->item.ed_class == theSplineHelper.object_class) {
             spline = (SplineObject *)entry->item.object;
         }
@@ -9151,7 +9083,7 @@ void *KnotHelper::CreateObject(void *, i32, i32) {
 /* Picking a knot selects its spline unless the spline is already selected. */
 void KnotHelper::Process(void *object, EdInputContext &) {
     SplineKnot *knot = (SplineKnot *)object;
-    for (ClassObjectListEntry *entry = theClassEditor.selected_objects.first; entry != NULL; entry = entry->Next()) {
+    for (ClassObjectListEntry *entry = theClassEditor.selected_objects.First(); entry != NULL; entry = entry->Next()) {
         if (entry->item.object == knot->spline) {
             return;
         }
@@ -9294,8 +9226,8 @@ void ClassEditor::cbFileSelected(eduimenu_s *, eduiitem_s *item, u32) {
     }
     theLevelEditor.current_led_file = static_cast<i16>(item->data);
     if (class_editor_create_pending == -1) {
-        if (theClassEditor.selected_objects.first != NULL) {
-            theClassEditor.CreateObject(theClassEditor.selected_objects.first->item);
+        if (theClassEditor.selected_objects.First() != NULL) {
+            theClassEditor.CreateObject(theClassEditor.selected_objects.First()->item);
         }
     } else {
         theClassEditor.CreateObject(class_editor_create_pending);
@@ -9713,7 +9645,7 @@ i32 PropertyTool::ProcessMenu(EdInputContext &input) {
         menu->order = order++;
         menu = menu->Next();
     }
-    ClassObjectListEntry *entry = theClassEditor.selected_objects.first;
+    ClassObjectListEntry *entry = theClassEditor.selected_objects.First();
     while (entry != NULL) {
         menu = FindItemMenu(menus.First(), entry);
         if (menu != NULL) {
@@ -9722,10 +9654,11 @@ i32 PropertyTool::ProcessMenu(EdInputContext &input) {
             menus.Remove(menu);
             list.InsertSorted(menu);
         } else {
-            menu = FindItemMenu(list.First(), entry);
-            if (menu != NULL) {
-                menu->AddObject(entry->item);
-            } else {
+            PropertyMenu *listed = FindItemMenu(list.First(), entry);
+            if (listed != NULL) {
+                listed->AddObject(entry->item);
+                // MATCH-EXCEPTION: assumed test, always true here; without it VC8 inlines the second InsertSorted.
+            } else if (menu == NULL) {
                 PropertyMenu *other = menus.First();
                 while (other != NULL) {
                     ediMenuStoreMetrics(other->menu);
@@ -9996,7 +9929,7 @@ void ClassEditor::Serialise(EdStream &stream) {
 void ClassEditor::UpdateSelectedObjects(EdInputContext &input) {
     ClassObjectListEntry *entry;
     ClassObjectListEntry *next;
-    for (entry = selected_objects.first; entry != NULL; entry = next) {
+    for (entry = selected_objects.First(); entry != NULL; entry = next) {
         EdClassInterface *object_interface = entry->item.ed_class->object_interface;
         next = entry->next;
         void *selected = entry->item.object;
@@ -10022,7 +9955,7 @@ void ClassEditor::UpdateSelectedObjects(EdInputContext &input) {
         selected_objects.count--;
         theMemoryManager.FreePool(entry, sizeof(ClassObjectListEntry));
     }
-    entry = selected_objects.first;
+    entry = selected_objects.First();
     if (entry == NULL) {
         return;
     }
@@ -10075,16 +10008,16 @@ void ClassEditor::Render() {
     if (current_object.object != NULL && !IsSelectedObject(current_object)) {
         DrawObjectSphere(current_object, sphere_colour);
     }
-    if (selected_objects.count > 0) {
+    if (selected_objects.Count() > 0) {
         ClassObjectListEntry *entry;
         if (manipulator != NULL) {
             manipulator->Render(selected_objects);
         } else {
-            for (entry = selected_objects.first; entry != NULL; entry = entry->next) {
+            for (entry = selected_objects.First(); entry != NULL; entry = entry->next) {
                 DrawObjectSphere(entry->item, 0xff800000);
             }
         }
-        for (entry = selected_objects.first; entry != NULL; entry = entry->next) {
+        for (entry = selected_objects.First(); entry != NULL; entry = entry->next) {
             theRegistry.ClassIFaceRender(entry->item.ed_class, entry->item.object, 1);
         }
     }
@@ -10307,8 +10240,8 @@ i32 ClassEditor::CreateObject(ClassObject &source) {
 }
 
 i32 ClassEditor::cbEdCopySelectedObject(EdInputContext &) {
-    if (theClassEditor.selected_objects.first != NULL) {
-        return theClassEditor.CreateObject(theClassEditor.selected_objects.first->item);
+    if (theClassEditor.selected_objects.First() != NULL) {
+        return theClassEditor.CreateObject(theClassEditor.selected_objects.First()->item);
     }
     return 0;
 }
@@ -10318,7 +10251,7 @@ i32 ClassEditor::cbEdCopySelectedObject(EdInputContext &) {
 i32 ClassEditor::cbEdCreateClassNewObject(i32 class_id) {
     EdClass *object_class = theRegistry.GetClass(class_id);
     i32 created = 0;
-    for (ClassObjectListEntry *entry = theClassEditor.selected_objects.first; entry != NULL; entry = entry->Next()) {
+    for (ClassObjectListEntry *entry = theClassEditor.selected_objects.First(); entry != NULL; entry = entry->Next()) {
         if (entry->item.ed_class == object_class) {
             return theClassEditor.CreateObject(entry->item);
         }
@@ -10391,14 +10324,14 @@ void ClassEditor::AddMenuItems(eduimenu_s *menu) {
     eduiMenuAddItem(menu, eduiItemSeparatorCreate(0, &EdLevelAttr));
     eduiMenuAddItem(menu, eduiItemSelCreate(0, &EdLevelAttr, 0, 0, cbEdClassSelectClassMenu, "Select"));
     eduiMenuAddItem(menu, eduiItemSeparatorCreate(0, &EdLevelAttr));
-    if (selected_objects.count == 0) {
+    if (selected_objects.Count() == 0) {
         eduiMenuAddItem(menu, eduiItemSelCreate(0, &EdLevelAttr, 0, 0, cbEdClassNewMenu, "New"));
         return;
     }
     eduiMenuAddItem(menu, eduiItemSelCreate(0, &EdLevelAttr, 0, 0, cbEdClassNewMenu, "New/Copy"));
     eduiMenuAddItem(menu, eduiItemSelCreate(0, &EdLevelAttr, 0, 0, cbEdClassDeleteObject, "Delete"));
     class_count = 0;
-    for (ClassObjectListEntry *entry = selected_objects.first; entry != NULL; entry = entry->Next()) {
+    for (ClassObjectListEntry *entry = selected_objects.First(); entry != NULL; entry = entry->Next()) {
         for (index = 0; index < class_count; index++) {
             if (classes[index] == entry->item.ed_class) {
                 break;
@@ -10438,8 +10371,8 @@ i32 CursorTool::Process(EdInputContext &input) {
         return 0;
     }
     ClassObject after;
-    if (theClassEditor.selected_objects.count > 0) {
-        after = theClassEditor.selected_objects.first->item;
+    if (theClassEditor.selected_objects.Count() > 0) {
+        after = theClassEditor.selected_objects.First()->item;
     } else {
         after.ClearObject();
     }
@@ -10522,7 +10455,7 @@ void ClassEditor::Process(EdInputContext &input) {
     if (active_tool != NULL && !handled) {
         active_tool->Process(input);
     }
-    if (selected_objects.count <= 0) {
+    if (selected_objects.Count() <= 0) {
         return;
     }
     if (input.GetPress(9) != 0.0f) {
@@ -10531,14 +10464,14 @@ void ClassEditor::Process(EdInputContext &input) {
     if (input.GetPress(10) != 0.0f) {
         ViewSelected();
     }
-    ClassObjectListEntry *entry = selected_objects.first;
+    ClassObjectListEntry *entry = selected_objects.First();
     while (entry != NULL) {
         theRegistry.ClassIFaceProcess(entry->item.ed_class, entry->item.object, input);
         entry = entry->Next();
     }
     if (input.GetPress(39) != 0.0f) {
         VuVec position;
-        selected_objects.first->item.GetAttributeData(8, EdType_VuVec, &position, 0);
+        selected_objects.First()->item.GetAttributeData(8, EdType_VuVec, &position, 0);
         theLevelEditor.SetCameraPosition(position);
         thePropertyTool.Process(input);
         if (mode == 0) {

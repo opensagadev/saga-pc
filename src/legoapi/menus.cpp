@@ -1,3 +1,4 @@
+#include <new>
 #include "gameapi/edpart.h"
 #include "nu2api/nuwin32/pcapi.h"
 #include "nu2api/nuwin32/d3dCore.h"

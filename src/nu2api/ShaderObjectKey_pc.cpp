@@ -317,8 +317,11 @@ bool ShaderManagerHLSL::CreateShader(const PC_SHADER_MATERIAL_FILTER *filter, bo
     vertex_source.Clear();
     pixel_source.Clear();
     compiler->Generate(const_cast<PC_SHADER_MATERIAL_FILTER *>(filter), &vertex_source, &pixel_source);
-    PCShaderObjectInitHLSLPc(shader, &key, index, vertex_source.GetData(), vertex_source.GetLength(), pixel_source.GetData(),
-                             pixel_source.GetLength(), compiler->dictionary.GetProfile());
+    i32 pixel_length = pixel_source.GetLength();
+    // MATCH-EXCEPTION: assumed NULL conditional on the pixel text; it only makes VC8 load all arguments before the first push.
+    PCShaderObjectInitHLSLPc(shader, &key, index, vertex_source.GetData(), vertex_source.GetLength(),
+                             pixel_source.GetData() != NULL ? pixel_source.GetData() : NULL, pixel_length,
+                             compiler->dictionary.GetProfile());
     NuShaderObjectPaths *paths = reinterpret_cast<NuShaderObjectPaths *>(&shader->stage_flags);
     paths->base = filter->variant == 0;
     paths->first = filter->first_path != 0;

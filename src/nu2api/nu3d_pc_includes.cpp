@@ -110,19 +110,19 @@
 #include "legoapi/menus/screens/gamemenuall.h"
 #include "nu2api/huffdecode.h"
 #include "nu2api/nufmv/pc/Bink/dsplay_bink.h"
+#include "nu2api/nuwin32/d3dx9math.h"
 #include <stdlib.h>
 #include <vector>
 
 extern "C" {
     // @@PREAMBLE
-    /* The unit's two error reports. Their prints are compiled out of the shipped build; what is left stores through
-     * a pointer to its own local, which emits nothing but keeps every call. */
+    /* The unit's two error reports. Their prints are compiled out of the shipped build. The first is called with
+     * arguments in one place, which keeps every call of the empty function. */
     void PCGraphicsError(...) {
-        i32 length;
-        i32 *out = &length;
-        *out = 0;
     }
 
+    /* No call of this one passes an argument, so an empty body would lose them all; what is left stores through a
+     * pointer to its own local, which emits nothing but keeps every call. */
     void NuPtlDmaSlotsExhausted(...) {
         i32 length;
         i32 *out = &length;
@@ -1496,8 +1496,6 @@ extern "C" {
     void *NuDisplayHandlerGetMaterial(void) {
         return NuDisplayHandlerMaterial;
     }
-
-    i32 NuDisplayHandlerZMode = -1;
 }
 
 /* Private helper; takes mode in EAX. */
@@ -2705,24 +2703,6 @@ static void PCDisplayHandlerBindPrograms(struct POST_SHADER_PROGRAM *programs) {
         NuDisplayHandlerVertexShaderCache = NULL;
         NuDisplayHandlerPixelShaderCache = NULL;
     }
-}
-
-extern "C" void NuDlistCopyChar(char *dst, const char *src) {
-    *dst = *src;
-}
-
-extern "C" u32 PCStrLen(const char *text) {
-    return strlen(text);
-}
-
-extern "C" char *PCMemCpyS(char *dst, u32 size, const char *src, u32 count) {
-    memcpy_s(dst, size, src, count);
-    return dst;
-}
-
-extern "C" char *PCMemMoveS(char *dst, u32 size, const char *src, u32 count) {
-    memmove_s(dst, size, src, count);
-    return dst;
 }
 
 extern "C" void fun_005fa210(void) {
@@ -4232,6 +4212,7 @@ extern "C" {
     }
 
     i32 PCGraphicsFrameState = 1;
+    f32 NuDisplayHandlerOpacity = -1.0f;
     f32 NuDisplayHandlerShadow = 0.0f;
 
     void NuDisplayHandlerSetShadow(f32 shadow) {
@@ -5377,8 +5358,7 @@ extern "C" {
     u8 dat_0080e220[8] = {0x80, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80, 0x3f};
     RENDER_POST_VIEWPORT_PREFIX RenderPostViewportPrefix = {
         0.0f, 0.0f, 640.0f, 224.0f, 0.0f, 0.0f, 640.0f, 224.0f, 1.0f, 1.0f, 0.0f, 0.0f, {1.0f, 1.0f, 0.0f, 0.0f}};
-    i32 PS2_VREZ_W = 640;
-    i32 PS2_VREZ_H = 224;
+    u32 NuDebrisIdealDynamicVBSize = 262144u;
 
     void RenderPostViewportSet(f32 source_x, f32 source_y, f32 source_right, f32 source_bottom, f32 dest_x, f32 dest_y, f32 dest_right,
                                f32 dest_bottom) {
@@ -5894,8 +5874,15 @@ extern "C" {
     f32 NuPrimXBias = 0;
     f32 NuPrimYBias = 0;
     i32 NuPrimCurrentPrimitiveType = 10000;
+    __declspec(align(16)) NUMTX numtx_identity = {1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,
+                                                  0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f};
     f32 NuPrimXScale = 1.0f;
     f32 NuPrimYScale = 1.0f;
+    i32 NuDisplayHandlerZMode = -1;
+    i32 PS2_VREZ_W = 640;
+    i32 PS2_VREZ_H = 224;
+    i32 NuCameraScissorWidth = 0x1000;
+    i32 NuCameraScissorHeight = 0x1000;
 
     void NuPrim2DAddXYZ(f32 x, f32 y, f32 z) {
         NuPrimStreamBufferPointer->vertex_ptr->x = NuPrimXScale * x + NuPrimXBias;
@@ -6365,6 +6352,11 @@ extern "C" {
     }
 
     i32 dat_0080e6a4 = 1;
+    f32 NuRndrFogDensity = 0.015f;
+    u8 dat_0080e6ac[8] = {0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80};
+    i32 NuLgtStateCapacity = 8;
+    i32 NuLgtStateActiveCount = -1;
+    i32 NuLgtStateFreeHead = -1;
 
     i32 fun_00601800(void) {
         return dat_0080e6a4;
@@ -6561,6 +6553,57 @@ extern "C" {
     VARIPTR SceneUploadBufferCursorPC = {0};
     VARIPTR SceneUploadBufferEndPC = {0};
     i32 SceneUploadBufferSizePC = 41943040;
+    PC_DISPLAY_ITEM_HANDLER PCDisplayItemHandlerPrefix[49] = {
+        NuDisplayListMaterial,             /* item type 0x80 */
+        NULL,                              /* item type 0x81 */
+        NuDisplayListDrawGeometry,         /* item type 0x82 */
+        NuDisplayListTransform,            /* item type 0x83 */
+        NULL,                              /* item type 0x84 */
+        NULL,                              /* item type 0x85 */
+        NULL,                              /* item type 0x86 */
+        NULL,                              /* item type 0x87 */
+        NULL,                              /* item type 0x88 */
+        NULL,                              /* item type 0x89 */
+        NULL,                              /* item type 0x8a */
+        NuDisplayListDrawGeometry,         /* item type 0x8b */
+        NuDisplayListTransformTranspose,   /* item type 0x8c */
+        NULL,                              /* item type 0x8d */
+        NULL,                              /* item type 0x8e */
+        NuDisplayListDrawFaceOn,           /* item type 0x8f */
+        NuDisplayListFaceOnTransform,      /* item type 0x90 */
+        NULL,                              /* item type 0x91 */
+        NULL,                              /* item type 0x92 */
+        NuDisplayListDrawPrimitive2D,      /* item type 0x93 */
+        NuDisplayListLights,               /* item type 0x94 */
+        NULL,                              /* item type 0x95 */
+        NULL,                              /* item type 0x96 */
+        NULL,                              /* item type 0x97 */
+        NuDisplayListDrawGeometry,         /* item type 0x98 */
+        NuDisplayListSkinPalette,          /* item type 0x99 */
+        NuDisplayListCamera,               /* item type 0x9a */
+        NULL,                              /* item type 0x9b */
+        NULL,                              /* item type 0x9c */
+        NULL,                              /* item type 0x9d */
+        NULL,                              /* item type 0x9e */
+        NULL,                              /* item type 0x9f */
+        NULL,                              /* item type 0xa0 */
+        NULL,                              /* item type 0xa1 */
+        NULL,                              /* item type 0xa2 */
+        NULL,                              /* item type 0xa3 */
+        NULL,                              /* item type 0xa4 */
+        NuDisplayListTint,                 /* item type 0xa5 */
+        NuDisplayListFog,                  /* item type 0xa6 */
+        NuDisplayListDrawDebris,           /* item type 0xa7 */
+        NULL,                              /* item type 0xa8 */
+        NuDisplayListVertexGroups,         /* item type 0xa9 */
+        NuDisplayListVertexOffsets,        /* item type 0xaa */
+        NuDisplayListReflection,           /* item type 0xab */
+        NULL,                              /* item type 0xac */
+        NuDisplayListPacketAd,             /* item type 0xad */
+        NuDisplayListLegacyLightmap,       /* item type 0xae */
+        NuDisplayListLegacyLightmapOffset, /* item type 0xaf */
+        NuDisplayListLightmapPacket,       /* item type 0xb0 */
+    };
     static SCENE_VIDEO_RESOURCE_HEADER SceneVideoResourcesPC = {0};
 
     i32 NuGScnUploadGfxDataFromFilePS(VARIPTR *cursor, VARIPTR end, NUFILE file) {
@@ -7250,6 +7293,55 @@ extern "C" {
     }
 
     static PC_DISPLAY_ITEM_HANDLER *CurrentItemTable = PCDisplayItemHandlerPrefix;
+    PC_DISPLAY_ITEM_HANDLER PCDisplayShadowItemHandlers[49] = {NuDisplayListShadowMaterial,
+                                                               NULL,
+                                                               NuDisplayListDrawGeometry,
+                                                               NuDisplayListShadowTransform,
+                                                               NULL,
+                                                               NULL,
+                                                               NULL,
+                                                               NULL,
+                                                               NULL,
+                                                               NULL,
+                                                               NULL,
+                                                               NuDisplayListDrawGeometry,
+                                                               NuDisplayListShadowTransformTranspose,
+                                                               NULL,
+                                                               NULL,
+                                                               NULL,
+                                                               NULL,
+                                                               NULL,
+                                                               NULL,
+                                                               NULL,
+                                                               NULL,
+                                                               NULL,
+                                                               NULL,
+                                                               NULL,
+                                                               NuDisplayListDrawGeometry,
+                                                               NuDisplayListSkinPalette,
+                                                               NULL,
+                                                               NULL,
+                                                               NULL,
+                                                               NULL,
+                                                               NULL,
+                                                               NULL,
+                                                               NULL,
+                                                               NULL,
+                                                               NULL,
+                                                               NULL,
+                                                               NULL,
+                                                               NULL,
+                                                               NULL,
+                                                               NULL,
+                                                               NULL,
+                                                               NuDisplayListVertexGroups,
+                                                               NuDisplayListVertexOffsets,
+                                                               NULL,
+                                                               NULL,
+                                                               NULL,
+                                                               NULL,
+                                                               NULL,
+                                                               NULL};
 
     void NuDisplayListDrawItems(NUDISPLAYLISTITEM *items) {
         NuDisplayListExecute(items, CurrentItemTable);
@@ -7580,9 +7672,9 @@ extern "C" void NuCameraLookAt(NUMTX *camera, NUVEC *target) {
     if (camera != NULL) {
         NUVEC position;
         NUMTX positioned;
-        NUVEC at;
-        NUVEC eye;
-        NUMTX view;
+        D3DXVECTOR3 at;
+        D3DXVECTOR3 eye;
+        D3DXMATRIX view;
         NUMTX result;
 
         NuMtxGetTranslation(camera, &position);
@@ -7593,7 +7685,7 @@ extern "C" void NuCameraLookAt(NUMTX *camera, NUVEC *target) {
         eye.x = position.x;
         eye.y = position.y;
         eye.z = position.z;
-        D3DXMatrixLookAtLH((D3DXMATRIX *)&view, (D3DXVECTOR3 *)&eye, (D3DXVECTOR3 *)&at, (D3DXVECTOR3 *)&up);
+        D3DXMatrixLookAtLH(&view, &eye, &at, (D3DXVECTOR3 *)&up);
         memcpy(&result, &view, sizeof(result));
         NuMtxInv(&result, &result);
         *camera = result;
@@ -8428,6 +8520,7 @@ extern "C" void PostBlur7x7Low(GRAPHICS_RENDER_TEXTURE *source, i32 source_lod, 
             vertical[3].x = step_x * -offset;
             vertical[3].y = step_y * -.5;
             f32 bias[4] = {1, 1, PostBlurInputBias / (f32)width, PostBlurInputBias / (f32)height};
+            DECOMP_VALUES_USED("", (f32)work_width, (f32)work_height);
             f32 output_bias[4] = {(f32)output_width / (f32)work_width, (f32)output_height / (f32)work_height,
                                   PostBlurOutputBias / (f32)work_width, PostBlurOutputBias / (f32)work_height};
             PCGraphicsAttachFramebuffer(PostBlurFramebuffer, 0, PCGraphicsPostEffectWorkTexture, 0);
@@ -8521,6 +8614,7 @@ extern "C" {
 }
 f32 NuSpeedBlurVertexScale = 40000.0f;
 extern "C" {
+    u8 PostBloomAttachPending = 1;
     POST_SHADER_PROGRAM *PostCopyTexProgram = 0;
 }
 
@@ -8565,6 +8659,11 @@ void NuSpeedBlurFilter::render() {
 
 extern "C" {
 
+    // MATCH-EXCEPTION: the original expands an empty call with five parameters ahead of the first weighted sum of
+    // PcInitializeGeometryBasis, in code that compiles to nothing; a debug print is assumed, with its name and arguments
+    static void PcGeometryBasisTrace(const char *text, u32 index, f32 x, f32 y, f32 z) {
+    }
+
     u8 PcInitializeGeometryBasis(PC_GEOMETRY_BASIS_SOURCE *source, NUMTX *palette, PC_GEOMETRY_MORPH_WEIGHTS *morph) {
         NUMTX identity;
         i32 morph_count;
@@ -8590,31 +8689,30 @@ extern "C" {
             for (i32 j = 0; j < morph_count; ++j) {
                 NUVEC delta;
                 VuVec *target = source->morph_deltas[j].vectors;
-                f32 weight = morph->weight_words[j + 2];
-                NuVecScale(&delta, &target[i].xyz, weight);
+                NuVecScale(&delta, &target[i].xyz, morph->weight_words[j + 2]);
                 NuVecAdd(&point.xyz, &point.xyz, &delta);
             }
+            VuVec t0;
+            VuVec t1;
+            VuVec t2;
             NUMTX *matrices[3];
             matrices[0] = input->bones[0] < 0xff ? &palette[input->bones[0]] : &identity;
             matrices[1] = input->bones[1] < 0xff ? &palette[input->bones[1]] : &identity;
             matrices[2] = input->bones[2] < 0xff ? &palette[input->bones[2]] : &identity;
-            const NUVEC &weights = input->weights;
             const VuVec *rows = input->rows;
-            VuVec t0;
-            VuVec t1;
-            VuVec t2;
             NuVecMtxTransform(&t0.xyz, &point.xyz, matrices[0]);
             NuVecMtxTransform(&t1.xyz, &point.xyz, matrices[1]);
             NuVecMtxTransform(&t2.xyz, &point.xyz, matrices[2]);
-            PcGeometryTransforms[i].rows[0].NUVEC4::operator=(t0 * weights.x + t1 * weights.y + t2 * weights.z);
+            PcGeometryBasisTrace("record %d weights %f %f %f", i, input->weights.x, input->weights.y, input->weights.z);
+            PcGeometryTransforms[i].rows[0].NUVEC4::operator=(t0 * input->weights.x + t1 * input->weights.y + t2 * input->weights.z);
             fun_005f76a0(t0, rows[1], *matrices[0]);
             fun_005f76a0(t1, rows[1], *matrices[1]);
             fun_005f76a0(t2, rows[1], *matrices[2]);
-            PcGeometryTransforms[i].rows[1].NUVEC4::operator=(t0 * weights.x + t1 * weights.y + t2 * weights.z);
+            PcGeometryTransforms[i].rows[1].NUVEC4::operator=(t0 * input->weights.x + t1 * input->weights.y + t2 * input->weights.z);
             fun_005f76a0(t0, rows[2], *matrices[0]);
             fun_005f76a0(t1, rows[2], *matrices[1]);
             fun_005f76a0(t2, rows[2], *matrices[2]);
-            PcGeometryTransforms[i].rows[2].NUVEC4::operator=(t0 * weights.x + t1 * weights.y + t2 * weights.z);
+            PcGeometryTransforms[i].rows[2].NUVEC4::operator=(t0 * input->weights.x + t1 * input->weights.y + t2 * input->weights.z);
         }
         return 1;
     }
@@ -8852,7 +8950,6 @@ extern "C" {
     }
 
     u32 NuDebrisMaxVertexCount = 0;
-    u32 NuDebrisIdealDynamicVBSize = 262144u;
 
     void NuInitDebrisRenderer(VARIPTR *buffer, VARIPTR buffer_end) {
         i32 index;
@@ -8939,9 +9036,6 @@ extern "C" {
         list->items->next = packet;
         list->items++;
     }
-
-    __declspec(align(16)) NUMTX numtx_identity = {1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,
-                                                  0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f};
 
     void NuPrim3DBegin(u32 primitive_type, u32 vertex_format, NUMTL *material, NUMTX *world_matrix) {
         NUDISPLAYLIST *list;
@@ -9138,8 +9232,6 @@ extern "C" {
     u32 NuRndrFogColour = 0;
     u32 dat_02854d88 = 0;
     u32 dat_02854dac = 0;
-    f32 NuRndrFogDensity = 0.015f;
-    u8 dat_0080e6ac[8] = {0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80};
 
     void NuRndrSetFog(f32 near_distance, f32 far_distance, u32 colour, u32 alpha, i32 mode) {
         NuRndrFogNear = near_distance;
@@ -9427,9 +9519,6 @@ extern "C" {
     }
 
     i32 NuLgtArcLaserOldCnt = 0;
-    i32 NuLgtStateCapacity = 8;
-    i32 NuLgtStateActiveCount = -1;
-    i32 NuLgtStateFreeHead = -1;
     PC_LIGHT_STATE_SLOT NuLgtStateSlots[8] = {0};
 
     void NuLgtInitializeState(void) {
@@ -10374,7 +10463,7 @@ extern "C" {
         texture->dimensions.width = target->width;
         texture->dimensions.height = target->height;
         texture->dimensions.ref_count = 1;
-        memset(texture->dimensions.checksum, 0, sizeof(texture->dimensions.checksum));
+        texture->dimensions.checksum.Clear();
         texture->dimensions.image_data = NULL;
         texture->dimensions.image_size = 0;
         texture->dimensions.resource = target->resource;

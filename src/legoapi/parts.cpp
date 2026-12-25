@@ -1,3 +1,4 @@
+#include <new>
 #include <stdio.h>
 #include "batman.h"
 #include "gameapi/apisave.h"

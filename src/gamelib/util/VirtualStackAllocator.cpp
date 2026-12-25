@@ -1,4 +1,4 @@
-#include "gamelib/util/gamelib_util_types.h"
+#include "gamelib/util/VirtualStackAllocator.h"
 #include "nu2api/nu3d/ShaderManager.h"
 #include "nu2api/nu3d/ShaderObjectKey.h"
 #include "nu2api/nu3d/nushaderobject.h"

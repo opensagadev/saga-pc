@@ -10,11 +10,9 @@
 #include "legoapi/core/config/cheat.h"
 #include "legoapi/core/input/gamepads.h"
 #include "legoapi/core/input/qrand.h"
-#include "legoapi/core/input/timer.h"
 #include "legoapi/core/save_values.h"
 #include "legoapi/cutscenes/cutscenes.h"
 #include "legoapi/items/base/collection.h"
-#include "legoapi/items/collect/shard.h"
 #include "legoapi/legoapi_types.h"
 #include "legoapi/lib/hub.h"
 #include "legoapi/menus/core/hint.h"
@@ -36,7 +34,6 @@
 #include "legoapi/world/world.h"
 #include "legoapi/world/world_shared.h"
 #include "legogame/game.h"
-#include "legogame/gamestatus.h"
 #include "nu2api/nu3d/nu3d_includes.h"
 #include "nu2api/nu3d/nugscn.h"
 #include "nu2api/nu3d/nuhspecial.h"
@@ -478,13 +475,30 @@ extern "C" void UpdateCharacterIDs(void) {
     }
 }
 
-i16 ShopHintIds[24] = {-1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
-static i32 SHOPCUTCOUNT = 128;
-extern "C" f32 ShopNativeScale[6] = {0.9f, 0.9f, 0.28f, 0.95f, 0.8f, 0.9f};
-extern "C" f32 ShopNativeBigFactor[6] = {1.6f, 1.6f, 1.6f, 1.65f, 1.6875f, 1.6f};
-extern "C" f32 ShopNativePush[6] = {0.045f, 0.045f, 0.045f, 0.05f, 0.015f, 0.045f};
-extern "C" f32 ShopNativeSubInitA = 0.045f;
-extern "C" f32 ShopNativeSubInitB = 0.075f;
+extern "C" {
+    i32 dat_007fcb14 = 11;
+    i16 ShopHintIds[24] = {-1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+    i16 ShopHintTextIds[15] = {630, 631, 632, 633, 634, 635, 636, 637, 638, 639, 640, 641, 642, 643, -1};
+    static i32 SHOPCUTCOUNT = 128;
+    f32 ShopPurchasePulseDuration = 0.35f;
+    f32 ShopCodePulseScale = 0.5f;
+    f32 ShopNativeScale[6] = {0.9f, 0.9f, 0.28f, 0.95f, 0.8f, 0.9f};
+    f32 ShopNativeBigFactor[6] = {1.6f, 1.6f, 1.6f, 1.65f, 1.6875f, 1.6f};
+    f32 ShopNativePush[6] = {0.045f, 0.045f, 0.045f, 0.05f, 0.015f, 0.045f};
+    f32 ShopNativeSubInitA = 0.045f;
+    f32 ShopNativeSubInitB = 0.075f;
+    f32 ShopNativeSubNormCharPush = 0.02f;
+    f32 ShopCodeExitPush = 0.05f;
+    char ShopCodeCharacters[37] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+    char ShopUserCode[6] = {'A', 'A', 'A', 'A', 'A', 'A'};
+    f32 dat_007fcbfc = 0.25f;
+    i32 ShopCodeCharacter = 0;
+    i32 ShopCodeValid = 0;
+    i32 ShopSubMoveSfxLock = 0;
+    i32 ShopCodeMoveSfxLock = 0;
+    i32 ShopCodeItemChanged = 0;
+    f32 ShopCodeRepeatTimer = 0;
+}
 
 void InitShop(WORLDINFO *world) {
     i32 i;
@@ -718,8 +732,6 @@ void InitShop(WORLDINFO *world) {
 extern "C" i32 CheckCash(shopitem_s *items, i32 item) {
     return Game.coins >= (u32)items[item].price;
 }
-
-extern "C" f32 ShopPurchasePulseDuration = 0.35f;
 
 i32 BuyShopItem(shopitem_s *items, i32 index, i32 charge) {
     GAMESAVE *save = &Game;
@@ -1280,6 +1292,7 @@ extern "C" i32 DoShopMenu(void *menu) {
 }
 
 extern "C" i32 CodeMenu(void *menu) {
+    static f32 ShopCodeRepeatInterval = 0.125f;
     i32 right = 0;
     i32 left = 0;
     i32 up = 0;
@@ -1651,6 +1664,10 @@ static void Shop_DrawBrick(shopitem_s *item, NUVEC *position, f32 scale_value, f
 }
 
 void DrawTopShelf(i32 unused) {
+    static f32 ShopTopBrickOffset = -0.0325f;
+    static f32 ShopTopCodeOffset = -0.005f;
+    static f32 ShopTopExtraOffset = 0.005f;
+    static f32 ShopTopHintOffset = -0.006f;
     Shop_DrawItem(&TopShelf[0], &ShelfPos[0], topscale[0], 1.0f, 1, toppush[0] + ShopTopHintOffset, 0, shelfang, 0);
     Shop_DrawCharacter(&TopShelf[1], &ShelfPos[1], topscale[1], toppush[1] + ShopCharTopOffset, 0, shelfang, 0);
     Shop_DrawItem(&TopShelf[2], &ShelfPos[2], topscale[2], 1.0f, 1, toppush[2] + ShopTopExtraOffset, 0, shelfang, 0);
@@ -1660,13 +1677,11 @@ void DrawTopShelf(i32 unused) {
     Shop_DrawItem(&TopShelf[5], &ShelfPos[5], topscale[5], 1.0f, 1, toppush[5], 0, shelfang, 0);
 }
 
-f32 ShopCodePulseScale = 0.5f;
-f32 ShopCodeArrowBing = 0.5f;
-f32 ShopCodeArrowAmplitude = 0.5f;
-
 /* Renders exactly six code slots, uses codeshelfscale, and updates the
  * arrow phase. */
 void DrawCodeMenu3D(void) {
+    static f32 ShopCodeArrowBing = 0.5f;
+    static f32 ShopCodeArrowAmplitude = 0.5f;
     i32 letters[6];
     i32 i;
     i32 angle;
@@ -1708,10 +1723,9 @@ void DrawCodeMenu3D(void) {
     ShopCodeArrowBing = NuTrigTable[(angle >> 1) & 0x7fff] * ShopCodeArrowAmplitude;
 }
 
-i32 ShopBrickRotationDegrees = 315;
-f32 ShopCharacterPeriod = 1.75f;
-
 void DrawSubItems(void) {
+    static i32 ShopBrickRotationDegrees = 315;
+    static f32 ShopCharacterPeriod = 1.75f;
     f32 bing = 0.0f;
     f32 bing_scale;
     f32 item_scale;

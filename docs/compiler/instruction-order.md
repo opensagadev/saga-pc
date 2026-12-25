@@ -141,6 +141,10 @@ a `mov`: the field was the **middle of a chained assignment** earlier in the fun
 member `b` is also read as a value, and after that VC8 no longer shares two later loads of `b`, although the
 scheduler still moves both loads up over the stores between them. Loads of the outermost target `a` stay shared.
 The chain itself compiles to the same stores as separate statements.
+A compound assignment is the same mark, and it may stand behind the loads: `buffer_write_position += bytes;
+buffer_write_position %= size;` at the end of `SoundQueue::FillBuffer` keeps the read for the free space apart from
+the read for the clamp two blocks later, which frees `EBP` for the play cursor. Written as one plain assignment both
+reads share one load.
 
 ```c
 object->movement_angle = object->facing_angle = object->movement_facing_angle = (u16)starts[player_index].angle;
@@ -325,6 +329,12 @@ has the same two lines.
   (`UpdateRippleSet`).
 - The reverse (retail moves a load or test up, ours keeps it) names a dependence we add: an alias local, a
   store through a pointer where the original named the member, a `volatile` we invented.
+- **A call depends on the stores before it only if the callee is known to touch memory.** The rank is the chain
+  length times 1024, plus 1024 on the longest chain of the block; `SchSelectInstrs` takes the highest-ranked
+  ready node each cycle, the one that became ready first on a tie. A store in front of a call to a same-unit
+  function with a clean summary has no chain behind it, so the instructions it depends on drop in rank. Retail
+  issuing a pending `add esp, N` before a block copy that ours issues first was this: the hook behind the store
+  was empty in the original ([The empty hooks](calls-and-hooks.md#the-empty-hooks), `fun_00602d90`).
 - **A member tested in memory and loaded again in the body (`cmp dword ptr [eax+N], 0 / je / mov esi, [eax+N]`)
   where ours loads it once and tests the register.** VC8 commons the same member read twice inside one block
   first and holds the pair in a compiler temporary. A later pass joins reads of different blocks, and it only
@@ -364,6 +374,20 @@ has the same two lines.
   code are the same constants, so each store ranks higher and goes first. `PC_NATIVE_DEBUG_STATE::UpdateGeometry` is
   exact with the running index; every form with constant indices left eight such pairs swapped. With constant indices
   on `this->vertices` the members of `this` are also no longer loaded again after each store.
+- **The order of the loads and sums hoisted in front of a loop** (`movzx edi, [a] / mov ecx, ebp / shr ecx, 1 /
+  lea edx, [ecx + 1] / movzx ecx, [b]` against `movzx ecx, [b] / movzx edi, [a] / mov edx, ebp / shr edx, 1 /
+  add edx, 1`). The hoisted pieces arrive in the order of the loop body, block by block, and the scheduler then moves
+  every load to the front that no register ties down. A sum is computed in the lowest free scratch register and
+  copied out with `lea` only while that register is free: a variable that already lives in it forces the sum into
+  its own register (`mov / shr / add` in place). So `lea` with the scratch register loaded again right behind it
+  means that the second value was set behind the sum in the source, and in a later block. A local set at the top
+  of the loop body is hoisted first. A local set right in front of its only use, in the same block, is folded
+  into the use, and a 16-bit field copied to a 16-bit element is then read as a dword. Measured on
+  `HothBattleE_Panel`. A local with two uses in its block is not folded: it stays a variable (word load) and is
+  hoisted at its place in the body. A second store of the same value to the same element, a few statements
+  earlier, is such a use and leaves no code (`id = field; targets[count] = id; ...; targets[count++] = id;` in
+  both arms made the function exact). With two candidates of equal priority the one assigned first in the block
+  takes the better register.
 - What the scheduler does not explain (looked at, left open): `fmul st(0), st(0)` one instruction early in
   `x * x + y * y` sums (`TakeOverCode`, `NearestFacingPushBlock`), a constant register loaded in another block
   (`ParaphernaliaCommunicate`, `Episode_CountOpenAreas`), the merged bitfield `and` of `bgPostRequest` against two parameter loads (the

@@ -1,3 +1,4 @@
+#include <new>
 #define _CRT_SECURE_NO_DEPRECATE // NOLINT(readability-identifier-naming): VC8 CRT selector.
 #include "gameapi/ai/aisys/aipath.h"
 #include "gameapi/ai/aisys/aiscript_types.h"
@@ -7200,6 +7201,30 @@ extern "C" i32 Action_CnxHelper(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET
     return 1;
 }
 
+// Follows the level path from a node to the node that leaves it, adding up the distance.
+static AIPATHNODE *FindPathExitNode(AIPATH *path, i32 node_index, f32 *distance) {
+    AIPATHNODE *node;
+    AIPATHCNX *connection;
+
+    *distance = 0.0f;
+    node = &path->nodes[node_index];
+    while (node != NULL && (node->runtime_flags & 1) == 0) {
+        connection = node->connections[path->route_matrix[node_index][node->path_flags]];
+        if (node_index == connection->node_indices[0]) {
+            node_index = connection->node_indices[1];
+        } else {
+            node_index = connection->node_indices[0];
+        }
+        *distance += connection->distance;
+        node = &path->nodes[node_index];
+    }
+    if (node != NULL && (node->runtime_flags & 1) != 0) {
+        return node;
+    }
+    *distance = 1000000000.0f;
+    return NULL;
+}
+
 i32 Action_SetPath(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, i32 param_4, i32 param_5, f32 param_6) {
     AIPATHSYS *path_system;
     GAMEOBJECT *object;
@@ -7247,6 +7272,7 @@ extern "C" i32 Action_GoToLevelPath(AISYS *system, AISCRIPTPROCESS *processor, A
                                     f32 elapsed) {
     AIPATHNODE *node;
     NUVEC difference;
+    f32 distance;
     f32 distance_squared;
     u16 connection_index;
     if (packet == NULL || packet->owner == NULL) {
@@ -7259,6 +7285,8 @@ extern "C" i32 Action_GoToLevelPath(AISYS *system, AISCRIPTPROCESS *processor, A
                 AISysGetCharacterPathPos(WORLD->ai_sys, (APIOBJECT *)packet->owner, packet, 0xff, 1);
             }
             return 1;
+            // Never runs. The original kept the helper and the code below that reads its result, so a call after the return is assumed.
+            processor->action_data_3 = FindPathExitNode(packet->path_info.path, packet->path_info.connection->node_indices[0], &distance);
         }
     } else {
         node = (AIPATHNODE *)processor->action_data_3;

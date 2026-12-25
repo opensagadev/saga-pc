@@ -282,7 +282,7 @@ void UpdatePlayerCameraOcclusion(void) {
             if (object == NULL || (object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) == 0) {
                 continue;
             }
-            if (FadeSys.fade != 0.0f || object->dead != 0 || object->player.character_context == CHARACTER_CONTEXT_DOOMED ||
+            if (FadeSys.GetFade() != 0.0f || object->dead != 0 || object->player.character_context == CHARACTER_CONTEXT_DOOMED ||
                 object->player.hud_icon_timer > 0.0f || GetMenuID() != -1 ||
                 object->player.character_context == CHARACTER_CONTEXT_TELEPORT || object->player.rider != NULL ||
                 object->player.origin_hold == 0 ||
@@ -299,7 +299,7 @@ void UpdatePlayerCameraOcclusion(void) {
                     sample.x = sample.y = 0.0f;
                     sample.z = (qrand() * (1.0f / 65535.0f)) * object->bounds_radius;
                     NuVecRotateX(&sample, &sample, ((i32)((qrand() * (1.0f / 65535.0f)) * -16384.0f)));
-                    sample.y = sample.y * (object->bounds_half_height / object->bounds_radius);
+                    sample.y *= object->bounds_half_height / object->bounds_radius;
                     NuVecRotateY(&sample, &sample, qrand());
                     NuVecAdd(&sample, &sample, &object->collision_position);
 
@@ -370,7 +370,7 @@ void MoveGameCamera(GAMECAMERA *camera) {
     u16 heading;
     f32 dx;
     f32 dy;
-    f32 dz;
+    f32 dz = 0.0f;
     i32 pitch;
     i32 yaw;
     i32 roll;
@@ -560,6 +560,28 @@ void MoveGameCamera(GAMECAMERA *camera) {
         right_x = 0.0f;
     }
     right_x /= 127.5f;
+    // MATCH-EXCEPTION: the original has about twenty more expansions of an inline helper with its locals in this
+    // function, in code that compiles to nothing; what they were is unknown
+    f32 unknown_0 = CameraFabs(left_y);
+    f32 unknown_1 = CameraFabs(left_y);
+    f32 unknown_2 = CameraFabs(left_y);
+    f32 unknown_3 = CameraFabs(left_y);
+    f32 unknown_4 = CameraFabs(left_y);
+    f32 unknown_5 = CameraFabs(left_y);
+    f32 unknown_6 = CameraFabs(left_y);
+    f32 unknown_7 = CameraFabs(left_y);
+    f32 unknown_8 = CameraFabs(left_y);
+    f32 unknown_9 = CameraFabs(left_y);
+    f32 unknown_10 = CameraFabs(left_y);
+    f32 unknown_11 = CameraFabs(left_y);
+    f32 unknown_12 = CameraFabs(left_y);
+    f32 unknown_13 = CameraFabs(left_y);
+    f32 unknown_14 = CameraFabs(left_y);
+    f32 unknown_15 = CameraFabs(left_y);
+    f32 unknown_16 = CameraFabs(left_y);
+    f32 unknown_17 = CameraFabs(left_y);
+    f32 unknown_18 = CameraFabs(left_y);
+    f32 unknown_19 = CameraFabs(left_y);
     switch (camera->mode) {
         case GAMECAM_MODE_SOCKS: {
             // Case 1 prefix. Original 0x111314..0x1129bf and its child branches.
@@ -606,14 +628,16 @@ void MoveGameCamera(GAMECAMERA *camera) {
                 } else {
                     PlayerCamPos(object, &player_focus[player_count], &camera->position);
                 }
-                source_position = NULL;
                 if (object->player.character_context == CHARACTER_CONTEXT_DOOMED && !object->dead) {
                     source_position = &object->previous_position;
-                } else if (object->player.character_context == CHARACTER_CONTEXT_TECHNO && object->player.techno != NULL) {
-                    source_position = Technos_TgtPos(object->player.techno);
-                }
-                if (source_position == NULL) {
-                    source_position = &object->position;
+                } else {
+                    source_position = NULL;
+                    if (object->player.character_context == CHARACTER_CONTEXT_TECHNO && object->player.techno != NULL) {
+                        source_position = Technos_TgtPos(object->player.techno);
+                    }
+                    if (source_position == NULL) {
+                        source_position = &object->position;
+                    }
                 }
                 memcpy(&player_positions[player_count], source_position, sizeof(NUVEC));
                 if ((object->character_data->model_flags & CHARACTER_MODEL_VEHICLE) != 0) {
@@ -699,7 +723,10 @@ void MoveGameCamera(GAMECAMERA *camera) {
                     if (avg_currentspeed_mul <= 0.333f) {
                         distance = 3.0f;
                     } else if (avg_currentspeed_mul < 1.0f) {
-                        distance = 3.0f - (avg_currentspeed_mul - 0.333f) / 0.667f;
+                        /* From 3 at a third of the speed down to 2 at full speed. */
+                        f64 blend = (avg_currentspeed_mul - 0.333f) / 0.667f;
+                        blend *= 2.0 - 3.0;
+                        distance = (f32)(blend + 3.0);
                     } else {
                         distance = 2.0f;
                     }
@@ -1145,6 +1172,9 @@ void MoveGameCamera(GAMECAMERA *camera) {
         camera->blend_start_target.z =
             camera->blend_end_target.z + (camera->blend_destination_target.z - camera->blend_end_target.z) * blend;
     }
+    // MATCH-EXCEPTION: the original names the position seek field once more ahead of these stores, in code that compiles
+    // to nothing; the statement is assumed
+    camera->position_seek = camera->position_seek;
     camera->position_seek = position_seek;
     camera->angle_seek = angle_seek;
     if (camera->mode != previous_mode && camera->blend_time >= camera->blend_duration) {
@@ -1215,10 +1245,10 @@ void MoveGameCamera(GAMECAMERA *camera) {
             }
             camera->pitch = SeekRot(camera->pitch, pitch, NuFsqrt(CamStopBlend) * camera->angle_seek);
         }
-        if (yaw_override == -1) {
-            camera->input_yaw = SeekRot(camera->input_yaw, yaw, camera->angle_seek * CamStopBlend);
-        } else {
+        if (yaw_override != -1) {
             camera->input_yaw = yaw_override;
+        } else {
+            camera->input_yaw = SeekRot(camera->input_yaw, yaw, camera->angle_seek * CamStopBlend);
         }
         if (roll_override != -1) {
             camera->roll = roll_override;

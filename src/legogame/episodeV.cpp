@@ -1,3 +1,4 @@
+#include <new>
 #include <stdio.h>
 #include "gameapi/ai/aisys/aipath.h"
 #include "gameapi/ai/aisys/aisys.h"
@@ -1276,13 +1277,18 @@ void HothBattleE_Panel(WORLDINFO *world) {
             case 1:
             case 2:
                 for (index = 0; index < melee.waves[0].initial_count; ++index) {
-                    i16 id = melee.waves[0].character_id;
+                    // MATCH-EXCEPTION: the original uses the id twice in each arm; a target stored twice is assumed
+                    i16 id;
                     if (index == (melee.waves[0].initial_count >> 1) + 1) {
                         targets[count] = -1;
                         defeated[count++] = 0;
+                        id = melee.waves[0].character_id;
+                        targets[count] = id;
                         defeated[count] = index >= melee.waves[0].remaining_count;
                         targets[count++] = id;
                     } else {
+                        id = melee.waves[0].character_id;
+                        targets[count] = id;
                         defeated[count] = index >= melee.waves[0].remaining_count;
                         targets[count++] = id;
                     }

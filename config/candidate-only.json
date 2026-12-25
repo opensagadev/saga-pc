@@ -3,11 +3,6 @@
  "entries": [
   {
    "unit": "src/nu2api/nushadermanager_gen.cpp",
-   "symbol": "??2@YAPAXIPAX@Z",
-   "kind": "function"
-  },
-  {
-   "unit": "src/nu2api/nushadermanager_gen.cpp",
    "symbol": "__bad_alloc_Message",
    "kind": "data"
   },
@@ -15,41 +10,6 @@
    "unit": "src/nu2api/shader_parser_util.cpp",
    "symbol": "__bad_alloc_Message",
    "kind": "data"
-  },
-  {
-   "unit": "src/nu2api/shader_parser.cpp",
-   "symbol": "??2@YAPAXIPAX@Z",
-   "kind": "function"
-  },
-  {
-   "unit": "src/nu2api/shader_parser.cpp",
-   "symbol": "??$_Destroy_range@PAUShaderParserInclude@@V?$allocator@PAUShaderParserInclude@@@std@@@std@@YAXPAPAUShaderParserInclude@@0AAV?$allocator@PAUShaderParserInclude@@@0@@Z",
-   "kind": "function"
-  },
-  {
-   "unit": "src/nu2api/shader_parser.cpp",
-   "symbol": "??$_Destroy_range@PAUShaderParserInclude@@V?$allocator@PAUShaderParserInclude@@@std@@@std@@YAXPAPAUShaderParserInclude@@0AAV?$allocator@PAUShaderParserInclude@@@0@U_Scalar_ptr_iterator_tag@0@@Z",
-   "kind": "function"
-  },
-  {
-   "unit": "src/nu2api/shader_parser.cpp",
-   "symbol": "??$copy_s@U?$char_traits@D@std@@@_Traits_helper@std@@YAPADPADIPBDI@Z",
-   "kind": "function"
-  },
-  {
-   "unit": "src/nu2api/shader_parser.cpp",
-   "symbol": "??$move_s@U?$char_traits@D@std@@@_Traits_helper@std@@YAPADPADIPBDI@Z",
-   "kind": "function"
-  },
-  {
-   "unit": "src/nu2api/shader_parser.cpp",
-   "symbol": "?assign@?$char_traits@D@std@@SAXAADABD@Z",
-   "kind": "function"
-  },
-  {
-   "unit": "src/nu2api/shader_parser.cpp",
-   "symbol": "?length@?$char_traits@D@std@@SAIPBD@Z",
-   "kind": "function"
   },
   {
    "unit": "src/legogame/episodeV.cpp",
@@ -62,34 +22,9 @@
    "kind": "data"
   },
   {
-   "unit": "src/nu2api/nu3d_includes.cpp",
-   "symbol": "??2@YAPAXIPAX@Z",
-   "kind": "function"
-  },
-  {
    "unit": "src/nu2api/posteffect_shader_pc.cpp",
    "symbol": "__bad_alloc_Message",
    "kind": "data"
-  },
-  {
-   "unit": "src/nu2api/nu3d_pc_includes.cpp",
-   "symbol": "?assign@?$char_traits@D@std@@SAXAADABD@Z",
-   "kind": "function"
-  },
-  {
-   "unit": "src/nu2api/nu3d_pc_includes.cpp",
-   "symbol": "?length@?$char_traits@D@std@@SAIPBD@Z",
-   "kind": "function"
-  },
-  {
-   "unit": "src/nu2api/nu3d_pc_includes.cpp",
-   "symbol": "??2@YAPAXIPAX@Z",
-   "kind": "function"
-  },
-  {
-   "unit": "src/nu2api/nu3d_pc_includes.cpp",
-   "symbol": "??0?$_Ranit@UPOST_PIXEL_SHADER_CACHE_ENTRY@@HPBU1@ABU1@@std@@QAE@XZ",
-   "kind": "function"
   },
   {
    "unit": "src/nu2api/nu3d_pc_includes.cpp",
@@ -99,16 +34,6 @@
   {
    "unit": "src/nu2api/nu3d_pc_includes.cpp",
    "symbol": "??$_Destroy@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@YAXPAUPOST_PIXEL_SHADER_CACHE_ENTRY@@@Z",
-   "kind": "function"
-  },
-  {
-   "unit": "src/nu2api/nu3d_pc_includes.cpp",
-   "symbol": "??$copy_s@U?$char_traits@D@std@@@_Traits_helper@std@@YAPADPADIPBDI@Z",
-   "kind": "function"
-  },
-  {
-   "unit": "src/nu2api/nu3d_pc_includes.cpp",
-   "symbol": "??$move_s@U?$char_traits@D@std@@@_Traits_helper@std@@YAPADPADIPBDI@Z",
    "kind": "function"
   },
   {
@@ -238,17 +163,7 @@
   },
   {
    "unit": "src/editor/edlevelall.cpp",
-   "symbol": "??2@YAPAXIPAX@Z",
-   "kind": "function"
-  },
-  {
-   "unit": "src/editor/edlevelall.cpp",
    "symbol": "?Allocate@MemoryBuffer@@QAEPAXI@Z",
-   "kind": "function"
-  },
-  {
-   "unit": "src/editor/edlevelall.cpp",
-   "symbol": "??0EdDefunctListEntry@@QAE@XZ",
    "kind": "function"
   },
   {
@@ -264,11 +179,6 @@
   {
    "unit": "src/editor/edlevelall.cpp",
    "symbol": "?AddKnotVector@@YAXAAUVuVec@@ABU1@@Z",
-   "kind": "function"
-  },
-  {
-   "unit": "src/nu2api/shader_dictionary.cpp",
-   "symbol": "??2@YAPAXIPAX@Z",
    "kind": "function"
   },
   {
@@ -289,11 +199,6 @@
   {
    "unit": "src/nu2api/nucore_includes.c",
    "symbol": "_NuPPGetBit",
-   "kind": "function"
-  },
-  {
-   "unit": "src/nu2api/nudebug_pc.cpp",
-   "symbol": "?DebugPoint@@YAXPAUPC_NATIVE_DEBUG_VERTEX@@MM@Z",
    "kind": "function"
   },
   {
@@ -333,11 +238,6 @@
   },
   {
    "unit": "src/nu2api/ShaderManagerHLSL.cpp",
-   "symbol": "??2@YAPAXIPAX@Z",
-   "kind": "function"
-  },
-  {
-   "unit": "src/nu2api/ShaderManagerHLSL.cpp",
    "symbol": "__bad_alloc_Message",
    "kind": "data"
   },
@@ -359,6 +259,21 @@
   {
    "unit": "src/nu2api/nu3d_includes.cpp",
    "symbol": "?VuVecSet@@YAXPAUVuVec@@MMMM@Z",
+   "kind": "function"
+  },
+  {
+   "unit": "src/nu2api/nustream.cpp",
+   "symbol": "?DecompValuesUsed@@YAXPBXZZ",
+   "kind": "function"
+  },
+  {
+   "unit": "src/nu2api/nu3d_pc_includes.cpp",
+   "symbol": "?DecompValuesUsed@@YAXPBXZZ",
+   "kind": "function"
+  },
+  {
+   "unit": "src/nu2api/nu3d_pc_includes.cpp",
+   "symbol": "_PcGeometryBasisTrace",
    "kind": "function"
   }
  ]

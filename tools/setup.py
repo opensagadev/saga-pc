@@ -7,6 +7,7 @@ import subprocess
 from pathlib import Path, PurePosixPath
 import sys
 import tempfile
+import time
 import urllib.error
 import urllib.request
 import zipfile
@@ -20,9 +21,18 @@ else:
 def download(url, destination):
     print(f"Downloading {url}", flush=True)
     request = urllib.request.Request(url, headers={"User-Agent": "saga-pc-setup"})
-    with urllib.request.urlopen(request, timeout=60) as response:
-        with destination.open("wb") as output:
-            shutil.copyfileobj(response, output)
+    for delay in (5, 15, 45, None):
+        try:
+            with urllib.request.urlopen(request, timeout=60) as response:
+                with destination.open("wb") as output:
+                    shutil.copyfileobj(response, output)
+            return
+        except urllib.error.HTTPError as error:
+            # An overloaded server answers 429 or 5xx; anything else does not go away by itself.
+            if delay is None or (error.code != 429 and error.code < 500):
+                raise
+            print(f"HTTP {error.code}, next try in {delay} s", flush=True)
+            time.sleep(delay)
 
 
 def fetch_git_archive(source, prefix, destination):

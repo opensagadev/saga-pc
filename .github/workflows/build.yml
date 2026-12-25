@@ -80,6 +80,7 @@ jobs:
             build/tools/msvc8
             build/tools/msvc8-rtm
             build/tools/msvc8-runtime
+            build/tools/dxsdk
             build/tools/bin
           key: matching-tools-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('config/toolchain.json', 'config/tools.json') }}
       - name: Cache pinned adapted Ogg and Vorbis
@@ -169,6 +170,7 @@ jobs:
             build/tools/msvc8
             build/tools/msvc8-rtm
             build/tools/msvc8-runtime
+            build/tools/dxsdk
             build/tools/bin
           key: matching-tools-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('config/toolchain.json', 'config/tools.json') }}
       - name: Restore pinned adapted Ogg and Vorbis

@@ -2,6 +2,7 @@
 
 #include "nu2api/nucore/common.h"
 
+#include "nu2api/nucore/nulist.h"
 #include "nu2api/nufile/nufile.h"
 
 #ifdef __cplusplus
@@ -15,6 +16,8 @@ extern "C" {
     extern i32 nufile_buffering_enabled;
     NUFILE_DEVICE *NuFileAddDevice(NUFILE_DEVICE *device);
     u16 *NuStringBadSubString(const u16 *, const u16 *, i32 *, i32);
+    i32 NuLinkedListCheck(NULISTHDR *list);
+    void NuLinkedListInsert(NULISTHDR *list, NULISTLNK *node);
     void NuDatFileDecodeNext(void);
     void NuFileExtInit(i32);
     void NuRegisterEndFrameCallBackFn(void (*)(void));

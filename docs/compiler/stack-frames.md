@@ -41,6 +41,18 @@ source:
   one shared test behind a `goto`). Values that share a retail slot are one variable (`Signals_Draw`,
   `KaminoE_UpdateSlave1`); roles swapped between two slots mean the source used the variables the
   other way round (`SlowWeaponIn`: clamp `finish` to `end`, not the reverse).
+- **Two hoisted conversions with their slots swapped.** `(f32)a` and `(f32)b` used twice each in a loop and
+  moved to its preheader: the temporary of the one that occurs FIRST in the loop body gets the lower number
+  (the lower slot, and the earlier reload behind a call at the loop's start), while the preheader converts
+  first the one whose SECOND occurrence comes first. Retail with the slots and the reload order of `b, a`
+  and the conversions in the order `a, b` had both values named once more ahead of the visible uses, in
+  code that leaves nothing: the arguments of a deleted call are evaluated from the right, so
+  `Trace("...", a_f, b_f)` in front of `a, b, a, b` gives the sequence `b, a, a, b, a, b`
+  (`PostBlur7x7Low`, with `DECOMP_VALUES_USED` from `src/decomp.h`, an empty variadic function; an unused local, an empty
+  two-parameter inline function and a dead statement under a zero flag do not act).
+  Such a call does not move register priorities: integer variables, fields and sums as its arguments
+  leave every candidate where it was (`HothBattleE_Panel`, `CustomiserDrawNameEditor`,
+  `NuDisplayListRndrSpecial`). With a pointer or an array as an argument the call is no longer deleted.
 - **A parameter's home slot.** Retail without a frame, writing a local into `[esp+4+4k]` where ours has
   `push ecx` and a slot of its own: the original read parameter `k` before any branch, typically
   `T *typed = (T *)param;` at the top (`edpartChangeDebrisPerSec`, `cbPtlChangeCutOff`). A frame 4 bytes

@@ -87,8 +87,8 @@ argument. Do not try `inline`, `static` or moving the definition.
   inlined. As a test of its own behind the block (`if (p == NULL) { make(); } if (p != NULL) { ... }`) it halves the
   weight of all code after it and leaves the call; the jumps are the same because VC8 threads them.
 - `ScanTerrain` / `TerrainDivideNonzeroPC`: one site costs 72 (weight 0.1989); retail calls it.
-- `eduiAddTextPickEntEx` / `eduiMenuAttach`: weight 1, cost 53 + 13 = 66; retail calls. Not explained
-  (the callee is exact, so only its loop share or the benefit can differ).
+- `eduiAddTextPickEntEx` / `eduiMenuAttach`: weight 1, cost 53 + 13 = 66; retail calls. An assumed
+  `if (picker != NULL)` around the call halves the weight and leaves no code, since `picker` was already used.
 - `pathEditorCreateData`, `AISYSRebuildFromEditorData` / `AISysBufferAlloc` (net 64 to 67): retail
   calls it at 8 and 3 sites, which needs weights under about 0.5 there; ours are 1.25 to 21000 from
   the `for` loops before them.

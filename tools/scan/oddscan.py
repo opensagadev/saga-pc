@@ -82,6 +82,7 @@ CLASSES = [
     ("goto", "b", "goto statement"),
     ("if0", "b", "#if 0 blocks"),
     ("match-exception", "c", "// MATCH-EXCEPTION: marker"),
+    ("values-used", "c", "DECOMP_VALUES_USED use (values used by code that left nothing, src/decomp.h)"),
     ("nolint", "c", "NOLINT / NOLINTNEXTLINE / NOLINTBEGIN"),
     ("format-off", "c", "clang-format off regions"),
     ("do-while0", "c", "do { } while (0) outside a macro"),
@@ -190,6 +191,7 @@ CODE_PATTERNS = [
         r'__declspec\s*\(\s*(?:noreturn|dllimport|dllexport|selectany|novtable|nothrow)\s*\)|\b__restrict\b')),
     ("unused-edx", re.compile(r'\b\w*(?:unused_e?[abcd]x|_edx|edx_unused|unused_register)\w*\b')),
     ("goto", re.compile(r'\bgoto\s+\w+\s*;')),
+    ("values-used", re.compile(r'(?<!#define )\bDECOMP_VALUES_USED\s*\(')),
     ("ptr-int-cast", re.compile(
         r'\(\s*(?:u32|i32|int|unsigned(?:\s+int)?|uintptr_t|UINT_PTR|DWORD|size_t|long|unsigned\s+long|LONG)\s*\)'
         r'\s*(?:&\s*[A-Za-z_(]|[A-Za-z_]\w*(?:->\w+)*\s*[-+]\s*\(\s*(?:u32|i32|int|uintptr_t|DWORD)\s*\))')),

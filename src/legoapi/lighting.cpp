@@ -1,3 +1,4 @@
+#include <new>
 #include "batman.h"
 #include "gameapi/edtools/edcam.h"
 #include "globals.h"
@@ -83,7 +84,7 @@ extern "C" {
 }
 
 void VuVec::NormaliseXYZ() {
-    NuVecNorm(&this->xyz, &this->xyz);
+    NuVecNorm(GetXYZ(), GetXYZ());
     w = 1.0f;
 }
 

@@ -680,7 +680,7 @@ extern "C" {
             cut->sfx[i].id = -1;
         }
         cut->frames_per_second = 30.0f;
-        cut->end_flags &= 0xfc;
+        cut->end_flags &= ~3;
         cut->legacy_music_index = -1;
         cut->music_handle = -1;
         cut->burnout_threshold = 1.0f;
@@ -800,6 +800,8 @@ extern "C" {
                                        WORLDINFO *world) {
         CUTSYS *sys;
         void *initial;
+        // MATCH-EXCEPTION: assumed second pointer to the buffer; through buf alone VC8 joins the size step into one lea.
+        VARIPTR *cursor = buf;
         CUTINFO *cut;
         CUTINFO *entries[32];
         char path[128];
@@ -818,8 +820,8 @@ extern "C" {
                 continue;
             }
             void *mark = buf->void_ptr;
-            entries[sys->count] = reinterpret_cast<CUTINFO *>(mark);
-            buf->addr = (buf->addr + sizeof(CUTINFO) + 3) & ~3U;
+            entries[sys->count] = reinterpret_cast<CUTINFO *>(buf->void_ptr);
+            cursor->addr = (cursor->addr + sizeof(CUTINFO) + 3) & ~3U;
             cut = entries[sys->count];
             NuStrCpy(path, "cut\\");
             NuStrCat(path, CutList[i].directory);
@@ -847,6 +849,7 @@ extern "C" {
                 }
             }
             buf->void_ptr = mark;
+            cursor = buf;
         }
         if (sys->count > 0) {
             sys->records = reinterpret_cast<CUTINFO **>(buf->void_ptr);
@@ -865,6 +868,8 @@ extern "C" CUTSYS *CutScenes_Load(char *config, NUGSCN *gscn1, NUGSCN *gscn2, i3
     NUFPAR *fp;
     CUTSYS *sys;
     void *initial;
+    // MATCH-EXCEPTION: assumed second pointer to the buffer; through buf alone VC8 joins the size step into one lea.
+    VARIPTR *cursor = buf;
     CUTINFO *cut;
     char name[128];
     char full_path[128];
@@ -898,8 +903,8 @@ extern "C" CUTSYS *CutScenes_Load(char *config, NUGSCN *gscn1, NUGSCN *gscn2, i3
         }
 
         void *mark = buf->void_ptr;
-        entries[sys->count] = reinterpret_cast<CUTINFO *>(mark);
-        buf->addr = (buf->addr + sizeof(CUTINFO) + 3) & ~3U;
+        entries[sys->count] = reinterpret_cast<CUTINFO *>(buf->void_ptr);
+        cursor->addr = (cursor->addr + sizeof(CUTINFO) + 3) & ~3U;
         cut = entries[sys->count];
         NuStrLwr(name, fp->word_buffer_ptr);
         i32 dot = NuStrLen(name) - 1;
@@ -960,6 +965,7 @@ extern "C" CUTSYS *CutScenes_Load(char *config, NUGSCN *gscn1, NUGSCN *gscn2, i3
             }
         }
         buf->void_ptr = mark;
+        cursor = buf;
     }
     NuFParDestroy(fp);
     if (sys->count > 0) {

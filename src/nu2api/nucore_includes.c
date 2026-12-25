@@ -800,15 +800,17 @@ void NuPPUnpack(void *source, void *destination) {
                 length.l--;
                 dst.b_ptr += 2;
             } while (length.sl >= 0);
-        } else {
+        }
+        if (distance.l == 0) {
             // A zero offset repeats the previous byte.
-            temp.l = distance.l & 0xff00;
-            distance.l = *copy.b_ptr;
-            distance.l |= temp.l;
+            second.l = *copy.b_ptr;
+            distance.l &= 0xff00;
             do {
-                dst.b_ptr[0] = distance.b;
+                temp.l = second.l;
+                temp.l |= distance.l;
+                dst.b_ptr[0] = temp.b;
                 length.l--;
-                dst.b_ptr[1] = distance.b;
+                dst.b_ptr[1] = temp.b;
                 dst.b_ptr += 2;
             } while (length.sl >= 0);
         }

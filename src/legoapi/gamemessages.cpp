@@ -1,3 +1,4 @@
+#include <new>
 #include <stdio.h>
 #include "legoapi/audio/audio.h"
 #include "legoapi/characters/motion.h"

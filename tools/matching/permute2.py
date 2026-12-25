@@ -25,6 +25,7 @@ Nothing in src/ is changed.
 """
 import argparse
 import difflib
+import hashlib
 import json
 import math
 import os
@@ -336,7 +337,7 @@ def search(target, minutes, seed, neutral, unnatural, log):
     log(f"start {start[0]:.3f}% hunks {start[2]} mode {target.mode} setup {target.setup_seconds:.1f}s")
     best_text, best, best_path = original, start, []
     cur_text, cur, cur_path = original, start, []
-    seen = {original}
+    seen = {hashlib.sha1(original.encode()).digest()}
     sites_cache = {}
     location = None
     deadline = time.time() + minutes * 60
@@ -365,12 +366,13 @@ def search(target, minutes, seed, neutral, unnatural, log):
                 target.function_text(text)
         except ValueError:
             continue
-        if text in seen:
+        digest = hashlib.sha1(text.encode()).digest()
+        if digest in seen:
             duplicates += 1
             if duplicates > 2000 and duplicates > 5 * candidates:
                 break
             continue
-        seen.add(text)
+        seen.add(digest)
         candidates += 1
         value = target.score(text)
         if value is None:

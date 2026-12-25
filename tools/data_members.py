@@ -80,15 +80,17 @@ def witness_source(rows, header):
     for row in rows:
         lines += [f'STATIC_ASSERT(sizeof(MemberExactType<{row["owner_type"]}>::Check(&{row["owner_identifier"]})) == sizeof(char));',
                   f'STATIC_ASSERT(sizeof(MemberExactType<{row["ctype"]}>::Check(&{row["owner_identifier"]}.{row["member_path"]})) == sizeof(char));']
-    lines += ['extern "C" {']
-    for i, row in enumerate(rows):
-        lines += [f'{row["owner_type"]} *MemberOwnerProof{i} = &{row["owner_identifier"]};',
-                  f'{row["ctype"]} *MemberTypeProof{i} = &{row["owner_identifier"]}.{row["member_path"]};']
-    lines += ['u32 MemberGeometry[] = {']
+    # The table comes first: VC8 aligns a large array, and padding in front of it would count as part of
+    # the last pointer.
+    lines += ['extern "C" {', 'u32 MemberGeometry[] = {']
     for row in rows:
         owner, path = row["owner_type"], row["member_path"]
         lines += [f'    sizeof({owner}), offsetof({owner}, {path}), sizeof((({owner} *)0)->{path}),']
-    return '\n'.join(lines + ['};', '}']) + '\n'
+    lines += ['};']
+    for i, row in enumerate(rows):
+        lines += [f'{row["owner_type"]} *MemberOwnerProof{i} = &{row["owner_identifier"]};',
+                  f'{row["ctype"]} *MemberTypeProof{i} = &{row["owner_identifier"]}.{row["member_path"]};']
+    return '\n'.join(lines + ['}']) + '\n'
 
 
 def read_geometry(rows, source, object_path, inputs, expected_inputs):

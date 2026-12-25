@@ -1,3 +1,4 @@
+#include <new>
 #include "batman.h"
 #include "gameapi/edtools/edfile.h"
 #include "globals.h"

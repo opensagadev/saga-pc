@@ -1,47 +1,21 @@
 #pragma once
 
+#ifdef __cplusplus
+#include <new>
+#endif
+
 #include "nu2api/nucore/common.h"
 
 #include "editor/edlevelall.h"
 #include "gameapi/edtools/EdObjectNotifier.h"
 #include "gameapi/edtools/edfile.h"
 #include "gamelib/net/NetMessagePc.h"
+#include "gamelib/util/VirtualStackAllocator.h"
 #include "legoapi/items/collect/bolts.h"
 
 struct EdClass;
 struct NETMESSAGE;
 
-#ifdef __cplusplus
-struct VirtualStackAllocator { // size 0x10
-    u8 owns_memory;            // 0x0
-    u8 *cursor;                // 0x4
-    u8 *end;                   // 0x8
-    u8 *base;                  // 0xc
-    VirtualStackAllocator();
-    VirtualStackAllocator(i32);
-    VirtualStackAllocator(void *, u32);
-    VirtualStackAllocator(VirtualStackAllocator &, u32);
-    ~VirtualStackAllocator();
-    void setExternalMemoryPool(void *, u32);
-    void TakeFrom(VirtualStackAllocator &parent, u32 size);
-    i32 GetUsed2() const;
-
-    void *Alloc(u32 size) {
-        u8 *memory = cursor;
-        cursor += size;
-        return memory;
-    }
-
-    void Reset() {
-        cursor = base;
-    }
-};
-
-inline void *operator new(u32 size, VirtualStackAllocator &allocator) {
-    return allocator.Alloc(size);
-}
-
-#endif
 #ifdef __cplusplus
 /* PC network session layer (0x60dee0-0x617d50). Provisional names except the
  * RTTI class names (NetStats, NetSmallStats, TTNetwork, V2SessionManager). */
@@ -117,34 +91,99 @@ enum eHostVisibility { HOST_VISIBILITY_PUBLIC, HOST_VISIBILITY_PRIVATE };
 
 #ifdef __cplusplus
 
+/* A plain buffer, the item type of the message pool. */
+template <u32 SIZE> struct TData {
+    u8 bytes[SIZE];
+
+    ~TData() {
+    }
+
+    u8 *GetBytes() {
+        return bytes;
+    }
+
+    i32 GetCapacity() const {
+        return SIZE;
+    }
+};
+
+/* A fixed pool of counted items: a slot is free while nothing references it. */
 template <typename T, u32 COUNT> struct TPool {
-    T items[COUNT];
+    struct CSlot {
+        T item;
+        u32 references;
+
+        CSlot() : references(0) {
+        }
+
+        i32 IsAllocated() const {
+            return references > 0;
+        }
+
+        T *GetItem() {
+            return &item;
+        }
+
+        void *GetMemory() {
+            return &item;
+        }
+
+        CSlot *Allocate() {
+            references = 1;
+            new (GetMemory()) T;
+            return this;
+        }
+
+        void Deallocate() {
+            GetItem()->~T();
+            references = 0;
+        }
+
+        u32 GetReferences() const {
+            return references;
+        }
+
+        void AddReference() {
+            references++;
+        }
+
+        void DropReference() {
+            if (references > 1) {
+                references--;
+            } else {
+                Deallocate();
+            }
+        }
+    };
+
+    CSlot slots[COUNT];
 
     ~TPool() {
-        for (T *entry = Begin(); entry != End(); ++entry) {
-            if (entry->references > 0) {
-                entry->references = 0;
+        Clear();
+    }
+
+    /* Drops every outstanding reference. */
+    void Clear() {
+        for (CSlot *slot = Begin(); slot != End(); ++slot) {
+            if (slot->IsAllocated()) {
+                slot->Deallocate();
             }
         }
     }
 
-    void ClearReferences();
-
-    /* The first free entry, now referenced once, or NULL when all are in use. */
-    T *Begin() {
-        return items;
+    CSlot *Begin() {
+        return slots;
     }
 
-    T *End() {
-        return items + COUNT;
+    CSlot *End() {
+        return slots + COUNT;
     }
 
-    T *Allocate() {
-        for (T *entry = Begin(); entry != End(); ++entry) {
-            if (entry->references <= 0) {
-                entry->~T();
-                entry->references = 1;
-                return entry;
+    /* The first free slot, now referenced once, or NULL when all are in use. */
+    CSlot *Allocate() {
+        for (CSlot *slot = Begin(); slot != End(); ++slot) {
+            if (!slot->IsAllocated()) {
+                return slot->Allocate();
             }
         }
         return NULL;
@@ -152,45 +191,13 @@ template <typename T, u32 COUNT> struct TPool {
 };
 
 struct NETMESSAGE { // size 0x10
+    typedef TPool<TData<1200>, 512> MessagePool;
 
-    struct MessageData {
-        u32 GetReferences() const;
-
-        u8 bytes[0x4b0];
-        u32 references;
-
-        MessageData() : references(0) {
-        }
-
-        ~MessageData() {
-        }
-
-        u8 *GetBytes() {
-            return bytes;
-        }
-
-        void AddReference();
-        void ResetReferences();
-
-        void DropReference() {
-            u32 count = references;
-            if (count > 1) {
-                references = count - 1;
-            } else {
-                references = 0;
-            }
-        }
-
-        i32 GetCapacity() const;
-        i32 IsReferenced() const;
-        MessageData *AcquireFirstReference();
-    };
-
-    static TPool<MessageData, 512> sm_poolMessageData;
-    i32 swap_endianness; // 0x0
-    MessageData *data;   // 0x4
-    u32 read_offset;     // 0x8
-    u32 write_offset;    // 0xc
+    static MessagePool sm_poolMessageData;
+    i32 swap_endianness;      // 0x0
+    MessagePool::CSlot *data; // 0x4
+    u32 read_offset;          // 0x8
+    u32 write_offset;         // 0xc
 
     NETMESSAGE(u32 offset) {
         data = sm_poolMessageData.Allocate();
@@ -205,7 +212,7 @@ struct NETMESSAGE { // size 0x10
         write_offset = other.write_offset;
         swap_endianness = other.swap_endianness;
         if (data != NULL) {
-            data->references++;
+            data->AddReference();
         } else {
             NetMessagePoolError();
         }
@@ -221,7 +228,7 @@ struct NETMESSAGE { // size 0x10
         read_offset = other.read_offset;
         write_offset = other.write_offset;
         if (data != NULL) {
-            data->references++;
+            data->AddReference();
         }
         return *this;
     }
@@ -256,16 +263,16 @@ struct NETMESSAGE { // size 0x10
 
     void Write8(const u8 &value) {
         if (data != NULL) {
-            PCByteCopy(data->GetBytes() + write_offset, &value, 1);
+            PCByteCopy(data->GetItem()->GetBytes() + write_offset, &value, 1);
             write_offset++;
         }
     }
 
     void Write16(const i16 &value) {
         if (data != NULL) {
-            PCByteCopy(data->GetBytes() + write_offset, &value, 2);
+            PCByteCopy(data->GetItem()->GetBytes() + write_offset, &value, 2);
             if (swap_endianness) {
-                EdFileSwapEndianess16(data->GetBytes() + write_offset);
+                EdFileSwapEndianess16(data->GetItem()->GetBytes() + write_offset);
             }
             write_offset += 2;
         }
@@ -273,9 +280,9 @@ struct NETMESSAGE { // size 0x10
 
     void Write16(const u16 &value) {
         if (data != NULL) {
-            PCByteCopy(data->GetBytes() + write_offset, &value, 2);
+            PCByteCopy(data->GetItem()->GetBytes() + write_offset, &value, 2);
             if (swap_endianness) {
-                EdFileSwapEndianess16(data->GetBytes() + write_offset);
+                EdFileSwapEndianess16(data->GetItem()->GetBytes() + write_offset);
             }
             write_offset += 2;
         }
@@ -283,9 +290,9 @@ struct NETMESSAGE { // size 0x10
 
     void Write32(const i32 &value) {
         if (data != NULL) {
-            PCByteCopy(data->GetBytes() + write_offset, &value, 4);
+            PCByteCopy(data->GetItem()->GetBytes() + write_offset, &value, 4);
             if (swap_endianness) {
-                EdFileSwapEndianess32(data->GetBytes() + write_offset);
+                EdFileSwapEndianess32(data->GetItem()->GetBytes() + write_offset);
             }
             write_offset += 4;
         }
@@ -293,7 +300,7 @@ struct NETMESSAGE { // size 0x10
 
     void Write(const void *value, u32 size) {
         if (data != NULL) {
-            PCByteCopy(data->GetBytes() + write_offset, value, size);
+            PCByteCopy(data->GetItem()->GetBytes() + write_offset, value, size);
             write_offset += size;
         }
     }
@@ -302,9 +309,9 @@ struct NETMESSAGE { // size 0x10
     void Write(const void *values, i32 size, i32 count) {
         if (data != NULL) {
             i32 bytes = size * count;
-            PCByteCopy(data->GetBytes() + write_offset, values, bytes);
+            PCByteCopy(data->GetItem()->GetBytes() + write_offset, values, bytes);
             if (swap_endianness && size > 1) {
-                u8 *element = data->GetBytes() + write_offset;
+                u8 *element = data->GetItem()->GetBytes() + write_offset;
                 for (i32 i = 0; i < count; i++) {
                     switch (size) {
                         case 2:
@@ -324,7 +331,7 @@ struct NETMESSAGE { // size 0x10
     void Read(void *values, i32 size, i32 count) {
         if (data != NULL) {
             i32 bytes = size * count;
-            PCByteCopy(values, data->GetBytes() + read_offset, bytes);
+            PCByteCopy(values, data->GetItem()->GetBytes() + read_offset, bytes);
             if (swap_endianness && size > 1) {
                 u8 *element = (u8 *)values;
                 for (i32 i = 0; i < count; i++) {
@@ -345,7 +352,7 @@ struct NETMESSAGE { // size 0x10
 
     void Read(void *value, u32 size) {
         if (data != NULL) {
-            PCByteCopy(value, data->GetBytes() + read_offset, size);
+            PCByteCopy(value, data->GetItem()->GetBytes() + read_offset, size);
             read_offset += size;
         }
     }
@@ -354,17 +361,15 @@ struct NETMESSAGE { // size 0x10
     template <class T> void Prepend(const T &value);
 
     void Read8(u8 &value) {
-        u32 offset = read_offset;
         if (data != NULL) {
-            PCByteCopy(&value, data->GetBytes() + offset, 1);
+            PCByteCopy(&value, data->GetItem()->GetBytes() + read_offset, 1);
             read_offset++;
         }
     }
 
     void Read16(i16 &value) {
-        u32 offset = read_offset;
         if (data != NULL) {
-            PCByteCopy(&value, data->GetBytes() + offset, 2);
+            PCByteCopy(&value, data->GetItem()->GetBytes() + read_offset, 2);
             if (swap_endianness) {
                 EdFileSwapEndianess16(&value);
             }
@@ -373,9 +378,8 @@ struct NETMESSAGE { // size 0x10
     }
 
     void Read16(u16 &value) {
-        u32 offset = read_offset;
         if (data != NULL) {
-            PCByteCopy(&value, data->GetBytes() + offset, 2);
+            PCByteCopy(&value, data->GetItem()->GetBytes() + read_offset, 2);
             if (swap_endianness) {
                 EdFileSwapEndianess16(&value);
             }
@@ -384,9 +388,8 @@ struct NETMESSAGE { // size 0x10
     }
 
     void Read32(i32 &value) {
-        u32 offset = read_offset;
         if (data != NULL) {
-            PCByteCopy(&value, data->GetBytes() + offset, 4);
+            PCByteCopy(&value, data->GetItem()->GetBytes() + read_offset, 4);
             if (swap_endianness) {
                 EdFileSwapEndianess32(&value);
             }

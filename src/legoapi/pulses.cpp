@@ -1,3 +1,4 @@
+#include <new>
 #include "legoapi/actions/combat/hits.h"
 #include "legoapi/audio/audio.h"
 #include "legoapi/characters/core/players.h"

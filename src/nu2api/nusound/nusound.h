@@ -359,7 +359,7 @@ struct SoundQueue {                  // size 0x400
     i32 write_index;                 // 0x1c0
     i32 unknown_1c4;                 // 0x1c4
     volatile i32 decoded_bytes;      // 0x1c8
-    i32 buffer_write_position;       // 0x1cc
+    u32 buffer_write_position;       // 0x1cc
     i32 loop_flags;                  // 0x1d0
     i32 unknown_1d4;                 // 0x1d4
     i32 pending_bytes;               // 0x1d8

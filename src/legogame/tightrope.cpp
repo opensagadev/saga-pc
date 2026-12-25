@@ -1,3 +1,4 @@
+#include <new>
 #include "gameapi/edtools/edfile.h"
 #include "legoapi/actions/movement/jumping.h"
 #include "legoapi/characters/core/character.h"

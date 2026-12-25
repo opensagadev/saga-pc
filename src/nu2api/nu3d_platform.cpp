@@ -112,64 +112,8 @@ extern "C" {
 
     u8 PCGraphicsRenderTextureActive[32] = {};
     i32 nurndr_tritot_this_frame = 0;
-    f32 NuDisplayHandlerOpacity = -1.0f;
 
     NU_CAMERA_STACK_ENTRY NuCameraStack[64] = {0};
-
-    extern "C" {
-
-        PC_DISPLAY_ITEM_HANDLER PCDisplayItemHandlerPrefix[49] = {
-            NuDisplayListMaterial,             /* item type 0x80 */
-            NULL,                              /* item type 0x81 */
-            NuDisplayListDrawGeometry,         /* item type 0x82 */
-            NuDisplayListTransform,            /* item type 0x83 */
-            NULL,                              /* item type 0x84 */
-            NULL,                              /* item type 0x85 */
-            NULL,                              /* item type 0x86 */
-            NULL,                              /* item type 0x87 */
-            NULL,                              /* item type 0x88 */
-            NULL,                              /* item type 0x89 */
-            NULL,                              /* item type 0x8a */
-            NuDisplayListDrawGeometry,         /* item type 0x8b */
-            NuDisplayListTransformTranspose,   /* item type 0x8c */
-            NULL,                              /* item type 0x8d */
-            NULL,                              /* item type 0x8e */
-            NuDisplayListDrawFaceOn,           /* item type 0x8f */
-            NuDisplayListFaceOnTransform,      /* item type 0x90 */
-            NULL,                              /* item type 0x91 */
-            NULL,                              /* item type 0x92 */
-            NuDisplayListDrawPrimitive2D,      /* item type 0x93 */
-            NuDisplayListLights,               /* item type 0x94 */
-            NULL,                              /* item type 0x95 */
-            NULL,                              /* item type 0x96 */
-            NULL,                              /* item type 0x97 */
-            NuDisplayListDrawGeometry,         /* item type 0x98 */
-            NuDisplayListSkinPalette,          /* item type 0x99 */
-            NuDisplayListCamera,               /* item type 0x9a */
-            NULL,                              /* item type 0x9b */
-            NULL,                              /* item type 0x9c */
-            NULL,                              /* item type 0x9d */
-            NULL,                              /* item type 0x9e */
-            NULL,                              /* item type 0x9f */
-            NULL,                              /* item type 0xa0 */
-            NULL,                              /* item type 0xa1 */
-            NULL,                              /* item type 0xa2 */
-            NULL,                              /* item type 0xa3 */
-            NULL,                              /* item type 0xa4 */
-            NuDisplayListTint,                 /* item type 0xa5 */
-            NuDisplayListFog,                  /* item type 0xa6 */
-            NuDisplayListDrawDebris,           /* item type 0xa7 */
-            NULL,                              /* item type 0xa8 */
-            NuDisplayListVertexGroups,         /* item type 0xa9 */
-            NuDisplayListVertexOffsets,        /* item type 0xaa */
-            NuDisplayListReflection,           /* item type 0xab */
-            NULL,                              /* item type 0xac */
-            NuDisplayListPacketAd,             /* item type 0xad */
-            NuDisplayListLegacyLightmap,       /* item type 0xae */
-            NuDisplayListLegacyLightmapOffset, /* item type 0xaf */
-            NuDisplayListLightmapPacket,       /* item type 0xb0 */
-        };
-    }
 
     /* PC-only table slot 0xad. */
 

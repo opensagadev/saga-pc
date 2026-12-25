@@ -35,6 +35,10 @@ text data out (and stays below 100 by the import thunks), the exact match counts
 counts functions. `objdiff_fuzzy_percent` in the report is objdiff's own total over the compiled functions,
 where a copy that several units emit counts once per unit; the README does not show it.
 
+Several units can emit the same inline function or template. The linker keeps the first copy in link
+order (`tools/linkorder.py`) and drops the others, so only the kept copy is scored. A dropped copy that differs
+is listed in its row as `dropped_copies_differ`. Data has to match in every copy.
+
 A badge shows 100.000 only when nothing is missing; a value that would round up to it reads 99.999. The
 README sentences cut their numbers off after two decimals for the same reason.
 
@@ -45,7 +49,7 @@ String literal rows (`??_C@`) get their size from the name: the MSVC literal nam
 CRC of the bytes, and the size is checked against retail.
 
 The mapped numbers count alignment fill that a rule proves, the way the exact badge does. In `.text`:
-int3/nop filler between two known extents that is shorter than the alignment of the start it ends on, at
+int3/nop filler between two known extents (code, import thunks or data stored there) that is shorter than the alignment of the start it ends on, at
 most 16 (`match.pads_to`: functions start on 16-byte boundaries, runtime assembler and import thunks on
 smaller ones; `match.padding_runs`). In file-backed data: fewer than 4 zero bytes between two known extents,
 ending where the next one starts on a 4-byte boundary (`match.data_padding_runs`). The symbol-only numbers

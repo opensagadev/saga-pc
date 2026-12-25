@@ -1,3 +1,4 @@
+#include <new>
 #include "gamelib/util/Utilities.h"
 #include "globals.h"
 #include "legoapi/characters/core/character.h"

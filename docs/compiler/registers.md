@@ -273,6 +273,15 @@ whose loads are hoisted into the same block go from the last parameter to the fi
   range as `if`/`else if` (as `NuToUpperW` writes it) takes the second character of `NuStrICmpWC` from 64 to 72,
   past the loop's guard temporary (68), and that function is exact; `NuToUpper` was exact in both forms. When a
   register differs around an inlined helper, check the helper's shape first, also when the helper is exact.
+- **A global stored in several arms and read once behind them is a register candidate, even when it gets no
+  register.** It counts as one more candidate in every block that stores it and in the block that reads it, and
+  the first conditional store adds a block of its own for the load of the old value. `PcConfigureInputGraphicsCaps`
+  stores the shader model in four `if`s and then saves it in a local: the candidate cost the pixel version 6 points
+  and gave the saved class 4, which swapped `EDX` and `ESI`. The retail registers need the stores not to be
+  forwarded to the read. No plain form does that (struct member, array element, static member, union, inline
+  setter or getter, pointer or reference to the global all stay candidates); the function is exact with the stores
+  through a `volatile` pointer, marked as an assumption. A second read of the global beside the copy is no way
+  out: it gives the global a register.
 - **A global read beside its own local copy changes the register order without changing the code.** With
   `TERRAIN_SET *terrain = CurrentTerrain;` at the top, the five array sizes read as `CurrentTerrain->max_groups`
   instead of `terrain->max_groups` compile to the same loads, but the base of the group array wins its tie against
@@ -332,6 +341,17 @@ count of references; each time one statement had another form, and the swap was 
   arm, live through everything) and gets no register when four values are live across the calls. In
   ours the copies had cut it into constant pieces, and the piece with the initial zero took a free
   register in the first blocks (`xor esi, esi` at the entry, `lea eax, [esi+1]`).
+- **Values set in registers, stored to slots one block later and read from the slots inside a loop**
+  (`CustomiserDrawNameEditor`). Retail sets `red`, `green`, `blue` in the two arms of an if/else in `ESI`,
+  `EBP`, `EBX`, pushes them from the registers in one branch, and in the other stores all three in source
+  order in the first block, then reads the slots in the loop. Ours wrote the constants to the slots in one
+  arm or stored before the branch. The stores are the definitions of saved copies (`i32 old_red = red;`
+  ...) and the loop assigns the variables themselves (`red = 255;` in one arm, `red = old_red;` in the
+  other) before the shared call. A copy whose source is assigned again while the copy is live is not
+  propagated, so the copies are candidates of their own that get no register, and the original variables
+  have short lifetimes that take the registers. A plain copy of a variable that is never assigned again is
+  propagated away and changes nothing. The allocator's split of one long-lived variable never gives this
+  picture: its store goes to the block where the arms join.
 - **A pointer stepped in the `for` header against one taken from the index in the body**
   (`Action_SetOpponent`). `candidate = Obj; for (i = 0; i < HIGHGAMEOBJECT; i++, candidate++)` loads
   `Obj` in front of the loop guard and makes the bound a variable with a higher priority than the
@@ -361,6 +381,23 @@ count of references; each time one statement had another form, and the swap was 
   frame 0x14) where ours has a scalar in `EAX`; with the array the loop is retail's, but `device` is
   still in a register in ours and in memory in retail, and the percentage falls (not landed, diff in
   `/tmp/claude-0/wt1-scripts/r84/control_setup_buttons_array.diff`).
+
+- **An inner list walk written as a `while` with the step in every arm, not as a `for`**
+  (`NuDisplayListRndrSpecial`). Retail has the outer counter in `ESI` and the object pointer in `EBX` around
+  an inner loop over a material chain; ours had them the other way round, and a zero in `EBX` from the test
+  in front of the loop on (a consequence: the constant shares the counter's register). Both values are split
+  around the inner loop and come back as small pieces. The pointer overlaps another pointer's `ESI` in front
+  of the loop, so it had been cut along the `EBX` regions, with the whole inner shadow loop as a hole; the
+  counter only had the hole of the innermost body. Pieces that get no register are then cut at every block
+  that is entered both from a hole and from the piece (`ForceNoAirlocks`). With
+  `for (; material != NULL; material = material->next)` every `continue` and the end of the body reach one
+  step block; the pointer's piece was entered there from its hole and lost the inner loop one cut before
+  the counter's, came back first (-4 against -30) and took `ESI`. With `while (material != NULL)`,
+  `material = material->next;` in front of the `continue` and again at the end of the body, the skip arm
+  has a block of its own, both pieces keep the inner loop for one more cut, come back together, and the
+  counter (8) goes in front of the pointer (-4). VC8 merges the two steps afterwards, so the instructions are
+  the same in both forms. Try it when two values that live across an inner loop with a `continue` have
+  swapped callee-saved registers and the trace shows them cut in different passes.
 
 So before comparing priorities of two swapped variables, check these three signs first: what sets
 `EAX` at each `ret`, where a loop's base pointer is loaded, and whether a constant-count loop ends in
@@ -663,6 +700,12 @@ Natural changes that move a value between the kinds or add or remove a turn:
   the button mask of its skip test takes `EAX` only when `CutScene_IsSkippable` has a `return 0;` inside
   its condition as well as behind it. The helper's own copy decides between the forms: its last condition
   must join another failing path, or its tests fold as well and the copy gets shorter.
+- a test of a parameter written twice in a row (`if (c) { A } else { B }` and again `if (c) { C } else { D }`)
+  compiles to one branch with the arms joined, but the second compare still takes its turn where the first
+  arm ends. Retail then has every scratch register of the `else` arm one step on, with no instruction
+  between the arms to show for it. `FmvOpen`: the first `if (render_to_texture != 0)` sets up the target
+  and the sizes, the second one the position and the scales. One `if` with both parts in each arm, a
+  result variable, and a second test of the target pointer instead all lack the turn.
 
 ## Base and index order in an address (U1)
 
@@ -862,6 +905,15 @@ So a U8 difference is a lifetime or use-count difference:
 3. **Same value.** -1 constants share a register only when they are the same value, so every field
    involved is signed: one `u8`/`u16` field turns its constant into 0xff/0xffff, and the count drops
    (`InitCreature`: `object->player_index = -1`, the `i8` member, not `player_slot`).
+   The same holds for a mask: a constant is a candidate by its value, whatever the width of the
+   instruction, and a byte constant needs two uses in the function to be one. `CutScene_Configure`
+   clears two flag bits of a byte (`and byte ptr [eax+18Ah], 0FCh`) and later aligns a pointer
+   (`and eax, 0FFFFFFFCh`). With the flag byte signed (`i8`, `&= ~3`) both are the value -4, one
+   candidate with a use in the block of the default stores, and that one candidate more there
+   (the pressure) lifts the -1 of the same block over the loop cursor it tied with. With a `u8`
+   member the mask is 252, used once, and no candidate. So a constant that loses a tie by one
+   candidate in its block: look for a byte mask or value there that equals a wider constant
+   elsewhere in the function once it is sign-extended.
 4. **A register that survives a call** ([Registers that survive a call, and the empty hooks](calls-and-hooks.md)). `fun_005fe910` holds zero in `ECX` across two calls
    to an empty hook of its unit.
 5. **A zero from `memset`.** A run of adjacent clears from `xor eax, eax`, with later `= 0` stores
@@ -967,6 +1019,14 @@ joined that region, and `mode` was cut at the end of the entry block. An `else` 
 (`} else { header = NULL; }`, then one `return header;` below) sends the jump of the entry block to the exit
 later, when the arm folds away. That makes it the newest edge, and the function is exact. An exit of its own
 (`if (file == 0) { ...; return NULL; }`) also loads `BX` at the entry but leaves two exits.
+
+**The arm an override test names first decides the edge order too.** `MoveGameCamera`: retail keeps 1 in `EDI` over a loop
+and a `cmp [count], edi` behind a call after it; ours had the loop alone in `ESI` and compared with an immediate. Three
+seeks stand in front, each `if (override != -1) { field = override; } else { field = Seek(...); }`; ours had the middle one
+as `if (override == -1) { seek } else { store }`. Both spellings give the same instructions for the seeks, since the store arm
+is merged into the tail of the seek, but the region that reaches the loop is another one. Written like its two neighbours
+the function has the original's piece. So when a constant is cut one block early, also try the other polarity of the
+`if`/`else` pairs in front of it, most of all one that is written unlike its neighbours.
 
 **One constant can move the start of another.** Constants that fail for want of a register in the same retry
 are cut over the same regions. In `ZipUp_MoveCode` (open) zero is loaded in front of a `cmp byte ptr [m], bl`

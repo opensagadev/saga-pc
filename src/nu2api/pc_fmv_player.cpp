@@ -217,14 +217,17 @@ extern "C" i32 FmvOpen(PC_FMV_MOVIE *movie, const char *path, i32 render_to_text
         movie->height = movie->bink->height;
         movie->target = PCGraphicsCreateEffectTexture(movie->width, movie->height, 1, 1, 2);
         FmvSurface.Attach(movie->target, 0, false);
-        movie->y = movie->x = 0.5f;
-        movie->x_scale = (f32)movie->width / movie->bink->width;
-        movie->y_scale = (f32)movie->height / movie->bink->height;
     } else {
         movie->width = PCDeviceBackend.parameters.width;
         movie->height = PCDeviceBackend.parameters.height;
         FmvSurface.Reset();
         movie->target = NULL;
+    }
+    if (render_to_texture != 0) {
+        movie->y = movie->x = 0.5f;
+        movie->x_scale = (f32)movie->width / movie->bink->width;
+        movie->y_scale = (f32)movie->height / movie->bink->height;
+    } else {
         f32 ratio = (f32)movie->bink->width / movie->bink->height;
         f32 display_ratio = PCDeviceBackend.GetActiveAspect();
         f32 x_ratio = MIN(1.0f, ratio / display_ratio);
@@ -246,7 +249,12 @@ extern "C" void FmvFrame(PC_FMV_MOVIE *movie) {
         }
         if (BinkWait(movie->bink) == 0) {
             FmvDecode(movie, movie->image, 3);
-            FmvDraw(movie);
+            // MATCH-EXCEPTION: the original drew in both arms of a test that left no code; which test is assumed.
+            if (movie->target != NULL) {
+                FmvDraw(movie);
+            } else {
+                FmvDraw(movie);
+            }
             if (movie->bink->frame_number == movie->bink->frames) {
                 movie->playing = 0;
             } else {

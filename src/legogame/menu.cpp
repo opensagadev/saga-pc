@@ -1,3 +1,4 @@
+#include <new>
 #include "batman.h"
 #include "gameapi/apitext.h"
 #include "gameapi/edptl.h"
@@ -748,7 +749,7 @@ extern "C" {
             loadsaveCallEachFrame();
             Game.options_save.widescreen = widescreen;
         }
-        if (!(((FADEINFO *)&FadeSys)->fade > 0.0f) && NewMode == 0 && NewLData == NULL && editor_active == 0) {
+        if (!(FadeSys.GetInfo()->fade > 0.0f) && NewMode == 0 && NewLData == NULL && editor_active == 0) {
             u32 held;
             u32 pressed;
             u32 alternate_held;

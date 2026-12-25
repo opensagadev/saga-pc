@@ -1,3 +1,4 @@
+#include <new>
 #include "batman.h"
 #include "gameapi/ai/aisys/aipath.h"
 #include "gameapi/ai/aisys/aisys.h"
@@ -2571,7 +2572,7 @@ static void HubDrawSuperBonusStats(AREA_DATA *area, f32 alpha) {
 
 static void HubDrawSelectMode(void) {
     const i32 state = selectmodemode;
-    if ((state == 2 || state == 1 || state == 3) && ((FADEINFO *)&FadeSys)->fade > 0.0f) {
+    if ((state == 2 || state == 1 || state == 3) && FadeSys.GetInfo()->fade > 0.0f) {
         return;
     }
     if (state == 4 && pFadeInfo->fade > 0.0f) {
@@ -2612,7 +2613,7 @@ static void HubDrawSelectMode(void) {
 
 static void HubDrawBonusMode(void) {
     const i32 state = bonusmodemode;
-    if ((state == 1 || state == 2 || state == 3 || state == 4) && ((FADEINFO *)&FadeSys)->fade > 0.0f) {
+    if ((state == 1 || state == 2 || state == 3 || state == 4) && FadeSys.GetInfo()->fade > 0.0f) {
         return;
     }
     f32 alpha = 1.0f;
@@ -2753,7 +2754,7 @@ static void Hub_DrawFreePlaySelect(void) {
     f32 t;
     f32 target_size;
     f32 source_y;
-    if (((FADEINFO *)&FadeSys)->fade > 0.0f) {
+    if (FadeSys.GetInfo()->fade > 0.0f) {
         return;
     }
     if (freeplaymode == FREEPLAY_MENU_OPENING) {
@@ -3659,7 +3660,7 @@ static void HubUpdateSelectMode(void) {
     i32 second;
     FADETYPE play_fade;
     FADETYPE story_fade;
-    if (((FADEINFO *)&FadeSys)->fade > 0 || MainRenderTime > 0) {
+    if (FadeSys.GetInfo()->fade > 0 || MainRenderTime > 0) {
         return;
     }
     const i32 area = LDataList[HubDoorNewLevel].area_index;
@@ -3827,7 +3828,7 @@ static void HubUpdateBonusMode(void) {
     i32 player_down[2];
     i32 player_left[2];
     i32 player_right[2];
-    if (((FADEINFO *)&FadeSys)->fade > 0 || MainRenderTime > 0) {
+    if (FadeSys.GetInfo()->fade > 0 || MainRenderTime > 0) {
         return;
     }
     if (BlipL[0] > 0) {

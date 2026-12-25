@@ -52,7 +52,7 @@ i32 NetLogFile::Flush() {
 void NETMESSAGE::UnreadU8Copy(const u8 &value) {
     if (data != NULL) {
         read_offset--;
-        PCByteCopy(data->bytes + read_offset, &value, 1);
+        PCByteCopy(data->GetItem()->GetBytes() + read_offset, &value, 1);
     }
 }
 
@@ -65,9 +65,9 @@ char const *TTNetwork::GetName() {
 }
 
 void NETMESSAGE::MakeUnique() {
-    MessageData *entry = sm_poolMessageData.Allocate();
+    MessagePool::CSlot *entry = sm_poolMessageData.Allocate();
     if (data != NULL && entry != NULL) {
-        PCByteCopy(entry->bytes + read_offset, data->bytes + read_offset, GetSize());
+        PCByteCopy(entry->GetItem()->GetBytes() + read_offset, data->GetItem()->GetBytes() + read_offset, GetSize());
     } else {
         NetMessagePoolError();
     }
@@ -293,13 +293,3 @@ TTNetwork::~TTNetwork() {
 }
 
 TTNetwork theTTNetwork;
-TPool<NETMESSAGE::MessageData, 512> NETMESSAGE::sm_poolMessageData;
-
-/* Drops every outstanding reference of the message pool. */
-template <> void TPool<NETMESSAGE::MessageData, 512>::ClearReferences() {
-    for (NETMESSAGE::MessageData *entry = Begin(); entry != End(); ++entry) {
-        if (entry->references > 0) {
-            entry->references = 0;
-        }
-    }
-}

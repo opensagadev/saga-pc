@@ -1,3 +1,4 @@
+#include <new>
 #include "batman.h"
 #include "gameapi/edtools/edui.h"
 #include "gameapi/gui/apimenu.h"
@@ -328,7 +329,7 @@ static void GetHubPromptColour(i32 *red, i32 *green, i32 *blue) {
 
 extern "C" void DrawPlayerIconPrompts(i32 active0, i32 select0, f32 alpha0, i32 other0, i32 back0, i32 alternate0, i32 selecting0,
                                       i32 active1, i32 select1, f32 alpha1, i32 other1, i32 back1, i32 alternate1, i32 selecting1) {
-    if (((FADEINFO *)&FadeSys)->fade != 0.0f) {
+    if (FadeSys.GetInfo()->fade != 0.0f) {
         return;
     }
     const i32 active[2] = {active0, active1};
