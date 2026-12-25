@@ -21,7 +21,7 @@ python3 tools/unmapped.py --write KIND    # add the provable rows of one kind (s
 
 | Number | Numerator | Denominator |
 | --- | --- | --- |
-| fuzzy code match | objdiff's fuzzy match of each original function, weighted by its original size; unported and unidentified code count as 0 (the same definition as the Android decompilation's whole-binary objdiff fuzzy match) | all original code: `.text` without alignment padding and without the data stored in it |
+| fuzzy code match | objdiff's fuzzy match of each original function, weighted by its original size; unported and unidentified code count as 0 (the Android decompilation's whole-binary objdiff fuzzy match, except that the import thunks are left out here) | all original code: `.text` without alignment padding, the data stored in it and the import thunks, which no object holds |
 | exact code match | byte-identical functions after relocation, the alignment padding that follows an exact function, and the exact data stored in `.text` (`exact_match_bytes`). All or nothing per function: one differing instruction in a 6 KB function costs all 6 KB. Linked library code counts | original `.text` without the import thunks and the padding after them (`exact_match_total_bytes`): the linker writes those from the import libraries, no object holds them. The number reads 100 when nothing differs. `matching_with_padding_percent` keeps the older measure over all of `.text` |
 | game functions (in the details) | game functions that are byte-identical (`exact_game_functions`) | all game functions (`game_functions`); counts functions, not bytes. A function is an address with a sized map row: an alias on the same address and a row without a size do not count again. Game functions are the ones no unit under `lib/` provides; the README sentence gives how many differ and how many have no source yet. The library functions (`library_functions`: the compiler's runtime, the SDK objects, Ogg/Vorbis) are linked or built from their own source, so they say nothing about the decompilation |
 | mapped code | union of sized map rows in `.text`, plus proven alignment padding between known extents (the padding is about 3.3 % of the section) | original `.text` (VirtualSize) |
@@ -31,8 +31,7 @@ python3 tools/unmapped.py --write KIND    # add the provable rows of one kind (s
 | reproduced file-backed data | file-backed bytes our objects define exactly plus bytes pinned library members provide exactly ([Reproduced data](#reproduced-data)) | file-backed `.rdata` + `.data` without the proven padding between known extents (`reproduced_file_backed_data_total_bytes`), unlike the mapped number, which counts that padding |
 
 The three code measures do not share one total, so they do not add up: the fuzzy match leaves padding and
-text data out (and stays below 100 by the import thunks), the exact match counts both, and the function row
-counts functions. `objdiff_fuzzy_percent` in the report is objdiff's own total over the compiled functions,
+text data out, the exact match counts both, and the function row counts functions. `objdiff_fuzzy_percent` in the report is objdiff's own total over the compiled functions,
 where a copy that several units emit counts once per unit; the README does not show it.
 
 Several units can emit the same inline function or template. The linker keeps the first copy in link

@@ -382,8 +382,8 @@ def progress(functions, target, padding=(), data=(), externals=()):
     """Exact and fuzzy code progress over the original .text.
 
     fuzzy_coverage_percent = sum(objdiff fuzzy% x size of each original function) / fuzzy_denominator_bytes,
-    fuzzy_denominator_bytes = .text - identified alignment padding - identified data stored in .text.
-    Unported and unidentified code stay in the denominator at 0%: the definition of objdiff's whole-binary
+    fuzzy_denominator_bytes = .text - identified alignment padding - identified data stored in .text -
+    import thunks. Unported and unidentified code stay in the denominator at 0%, as in objdiff's whole-binary
     fuzzy_match_percent, where padding and data belong to no function symbol. matching_percent and
     matching_with_padding_percent count byte-identical functions (and the alignment padding after them)
     over all of .text. exact_match_percent is the number the README shows: it also credits the exact data
@@ -433,10 +433,10 @@ def progress(functions, target, padding=(), data=(), externals=()):
     text_data = covered_bytes((number(row["address"]), row["target_size"]) for row in in_text)
     matched_text_data = covered_bytes((number(row["address"]), row["target_size"]) for row in in_text
                                       if row.get("exact_match"))
-    glue = covered_bytes((number(row["address"]), row["size"]) for row in externals
-                         if row["kind"] == "import thunk" and row.get("size")) \
-        + sum(run["size"] for run in padding if run.get("glue"))
-    denominator = total - padding_bytes - text_data
+    thunks = covered_bytes((number(row["address"]), row["size"]) for row in externals
+                           if row["kind"] == "import thunk" and row.get("size"))
+    glue = thunks + sum(run["size"] for run in padding if run.get("glue"))
+    denominator = total - padding_bytes - text_data - thunks
     exact_bytes = matched + matched_padding + matched_text_data
     return {"text_bytes": total, "mapped_code_bytes": mapped,
             "matched_code_bytes": matched, "matching_percent": 100 * matched / total,
@@ -1075,7 +1075,7 @@ def main():
         print(f"Objdiff fuzzy: {stats['objdiff_fuzzy_percent']:.3f}% across "
               f"{stats['objdiff_total_code']} compared original code bytes")
         print(f"Fuzzy code coverage: {stats['fuzzy_coverage_percent']:.3f}% of {stats['fuzzy_denominator_bytes']} "
-              "original code bytes (.text without alignment padding and text data)")
+              "original code bytes (.text without alignment padding, text data and import thunks)")
         print(f"Exact code: {stats['matched_code_bytes']}/{stats['text_bytes']} bytes "
               f"({stats['matching_percent']:.3f}% of original .text)")
         print(f"Exact code with padding: {stats['matched_code_with_padding_bytes']}/{stats['text_bytes']} bytes "

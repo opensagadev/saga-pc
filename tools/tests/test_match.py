@@ -45,15 +45,17 @@ class ProgressTests(unittest.TestCase):
         self.assertEqual(stats["fuzzy_coverage_percent"], 100 * 8 / 4096)
         self.assertEqual(stats["matching_percent"], 0)
 
-    def test_fuzzy_denominator_excludes_padding_and_text_data_only(self):
+    def test_fuzzy_denominator_excludes_only_padding_text_data_and_import_thunks(self):
         row = self.row(exact=False)
         row["objects"] = [{"objdiff_percent": 50.0}]
         padding = [{"address": 0x401010, "size": 6, "exact": False}]
         data = [{"address": "0x401100", "target_size": 90}, {"address": "0x403000", "target_size": 50}]
-        stats = match.progress([row], self.target, padding, data)
-        self.assertEqual(stats["fuzzy_denominator_bytes"], 4096 - 6 - 90)
+        externals = [{"kind": "import thunk", "address": "0x401200", "size": 6},
+                     {"kind": "import slot", "address": "0x403100", "size": 4}]
+        stats = match.progress([row], self.target, padding, data, externals)
+        self.assertEqual(stats["fuzzy_denominator_bytes"], 4096 - 6 - 90 - 6)
         self.assertEqual(stats["fuzzy_text_data_bytes"], 90)
-        self.assertEqual(stats["fuzzy_coverage_percent"], 100 * 8 / (4096 - 6 - 90))
+        self.assertEqual(stats["fuzzy_coverage_percent"], 100 * 8 / (4096 - 6 - 90 - 6))
         self.assertEqual(stats["matching_with_padding_percent"], 100 * 0 / 4096)
 
     def test_fuzzy_aliases_count_once_at_least_similar_score(self):
