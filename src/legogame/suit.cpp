@@ -9,6 +9,7 @@
 #include "legogame/game.h"
 #include "nu2api/nucore/nuvuvec.h"
 
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 SUIT_INITIALIZER_RECORD SuitRecordInit[10] = {{"batman", "batman", &tBATMANSUIT, 0, 98, 'b', 0x0, 0, 0, 0},
@@ -22,19 +23,12 @@ SUIT_INITIALIZER_RECORD SuitRecordInit[10] = {{"batman", "batman", &tBATMANSUIT,
                                               {"robin", "robin_magnet", &tMAGNETSUIT, 64, 114, 'm', 0x200000, 0, 0, 0},
                                               {"robin", "robin_attract", &tATTRACTSUIT, 384, 114, 'd', 0x0, 0, 0, 0}};
 
-SUIT_INITIALIZER_RECORD *Suit_GetDefault(i32 character_id) {
-    i32 index;
-    for (index = 0; index < 10; ++index) {
-        if (SuitRecordInit[index].character_id == character_id) {
-            return &SuitRecordInit[index];
-        }
+void Suits_Init(void) {
+    i32 i;
+    for (i = 0; i < 10; ++i) {
+        SuitRecordInit[i].index = (u8)i;
+        SuitRecordInit[i].character_id = (i16)CharIDFromName(SuitRecordInit[i].base_character_name);
     }
-    return NULL;
-}
-
-extern "C" void fun_004cca40(void) {
-    Game.initial_store_pack_flags = 0xffffffff;
-    areaSuitBits = 0xffffffff;
 }
 
 i32 Suit_GetIndex(SUIT_INITIALIZER_RECORD *suit) {
@@ -61,14 +55,6 @@ extern "C" SUIT_INITIALIZER_RECORD *Suit_GetNext(SUIT_INITIALIZER_RECORD *suit) 
     return &SuitRecordInit[(suit->index + 1) % 10];
 }
 
-void Suits_Init(void) {
-    i32 i;
-    for (i = 0; i < 10; ++i) {
-        SuitRecordInit[i].index = (u8)i;
-        SuitRecordInit[i].character_id = (i16)CharIDFromName(SuitRecordInit[i].base_character_name);
-    }
-}
-
 SUIT_INITIALIZER_RECORD *Suit_GetLast(i32 character_id, i32 require_owned) {
     i32 index;
     u32 owned = areaSuitBits;
@@ -81,4 +67,19 @@ SUIT_INITIALIZER_RECORD *Suit_GetLast(i32 character_id, i32 require_owned) {
         }
     }
     return NULL;
+}
+
+SUIT_INITIALIZER_RECORD *Suit_GetDefault(i32 character_id) {
+    i32 index;
+    for (index = 0; index < 10; ++index) {
+        if (SuitRecordInit[index].character_id == character_id) {
+            return &SuitRecordInit[index];
+        }
+    }
+    return NULL;
+}
+
+extern "C" void fun_004cca40(void) {
+    Game.initial_store_pack_flags = 0xffffffff;
+    areaSuitBits = 0xffffffff;
 }

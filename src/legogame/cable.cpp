@@ -36,8 +36,6 @@
 #include <string.h>
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 // The cable code tests the character context flags as a 64-bit field.
 
 // The unit carries a private copy of the safe divide used by the cable code.
@@ -47,6 +45,9 @@ static f32 CableFdiv(f32 a, f32 b) {
     }
     return a / b;
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 f32 default_targetmomf = 4.0f;
 f32 default_ownermomf = 5.0f;

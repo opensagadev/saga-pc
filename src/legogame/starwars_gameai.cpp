@@ -30,6 +30,7 @@
 #include "legoapi/world/levels/episodeV.h"
 #include "nu2api/nucore/nuvuvec.h"
 
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" f32 StarWarsJumpDistance[3];

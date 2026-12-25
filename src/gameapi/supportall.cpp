@@ -11,10 +11,11 @@
 #include <string.h>
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" void SupportallNuError(void) {
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 memorymanager_s::memorymanager_s() : start_anchor(NULL), end_anchor(NULL), allocated_bytes(0), size(0) {
 }

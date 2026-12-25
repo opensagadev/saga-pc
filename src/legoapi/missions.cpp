@@ -13,6 +13,7 @@
 #include "nu2api/nufile/nufpar.h"
 #include "nu2api/nucore/nuvuvec.h"
 
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 MISSIONSYS *Missions_Configure(char *file, VARIPTR *buffer_start, VARIPTR *buffer_end, MISSION_SAVE_READER *save) {

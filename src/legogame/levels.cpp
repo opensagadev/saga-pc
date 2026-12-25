@@ -142,10 +142,11 @@
 #include "legoapi/characters/motion/chris.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" void LevelsNuError(void) {
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" void FmvPlatformUpdate(void);
 
@@ -164,9 +165,7 @@ extern "C" {
     f32 WaitingForCharacterTime = 0;
 }
 
-extern "C" {
-    extern char AreaFixUpName_Gungan[8] = "Gungan";
-}
+extern "C" {}
 
 static i32 World_HasImperialPrivate(APICHARACTERMODELLIST *list) {
     if (list == NULL) {
@@ -2121,18 +2120,15 @@ extern "C" {
     f32 CreditsPictureBaseY = 0.0f;
     f32 CreditsPictureBaseZ = 1.0f;
     AREAFIXUP AreaFixUpLostTemple[2] = {
-        {AreaFixUpName_Losttemple, &LOSTTEMPLE_ADATA},
+        {"losttemple", &LOSTTEMPLE_ADATA},
         {NULL, NULL},
     };
-    extern char AreaFixUpName_Fairground[12] = "Fairground";
-    extern char AreaFixUpName_Rooftops[12] = "Rooftops";
-    extern char AreaFixUpName_Gothamstreets[16] = "GothamStreets";
     AREA_DATA *FAIRGROUND_ADATA = 0;
     AREAFIXUP AreaFixUpGotham[5] = {
         {"batcave", &HUB_ADATA},
-        {AreaFixUpName_Gothamstreets, &GOTHAMSTREETS_ADATA},
-        {AreaFixUpName_Rooftops, &ROOFTOPS_ADATA},
-        {AreaFixUpName_Fairground, &FAIRGROUND_ADATA},
+        {"GothamStreets", &GOTHAMSTREETS_ADATA},
+        {"Rooftops", &ROOFTOPS_ADATA},
+        {"Fairground", &FAIRGROUND_ADATA},
         {NULL, NULL},
     };
     i32 WorldLightUserId = 1;
@@ -2140,8 +2136,8 @@ extern "C" {
     i32 PARTPAGE_GENERAL = -1;
     f32 PermCollectionScale = 0.600000024f;
 }
-static const char *const CreditsEpisodeMusic[6] = {"Ep1_EndCredits", "Ep2_EndCredits", "Ep3_EndCredits",
-                                                   "Ep4_EndCredits", "Ep5_EndCredits", "Ep6_EndCredits"};
+static const char *CreditsEpisodeMusic[6] = {"Ep1_EndCredits", "Ep2_EndCredits", "Ep3_EndCredits",
+                                             "Ep4_EndCredits", "Ep5_EndCredits", "Ep6_EndCredits"};
 
 extern "C" void Credits_Init_Game(WORLDINFO *world) {
     i32 episode = LastAData != NULL ? LastAData->episode_index : 0;
@@ -2399,41 +2395,6 @@ extern "C" {
     static LEVELDATA *dat_0087af5c = NULL;
     LEVELDATA *FAIRGROUNDBADA_LDATA = NULL;
     AREA_DATA *VADER_ADATA = 0;
-    extern char AreaFixUpName_NbKamino[12] = "nb_kamino";
-    extern char AreaFixUpName_NbDagobah[12] = "nb_dagobah";
-    extern char AreaFixUpName_Hoth[8] = "hoth";
-    extern char AreaFixUpName_Utapau[8] = "utapau";
-    extern char AreaFixUpName_LostTemple[12] = "LostTemple";
-    extern char AreaFixUpName_Bonus[8] = "Bonus";
-    extern char AreaFixUpName_Bonus2[8] = "Bonus2";
-    extern char AreaFixUpName_Anewhope[12] = "ANewHope";
-    extern char AreaFixUpName_BonusGunship[16] = "Bonus_Gunship";
-    extern char AreaFixUpName_Anakinsflight[16] = "AnakinsFlight";
-    extern char AreaFixUpName_E6characterbonus[20] = "E6CharacterBonus";
-    extern char AreaFixUpName_E5characterbonus[20] = "E5CharacterBonus";
-    extern char AreaFixUpName_E4characterbonus[20] = "E4CharacterBonus";
-    extern char AreaFixUpName_E3characterbonus[20] = "E3CharacterBonus";
-    extern char AreaFixUpName_E2characterbonus[20] = "E2CharacterBonus";
-    extern char AreaFixUpName_E1characterbonus[20] = "E1CharacterBonus";
-    extern char AreaFixUpName_Deathstar2battle[20] = "DeathStar2Battle";
-    extern char AreaFixUpName_Speederchase[16] = "SpeederChase";
-    extern char AreaFixUpName_Sarlaccpit[12] = "SarlaccPit";
-    extern char AreaFixUpName_Jabbaspalace[16] = "JabbasPalace";
-    extern char AreaFixUpName_Cloudcitytrap[16] = "CloudCityTrap";
-    extern char AreaFixUpName_Asteroidchase[16] = "AsteroidChase";
-    extern char AreaFixUpName_Hothescape[12] = "HothEscape";
-    extern char AreaFixUpName_Hothbattle[12] = "HothBattle";
-    extern char AreaFixUpName_Blockaderunner[16] = "BlockadeRunner";
-    extern char AreaFixUpName_Vader[8] = "Vader";
-    extern char AreaFixUpName_Temple[8] = "Temple";
-    extern char AreaFixUpName_Kashyyyk[12] = "Kashyyyk";
-    extern char AreaFixUpName_Grievous[12] = "Grievous";
-    extern char AreaFixUpName_Dogfight[12] = "Dogfight";
-    extern char AreaFixUpName_Dooku[8] = "Dooku";
-    extern char AreaFixUpName_Kamino[8] = "Kamino";
-    extern char AreaFixUpName_Maul[8] = "Maul";
-    extern char AreaFixUpName_Retakepalace[16] = "RetakePalace";
-    extern char AreaFixUpName_Palacerescue[16] = "PalaceRescue";
     AREA_DATA *GUNGAN_ADATA = 0;
     AREA_DATA *RESCUE_ADATA = 0;
     AREA_DATA *RETAKE_ADATA = 0;
@@ -2458,67 +2419,67 @@ extern "C" {
     AREA_DATA *LEGOCITY_ADATA = 0;
     AREAFIXUP AreaFixUpLSW[65] = {
         {"map", &HUB_ADATA},
-        {AreaFixUpName_Negotiations, &NEGOTIATIONS_ADATA},
-        {AreaFixUpName_Gungan, &GUNGAN_ADATA},
-        {AreaFixUpName_Palacerescue, &RESCUE_ADATA},
-        {AreaFixUpName_Podsprint, &PODSPRINT_ADATA},
-        {AreaFixUpName_Retakepalace, &RETAKE_ADATA},
-        {AreaFixUpName_Maul, &MAUL_ADATA},
+        {"negotiations", &NEGOTIATIONS_ADATA},
+        {"Gungan", &GUNGAN_ADATA},
+        {"PalaceRescue", &RESCUE_ADATA},
+        {"podsprint", &PODSPRINT_ADATA},
+        {"RetakePalace", &RETAKE_ADATA},
+        {"Maul", &MAUL_ADATA},
         {"pursuit", &BOUNTYHUNTERPURSUIT_ADATA},
-        {AreaFixUpName_Kamino, &KAMINO_ADATA},
+        {"Kamino", &KAMINO_ADATA},
         {"Factory", &FACTORY_ADATA},
-        {AreaFixUpName_Jedi, &JEDI_ADATA},
+        {"Jedi", &JEDI_ADATA},
         {"gunship", &GUNSHIP_ADATA},
-        {AreaFixUpName_Dooku, &DOOKU_ADATA},
-        {AreaFixUpName_Dogfight, &DOGFIGHT_ADATA},
-        {AreaFixUpName_Dogfight, &BATTLEOVERCORUSCANT_ADATA},
+        {"Dooku", &DOOKU_ADATA},
+        {"Dogfight", &DOGFIGHT_ADATA},
+        {"Dogfight", &BATTLEOVERCORUSCANT_ADATA},
         {"Cruiser", &CRUISER_ADATA},
-        {AreaFixUpName_Grievous, &GRIEVOUS_ADATA},
-        {AreaFixUpName_Kashyyyk, &KASHYYYK_ADATA},
-        {AreaFixUpName_Temple, &TEMPLE_ADATA},
-        {AreaFixUpName_Vader, &VADER_ADATA},
-        {AreaFixUpName_Blockaderunner, &BLOCKADERUNNER_ADATA},
-        {AreaFixUpName_Tatooine, &TATOOINE_ADATA},
-        {AreaFixUpName_Moseisley, &MOSEISLEY_ADATA},
+        {"Grievous", &GRIEVOUS_ADATA},
+        {"Kashyyyk", &KASHYYYK_ADATA},
+        {"Temple", &TEMPLE_ADATA},
+        {"Vader", &VADER_ADATA},
+        {"BlockadeRunner", &BLOCKADERUNNER_ADATA},
+        {"tatooine", &TATOOINE_ADATA},
+        {"moseisley", &MOSEISLEY_ADATA},
         {"DeathStarRescue", &DEATHSTARRESCUE_ADATA},
         {"DeathStarEscape", &DEATHSTARESCAPE_ADATA},
         {"DeathStarBattle", &DEATHSTARBATTLE_ADATA},
-        {AreaFixUpName_Hothbattle, &HOTHBATTLE_ADATA},
-        {AreaFixUpName_Hothescape, &HOTHESCAPE_ADATA},
-        {AreaFixUpName_Asteroidchase, &ASTEROIDCHASE_ADATA},
+        {"HothBattle", &HOTHBATTLE_ADATA},
+        {"HothEscape", &HOTHESCAPE_ADATA},
+        {"AsteroidChase", &ASTEROIDCHASE_ADATA},
         {"Dagobah", &DAGOBAH_ADATA},
-        {AreaFixUpName_Cloudcitytrap, &CLOUDCITYTRAP_ADATA},
+        {"CloudCityTrap", &CLOUDCITYTRAP_ADATA},
         {"CloudCityEscape", &CLOUDCITYESCAPE_ADATA},
-        {AreaFixUpName_Jabbaspalace, &JABBASPALACE_ADATA},
-        {AreaFixUpName_Sarlaccpit, &SARLACCPIT_ADATA},
-        {AreaFixUpName_Speederchase, &SPEEDERCHASE_ADATA},
+        {"JabbasPalace", &JABBASPALACE_ADATA},
+        {"SarlaccPit", &SARLACCPIT_ADATA},
+        {"SpeederChase", &SPEEDERCHASE_ADATA},
         {"EndorBattle", &ENDORBATTLE_ADATA},
-        {AreaFixUpName_Deathstar2battle, &DEATHSTARBATTLE2_ADATA},
-        {AreaFixUpName_Emperorfight, &EMPERORFIGHT_ADATA},
-        {AreaFixUpName_E1characterbonus, &E1CHARACTER_ADATA},
-        {AreaFixUpName_E2characterbonus, &E2CHARACTER_ADATA},
-        {AreaFixUpName_E3characterbonus, &E3CHARACTER_ADATA},
-        {AreaFixUpName_E4characterbonus, &E4CHARACTER_ADATA},
-        {AreaFixUpName_E5characterbonus, &E5CHARACTER_ADATA},
-        {AreaFixUpName_E6characterbonus, &E6CHARACTER_ADATA},
-        {AreaFixUpName_E1characterbonus, &E1VEHICLE_ADATA},
-        {AreaFixUpName_E2characterbonus, &E2VEHICLE_ADATA},
-        {AreaFixUpName_E3characterbonus, &E3VEHICLE_ADATA},
-        {AreaFixUpName_E4characterbonus, &E4VEHICLE_ADATA},
-        {AreaFixUpName_E5characterbonus, &E5VEHICLE_ADATA},
-        {AreaFixUpName_E6characterbonus, &E6VEHICLE_ADATA},
+        {"DeathStar2Battle", &DEATHSTARBATTLE2_ADATA},
+        {"emperorfight", &EMPERORFIGHT_ADATA},
+        {"E1CharacterBonus", &E1CHARACTER_ADATA},
+        {"E2CharacterBonus", &E2CHARACTER_ADATA},
+        {"E3CharacterBonus", &E3CHARACTER_ADATA},
+        {"E4CharacterBonus", &E4CHARACTER_ADATA},
+        {"E5CharacterBonus", &E5CHARACTER_ADATA},
+        {"E6CharacterBonus", &E6CHARACTER_ADATA},
+        {"E1CharacterBonus", &E1VEHICLE_ADATA},
+        {"E2CharacterBonus", &E2VEHICLE_ADATA},
+        {"E3CharacterBonus", &E3VEHICLE_ADATA},
+        {"E4CharacterBonus", &E4VEHICLE_ADATA},
+        {"E5CharacterBonus", &E5VEHICLE_ADATA},
+        {"E6CharacterBonus", &E6VEHICLE_ADATA},
         {"PodRace", &PODRACE_ADATA},
-        {AreaFixUpName_Anakinsflight, &ANAKINSFLIGHT_ADATA},
-        {AreaFixUpName_BonusGunship, &BONUS_GUNSHIP_ADATA},
-        {AreaFixUpName_Anewhope, &ANEWHOPE_ADATA},
-        {AreaFixUpName_Bonus2, &LEGOCITY_ADATA},
-        {AreaFixUpName_Bonus, &NEWTOWN_ADATA},
-        {AreaFixUpName_LostTemple, &LOSTTEMPLE_ADATA},
-        {AreaFixUpName_Senate, &SENATE_ADATA},
-        {AreaFixUpName_Utapau, &UTAPAU_ADATA},
-        {AreaFixUpName_Hoth, &HOTH_ADATA},
-        {AreaFixUpName_NbDagobah, &BONUSDAGOBAH_ADATA},
-        {AreaFixUpName_NbKamino, &BONUSKAMINO_ADATA},
+        {"AnakinsFlight", &ANAKINSFLIGHT_ADATA},
+        {"Bonus_Gunship", &BONUS_GUNSHIP_ADATA},
+        {"ANewHope", &ANEWHOPE_ADATA},
+        {"Bonus2", &LEGOCITY_ADATA},
+        {"Bonus", &NEWTOWN_ADATA},
+        {"LostTemple", &LOSTTEMPLE_ADATA},
+        {"senate", &SENATE_ADATA},
+        {"utapau", &UTAPAU_ADATA},
+        {"hoth", &HOTH_ADATA},
+        {"nb_dagobah", &BONUSDAGOBAH_ADATA},
+        {"nb_kamino", &BONUSKAMINO_ADATA},
         {"nb_kashyyyk", &BONUSKASHYYYK_ADATA},
         {"JimTest", &JIMTEST_ADATA},
         {NULL, NULL},

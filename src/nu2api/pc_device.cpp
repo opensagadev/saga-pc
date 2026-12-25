@@ -26,29 +26,8 @@
 #include <stdlib.h>
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" {
     HRESULT PCDeviceLastResult = 0;
-}
-
-extern "C" void PCDeviceCreateVertexBuffer(u32 size, u32 usage, u32 vertex_format, i32 pool, PC_BUFFER_RESOURCE **resource) {
-    if (PCDeviceHardwareVertexProcessingPC == 0) {
-        usage |= 0x10;
-    }
-    PCDeviceLastResult = PCDeviceBackend.device->CreateVertexBuffer(size, usage, vertex_format, pool, resource, NULL);
-}
-
-extern "C" void PCDeviceCreateIndexBuffer(u32 size, u32 usage, i32 format, i32 pool, PC_BUFFER_RESOURCE **resource, HANDLE *shared_handle) {
-    if (PCDeviceHardwareVertexProcessingPC == 0) {
-        usage |= 0x10;
-    }
-    PCDeviceLastResult = PCDeviceBackend.device->CreateIndexBuffer(size, usage, format, pool, resource, shared_handle);
-}
-
-extern "C" void PCDeviceCreateVertexDeclaration(const PC_VERTEX_ELEMENT *elements, PC_TEXTURE_RESOURCE **out) {
-    PC_D3D9_DEVICE *device = PCDeviceBackend.device;
-    PCDeviceLastResult = device->CreateVertexDeclaration(elements, out);
 }
 
 /* Clears the frame counters after the stats overlay has shown them. */
@@ -56,38 +35,15 @@ extern "C" void PcFrameStatsReset(void) {
     memset(&PcFrameStats, 0, sizeof(PcFrameStats));
 }
 
-extern "C" void PCDeviceDrawPrimitiveUPPc(i32 type, u32 count, const void *vertices, u32 stride) {
-    ++PcFrameStats.primitive_up_calls;
-    PCDeviceStateCache.vertex_buffer = NULL;
-    PCDeviceStateCache.index_buffer = NULL;
-    PC_D3D9_DEVICE *device = PCDeviceBackend.device;
-    PCDeviceLastResult = device->DrawPrimitiveUP(type, count, vertices, stride);
-}
-
-extern "C" void fun_006e49f0(void) {
-}
-
-extern "C" void fun_006e4a00(void) {
-}
-
-extern "C" void PCDeviceDrawIndexedPrimitiveUPPc(i32 type, u32 minimum_vertex, u32 vertex_count, u32 primitive_count, const void *indices,
-                                                 i32 index_format, const void *vertices, u32 stride) {
-    ++PcFrameStats.indexed_primitive_up_calls;
-    PCDeviceStateCache.vertex_buffer = NULL;
-    PCDeviceStateCache.index_buffer = NULL;
-    PC_D3D9_DEVICE *device = PCDeviceBackend.device;
-    PCDeviceLastResult =
-        device->DrawIndexedPrimitiveUP(type, minimum_vertex, vertex_count, primitive_count, indices, index_format, vertices, stride);
+void PC_DEVICE_BACKEND::PostEffectBarrier() {
 }
 
 PC_DEVICE_BACKEND::~PC_DEVICE_BACKEND() {
     Shutdown();
 }
 
-extern "C" void PCDeviceClear(u32 count, const RECT *rectangles, u32 flags, u32 colour, f32 depth, u32 stencil) {
-    PC_D3D9_DEVICE *device = PCDeviceBackend.device;
-    PCDeviceLastResult = device->Clear(count, rectangles, flags, colour, depth, stencil);
-}
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 PC_VIEWPORT *PC_DEVICE_BACKEND::GetRequestedViewport() {
     return &requested_viewport;
@@ -95,10 +51,6 @@ PC_VIEWPORT *PC_DEVICE_BACKEND::GetRequestedViewport() {
 
 extern "C" i32 PCDeviceGetHardwareVertexProcessing(void) {
     return PCDeviceHardwareVertexProcessingPC;
-}
-
-extern "C" i32 PCDeviceIsAbsent() {
-    return PCDeviceBackend.device == NULL;
 }
 
 extern "C" PC_D3D9_DEVICE *PCDeviceGetDevice() {
@@ -112,50 +64,21 @@ extern "C" GRAPHICS_FACTORY *PCDeviceGetFactory(void) {
 extern "C" void fun_006e4590(void) {
 }
 
-extern "C" void PCDeviceCreateDepthSurface(u32 width, u32 height, i32 format, i32 multisample, u32 quality, BOOL discard,
-                                           PC_TEXTURE_RESOURCE **surface, HANDLE *shared_handle) {
-    PCDeviceLastResult =
-        PCDeviceBackend.device->CreateDepthStencilSurface(width, height, format, multisample, quality, discard, surface, shared_handle);
+extern "C" i32 PCDeviceIsAbsent() {
+    return PCDeviceBackend.device == NULL;
 }
 
-extern "C" void PCDeviceCreateTexture(u32 width, u32 height, u32 levels, u32 usage, i32 format, i32 pool, PC_TEXTURE_RESOURCE **texture) {
-    PCDeviceLastResult = PCDeviceBackend.device->CreateTexture(width, height, levels, usage, format, pool, texture, NULL);
+extern "C" void PCDeviceBeginScene(void) {
+    PCDeviceStateCache.Invalidate();
+    PCDeviceBackend.BeginScene();
 }
 
-void PCDeviceEvictManagedResources() {
-    PC_D3D9_DEVICE *view = PCDeviceBackend.device;
-    PCDeviceLastResult = view->EvictManagedResources();
+extern "C" void fun_006e45d0(void) {
 }
 
-extern "C" HRESULT PCDeviceCreateVertexShader(const DWORD *tokens, IDirect3DVertexShader9 **shader) {
-    HRESULT result = PCDeviceBackend.device->CreateVertexShader(tokens, shader);
-    PCDeviceLastResult = result;
-    return result;
-}
-
-extern "C" void fun_006e48d0(void) {
-}
-
-extern "C" HRESULT PCDeviceCreatePixelShader(const DWORD *tokens, IDirect3DPixelShader9 **shader) {
-    HRESULT result = PCDeviceBackend.device->CreatePixelShader(tokens, shader);
-    PCDeviceLastResult = result;
-    return result;
-}
-
-extern "C" HRESULT PCDeviceEndScene(void) {
-    return PCDeviceBackend.EndScene();
-}
-
-extern "C" void PCDeviceDrawPrimitive(i32 type, u32 start, u32 count) {
-    ++PcFrameStats.primitive_calls;
-    PCDeviceLastResult = PCDeviceBackend.device->DrawPrimitive(type, start, count);
-}
-
-extern "C" void PCDeviceDrawIndexedPrimitive(i32 type, i32 base_vertex, u32 minimum_vertex, u32 vertex_count, u32 start_index,
-                                             u32 primitive_count) {
-    ++PcFrameStats.indexed_primitive_calls;
-    PCDeviceLastResult =
-        PCDeviceBackend.device->DrawIndexedPrimitive(type, base_vertex, minimum_vertex, vertex_count, start_index, primitive_count);
+extern "C" void PCDeviceClear(u32 count, const RECT *rectangles, u32 flags, u32 colour, f32 depth, u32 stencil) {
+    PC_D3D9_DEVICE *device = PCDeviceBackend.device;
+    PCDeviceLastResult = device->Clear(count, rectangles, flags, colour, depth, stencil);
 }
 
 /* Thin IDirect3DDevice9 getters (no caller); each records its result. */
@@ -172,9 +95,28 @@ extern "C" void PCDeviceCreateCubeTexture(u32 edge_length, u32 levels, u32 usage
     PCDeviceLastResult = PCDeviceBackend.device->CreateCubeTexture(edge_length, levels, usage, format, pool, texture, shared);
 }
 
+extern "C" void PCDeviceCreateDepthSurface(u32 width, u32 height, i32 format, i32 multisample, u32 quality, BOOL discard,
+                                           PC_TEXTURE_RESOURCE **surface, HANDLE *shared_handle) {
+    PCDeviceLastResult =
+        PCDeviceBackend.device->CreateDepthStencilSurface(width, height, format, multisample, quality, discard, surface, shared_handle);
+}
+
+extern "C" void PCDeviceCreateIndexBuffer(u32 size, u32 usage, i32 format, i32 pool, PC_BUFFER_RESOURCE **resource, HANDLE *shared_handle) {
+    if (PCDeviceHardwareVertexProcessingPC == 0) {
+        usage |= 0x10;
+    }
+    PCDeviceLastResult = PCDeviceBackend.device->CreateIndexBuffer(size, usage, format, pool, resource, shared_handle);
+}
+
 extern "C" void PCDeviceCreateOffscreenPlainSurface(u32 width, u32 height, i32 format, i32 pool, PC_TEXTURE_RESOURCE **surface,
                                                     HANDLE *shared) {
     PCDeviceLastResult = PCDeviceBackend.device->CreateOffscreenPlainSurface(width, height, format, pool, surface, shared);
+}
+
+extern "C" HRESULT PCDeviceCreatePixelShader(const DWORD *tokens, IDirect3DPixelShader9 **shader) {
+    HRESULT result = PCDeviceBackend.device->CreatePixelShader(tokens, shader);
+    PCDeviceLastResult = result;
+    return result;
 }
 
 extern "C" void PCDeviceCreateQuery(i32 type, void **query) {
@@ -185,13 +127,83 @@ extern "C" void PCDeviceCreateStateBlock(i32 type, void **state_block) {
     PCDeviceLastResult = PCDeviceBackend.device->CreateStateBlock(type, state_block);
 }
 
+extern "C" void PCDeviceCreateTexture(u32 width, u32 height, u32 levels, u32 usage, i32 format, i32 pool, PC_TEXTURE_RESOURCE **texture) {
+    PCDeviceLastResult = PCDeviceBackend.device->CreateTexture(width, height, levels, usage, format, pool, texture, NULL);
+}
+
+extern "C" void PCDeviceCreateVertexBuffer(u32 size, u32 usage, u32 vertex_format, i32 pool, PC_BUFFER_RESOURCE **resource) {
+    if (PCDeviceHardwareVertexProcessingPC == 0) {
+        usage |= 0x10;
+    }
+    PCDeviceLastResult = PCDeviceBackend.device->CreateVertexBuffer(size, usage, vertex_format, pool, resource, NULL);
+}
+
+extern "C" void PCDeviceCreateVertexDeclaration(const PC_VERTEX_ELEMENT *elements, PC_TEXTURE_RESOURCE **out) {
+    PC_D3D9_DEVICE *device = PCDeviceBackend.device;
+    PCDeviceLastResult = device->CreateVertexDeclaration(elements, out);
+}
+
+extern "C" HRESULT PCDeviceCreateVertexShader(const DWORD *tokens, IDirect3DVertexShader9 **shader) {
+    HRESULT result = PCDeviceBackend.device->CreateVertexShader(tokens, shader);
+    PCDeviceLastResult = result;
+    return result;
+}
+
 extern "C" void PCDeviceCreateVolumeTexture(u32 width, u32 height, u32 depth, u32 levels, u32 usage, i32 format, i32 pool,
                                             PC_TEXTURE_RESOURCE **texture) {
     PCDeviceLastResult = PCDeviceBackend.device->CreateVolumeTexture(width, height, depth, levels, usage, format, pool, texture, NULL);
 }
 
+extern "C" void fun_006e48d0(void) {
+}
+
+extern "C" void PCDeviceDrawIndexedPrimitive(i32 type, i32 base_vertex, u32 minimum_vertex, u32 vertex_count, u32 start_index,
+                                             u32 primitive_count) {
+    ++PcFrameStats.indexed_primitive_calls;
+    PCDeviceLastResult =
+        PCDeviceBackend.device->DrawIndexedPrimitive(type, base_vertex, minimum_vertex, vertex_count, start_index, primitive_count);
+}
+
+extern "C" void PCDeviceDrawIndexedPrimitiveUPPc(i32 type, u32 minimum_vertex, u32 vertex_count, u32 primitive_count, const void *indices,
+                                                 i32 index_format, const void *vertices, u32 stride) {
+    ++PcFrameStats.indexed_primitive_up_calls;
+    PCDeviceStateCache.vertex_buffer = NULL;
+    PCDeviceStateCache.index_buffer = NULL;
+    PC_D3D9_DEVICE *device = PCDeviceBackend.device;
+    PCDeviceLastResult =
+        device->DrawIndexedPrimitiveUP(type, minimum_vertex, vertex_count, primitive_count, indices, index_format, vertices, stride);
+}
+
+extern "C" void PCDeviceDrawPrimitive(i32 type, u32 start, u32 count) {
+    ++PcFrameStats.primitive_calls;
+    PCDeviceLastResult = PCDeviceBackend.device->DrawPrimitive(type, start, count);
+}
+
+extern "C" void PCDeviceDrawPrimitiveUPPc(i32 type, u32 count, const void *vertices, u32 stride) {
+    ++PcFrameStats.primitive_up_calls;
+    PCDeviceStateCache.vertex_buffer = NULL;
+    PCDeviceStateCache.index_buffer = NULL;
+    PC_D3D9_DEVICE *device = PCDeviceBackend.device;
+    PCDeviceLastResult = device->DrawPrimitiveUP(type, count, vertices, stride);
+}
+
+extern "C" void fun_006e49f0(void) {
+}
+
+extern "C" void fun_006e4a00(void) {
+}
+
+extern "C" HRESULT PCDeviceEndScene(void) {
+    return PCDeviceBackend.EndScene();
+}
+
 extern "C" void PCDeviceEndStateBlock(void **state_block) {
     PCDeviceLastResult = PCDeviceBackend.device->EndStateBlock(state_block);
+}
+
+void PCDeviceEvictManagedResources() {
+    PC_D3D9_DEVICE *view = PCDeviceBackend.device;
+    PCDeviceLastResult = view->EvictManagedResources();
 }
 
 extern "C" i32 PCDeviceGetAvailableTextureMem(void) {
@@ -354,15 +366,4 @@ extern "C" void PCDeviceGetVertexShaderConstantFPc(u32 start, f32 *data, u32 cou
 
 extern "C" void PCDeviceGetVertexShaderConstantIPc(u32 start, i32 *data, u32 count) {
     PCDeviceLastResult = PCDeviceBackend.device->GetVertexShaderConstantI(start, data, count);
-}
-
-extern "C" void PCDeviceBeginScene(void) {
-    PCDeviceStateCache.Invalidate();
-    PCDeviceBackend.BeginScene();
-}
-
-extern "C" void fun_006e45d0(void) {
-}
-
-void PC_DEVICE_BACKEND::PostEffectBarrier() {
 }

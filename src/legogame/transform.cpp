@@ -25,6 +25,7 @@
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/nucore/nuvuvec.h"
 
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 // The target draw keeps a private copy of this numtx-style Z rotation.

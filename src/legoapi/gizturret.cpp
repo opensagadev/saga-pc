@@ -47,14 +47,15 @@
 #include "gameapi/ai/aisys/gameaiscript.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 static void GizturretMtxSetRotationXY(NUMTX *matrix, NUANG x, NUANG y) {
     NUANGVEC angles;
     angles.x = x;
     angles.y = y;
     NuMtxSetRotationXYVU0(matrix, &angles);
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 typedef struct TURRET_ANIM_DATA { // size 0x4
     u8 flags;                     // 0x0

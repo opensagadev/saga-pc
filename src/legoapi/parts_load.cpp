@@ -7,6 +7,9 @@
 #include "nu2api/nuerror_gen.h"
 #include "nu2api/nufile/nufile.h"
 #include <stdio.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_SET()
 
 char **PDebNameList = NULL;
 

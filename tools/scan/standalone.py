@@ -60,7 +60,11 @@ def module_headers(root=ROOT):
 
 def all_headers_source(root=ROOT):
     """A translation unit that includes every module header (the tools' view of all declarations)."""
-    return "".join(f'#include "{header}"\n' for header in module_headers(root))
+    headers = module_headers(root)
+    text = "".join(f'#include "{header}"\n' for header in headers)
+    if "nu2api/nucore/nuvuvec.h" in headers:  # each C++ unit defines the setter that VuVec's constructor calls
+        text += "#ifdef __cplusplus\nSAGA_DEFINE_VUVEC_SET()\n#endif\n"
+    return text
 
 
 def compile_all(flags, language):

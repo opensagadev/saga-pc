@@ -11,10 +11,39 @@
 #include "nu2api/nucore/nuvuvec.h"
 #include "nu2api/nuwin32/d3dx9math.h"
 
+SAGA_DEFINE_VUVEC_SET()
+
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 PC_NATIVE_DEBUG_STATE *PC_NATIVE_DEBUG_STATE::DebugState() {
     return this;
+}
+
+void PC_NATIVE_DEBUG_STATE::Shutdown() {
+    if (initialised) {
+        initialised = 0;
+        if (write_log) {
+            NuFileClose(log_file);
+        }
+    }
+}
+
+void PC_NATIVE_DEBUG_STATE::SetDebugEnabled(u8 value) {
+    enabled = value;
+}
+
+extern "C" void fun_006dffb0(void) {
+}
+
+void PC_NATIVE_DEBUG_STATE::InitializeHeader() {
+    header.third = header.first = header.second = -1;
+    header.font_size = 12;
+    strcat(header.label, "Arial");
+    header.shadow_colour = 0xff;
+    header.face_colour = 0xff4c5844;
+    header.high_colour = 0xff889180;
+    header.low_colour = 0xff2d3128;
+    header.inner_colour = 0xff3e4637;
 }
 
 extern "C" {
@@ -136,17 +165,6 @@ extern "C" void PCNativeD3DWarningPrint(PC_NATIVE_DEBUG_STATE *state, HRESULT re
     }
 }
 
-void PC_NATIVE_DEBUG_STATE::InitializeHeader() {
-    header.third = header.first = header.second = -1;
-    header.font_size = 12;
-    strcat(header.label, "Arial");
-    header.shadow_colour = 0xff;
-    header.face_colour = 0xff4c5844;
-    header.high_colour = 0xff889180;
-    header.low_colour = 0xff2d3128;
-    header.inner_colour = 0xff3e4637;
-}
-
 /* One corner of a debug shape, at the next vertex. */
 #define DEBUG_POINT(x_value, y_value) *(D3DXVECTOR4 *)&vertices[count++].x = D3DXVECTOR4(x_value, y_value, 0.5f, 1.0f)
 
@@ -228,20 +246,4 @@ void PC_NATIVE_DEBUG_STATE::Initialize() {
             NuFileWriteString(log_file, "-- Log Started --\n\n");
         }
     }
-}
-
-void PC_NATIVE_DEBUG_STATE::Shutdown() {
-    if (initialised) {
-        initialised = 0;
-        if (write_log) {
-            NuFileClose(log_file);
-        }
-    }
-}
-
-void PC_NATIVE_DEBUG_STATE::SetDebugEnabled(u8 value) {
-    enabled = value;
-}
-
-extern "C" void fun_006dffb0(void) {
 }

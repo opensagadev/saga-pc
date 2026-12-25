@@ -27,8 +27,6 @@
 #include <stdlib.h>
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" {
     CPU_VENDOR_WORDS CpuVendorAmd = {0x68747541u, 0x69746e65u, 0x444d4163u, {0}};
     CPU_VENDOR_WORDS CpuVendorCyrix = {0x69727943u, 0x736e4978u, 0x64616574u, {0}};
@@ -1033,6 +1031,9 @@ extern "C" u32 CpuGetHasSse2(void) {
     }
     return CpuHasSse2;
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" {
     PC_GRAPHICS_QUERIED_GPU PCGraphicsQueriedGpu = {0xffffffffu, 0xffffffffu};

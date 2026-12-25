@@ -58,8 +58,6 @@
 #include "legoapi/ai/game/creature.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 typedef struct customiser_game_setting_s {
     char *name;
     u32 model_flags;
@@ -85,6 +83,9 @@ static void CustomiseVuVecCopy(NUVEC4 *destination, const NUVEC4 *source) {
     destination->z = source->z;
     destination->w = source->w;
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static void CustomiserMtxSetRotateZ(NUMTX *matrix, i32 angle) {
     const f32 cosine = NuTrigTable[((angle + 0x4000) >> 1) & 0x7fff];
@@ -168,6 +169,17 @@ void FinishWeirdoNames(i32 which) {
         name[length] = ' ';
     }
     name[15] = '\0';
+}
+
+/* 00424040 / 775 */
+/* A piece animation at rest, holding for a random short while. */
+static void CustomisePieceAnimReset(CUSTOM_PIECE_ANIM *anim) {
+    anim->current_angle = 0;
+    anim->hold_time = (f64)qrand() * (f64)(1.0f / 65535.0f) * 0.5 * 0.5;
+    anim->start_angle = 0;
+    anim->target_angle = 0;
+    anim->elapsed = 0.0f;
+    anim->duration = 0.0f;
 }
 
 static void UpdateCustomPieceAnim(CUSTOM_PIECE_ANIM *anim, u16 minimum, u16 maximum) {
@@ -347,17 +359,6 @@ i32 customiser_save_done = 0;
 static f32 CustomiseNameBoardTMul[2] = {0};
 static f32 CustomiseNameBoardMul[2] = {0};
 static f32 CustomiseNameLetterBlipScale[2] = {0};
-
-/* 00424040 / 775 */
-/* A piece animation at rest, holding for a random short while. */
-static void CustomisePieceAnimReset(CUSTOM_PIECE_ANIM *anim) {
-    anim->current_angle = 0;
-    anim->hold_time = (f64)qrand() * (f64)(1.0f / 65535.0f) * 0.5 * 0.5;
-    anim->start_angle = 0;
-    anim->target_angle = 0;
-    anim->elapsed = 0.0f;
-    anim->duration = 0.0f;
-}
 
 void Customiser_Init(CUSTOMISER_CONFIG *customiser) {
     i32 side;

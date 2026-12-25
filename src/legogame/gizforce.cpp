@@ -89,10 +89,11 @@
 #include "legoapi/props/objects/tightrope.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" void GizforceNuError(void) {
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 const f32 PlayerBuildItNegativeLimit = -1000000000.0f;
 const f64 PlayerSlideSpeed = 1.2000000476837158;

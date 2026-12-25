@@ -2,8 +2,6 @@
 #include <stdio.h>
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 ShaderCompilerBufferAllocator::ShaderCompilerBufferAllocator(i32 size, bool owns) {
     data = new char[size];
     length = 0;
@@ -27,6 +25,14 @@ ShaderCompilerBufferAllocator::~ShaderCompilerBufferAllocator() {
     }
 }
 
+/* A heap copy of the buffer as a terminated string. */
+char *ShaderCompilerBufferAllocator::CopyText() {
+    char *result = reinterpret_cast<char *>(::operator new(length + 1));
+    memcpy(result, data, length);
+    result[length] = 0;
+    return result;
+}
+
 void ShaderCompilerBufferAllocator::Resize(i32 size) {
     char *memory = new char[size];
     i32 copied = length < size ? length : size;
@@ -45,24 +51,6 @@ void ShaderCompilerBufferAllocator::AppendBytes(const char *source, i32 count) {
     }
     strncpy(data + length, source, count);
     length += count;
-}
-
-void ShaderCompilerBufferAllocator::AppendText(const char *source) {
-    AppendBytes(source, (i32)strlen(source));
-}
-
-void ShaderCompilerBufferAllocator::AppendInt(i32 value) {
-    char text[64];
-    sprintf(text, "%d", value);
-    AppendBytes(text, (i32)strlen(text));
-}
-
-/* A heap copy of the buffer as a terminated string. */
-char *ShaderCompilerBufferAllocator::CopyText() {
-    char *result = reinterpret_cast<char *>(::operator new(length + 1));
-    memcpy(result, data, length);
-    result[length] = 0;
-    return result;
 }
 
 /* Position of the first occurrence of text at or after start, or -1. */
@@ -105,4 +93,17 @@ void ShaderCompilerBufferAllocator::OverwriteText(i32 start, const char *text) {
 
 void ShaderCompilerBufferAllocator::WriteBytes(i32 offset, const void *source, i32 count) {
     memcpy(data + offset, source, count);
+}
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
+
+void ShaderCompilerBufferAllocator::AppendText(const char *source) {
+    AppendBytes(source, (i32)strlen(source));
+}
+
+void ShaderCompilerBufferAllocator::AppendInt(i32 value) {
+    char text[64];
+    sprintf(text, "%d", value);
+    AppendBytes(text, (i32)strlen(text));
 }

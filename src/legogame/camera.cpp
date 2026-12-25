@@ -61,8 +61,6 @@
 #include "legoapi/menus/screens/customise.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" {
     extern NUMTX CutCamMtx;
     extern f32 CamStopBlend;
@@ -106,6 +104,9 @@ static i32 CameraVuAngleDifference(i32 from, i32 to) {
     }
     return difference;
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static void PlayerCamPos(GAMEOBJECT *object, NUVEC *position, NUVEC *reference) {
     f32 height = (object->character_data->top + object->character_data->bottom) * object->character_data->model_scale * 0.5f;
@@ -255,6 +256,9 @@ NUVEC *ViewCamGetTgt(void) {
     return &ViewCam.target;
 }
 
+void ViewCamDraw(void) {
+}
+
 static void PlayersCamLookPos(NUVEC *target, NUVEC *reference) {
     NUVEC focus;
     i32 count;
@@ -331,9 +335,6 @@ f32 PodCamDist = 0;
 i32 netcamera = 0;
 
 u32 GAMEPAD_SELECT = PAD_BUTTON_SELECT;
-
-void ViewCamDraw(void) {
-}
 
 void MoveGameCamera(GAMECAMERA *camera) {
     NUVEC rail_position;

@@ -32,6 +32,9 @@
 #include "nu2api/nuwin32/d3dCore.h"
 #include "nu2api/nuwin32/pcapi.h"
 #include <math.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_SET()
 
 // NuShaderProgramMakeCurrent and the per-stage sampler binds, inlined here.
 extern "C" {

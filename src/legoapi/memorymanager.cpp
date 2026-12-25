@@ -1,6 +1,9 @@
 #include "gamelib/util/Refpack.h"
 #include "legoapi/misc/supportall.h"
 #include <string.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_SET()
 
 /* theMemoryManager's 32-byte size-class pools (supportall unit, C++).
  * A freed block is pushed on its class list; allocation pops it, or carves a

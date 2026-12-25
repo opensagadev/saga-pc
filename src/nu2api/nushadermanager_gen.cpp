@@ -22,8 +22,6 @@
 #include "nu2api/nu3d/nushaderobject_access.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 template <> bool ShaderManagerTemplate<NuShaderObject>::CreateShader(const PC_SHADER_MATERIAL_FILTER *, bool, NuShaderObject *, i32);
 template <> void ShaderManagerTemplate<NuShaderObject>::AdaptDescriptor(const NUSHADERMTLDESC *, const NUMTL *);
 
@@ -74,6 +72,9 @@ extern "C" {
 extern "C" void NuShaderManagerSetShaderSaveFolder(const char *folder) {
     strcpy(g_shaderSaveFolder, folder);
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 template <> void ShaderManagerTemplate<NuShaderObject>::LoadCompiledShaders(char *, VARIPTR *, VARIPTR) {
 }
@@ -141,6 +142,10 @@ template <> NuShaderObject *ShaderManagerTemplate<NuShaderObject>::FindShader(co
 extern "C" void NuShaderManagerDestroy(void) {
     PCShaderSlots->DestroyShaders();
     PCShaderSlots = NULL;
+}
+
+extern "C" void NuShaderManagerLoadCompiledShaders(char *name, VARIPTR *cursor, VARIPTR end) {
+    PCShaderSlots->LoadCompiledShaders(name, cursor, end);
 }
 
 void NuShaderManagerReleaseShader(NuShaderObject *shader) {
@@ -224,8 +229,4 @@ extern "C" NuShaderObject *NuShaderManagerRetrieveShaderVariant(const NUSHADERMT
 
 extern "C" i32 NuShaderManagerGenGetHardwareVertexProcessing(void) {
     return PCDeviceHardwareVertexProcessingPC;
-}
-
-extern "C" void NuShaderManagerLoadCompiledShaders(char *name, VARIPTR *cursor, VARIPTR end) {
-    PCShaderSlots->LoadCompiledShaders(name, cursor, end);
 }

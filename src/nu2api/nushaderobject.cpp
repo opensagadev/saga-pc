@@ -19,8 +19,6 @@
 #include "nu2api/nucore/nuapi.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" const f32 PCSamplerBiasMinimum;
 
 /* Original caller/helper cohort required; these are logical signatures only.
@@ -167,6 +165,12 @@ void NuShaderObjectUnInit(NuShaderObject *shader) {
     NuShaderObjectBaseUnInit(shader);
 }
 
+extern "C" void NushaderobjectNuError(void) {
+}
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
+
 void PC_SHADER_PARAMETER_LOCAL::SetScalar(f32 value) {
     if ((metadata & 0xf0000000U) == 0x10000000U) {
         PCDeviceSetVertexShaderConstantsF(register_index, &value, 1);
@@ -209,9 +213,6 @@ void PC_SHADER_PARAMETER_LOCAL::SetVectorElement(i32 index, const f32 *values) {
 
 void PC_SHADER_PARAMETER_LOCAL::SetMatrixValue(i32 first_element, const f32 *values) {
     SetMatrixValues(first_element, 1, values);
-}
-
-extern "C" void NushaderobjectNuError(void) {
 }
 
 void PCShaderProbeHLSLConstants(NuShaderObject *shader, ID3DXConstantTable *vertex_constants, ID3DXConstantTable *pixel_constants) {

@@ -47,19 +47,23 @@
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" void GrapplesNuError(void) {
 }
+
+extern "C" {
+    static inline f32 GrapplesFabs(f32 value) {
+        u32 bits = *(u32 *)&value & 0x7fffffff;
+        return *(f32 *)&bits;
+    }
+}
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 typedef struct {
     u32 enabled[1];
     u32 visible[1];
 } GRAPPLE_PROGRESS;
-
-extern "C" {
-    static inline f32 GrapplesFabs(f32 value);
-}
 
 extern "C" i32 Grapples_Load(WORLDINFO *world_pointer, void *unused) {
     WORLDINFO *world = world_pointer;
@@ -1239,11 +1243,4 @@ extern "C" i32 Grapple_LookAtPos(GAMEOBJECT *object, NUVEC *position) {
     position->y = object->player.grapple_motion->hook_position.y - object->player.context_hover_target_y;
     position->z = object->player.grapple_motion->hook_position.z;
     return 1;
-}
-
-extern "C" {
-    static inline f32 GrapplesFabs(f32 value) {
-        u32 bits = *(u32 *)&value & 0x7fffffff;
-        return *(f32 *)&bits;
-    }
 }

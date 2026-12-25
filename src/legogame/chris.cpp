@@ -1,4 +1,5 @@
 #include <new>
+
 // Dogfight translation unit: the space-battle levels, their flight splines, the Anakin C doors and
 // the dogfight music points, compiled as one C++ unit.
 
@@ -58,10 +59,22 @@
 #include <stdio.h>
 #include "legoapi/ai/game/creature.h"
 #include "nu2api/nusound/nusound.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_SET()
+
 static f32 MaxRadialCamY = 0;
 static NUVEC4 RadialMoveCentre = {0};
 static f32 RadialPlayerRadius[2];
 static NUVEC4 dat_00855e40;
+
+/* The flight spline capacity report. Its print is compiled out of the shipped build; what is left stores through
+ * a pointer to its own local, which emits nothing but keeps every call. */
+extern "C" void FlightSplineCapacityDiagnostic(char *filename, ...) {
+    i32 length;
+    i32 *out = &length;
+    *out = 0;
+}
 
 /* The SDK's inline NuFabs (nufloat.h): a masked copy of the float bits. */
 static f32 ChrisFabs(f32 f) {
@@ -119,14 +132,6 @@ static f32 ChrisVuVecDot(const NUVEC4 &a, const NUVEC4 &b) {
 
 static f32 ChrisVuVecLengthSq(const NUVEC4 &v) {
     return v.x * v.x + v.y * v.y + v.z * v.z;
-}
-
-static void ChrisVuVecInvMtxRotate(NUVEC4 *destination, NUVEC4 *v, NUMTX *matrix) {
-    NuVecInvMtxRotate(&destination->xyz, &v->xyz, matrix);
-}
-
-static void ChrisVuVecMtxTransform(NUVEC4 *destination, NUVEC4 *v, NUMTX *matrix) {
-    NuVecMtxTransform(&destination->xyz, &v->xyz, matrix);
 }
 
 static f32 ChrisVuVecLength(const NUVEC4 &v) {
@@ -338,14 +343,6 @@ extern "C" {
     f32 FlightSplineDefaultIncrement = 0.01f;
     f32 PodRaceSplineIncrement = 0.001f;
 
-    /* The flight spline capacity report. Its print is compiled out of the shipped build; what is left stores through
-     * a pointer to its own local, which emits nothing but keeps every call. */
-    void FlightSplineCapacityDiagnostic(char *filename, ...) {
-        i32 length;
-        i32 *out = &length;
-        *out = 0;
-    }
-
     i32 DogfightDebrisKeys[4] = {-1, -1, -1, -1};
 
     static void CopyFlightMatrix(NUMTX *destination, const NUMTX *source);
@@ -407,10 +404,13 @@ extern "C" {
         destination->m32 = source->m32;
         destination->m33 = source->m33;
     }
+}
 
-    static void SetFlightMatrixIdentity(NUMTX *matrix) {
-        CopyFlightMatrix(matrix, &ANI3_EVAL_IDENTITY_MATRIX);
-    }
+static void ChrisVuVecMtxTransform(NUVEC4 *destination, NUVEC4 *v, NUMTX *matrix) {
+    NuVecMtxTransform(&destination->xyz, &v->xyz, matrix);
+}
+
+extern "C" {
 
     static void TransformFlightVector(NUVEC *output, NUVEC *input, NUMTX *matrix) {
         f32 x = (f64)matrix->m10 * input->y + (f64)input->x * matrix->m00 + (f64)matrix->m20 * input->z;
@@ -419,6 +419,13 @@ extern "C" {
         output->x = x;
         output->y = y;
     }
+}
+
+static void ChrisVuVecInvMtxRotate(NUVEC4 *destination, NUVEC4 *v, NUMTX *matrix) {
+    NuVecInvMtxRotate(&destination->xyz, &v->xyz, matrix);
+}
+
+extern "C" {
 
     void fun_0040e950() {
     }
@@ -1009,6 +1016,15 @@ extern "C" {
         return NULL;
     }
 
+    static void DogfightResetFighters(DOGFIGHT_FIGHTER *fighters, i32 count) {
+        i32 i;
+        for (i = 0; i < count; ++i) {
+            fighters[i].fields.active = 0;
+            fighters[i].fields.parent = NULL;
+            fighters[i].fields.spline = NULL;
+        }
+    }
+
     static void DogfightResetSplineHistory(FLIGHT_SPLINE_RESOURCE *records, i32 count) {
         i32 i;
         for (i = 0; i < count; ++i, ++records) {
@@ -1035,15 +1051,6 @@ extern "C" {
         formation->owner = space;
         space->value_one_a = 1.0f;
         space->value_one_b = 1.0f;
-    }
-
-    static void DogfightResetFighters(DOGFIGHT_FIGHTER *fighters, i32 count) {
-        i32 i;
-        for (i = 0; i < count; ++i) {
-            fighters[i].fields.active = 0;
-            fighters[i].fields.parent = NULL;
-            fighters[i].fields.spline = NULL;
-        }
     }
 
     static void DogfightResetGroup(DOGFIGHT_GROUP *group) {
@@ -1533,6 +1540,17 @@ extern "C" {
         }
     }
 
+    static void DrawStarFighterGroup(DOGFIGHT_GROUP *group) {
+        i32 i;
+        if (group->active != 0) {
+            for (i = 0; i < 5; ++i) {
+                if (group->fighters[i].fields.active != 0) {
+                    DrawStarFighter(&group->fighters[i]);
+                }
+            }
+        }
+    }
+
     void SpaceAudioPoint(void) {
         music_man.SetTrackEntryTimeByClass(2, WORLD->dogfight_space->door_time);
         music_man.SetTrackEntryTimeByClass(0x20, WORLD->dogfight_space->door_time);
@@ -1690,17 +1708,6 @@ extern "C" {
         DogfightDebrisKeys[1] = -1;
         DogfightDebrisKeys[2] = -1;
         DogfightDebrisKeys[3] = -1;
-    }
-
-    static void DrawStarFighterGroup(DOGFIGHT_GROUP *group) {
-        i32 i;
-        if (group->active != 0) {
-            for (i = 0; i < 5; ++i) {
-                if (group->fighters[i].fields.active != 0) {
-                    DrawStarFighter(&group->fighters[i]);
-                }
-            }
-        }
     }
 
     static void DrawSpaceLevel(DOGFIGHT_SPACE *space) {
@@ -2107,6 +2114,10 @@ extern "C" {
     }
 
     void fun_00412fa0() {
+    }
+
+    static void SetFlightMatrixIdentity(NUMTX *matrix) {
+        CopyFlightMatrix(matrix, &ANI3_EVAL_IDENTITY_MATRIX);
     }
 
     void ChrisAnakinCReset() {

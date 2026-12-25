@@ -691,6 +691,11 @@ def render_badges(stats, content):
         if stats.get("library_functions"):
             lines.append(f"{stats['library_functions']:,} library functions are not counted")
         sections.append(("Functions", lines))
+    if "layout_match_percent" in stats:
+        sections.append(("The executable as a whole", [
+            f"*Layout match*: **{brief_percent(stats['layout_match_percent'])}** of all functions are followed by the "
+            "same function, at the same distance, as in the original. At 100% all code stands where the "
+            "original has it"]))
     # The mapped numbers count proven alignment padding between known extents when the report has it;
     # mapping_<kind>_percent stays the symbol-only number.
     def mapped(kind):
@@ -792,7 +797,8 @@ def write_committed(path, report):
 def refresh(path=None):
     """Re-record the input, object and member-proof hashes in build/objdiff/summary.json for objects that
     kept their code, data and relocations (tools/proof.py checks that first); every comparison result
-    stays as it is. matching.json carries none of these hashes and is left alone."""
+    stays as it is. matching.json carries none of these hashes; only a new link order changes it, in the
+    layout numbers."""
     path = Path(path or OUT / "summary.json")
     config = project()
     report = json.loads((ROOT / "matching.json").read_text())
@@ -812,6 +818,12 @@ def refresh(path=None):
         if members != report["data_members"]:
             raise ValueError("Typed data members changed: run tools/match.py --update")
         result["data_member_proof"] = repository_paths(proof)
+    layout = linkorder.layout_progress(report["functions"])
+    if layout.items() - report["progress"].items():
+        report["progress"].update(layout)
+        write_committed(ROOT / "matching.json", report)
+        update_badge(report["progress"])
+    result["progress"] = report["progress"]
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(result, indent=2) + "\n")
 
@@ -1042,6 +1054,8 @@ def main():
         result["progress"] = progress(functions, target, padding, data, externals.values())
         result["text_coverage"] = text_coverage(functions, target, externals.values(), padding, data)
         result["progress"].update(objdiff_progress(report, functions))
+        if args.update:  # needs the linked executable's map, not only the objects
+            result["progress"].update(linkorder.layout_progress(functions))
         member_ranges = [(number(r["address"]), r["target_size"]) for r in members
                          if r["target_size"] is not None]
         result["progress"].update(mapping_progress(records, target, member_ranges))
@@ -1090,6 +1104,8 @@ def main():
               f"{stats['exact_game_functions']}/{stats['game_functions']} "
               f"({stats['differing_game_functions']} differ, {stats['unwritten_game_functions']} unwritten), "
               f"library {stats['exact_library_functions']}/{stats['library_functions']}")
+        print(f"Layout match: {stats['layout_matched_functions']}/{stats['layout_functions']} functions followed by "
+              f"the same function at the same distance ({stats['layout_match_percent']:.3f}%)")
         for kind, label in (("code", "code"), ("file_backed_data", "file-backed data"),
                             ("zero_fill_data", "zero-fill/BSS")):
             print(f"Mapped {label}: {stats[f'mapping_{kind}_bytes']}/"

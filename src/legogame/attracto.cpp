@@ -36,8 +36,6 @@
 #include "legoapi/items/collect/batarang.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" void AttractoNuError(void) {
 }
 
@@ -55,6 +53,9 @@ static f32 AttractoFabs(f32 f) {
     *(i32 *)&rv = *(i32 *)&f & 0x7fffffff;
     return rv;
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" i32 Attractos_Load(WORLDINFO *world, void *unused) {
     ATTRACTO *attracto;

@@ -54,9 +54,15 @@
 #include "legoapi/menus/screens/gamestatus_lsw.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 static f32 UtilitiesFabs(f32 value);
+
+extern "C" void fun_0054f960() {
+}
+
+static __inline f32 UtilitiesFabs(f32 value) {
+    u32 bits = *(u32 *)&value & 0x7fffffff;
+    return *(f32 *)&bits;
+}
 
 /* The SDK's inline NuFdiv: a quotient that is 0 when either operand is 0. */
 static f32 UtilitiesFdiv(f32 a, f32 b) {
@@ -65,6 +71,9 @@ static f32 UtilitiesFdiv(f32 a, f32 b) {
     }
     return a / b;
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static void ReflectionCopyMatrix(NUMTX *result, NUMTX *source) {
     result->m00 = source->m00;
@@ -85,10 +94,6 @@ static void ReflectionCopyMatrix(NUMTX *result, NUMTX *source) {
     result->m33 = source->m33;
 }
 
-static void UtilitiesMtxSetIdentity(NUMTX *matrix) {
-    ReflectionCopyMatrix(matrix, &ANI3_EVAL_IDENTITY_MATRIX);
-}
-
 NUVEC v001 = {0.0f, 0.0f, 1.0f};
 NUVEC GizmoBlowupUnitScale = {1.0f, 1.0f, 1.0f};
 u32 LAYER_HOVERIGNORE = 0xffffffffu;
@@ -97,9 +102,6 @@ NURAND GAMERAND = {0x1f3ad27f};
 i32 qseed = 0x3039;
 i32 dco_id = -1;
 f32 dco_reflectcoord = 2000000.0f;
-
-extern "C" void fun_0054f960() {
-}
 
 i32 qrand(void) {
     qseed = qseed * 0x24cd + 1 & 0xffff;
@@ -1664,6 +1666,10 @@ void IncreaseScore(u32 *total, u64 amount, i32 apply_multiplier) {
     *total = (u32)score;
 }
 
+static void UtilitiesMtxSetIdentity(NUMTX *matrix) {
+    ReflectionCopyMatrix(matrix, &ANI3_EVAL_IDENTITY_MATRIX);
+}
+
 f32 FindReflectionNoPlatforms(NUVEC *position) {
     f32 height;
     i32 material;
@@ -1737,9 +1743,4 @@ void SetAnimFrame(struct nuhspecial_s *special, f32 frame) {
     instance_animation->matrix.m31 = instance_matrix->m31;
     instance_animation->matrix.m32 = instance_matrix->m32;
     instance_animation->ltime = frame;
-}
-
-static __inline f32 UtilitiesFabs(f32 value) {
-    u32 bits = *(u32 *)&value & 0x7fffffff;
-    return *(f32 *)&bits;
 }

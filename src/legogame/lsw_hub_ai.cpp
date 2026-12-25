@@ -22,6 +22,7 @@
 #include <string.h>
 #include "nu2api/nucore/nuvuvec.h"
 
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 HUB_AI_STATE HubAiMusicState = {0};
@@ -89,6 +90,9 @@ extern "C" i32 fun_004915f0(void) {
 
 extern "C" i32 fun_00491600(void) {
     return 0;
+}
+
+extern "C" void fun_00491610(void) {
 }
 
 i16 id_WOMPRAT = -1;
@@ -167,9 +171,6 @@ static i32 HubChooseRandomCharacter(i16 *characters) {
         return candidates[NuRandInt() % count];
     }
     return -1;
-}
-
-extern "C" void fun_00491610(void) {
 }
 
 i32 Hub_GetRandomCharType(void) {

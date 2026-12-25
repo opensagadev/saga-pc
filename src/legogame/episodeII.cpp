@@ -62,6 +62,7 @@
 #include "gameapi/ai/aisys/gameaiscript.h"
 #include "nu2api/nucore/nuvuvec.h"
 
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* The Factory B paint puzzle state shared with the network partner (SetLevelHack(4)). */

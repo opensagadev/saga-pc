@@ -9,65 +9,11 @@
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" void PlugsNuError(void) {
 }
 
-CARRY_PLUG *Plug_FindNearest(CARRY_PLUG_SYS *system, NUVEC *position, f32 *distance_squared, i32 only_unplugged) {
-    CARRY_PLUG *nearest = NULL;
-    CARRY_PLUG *plug;
-    f32 best = 1000000000.0f;
-    f32 distance;
-    i32 i;
-    if (system != NULL) {
-        plug = system->plugs;
-        for (i = 0; i < system->count; ++i, ++plug) {
-            if (only_unplugged != 0 && plug->plugged) {
-                continue;
-            }
-            distance = NuVecDistSqr(position, &plug->position, NULL);
-            if (distance < best) {
-                best = distance;
-                nearest = plug;
-            }
-        }
-    }
-    if (distance_squared != NULL) {
-        *distance_squared = best;
-    }
-    return nearest;
-}
-
-void Plug_MakeDrawMtx(CARRY_PLUG *plug, NUMTX *matrix) {
-    NuMtxSetRotationY(matrix, plug->rotation_y);
-    NuMtxRotateZ(matrix, plug->rotation_z);
-    NuMtxRotateX(matrix, plug->rotation_x);
-    NuMtxTranslate(matrix, &plug->position);
-}
-
-typedef struct plug_progress_s { // size 0xc
-    u32 visible_mask[1];         // 0x0
-    u32 active_mask[1];          // 0x4
-    u32 plugged_mask[1];         // 0x8
-} PLUG_PROGRESS;
-
-static void *Plugs_ReserveBufferSpace(void *world_ptr) {
-    WORLDINFO *world = (WORLDINFO *)world_ptr;
-    world->plug_sys = NULL;
-    if (world->current_level->max_plugs > 0) {
-        CARRY_PLUG_SYS sys;
-        memset(&sys, 0, sizeof(sys));
-        world->giz_buffer.addr = (world->giz_buffer.addr + 3) & ~3u;
-        sys.plugs = (CARRY_PLUG *)world->giz_buffer.addr;
-        world->giz_buffer.addr += world->current_level->max_plugs * sizeof(CARRY_PLUG);
-        world->giz_buffer.addr = (world->giz_buffer.addr + 3) & ~3u;
-        world->plug_sys = (CARRY_PLUG_SYS *)world->giz_buffer.addr;
-        world->giz_buffer.addr += sizeof(CARRY_PLUG_SYS);
-        *world->plug_sys = sys;
-    }
-    return world->plug_sys;
-}
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static i32 Plugs_Load(void *world_ptr, void *data) {
     WORLDINFO *world = (WORLDINFO *)world_ptr;
@@ -102,6 +48,29 @@ static i32 Plugs_Load(void *world_ptr, void *data) {
         } while (i < world->plug_sys->count);
     }
     return 1;
+}
+
+typedef struct plug_progress_s { // size 0xc
+    u32 visible_mask[1];         // 0x0
+    u32 active_mask[1];          // 0x4
+    u32 plugged_mask[1];         // 0x8
+} PLUG_PROGRESS;
+
+static void *Plugs_ReserveBufferSpace(void *world_ptr) {
+    WORLDINFO *world = (WORLDINFO *)world_ptr;
+    world->plug_sys = NULL;
+    if (world->current_level->max_plugs > 0) {
+        CARRY_PLUG_SYS sys;
+        memset(&sys, 0, sizeof(sys));
+        world->giz_buffer.addr = (world->giz_buffer.addr + 3) & ~3u;
+        sys.plugs = (CARRY_PLUG *)world->giz_buffer.addr;
+        world->giz_buffer.addr += world->current_level->max_plugs * sizeof(CARRY_PLUG);
+        world->giz_buffer.addr = (world->giz_buffer.addr + 3) & ~3u;
+        world->plug_sys = (CARRY_PLUG_SYS *)world->giz_buffer.addr;
+        world->giz_buffer.addr += sizeof(CARRY_PLUG_SYS);
+        *world->plug_sys = sys;
+    }
+    return world->plug_sys;
 }
 
 static void Plug_Activate(GIZMO *gizmo, i32 active) {
@@ -148,6 +117,38 @@ static void Plugs_Reset(void *world_ptr, void *data, void *progress_ptr) {
     }
 }
 
+CARRY_PLUG *Plug_FindNearest(CARRY_PLUG_SYS *system, NUVEC *position, f32 *distance_squared, i32 only_unplugged) {
+    CARRY_PLUG *nearest = NULL;
+    CARRY_PLUG *plug;
+    f32 best = 1000000000.0f;
+    f32 distance;
+    i32 i;
+    if (system != NULL) {
+        plug = system->plugs;
+        for (i = 0; i < system->count; ++i, ++plug) {
+            if (only_unplugged != 0 && plug->plugged) {
+                continue;
+            }
+            distance = NuVecDistSqr(position, &plug->position, NULL);
+            if (distance < best) {
+                best = distance;
+                nearest = plug;
+            }
+        }
+    }
+    if (distance_squared != NULL) {
+        *distance_squared = best;
+    }
+    return nearest;
+}
+
+void Plug_MakeDrawMtx(CARRY_PLUG *plug, NUMTX *matrix) {
+    NuMtxSetRotationY(matrix, plug->rotation_y);
+    NuMtxRotateZ(matrix, plug->rotation_z);
+    NuMtxRotateX(matrix, plug->rotation_x);
+    NuMtxTranslate(matrix, &plug->position);
+}
+
 static void Plugs_Update(void *world, void *data, f32 dt) {
 }
 
@@ -189,13 +190,6 @@ static const char *Plug_GetOutputName(GIZMO *gizmo, i32 output) {
 
 static i32 Plug_GetNumOutputs(GIZMO *gizmo) {
     return 1;
-}
-
-static NUVEC *Plug_GetPos(GIZMO *gizmo) {
-    if (gizmo == NULL) {
-        return NULL;
-    }
-    return &gizmo->plug->position;
 }
 
 static void *Plugs_AllocateProgressData(VARIPTR *buffer, VARIPTR *end) {
@@ -243,6 +237,13 @@ static void Plugs_StoreProgress(void *world_ptr, void *data, void *progress_ptr)
             progress->active_mask[word] |= bit;
         }
     }
+}
+
+static NUVEC *Plug_GetPos(GIZMO *gizmo) {
+    if (gizmo == NULL) {
+        return NULL;
+    }
+    return &gizmo->plug->position;
 }
 
 i32 plug_gizmotype_id = -1;

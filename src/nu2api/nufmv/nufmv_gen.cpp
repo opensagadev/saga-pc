@@ -12,6 +12,9 @@
 #include "nu2api/nu3d/nuqfnt.h"
 #include "nu2api/nu3d/nurndr.h"
 #include "nu2api/nucore/nutime.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_SET()
 
 typedef i32 (*FMV_INPUT_CALLBACK)(void);
 typedef void (*FMV_DRAW_CALLBACK)(void);

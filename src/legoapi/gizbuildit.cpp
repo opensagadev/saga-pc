@@ -49,8 +49,6 @@
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" void GizbuilditNuError(void) {
 }
 
@@ -80,6 +78,9 @@ extern "C" {
         return 0.0f;
     }
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" void *GizBuildIt_Find(WORLDINFO *world, char *name) {
     GIZBUILDITSYS_s *system = world->giz_buildit_sys;

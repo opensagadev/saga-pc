@@ -22,6 +22,7 @@
 #include "nu2api/nusound/nusound.h"
 #include "nu2api/nucore/nuvuvec.h"
 
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 struct credit_record_s { // size 0x18

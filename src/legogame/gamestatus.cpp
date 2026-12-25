@@ -47,13 +47,6 @@
 #include "legoapi/core/startup/text.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
-static f32 StatusLerp(f32 to, f32 from, f32 blend) {
-    f32 result = (to - from) * blend + from;
-    return result;
-}
-
 /* Kept out of line as well; every caller inlines it. */
 static __inline f32 StatusFabs(f32 value) {
     f32 result;
@@ -70,6 +63,9 @@ static f32 StatusCoinsRatio(f32 numerator, f32 denominator) {
     result = numerator / denominator;
     return result;
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 void ResetStatusPacket_LSW(STATUSPACKET_s *packet) {
     packet->lsw_packet->flags = 0;
@@ -452,8 +448,8 @@ void MiniKit_LSW_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current
                 }
                 blend = 1.0 - (NuTrigTable[((i32)(blend * 32768.0 + 16384.0) >> 1) & 0x7fff] + 1.0f) * 0.5;
                 if (stage->step_time <= stage->step_duration) {
-                    DrawStatusMiniKit(StatusMiniKitX, StatusLerp(StatusMiniKitY, StatusMiniKitEntranceHeight, blend), StatusAllMiniKitsZ,
-                                      StatusMiniKitScale, 0.0f, currentminikit, packet, 0.0f);
+                    DrawStatusMiniKit(StatusMiniKitX, (StatusMiniKitY - StatusMiniKitEntranceHeight) * blend + StatusMiniKitEntranceHeight,
+                                      StatusAllMiniKitsZ, StatusMiniKitScale, 0.0f, currentminikit, packet, 0.0f);
                 } else {
                     DrawStatusMiniKit(StatusMiniKitX, StatusMiniKitY, StatusAllMiniKitsZ, StatusMiniKitScale, 0.0f, currentminikit, packet,
                                       0.0f);
@@ -515,9 +511,9 @@ void MiniKit_LSW_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current
                         (NuTrigTable[((i32)(StatusCoinsRatio(stage->step_time, stage->step_duration) * 32768.0 + 16384.0) >> 1) & 0x7fff] +
                          1.0f) *
                             0.5;
-                DrawStatusMiniKit(StatusLerp(StatusAllMiniKitsX, StatusMiniKitX, blend),
-                                  StatusLerp(StatusAllMiniKitsY, StatusMiniKitY, blend), StatusAllMiniKitsZ,
-                                  StatusLerp(StatusAllMiniKitsScale, StatusMiniKitScale, blend), 1.0f,
+                DrawStatusMiniKit((StatusAllMiniKitsX - StatusMiniKitX) * blend + StatusMiniKitX,
+                                  (StatusAllMiniKitsY - StatusMiniKitY) * blend + StatusMiniKitY, StatusAllMiniKitsZ,
+                                  (StatusAllMiniKitsScale - StatusMiniKitScale) * blend + StatusMiniKitScale, 1.0f,
                                   Game.area_save[packet->area->index].minikit_count, packet, 0.0f);
                 if (stage->step_time < 1.0f) {
                     blend = 1.0f - stage->step_time;

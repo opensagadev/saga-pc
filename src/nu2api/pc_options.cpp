@@ -11,10 +11,19 @@
 #include <string.h>
 #include "nu2api/nucore/nuvuvec.h"
 
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 GRAPHICS_DISPLAY_MODE *PC_DEVICE_BACKEND::GetDesktopMode() {
     return &desktop_mode;
+}
+
+void PC_WINDOW_OPTIONS::SetDeviceWidth(i32 value) {
+    device_width = value;
+}
+
+void PC_WINDOW_OPTIONS::SetDeviceHeight(i32 value) {
+    device_height = value;
 }
 
 void PC_WINDOW_OPTIONS::SetWidth(i32 value) {
@@ -25,12 +34,12 @@ void PC_WINDOW_OPTIONS::SetHeight(i32 value) {
     client_height = value;
 }
 
-void PC_WINDOW_OPTIONS::SetDeviceWidth(i32 value) {
-    device_width = value;
+void PC_WINDOW_OPTIONS::SetWindowX(i32 value) {
+    window_x = value;
 }
 
-void PC_WINDOW_OPTIONS::SetDeviceHeight(i32 value) {
-    device_height = value;
+void PC_WINDOW_OPTIONS::SetWindowY(i32 value) {
+    window_y = value;
 }
 
 void PC_WINDOW_OPTIONS::SetRefresh(i32 value) {
@@ -45,12 +54,20 @@ void PC_WINDOW_OPTIONS::SetAspectMode(i32 value) {
     aspect_mode = value;
 }
 
-void PC_WINDOW_OPTIONS::SetWindowX(i32 value) {
-    window_x = value;
+void PC_WINDOW_OPTIONS::SetSfxVolume(i32 value) {
+    sfxvolume = value;
 }
 
-void PC_WINDOW_OPTIONS::SetWindowY(i32 value) {
-    window_y = value;
+void PC_WINDOW_OPTIONS::SetMusicVolume(i32 value) {
+    musicvolume = value;
+}
+
+void PC_WINDOW_OPTIONS::SetMasterVolume(i32 value) {
+    mastervolume = value;
+}
+
+void PC_WINDOW_OPTIONS::SetMusicEnabled(u8 value) {
+    musicenabled = value;
 }
 
 void PC_WINDOW_OPTIONS::SetMouseSensitivity(i32 value) {
@@ -65,8 +82,85 @@ void PC_WINDOW_OPTIONS::SetVibration(u8 value) {
     vibration = value;
 }
 
+void PC_WINDOW_OPTIONS::SetBloomMethod(i32 value) {
+    bloommethod = value;
+}
+
+void PC_WINDOW_OPTIONS::SetDesiredBloomMethod(i32 value) {
+    desiredbloommethod = value;
+}
+
+void PC_WINDOW_OPTIONS::SetBloomEnabled(u8 value) {
+    bloomenabled = value;
+}
+
+void PC_WINDOW_OPTIONS::SetDesiredShadowMethod(i32 value) {
+    desiredshadowmethod = value;
+}
+
+void PC_WINDOW_OPTIONS::SetShadowMethod(i32 value) {
+    shadowmethod = value;
+}
+
+void PC_WINDOW_OPTIONS::SetShadowsEnabled(u8 value) {
+    shadowsenabled = value;
+}
+
+void PC_WINDOW_OPTIONS::SetSpeedBlurSupported(u8 value) {
+    speedblursupported = value;
+}
+
+void PC_WINDOW_OPTIONS::SetSpeedBlurEnabled(u8 value) {
+    speedblurenabled = value;
+}
+
+void PC_WINDOW_OPTIONS::SetUseHires(u8 value) {
+    usehires = value;
+    usehirespending = value;
+}
+
+void PC_WINDOW_OPTIONS::SetUseHiresPending(u8 value) {
+    usehirespending = value;
+}
+
+void PC_WINDOW_OPTIONS::SetOption459(u8 value) {
+    option459 = value;
+}
+
 void PC_WINDOW_OPTIONS::SetForceShaderModel(i32 value) {
     forceshadermodel = value;
+}
+
+void PC_WINDOW_OPTIONS::Defaults() {
+    context = -1;
+    device_width = PCDeviceBackend.desktop_mode.width <= 1024u ? PCDeviceBackend.desktop_mode.width : 1024u;
+    device_height = PCDeviceBackend.desktop_mode.width > 1024u ? 768u : PCDeviceBackend.desktop_mode.height;
+    client_width = 1024;
+    client_height = 768;
+    window_x = 0;
+    window_y = 0;
+    refresh_rate = PCDeviceBackend.desktop_mode.refresh_rate;
+    multisample = 0;
+    aspect_mode = PC_ASPECT_AUTO;
+    sfxvolume = 10;
+    musicvolume = 8;
+    mastervolume = 8;
+    musicenabled = 1;
+    mousesensitivity = 10;
+    inverty = 0;
+    vibration = 0;
+    bloommethod = 2;
+    desiredbloommethod = 2;
+    bloomenabled = 1;
+    shadowmethod = 2;
+    desiredshadowmethod = 2;
+    shadowsenabled = 1;
+    speedblursupported = 1;
+    speedblurenabled = 1;
+    usehires = 1;
+    usehirespending = 1;
+    option459 = 1;
+    forceshadermodel = 0;
 }
 
 void PC_WINDOW_OPTIONS::Save() {
@@ -104,143 +198,7 @@ void PC_WINDOW_OPTIONS::Save() {
     }
 }
 
-void PC_WINDOW_OPTIONS::SetBloomMethod(i32 value) {
-    bloommethod = value;
-}
-
-void PC_WINDOW_OPTIONS::SetShadowMethod(i32 value) {
-    shadowmethod = value;
-}
-
-void PC_WINDOW_OPTIONS::SetSpeedBlurSupported(u8 value) {
-    speedblursupported = value;
-}
-
-extern "C" void PCOptionsBuildFolder(char *destination) {
-#ifdef SAGA_DEBUG
-    // The Debug build keeps its user files (saves, pcconfig.txt) next to the game data in the working directory.
-    destination[0] = 0;
-    return;
-#endif
-    i32 folder = CSIDL_LOCAL_APPDATA;
-    if (PcUsePersonalFolder != 0) {
-        folder = CSIDL_PERSONAL;
-    }
-    HRESULT result = SHGetFolderPathA(NULL, folder, NULL, 0, PcUserFolder);
-    const char *source = result < 0 ? NULL : PcUserFolder;
-    // MATCH-EXCEPTION: copied by hand; the original walks both pointers, which the strcpy intrinsic never emits
-    char *target = destination;
-    char c;
-    do {
-        c = *source++;
-        *target++ = c;
-    } while (c != 0);
-    strcat(destination, "\\");
-    strcat(destination, PcCompanyName);
-    strcat(destination, "\\");
-    strcat(destination, PcProductName);
-    DWORD attributes = GetFileAttributesA(destination);
-    strcat(destination, "\\");
-    if (attributes == INVALID_FILE_ATTRIBUTES) {
-        SHCreateDirectoryExA(NULL, destination, NULL);
-    }
-}
-
-void PC_WINDOW_OPTIONS::Defaults() {
-    context = -1;
-    device_width = PCDeviceBackend.desktop_mode.width <= 1024u ? PCDeviceBackend.desktop_mode.width : 1024u;
-    device_height = PCDeviceBackend.desktop_mode.width > 1024u ? 768u : PCDeviceBackend.desktop_mode.height;
-    client_width = 1024;
-    client_height = 768;
-    window_x = 0;
-    window_y = 0;
-    refresh_rate = PCDeviceBackend.desktop_mode.refresh_rate;
-    multisample = 0;
-    aspect_mode = PC_ASPECT_AUTO;
-    sfxvolume = 10;
-    musicvolume = 8;
-    mastervolume = 8;
-    musicenabled = 1;
-    mousesensitivity = 10;
-    inverty = 0;
-    vibration = 0;
-    bloommethod = 2;
-    desiredbloommethod = 2;
-    bloomenabled = 1;
-    shadowmethod = 2;
-    desiredshadowmethod = 2;
-    shadowsenabled = 1;
-    speedblursupported = 1;
-    speedblurenabled = 1;
-    usehires = 1;
-    usehirespending = 1;
-    option459 = 1;
-    forceshadermodel = 0;
-}
-
-void PC_WINDOW_OPTIONS::Validate() {
-    if (device_width <= 0) {
-        device_width = PCDeviceBackend.desktop_mode.width;
-    }
-    if (device_height <= 0) {
-        device_height = PCDeviceBackend.desktop_mode.height;
-    }
-    if (client_width <= 0) {
-        client_width = device_width;
-    }
-    if (client_height <= 0) {
-        client_height = device_height;
-    }
-    if (refresh_rate < 0) {
-        refresh_rate = PCDeviceBackend.desktop_mode.refresh_rate;
-    }
-    if (multisample < 0 || multisample >= 5) {
-        multisample = 0;
-    }
-    if (aspect_mode < 0 || aspect_mode > 3) {
-        aspect_mode = PC_ASPECT_AUTO;
-    }
-    if (sfxvolume < 0 || sfxvolume > 10) {
-        sfxvolume = 10;
-    }
-    if (musicvolume < 0 || musicvolume > 10) {
-        musicvolume = 8;
-    }
-    if (mastervolume < 0 || mastervolume > 10) {
-        mastervolume = 8;
-    }
-    if (bloommethod < 0 || bloommethod >= 3) {
-        bloommethod = 2;
-    }
-    if (desiredbloommethod < 0 || desiredbloommethod >= 3) {
-        desiredbloommethod = 2;
-    }
-    if (shadowmethod < 0 || shadowmethod >= 3) {
-        shadowmethod = 2;
-    }
-    if (desiredshadowmethod < 0 || desiredshadowmethod >= 3) {
-        desiredshadowmethod = 2;
-    }
-    if (forceshadermodel < 0 || forceshadermodel > 3) {
-        forceshadermodel = 0;
-    }
-}
-
-extern "C" void PcWindowOptionsSave(void) {
-    PcWindowOptions.Save();
-}
-
-PC_WINDOW_OPTIONS::PC_WINDOW_OPTIONS() : context(-1), speedblursupported(1), option459(1) {
-    Defaults();
-}
-
 PC_WINDOW_OPTIONS PcWindowOptions;
-
-void PC_WINDOW_OPTIONS::InitializePath() {
-    PCOptionsBuildFolder(file_name);
-    strcat(file_name, "pcconfig.txt");
-    Defaults();
-}
 
 static void PCOptionsReadFileVersion(NUFPAR *parser) {
     PcWindowOptions.context = NuFParGetIntRDP(parser);
@@ -354,6 +312,68 @@ static void PCOptionsReadForceShaderModel(NUFPAR *parser) {
     PcWindowOptions.forceshadermodel = NuFParGetIntRDP(parser);
 }
 
+void PC_WINDOW_OPTIONS::Validate() {
+    if (device_width <= 0) {
+        device_width = PCDeviceBackend.desktop_mode.width;
+    }
+    if (device_height <= 0) {
+        device_height = PCDeviceBackend.desktop_mode.height;
+    }
+    if (client_width <= 0) {
+        client_width = device_width;
+    }
+    if (client_height <= 0) {
+        client_height = device_height;
+    }
+    if (refresh_rate < 0) {
+        refresh_rate = PCDeviceBackend.desktop_mode.refresh_rate;
+    }
+    if (multisample < 0 || multisample >= 5) {
+        multisample = 0;
+    }
+    if (aspect_mode < 0 || aspect_mode > 3) {
+        aspect_mode = PC_ASPECT_AUTO;
+    }
+    if (sfxvolume < 0 || sfxvolume > 10) {
+        sfxvolume = 10;
+    }
+    if (musicvolume < 0 || musicvolume > 10) {
+        musicvolume = 8;
+    }
+    if (mastervolume < 0 || mastervolume > 10) {
+        mastervolume = 8;
+    }
+    if (bloommethod < 0 || bloommethod >= 3) {
+        bloommethod = 2;
+    }
+    if (desiredbloommethod < 0 || desiredbloommethod >= 3) {
+        desiredbloommethod = 2;
+    }
+    if (shadowmethod < 0 || shadowmethod >= 3) {
+        shadowmethod = 2;
+    }
+    if (desiredshadowmethod < 0 || desiredshadowmethod >= 3) {
+        desiredshadowmethod = 2;
+    }
+    if (forceshadermodel < 0 || forceshadermodel > 3) {
+        forceshadermodel = 0;
+    }
+}
+
+extern "C" void PcWindowOptionsSave(void) {
+    PcWindowOptions.Save();
+}
+
+PC_WINDOW_OPTIONS::PC_WINDOW_OPTIONS() : context(-1), speedblursupported(1), option459(1) {
+    Defaults();
+}
+
+void PC_WINDOW_OPTIONS::InitializePath() {
+    PCOptionsBuildFolder(file_name);
+    strcat(file_name, "pcconfig.txt");
+    Defaults();
+}
+
 static NUFPCOMJMP PCOptionsCommands[28] = {{"FileVersion", PCOptionsReadFileVersion},
                                            {"ScreenWidth", PCOptionsReadScreenWidth},
                                            {"ScreenHeight", PCOptionsReadScreenHeight},
@@ -413,51 +433,32 @@ void PC_WINDOW_OPTIONS::Load() {
     Validate();
 }
 
-void PC_WINDOW_OPTIONS::SetDesiredBloomMethod(i32 value) {
-    desiredbloommethod = value;
-}
-
-void PC_WINDOW_OPTIONS::SetBloomEnabled(u8 value) {
-    bloomenabled = value;
-}
-
-void PC_WINDOW_OPTIONS::SetDesiredShadowMethod(i32 value) {
-    desiredshadowmethod = value;
-}
-
-void PC_WINDOW_OPTIONS::SetShadowsEnabled(u8 value) {
-    shadowsenabled = value;
-}
-
-void PC_WINDOW_OPTIONS::SetSpeedBlurEnabled(u8 value) {
-    speedblurenabled = value;
-}
-
-void PC_WINDOW_OPTIONS::SetUseHires(u8 value) {
-    usehires = value;
-    usehirespending = value;
-}
-
-void PC_WINDOW_OPTIONS::SetUseHiresPending(u8 value) {
-    usehirespending = value;
-}
-
-void PC_WINDOW_OPTIONS::SetOption459(u8 value) {
-    option459 = value;
-}
-
-void PC_WINDOW_OPTIONS::SetSfxVolume(i32 value) {
-    sfxvolume = value;
-}
-
-void PC_WINDOW_OPTIONS::SetMusicVolume(i32 value) {
-    musicvolume = value;
-}
-
-void PC_WINDOW_OPTIONS::SetMasterVolume(i32 value) {
-    mastervolume = value;
-}
-
-void PC_WINDOW_OPTIONS::SetMusicEnabled(u8 value) {
-    musicenabled = value;
+extern "C" void PCOptionsBuildFolder(char *destination) {
+#ifdef SAGA_DEBUG
+    // The Debug build keeps its user files (saves, pcconfig.txt) next to the game data in the working directory.
+    destination[0] = 0;
+    return;
+#endif
+    i32 folder = CSIDL_LOCAL_APPDATA;
+    if (PcUsePersonalFolder != 0) {
+        folder = CSIDL_PERSONAL;
+    }
+    HRESULT result = SHGetFolderPathA(NULL, folder, NULL, 0, PcUserFolder);
+    const char *source = result < 0 ? NULL : PcUserFolder;
+    // MATCH-EXCEPTION: copied by hand; the original walks both pointers, which the strcpy intrinsic never emits
+    char *target = destination;
+    char c;
+    do {
+        c = *source++;
+        *target++ = c;
+    } while (c != 0);
+    strcat(destination, "\\");
+    strcat(destination, PcCompanyName);
+    strcat(destination, "\\");
+    strcat(destination, PcProductName);
+    DWORD attributes = GetFileAttributesA(destination);
+    strcat(destination, "\\");
+    if (attributes == INVALID_FILE_ATTRIBUTES) {
+        SHCreateDirectoryExA(NULL, destination, NULL);
+    }
 }

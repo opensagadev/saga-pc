@@ -21,28 +21,6 @@ i16 *NuFadeData = 0;
 PC_NUFADEGROUP *NuFadeObjGroup = 0;
 PC_NUFADEGROUP *NuFadeObjCurGrp = 0;
 
-void NuFadeObjSetup(VARIPTR *buffer, VARIPTR end, i32 matrix_count, i32 group_count) {
-    NuFadeMaxDataPC = matrix_count;
-    NuFadeMaxGroupsPC = group_count;
-    buffer->addr = (buffer->addr + 15) & ~15u;
-    NuFadeObjGroup = buffer->void_ptr;
-    buffer->addr += group_count * sizeof(PC_NUFADEGROUP);
-    buffer->addr = (buffer->addr + 15) & ~15u;
-    NuFadeData = buffer->void_ptr;
-    buffer->addr += matrix_count * sizeof(i16);
-}
-
-void fun_00545e00(void) {
-}
-
-NUVEC NuFadeObjGetAngleTerrainValues(NUVEC *position) {
-    NUVEC values;
-    values.y = NewShadow(position, 0.0f, 5.0f, 0);
-    values.x = (f32)NuAtan2D(ShadNorm.z, ShadNorm.y);
-    values.z = (f32)-NuAtan2D(ShadNorm.x, NuFsqrt(ShadNorm.y * ShadNorm.y + ShadNorm.z * ShadNorm.z));
-    return values;
-}
-
 i32 NuFadeObjWave = 0;
 i32 NuFadeObjDataIndex = 0;
 i32 NuFadeObjDir = 0;
@@ -110,6 +88,31 @@ i32 NuFadeSetFxCodeMtls(NUGEOM *geometry, u8 *codes) {
     return count;
 }
 
+NUVEC NuFadeObjGetAngleTerrainValues(NUVEC *position) {
+    NUVEC values;
+    values.y = NewShadow(position, 0.0f, 5.0f, 0);
+    values.x = (f32)NuAtan2D(ShadNorm.z, ShadNorm.y);
+    values.z = (f32)-NuAtan2D(ShadNorm.x, NuFsqrt(ShadNorm.y * ShadNorm.y + ShadNorm.z * ShadNorm.z));
+    return values;
+}
+
+void NuFadeObjAngleTerrain(NUMTX *matrix) {
+    NUVEC4 position;
+    NUVEC4 angles;
+    matrix->m31 = NewShadow(&matrix->translation, 0.0f, 5.0f, 0);
+    angles.x = (f32)NuAtan2D(ShadNorm.z, ShadNorm.y);
+    angles.z = (f32)-NuAtan2D(ShadNorm.x, NuFsqrt(ShadNorm.y * ShadNorm.y + ShadNorm.z * ShadNorm.z));
+    position.x = matrix->m30;
+    position.y = matrix->m31;
+    position.z = matrix->m32;
+    matrix->m30 = matrix->m31 = matrix->m32 = 0.0f;
+    NuMtxRotateZ(matrix, (NUANG)angles.z);
+    NuMtxRotateX(matrix, (NUANG)angles.x);
+    matrix->m30 = position.x;
+    matrix->m31 = position.y;
+    matrix->m32 = position.z;
+}
+
 PC_NUFADEGROUP *NuFadeObjCreateMtx(nuhspecial_s *source, NUMTX *matrices, i16 count, f32 near_distance, f32 far_distance, i32 flags) {
     PC_NUFADEGROUP *group;
     NUMTX *matrix = matrices;
@@ -174,23 +177,6 @@ PC_NUFADEGROUP *NuFadeObjCreateMtx(nuhspecial_s *source, NUMTX *matrices, i16 co
     }
     group->active = 0;
     return NULL;
-}
-
-void NuFadeObjAngleTerrain(NUMTX *matrix) {
-    NUVEC4 position;
-    NUVEC4 angles;
-    matrix->m31 = NewShadow(&matrix->translation, 0.0f, 5.0f, 0);
-    angles.x = (f32)NuAtan2D(ShadNorm.z, ShadNorm.y);
-    angles.z = (f32)-NuAtan2D(ShadNorm.x, NuFsqrt(ShadNorm.y * ShadNorm.y + ShadNorm.z * ShadNorm.z));
-    position.x = matrix->m30;
-    position.y = matrix->m31;
-    position.z = matrix->m32;
-    matrix->m30 = matrix->m31 = matrix->m32 = 0.0f;
-    NuMtxRotateZ(matrix, (NUANG)angles.z);
-    NuMtxRotateX(matrix, (NUANG)angles.x);
-    matrix->m30 = position.x;
-    matrix->m31 = position.y;
-    matrix->m32 = position.z;
 }
 
 i32 NuFadeObjEnabled = 1;
@@ -310,4 +296,18 @@ void NuFadeObjDraw(void) {
             }
         }
     }
+}
+
+void NuFadeObjSetup(VARIPTR *buffer, VARIPTR end, i32 matrix_count, i32 group_count) {
+    NuFadeMaxDataPC = matrix_count;
+    NuFadeMaxGroupsPC = group_count;
+    buffer->addr = (buffer->addr + 15) & ~15u;
+    NuFadeObjGroup = buffer->void_ptr;
+    buffer->addr += group_count * sizeof(PC_NUFADEGROUP);
+    buffer->addr = (buffer->addr + 15) & ~15u;
+    NuFadeData = buffer->void_ptr;
+    buffer->addr += matrix_count * sizeof(i16);
+}
+
+void fun_00545e00(void) {
 }

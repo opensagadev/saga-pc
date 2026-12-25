@@ -125,6 +125,7 @@
 #include "legoapi/misc/utilities.h"
 #include "nu2api/nucore/nuvuvec.h"
 
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" {
@@ -229,6 +230,14 @@ static void NuMainDrawSplines(NUGSCN *gscn) {
             vertices[0] = vertices[1];
         }
     }
+}
+
+/* The debris render stack, re-sorted, then both debris passes. */
+static void DrawSortedDebris(i32 paused) {
+    UpdateDebrisRenderStackPriority();
+    SortDebrisRenderStack();
+    DebrisDraw(paused ^ editor_active, 1);
+    DebrisDraw(paused ^ editor_active, 0);
 }
 
 /* PC splits NuMain's per-frame game update and world render into helpers. */
@@ -519,14 +528,6 @@ static void NuMainUpdateFrame(WORLDINFO *world, i32 *frame_flag) {
         }
     }
     FadeSys.SetStage(2);
-}
-
-/* The debris render stack, re-sorted, then both debris passes. */
-static void DrawSortedDebris(i32 paused) {
-    UpdateDebrisRenderStackPriority();
-    SortDebrisRenderStack();
-    DebrisDraw(paused ^ editor_active, 1);
-    DebrisDraw(paused ^ editor_active, 0);
 }
 
 static void NuMainRenderWorld(WORLDINFO *world) {

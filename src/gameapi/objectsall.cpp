@@ -76,8 +76,6 @@
 #include "gameapi/edbits.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" {
     extern struct eduimenu_s *edpart_varemit_menu;
     extern struct eduimenu_s *edpart_varstart_menu;
@@ -124,6 +122,12 @@ extern "C" {
         PCGlobalLightingState.ambient = *ambient;
         return NuRndrSetAmbientLightPS(ambient);
     }
+}
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
+
+extern "C" {
 
     static void PartRuntimeMatrixCopyPrivate(NUMTX *destination, NUMTX *source) {
         destination->m00 = source->m00;

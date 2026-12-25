@@ -5,6 +5,7 @@
 #include "nu2api/nuwin32/d3dCalls.h"
 #include "nu2api/nucore/nuvuvec.h"
 
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 VirtualStackAllocator::VirtualStackAllocator() {
@@ -36,6 +37,12 @@ VirtualStackAllocator::VirtualStackAllocator(VirtualStackAllocator &parent, u32 
     u8 *memory = parent.cursor;
     parent.cursor += size;
     setExternalMemoryPool(memory, size);
+}
+
+VirtualStackAllocator::~VirtualStackAllocator() {
+    if (owns_memory != 0 && base != NULL) {
+        delete[] base;
+    }
 }
 
 void VirtualStackAllocator::setExternalMemoryPool(void *memory, u32 size) {
@@ -81,10 +88,4 @@ extern "C" void fun_00741200() {
 }
 
 extern "C" void fun_00741290() {
-}
-
-VirtualStackAllocator::~VirtualStackAllocator() {
-    if (owns_memory != 0 && base != NULL) {
-        delete[] base;
-    }
 }

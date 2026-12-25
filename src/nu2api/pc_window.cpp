@@ -21,6 +21,7 @@
 #include <string.h>
 #include "nu2api/nucore/nuvuvec.h"
 
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static i32 PcArgc = 1; // not address-exposed: kept in a register across the tokenizer
@@ -34,6 +35,11 @@ extern "C" {
     i32 PcNoFocusPolicy = 0;
 }
 
+static void NuPrimPushCoordinateSystem(i32 system) {
+    ++NuPrimCSPos;
+    NuPrimSetCoordinateSystem(system);
+}
+
 extern "C" void RegisterWindowCallback(PC_WINDOW_CALLBACK callback) {
     PcWindowCallbacks[PcWindowCallbackCount++] = callback;
 }
@@ -42,13 +48,6 @@ extern "C" void PCUnmaskFloatExceptions(u32 mask) {
     u32 control = _controlfp(0, 0);
     control &= ~mask;
     _controlfp(control, _MCW_EM);
-}
-
-extern "C" i32 PublishWindow(HWND window, i32 show) {
-    ShowWindow(window, show);
-    UpdateWindow(window);
-    PCInputInstance = window;
-    return 1;
 }
 
 extern "C" {
@@ -266,31 +265,16 @@ extern "C" BOOL PcIsWindowsVistaOrLater(void) {
     return VerifyVersionInfoA(&info, VER_MAJORVERSION | VER_MINORVERSION, condition);
 }
 
+extern "C" i32 PublishWindow(HWND window, i32 show) {
+    ShowWindow(window, show);
+    UpdateWindow(window);
+    PCInputInstance = window;
+    return 1;
+}
+
 // MATCH-EXCEPTION: platform_policy.cpp defines PcPlatformPolicy returning a full int (it loads the
 // BOOL result into eax), but WinMain tests only al, so this unit saw a byte-returning prototype.
 extern "C" u8 PcPlatformPolicy(u8 enabled);
-
-extern "C" i32 __stdcall WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR command_line, i32 show) {
-    PCInputWindow = instance;
-    NuHwShowCommand = show;
-    SystemParametersInfoA(SPI_GETSTICKYKEYS, sizeof(PcStickyKeys), &PcStickyKeys, 0);
-    SystemParametersInfoA(SPI_GETTOGGLEKEYS, sizeof(PcToggleKeys), &PcToggleKeys, 0);
-    SystemParametersInfoA(SPI_GETFILTERKEYS, sizeof(PcFilterKeys), &PcFilterKeys, 0);
-    SetAccessibility(0);
-    SystemParametersInfoA(SPI_GETSCREENSAVEACTIVE, 0, &PcScreenSaverEnabled, 2);
-    SystemParametersInfoA(SPI_SETSCREENSAVEACTIVE, 0, NULL, 2);
-    SetThreadExecutionState(0x80000003);
-    CpuDetectFeatures();
-    CoInitializeEx(NULL, 2);
-    NuLanguageSet(NULANGUAGE_ENGLISH);
-    ParsePlatformArguments(command_line);
-    if (PcPlatformPolicy(1)) {
-        SetThreadAffinityMask(GetCurrentThread(), 1);
-        NuMain(PcArgc, PcArgv);
-    }
-    PcShutdown();
-    return 0;
-}
 
 extern "C" void PcRelaunchMediaCenter(void) {
     char filename[MAX_PATH];
@@ -532,11 +516,6 @@ extern "C" void PcCreateCursorMaterial(void) {
     NuMtlUpdate(PcCursorMaterial);
 }
 
-static void NuPrimPushCoordinateSystem(i32 system) {
-    ++NuPrimCSPos;
-    NuPrimSetCoordinateSystem(system);
-}
-
 extern "C" void PcDrawMouseCursor(f32 size) {
     f32 x = PcInputMouseX();
     f32 y = PcInputMouseY();
@@ -565,6 +544,28 @@ extern "C" void PcShutdown(void) {
     SystemParametersInfoA(SPI_SETFILTERKEYS, sizeof(PcFilterKeys), &PcFilterKeys, 0);
     PcRelaunchMediaCenter();
     SetThreadExecutionState(0x80000000);
+}
+
+extern "C" i32 __stdcall WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR command_line, i32 show) {
+    PCInputWindow = instance;
+    NuHwShowCommand = show;
+    SystemParametersInfoA(SPI_GETSTICKYKEYS, sizeof(PcStickyKeys), &PcStickyKeys, 0);
+    SystemParametersInfoA(SPI_GETTOGGLEKEYS, sizeof(PcToggleKeys), &PcToggleKeys, 0);
+    SystemParametersInfoA(SPI_GETFILTERKEYS, sizeof(PcFilterKeys), &PcFilterKeys, 0);
+    SetAccessibility(0);
+    SystemParametersInfoA(SPI_GETSCREENSAVEACTIVE, 0, &PcScreenSaverEnabled, 2);
+    SystemParametersInfoA(SPI_SETSCREENSAVEACTIVE, 0, NULL, 2);
+    SetThreadExecutionState(0x80000003);
+    CpuDetectFeatures();
+    CoInitializeEx(NULL, 2);
+    NuLanguageSet(NULANGUAGE_ENGLISH);
+    ParsePlatformArguments(command_line);
+    if (PcPlatformPolicy(1)) {
+        SetThreadAffinityMask(GetCurrentThread(), 1);
+        NuMain(PcArgc, PcArgv);
+    }
+    PcShutdown();
+    return 0;
 }
 
 extern "C" void PcQuitToWindows(void) {

@@ -23,6 +23,7 @@
 #include "nu2api/nucore/nustring.h"
 #include "nu2api/nucore/nuvuvec.h"
 
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 // for the header: NuShaderObject::stage_flags is a bitfield (each path bit is stored with xor/and/xor).
@@ -121,18 +122,18 @@ extern "C" void NuShaderObjectKeyGenerate3(u32 *key, const PC_SHADER_MATERIAL_FI
     *key |= (u16)CRC16::hash(block.bytes, 104);
 }
 
-/* The key of a program described by its layer word alone. No caller. */
-ShaderObjectKey::ShaderObjectKey(PC_SHADER_LAYER_WORD layers) {
-    ClearKey(&key);
-    NuShaderObjectKeyGenerate4(&key, layers);
-}
-
 /* Builds the filter view for a descriptor and generates its key. No caller. */
 extern "C" void NuShaderObjectKeyGenerate(u32 *key, const NUSHADERMTLDESC *desc, const NUMTL *material, i32 flags, i32 variant,
                                           i32 pixel_stage) {
     PC_SHADER_MATERIAL_FILTER filter;
     filter.Initialize(desc, material, flags, variant);
     NuShaderObjectKeyGenerate3(key, &filter, pixel_stage);
+}
+
+/* The key of a program described by its layer word alone. No caller. */
+ShaderObjectKey::ShaderObjectKey(PC_SHADER_LAYER_WORD layers) {
+    ClearKey(&key);
+    NuShaderObjectKeyGenerate4(&key, layers);
 }
 
 PC_SHADER_MATERIAL_FILTER::PC_SHADER_MATERIAL_FILTER(const NUSHADERMTLDESC *descriptor, i32 flags, i32 parameter) {

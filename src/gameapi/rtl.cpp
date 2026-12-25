@@ -38,8 +38,6 @@
 #include <string.h>
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" {
     /* Endian swap of a loaded light file and the report of a debug menu that could not be made. Both
      * are compiled out on PC, like bgProcDataOversize; the callers know they preserve all registers. */
@@ -732,6 +730,9 @@ static inline void RtlVuVecCopy(VuVec &destination, const VuVec &source) {
     destination.w = source.w;
 }
 
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
+
 static inline void RtlVuVecAdd(VuVec &sum, const VuVec &a, const VuVec &b) {
     sum.x = a.x + b.x;
     sum.y = a.y + b.y;
@@ -788,14 +789,14 @@ static void RtlVecMtxTransform(NUVEC *result, const NUVEC *v, const NUMTX *matri
     NuVecMtxTransform(result, v, matrix);
 }
 
-f32 VuVec::Length() {
-    return RtlVuVecLength(*this);
-}
-
 /* Sets the translation row; the row is a point, so w is forced to 1. */
 static void fun_00634150(VuMtx &matrix, const VuVec &translation) {
     RtlVuVecCopy(matrix.GetRow(3), translation);
     matrix.GetRow(3).w = 1.0f;
+}
+
+f32 VuVec::Length() {
+    return RtlVuVecLength(*this);
 }
 
 void VuMtx::SetTranslation(const VuVec &translation) {

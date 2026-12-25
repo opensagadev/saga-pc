@@ -17,6 +17,10 @@
 - **14,196 of 14,196** game functions are byte-identical (100.00%)
 - 1,611 library functions are not counted
 
+**The executable as a whole**
+
+- *Layout match*: **92.26%** of all functions are followed by the same function, at the same distance, as in the original. At 100% all code stands where the original has it
+
 **Identified in the executable**
 
 - Code: **100.00%** (99.78% by size under real names, 442 small functions still `fun_XXXXXXXX`)

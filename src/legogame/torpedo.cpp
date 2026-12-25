@@ -46,8 +46,6 @@
 #include <string.h>
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" void TorpedoNuError(void) {
 }
 
@@ -112,6 +110,9 @@ static void TorpedoVuVecCopy(NUVEC4 *destination, const NUVEC4 *source) {
     destination->z = source->z;
     destination->w = source->w;
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static void TorpedoMtxCopy(NUMTX *destination, const NUMTX *source) {
     TorpedoVuVecCopy(&destination->rows[0], &source->rows[0]);

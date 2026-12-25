@@ -2332,7 +2332,6 @@ address,symbol,size,ctype
 0x4cca40,_fun_004cca40,14,
 0x4cca50,_fun_004cca50,1,
 0x4cca60,_TechnoTargetDiagnostic,1,void __cdecl (char *)
-0x4cca60,_TechnoMoveSpecialTarget,1,void __cdecl (void)
 0x4cca70,legogame/techno.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x004cca90,_Technos_FindControllingTechno,57,TECHNO *__cdecl (GAMEOBJECT *)
 0x4ccad0,_Technos_FindTgt,388,
@@ -15314,9 +15313,9 @@ address,symbol,size,ctype
 0x0073efba,_timeSetEvent@20,6,"MMRESULT __stdcall (UINT, UINT, LPTIMECALLBACK, DWORD_PTR, UINT)"
 0x0073efc0,_timeKillEvent@4,6,MMRESULT __stdcall (UINT)
 0x0073efc6,_DirectSoundCreate8@12,6,"HRESULT __stdcall (LPCGUID, LPDIRECTSOUND8 *, LPUNKNOWN)"
-0x73efd0,_PcKeyboardDataFormatObjects,4096,PC_DI_OBJECT_FORMAT[256]
-0x73ffd0,_PcJoystickDataFormatObjects,2624,PC_DI_OBJECT_FORMAT[164]
-0x740a10,_PcMouseDataFormatObjects,176,PC_DI_OBJECT_FORMAT[11]
+0x73efd0,dinput8#00007:_c_rgodfDIKeyboard,4096,
+0x73ffd0,dinput8#00005:_c_rgodfDIJoy2,2624,
+0x740a10,dinput8#00004:_c_rgodfDIMouse2,176,
 0x00740ac0,_DirectInput8Create@20,6,"HRESULT __stdcall (HINSTANCE, DWORD, REFIID, void **, IUnknown *)"
 0x00740ac6,_BinkGetRealtime@12,6,
 0x00740acc,_BinkCopyToBufferRect@44,6,
@@ -16706,7 +16705,6 @@ address,symbol,size,ctype
 0x00751ecc,??_C@_0N@JENGPHMA@BountyHunter?$AA@,13,char[13]
 0x00751edc,??_C@_0L@MODMMNEP@JediBaddie?$AA@,11,char[11]
 0x751ee8,??_C@_04NMIHPMCJ@Jedi?$AA@,5,const char[]
-0x00751ee8,_AreaFixUpName_Jedi,8,char[8]
 0x00751ef0,??_C@_0BB@BPLHBMPJ@HazardProtection?$AA@,17,char[17]
 0x00751f04,??_C@_0P@CHIJDMAI@BypassSecurity?$AA@,15,char[15]
 0x00751f14,??_C@_0P@LPAADLMH@Transformatron?$AA@,15,char[15]
@@ -16895,7 +16893,7 @@ address,symbol,size,ctype
 0x752c14,??_C@_05PCGOMOEN@Stap2?$AA@,6,char[6]
 0x752c1c,??_C@_04MEBJFCND@Stap?$AA@,5,char[5]
 0x752c24,??_C@_0L@PDJDNLOH@Falumpaset?$AA@,11,char[11]
-0x00752c30,_AreaFixUpName_Gungan,8,char[8]
+0x00752c30,??_C@_06IKEIBGKM@Gungan?$AA@,7,const char[7]
 0x752c38,??_C@_05BBPMIECH@Kaadu?$AA@,6,char[6]
 0x752c40,??_C@_0BA@CKLIDEAL@speederbikesnow?$AA@,16,char[16]
 0x752c50,??_C@_0BB@PIMNFBJO@millenniumfalcon?$AA@,17,char[17]
@@ -18958,10 +18956,10 @@ address,symbol,size,ctype
 0x759060,??_C@_09MJKDHMJB@lock_1_on?$AA@,10,char[10]
 0x75906c,??_C@_03HKMBKHBA@DE1?$AA@,4,char[4]
 0x759070,??_C@_0N@KGLCBAAP@network_door?$AA@,13,char[13]
-0x00759080,_AreaFixUpName_Senate,8,char[8]
+0x00759080,??_C@_06JMAHCPK@senate?$AA@,7,const char[7]
 0x759088,??_C@_0M@KKDIKLCP@lock_7_7_on?$AA@,12,char[12]
 0x759094,??_C@_05BGJBOCIM@de7_7?$AA@,6,char[6]
-0x0075909c,_AreaFixUpName_Losttemple,12,char[12]
+0x0075909c,??_C@_0L@BMKKKBHM@losttemple?$AA@,11,const char[11]
 0x7590a8,??_C@_07LHKANIGC@frame_6?$AA@,8,char[8]
 0x7590b0,??_C@_0M@JHFIICJP@lock_7_6_on?$AA@,12,char[12]
 0x7590bc,??_C@_05PIKNDMN@de7_6?$AA@,6,char[6]
@@ -18994,7 +18992,7 @@ address,symbol,size,ctype
 0x7591cc,??_C@_0BB@HNGNHKEN@deathstar2battle?$AA@,17,char[17]
 0x7591e0,??_C@_0M@HGIPPDPL@lock_6_5_on?$AA@,12,char[12]
 0x7591ec,??_C@_05JMBLOHGL@de6_5?$AA@,6,char[6]
-0x007591f4,_AreaFixUpName_Emperorfight,16,char[16]
+0x007591f4,??_C@_0N@NBMGKIPM@emperorfight?$AA@,13,const char[13]
 0x759204,??_C@_0M@ELOPNKEL@lock_6_4_on?$AA@,12,char[12]
 0x759210,??_C@_05IFAANGCK@de6_4?$AA@,6,char[6]
 0x759218,??_C@_0M@ONBDLOHF@endorbattle?$AA@,12,char[12]
@@ -19042,10 +19040,10 @@ address,symbol,size,ctype
 0x7593f8,??_C@_0BA@JNMFGCD@deathstarrescue?$AA@,16,char[16]
 0x759408,??_C@_0M@GOFABHHC@lock_4_3_on?$AA@,12,char[12]
 0x759414,??_C@_05GAEIIIGG@de4_3?$AA@,6,char[6]
-0x0075941c,_AreaFixUpName_Moseisley,12,char[12]
+0x0075941c,??_C@_09BAHPOEEP@moseisley?$AA@,10,const char[10]
 0x759428,??_C@_0M@FDDADOMC@lock_4_2_on?$AA@,12,char[12]
 0x759434,??_C@_05HJFDLJCH@de4_2?$AA@,6,char[6]
-0x0075943c,_AreaFixUpName_Tatooine,12,char[12]
+0x0075943c,??_C@_08EOPCLBMH@tatooine?$AA@,9,const char[9]
 0x759448,??_C@_0M@BEJAEEBC@lock_4_1_on?$AA@,12,char[12]
 0x759454,??_C@_05FCHOOKOE@de4_1?$AA@,6,char[6]
 0x75945c,??_C@_0P@EIFBKBGL@blockaderunner?$AA@,15,char[15]
@@ -19100,7 +19098,7 @@ address,symbol,size,ctype
 0x759650,??_C@_0N@OLCHIFG@retakepalace?$AA@,13,char[13]
 0x759660,??_C@_0M@IOEIOEMF@lock_1_4_on?$AA@,12,char[12]
 0x75966c,??_C@_05BINHOOJD@de1_4?$AA@,6,char[6]
-0x00759674,_AreaFixUpName_Podsprint,12,char[12]
+0x00759674,??_C@_09CHMDGEKM@podsprint?$AA@,10,const char[10]
 0x759680,??_C@_0M@DMGIDINF@lock_1_3_on?$AA@,12,char[12]
 0x75968c,??_C@_05FHJGHIFE@de1_3?$AA@,6,char[6]
 0x759694,??_C@_0N@JOBJDFNB@palacerescue?$AA@,13,char[13]
@@ -19109,7 +19107,7 @@ address,symbol,size,ctype
 0x7596b8,??_C@_06EFPFCPDA@gungan?$AA@,7,char[7]
 0x7596c0,??_C@_0M@EGKIGLLF@lock_1_1_on?$AA@,12,char[12]
 0x7596cc,??_C@_05GFKABKNG@de1_1?$AA@,6,char[6]
-0x007596d4,_AreaFixUpName_Negotiations,16,char[16]
+0x007596d4,??_C@_0N@IDMJLHHE@negotiations?$AA@,13,const char[13]
 0x7596e8,__real@bfc99999a0000000,8,const f64
 0x7596f0,__real@3fc6666660000000,8,f64
 0x7596f8,??_C@_01CLKCMJKC@?5?$AA@,2,
@@ -19190,56 +19188,56 @@ address,symbol,size,ctype
 0x00759978,??_C@_0BB@LIDNOFLP@ReleasedTakeOver?$AA@,17,char[17]
 0x0075998c,__real@41100000,4,f32
 0x759990,??_C@_0N@JGNMHJOL@env_crane_in?$AA@,13,const char[13]
-0x007599a0,_AreaFixUpName_Fairground,12,char[12]
-0x007599ac,_AreaFixUpName_Rooftops,12,char[12]
-0x007599b8,_AreaFixUpName_Gothamstreets,16,char[16]
+0x007599a0,??_C@_0L@IGLFHFPJ@Fairground?$AA@,11,const char[11]
+0x007599ac,??_C@_08NADOADMC@Rooftops?$AA@,9,const char[9]
+0x007599b8,??_C@_0O@PCEFKJEL@GothamStreets?$AA@,14,const char[14]
 0x007599c8,??_C@_07KAJPJJCN@batcave?$AA@,8,char[8]
 0x007599d0,??_C@_07FEELOPMA@JimTest?$AA@,8,char[8]
 0x007599d8,??_C@_0M@MBGCAAHM@nb_kashyyyk?$AA@,12,char[12]
-0x007599e4,_AreaFixUpName_NbKamino,12,char[12]
-0x007599f0,_AreaFixUpName_NbDagobah,12,char[12]
-0x007599fc,_AreaFixUpName_Hoth,8,char[8]
-0x00759a04,_AreaFixUpName_Utapau,8,char[8]
-0x00759a0c,_AreaFixUpName_LostTemple,12,char[12]
-0x00759a18,_AreaFixUpName_Bonus,8,char[8]
-0x00759a20,_AreaFixUpName_Bonus2,8,char[8]
-0x00759a28,_AreaFixUpName_Anewhope,12,char[12]
-0x00759a34,_AreaFixUpName_BonusGunship,16,char[16]
-0x00759a44,_AreaFixUpName_Anakinsflight,16,char[16]
+0x007599e4,??_C@_09OAHBLFNF@nb_kamino?$AA@,10,const char[10]
+0x007599f0,??_C@_0L@OMMOOAJJ@nb_dagobah?$AA@,11,const char[11]
+0x007599fc,??_C@_04NAGPCBI@hoth?$AA@,5,const char[5]
+0x00759a04,??_C@_06JIEAECBP@utapau?$AA@,7,const char[7]
+0x00759a0c,??_C@_0L@FFILBHDH@LostTemple?$AA@,11,const char[11]
+0x00759a18,??_C@_05JKBOBFBJ@Bonus?$AA@,6,const char[6]
+0x00759a20,??_C@_06IJIBOCKE@Bonus2?$AA@,7,const char[7]
+0x00759a28,??_C@_08GEBMHBJO@ANewHope?$AA@,9,const char[9]
+0x00759a34,??_C@_0O@NOLMNNGM@Bonus_Gunship?$AA@,14,const char[14]
+0x00759a44,??_C@_0O@DKMAOHDL@AnakinsFlight?$AA@,14,const char[14]
 0x00759a54,??_C@_07LCDCEEEG@PodRace?$AA@,8,char[8]
-0x00759a5c,_AreaFixUpName_E6characterbonus,20,char[20]
-0x00759a70,_AreaFixUpName_E5characterbonus,20,char[20]
-0x00759a84,_AreaFixUpName_E4characterbonus,20,char[20]
-0x00759a98,_AreaFixUpName_E3characterbonus,20,char[20]
-0x00759aac,_AreaFixUpName_E2characterbonus,20,char[20]
-0x00759ac0,_AreaFixUpName_E1characterbonus,20,char[20]
-0x00759ad4,_AreaFixUpName_Deathstar2battle,20,char[20]
+0x00759a5c,??_C@_0BB@HDHNHHFM@E6CharacterBonus?$AA@,17,const char[17]
+0x00759a70,??_C@_0BB@FKLFMDKO@E5CharacterBonus?$AA@,17,const char[17]
+0x00759a84,??_C@_0BB@PENNFCDP@E4CharacterBonus?$AA@,17,const char[17]
+0x00759a98,??_C@_0BB@JCEKKEK@E3CharacterBonus?$AA@,17,const char[17]
+0x00759aac,??_C@_0BB@KHEMDLNL@E2CharacterBonus?$AA@,17,const char[17]
+0x00759ac0,??_C@_0BB@IOIEIPCJ@E1CharacterBonus?$AA@,17,const char[17]
+0x00759ad4,??_C@_0BB@IEECKKND@DeathStar2Battle?$AA@,17,const char[17]
 0x00759ae8,??_C@_0M@DKJPFMBB@EndorBattle?$AA@,12,char[12]
-0x00759af4,_AreaFixUpName_Speederchase,16,char[16]
-0x00759b04,_AreaFixUpName_Sarlaccpit,12,char[12]
-0x00759b10,_AreaFixUpName_Jabbaspalace,16,char[16]
+0x00759af4,??_C@_0N@HJJGLEMO@SpeederChase?$AA@,13,const char[13]
+0x00759b04,??_C@_0L@KIHLLABI@SarlaccPit?$AA@,11,const char[11]
+0x00759b10,??_C@_0N@BNPNEDEO@JabbasPalace?$AA@,13,const char[13]
 0x00759b20,??_C@_0BA@LDABLOFE@CloudCityEscape?$AA@,16,char[16]
-0x00759b30,_AreaFixUpName_Cloudcitytrap,16,char[16]
+0x00759b30,??_C@_0O@PMFEGLOL@CloudCityTrap?$AA@,14,const char[14]
 0x00759b40,??_C@_07GBEGALJO@Dagobah?$AA@,8,char[8]
-0x00759b48,_AreaFixUpName_Asteroidchase,16,char[16]
-0x00759b58,_AreaFixUpName_Hothescape,12,char[12]
-0x00759b64,_AreaFixUpName_Hothbattle,12,char[12]
+0x00759b48,??_C@_0O@NPBBFFHB@AsteroidChase?$AA@,14,const char[14]
+0x00759b58,??_C@_0L@PMKIIPGL@HothEscape?$AA@,11,const char[11]
+0x00759b64,??_C@_0L@NHCKKEFO@HothBattle?$AA@,11,const char[11]
 0x00759b70,??_C@_0BA@MHJEGOAE@DeathStarBattle?$AA@,16,char[16]
 0x00759b80,??_C@_0BA@OMBGEFDB@DeathStarEscape?$AA@,16,char[16]
 0x00759b90,??_C@_0BA@FHMCJLBF@DeathStarRescue?$AA@,16,char[16]
-0x00759ba0,_AreaFixUpName_Blockaderunner,16,char[16]
-0x00759bb0,_AreaFixUpName_Vader,8,char[8]
-0x00759bb8,_AreaFixUpName_Temple,8,char[8]
-0x00759bc0,_AreaFixUpName_Kashyyyk,12,char[12]
-0x00759bcc,_AreaFixUpName_Grievous,12,char[12]
+0x00759ba0,??_C@_0P@PCJKGGJ@BlockadeRunner?$AA@,15,const char[15]
+0x00759bb0,??_C@_05NHOJJJKA@Vader?$AA@,6,const char[6]
+0x00759bb8,??_C@_06LOOKMNAK@Temple?$AA@,7,const char[7]
+0x00759bc0,??_C@_08FPILBNDE@Kashyyyk?$AA@,9,const char[9]
+0x00759bcc,??_C@_08EIJIPGBJ@Grievous?$AA@,9,const char[9]
 0x00759bd8,??_C@_07KDGKLABJ@Cruiser?$AA@,8,char[8]
-0x00759be0,_AreaFixUpName_Dogfight,12,char[12]
-0x00759bec,_AreaFixUpName_Dooku,8,char[8]
+0x00759be0,??_C@_08DMLLGJIN@Dogfight?$AA@,9,const char[9]
+0x00759bec,??_C@_05LEBJLIJN@Dooku?$AA@,6,const char[6]
 0x00759bf4,??_C@_07BABBAOIC@Factory?$AA@,8,char[8]
-0x00759bfc,_AreaFixUpName_Kamino,8,char[8]
-0x00759c04,_AreaFixUpName_Maul,8,char[8]
-0x00759c0c,_AreaFixUpName_Retakepalace,16,char[16]
-0x00759c1c,_AreaFixUpName_Palacerescue,16,char[16]
+0x00759bfc,??_C@_06GAJHEHMK@Kamino?$AA@,7,const char[7]
+0x00759c04,??_C@_04IBFGIKGM@Maul?$AA@,5,const char[5]
+0x00759c0c,??_C@_0N@HCHBAKDP@RetakePalace?$AA@,13,const char[13]
+0x00759c1c,??_C@_0N@OCNKEHLI@PalaceRescue?$AA@,13,const char[13]
 0x759c2c,??_C@_03HBNNNHNM@map?$AA@,4,const char[4]
 0x759c30,??_C@_0N@LGLOIMH@losttemple_c?$AA@,13,const char[13]
 0x759c40,??_C@_0P@ECFIDFLK@Ep6_EndCredits?$AA@,15,const char[15]
@@ -26814,19 +26812,19 @@ address,symbol,size,ctype
 0x784d9c,_GUID_SysMouseEm2,16,
 0x784dac,_GUID_SysMouseEm,16,
 0x784dbc,_GUID_Joystick,16,
-0x784dcc,?PcSystemKeyboardId@@3U_GUID@@B,16,GUID
-0x784ddc,?PcSystemMouseId@@3U_GUID@@B,16,GUID
+0x784dcc,_GUID_SysKeyboard,16,GUID
+0x784ddc,_GUID_SysMouse,16,GUID
 0x784dec,_GUID_Unknown,16,
-0x784dfc,?PcDiGuidPov@@3U_GUID@@B,16,GUID
-0x784e0c,?PcDiGuidKey@@3U_GUID@@B,16,GUID
+0x784dfc,_GUID_POV,16,GUID
+0x784e0c,_GUID_Key,16,GUID
 0x784e1c,_GUID_Button,16,
-0x784e2c,?PcDiGuidSlider@@3U_GUID@@B,16,GUID
-0x784e3c,?PcDiGuidRzAxis@@3U_GUID@@B,16,GUID
-0x784e4c,?PcDiGuidRyAxis@@3U_GUID@@B,16,GUID
-0x784e5c,?PcDiGuidRxAxis@@3U_GUID@@B,16,GUID
-0x784e6c,?PcDiGuidZAxis@@3U_GUID@@B,16,GUID
-0x784e7c,?PcDiGuidYAxis@@3U_GUID@@B,16,GUID
-0x784e8c,?PcDiGuidXAxis@@3U_GUID@@B,16,GUID
+0x784e2c,_GUID_Slider,16,GUID
+0x784e3c,_GUID_RzAxis,16,GUID
+0x784e4c,_GUID_RyAxis,16,GUID
+0x784e5c,_GUID_RxAxis,16,GUID
+0x784e6c,_GUID_ZAxis,16,GUID
+0x784e7c,_GUID_YAxis,16,GUID
+0x784e8c,_GUID_XAxis,16,GUID
 0x784e9c,_IID_IDirectInputEffect,16,
 0x784eac,_IID_IDirectInputDevice8W,16,
 0x784ebc,_IID_IDirectInputDevice8A,16,
@@ -26837,7 +26835,7 @@ address,symbol,size,ctype
 0x784f0c,_IID_IDirectInputDeviceW,16,
 0x784f1c,_IID_IDirectInputDeviceA,16,
 0x784f2c,_IID_IDirectInput8W,16,
-0x784f3c,?PcDirectInput8AId@@3U_GUID@@B,16,GUID
+0x784f3c,_IID_IDirectInput8A,16,GUID
 0x784f4c,_IID_IDirectInput7W,16,
 0x784f5c,_IID_IDirectInput7A,16,
 0x784f6c,_IID_IDirectInput2W,16,
@@ -35704,11 +35702,11 @@ address,symbol,size,ctype
 0x7e7914,??_C@_08IHEMGHPP@?$CFs?$CI?$CFs?$CJ?3?5?$AA@,9,
 0x7e7920,??_C@_03JALODAI@?$CFld?$AA@,4,
 0x7e7928,dinput8#00007:_DiGenreDeviceOrder,492,
-0x7e7b14,?PcKeyboardDataFormat@@3UPC_DI_DATA_FORMAT@@B,24,PC_DI_DATA_FORMAT
+0x7e7b14,_c_dfDIKeyboard,24,PC_DI_DATA_FORMAT
 0x7e7b30,dinput8#00005:_DiGenreDeviceOrder,492,
-0x7e7d1c,?PcJoystickDataFormat@@3UPC_DI_DATA_FORMAT@@B,24,PC_DI_DATA_FORMAT
+0x7e7d1c,_c_dfDIJoystick2,24,PC_DI_DATA_FORMAT
 0x7e7d38,dinput8#00004:_DiGenreDeviceOrder,492,
-0x7e7f24,?PcMouseDataFormat@@3UPC_DI_DATA_FORMAT@@B,24,PC_DI_DATA_FORMAT
+0x7e7f24,_c_dfDIMouse2,24,PC_DI_DATA_FORMAT
 0x7e7f3c,_dat_007e7f3c,68,u8[68]
 0x7e7f80,_dat_007e7f80,472,u8[472]
 0x7e8158,_dat_007e8158,3,char[3]
@@ -42083,7 +42081,24 @@ address,symbol,size,ctype
 0x880010,_TopShelfScale,24,f32[6]
 0x880028,_extracheatix,4,i32
 0x88002c,_ShopOldMenuFn,4,i32 (__cdecl *)(void *)
-0x880030,_dat_00880030,144,u8[0x90]
+0x880030,_dat_00880030,8,u8[8]
+0x880038,_dat_00880038,8,u8[8]
+0x880040,_dat_00880040,8,u8[8]
+0x880048,_dat_00880048,8,u8[8]
+0x880050,_dat_00880050,8,u8[8]
+0x880058,_dat_00880058,8,u8[8]
+0x880060,_dat_00880060,8,u8[8]
+0x880068,_dat_00880068,8,u8[8]
+0x880070,_dat_00880070,8,u8[8]
+0x880078,_dat_00880078,8,u8[8]
+0x880080,_dat_00880080,8,u8[8]
+0x880088,_dat_00880088,8,u8[8]
+0x880090,_dat_00880090,8,u8[8]
+0x880098,_dat_00880098,8,u8[8]
+0x8800a0,_dat_008800a0,8,u8[8]
+0x8800a8,_dat_008800a8,8,u8[8]
+0x8800b0,_dat_008800b0,8,u8[8]
+0x8800b8,_dat_008800b8,8,u8[8]
 0x8800c0,_menuptr,4,i32(__cdecl *)(void *)
 0x8800c4,_SubNormCharPush,4,f32
 0x8800c8,_ShopScrollKeyHit,4,i32

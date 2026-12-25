@@ -54,8 +54,6 @@
 #include "nu2api/numusic/sfx.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" void BoltsNuError(void) {
 }
 
@@ -1229,6 +1227,9 @@ static void BoltsVuVecCopy(NUVEC4 *destination, const NUVEC4 *source) {
     destination->z = source->z;
     destination->w = source->w;
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" {
 

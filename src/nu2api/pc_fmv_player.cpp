@@ -15,6 +15,7 @@
 #include <string.h>
 #include "nu2api/nucore/nuvuvec.h"
 
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 extern "C" {
     PC_FMV_MOVIE FmvMovie = {0};          // 0x02913198

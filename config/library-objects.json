@@ -25,7 +25,53 @@
     "_DXTraceW@20",
     "_DXTraceA@20"
    ]
+  },  {
+   "archive": "dxsdk/dxguid.lib",
+   "index": 3,
+   "member": "obj\\i386\\dxguid.obj",
+   "symbols": [
+    "_GUID_SysKeyboard",
+    "_GUID_SysMouse",
+    "_GUID_POV",
+    "_GUID_Key",
+    "_GUID_Slider",
+    "_GUID_RzAxis",
+    "_GUID_RyAxis",
+    "_GUID_RxAxis",
+    "_GUID_ZAxis",
+    "_GUID_YAxis",
+    "_GUID_XAxis",
+    "_IID_IDirectInput8A"
+   ]
   },
+  {
+   "archive": "dxsdk/dinput8.lib",
+   "index": 4,
+   "member": "obj\\i386\\dilib5.obj",
+   "symbols": [
+    "dinput8#00004:_c_rgodfDIMouse2",
+    "_c_dfDIMouse2"
+   ]
+  },
+  {
+   "archive": "dxsdk/dinput8.lib",
+   "index": 5,
+   "member": "obj\\i386\\dilib4.obj",
+   "symbols": [
+    "dinput8#00005:_c_rgodfDIJoy2",
+    "_c_dfDIJoystick2"
+   ]
+  },
+  {
+   "archive": "dxsdk/dinput8.lib",
+   "index": 7,
+   "member": "obj\\i386\\dilib2.obj",
+   "symbols": [
+    "dinput8#00007:_c_rgodfDIKeyboard",
+    "_c_dfDIKeyboard"
+   ]
+  },
+
   {
    "archive": "libcmt.lib",
    "index": 0,

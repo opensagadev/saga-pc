@@ -58,8 +58,6 @@
 #include "gameapi/ai/aisys/gameaiscript.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" void GizmopickupsNuError(void) {
 }
 
@@ -69,6 +67,9 @@ static void GizmopickupsVuVecCopy(NUVEC4 *destination, const NUVEC4 *source) {
     destination->z = source->z;
     destination->w = source->w;
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 typedef struct PICKUP_RESET_PROGRESS { // size 0x100
     u32 collected[16];                 // 0x00

@@ -48,6 +48,10 @@
 #include <string.h>
 #include "nu2api/nucore/nuvuvec.h"
 
+extern "C" void PcapiNuError(void) {
+}
+
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 u32 PC_DEVICE_BACKEND::GetShaderFlags() {
@@ -60,9 +64,6 @@ u32 PC_DEVICE_BACKEND::GetRenderTargetFlags() {
 
 void PC_DEVICE_BACKEND::SetRequestedWindowed(u8 windowed) {
     requested_windowed = windowed;
-}
-
-extern "C" void PcapiNuError(void) {
 }
 
 extern "C" i32 PcOptionsGetHardwareVertexProcessing(void) {

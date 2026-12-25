@@ -105,8 +105,6 @@
 #include "nu2api/numath/nuang.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 /* The unit's report function. Its print is compiled out of the shipped build; what is left stores through a pointer to its own
  * local, which emits nothing but keeps every call. */
 extern "C" void TerrainDiagnosticNoOpPC(const void *context, ...) {
@@ -129,6 +127,9 @@ extern "C" {
         return numerator / denominator;
     }
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" {
     extern i32 edbits_numsounds;
@@ -372,10 +373,6 @@ extern "C" {
         destination->m31 = source->m31;
         destination->m32 = source->m32;
         destination->m33 = source->m33;
-    }
-
-    static void DebrisMtxSetIdentityPrivate(NUMTX *matrix) {
-        DebrisMtxCopyPrivate(matrix, &ANI3_EVAL_IDENTITY_MATRIX);
     }
 
     static void DebrisMtxRotateXPrivate(NUMTX *m, i32 a) {
@@ -12855,6 +12852,19 @@ extern "C" {
         return 0;
     }
 
+    TERRAIN_TRACK_SLOT *ScanTerrId(void *id) {
+        i32 slot_index;
+        if (CurrentTerrain == NULL) {
+            return NULL;
+        }
+        for (slot_index = 0; slot_index < TERRAIN_TRACK_SLOT_COUNT; ++slot_index) {
+            if (CurrentTerrain->track_slots[slot_index].id == id) {
+                return &CurrentTerrain->track_slots[slot_index];
+            }
+        }
+        return NULL;
+    }
+
     void ScanTerrIDRemovePlat(i32 platform_index) {
         i32 i;
 
@@ -15740,30 +15750,6 @@ extern "C" {
     static f32 wallover = 0;
 }
 
-extern "C" TERRAIN_TRACK_SLOT *ScanTerrId(void *id) {
-    i32 slot_index;
-    if (CurrentTerrain == NULL) {
-        return NULL;
-    }
-    for (slot_index = 0; slot_index < TERRAIN_TRACK_SLOT_COUNT; ++slot_index) {
-        if (CurrentTerrain->track_slots[slot_index].id == id) {
-            return &CurrentTerrain->track_slots[slot_index];
-        }
-    }
-    return NULL;
-}
-
-extern "C" i32 NewTerrainOnAPlatform(void *id) {
-    if (CurrentTerrain == NULL) {
-        return 0;
-    }
-    CurTrackInfo = ScanTerrId(id);
-    if (CurTrackInfo == NULL) {
-        return 0;
-    }
-    return CurTrackInfo->platform_contact_state;
-}
-
 extern "C" void TerrainSetWallOver(f32 value) {
     wallover = value;
 }
@@ -16851,6 +16837,17 @@ extern "C" void TerrainWallSideSlide(NUVEC *movement, void *id, f32 speed, f32 u
     if (movement->y > 0.0f) {
         movement->y = movement->y * upward_scale;
     }
+}
+
+extern "C" i32 NewTerrainOnAPlatform(void *id) {
+    if (CurrentTerrain == NULL) {
+        return 0;
+    }
+    CurTrackInfo = ScanTerrId(id);
+    if (CurTrackInfo == NULL) {
+        return 0;
+    }
+    return CurTrackInfo->platform_contact_state;
 }
 
 extern "C" f32 NewRayCastGetTOFI(void) {
@@ -19451,6 +19448,10 @@ extern "C" {
             index = 0;
         }
         return errstr[index];
+    }
+
+    static void DebrisMtxSetIdentityPrivate(NUMTX *matrix) {
+        DebrisMtxCopyPrivate(matrix, &ANI3_EVAL_IDENTITY_MATRIX);
     }
 
     void RegisterSounds(SOUND_REGISTRY *registry) {

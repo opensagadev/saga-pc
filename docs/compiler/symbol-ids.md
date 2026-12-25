@@ -18,11 +18,16 @@ one added declaration or struct view in a shared header moved unrelated function
 
 A scan of every uniform shift 1 to 63 over nearly all units made no differing function exact. Only four
 exact functions react: `BoulderSpawn`, `BlockadeRunnerDEjectCreature`, `FixUpLevels` and
-`BoltTypes_Configure`; header moves showed `DebrisSetup2` reacts too. If one of them flips after an unrelated
+`BoltTypes_Configure`; header moves showed `DebrisSetup2` and `SubItemMenu` react too. If one of them flips after an unrelated
 change, it is this effect. Do not edit the function, and do not add or move a declaration only to flip it back
 ([source rules](../source-rules.md)): accept the flip of a correct change as described below, and do not tune
 headers to fix other functions. The compiler is deterministic: identical source and headers give
 identical code.
+
+`SubItemMenu` loads `0.0f` and `1.0f` after `SelectSubItem()` in the original's order only for a run of about ten
+numbers in 64, and one unused `extern` less in `levels.h` was enough to leave it. No local order inside the
+function changes it. The original has 144 bytes between the globals of `shop.cpp` that no code reads: they stand in the
+unit as marked filler, split into as many variables as the function needs.
 
 ## The fragile list
 

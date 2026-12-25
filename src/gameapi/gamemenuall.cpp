@@ -101,8 +101,6 @@
 #include <stdlib.h>
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" i32 saveload_slotused[];
 #ifdef __cplusplus
 #endif
@@ -141,6 +139,9 @@ extern "C" {
 extern "C" void GamemenuallNuError(void) {
 }
 
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
+
 /* The release headers' prim colour and coordinate system stack helpers; this
  * unit keeps its own copies. */
 static void MenusPrimSetColour(i32 colour) {
@@ -161,6 +162,13 @@ static void MenusPushCoordinateSystem(i32 system) {
 static void MenusPopCoordinateSystem(void) {
     --NuPrimCSPos;
     NuPrimSetCoordinateSystem(NuPrimCoordSystemStack[NuPrimCSPos]);
+}
+
+static const char *MenuSettingsString(i32 index) {
+    if (!MenuSettingsStringsInitialized) {
+        MenuSettingsStringsInit();
+    }
+    return MenuSettingsStrings[index];
 }
 
 u8 PC_WINDOW_OPTIONS::IsBloomEnabled() {
@@ -4332,13 +4340,6 @@ extern "C" void MenuDrawCardWarning(MENU *menu) {
     if (0) {
         sprintf(text, "%d", menu->menu);
     }
-}
-
-static const char *MenuSettingsString(i32 index) {
-    if (!MenuSettingsStringsInitialized) {
-        MenuSettingsStringsInit();
-    }
-    return MenuSettingsStrings[index];
 }
 
 extern "C" void MenuDrawVideo(MENU *menu) {

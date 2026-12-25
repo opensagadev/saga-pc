@@ -60,8 +60,6 @@
 #include "nu2api/nusound/nusound.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" {
     extern f32 ExtrasFadeStart;
     extern f32 ExtrasFadeEnd;
@@ -83,6 +81,17 @@ extern "C" {
     extern f32 MenuSaveSlotsWidth;
     extern f32 MenuSaveSlotsStepY;
 }
+
+/* The SDK's inline NuFabs (nufloat.h): a masked copy of the float bits. */
+static f32 MenuFabs(f32 f) {
+    f32 rv;
+
+    *(i32 *)&rv = *(i32 *)&f & 0x7fffffff;
+    return rv;
+}
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" {
 
@@ -194,14 +203,6 @@ extern "C" {
     }
 }
 
-/* The SDK's inline NuFabs (nufloat.h): a masked copy of the float bits. */
-static f32 MenuFabs(f32 f) {
-    f32 rv;
-
-    *(i32 *)&rv = *(i32 *)&f & 0x7fffffff;
-    return rv;
-}
-
 extern "C" void DrawGameState(f32 x, f32 y, i32 highlight, i32 slot) {
     f32 spacing = (f32)(MENUDY * 0.75);
     f32 scale = (f32)(MenuTextScale * 0.75);
@@ -255,17 +256,6 @@ extern "C" void DrawSaveSlots(MENU *menu, f32 y) {
 }
 
 extern "C" {
-
-    void MenuEnterOptions(MENU *menu) {
-        i32 parent_menu;
-        parent_menu = GetParentMenuID();
-        if (parent_menu == MENU_PAUSE_MAIN || parent_menu == MENU_NEW_GAME) {
-            TempOptions = Game.options_save;
-        }
-    }
-}
-
-extern "C" {
     i32 MenuOptionsPlayerFlag = 0;
 }
 
@@ -281,6 +271,14 @@ static f32 ApplyOptionsMusicVolume(OPTIONSSAVE *options) {
     f32 volume = OptionsMusicVolume(options);
     legoSetMusicVolume(volume);
     return volume;
+}
+
+extern "C" void MenuEnterOptions(MENU *menu) {
+    i32 parent_menu;
+    parent_menu = GetParentMenuID();
+    if (parent_menu == MENU_PAUSE_MAIN || parent_menu == MENU_NEW_GAME) {
+        TempOptions = Game.options_save;
+    }
 }
 
 extern "C" void MenuUpdateOptions(MENU *menu) {

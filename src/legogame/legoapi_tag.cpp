@@ -40,8 +40,6 @@
 #include "legoapi/menus/screens/gamestatus_lsw.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 /* A copy of the 33-DWORD script cohort (script processor plus takeover link), without extending the
    packet. Held as words so the copy is one block move and the local is not treated as a /GS buffer. */
 
@@ -52,6 +50,9 @@ extern "C" void TakeOverReleaseDiagnostic(char *rider_name, ...) {
     i32 *out = &length;
     *out = 0;
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static i32 Tag_Mode = 2;
 

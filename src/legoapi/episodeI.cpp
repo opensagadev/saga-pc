@@ -9,6 +9,9 @@
 #include "nu2api/numath/numtx.h"
 #include "nu2api/numath/nuvec4.h"
 #include <math.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_SET()
 
 /* Empty level debug hook shared with the Episode II callbacks. */
 void KaminoEGizmoMissing(char *name) {

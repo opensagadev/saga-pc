@@ -68,8 +68,6 @@
 #include <stdio.h>
 #include <string.h>
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 static VARIPTR *aiscript_load_end_buffer = 0;
 AISCRIPT *aiscript_load_script = 0;
 AISTATE *aiscript_load_state = 0;
@@ -94,6 +92,25 @@ static i32 iterator_count = 0;
 static f32 ***distance_tables = NULL;
 NUVEC edpath_addoffset = {0};
 void (*AiEditorMovePlayersCallback)(NUVEC *) = NULL;
+
+/* Script diagnostics, compiled empty in the shipped build. They take a format and its arguments; callers pass
+ * anything from nothing to two values. Defined variadic after their last argument-less caller, so
+ * the calls stay out of line while callers still know they preserve every register. The first is plainly
+ * empty: with the stand-in store below, VC8 would stop inlining AIScriptBufferAlloc into its callers. */
+void AIScriptMissingStateDiagnostic(...) {
+}
+
+void AIScriptMissingStateDiagnosticAlternate(...) {
+    i32 length;
+    i32 *out = &length;
+    *out = 0;
+}
+
+void AIScriptMissingConditionDiagnostic(...) {
+    i32 length;
+    i32 *out = &length;
+    *out = 0;
+}
 
 /* The SDK's inline NuFabs (nufloat.h): a masked copy of the float bits. */
 static f32 AIPathFabs(f32 f) {
@@ -356,7 +373,7 @@ f32 AiLoadMaximumRespawnTime = 0.0f;
 
 enum { EQ = 0, LT = 1, GT = 2, LT_EQ = 3, GT_EQ = 4, NEQ = 5 };
 
-extern IMAGE_DOS_HEADER __ImageBase;
+extern "C" IMAGE_DOS_HEADER __ImageBase;
 
 /* Game-side AI callback registration; kept in the AI script unit so
    GameAISysInit calls them out of line. */
@@ -419,6 +436,13 @@ i16 PCPathArcSine(f32 sin) {
 static i16 PCPathArcCos(f32 cos) {
     return 0x4000 - PCPathArcSine(cos);
 }
+
+static void AisysallVecZero(NUVEC *v) {
+    v->x = v->y = v->z = 0.0f;
+}
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static void AiVecSub(NUVEC *dst, NUVEC *a, NUVEC *b) {
     dst->x = a->x - b->x;
@@ -4900,10 +4924,6 @@ static u32 CalculateIntersection(AISYS *system, AIPACKET *packet, APIOBJECT *obj
     return ((packet->flags & AIPACKET_RIGHT_DIVERSION) != 0) | ((packet->flags & AIPACKET_LEFT_DIVERSION) != 0);
 }
 
-static void AisysallVecZero(NUVEC *v) {
-    v->x = v->y = v->z = 0.0f;
-}
-
 static i32 RowMoveWander(AIGROUP *group, AIROW *row, AIROW *previous, APIOBJECT *leader) {
     i32 i;
     NUVEC offset;
@@ -6651,20 +6671,6 @@ void AiEditorChangeMode(i32 mode) {
     }
 }
 
-/* Moves the editor camera to a position, keeping the cursor height unless
- * asked to go to the exact point. */
-static void AiEditorSetCameraPos(NUVEC *position, i32 exact) {
-    NUVEC target;
-    if (exact) {
-        edcamSetPos(position);
-    } else {
-        target.x = position->x;
-        target.y = aieditor->cursor_position.y;
-        target.z = position->z;
-        edcamSetPos(&target);
-    }
-}
-
 void aieditor_Enter(AISYS *system, NUVEC *camera_position, void *context, void *owner, char *level_directory, char *level_file,
                     char *level_subdirectory) {
     i32 index;
@@ -7102,22 +7108,6 @@ static i32 AiEditorRemoveLocatorFromSet(EDLOCATORSET_s *set, EDLOCATOR_s *locato
     return 0;
 }
 
-/* Whether a locator is already in the set; the set ends at its first empty slot. */
-static i32 AiEditorLocatorInSet(EDLOCATORSET_s *set, EDLOCATOR_s *locator) {
-    i32 index;
-    if (set != NULL && locator != NULL) {
-        for (index = 0; index < 64; ++index) {
-            if (set->locators[index] == locator) {
-                return 1;
-            }
-            if (set->locators[index] == NULL) {
-                break;
-            }
-        }
-    }
-    return 0;
-}
-
 static i32 AiEditorAddLocatorToSet(EDLOCATORSET_s *set, EDLOCATOR_s *locator, EDLOCATOR_s *before) {
     i32 index;
     i32 move;
@@ -7152,6 +7142,22 @@ static i32 AiEditorAddLocatorToSet(EDLOCATORSET_s *set, EDLOCATOR_s *locator, ED
                     set->locators[index + 1] = NULL;
                 }
                 return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+/* Whether a locator is already in the set; the set ends at its first empty slot. */
+static i32 AiEditorLocatorInSet(EDLOCATORSET_s *set, EDLOCATOR_s *locator) {
+    i32 index;
+    if (set != NULL && locator != NULL) {
+        for (index = 0; index < 64; ++index) {
+            if (set->locators[index] == locator) {
+                return 1;
+            }
+            if (set->locators[index] == NULL) {
+                break;
             }
         }
     }
@@ -7576,6 +7582,20 @@ static EDAIPATHNODE_s *pathEditor_GetNearestNode(EDAIPATH_s *path, i32 require_r
         }
     }
     return nearest;
+}
+
+/* Moves the editor camera to a position, keeping the cursor height unless
+ * asked to go to the exact point. */
+static void AiEditorSetCameraPos(NUVEC *position, i32 exact) {
+    NUVEC target;
+    if (exact) {
+        edcamSetPos(position);
+    } else {
+        target.x = position->x;
+        target.y = aieditor->cursor_position.y;
+        target.z = position->z;
+        edcamSetPos(&target);
+    }
 }
 
 static EDAIPATHNODE_s *pathEditor_GetNearestPathNode(EDAIPATH_s **nearest_path, i32 require_radius, EDAIPATH_s *exclude) {
@@ -17791,25 +17811,6 @@ void fun_0053d130(void) {
 
 /* Empty trace hook called from AINet::Receive message.cpp. */
 void AINetTrace(const char *format, ...) {
-}
-
-/* Script diagnostics, compiled empty in the shipped build. They take a format and its arguments; callers pass
- * anything from nothing to two values. Defined variadic after their last argument-less caller, so
- * the calls stay out of line while callers still know they preserve every register. The first is plainly
- * empty: with the stand-in store below, VC8 would stop inlining AIScriptBufferAlloc into its callers. */
-void AIScriptMissingStateDiagnostic(...) {
-}
-
-void AIScriptMissingStateDiagnosticAlternate(...) {
-    i32 length;
-    i32 *out = &length;
-    *out = 0;
-}
-
-void AIScriptMissingConditionDiagnostic(...) {
-    i32 length;
-    i32 *out = &length;
-    *out = 0;
 }
 
 AIACTIONDEF api_aiactiondefs[55] = {

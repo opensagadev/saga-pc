@@ -51,6 +51,8 @@
 #include "legoapi/gizmos/transport/ledges.h"
 #include <stdio.h>
 
+SAGA_DEFINE_VUVEC_SET()
+
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" ADDGIZMOTYPE *GizForce_RegisterGizmo(i32);

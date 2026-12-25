@@ -1,10 +1,8 @@
-#include "nu2api/nucore/nuvuvec.h"
 #include "nu2api/nu3d/ShaderManager.h"
 #include "nu2api/nu3d/nushader.h"
 #include "nu2api/nu3d/shaderSemantics.h"
 #include <string.h>
-
-SAGA_DEFINE_VUVEC_CONSTANTS()
+#include "nu2api/nucore/nuvuvec.h"
 
 extern "C" {
     ShaderUniformRecord ShaderUniformRecords[100] = {
@@ -121,3 +119,6 @@ extern "C" {
         return NULL;
     }
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()

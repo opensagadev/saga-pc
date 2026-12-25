@@ -23,43 +23,154 @@
 #include "legoapi/text_tables.h"
 #include "nu2api/nucore/nuvuvec.h"
 
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
-i32 PC_CONTROL_SCREEN::ItemAllowsBinding(PC_CONTROL_ROW *row, i32 index, i32 player) {
-    PC_CONTROL_ITEM *item = &row->items[index];
-    const i32 kind = item->kind;
-    const u8 flags = item->flags;
-    if (!(flags & 0x10) && (kind == 0 || kind == 2)) {
-        i32 blocked = 0;
-        if (player == 0) {
-            if (flags & PC_CONTROL_ITEM_UNBOUND_PLAYER1) {
-                blocked = 1;
-            }
-        } else if (player == 1) {
-            if (flags & PC_CONTROL_ITEM_UNBOUND_PLAYER2) {
-                blocked = 1;
-            }
-        }
-        if (blocked) {
-            return 0;
-        }
-        return 1;
+static void PcControlPrimColour(i32 colour) {
+    i32 converted;
+    if (NuPrimNeedsOverbrightening) {
+        converted = ((colour & 0xff) << 16) + ((colour >> 16) & 0xff) + (colour & 0xff00) + (colour & 0xff000000);
+    } else {
+        converted = ((colour & 0xfe) << 15) + ((colour >> 1) & 0x7f00) + ((colour >> 17) & 0x7f) + (colour & 0xff000000);
     }
-    return 0;
+    NuPrimStreamBufferPointer->vertex_ptr->colour = converted;
 }
 
-void PC_CONTROL_SCREEN::AdvanceSelection(PC_CONTROL_ROW *row) {
-    PC_CONTROL_ITEM *items = row->items;
-    for (;;) {
-        if (!(drop_in && items[row->selected].label != 0) &&
-            !(selected_player == 0 && (items[row->selected].flags & PC_CONTROL_ITEM_UNBOUND_PLAYER1)) &&
-            !(selected_player == 1 && (items[row->selected].flags & PC_CONTROL_ITEM_UNBOUND_PLAYER2)) &&
-            !(items[row->selected].flags & PC_CONTROL_ITEM_UNBOUND_SELECTED)) {
-            return;
+static void ControlSetupPushCoordinateSystem(i32 system) {
+    ++NuPrimCSPos;
+    NuPrimSetCoordinateSystem(system);
+}
+
+static void ControlSetupPopCoordinateSystem(void) {
+    --NuPrimCSPos;
+    NuPrimSetCoordinateSystem(NuPrimCoordSystemStack[NuPrimCSPos]);
+}
+
+i32 PC_CONTROL_SCREEN::IsScreenActive(void) {
+    return active;
+}
+
+i32 PC_CONTROL_SCREEN::GetSavedPort(i32 player) {
+    return saved_ports[player];
+}
+
+void PC_CONTROL_SCREEN::SetPlaySoundFn(void (*callback)(i32)) {
+    play_sound = callback;
+}
+
+PC_CONTROL_SCREEN::PC_CONTROL_SCREEN() {
+    fade = 0.0f;
+    deadzone[3] = 32.0f;
+    active = 0;
+    deadzone[2] = 32.0f;
+    initialized = 0;
+    deadzone[1] = 32.0f;
+    row_count = 0;
+    deadzone[0] = 32.0f;
+    selected_row = 0;
+    keyboard_deadzone = 5.0f;
+    capture_state = 0;
+    release_reset = 0;
+    x_scale = 0.9f;
+    release_frames = 0;
+    selected_player = 0;
+    y_scale = 0.8f;
+    missing_binding = 0;
+    phase = PC_CONTROL_CLOSED;
+    for (i32 i = 3; i >= 0; --i) {
+        saved_ports[i] = -1;
+    }
+    play_sound = NULL;
+}
+
+PC_CONTROL_SCREEN::~PC_CONTROL_SCREEN() {
+}
+
+void PC_CONTROL_SCREEN::Register(PC_CONTROL_CONFIG *config, VARIPTR *, VARIPTR *) {
+    PC_CONTROL_ITEM **list = config->rows;
+    draw_background = config->draw_background;
+    play_sound = config->play_sound;
+    initialized = 1;
+    font = config->font;
+    PcInputSetBlockedKeys(config->blocked_keys);
+    i32 plane = NuMtlSetCurrentRenderPlane(2);
+    material = NuMtlCreate(1);
+    material->attribs.alpha_mode = NUMTL_ALPHA_BLEND;
+    material->attribs.cull_mode = NUMTL_CULL_NONE;
+    material->attribs.z_mode = NUMTL_ZMODE_OFF;
+    NuMtlUpdate(material);
+    NuMtlSetCurrentRenderPlane(plane);
+    row_count = 0;
+    PC_CONTROL_ITEM *item;
+    while ((item = list[row_count]) != NULL) {
+        rows[row_count].items = item;
+        i32 count = 0;
+        while (item[count].label != 255) {
+            item[count].pulse = 0.0f;
+            ++count;
         }
-        if (++row->selected >= row->count) {
-            row->selected = 0;
+        rows[row_count].count = count;
+        rows[row_count].selected = 0;
+        ++row_count;
+    }
+}
+
+void PC_CONTROL_SCREEN::BeginFadeOut(i32) {
+    phase = PC_CONTROL_FADE_OUT;
+}
+
+i32 PC_CONTROL_SCREEN::HashConfiguration(void) {
+    i32 hash = PcInputHashAuxiliaryBindings();
+    hash = PcInputMixConfigurationHash(hash, (u32)keyboard_deadzone);
+    for (i32 i = 0; i < 4; ++i) {
+        hash = PcInputMixConfigurationHash(hash, (u32)deadzone[i]);
+    }
+    return hash;
+}
+
+i32 PC_CONTROL_SCREEN::WaitForRelease(void) {
+    if (release_frames == 0) {
+        return 1;
+    }
+    PcInputResetMouseMotion();
+    i32 kind;
+    i32 value;
+    if (PcInput_ScanForAnyInput(0, 0x1a, &kind, &value, 0) < 0) {
+        release_frames -= 1;
+    } else {
+        release_frames = release_reset;
+    }
+    return release_frames == 0;
+}
+
+void PC_CONTROL_SCREEN::PlaySoundCallback(i32 sound) {
+    if (play_sound) {
+        play_sound(sound);
+    }
+}
+
+void PC_CONTROL_SCREEN::ResetReleaseFrames(void) {
+    release_frames = release_reset = 3;
+    PcInputResetMouseMotion();
+}
+
+void PC_CONTROL_SCREEN::SaveConfiguration(void) {
+    i32 changed = 0;
+    for (i32 i = 0; i < player_count; ++i) {
+        if (ports[i] < 0) {
+            continue;
         }
+        i32 port = ports[i];
+        changed = 1;
+        PcInputSetDeadzone(port, (i32)deadzone[i]);
+        if (PcInput_PortIsKeyboard(port)) {
+            PcInputSetAlternateDeadzone(port, (i32)keyboard_deadzone);
+        }
+        PcInputCopyBindings(port, 0, i);
+        PcInputStageAuxiliaryConfig(port, i, i);
+    }
+    if (changed) {
+        PcInputSaveConfiguration();
     }
 }
 
@@ -121,6 +232,325 @@ u8 PC_CONTROL_SCREEN::HasMissingBindings(void) {
         }
     }
     return 0;
+}
+
+i32 PC_CONTROL_SCREEN::ItemAllowsBinding(PC_CONTROL_ROW *row, i32 index, i32 player) {
+    PC_CONTROL_ITEM *item = &row->items[index];
+    const i32 kind = item->kind;
+    const u8 flags = item->flags;
+    if (!(flags & 0x10) && (kind == 0 || kind == 2)) {
+        i32 blocked = 0;
+        if (player == 0) {
+            if (flags & PC_CONTROL_ITEM_UNBOUND_PLAYER1) {
+                blocked = 1;
+            }
+        } else if (player == 1) {
+            if (flags & PC_CONTROL_ITEM_UNBOUND_PLAYER2) {
+                blocked = 1;
+            }
+        }
+        if (blocked) {
+            return 0;
+        }
+        return 1;
+    }
+    return 0;
+}
+
+void PC_CONTROL_SCREEN::AdvanceSelection(PC_CONTROL_ROW *row) {
+    PC_CONTROL_ITEM *items = row->items;
+    for (;;) {
+        if (!(drop_in && items[row->selected].label != 0) &&
+            !(selected_player == 0 && (items[row->selected].flags & PC_CONTROL_ITEM_UNBOUND_PLAYER1)) &&
+            !(selected_player == 1 && (items[row->selected].flags & PC_CONTROL_ITEM_UNBOUND_PLAYER2)) &&
+            !(items[row->selected].flags & PC_CONTROL_ITEM_UNBOUND_SELECTED)) {
+            return;
+        }
+        if (++row->selected >= row->count) {
+            row->selected = 0;
+        }
+    }
+}
+
+extern "C" void PcControlFontScale(VUFNT *font, f32 width, f32 height, f32 *sx, f32 *sy) {
+    if (!font) {
+        font = system_qfont;
+    }
+    if (!font) {
+        return;
+    }
+    u16 glyph = NuQFntEncodeUnicodeChar(font, 'M');
+    if (glyph != 0xffff) {
+        *sx = (f32)(width * 7.0 / font->glyphs[glyph].width);
+        *sy = (f32)(height * 18.0 / font->height);
+    } else {
+        f32 scale = (f32)(height * 18.0 / font->height);
+        *sy = scale;
+        *sx = scale / height;
+    }
+}
+
+u32 PC_CONTROL_SCREEN::ScaleColour(f32 brightness, f32 alpha, u32 colour) {
+    f32 a = (colour >> 24) * alpha;
+    if (a > 255.0) {
+        a = 255.0f;
+    }
+    f32 r = (colour & 0xff) * brightness;
+    if (r > 255.0) {
+        r = 255.0f;
+    }
+    f32 g = ((colour >> 8) & 0xff) * brightness;
+    if (g > 255.0) {
+        g = 255.0f;
+    }
+    f32 b = ((colour >> 16) & 0xff) * brightness;
+    if (b > 255.0) {
+        b = 255.0f;
+    }
+    return (((i32)b & 0xff) << 16) | ((i32)a << 24) | (((i32)g & 0xff) << 8) | ((i32)r & 0xff);
+}
+
+u32 PC_CONTROL_SCREEN::ScaleAlpha(f32 alpha, u32 colour) {
+    f32 scaled = (colour >> 24) * alpha;
+    if (scaled > 255.0) {
+        scaled = 255.0f;
+    }
+    return ((u32)scaled << 24) | (colour & 0xffffff);
+}
+
+void PC_CONTROL_SCREEN::DrawDeadzone(f32 x, f32 y, f32 z, f32 width, f32 height, f32 brightness, f32 alpha, f32 deadzone_value) {
+    u32 colour = ScaleAlpha(alpha * opacity, 0x40c88080);
+    y = (f32)(-y - 0.05999999865889549);
+    NuPrim2DBegin(13, 5, material);
+    PcControlPrimColour(colour);
+    NuPrim2DAddXYZ(x - width, y - height, z);
+    PcControlPrimColour(colour);
+    NuPrim2DAddXYZ(x - width, y + height, z);
+    PcControlPrimColour(colour);
+    NuPrim2DAddXYZ(x + width, y - height, z);
+    PcControlPrimColour(colour);
+    NuPrim2DAddXYZ(x + width, y + height, z);
+    NuPrim2DEnd();
+    f32 step = (f32)(width / 20.0);
+    f32 half_height = (f32)(height * 0.5);
+    f32 offset = 0.0f;
+    i32 a = (i32)(alpha * 96.0);
+    NuPrim2DBegin(14, 5, material);
+    colour = ScaleAlpha(opacity, (a << 24) | 0xc8c8c8);
+    PcControlPrimColour(colour);
+    NuPrim2DAddXYZ(x - width, y, z);
+    PcControlPrimColour(colour);
+    NuPrim2DAddXYZ(x + width, y, z);
+    u32 major = ScaleAlpha(opacity, (a << 24) | 0xffc864);
+    u32 minor = ScaleAlpha(opacity, (a << 24) | 0xff9678);
+    height = (f32)(height * 0.800000011920929);
+    for (i32 i = 0; i < 20; ++i) {
+        f32 tick = height;
+        colour = major;
+        if (i & 3) {
+            tick = half_height;
+            colour = minor;
+        }
+        PcControlPrimColour(colour);
+        NuPrim2DAddXYZ(x + offset, y + tick, z);
+        PcControlPrimColour(colour);
+        NuPrim2DAddXYZ(x + offset, y - tick, z);
+        PcControlPrimColour(colour);
+        NuPrim2DAddXYZ(x - offset, y + tick, z);
+        PcControlPrimColour(colour);
+        NuPrim2DAddXYZ(x - offset, y - tick, z);
+        offset += step;
+    }
+    NuPrim2DEnd();
+    offset = (f32)(width * deadzone_value / 100.0);
+    colour = ScaleColour(brightness, opacity, 0x400000c8);
+    NuPrim2DBegin(13, 5, material);
+    PcControlPrimColour(colour);
+    NuPrim2DAddXYZ(x - offset, y - half_height, z);
+    PcControlPrimColour(colour);
+    NuPrim2DAddXYZ(x - offset, y + half_height, z);
+    PcControlPrimColour(colour);
+    NuPrim2DAddXYZ(x + offset, y - half_height, z);
+    PcControlPrimColour(colour);
+    NuPrim2DAddXYZ(x + offset, y + half_height, z);
+    NuPrim2DEnd();
+}
+
+void PC_CONTROL_SCREEN::DrawBarMeter(f32 x, f32 y, f32 z, f32 width, f32 height, f32 brightness, f32 bars, f32 level) {
+    f32 base = height * NuQFntHalfScale;
+    u32 colour = ScaleAlpha(opacity * brightness, 0x40c88080);
+    y = (f32)(-y - 0.05999999865889549);
+    NuPrim2DBegin(13, 5, material);
+    PcControlPrimColour(colour);
+    NuPrim2DAddXYZ(x - width, y - base, z);
+    PcControlPrimColour(colour);
+    NuPrim2DAddXYZ(x - width, y + base, z);
+    PcControlPrimColour(colour);
+    NuPrim2DAddXYZ(x + width, y - height, z);
+    PcControlPrimColour(colour);
+    NuPrim2DAddXYZ(x + width, y + height, z);
+    NuPrim2DEnd();
+    i32 i = 0;
+    f32 step = (width + width) / bars;
+    f32 rise = (f32)(height - base) / bars;
+    f32 left = x - width;
+    step += 0.20000000298023224 * step / bars;
+    i32 count = level;
+    for (; i < count; ++i) {
+        colour = ScaleColour((i * 0.05000000074505806 + brightness), opacity, 0x804040c8);
+        NuPrim2DBegin(13, 5, material);
+        PcControlPrimColour(colour);
+        NuPrim2DAddXYZ(left, y - base, z);
+        PcControlPrimColour(colour);
+        NuPrim2DAddXYZ(left, y + base, z);
+        PcControlPrimColour(colour);
+        f32 right = left + step * 0.800000011920929;
+        f32 top = base + rise * 0.800000011920929;
+        NuPrim2DAddXYZ(right, y - top, z);
+        PcControlPrimColour(colour);
+        NuPrim2DAddXYZ(right, y + top, z);
+        NuPrim2DEnd();
+        base += rise;
+        left += step;
+    }
+}
+
+void PC_CONTROL_SCREEN::ClearTextKeys(void) {
+    for (i32 i = 0; i < 12; ++i) {
+        text[i].key = 0;
+    }
+}
+
+u32 PC_CONTROL_SCREEN::HashString(const char *string) {
+    i32 count = NuStrLen(string);
+    if (!count) {
+        return 0;
+    }
+    i32 prefix = (u32)string & 3;
+    if (prefix > count) {
+        prefix = count;
+    }
+    u32 hash = 0;
+    for (i32 i = 0; i < prefix; ++i) {
+        hash = (hash << 8) | (i8)*string++;
+    }
+    count -= prefix;
+    i32 tail = count & 3;
+    count -= tail;
+    for (i32 i = 0; i < count; i += 4) {
+        hash = (hash & 0x80000000) ? (hash << 1) | 1 : hash << 1;
+        hash ^= *(const u32 *)string;
+        string += 4;
+    }
+    if (tail) {
+        u32 value = 0;
+        for (i32 i = 0; i < tail; ++i) {
+            value = (value << 8) | (i8)*string++;
+        }
+        hash = ((hash & 0x80000000) ? (hash << 1) | 1 : hash << 1) ^ value;
+    }
+    return hash;
+}
+
+void PC_CONTROL_SCREEN::QueueText(char *string, f32 x, f32 y, f32 z, i32 alignment, f32 sx, f32 sy, u32 colour, f32 brightness, f32 wrap,
+                                  u32 key) {
+    char decoded[0x400];
+    if (!string || !*string) {
+        return;
+    }
+    TextDecode(string, (u8 *)decoded);
+    if (!key) {
+        key = HashString(decoded);
+        key = PcInputMixConfigurationHash(key, *(i32 *)&x);
+        key = PcInputMixConfigurationHash(key, *(i32 *)&y);
+    }
+    i32 index;
+    for (index = 0; index < 12; ++index) {
+        if (text[index].key == key) {
+            break;
+        }
+    }
+    if (index == 12) {
+        for (index = 0; index < 12; ++index) {
+            if (!text[index].key) {
+                text[index].fade = 0;
+                text[index].key = key;
+                break;
+            }
+        }
+        if (index == 12) {
+            return;
+        }
+    }
+    NuStrCpy(text[index].text, decoded);
+    text[index].colour = ScaleColour(brightness, 1.0f, colour);
+    text[index].x = x;
+    text[index].y = y;
+    text[index].z = z;
+    text[index].alignment = (i8)alignment;
+    text[index].refreshed = 1;
+    text[index].x_scale = sx;
+    text[index].y_scale = sy;
+    text[index].wrap_width = wrap;
+}
+
+i32 PC_CONTROL_SCREEN::CountPlayerRows(PC_CONTROL_ROW *row) {
+    i32 result = 0;
+    PC_CONTROL_ITEM *item = row->items;
+    for (i32 i = 0; i < row->count; ++i, ++item) {
+        if ((item->kind == 2 || item->kind == 0) &&
+            (!(item->flags & PC_CONTROL_ITEM_UNBOUND_PLAYER1) || !(item->flags & PC_CONTROL_ITEM_UNBOUND_PLAYER2))) {
+            ++result;
+        }
+    }
+    return result;
+}
+
+extern "C" {
+
+    PC_CONTROL_ITEM PcControlItems[25] = {
+        {0, 0, 7, 1, 0.0f},   {0, 1, 8, 2, 0.0f},   {0, 2, 9, 3, 0.0f},   {0, 3, 10, 4, 0.0f},  {0, 12, 11, 0, 0.0f},
+        {0, 13, 12, 0, 0.0f}, {0, 14, 13, 0, 0.0f}, {0, 15, 14, 0, 0.0f}, {0, 16, 16, 0, 0.0f}, {0, 18, 15, 0, 0.0f},
+        {0, 23, 17, 0, 0.0f}, {0, 4, 18, 8, 0.0f},  {0, 5, 19, 8, 0.0f},  {0, 6, 20, 8, 0.0f},  {0, 7, 21, 8, 0.0f},
+        {0, 8, 36, 8, 0.0f},  {0, 10, 37, 8, 0.0f}, {0, 11, 38, 8, 0.0f}, {0, 9, 39, 8, 0.0f},  {2, 0, 22, 0, 0.0f},
+        {4, 0, 3, 0, 0.0f},   {4, 0, 40, 0, 0.0f},  {4, 0, 0, 0, 0.0f},   {4, 0, 1, 0, 0.0f},   {255, 255, 255, 0, 0.0f},
+    };
+    PC_CONTROL_ITEM *PcControlRows[2] = {PcControlItems, NULL};
+    PC_CONTROL_SCREEN PcControlScreen;
+    char *PcControlText[45] = {0};
+    i16 PcControlTextId = 0;
+    i16 *PcControlTextIds[45] = {&tACCEPT,      &dat_00880890,    &dat_00880f00, &dat_00880f04, &dat_00880f0c, &dat_00880f10, &dat_00880f08,
+                                 &dat_00880c34, &dat_00880c38,    &dat_00880c3c, &dat_00880c40, &dat_00880c44, &dat_00880c48, &dat_00880c4c,
+                                 &dat_00880c50, &dat_00880c54,    &dat_00880c58, &dat_00880c5c, &dat_00880f14, &dat_00880f18, &dat_00880f1c,
+                                 &dat_00880f20, &dat_00880f44,    &dat_00880894, &dat_00880898, &dat_00880f24, &dat_00880f28, &dat_00880f2c,
+                                 &dat_00880f30, &dat_00880f34,    &dat_00880f38, &dat_00880f3c, &dat_00880f40, &dat_00880f48, &dat_00880f4c,
+                                 &dat_00880f50, &dat_00880c80,    &dat_00880c7c, &dat_00880c74, &dat_00880c78, &dat_00880cb0, &dat_008811c0,
+                                 &dat_008811bc, &PcControlTextId, &dat_008811b0};
+
+    void PcControlRegister(PC_CONTROL_CONFIG *config, VARIPTR *buffer, VARIPTR *end) {
+        if (!config->rows) {
+            config->rows = PcControlRows;
+        }
+        for (i32 i = 0; i < 45; ++i) {
+            PcControlText[i] = TTab[*PcControlTextIds[i]];
+            if (!PcControlText[i]) {
+                PcControlText[i] = "????";
+            }
+        }
+        PcControlScreen.Register(config, buffer, end);
+    }
+
+    i32 fun_00421400(void) {
+        return PcControlScreen.active;
+    }
+
+    /* Original source name unknown. PlayersDropInOut calls it rather than inlining it. */
+    i32 PC_CtrlConfigGetPlayerPort(i32 player_index) {
+        if (player_index < 0) {
+            return -1;
+        }
+        return PlayerDevicePorts[player_index];
+    }
 }
 
 void PC_CONTROL_SCREEN::RefreshItems(void) {
@@ -230,244 +660,6 @@ void PC_CONTROL_SCREEN::RefreshItems(void) {
         }
     }
     AdvanceSelection(row);
-}
-
-i32 PC_CONTROL_SCREEN::IsScreenActive(void) {
-    return active;
-}
-
-i32 PC_CONTROL_SCREEN::GetSavedPort(i32 player) {
-    return saved_ports[player];
-}
-
-void PC_CONTROL_SCREEN::SetPlaySoundFn(void (*callback)(i32)) {
-    play_sound = callback;
-}
-
-PC_CONTROL_SCREEN::PC_CONTROL_SCREEN() {
-    fade = 0.0f;
-    deadzone[3] = 32.0f;
-    active = 0;
-    deadzone[2] = 32.0f;
-    initialized = 0;
-    deadzone[1] = 32.0f;
-    row_count = 0;
-    deadzone[0] = 32.0f;
-    selected_row = 0;
-    keyboard_deadzone = 5.0f;
-    capture_state = 0;
-    release_reset = 0;
-    x_scale = 0.9f;
-    release_frames = 0;
-    selected_player = 0;
-    y_scale = 0.8f;
-    missing_binding = 0;
-    phase = PC_CONTROL_CLOSED;
-    for (i32 i = 3; i >= 0; --i) {
-        saved_ports[i] = -1;
-    }
-    play_sound = NULL;
-}
-
-PC_CONTROL_SCREEN::~PC_CONTROL_SCREEN() {
-}
-
-void PC_CONTROL_SCREEN::Register(PC_CONTROL_CONFIG *config, VARIPTR *, VARIPTR *) {
-    PC_CONTROL_ITEM **list = config->rows;
-    draw_background = config->draw_background;
-    play_sound = config->play_sound;
-    initialized = 1;
-    font = config->font;
-    PcInputSetBlockedKeys(config->blocked_keys);
-    i32 plane = NuMtlSetCurrentRenderPlane(2);
-    material = NuMtlCreate(1);
-    material->attribs.alpha_mode = NUMTL_ALPHA_BLEND;
-    material->attribs.cull_mode = NUMTL_CULL_NONE;
-    material->attribs.z_mode = NUMTL_ZMODE_OFF;
-    NuMtlUpdate(material);
-    NuMtlSetCurrentRenderPlane(plane);
-    row_count = 0;
-    PC_CONTROL_ITEM *item;
-    while ((item = list[row_count]) != NULL) {
-        rows[row_count].items = item;
-        i32 count = 0;
-        while (item[count].label != 255) {
-            item[count].pulse = 0.0f;
-            ++count;
-        }
-        rows[row_count].count = count;
-        rows[row_count].selected = 0;
-        ++row_count;
-    }
-}
-
-void PC_CONTROL_SCREEN::BeginFadeOut(i32) {
-    phase = PC_CONTROL_FADE_OUT;
-}
-
-i32 PC_CONTROL_SCREEN::HashConfiguration(void) {
-    i32 hash = PcInputHashAuxiliaryBindings();
-    hash = PcInputMixConfigurationHash(hash, (u32)keyboard_deadzone);
-    for (i32 i = 0; i < 4; ++i) {
-        hash = PcInputMixConfigurationHash(hash, (u32)deadzone[i]);
-    }
-    return hash;
-}
-
-void PC_CONTROL_SCREEN::SaveConfiguration(void) {
-    i32 changed = 0;
-    for (i32 i = 0; i < player_count; ++i) {
-        if (ports[i] < 0) {
-            continue;
-        }
-        i32 port = ports[i];
-        changed = 1;
-        PcInputSetDeadzone(port, (i32)deadzone[i]);
-        if (PcInput_PortIsKeyboard(port)) {
-            PcInputSetAlternateDeadzone(port, (i32)keyboard_deadzone);
-        }
-        PcInputCopyBindings(port, 0, i);
-        PcInputStageAuxiliaryConfig(port, i, i);
-    }
-    if (changed) {
-        PcInputSaveConfiguration();
-    }
-}
-
-i32 PC_CONTROL_SCREEN::WaitForRelease(void) {
-    if (release_frames == 0) {
-        return 1;
-    }
-    PcInputResetMouseMotion();
-    i32 kind;
-    i32 value;
-    if (PcInput_ScanForAnyInput(0, 0x1a, &kind, &value, 0) < 0) {
-        release_frames -= 1;
-    } else {
-        release_frames = release_reset;
-    }
-    return release_frames == 0;
-}
-
-void PC_CONTROL_SCREEN::PlaySoundCallback(i32 sound) {
-    if (play_sound) {
-        play_sound(sound);
-    }
-}
-
-void PC_CONTROL_SCREEN::ResetReleaseFrames(void) {
-    release_frames = release_reset = 3;
-    PcInputResetMouseMotion();
-}
-
-void PC_CONTROL_SCREEN::Initialize(i32 count, i32 player, i32 resolve_bank, u8 is_drop_in) {
-    if (!initialized || active) {
-        return;
-    }
-    if (count <= 0) {
-        player_count = 2;
-    } else {
-        player_count = count;
-    }
-    if (player >= 0) {
-        selected_player = player;
-    }
-    drop_in = is_drop_in;
-    if (drop_in && player_count == 1 && saved_ports[1] >= 0) {
-        player_count = 2;
-    }
-    active = 1;
-    missing_binding = 0;
-    phase = PC_CONTROL_FADE_IN;
-    for (i32 i = 0; i < 4; ++i) {
-        ports[i] = -1;
-        original_ports[i] = -1;
-    }
-    for (i32 i = 0; i < player_count; ++i) {
-        ports[i] = NuPadGetPort(i);
-        original_ports[i] = ports[i];
-        if (ports[i] == -1) {
-            ports[i] = saved_ports[i];
-        } else {
-            PcInputCopyBindings(ports[i], 1, i);
-            deadzone[i] = (f32)NuPadGetDeadzoneByPortPS(ports[i]);
-            if (PcInput_PortIsKeyboard(ports[i])) {
-                keyboard_deadzone = (f32)PcInputAlternateDeadzone(ports[i]);
-            }
-        }
-    }
-    config_hash = HashConfiguration();
-    RefreshItems();
-    for (i32 i = 0; i < 12; ++i) {
-        text[i].key = 0;
-    }
-    PcInputSuppressKeyOne(1);
-    if (resolve_bank >= 0) {
-        PcInputResolveAuxiliaryConflicts(resolve_bank, player_count);
-    }
-    missing_binding = HasMissingBindings();
-    release_reset = 3;
-    release_frames = 3;
-    PcInputResetMouseMotion();
-}
-
-extern "C" {
-
-    PC_CONTROL_ITEM PcControlItems[25] = {
-        {0, 0, 7, 1, 0.0f},   {0, 1, 8, 2, 0.0f},   {0, 2, 9, 3, 0.0f},   {0, 3, 10, 4, 0.0f},  {0, 12, 11, 0, 0.0f},
-        {0, 13, 12, 0, 0.0f}, {0, 14, 13, 0, 0.0f}, {0, 15, 14, 0, 0.0f}, {0, 16, 16, 0, 0.0f}, {0, 18, 15, 0, 0.0f},
-        {0, 23, 17, 0, 0.0f}, {0, 4, 18, 8, 0.0f},  {0, 5, 19, 8, 0.0f},  {0, 6, 20, 8, 0.0f},  {0, 7, 21, 8, 0.0f},
-        {0, 8, 36, 8, 0.0f},  {0, 10, 37, 8, 0.0f}, {0, 11, 38, 8, 0.0f}, {0, 9, 39, 8, 0.0f},  {2, 0, 22, 0, 0.0f},
-        {4, 0, 3, 0, 0.0f},   {4, 0, 40, 0, 0.0f},  {4, 0, 0, 0, 0.0f},   {4, 0, 1, 0, 0.0f},   {255, 255, 255, 0, 0.0f},
-    };
-    PC_CONTROL_ITEM *PcControlRows[2] = {PcControlItems, NULL};
-    PC_CONTROL_SCREEN PcControlScreen;
-    char *PcControlText[45] = {0};
-    i16 PcControlTextId = 0;
-    i16 *PcControlTextIds[45] = {&tACCEPT,      &dat_00880890,    &dat_00880f00, &dat_00880f04, &dat_00880f0c, &dat_00880f10, &dat_00880f08,
-                                 &dat_00880c34, &dat_00880c38,    &dat_00880c3c, &dat_00880c40, &dat_00880c44, &dat_00880c48, &dat_00880c4c,
-                                 &dat_00880c50, &dat_00880c54,    &dat_00880c58, &dat_00880c5c, &dat_00880f14, &dat_00880f18, &dat_00880f1c,
-                                 &dat_00880f20, &dat_00880f44,    &dat_00880894, &dat_00880898, &dat_00880f24, &dat_00880f28, &dat_00880f2c,
-                                 &dat_00880f30, &dat_00880f34,    &dat_00880f38, &dat_00880f3c, &dat_00880f40, &dat_00880f48, &dat_00880f4c,
-                                 &dat_00880f50, &dat_00880c80,    &dat_00880c7c, &dat_00880c74, &dat_00880c78, &dat_00880cb0, &dat_008811c0,
-                                 &dat_008811bc, &PcControlTextId, &dat_008811b0};
-
-    void PcControlRegister(PC_CONTROL_CONFIG *config, VARIPTR *buffer, VARIPTR *end) {
-        if (!config->rows) {
-            config->rows = PcControlRows;
-        }
-        for (i32 i = 0; i < 45; ++i) {
-            PcControlText[i] = TTab[*PcControlTextIds[i]];
-            if (!PcControlText[i]) {
-                PcControlText[i] = "????";
-            }
-        }
-        PcControlScreen.Register(config, buffer, end);
-    }
-
-    i32 fun_00421400(void) {
-        return PcControlScreen.active;
-    }
-
-    /* Original source name unknown. PlayersDropInOut calls it rather than inlining it. */
-    i32 PC_CtrlConfigGetPlayerPort(i32 player_index) {
-        if (player_index < 0) {
-            return -1;
-        }
-        return PlayerDevicePorts[player_index];
-    }
-
-    void PcControlInitialize(i32 players, i32 player, i32 resolve_bank, u8 drop_in) {
-        PcControlScreen.Initialize(players, player, resolve_bank, drop_in);
-    }
-
-    i32 PcControlUpdate(FRAME_PAD *first, FRAME_PAD *second, f32 elapsed) {
-        return PcControlScreen.Update(first, second, elapsed);
-    }
-
-    void PcControlDraw(void) {
-        PcControlScreen.Draw();
-    }
 }
 
 /* Native421720; append to ControlSetup source after API declarations. */
@@ -909,153 +1101,6 @@ i32 PC_CONTROL_SCREEN::Update(FRAME_PAD *first, FRAME_PAD *second, f32 dt) {
 // Private source; sole integration owner installs.
 extern char *PcControlText[45];
 
-static void PcControlPrimColour(i32 colour) {
-    i32 converted;
-    if (NuPrimNeedsOverbrightening) {
-        converted = ((colour & 0xff) << 16) + ((colour >> 16) & 0xff) + (colour & 0xff00) + (colour & 0xff000000);
-    } else {
-        converted = ((colour & 0xfe) << 15) + ((colour >> 1) & 0x7f00) + ((colour >> 17) & 0x7f) + (colour & 0xff000000);
-    }
-    NuPrimStreamBufferPointer->vertex_ptr->colour = converted;
-}
-
-i32 PC_CONTROL_SCREEN::CountPlayerRows(PC_CONTROL_ROW *row) {
-    i32 result = 0;
-    PC_CONTROL_ITEM *item = row->items;
-    for (i32 i = 0; i < row->count; ++i, ++item) {
-        if ((item->kind == 2 || item->kind == 0) &&
-            (!(item->flags & PC_CONTROL_ITEM_UNBOUND_PLAYER1) || !(item->flags & PC_CONTROL_ITEM_UNBOUND_PLAYER2))) {
-            ++result;
-        }
-    }
-    return result;
-}
-
-u32 PC_CONTROL_SCREEN::ScaleAlpha(f32 alpha, u32 colour) {
-    f32 scaled = (colour >> 24) * alpha;
-    if (scaled > 255.0) {
-        scaled = 255.0f;
-    }
-    return ((u32)scaled << 24) | (colour & 0xffffff);
-}
-
-u32 PC_CONTROL_SCREEN::ScaleColour(f32 brightness, f32 alpha, u32 colour) {
-    f32 a = (colour >> 24) * alpha;
-    if (a > 255.0) {
-        a = 255.0f;
-    }
-    f32 r = (colour & 0xff) * brightness;
-    if (r > 255.0) {
-        r = 255.0f;
-    }
-    f32 g = ((colour >> 8) & 0xff) * brightness;
-    if (g > 255.0) {
-        g = 255.0f;
-    }
-    f32 b = ((colour >> 16) & 0xff) * brightness;
-    if (b > 255.0) {
-        b = 255.0f;
-    }
-    return (((i32)b & 0xff) << 16) | ((i32)a << 24) | (((i32)g & 0xff) << 8) | ((i32)r & 0xff);
-}
-
-void PC_CONTROL_SCREEN::ClearTextKeys(void) {
-    for (i32 i = 0; i < 12; ++i) {
-        text[i].key = 0;
-    }
-}
-
-u32 PC_CONTROL_SCREEN::HashString(const char *string) {
-    i32 count = NuStrLen(string);
-    if (!count) {
-        return 0;
-    }
-    i32 prefix = (u32)string & 3;
-    if (prefix > count) {
-        prefix = count;
-    }
-    u32 hash = 0;
-    for (i32 i = 0; i < prefix; ++i) {
-        hash = (hash << 8) | (i8)*string++;
-    }
-    count -= prefix;
-    i32 tail = count & 3;
-    count -= tail;
-    for (i32 i = 0; i < count; i += 4) {
-        hash = (hash & 0x80000000) ? (hash << 1) | 1 : hash << 1;
-        hash ^= *(const u32 *)string;
-        string += 4;
-    }
-    if (tail) {
-        u32 value = 0;
-        for (i32 i = 0; i < tail; ++i) {
-            value = (value << 8) | (i8)*string++;
-        }
-        hash = ((hash & 0x80000000) ? (hash << 1) | 1 : hash << 1) ^ value;
-    }
-    return hash;
-}
-
-extern "C" void PcControlFontScale(VUFNT *font, f32 width, f32 height, f32 *sx, f32 *sy) {
-    if (!font) {
-        font = system_qfont;
-    }
-    if (!font) {
-        return;
-    }
-    u16 glyph = NuQFntEncodeUnicodeChar(font, 'M');
-    if (glyph != 0xffff) {
-        *sx = (f32)(width * 7.0 / font->glyphs[glyph].width);
-        *sy = (f32)(height * 18.0 / font->height);
-    } else {
-        f32 scale = (f32)(height * 18.0 / font->height);
-        *sy = scale;
-        *sx = scale / height;
-    }
-}
-
-void PC_CONTROL_SCREEN::QueueText(char *string, f32 x, f32 y, f32 z, i32 alignment, f32 sx, f32 sy, u32 colour, f32 brightness, f32 wrap,
-                                  u32 key) {
-    char decoded[0x400];
-    if (!string || !*string) {
-        return;
-    }
-    TextDecode(string, (u8 *)decoded);
-    if (!key) {
-        key = HashString(decoded);
-        key = PcInputMixConfigurationHash(key, *(i32 *)&x);
-        key = PcInputMixConfigurationHash(key, *(i32 *)&y);
-    }
-    i32 index;
-    for (index = 0; index < 12; ++index) {
-        if (text[index].key == key) {
-            break;
-        }
-    }
-    if (index == 12) {
-        for (index = 0; index < 12; ++index) {
-            if (!text[index].key) {
-                text[index].fade = 0;
-                text[index].key = key;
-                break;
-            }
-        }
-        if (index == 12) {
-            return;
-        }
-    }
-    NuStrCpy(text[index].text, decoded);
-    text[index].colour = ScaleColour(brightness, 1.0f, colour);
-    text[index].x = x;
-    text[index].y = y;
-    text[index].z = z;
-    text[index].alignment = (i8)alignment;
-    text[index].refreshed = 1;
-    text[index].x_scale = sx;
-    text[index].y_scale = sy;
-    text[index].wrap_width = wrap;
-}
-
 extern "C" {
     // .data virtual tail (BSS); initial bits zero.
     f32 PcControlBaselineAdjust = 0.0f;
@@ -1132,113 +1177,6 @@ void PC_CONTROL_SCREEN::DrawQueuedText(f32 delta) {
             DrawText(entry->text, x, y, 0.0f, alignment, sx, sy, colour, 1, 0.0f);
         }
     }
-}
-
-void PC_CONTROL_SCREEN::DrawDeadzone(f32 x, f32 y, f32 z, f32 width, f32 height, f32 brightness, f32 alpha, f32 deadzone_value) {
-    u32 colour = ScaleAlpha(alpha * opacity, 0x40c88080);
-    y = (f32)(-y - 0.05999999865889549);
-    NuPrim2DBegin(13, 5, material);
-    PcControlPrimColour(colour);
-    NuPrim2DAddXYZ(x - width, y - height, z);
-    PcControlPrimColour(colour);
-    NuPrim2DAddXYZ(x - width, y + height, z);
-    PcControlPrimColour(colour);
-    NuPrim2DAddXYZ(x + width, y - height, z);
-    PcControlPrimColour(colour);
-    NuPrim2DAddXYZ(x + width, y + height, z);
-    NuPrim2DEnd();
-    f32 step = (f32)(width / 20.0);
-    f32 half_height = (f32)(height * 0.5);
-    f32 offset = 0.0f;
-    i32 a = (i32)(alpha * 96.0);
-    NuPrim2DBegin(14, 5, material);
-    colour = ScaleAlpha(opacity, (a << 24) | 0xc8c8c8);
-    PcControlPrimColour(colour);
-    NuPrim2DAddXYZ(x - width, y, z);
-    PcControlPrimColour(colour);
-    NuPrim2DAddXYZ(x + width, y, z);
-    u32 major = ScaleAlpha(opacity, (a << 24) | 0xffc864);
-    u32 minor = ScaleAlpha(opacity, (a << 24) | 0xff9678);
-    height = (f32)(height * 0.800000011920929);
-    for (i32 i = 0; i < 20; ++i) {
-        f32 tick = height;
-        colour = major;
-        if (i & 3) {
-            tick = half_height;
-            colour = minor;
-        }
-        PcControlPrimColour(colour);
-        NuPrim2DAddXYZ(x + offset, y + tick, z);
-        PcControlPrimColour(colour);
-        NuPrim2DAddXYZ(x + offset, y - tick, z);
-        PcControlPrimColour(colour);
-        NuPrim2DAddXYZ(x - offset, y + tick, z);
-        PcControlPrimColour(colour);
-        NuPrim2DAddXYZ(x - offset, y - tick, z);
-        offset += step;
-    }
-    NuPrim2DEnd();
-    offset = (f32)(width * deadzone_value / 100.0);
-    colour = ScaleColour(brightness, opacity, 0x400000c8);
-    NuPrim2DBegin(13, 5, material);
-    PcControlPrimColour(colour);
-    NuPrim2DAddXYZ(x - offset, y - half_height, z);
-    PcControlPrimColour(colour);
-    NuPrim2DAddXYZ(x - offset, y + half_height, z);
-    PcControlPrimColour(colour);
-    NuPrim2DAddXYZ(x + offset, y - half_height, z);
-    PcControlPrimColour(colour);
-    NuPrim2DAddXYZ(x + offset, y + half_height, z);
-    NuPrim2DEnd();
-}
-
-void PC_CONTROL_SCREEN::DrawBarMeter(f32 x, f32 y, f32 z, f32 width, f32 height, f32 brightness, f32 bars, f32 level) {
-    f32 base = height * NuQFntHalfScale;
-    u32 colour = ScaleAlpha(opacity * brightness, 0x40c88080);
-    y = (f32)(-y - 0.05999999865889549);
-    NuPrim2DBegin(13, 5, material);
-    PcControlPrimColour(colour);
-    NuPrim2DAddXYZ(x - width, y - base, z);
-    PcControlPrimColour(colour);
-    NuPrim2DAddXYZ(x - width, y + base, z);
-    PcControlPrimColour(colour);
-    NuPrim2DAddXYZ(x + width, y - height, z);
-    PcControlPrimColour(colour);
-    NuPrim2DAddXYZ(x + width, y + height, z);
-    NuPrim2DEnd();
-    i32 i = 0;
-    f32 step = (width + width) / bars;
-    f32 rise = (f32)(height - base) / bars;
-    f32 left = x - width;
-    step += 0.20000000298023224 * step / bars;
-    i32 count = level;
-    for (; i < count; ++i) {
-        colour = ScaleColour((i * 0.05000000074505806 + brightness), opacity, 0x804040c8);
-        NuPrim2DBegin(13, 5, material);
-        PcControlPrimColour(colour);
-        NuPrim2DAddXYZ(left, y - base, z);
-        PcControlPrimColour(colour);
-        NuPrim2DAddXYZ(left, y + base, z);
-        PcControlPrimColour(colour);
-        f32 right = left + step * 0.800000011920929;
-        f32 top = base + rise * 0.800000011920929;
-        NuPrim2DAddXYZ(right, y - top, z);
-        PcControlPrimColour(colour);
-        NuPrim2DAddXYZ(right, y + top, z);
-        NuPrim2DEnd();
-        base += rise;
-        left += step;
-    }
-}
-
-static void ControlSetupPushCoordinateSystem(i32 system) {
-    ++NuPrimCSPos;
-    NuPrimSetCoordinateSystem(system);
-}
-
-static void ControlSetupPopCoordinateSystem(void) {
-    --NuPrimCSPos;
-    NuPrimSetCoordinateSystem(NuPrimCoordSystemStack[NuPrimCSPos]);
 }
 
 void PC_CONTROL_SCREEN::Draw(void) {
@@ -1520,4 +1458,67 @@ void PC_CONTROL_SCREEN::Draw(void) {
     NuQFntPopPrintMode();
     TextScaleX = old_x;
     TextScaleY = old_y;
+}
+
+extern "C" i32 PcControlUpdate(FRAME_PAD *first, FRAME_PAD *second, f32 elapsed) {
+    return PcControlScreen.Update(first, second, elapsed);
+}
+
+extern "C" void PcControlDraw(void) {
+    PcControlScreen.Draw();
+}
+
+void PC_CONTROL_SCREEN::Initialize(i32 count, i32 player, i32 resolve_bank, u8 is_drop_in) {
+    if (!initialized || active) {
+        return;
+    }
+    if (count <= 0) {
+        player_count = 2;
+    } else {
+        player_count = count;
+    }
+    if (player >= 0) {
+        selected_player = player;
+    }
+    drop_in = is_drop_in;
+    if (drop_in && player_count == 1 && saved_ports[1] >= 0) {
+        player_count = 2;
+    }
+    active = 1;
+    missing_binding = 0;
+    phase = PC_CONTROL_FADE_IN;
+    for (i32 i = 0; i < 4; ++i) {
+        ports[i] = -1;
+        original_ports[i] = -1;
+    }
+    for (i32 i = 0; i < player_count; ++i) {
+        ports[i] = NuPadGetPort(i);
+        original_ports[i] = ports[i];
+        if (ports[i] == -1) {
+            ports[i] = saved_ports[i];
+        } else {
+            PcInputCopyBindings(ports[i], 1, i);
+            deadzone[i] = (f32)NuPadGetDeadzoneByPortPS(ports[i]);
+            if (PcInput_PortIsKeyboard(ports[i])) {
+                keyboard_deadzone = (f32)PcInputAlternateDeadzone(ports[i]);
+            }
+        }
+    }
+    config_hash = HashConfiguration();
+    RefreshItems();
+    for (i32 i = 0; i < 12; ++i) {
+        text[i].key = 0;
+    }
+    PcInputSuppressKeyOne(1);
+    if (resolve_bank >= 0) {
+        PcInputResolveAuxiliaryConflicts(resolve_bank, player_count);
+    }
+    missing_binding = HasMissingBindings();
+    release_reset = 3;
+    release_frames = 3;
+    PcInputResetMouseMotion();
+}
+
+extern "C" void PcControlInitialize(i32 players, i32 player, i32 resolve_bank, u8 drop_in) {
+    PcControlScreen.Initialize(players, player, resolve_bank, drop_in);
 }

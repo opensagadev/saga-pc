@@ -65,8 +65,6 @@
 #include "legoapi/items/collect/minikits.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" void LegoapiStatusNuError(void) {
 }
 
@@ -86,6 +84,9 @@ extern "C" {
         return 0.0f;
     }
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static void StatusMiniKitRotateX(NUMTX *m, i32 a) {
     f32 cosx = NuTrigTable[(((i32)((u32)a + 0x4000u)) >> 1) & 0x7fff];

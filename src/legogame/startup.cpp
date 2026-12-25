@@ -94,6 +94,7 @@
 #include "legoapi/world/areas.h"
 #include "nu2api/nucore/nuvuvec.h"
 
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" void fun_004c9a30(void) {
@@ -429,7 +430,7 @@ extern "C" {
             {const_cast<char *>("millenniumfalcon"), &id_MILLENNIUMFALCON},
             {const_cast<char *>("speederbikesnow"), &id_SPEEDERBIKESNOW},
             {const_cast<char *>("Kaadu"), &id_KAADU},
-            {const_cast<char *>(AreaFixUpName_Gungan), &id_GUNGAN},
+            {const_cast<char *>("Gungan"), &id_GUNGAN},
             {const_cast<char *>("Falumpaset"), &id_FALUMPASET},
             {const_cast<char *>("Stap"), &id_STAP},
             {const_cast<char *>("Stap2"), &id_STAP2},

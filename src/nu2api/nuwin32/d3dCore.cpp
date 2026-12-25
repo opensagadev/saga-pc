@@ -47,8 +47,6 @@
 #include <stdlib.h>
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" HRESULT PCDeviceTestCooperativeLevel();
 
 struct PC_GRAPHICS_CLIP_VERTEX { // size 0x14
@@ -65,6 +63,12 @@ struct PC_GRAPHICS_SCREEN_VERTEX { // size 0x10
     f32 u;                         // 0x8
     f32 v;                         // 0xc
 };
+
+extern "C" void D3dCoreNuError(void) {
+}
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 i32 PC_WINDOW_OPTIONS::GetDeviceWidth() {
     return device_width;
@@ -114,14 +118,8 @@ i32 PC_DEVICE_BACKEND::GetDeviceType() {
     return caps.device_type;
 }
 
-extern "C" void D3dCoreNuError(void) {
-}
-
 extern "C" i32 PcDeviceGetHardwareVertexProcessing(void) {
     return PCDeviceHardwareVertexProcessingPC;
-}
-
-extern "C" void fun_006e2160(void) {
 }
 
 extern "C" void fun_006e1920(void) {
@@ -397,6 +395,9 @@ u16 PC_DEVICE_BACKEND::GetSimultaneousRenderTargets() {
         return caps.simultaneous_render_targets;
     }
     return 1;
+}
+
+extern "C" void fun_006e2160(void) {
 }
 
 void PC_DEVICE_BACKEND::ReleaseDefaultPoolResources() {

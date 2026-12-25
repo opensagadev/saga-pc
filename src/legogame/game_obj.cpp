@@ -108,8 +108,6 @@
 #include "legoapi/actions/movement/carrying.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" void GameObjNuError(void) {
 }
 
@@ -133,6 +131,9 @@ static f32 GameObjFdiv(f32 a, f32 b) {
     }
     return a / b;
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static void CreatureCrate_Stop(PART *part) {
     GAMEOBJECT *object = part->owner;

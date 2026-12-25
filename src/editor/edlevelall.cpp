@@ -44,8 +44,6 @@
 #include <stdio.h>
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 /* Level editor. The unit is C++ and also holds the EdDraw primitives. */
 
 /* A bump allocator over a variptr range; blocks are 16-byte aligned and
@@ -460,27 +458,7 @@ PropertyMenuMetrics menu_startmetrics = {20, 5, 200, 400};
 
 /* EdDraw: the editor's debug primitives. C linkage, as the C units that call
  * them declare them. */
-extern "C" {
-
-    static void EdDrawSetVertexColour(i32 colour) {
-        i32 converted;
-        if (NuPrimNeedsOverbrightening != 0) {
-            converted = ((colour >> 16) & 0xff) + ((colour & 0xff) << 16) + (colour & 0xff00) + (colour & 0xff000000u);
-        } else {
-            converted = ((colour >> 1) & 0x7f00) + ((colour & 0xfe) << 15) + ((colour >> 17) & 0x7f) + (colour & 0xff000000u);
-        }
-        NuPrimStreamBufferPointer->vertex_ptr->colour = converted;
-    }
-
-    /* Appends a vertex position and moves the stream to the next vertex. */
-    static inline void EdDrawAddXYZ(f32 x, f32 y, f32 z) {
-        NuPrimStreamBufferPointer->vertex_ptr->x = x;
-        NuPrimStreamBufferPointer->vertex_ptr->y = y;
-        NuPrimStreamBufferPointer->vertex_ptr->z = z;
-        NuPrimStreamBufferPointer->addr += sizeof(NULGTVERTEX);
-        NuPrimVertexCount++;
-    }
-} /* extern "C" */
+extern "C" {} /* extern "C" */
 
 struct MemBufferAllocator {};
 
@@ -1152,6 +1130,18 @@ EdEnumControl::Item EdEnumControl::YesNoItems[] = {{"Yes", 1}, {"No", 0}, {NULL,
 EdEnumControl::Item OnOffItems[] = {{"On", 1}, {"Off", 0}, {NULL, 0}};
 EdEnumControl::Item OpenClosedItems[] = {{"Open", 1}, {"Closed", 0}, {NULL, 0}};
 
+i32 EdStream::GetMode() {
+    return mode;
+}
+
+i32 EdStream::HasFlags(i32 mask) {
+    return (flags & mask) != 0;
+}
+
+void EdStream::SetMemoryBuffer(MemoryBuffer *buffer) {
+    memory_buffer = buffer;
+}
+
 /* The editor message hooks; the format strings were compiled out, leaving
  * empty variadic bodies. */
 void EdTrace(...) {
@@ -1181,6 +1171,9 @@ static inline void VuVecCopy(VuVec &destination, const VuVec &source) {
     destination.z = source.z;
     destination.w = source.w;
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* VuVec assignment copies the four floats one by one. */
 inline VuVec &VuVec::operator=(const VuVec &other) {
@@ -1275,10 +1268,6 @@ static inline void VuMtxCopy(VuMtx &destination, const VuMtx &source) {
     destination.matrix.m33 = source.matrix.m33;
 }
 
-static inline void VuMtxSetIdentity(VuMtx &matrix) {
-    VuMtxCopy(matrix, *(const VuMtx *)&ANI3_EVAL_IDENTITY_MATRIX);
-}
-
 static inline void VuVecMtxTransform(VuVec &result, VuVec &v, NUMTX *matrix) {
     NuVecMtxTransform(&result.xyz, &v.xyz, matrix);
 }
@@ -1290,6 +1279,41 @@ static inline void VuMtxRotateVec(VuVec &result, const VuVec &v, const VuMtx &ma
     result.z = (v.x * matrix.matrix.m02) + (v.y * matrix.matrix.m12) + (v.z * matrix.matrix.m22);
     result.x = x;
     result.y = y;
+}
+
+/* A scaling matrix with the vector's components on the diagonal. */
+/* Rotates a direction by the transpose of the matrix's 3x3 part. */
+static inline void VuMtxInvRotateVec(VuMtx &matrix, VuVec &v, VuVec &result) {
+    NuVecInvMtxRotate(&result.xyz, &v.xyz, &matrix.matrix);
+}
+
+static inline void VuMtxSetScale(VuMtx &matrix, const VuVec &scale) {
+    f32 value;
+    matrix.matrix.m00 = scale.x;
+    matrix.matrix.m01 = 0.0f;
+    matrix.matrix.m02 = 0.0f;
+    matrix.matrix.m03 = 0.0f;
+    value = scale.y;
+    matrix.matrix.m10 = 0.0f;
+    matrix.matrix.m11 = value;
+    matrix.matrix.m12 = 0.0f;
+    matrix.matrix.m13 = 0.0f;
+    value = scale.z;
+    matrix.matrix.m20 = 0.0f;
+    matrix.matrix.m21 = 0.0f;
+    matrix.matrix.m22 = value;
+    matrix.matrix.m23 = 0.0f;
+    value = scale.w;
+    matrix.matrix.m30 = 0.0f;
+    matrix.matrix.m31 = 0.0f;
+    matrix.matrix.m32 = 0.0f;
+    matrix.matrix.m33 = value;
+}
+
+/* Copies the point into the translation row, then forces its w to 1. */
+static inline void VuMtxSetTranslation(VuMtx &matrix, const VuVec &translation) {
+    matrix.GetRow(3) = translation;
+    matrix.GetRow(3).w = 1.0f;
 }
 
 /* result = a * b over the 3x4 affine part; the result's last column is 0 0 0 1. */
@@ -1389,41 +1413,6 @@ static inline void VuMtxRotateZ(VuMtx &matrix, i32 angle) {
     matrix.matrix.m31 = x3 * sine + matrix.matrix.m31 * cosine;
 }
 
-/* A scaling matrix with the vector's components on the diagonal. */
-/* Rotates a direction by the transpose of the matrix's 3x3 part. */
-static inline void VuMtxInvRotateVec(VuMtx &matrix, VuVec &v, VuVec &result) {
-    NuVecInvMtxRotate(&result.xyz, &v.xyz, &matrix.matrix);
-}
-
-static inline void VuMtxSetScale(VuMtx &matrix, const VuVec &scale) {
-    f32 value;
-    matrix.matrix.m00 = scale.x;
-    matrix.matrix.m01 = 0.0f;
-    matrix.matrix.m02 = 0.0f;
-    matrix.matrix.m03 = 0.0f;
-    value = scale.y;
-    matrix.matrix.m10 = 0.0f;
-    matrix.matrix.m11 = value;
-    matrix.matrix.m12 = 0.0f;
-    matrix.matrix.m13 = 0.0f;
-    value = scale.z;
-    matrix.matrix.m20 = 0.0f;
-    matrix.matrix.m21 = 0.0f;
-    matrix.matrix.m22 = value;
-    matrix.matrix.m23 = 0.0f;
-    value = scale.w;
-    matrix.matrix.m30 = 0.0f;
-    matrix.matrix.m31 = 0.0f;
-    matrix.matrix.m32 = 0.0f;
-    matrix.matrix.m33 = value;
-}
-
-/* Copies the point into the translation row, then forces its w to 1. */
-static inline void VuMtxSetTranslation(VuMtx &matrix, const VuVec &translation) {
-    matrix.GetRow(3) = translation;
-    matrix.GetRow(3).w = 1.0f;
-}
-
 void VuVec::SetOrigin() {
     x = 0.0f;
     y = 0.0f;
@@ -1474,11 +1463,127 @@ inline void VuMtx::SetScale(const VuVec &scale) {
     VuMtxSetScale(*this, scale);
 }
 
+extern "C" void fun_006b8500(void) {
+}
+
+extern "C" {
+    static void EdDrawSetVertexColour(i32 colour) {
+        i32 converted;
+        if (NuPrimNeedsOverbrightening != 0) {
+            converted = ((colour >> 16) & 0xff) + ((colour & 0xff) << 16) + (colour & 0xff00) + (colour & 0xff000000u);
+        } else {
+            converted = ((colour >> 1) & 0x7f00) + ((colour & 0xfe) << 15) + ((colour >> 17) & 0x7f) + (colour & 0xff000000u);
+        }
+        NuPrimStreamBufferPointer->vertex_ptr->colour = converted;
+    }
+}
+
+extern "C" {
+    /* Appends a vertex position and moves the stream to the next vertex. */
+    static inline void EdDrawAddXYZ(f32 x, f32 y, f32 z) {
+        NuPrimStreamBufferPointer->vertex_ptr->x = x;
+        NuPrimStreamBufferPointer->vertex_ptr->y = y;
+        NuPrimStreamBufferPointer->vertex_ptr->z = z;
+        NuPrimStreamBufferPointer->addr += sizeof(NULGTVERTEX);
+        NuPrimVertexCount++;
+    }
+}
+
+/* The pool size EdString::Set allocates: the length rounded up to 32. */
+i32 EdString::RoundedCapacity(i32 size) {
+    return ((size - 1) / 32 + 1) * 32;
+}
+
+VARIPTR *MemoryBuffer::GetPosition() {
+    return position;
+}
+
+VARIPTR *MemoryBuffer::GetEnd() {
+    return end;
+}
+
+u32 MemoryBuffer::GetRemaining() {
+    return remaining;
+}
+
+/* The text after the capacity byte. */
+char *EdString::GetText() {
+    if (data != NULL) {
+        return data + 1;
+    }
+    return NULL;
+}
+
+extern "C" i32 fun_006b8700(i32 first, i32 second) {
+    return second;
+}
+
+void EdVectorControl::GetVal(VuVec &value) {
+    reference->GetMemberData(object, EdType_VuVec, &value, 0);
+}
+
+void EdVectorControl::SetVal(VuVec &value) {
+    reference->SetMemberData(object, EdType_VuVec, &value, 0, NULL);
+}
+
+void EdMatrixControl::GetVal(VuMtx &value) {
+    reference->GetMemberData(object, EdType_VuMtx, &value, 0);
+}
+
+void EdMatrixControl::SetVal(VuMtx &value) {
+    reference->SetMemberData(object, EdType_VuMtx, &value, 0, NULL);
+}
+
+void EdEnumControl::GetVal(i32 &value) {
+    reference->GetMemberData(object, EdType_Int, &value, 0);
+}
+
+void EdEnumControl::SetVal(i32 &value) {
+    reference->SetMemberData(object, EdType_Int, &value, 0, NULL);
+}
+
+void EdBitControl::GetVal(i32 &value) {
+    reference->GetMemberData(object, EdType_Int, &value, 0);
+}
+
+void EdBitControl::SetVal(i32 &value) {
+    reference->SetMemberData(object, EdType_Int, &value, 0, NULL);
+}
+
+void EdColourControl::GetVal(NUVEC &value) {
+    reference->GetMemberData(object, EdType_Colour3, &value, 0);
+}
+
+void EdColourControl::SetVal(NUVEC &value) {
+    reference->SetMemberData(object, EdType_Colour3, &value, 0, NULL);
+}
+
 EdTool::~EdTool() {
 }
 
 char const *EdTool::GetName() {
     return "";
+}
+
+void ClassObject::Assign(EdClass *object_class, void *object_data) {
+    ed_class = object_class;
+    object = object_data;
+}
+
+void ClassObject::ClearObject() {
+    ed_class = NULL;
+    object = NULL;
+}
+
+i32 ClassObject::IsValid() {
+    return object != NULL;
+}
+
+bool ClassObject::IsDifferentObject(ClassObject &other) {
+    if (object != other.object) {
+        return true;
+    }
+    return false;
 }
 
 BaseEditor::~BaseEditor() {
@@ -1574,40 +1679,17 @@ KnotHelper::KnotHelper() {
 EdSubSystem::~EdSubSystem() {
 }
 
-extern "C" void fun_006b8500(void) {
-}
-
-/* The pool size EdString::Set allocates: the length rounded up to 32. */
-i32 EdString::RoundedCapacity(i32 size) {
-    return ((size - 1) / 32 + 1) * 32;
-}
-
-VARIPTR *MemoryBuffer::GetPosition() {
-    return position;
-}
-
-VARIPTR *MemoryBuffer::GetEnd() {
-    return end;
-}
-
-u32 MemoryBuffer::GetRemaining() {
-    return remaining;
-}
-
-/* The text after the capacity byte. */
-char *EdString::GetText() {
-    if (data != NULL) {
-        return data + 1;
-    }
-    return NULL;
-}
-
-extern "C" i32 fun_006b8700(i32 first, i32 second) {
-    return second;
-}
-
 extern "C" i32 fun_006b8f00(i32 first, i32 second) {
     return second;
+}
+
+/* Takes the scene object with the typed name, if there is one. */
+void EdSpecialObjectControl::GetVal(nuhspecial_s &value) {
+    reference->GetMemberData(object, EdType_NuHSpecial, &value, 0);
+}
+
+void EdSpecialObjectControl::SetVal(nuhspecial_s &value) {
+    reference->SetMemberData(object, EdType_NuHSpecial, &value, 0, NULL);
 }
 
 void LevelEditor::SetMultiLoadActive(bool value) {
@@ -1869,6 +1951,9 @@ void ClassEditor::cbEdClassSetView(eduimenu_s *menu, eduiitem_s *item, u32) {
     SetViewMenuHilight(menu);
 }
 
+void EdClassObjectNameControl::Render() {
+}
+
 EdInputContext::EdInputContext() {
 }
 
@@ -1943,9 +2028,6 @@ void EdControl::Process(EdInputContext &) {
 void EdControl::Render() {
 }
 
-void EdClassObjectNameControl::Render() {
-}
-
 EdVectorControl::EdVectorControl() {
 }
 
@@ -1959,14 +2041,6 @@ void EdVectorControl::Destroy() {
     if (components[2] != NULL) {
         components[2]->data_ptr = NULL;
     }
-}
-
-void EdVectorControl::GetVal(VuVec &value) {
-    reference->GetMemberData(object, EdType_VuVec, &value, 0);
-}
-
-void EdVectorControl::SetVal(VuVec &value) {
-    reference->SetMemberData(object, EdType_VuVec, &value, 0, NULL);
 }
 
 /* Stores the edited row back into the member; w is always 1. */
@@ -2037,14 +2111,6 @@ void EdMatrixControl::Destroy() {
     if (components[8] != NULL) {
         components[8]->data_ptr = NULL;
     }
-}
-
-void EdMatrixControl::GetVal(VuMtx &value) {
-    reference->GetMemberData(object, EdType_VuMtx, &value, 0);
-}
-
-void EdMatrixControl::SetVal(VuMtx &value) {
-    reference->SetMemberData(object, EdType_VuMtx, &value, 0, NULL);
 }
 
 /* Rotation rows show degrees; scale rows show each axis row's length. */
@@ -2235,30 +2301,6 @@ EdColourControl::EdColourControl() {
 }
 
 EdColourControl::~EdColourControl() {
-}
-
-void EdEnumControl::GetVal(i32 &value) {
-    reference->GetMemberData(object, EdType_Int, &value, 0);
-}
-
-void EdEnumControl::SetVal(i32 &value) {
-    reference->SetMemberData(object, EdType_Int, &value, 0, NULL);
-}
-
-void EdBitControl::GetVal(i32 &value) {
-    reference->GetMemberData(object, EdType_Int, &value, 0);
-}
-
-void EdBitControl::SetVal(i32 &value) {
-    reference->SetMemberData(object, EdType_Int, &value, 0, NULL);
-}
-
-void EdColourControl::GetVal(NUVEC &value) {
-    reference->GetMemberData(object, EdType_Colour3, &value, 0);
-}
-
-void EdColourControl::SetVal(NUVEC &value) {
-    reference->SetMemberData(object, EdType_Colour3, &value, 0, NULL);
 }
 
 void EdColourControl::Refresh() {
@@ -3548,6 +3590,25 @@ eduimenu_s *GetMenuActiveChild(eduimenu_s *menu) {
     return menu;
 }
 
+PropertyMenuMetrics PropertyTool::ediGetMenuStartMetrics() {
+    return menu_startmetrics;
+}
+
+/* Remembers where the menu is, falling back to 20, 5 off screen. */
+void PropertyTool::ediMenuStoreMetrics(eduimenu_s *menu) {
+    menu_startmetrics.x = menu->x > 0 ? menu->x : 20;
+    menu_startmetrics.y = menu->y > 0 ? menu->y : 5;
+    menu_startmetrics.width = menu->width;
+    menu_startmetrics.height = menu->height;
+}
+
+void PropertyTool::ediMenuRetrieveMetrics(eduimenu_s *menu) {
+    menu->x = menu_startmetrics.x;
+    menu->y = menu_startmetrics.y;
+    menu->width = menu_startmetrics.width;
+    menu->height = menu_startmetrics.height;
+}
+
 void SerialiseVuVec(EdStream &stream, void *data, i32) {
     stream.SerialiseBuffer(data, 4, 3);
 }
@@ -3689,6 +3750,21 @@ void EdRegistry::Flush() {
     type_count = 0;
     class_count = 0;
     object_count = 0;
+}
+
+/* Serialises one object's members as described by its own class. */
+/* Whether a class belongs in the stream: state streams leave out NOT_IN_STATE classes, file streams NOT_IN_FILE
+ * ones. */
+static i32 EdStreamIncludesClass(EdStream &stream, EdClass *object_class) {
+    i32 result = 1;
+    if (stream.flags & EDSTREAM_STATE) {
+        if (object_class->flags & EDREF_ATTR_NOT_IN_STATE) {
+            result = 0;
+        }
+    } else if (object_class->flags & EDREF_ATTR_NOT_IN_FILE) {
+        result = 0;
+    }
+    return result;
 }
 
 i32 EdRegistry::RegisterType(char *name, i32 size, void (*serialise)(EdStream &, void *, i32)) {
@@ -3838,6 +3914,24 @@ void EdRegistry::NotifyReviveObject(void *object, EdClass *object_class, i32 fla
     for (i32 i = 0; i < notifier_count; i++) {
         notifiers[i]->NotifyReviveObject(object, object_class, flags);
     }
+}
+
+/* The same for a member; a file stream also leaves out class members whose class the mapping drops. */
+static i32 EdStreamIncludesMember(EdStream &stream, EdRef *member, i32 *class_mapping) {
+    i32 result = 1;
+    if (stream.flags & EDSTREAM_STATE) {
+        if (member->attributes & EDREF_ATTR_NOT_IN_STATE) {
+            result = 0;
+        }
+    } else {
+        if (member->attributes & EDREF_ATTR_NOT_IN_FILE) {
+            result = 0;
+        }
+        if ((member->attributes & EDREF_ATTR_CLASS) && class_mapping != NULL && class_mapping[member->type_id] == -1) {
+            result = 0;
+        }
+    }
+    return result;
 }
 
 EditorSettings::EditorSettings() {
@@ -4004,6 +4098,89 @@ void SceneObjectHelper::ClearLevel(i32 level) {
 void SceneObjectHelper::PostLoadInitialisation(MemoryBuffer *, MemoryBuffer *) {
 }
 
+/* Copies every plain member from source to destination, recursing into
+ * embedded objects. */
+void EdClass::CopyObject(void *destination, void *source) {
+    for (EdRef *member = members.First(); member != NULL; member = member->Next()) {
+        if (member->attributes & 0x1800000) {
+            continue;
+        }
+        if (member->attributes & EDREF_ATTR_CLASS) {
+            EdClass *member_class = theRegistry.GetClass(member->type_id);
+            void *source_member = member->GetMemberObject(source);
+            void *destination_member = member->GetMemberObject(destination);
+            member_class->CopyObject(destination_member, source_member);
+        } else {
+            u8 data[256];
+            member->GetMemberData(source, member->type_id, data, sizeof(data));
+            member->SetMemberData(destination, member->type_id, data, sizeof(data), NULL);
+        }
+    }
+}
+
+/* Appends a member and folds its attribute flags into the class's. */
+void EdClass::AddType(EdRef *member) {
+    members.InsertAfter(member, NULL);
+    flags |= member->attributes & EDREF_ATTR_CLASS_MEMBER;
+    if (member->attributes & EDREF_ATTR_CLASS) {
+        flags |= theRegistry.GetClass(member->type_id)->flags & EDREF_ATTR_CLASS_MEMBER;
+    }
+}
+
+/* Collects this class and every class-typed member class the stream keeps. */
+i32 EdClass::GetStreamClasses(EdStream &stream, i32 *stream_classes, i32 &count, i32 capacity) {
+    i32 result = 0;
+    if (count < capacity) {
+        stream_classes[count] = theRegistry.GetClassId(this);
+        count++;
+    }
+    for (EdRef *member = members.First(); member != NULL; member = member->Next()) {
+        if (!(member->attributes & EDREF_ATTR_CLASS)) {
+            continue;
+        }
+        if (!EdStreamIncludesMember(stream, member, NULL)) {
+            continue;
+        }
+        theRegistry.GetClass(member->type_id)->GetStreamClasses(stream, stream_classes, count, capacity);
+        result = 1;
+    }
+    return result;
+}
+
+/* Finds the first member carrying any of the attributes, descending into
+ * class-typed members when recursive. */
+i32 EdClass::FindMember(EdMember *result, void *object, i32 attributes, i32 recursive) {
+    EdRef *member;
+    for (member = members.First(); member != NULL; member = member->Next()) {
+        if (member->attributes & EDREF_ATTR_CLASS) {
+            if (recursive) {
+                EdClass *member_class;
+                void *member_object;
+                i32 id = member->type_id;
+                if (id >= 0 && id < theRegistry.class_count) {
+                    member_class = &theRegistry.classes[id];
+                } else {
+                    member_class = NULL;
+                }
+                member_object = member->GetMemberObject(object);
+                if (member_class->FindMember(result, member_object, attributes, 1)) {
+                    return 1;
+                }
+            }
+        } else if (member->attributes & attributes) {
+            result->object = object;
+            result->reference = member;
+            return 1;
+        }
+    }
+    return 0;
+}
+
+void EditorSettings::Serialise(EdStream &stream) {
+    stream.SerialiseBuffer(&cursor_radius, sizeof(cursor_radius), 1);
+    stream.SerialiseBuffer(&snap_terrain, sizeof(snap_terrain), 1);
+}
+
 SpecialObject::SpecialObject() {
     NuSpecialClear(&special);
 }
@@ -4056,6 +4233,8 @@ void SceneObject::operator delete(void *memory) {
 SceneObject::~SceneObject() {
 }
 
+static inline void VuMtxSetIdentity(VuMtx &matrix);
+
 SceneInstance::SceneInstance() {
     scene_id = (i16)theSceneObjectHelper.scene_id;
     editor_owned = 1;
@@ -4074,9 +4253,6 @@ const char *SceneInstance::GetName() const {
 
 void SceneInstance::SetName(const char *value) {
     name.Set(value);
-}
-
-SceneInstanceList::SceneInstanceList() {
 }
 
 void SceneObjectHelper::Flush() {
@@ -4236,15 +4412,6 @@ void EdSpecialObjectControl::operator delete(void *memory) {
 }
 
 EdSpecialObjectControl::~EdSpecialObjectControl() {
-}
-
-/* Takes the scene object with the typed name, if there is one. */
-void EdSpecialObjectControl::GetVal(nuhspecial_s &value) {
-    reference->GetMemberData(object, EdType_NuHSpecial, &value, 0);
-}
-
-void EdSpecialObjectControl::SetVal(nuhspecial_s &value) {
-    reference->SetMemberData(object, EdType_NuHSpecial, &value, 0, NULL);
 }
 
 void EdSpecialObjectControl::cbChanged(eduimenu_s *, eduiitem_s *item, u32) {
@@ -4450,6 +4617,12 @@ void DrawBezierLine(VuVec &start, VuVec &start_control, VuVec &end, VuVec &end_c
     EdDrawLineSegment(&start.xyz, &end.xyz, colour);
 }
 
+void SplinePointBlock::Draw() {
+    for (i32 index = 0; index < point_count; index++) {
+        EdDrawLineCross(&points[index].xyz, 0.5f, -1);
+    }
+}
+
 void SplineHelper::ClearLevel(i32 level) {
     if (level == -1) {
         return;
@@ -4496,18 +4669,6 @@ EdStream::EdStream() {
     mode = 0;
     swap_endianness = 0;
     flags = 0;
-}
-
-i32 EdStream::GetMode() {
-    return mode;
-}
-
-i32 EdStream::HasFlags(i32 mask) {
-    return (flags & mask) != 0;
-}
-
-void EdStream::SetMemoryBuffer(MemoryBuffer *buffer) {
-    memory_buffer = buffer;
 }
 
 EdStream::EdStream(MemoryBuffer *buffer) {
@@ -4597,6 +4758,23 @@ i32 EdFileOutputStream::SerialiseBuffer(void *data, i32 size, i32 count) {
         }
     }
     return result;
+}
+
+/* Editor terrain hooks: the PC build only keeps the shadow query. */
+void EdTerrInit(void *, void *) {
+}
+
+/* The height is left unset while shadows are disabled. */
+f32 EdTerrShadow(NUVEC *position, f32 height_above, f32 height_below, i32 terrain_mask) {
+    f32 height;
+    if (edterr_shadow_disabled == 0) {
+        height = NewShadow(position, height_above, height_below, terrain_mask);
+    }
+    return height;
+}
+
+i32 EdTerrRay(VuVec &, VuVec &) {
+    return 0;
 }
 
 /* Distance from point to the segment origin..origin+direction; optionally
@@ -4735,26 +4913,6 @@ i32 LineToSphereIntersection(VuVec &origin, VuVec &direction, VuVec &center, f32
     return 1;
 }
 
-SplineKnotList::SplineKnotList() {
-}
-
-/* Copies the position of the index-th knot. */
-i32 SplineKnotList::GetPoint(i32 index, VuVec &point) {
-    SplineKnot *knot = first;
-    while (index != 0) {
-        if (knot == NULL) {
-            return 0;
-        }
-        index--;
-        knot = knot->Next();
-    }
-    if (knot != NULL) {
-        point = knot->position;
-        return 1;
-    }
-    return 0;
-}
-
 i32 EdStream::SerialiseInt32(i32 &value) {
     return SerialiseBuffer(&value, 4, 1);
 }
@@ -4763,8 +4921,41 @@ i32 EdStream::SerialiseByte(u8 &value) {
     return SerialiseBuffer(&value, 1, 1);
 }
 
+static inline void VuMtxSetIdentity(VuMtx &matrix) {
+    VuMtxCopy(matrix, *(const VuMtx *)&ANI3_EVAL_IDENTITY_MATRIX);
+}
+
 EdInputStream::EdInputStream(MemoryBuffer *buffer, MemoryBuffer *secondary) : EdStream(buffer, secondary) {
     mode = 1;
+}
+
+EdRef::EdRef(char *type_name, char *member_name, i32 offset, i32 member_size, i32 member_attributes, EdControl *member_control, i32 group) {
+    char direct_type[32];
+    i32 length;
+    attributes = 0;
+    length = NuStrLen(type_name);
+    if (length > 0 && type_name[length - 1] == '*') {
+        NuStrCpy(direct_type, type_name);
+        attributes |= EDREF_ATTR_POINTER;
+        direct_type[length - 1] = '\0';
+        type_name = direct_type;
+    }
+    type_id = theRegistry.GetTypeId(type_name);
+    if (type_id >= 0) {
+        EdType *type = theRegistry.GetType(type_id);
+        if (type->size < 0 && member_size <= 0) {
+            EdTrace(type->name);
+        }
+    } else {
+        type_id = theRegistry.GetClassId(type_name);
+        attributes |= EDREF_ATTR_CLASS;
+    }
+    name = member_name;
+    member_offset = offset;
+    size = member_size;
+    attributes |= member_attributes;
+    control = member_control;
+    replication_group = group;
 }
 
 i32 EdMember::GetAttributeValue(i32 attribute, i32 requested_type, void *data, i32 data_size) {
@@ -4799,12 +4990,18 @@ void Placeable::SetParams(const char *value) {
     params.Set(value);
 }
 
+SplinePointList::SplinePointList() {
+}
+
 SplinePointList::~SplinePointList() {
     SplinePointBlock *block;
     while ((block = First()) != NULL) {
         Remove(block);
         delete block;
     }
+}
+
+SplineKnotList::SplineKnotList() {
 }
 
 SplineKnotList::~SplineKnotList() {
@@ -4816,6 +5013,15 @@ SplineKnotList::~SplineKnotList() {
 }
 
 SplineObject::~SplineObject() {
+}
+
+SplineObjectList::SplineObjectList() {
+}
+
+SceneInstanceList::SceneInstanceList() {
+}
+
+EdSubSystemList::EdSubSystemList() {
 }
 
 /* Appends the tool to the class editor's tool list. */
@@ -4861,6 +5067,9 @@ void ClassEditor::UpdateClassFilter(EdInputContext &input) {
             class_filter = ~class_filter;
         }
     }
+}
+
+ClassObjectListEntry::ClassObjectListEntry() {
 }
 
 /* The scene toggles sit just above the clicked item, one per active scene
@@ -5719,6 +5928,15 @@ void PropertyTool::SelectAttr(i32 selected) {
     }
 }
 
+void PropertyTool::SetMenuControl(eduimenu_s *menu, EdControl *control) {
+    for (PropertyMenu *property_menu = menus.First(); property_menu != NULL; property_menu = property_menu->next) {
+        if (property_menu->menu == menu) {
+            property_menu->control = control;
+            return;
+        }
+    }
+}
+
 void PropertyTool::AddPropertyMenuItems(eduimenu_s *menu, EdClass *ed_class, void *object, eduiitem_s *parent) {
     for (EdRef *member = ed_class->members.First(); member != NULL; member = member->Next()) {
         if (member->attributes & EDREF_ATTR_CLASS) {
@@ -5746,38 +5964,6 @@ void PropertyTool::AddPropertyMenuItems(eduimenu_s *menu, EdClass *ed_class, voi
             }
         }
     }
-}
-
-void PropertyTool::SetMenuControl(eduimenu_s *menu, EdControl *control) {
-    for (PropertyMenu *property_menu = menus.First(); property_menu != NULL; property_menu = property_menu->next) {
-        if (property_menu->menu == menu) {
-            property_menu->control = control;
-            return;
-        }
-    }
-}
-
-bool PropertyTool::HasActiveMenu() {
-    return menus.First() ? true : false;
-}
-
-PropertyMenuMetrics PropertyTool::ediGetMenuStartMetrics() {
-    return menu_startmetrics;
-}
-
-/* Remembers where the menu is, falling back to 20, 5 off screen. */
-void PropertyTool::ediMenuStoreMetrics(eduimenu_s *menu) {
-    menu_startmetrics.x = menu->x > 0 ? menu->x : 20;
-    menu_startmetrics.y = menu->y > 0 ? menu->y : 5;
-    menu_startmetrics.width = menu->width;
-    menu_startmetrics.height = menu->height;
-}
-
-void PropertyTool::ediMenuRetrieveMetrics(eduimenu_s *menu) {
-    menu->x = menu_startmetrics.x;
-    menu->y = menu_startmetrics.y;
-    menu->width = menu_startmetrics.width;
-    menu->height = menu_startmetrics.height;
 }
 
 /* Places a new menu right of the others, wrapping back to the left edge. */
@@ -5864,6 +6050,10 @@ i32 PropertyTool::ProcessControls(EdInputContext &input) {
     return 0;
 }
 
+bool PropertyTool::HasActiveMenu() {
+    return menus.First() ? true : false;
+}
+
 void SerialiseChar(EdStream &stream, void *data, i32) {
     stream.SerialiseBuffer(data, 1, 1);
 }
@@ -5878,35 +6068,6 @@ void SerialiseInt(EdStream &stream, void *data, i32) {
 
 void SerialiseFloat(EdStream &stream, void *data, i32) {
     stream.SerialiseBuffer(data, 4, 1);
-}
-
-EdRef::EdRef(char *type_name, char *member_name, i32 offset, i32 member_size, i32 member_attributes, EdControl *member_control, i32 group) {
-    char direct_type[32];
-    i32 length;
-    attributes = 0;
-    length = NuStrLen(type_name);
-    if (length > 0 && type_name[length - 1] == '*') {
-        NuStrCpy(direct_type, type_name);
-        attributes |= EDREF_ATTR_POINTER;
-        direct_type[length - 1] = '\0';
-        type_name = direct_type;
-    }
-    type_id = theRegistry.GetTypeId(type_name);
-    if (type_id >= 0) {
-        EdType *type = theRegistry.GetType(type_id);
-        if (type->size < 0 && member_size <= 0) {
-            EdTrace(type->name);
-        }
-    } else {
-        type_id = theRegistry.GetClassId(type_name);
-        attributes |= EDREF_ATTR_CLASS;
-    }
-    name = member_name;
-    member_offset = offset;
-    size = member_size;
-    attributes |= member_attributes;
-    control = member_control;
-    replication_group = group;
 }
 
 /* Writes (or reads) one member description; version 0 streams carry no
@@ -6031,39 +6192,6 @@ void EdType::Serialise(EdStream &stream) {
     }
 }
 
-/* Serialises one object's members as described by its own class. */
-/* Whether a class belongs in the stream: state streams leave out NOT_IN_STATE classes, file streams NOT_IN_FILE
- * ones. */
-static i32 EdStreamIncludesClass(EdStream &stream, EdClass *object_class) {
-    i32 result = 1;
-    if (stream.flags & EDSTREAM_STATE) {
-        if (object_class->flags & EDREF_ATTR_NOT_IN_STATE) {
-            result = 0;
-        }
-    } else if (object_class->flags & EDREF_ATTR_NOT_IN_FILE) {
-        result = 0;
-    }
-    return result;
-}
-
-/* The same for a member; a file stream also leaves out class members whose class the mapping drops. */
-static i32 EdStreamIncludesMember(EdStream &stream, EdRef *member, i32 *class_mapping) {
-    i32 result = 1;
-    if (stream.flags & EDSTREAM_STATE) {
-        if (member->attributes & EDREF_ATTR_NOT_IN_STATE) {
-            result = 0;
-        }
-    } else {
-        if (member->attributes & EDREF_ATTR_NOT_IN_FILE) {
-            result = 0;
-        }
-        if ((member->attributes & EDREF_ATTR_CLASS) && class_mapping != NULL && class_mapping[member->type_id] == -1) {
-            result = 0;
-        }
-    }
-    return result;
-}
-
 void EdClass::SerialiseObject(EdStream &stream, void *object) {
     if (stream.BeginBlock("Object") == NULL) {
         return;
@@ -6106,55 +6234,6 @@ i32 EdClass::SerialiseObjectHeader(EdStream &stream, void *object) {
     return present;
 }
 
-/* Copies every plain member from source to destination, recursing into
- * embedded objects. */
-void EdClass::CopyObject(void *destination, void *source) {
-    for (EdRef *member = members.First(); member != NULL; member = member->Next()) {
-        if (member->attributes & 0x1800000) {
-            continue;
-        }
-        if (member->attributes & EDREF_ATTR_CLASS) {
-            EdClass *member_class = theRegistry.GetClass(member->type_id);
-            void *source_member = member->GetMemberObject(source);
-            void *destination_member = member->GetMemberObject(destination);
-            member_class->CopyObject(destination_member, source_member);
-        } else {
-            u8 data[256];
-            member->GetMemberData(source, member->type_id, data, sizeof(data));
-            member->SetMemberData(destination, member->type_id, data, sizeof(data), NULL);
-        }
-    }
-}
-
-/* Appends a member and folds its attribute flags into the class's. */
-void EdClass::AddType(EdRef *member) {
-    members.InsertAfter(member, NULL);
-    flags |= member->attributes & EDREF_ATTR_CLASS_MEMBER;
-    if (member->attributes & EDREF_ATTR_CLASS) {
-        flags |= theRegistry.GetClass(member->type_id)->flags & EDREF_ATTR_CLASS_MEMBER;
-    }
-}
-
-/* Collects this class and every class-typed member class the stream keeps. */
-i32 EdClass::GetStreamClasses(EdStream &stream, i32 *stream_classes, i32 &count, i32 capacity) {
-    i32 result = 0;
-    if (count < capacity) {
-        stream_classes[count] = theRegistry.GetClassId(this);
-        count++;
-    }
-    for (EdRef *member = members.First(); member != NULL; member = member->Next()) {
-        if (!(member->attributes & EDREF_ATTR_CLASS)) {
-            continue;
-        }
-        if (!EdStreamIncludesMember(stream, member, NULL)) {
-            continue;
-        }
-        theRegistry.GetClass(member->type_id)->GetStreamClasses(stream, stream_classes, count, capacity);
-        result = 1;
-    }
-    return result;
-}
-
 /* Kept out of line: SerialiseObject calls it. */
 EdRef *EdClass::FindTypeRef(char *member_name, i32 recursive) {
     for (EdRef *member = members.First(); member != NULL; member = member->Next()) {
@@ -6194,40 +6273,6 @@ EdRef *EdClass::FindTypeRef(i32 attributes, i32 recursive) {
     return NULL;
 }
 
-/* Finds the first member carrying any of the attributes, descending into
- * class-typed members when recursive. */
-i32 EdClass::FindMember(EdMember *result, void *object, i32 attributes, i32 recursive) {
-    EdRef *member;
-    for (member = members.First(); member != NULL; member = member->Next()) {
-        if (member->attributes & EDREF_ATTR_CLASS) {
-            if (recursive) {
-                EdClass *member_class;
-                void *member_object;
-                i32 id = member->type_id;
-                if (id >= 0 && id < theRegistry.class_count) {
-                    member_class = &theRegistry.classes[id];
-                } else {
-                    member_class = NULL;
-                }
-                member_object = member->GetMemberObject(object);
-                if (member_class->FindMember(result, member_object, attributes, 1)) {
-                    return 1;
-                }
-            }
-        } else if (member->attributes & attributes) {
-            result->object = object;
-            result->reference = member;
-            return 1;
-        }
-    }
-    return 0;
-}
-
-void EditorSettings::Serialise(EdStream &stream) {
-    stream.SerialiseBuffer(&cursor_radius, sizeof(cursor_radius), 1);
-    stream.SerialiseBuffer(&snap_terrain, sizeof(snap_terrain), 1);
-}
-
 SplinePointBlock::SplinePointBlock() {
     capacity = 16;
     points = (VuVec *)theMemoryManager.AllocPool(capacity * sizeof(VuVec), 1);
@@ -6236,12 +6281,6 @@ SplinePointBlock::SplinePointBlock() {
 SplinePointBlock::SplinePointBlock(i32 requested_capacity) {
     capacity = requested_capacity;
     points = (VuVec *)theMemoryManager.AllocPool(requested_capacity * sizeof(VuVec), 1);
-}
-
-SplinePointList::SplinePointList() {
-}
-
-SplineObjectList::SplineObjectList() {
 }
 
 /* The point count of the last block. */
@@ -6305,16 +6344,27 @@ void SplinePointList::Clear() {
     }
 }
 
-void SplinePointBlock::Draw() {
-    for (i32 index = 0; index < point_count; index++) {
-        EdDrawLineCross(&points[index].xyz, 0.5f, -1);
-    }
-}
-
 void SplinePointList::Draw() {
     for (SplinePointBlock *block = First(); block != NULL; block = block->Next()) {
         block->Draw();
     }
+}
+
+/* Copies the position of the index-th knot. */
+i32 SplineKnotList::GetPoint(i32 index, VuVec &point) {
+    SplineKnot *knot = first;
+    while (index != 0) {
+        if (knot == NULL) {
+            return 0;
+        }
+        index--;
+        knot = knot->Next();
+    }
+    if (knot != NULL) {
+        point = knot->position;
+        return 1;
+    }
+    return 0;
 }
 
 void SplineObject::ReverseKnots() {
@@ -6787,9 +6837,6 @@ void EdFileOutputStream::EndBlock() {
     NuFileSeek(file, end, 0);
 }
 
-EdSubSystemList::EdSubSystemList() {
-}
-
 void EdSystem::RegisterSubSystem(EdSubSystem *subsystem) {
     subsystems.InsertAfter(subsystem, NULL);
 }
@@ -6816,23 +6863,6 @@ void EdSystem::Render() {
     for (EdSubSystem *subsystem = subsystems.First(); subsystem != NULL; subsystem = subsystem->Next()) {
         subsystem->SubRender();
     }
-}
-
-/* Editor terrain hooks: the PC build only keeps the shadow query. */
-void EdTerrInit(void *, void *) {
-}
-
-/* The height is left unset while shadows are disabled. */
-f32 EdTerrShadow(NUVEC *position, f32 height_above, f32 height_below, i32 terrain_mask) {
-    f32 height;
-    if (edterr_shadow_disabled == 0) {
-        height = NewShadow(position, height_above, height_below, terrain_mask);
-    }
-    return height;
-}
-
-i32 EdTerrRay(VuVec &, VuVec &) {
-    return 0;
 }
 
 /* Attribute access through the first member of the class that carries it. */
@@ -6863,30 +6893,6 @@ void *ClassObjectListEntry::operator new(size_t size) {
 
 void ClassObjectListEntry::operator delete(void *memory) {
     theMemoryManager.FreePool(memory, sizeof(ClassObjectListEntry));
-}
-
-ClassObjectListEntry::ClassObjectListEntry() {
-}
-
-void ClassObject::Assign(EdClass *object_class, void *object_data) {
-    ed_class = object_class;
-    object = object_data;
-}
-
-void ClassObject::ClearObject() {
-    ed_class = NULL;
-    object = NULL;
-}
-
-i32 ClassObject::IsValid() {
-    return object != NULL;
-}
-
-bool ClassObject::IsDifferentObject(ClassObject &other) {
-    if (object != other.object) {
-        return true;
-    }
-    return false;
 }
 
 void ClassObject::CopyObject(ClassObject &source) {
@@ -7280,12 +7286,6 @@ void ClassEditor::DestroySelectedObjectsNow() {
     }
 }
 
-void cbCEDeleteConfirmed(eduimenu_s *menu, eduiitem_s *item, u32 buttons) {
-    EdTrace();
-    theClassEditor.DestroySelectedObjectsNow();
-    cbEdLevelDestroyOnSelect(menu, item, buttons);
-}
-
 void ClassEditor::cbDestroyObject(eduimenu_s *, eduiitem_s *item, u32) {
     if (item->data != 0) {
         theClassEditor.DestroySelectedObjectsNow();
@@ -7440,6 +7440,12 @@ void ClassEditor::cbEdClassModeMenu(eduimenu_s *parent, eduiitem_s *item, u32) {
     eduiMenuFitWidth(menu, 5);
     eduiMenuFitOnScreen(menu, 1);
     eduiMenuAttach(parent, menu);
+}
+
+void cbCEDeleteConfirmed(eduimenu_s *menu, eduiitem_s *item, u32 buttons) {
+    EdTrace();
+    theClassEditor.DestroySelectedObjectsNow();
+    cbEdLevelDestroyOnSelect(menu, item, buttons);
 }
 
 void ClassEditor::cbEdClassDeleteObject(eduimenu_s *, eduiitem_s *, u32) {
@@ -9302,20 +9308,6 @@ void EdBitControl::AddMenuItem(eduimenu_s *menu, EdRef *member, void *target) {
     }
 }
 
-void EdClassObjectNameControl::AddMenuItem(eduimenu_s *menu, EdRef *member, void *target) {
-    EdClassObjectNameControl *control = new EdClassObjectNameControl;
-    if (control == NULL) {
-        return;
-    }
-    control->reference = member;
-    control->object = target;
-    char value[128];
-    control->GetVal(value, sizeof(value));
-    control->item = eduiItemPropCreate((u32)control, &EdLevelAttr, EdControl::cbSelected, cbChanged, cbButton, 1, member->name, value);
-    control->item->flags |= 4;
-    eduiMenuAddItem(menu, control->item);
-}
-
 void EdStringControl::AddMenuItem(eduimenu_s *menu, EdRef *member, void *target) {
     EdStringControl *control = new EdStringControl;
     if (control != NULL) {
@@ -9326,19 +9318,6 @@ void EdStringControl::AddMenuItem(eduimenu_s *menu, EdRef *member, void *target)
         control->item = eduiItemPropCreate((u32)control, &EdLevelAttr, cbSelected, cbChanged, cbPress, 1, member->name, value);
         eduiMenuAddItem(menu, control->item);
     }
-}
-
-void PlaceableNameControl::AddMenuItem(eduimenu_s *menu, EdRef *member, void *target) {
-    PlaceableNameControl *control = new PlaceableNameControl;
-    if (control == NULL) {
-        return;
-    }
-    control->reference = member;
-    control->object = target;
-    char value[128];
-    control->GetVal(value, sizeof(value));
-    control->item = eduiItemPropCreate((u32)control, &EdLevelAttr, EdControl::cbSelected, cbChanged, cbButton, 1, member->name, value);
-    eduiMenuAddItem(menu, control->item);
 }
 
 void EdColourControl::AddMenuItem(eduimenu_s *menu, EdRef *member, void *target) {
@@ -9632,6 +9611,19 @@ void LevelEditor::CreateMenu() {
         }
     }
     edLevelActiveMenu = menu;
+}
+
+void PlaceableNameControl::AddMenuItem(eduimenu_s *menu, EdRef *member, void *target) {
+    PlaceableNameControl *control = new PlaceableNameControl;
+    if (control == NULL) {
+        return;
+    }
+    control->reference = member;
+    control->object = target;
+    char value[128];
+    control->GetVal(value, sizeof(value));
+    control->item = eduiItemPropCreate((u32)control, &EdLevelAttr, EdControl::cbSelected, cbChanged, cbButton, 1, member->name, value);
+    eduiMenuAddItem(menu, control->item);
 }
 
 /* Rebuilds the menu list from the class editor's selection, keeping the
@@ -10092,6 +10084,20 @@ void ClassEditor::cbEdClassFileMenu(eduimenu_s *parent, eduiitem_s *item, u32) {
     eduiMenuFitWidth(menu, 5);
     eduiMenuFitOnScreen(menu, 1);
     eduiMenuAttach(parent, menu);
+}
+
+void EdClassObjectNameControl::AddMenuItem(eduimenu_s *menu, EdRef *member, void *target) {
+    EdClassObjectNameControl *control = new EdClassObjectNameControl;
+    if (control == NULL) {
+        return;
+    }
+    control->reference = member;
+    control->object = target;
+    char value[128];
+    control->GetVal(value, sizeof(value));
+    control->item = eduiItemPropCreate((u32)control, &EdLevelAttr, EdControl::cbSelected, cbChanged, cbButton, 1, member->name, value);
+    control->item->flags |= 4;
+    eduiMenuAddItem(menu, control->item);
 }
 
 void CursorTool::Render() {

@@ -16,7 +16,8 @@ The Makefile, CI and `make proof` call most of these.
 - `setup.py`: downloads and verifies the pinned compilers, runtime update, SDK libraries and objdiff. `make setup`.
 - `dependencies.py`: fetches the pinned Ogg/Vorbis sources ([DEPENDENCIES.md](../DEPENDENCIES.md)). `make dependencies`.
 - `cc.py`: runs the VC8 compiler and linker under Wine and builds the import libraries. Called by `make`.
-- `linkorder.py`: prints the objects in retail link order (`config/units.csv`). Called by `make`.
+- `linkorder.py`: prints the objects in retail link order (`config/units.csv`), called by `make`, and measures how much of the
+  linked code stands in the original's order (the layout match, in `match.py --update`).
 - `prune_objects.py`: deletes objects that no current source produces. Called by `make build`.
 - `debug_identity.py`: build identity of the Debug kind, including uncommitted inputs. Called by `make Debug`.
 - `check.py`: project checks without the retail executable; `--objects`, `--format`, `--tidy`. `make check-core`.
@@ -99,5 +100,5 @@ stated.
 
 ## tools/imports/
 
-`*.def` files from which `tools/cc.py` builds the import libraries of `binkw32`, `d3d9`, `d3dx9_35`, `dinput8`,
+`*.def` files from which `tools/cc.py` builds the import libraries of `binkw32`, `d3d9`, `d3dx9_35`,
 `dsound` and `xinput1_3` into `build/lib/imports/`.

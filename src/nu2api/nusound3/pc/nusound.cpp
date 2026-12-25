@@ -23,18 +23,9 @@
 #include <string.h>
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 static i32 PCSoundLoopVoiceCount = 0;
 static i32 PCSoundOneShotVoiceCount = 0;
 extern "C" {
-    /* The sound error report; callers pass a path, an index, an HRESULT or nothing. Its print is compiled out of the shipped build; what is
-     * left stores through a pointer to its own local, which emits nothing but keeps every call. */
-    void PCSoundFailure(...) {
-        i32 length;
-        i32 *out = &length;
-        *out = 0;
-    }
 
     HANDLE PCSoundMixEvent = 0;
     HANDLE PCSoundSampleWorkerHandle = 0;
@@ -74,47 +65,16 @@ extern "C" void PCSoundAlreadyPlayingHook(...) {
 extern "C" void fun_00696aa0(void) {
 }
 
-extern "C" void NuSound3FlushLoops(void) {
+/* The sound error report; callers pass a path, an index, an HRESULT or nothing. Its print is compiled out of the shipped build; what is
+ * left stores through a pointer to its own local, which emits nothing but keeps every call. */
+extern "C" void PCSoundFailure(...) {
+    i32 length;
+    i32 *out = &length;
+    *out = 0;
 }
 
-extern "C" void fun_006987d0(void) {
-}
-
-extern "C" void fun_006987e0(void) {
-}
-
-extern "C" void fun_00698800(void) {
-}
-
-extern "C" void fun_00698810(void) {
-}
-
-extern "C" void NuSound3SetDPL(i32 mode, i32 unused) {
-}
-
-extern "C" void fun_00698850(void) {
-}
-
-extern "C" void fun_00698860(void) {
-}
-
-extern "C" void fun_00698870(void) {
-}
-
-extern "C" void fun_00698880(void) {
-}
-
-extern "C" void fun_00698890(void) {
-}
-
-extern "C" void fun_006988a0(void) {
-}
-
-extern "C" void fun_006988b0(void) {
-}
-
-extern "C" void fun_006988f0(void) {
-}
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" {
     static i32 PCSoundVolumeMultiplier = 0x4000;
@@ -1060,6 +1020,9 @@ extern "C" {
         PCSoundAlreadyPlayingHook();
         return 0;
     }
+
+    void fun_00698620(void) {
+    }
 }
 
 extern "C" i32 fun_00698630(void) {
@@ -1080,6 +1043,12 @@ extern "C" i32 fun_00698660(void) {
 
 extern "C" i32 fun_00698670(void) {
     return 1;
+}
+
+extern "C" void fun_00698680(void) {
+}
+
+extern "C" void fun_00698690(void) {
 }
 
 extern "C" i32 fun_006986a0(void) {
@@ -1124,6 +1093,15 @@ void NuSound3SetRequestTable(u16 *request_bits, i32 short_count) {
     SAGA_SOUND_SETTER_END(request_bits, short_count, PCSoundMixDestination);
 }
 
+extern "C" void fun_00698780(void) {
+}
+
+extern "C" void NuSound3SetSFXPitch(i32 pitch) {
+}
+
+extern "C" void NuSound3FlushLoops(void) {
+}
+
 extern "C" {
 
     void fun_006987b0(void) {
@@ -1134,8 +1112,23 @@ extern "C" {
         PCSoundAlreadyPlayingHook();
     }
 
+    void fun_006987d0(void) {
+    }
+
+    void fun_006987e0(void) {
+    }
+
     void fun_006987f0(void) {
         PCSoundAlreadyPlayingHook();
+    }
+
+    void fun_00698800(void) {
+    }
+
+    void fun_00698810(void) {
+    }
+
+    void NuSound3SetDPL(i32 mode, i32 unused) {
     }
 
     void fun_00698830(void) {
@@ -1144,6 +1137,27 @@ extern "C" {
 
     void fun_00698840(void) {
         PCSoundAlreadyPlayingHook();
+    }
+
+    void fun_00698850(void) {
+    }
+
+    void fun_00698860(void) {
+    }
+
+    void fun_00698870(void) {
+    }
+
+    void fun_00698880(void) {
+    }
+
+    void fun_00698890(void) {
+    }
+
+    void fun_006988a0(void) {
+    }
+
+    void fun_006988b0(void) {
     }
 
     void fun_006988c0(void) {
@@ -1158,6 +1172,9 @@ extern "C" {
     i32 fun_006988e0(void) {
         PCSoundAlreadyPlayingHook();
         return 0;
+    }
+
+    void fun_006988f0(void) {
     }
 
     void NuSound3AddRumble(void *pad, f32 strength, i32 duration, f32 priority, f32 buzz) {
@@ -1194,6 +1211,9 @@ extern "C" {
 
     i32 NuSound3LoadingSfx(void) {
         return NuSound3SfxLoading != 0;
+    }
+
+    void NuSound3CancelCheckStereo(void) {
     }
 }
 
@@ -1440,24 +1460,6 @@ extern "C" void NuSound3SuspendForFocus(void) {
         NuSound3StereoStreams[0]->SuspendForFocus();
         NuSound3StereoStreams[1]->SuspendForFocus();
     }
-}
-
-extern "C" void fun_00698620(void) {
-}
-
-extern "C" void fun_00698680(void) {
-}
-
-extern "C" void fun_00698690(void) {
-}
-
-extern "C" void fun_00698780(void) {
-}
-
-extern "C" void NuSound3SetSFXPitch(i32 pitch) {
-}
-
-extern "C" void NuSound3CancelCheckStereo(void) {
 }
 
 SoundVoiceManagerPC::~SoundVoiceManagerPC() {

@@ -7,6 +7,7 @@
 #include <stdio.h>
 #include "nu2api/nucore/nuvuvec.h"
 
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* PC-only network session manager, never constructed outside this
@@ -106,9 +107,6 @@ void V2SessionManager::RemovePeer(V2Peer *peer, i32 reason) {
     }
 }
 
-extern "C" void V2SessionManagerNuError() {
-}
-
 V2SessionManager::V2SessionManager(const char *session_name) : stats("SessionAll") {
     host_lost = 0;
     slot_mode = 2;
@@ -116,4 +114,7 @@ V2SessionManager::V2SessionManager(const char *session_name) : stats("SessionAll
     mpSessionManager = this;
     NuStrCpy(name, session_name);
     joining = 0;
+}
+
+extern "C" void V2SessionManagerNuError() {
 }

@@ -61,11 +61,13 @@ $(filter $(OBJ_DIR)/nu2api/oggreader.obj $(OBJ_DIR)/nu2api/nustream.obj,$(OBJECT
 D3DX_LIB := build/lib/imports/d3dx9_35.lib
 DSOUND_LIB := build/lib/imports/dsound.lib
 D3D9_LIB := build/lib/imports/d3d9.lib
-DINPUT8_LIB := build/lib/imports/dinput8.lib
 XINPUT_LIB := build/lib/imports/xinput1_3.lib
 BINK_LIB := build/lib/imports/binkw32.lib
-# DirectX SDK static library (DXGetErrorString9A/DXGetErrorDescription9A), fetched with the toolchain.
+# DirectX SDK libraries, fetched with the toolchain. They hold code and data that the original links in: the
+# error texts (DxErr9), the DirectInput data formats (dinput8) and the interface identifiers (dxguid).
 DXERR_LIB := build/tools/dxsdk/Lib/x86/DxErr9.lib
+DINPUT8_LIB := build/tools/dxsdk/Lib/x86/dinput8.lib
+DXGUID_LIB := build/tools/dxsdk/Lib/x86/dxguid.lib
 # Each object compiles against its own compiler's CRT and SDK headers (TOOLCHAIN_DIR is target-specific).
 TOOLCHAIN_DIR := build/tools/msvc8
 CPPFLAGS = /Isrc /Ilib/ogg-vorbis/vorbis /I$(TOOLCHAIN_DIR)/include /I$(TOOLCHAIN_DIR)/PlatformSDK/Include
@@ -90,7 +92,9 @@ map_flag = /MAP:$(patsubst %.exe,%.map,$(1))
 endif
 # Each executable gets its own adjacent PDB, including link-strict.
 pdb_flag = /PDB:$(patsubst %.exe,%.pdb,$(1))
-LDLIBS := user32.lib gdi32.lib winmm.lib ole32.lib oleaut32.lib shell32.lib advapi32.lib $(abspath $(D3D9_LIB)) $(abspath $(D3DX_LIB)) $(abspath $(DSOUND_LIB)) $(abspath $(DINPUT8_LIB)) $(abspath $(XINPUT_LIB)) $(abspath $(BINK_LIB)) $(abspath $(DXERR_LIB))
+# The import thunks at the end of the original's code stand in this order: the engine's libraries, then the
+# Visual Studio defaults.
+LDLIBS := $(abspath $(D3DX_LIB)) $(abspath $(D3D9_LIB)) winmm.lib $(abspath $(DSOUND_LIB)) $(abspath $(DINPUT8_LIB)) $(abspath $(DXGUID_LIB)) $(abspath $(BINK_LIB)) $(abspath $(XINPUT_LIB)) kernel32.lib user32.lib gdi32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib $(abspath $(DXERR_LIB))
 
 .DEFAULT_GOAL := build
 .DELETE_ON_ERROR:
@@ -112,11 +116,11 @@ run: $(EXE)
 	cd res && WINEPREFIX="$(CURDIR)/build/tools/wine" WINEDEBUG=-all WINEDLLOVERRIDES="winemenubuilder.exe=d" wine ../$(EXE)
 
 # Directory dependencies also relink when a source is removed from the input list.
-$(EXE): $(DEBUG_CAPTURE_HELPER) $(OBJECTS) $(DIAGNOSTIC_OBJECTS) $(D3DX_LIB) $(DSOUND_LIB) $(D3D9_LIB) $(DINPUT8_LIB) $(XINPUT_LIB) $(BINK_LIB) $(DXERR_LIB) $(SOURCE_DIRS) config/ogg-vorbis.json tools/dependencies.py config/toolchain.json Makefile tools/cc.py tools/lib.py tools/linkorder.py config/units.csv
+$(EXE): $(DEBUG_CAPTURE_HELPER) $(OBJECTS) $(DIAGNOSTIC_OBJECTS) $(D3DX_LIB) $(DSOUND_LIB) $(D3D9_LIB) $(DINPUT8_LIB) $(XINPUT_LIB) $(BINK_LIB) $(DXERR_LIB) $(DXGUID_LIB) $(SOURCE_DIRS) config/ogg-vorbis.json tools/dependencies.py config/toolchain.json Makefile tools/cc.py tools/lib.py tools/linkorder.py config/units.csv
 	$(PYTHON) tools/cc.py $(LINK_OPTIONS) --link --allow-unresolved $@ $$($(PYTHON) tools/linkorder.py $(OBJECTS)) $(DIAGNOSTIC_OBJECTS) -- $(LDFLAGS) $(call map_flag,$@) $(call pdb_flag,$@) $(LDLIBS)
 
 # The complete link: every referenced function must be implemented.
-link-strict: $(DEBUG_STRICT_CAPTURE_HELPER) $(OBJECTS) $(DIAGNOSTIC_OBJECTS) $(D3DX_LIB) $(DSOUND_LIB) $(D3D9_LIB) $(DINPUT8_LIB) $(XINPUT_LIB) $(BINK_LIB) $(DXERR_LIB)
+link-strict: $(DEBUG_STRICT_CAPTURE_HELPER) $(OBJECTS) $(DIAGNOSTIC_OBJECTS) $(D3DX_LIB) $(DSOUND_LIB) $(D3D9_LIB) $(DINPUT8_LIB) $(XINPUT_LIB) $(BINK_LIB) $(DXERR_LIB) $(DXGUID_LIB)
 	$(PYTHON) tools/cc.py $(LINK_OPTIONS) --link $(STRICT_EXE) $$($(PYTHON) tools/linkorder.py $(OBJECTS)) $(DIAGNOSTIC_OBJECTS) -- $(LDFLAGS) $(call map_flag,$(STRICT_EXE)) $(call pdb_flag,$(STRICT_EXE)) $(LDLIBS)
 
 # Debug support contains diagnostics only and never enters Matching objects.
@@ -136,9 +140,6 @@ $(D3D9_LIB): tools/imports/d3d9.def tools/cc.py Makefile
 
 $(BINK_LIB): tools/imports/binkw32.def tools/cc.py Makefile
 	$(PYTHON) tools/cc.py --implib --decorated-exports $@ $<
-
-$(DINPUT8_LIB): tools/imports/dinput8.def tools/cc.py Makefile
-	$(PYTHON) tools/cc.py --implib $@ $<
 
 $(XINPUT_LIB): tools/imports/xinput1_3.def tools/cc.py Makefile
 	$(PYTHON) tools/cc.py --implib $@ $<
@@ -231,7 +232,7 @@ proof:
 stats:
 	@$(PYTHON) tools/scan/budget.py --stats
 
-match: check-objects
+match: link check-objects
 	$(PYTHON) tools/match.py --update
 
 diff: check-objects

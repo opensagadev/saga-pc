@@ -55,6 +55,7 @@
 #include "legoapi/world/levels/episodeV.h"
 #include "nu2api/nucore/nuvuvec.h"
 
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 typedef struct batman_prepare_s {      // size 0x8

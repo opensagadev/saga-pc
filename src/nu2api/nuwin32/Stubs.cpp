@@ -42,8 +42,6 @@
 #include "nu2api/nucore/nupad.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" void fun_006de680(void) {
 }
 
@@ -52,6 +50,9 @@ extern "C" void fun_006de690(void) {
 
 extern "C" void StubsNuError(void) {
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 void NuPadSetDeviceMotors(FRAME_PAD *pad, i32 motor0, i32 motor1) {
 }

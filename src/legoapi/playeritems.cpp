@@ -7,6 +7,7 @@
 #include <string.h>
 #include "nu2api/nucore/nuvuvec.h"
 
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static PLAYER_ITEM_TYPE_RESET *PlayerItemType = 0;

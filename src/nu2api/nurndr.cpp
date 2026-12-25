@@ -28,6 +28,9 @@
 
 #include <string.h>
 #include <float.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_SET()
 
 u32 nudlist_field_fe4 = 0;
 i32 DisplaySceneRenderDisabled = 0;

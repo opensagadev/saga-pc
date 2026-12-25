@@ -19,9 +19,27 @@
 #include <string.h>
 #include "nu2api/nucore/nuvuvec.h"
 
+extern "C" void GizspecialNuError(void) {
+}
+
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
-extern "C" void GizspecialNuError(void) {
+static i32 GizSpecial_GetMaxGizmos(void *world_ptr) {
+    WORLDINFO *world = (WORLDINFO *)world_ptr;
+    return world->current_level->max_gizspecials;
+}
+
+static void GizSpecial_AddGizmos(void *gizmo_sys, i32 type_id, void *world_ptr, void *data) {
+    WORLDINFO *world = (WORLDINFO *)world_ptr;
+    i32 index;
+    if (world != NULL) {
+        for (index = 0; index < world->giz_special_sys->count; ++index) {
+            if (NuStrLen(world->giz_special_sys->specials[index].name) != 0) {
+                AddGizmo(gizmo_sys, type_id, NULL, &world->giz_special_sys->specials[index]);
+            }
+        }
+    }
 }
 
 static char gizspecial_prefix[8] = "qaz_";
@@ -76,23 +94,6 @@ typedef struct gizspecial_progress_s { // size 0x40
     u32 active[8];                     // 0x00
     u32 reversed[8];                   // 0x20
 } GIZSPECIAL_PROGRESS;
-
-static i32 GizSpecial_GetMaxGizmos(void *world_ptr) {
-    WORLDINFO *world = (WORLDINFO *)world_ptr;
-    return world->current_level->max_gizspecials;
-}
-
-static void GizSpecial_AddGizmos(void *gizmo_sys, i32 type_id, void *world_ptr, void *data) {
-    WORLDINFO *world = (WORLDINFO *)world_ptr;
-    i32 index;
-    if (world != NULL) {
-        for (index = 0; index < world->giz_special_sys->count; ++index) {
-            if (NuStrLen(world->giz_special_sys->specials[index].name) != 0) {
-                AddGizmo(gizmo_sys, type_id, NULL, &world->giz_special_sys->specials[index]);
-            }
-        }
-    }
-}
 
 static char *GizSpecial_GetGizmoName(GIZMO *gizmo) {
     return gizmo != NULL ? gizmo->special->name : NULL;
@@ -212,6 +213,29 @@ static i32 GizSpecial_UsingSpecial(GIZMO **results, void *world_ptr, i32 capacit
     return count;
 }
 
+static void GizSpecial_Reset(void *world_ptr, void *data, void *progress_ptr) {
+    WORLDINFO *world = (WORLDINFO *)world_ptr;
+    GIZSPECIAL_PROGRESS *progress = (GIZSPECIAL_PROGRESS *)progress_ptr;
+    GIZSPECIAL_s *special;
+    i32 index;
+    i32 word;
+    u32 bit;
+    if (world == NULL || world->giz_special_sys == NULL || world->giz_special_sys->count == 0) {
+        return;
+    }
+    special = world->giz_special_sys->specials;
+    for (index = 0; index < world->giz_special_sys->count; ++index, ++special) {
+        special->is_reversed = 0;
+        special->is_active = 1;
+        if (progress != NULL && index < 256) {
+            word = index / 32;
+            bit = 1u << (index & 31);
+            special->is_active = (progress->active[word] & bit) != 0;
+            special->is_reversed = (progress->reversed[word] & bit) != 0;
+        }
+    }
+}
+
 static void *GizSpecial_AllocateProgressData(VARIPTR *buffer, VARIPTR *end) {
     return GizmoBufferAlloc(buffer, end, 64);
 }
@@ -248,29 +272,6 @@ static void GizSpecial_StoreProgress(void *world_ptr, void *data, void *progress
         }
         if (special->is_reversed) {
             progress->reversed[word] |= bit;
-        }
-    }
-}
-
-static void GizSpecial_Reset(void *world_ptr, void *data, void *progress_ptr) {
-    WORLDINFO *world = (WORLDINFO *)world_ptr;
-    GIZSPECIAL_PROGRESS *progress = (GIZSPECIAL_PROGRESS *)progress_ptr;
-    GIZSPECIAL_s *special;
-    i32 index;
-    i32 word;
-    u32 bit;
-    if (world == NULL || world->giz_special_sys == NULL || world->giz_special_sys->count == 0) {
-        return;
-    }
-    special = world->giz_special_sys->specials;
-    for (index = 0; index < world->giz_special_sys->count; ++index, ++special) {
-        special->is_reversed = 0;
-        special->is_active = 1;
-        if (progress != NULL && index < 256) {
-            word = index / 32;
-            bit = 1u << (index & 31);
-            special->is_active = (progress->active[word] & bit) != 0;
-            special->is_reversed = (progress->reversed[word] & bit) != 0;
         }
     }
 }

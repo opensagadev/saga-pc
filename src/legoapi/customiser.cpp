@@ -38,7 +38,33 @@
 #include <stdio.h>
 #include "nu2api/nucore/nuvuvec.h"
 
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
+
+/* Whether the hub has the resource of a piece to show (category 2 and other areas always do). */
+static i32 Customiser_ResourceAvailable(CUSTOMISER_CONFIG *customiser, i32 index, i32 category) {
+    WORLDINFO *world;
+    CUSTOM_ACCESSORY_RESOURCE *resources;
+    CUSTOM_ACCESSORY_RESOURCE *resource;
+    if (category != 2) {
+        world = WorldInfo_CurrentlyActive();
+        if (world != NULL && HUB_ADATA != NULL && world->area == HUB_ADATA) {
+            resources = world->customiser_resources[category];
+            if (resources == NULL) {
+                return 0;
+            }
+            resource = &resources[index];
+            if (customiser->categories[category]->uses_special != 0) {
+                if (NuSpecialExistsFn(&resource->special) == 0) {
+                    return 0;
+                }
+            } else if (resource->texture_id == 0) {
+                return 0;
+            }
+        }
+    }
+    return 1;
+}
 
 static i32 CustomiserPieceAvailableDefaultPrivate(CUSTOM_PIECE_CONFIG *piece) {
     if ((piece->availability_flags & (CUSTOM_PIECE_100_PERCENT_SIDE_1 | CUSTOM_PIECE_100_PERCENT_SIDE_2)) != 0 &&
@@ -107,31 +133,6 @@ void Customiser_SetAnimsToLoad(CUSTOMISER_CONFIG *customiser, i32 enabled) {
             }
         }
     }
-}
-
-/* Whether the hub has the resource of a piece to show (category 2 and other areas always do). */
-static i32 Customiser_ResourceAvailable(CUSTOMISER_CONFIG *customiser, i32 index, i32 category) {
-    WORLDINFO *world;
-    CUSTOM_ACCESSORY_RESOURCE *resources;
-    CUSTOM_ACCESSORY_RESOURCE *resource;
-    if (category != 2) {
-        world = WorldInfo_CurrentlyActive();
-        if (world != NULL && HUB_ADATA != NULL && world->area == HUB_ADATA) {
-            resources = world->customiser_resources[category];
-            if (resources == NULL) {
-                return 0;
-            }
-            resource = &resources[index];
-            if (customiser->categories[category]->uses_special != 0) {
-                if (NuSpecialExistsFn(&resource->special) == 0) {
-                    return 0;
-                }
-            } else if (resource->texture_id == 0) {
-                return 0;
-            }
-        }
-    }
-    return 1;
 }
 
 /* Includes a separate NULL return. */

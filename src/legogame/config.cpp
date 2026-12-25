@@ -6,6 +6,8 @@
 #include "nu2api/nucore/nuvuvec.h"
 #include "nu2api/nufile/nufpar.h"
 
+SAGA_DEFINE_VUVEC_SET()
+
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static void CC_variant(NUFPAR *parser) {

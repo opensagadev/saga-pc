@@ -67,8 +67,6 @@
 #include <math.h>
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" f32 sebulba_goal_ahead_vals[4];
 extern "C" f32 sebulba_fallback_lerpf;
 extern "C" f32 sebulba_fallback_dist;
@@ -132,6 +130,9 @@ extern "C" f32 sebulba_goal_ahead = 10.0f;
 
 extern "C" void EpisodeINuError(void) {
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* The engine's other VuVec helpers; this unit carries its own copies. */
 static void EpisodeIVuVecSetOrigin(NUVEC4 *v) {

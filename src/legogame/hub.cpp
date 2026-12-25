@@ -101,8 +101,6 @@
 #include "legoapi/world/levels/episodeV.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" void HubNuError(void) {
 }
 
@@ -126,14 +124,6 @@ typedef struct hub_area_info_s {
     GIZMO *bonus_gizmo;
     GIZMO *second_bonus_gizmo;
 } HUB_AREA_INFO;
-
-extern "C" char AreaFixUpName_Senate[];
-extern "C" char AreaFixUpName_Losttemple[];
-extern "C" char AreaFixUpName_Emperorfight[];
-extern "C" char AreaFixUpName_Moseisley[];
-extern "C" char AreaFixUpName_Tatooine[];
-extern "C" char AreaFixUpName_Podsprint[];
-extern "C" char AreaFixUpName_Negotiations[];
 
 typedef struct hub_episode_info_s {
     i16 episode;
@@ -198,16 +188,6 @@ extern "C" f32 BlipD[2];
 extern "C" i32 freeplaymode;
 extern "C" i32 freeplay_selected[2];
 extern "C" i32 fpcount;
-
-extern "C" {
-    extern char AreaFixUpName_Senate[8] = "senate";
-    extern char AreaFixUpName_Losttemple[12] = "losttemple";
-    extern char AreaFixUpName_Emperorfight[16] = "emperorfight";
-    extern char AreaFixUpName_Moseisley[12] = "moseisley";
-    extern char AreaFixUpName_Tatooine[12] = "tatooine";
-    extern char AreaFixUpName_Podsprint[12] = "podsprint";
-    extern char AreaFixUpName_Negotiations[16] = "negotiations";
-}
 
 static f32 HubFabs(f32 value) {
     u32 bits = *(u32 *)&value & 0x7fffffff;
@@ -320,10 +300,10 @@ static void HubResolveAreaInfo(HUB_AREA_INFO *info, WORLDINFO *world) {
 }
 
 static HUB_AREA_INFO HubAreaInfo[51] = {
-    {AreaFixUpName_Negotiations, "de1_1", "lock_1_1_on", NULL, NULL, 0.1f, 1.0f, 1, 0, NULL, NULL, {0}, NULL, NULL},
+    {"negotiations", "de1_1", "lock_1_1_on", NULL, NULL, 0.1f, 1.0f, 1, 0, NULL, NULL, {0}, NULL, NULL},
     {"gungan", "de1_2", "lock_1_2_on", NULL, NULL, 0.025f, 0.8f, 1, 0, NULL, NULL, {0}, NULL, NULL},
     {"palacerescue", "de1_3", "lock_1_3_on", NULL, NULL, 0.0f, 0.5f, 1, 0, NULL, NULL, {0}, NULL, NULL},
-    {AreaFixUpName_Podsprint, "de1_4", "lock_1_4_on", NULL, NULL, 0.025f, 1.0f, 1, 0, NULL, NULL, {0}, NULL, NULL},
+    {"podsprint", "de1_4", "lock_1_4_on", NULL, NULL, 0.025f, 1.0f, 1, 0, NULL, NULL, {0}, NULL, NULL},
     {"retakepalace", "de1_5", "lock_1_5_on", NULL, NULL, 0.075f, 1.0f, 1, 0, NULL, NULL, {0}, NULL, NULL},
     {"maul", "de1_6", "lock_1_6_on", NULL, NULL, 0.225f, 1.0f, 1, 0, NULL, NULL, {0}, NULL, NULL},
     {"e1vehiclebonus", "de1_7", "lock_1_7_on", NULL, NULL, 0.0f, 1.0f, 1, 0, NULL, NULL, {0}, NULL, NULL},
@@ -342,8 +322,8 @@ static HUB_AREA_INFO HubAreaInfo[51] = {
     {"vader", "de3_6", "lock_3_6_on", NULL, NULL, 0.21f, 1.0f, 1, 0, NULL, NULL, {0}, NULL, NULL},
     {"e3vehiclebonus", "de3_7", "lock_3_7_on", NULL, NULL, 0.0f, 1.0f, 1, 0, NULL, NULL, {0}, NULL, NULL},
     {"blockaderunner", "de4_1", "lock_4_1_on", NULL, NULL, 0.16f, 1.0f, 1, 0, NULL, NULL, {0}, NULL, NULL},
-    {AreaFixUpName_Tatooine, "de4_2", "lock_4_2_on", NULL, NULL, 0.01f, 1.0f, 1, 0, NULL, NULL, {0}, NULL, NULL},
-    {AreaFixUpName_Moseisley, "de4_3", "lock_4_3_on", NULL, NULL, 0.02f, 1.0f, 1, 0, NULL, NULL, {0}, NULL, NULL},
+    {"tatooine", "de4_2", "lock_4_2_on", NULL, NULL, 0.01f, 1.0f, 1, 0, NULL, NULL, {0}, NULL, NULL},
+    {"moseisley", "de4_3", "lock_4_3_on", NULL, NULL, 0.02f, 1.0f, 1, 0, NULL, NULL, {0}, NULL, NULL},
     {"deathstarrescue", "de4_4", "lock_4_4_on", NULL, NULL, 0.17f, 1.0f, 1, 0, NULL, NULL, {0}, NULL, NULL},
     {"deathstarescape", "de4_5", "lock_4_5_on", NULL, NULL, 0.025f, 1.0f, 1, 0, NULL, NULL, {0}, NULL, NULL},
     {"deathstarbattle", "de4_6", "lock_4_6_on", NULL, NULL, 0.165f, 1.0f, 1, 0, NULL, NULL, {0}, NULL, NULL},
@@ -359,7 +339,7 @@ static HUB_AREA_INFO HubAreaInfo[51] = {
     {"sarlaccpit", "de6_2", "lock_6_2_on", NULL, NULL, 0.01f, 0.8f, 1, 0, NULL, NULL, {0}, NULL, NULL},
     {"speederchase", "de6_3", "lock_6_3_on", NULL, NULL, 0.165f, 1.0f, 1, 0, NULL, NULL, {0}, NULL, NULL},
     {"endorbattle", "de6_4", "lock_6_4_on", NULL, NULL, 0.01f, 1.0f, 1, 0, NULL, NULL, {0}, NULL, NULL},
-    {AreaFixUpName_Emperorfight, "de6_5", "lock_6_5_on", NULL, NULL, 0.245f, 1.0f, 1, 0, NULL, NULL, {0}, NULL, NULL},
+    {"emperorfight", "de6_5", "lock_6_5_on", NULL, NULL, 0.245f, 1.0f, 1, 0, NULL, NULL, {0}, NULL, NULL},
     {"deathstar2battle", "de6_6", "lock_6_6_on", NULL, NULL, 0.1825f, 1.0f, 1, 0, NULL, NULL, {0}, NULL, NULL},
     {"e6vehiclebonus", "de6_7", "lock_6_7_on", NULL, NULL, 0.0f, 1.0f, 1, 0, NULL, NULL, {0}, NULL, NULL},
     {"podrace", "de7_1", "lock_7_1_on", "frame_1", NULL, 0.0f, 0.0f, 1, 0, NULL, NULL, {0}, NULL, NULL},
@@ -368,8 +348,8 @@ static HUB_AREA_INFO HubAreaInfo[51] = {
     {"anewhope", "de7_4", "lock_7_4_on", "frame_4", NULL, 0.0f, 0.0f, 1, 0, NULL, NULL, {0}, NULL, NULL},
     {"bonus2", "de7_5", "lock_7_5_on", "frame_5", NULL, 0.0f, 0.0f, 1, 0, NULL, NULL, {0}, NULL, NULL},
     {"bonus", "de7_6", "lock_7_6_on", "frame_6", NULL, 0.0f, 0.0f, 1, 0, NULL, NULL, {0}, NULL, NULL},
-    {AreaFixUpName_Losttemple, "de7_7", "lock_7_7_on", NULL, NULL, 0.0f, 0.0f, 1, 1, NULL, NULL, {0}, NULL, NULL},
-    {AreaFixUpName_Senate, "network_door", NULL, NULL, NULL, 0.0f, 0.0f, 1, 1, NULL, NULL, {0}, NULL, NULL},
+    {"losttemple", "de7_7", "lock_7_7_on", NULL, NULL, 0.0f, 0.0f, 1, 1, NULL, NULL, {0}, NULL, NULL},
+    {"senate", "network_door", NULL, NULL, NULL, 0.0f, 0.0f, 1, 1, NULL, NULL, {0}, NULL, NULL},
     {NULL, NULL, NULL, NULL, NULL, 0.0f, 0.0f, 0, 0, NULL, NULL, {0}, NULL, NULL},
 };
 
@@ -1892,6 +1872,13 @@ extern "C" void Hub_DrawMiniKits(WORLDINFO *world) {
     SetLevelLights(world->rtl_set, 1.0f);
 }
 
+extern "C" void Hub_LockUnlockDoors(WORLDINFO *world) {
+}
+
+extern "C" void Hub_DrawStarField(void) {
+    GetMenuID();
+}
+
 static void Hub_DrawMiniKitCount(f32 x, f32 y, i32 count, i32 total, f32 alpha) {
     const i32 object = HubDrawMiniKitCharacter != 0 ? 207 : 206;
     HubDrawMiniKitCharacter = 0;
@@ -1908,13 +1895,6 @@ static void Hub_DrawMiniKitCount(f32 x, f32 y, i32 count, i32 total, f32 alpha) 
     const u16 tilt = (u16)(i32)(1820.0 * NU_SIN_LUT(rotation * 2));
     DrawPanel3DObjectNoAlpha(x, y + PANEL_MINIKITY - PANEL_MINIKITCOUNTY, 1.0f, scale, scale, scale, tilt, rotation, 0,
                              &WORLD->level_objects[object].special, 2);
-}
-
-extern "C" void Hub_LockUnlockDoors(WORLDINFO *world) {
-}
-
-extern "C" void Hub_DrawStarField(void) {
-    GetMenuID();
 }
 
 extern "C" void Hub_DrawImportantBrick(i32 object, f32 x, f32 y, f32 alpha, i32 count, i32 total) {
@@ -4124,6 +4104,9 @@ extern "C" void MenuUpdateSelectMode(MENU *) {
 extern "C" void MenuUpdateBonusMode(MENU *) {
     HubUpdateBonusMode();
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" {
 

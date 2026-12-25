@@ -37,8 +37,6 @@
 #include "nu2api/nucore/nuerror.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" {
     /* PC-only state for the critical-section wrappers; their higher-level names
      * remain provisional until the original thread initialization path is mapped. */
@@ -74,6 +72,27 @@ extern "C" {
         DEVHOST_Interrogate,
     };
 }
+extern "C" {
+
+    /* The background-request report: callers pass a size, a type or nothing. Its print is compiled out, like
+     * NuFileError in nucore_includes.c; the callers below know it preserves all registers. */
+    void bgProcDataOversize(...) {
+        i32 length;
+        i32 *out = &length;
+        *out = 0;
+    }
+
+    /* The directory read report of NuFileReadDir, compiled out the same way. */
+    void FileDirectoryError(...) {
+        i32 length;
+        i32 *out = &length;
+        *out = 0;
+    }
+}
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
+
 extern "C" {
 
     void NuErrorPrint(char *text) {
@@ -270,21 +289,6 @@ extern "C" {
     }
 
     void NuVideoSetBrightnessPS(void) {
-    }
-
-    /* The background-request report: callers pass a size, a type or nothing. Its print is compiled out, like
-     * NuFileError in nucore_includes.c; the callers below know it preserves all registers. */
-    void bgProcDataOversize(...) {
-        i32 length;
-        i32 *out = &length;
-        *out = 0;
-    }
-
-    /* The directory read report of NuFileReadDir, compiled out the same way. */
-    void FileDirectoryError(...) {
-        i32 length;
-        i32 *out = &length;
-        *out = 0;
     }
 
     NULSTHDR *bgproc_procinfo_pool = 0;

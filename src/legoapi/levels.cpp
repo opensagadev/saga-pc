@@ -43,8 +43,6 @@
 #include <stdio.h>
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 /* The level list and level object reports (one function in the shipped build). Its print is compiled out of the shipped build; what is left
  * stores through a pointer to its own local, which emits nothing but keeps every call. */
 extern "C" void LevelsConfigDiagnostic(char *message, ...) {
@@ -65,6 +63,12 @@ extern "C" {
 
     void fun_005788a0(void) {
     }
+}
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
+
+extern "C" {
 
     void Level_RegisterGameConfigKeywords(NUFPCOMJMP *before_load, NUFPCOMJMP *after_load) {
         Level_ConfigBeforeLoad_GameKeywords = before_load;

@@ -3,6 +3,7 @@
 #include "nu2api/nucore/nustring.h"
 #include "nu2api/nucore/nuvuvec.h"
 
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* Network file transfer manager. Only the bookkeeping survives on PC; the
@@ -68,6 +69,9 @@ void FtpFile::Init(i32 new_direction, const char *new_name, i32 new_size, const 
 }
 
 void FtpFile::Term() {
+}
+
+void NetFtpManager::Receive(NETMESSAGE message, u8 channel, const NetAddress &address) {
 }
 
 /* Once an accepted send's message is no longer shared, start a fresh one. */
@@ -149,7 +153,8 @@ const FtpFile *NetFtpManager::FindTransfer(const char *name, const NetAddress &a
     return NULL;
 }
 
-void NetFtpManager::Receive(NETMESSAGE message, u8 channel, const NetAddress &address) {
+NetFtpManager::NetFtpManager() {
+    transfer_id = 0;
 }
 
 NetFtpManager::~NetFtpManager() {
@@ -173,10 +178,6 @@ void NetFtpManager::PeerLeft(const NetAddress &address, i32 reason) {
             slot->Close();
         }
     }
-}
-
-NetFtpManager::NetFtpManager() {
-    transfer_id = 0;
 }
 
 void NetFtpManager::Term() {

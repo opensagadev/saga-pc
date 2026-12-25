@@ -279,12 +279,15 @@ struct PC_DI_FACTORY {
     virtual HRESULT STDMETHODCALLTYPE EnumDevices(DWORD, BOOL(__stdcall *)(const PC_DI_INSTANCE *, void *), void *, DWORD) = 0; // 0x10
 };
 
-extern const GUID PcDirectInput8AId;
-extern const GUID PcSystemMouseId;
-extern const GUID PcSystemKeyboardId;
-extern const PC_DI_DATA_FORMAT PcMouseDataFormat;
-extern const PC_DI_DATA_FORMAT PcKeyboardDataFormat;
-extern const PC_DI_DATA_FORMAT PcJoystickDataFormat;
+// The DirectX SDK defines these: the data formats in dinput8.lib, the identifiers in dxguid.lib.
+extern "C" {
+    extern const GUID IID_IDirectInput8A;
+    extern const GUID GUID_SysMouse;
+    extern const GUID GUID_SysKeyboard;
+    extern const PC_DI_DATA_FORMAT c_dfDIMouse2;
+    extern const PC_DI_DATA_FORMAT c_dfDIKeyboard;
+    extern const PC_DI_DATA_FORMAT c_dfDIJoystick2;
+}
 extern "C" BOOL __stdcall InputEnumDevices(const PC_DI_INSTANCE *, void *);
 
 struct PC_INPUT_SAMPLE { // size 0xc

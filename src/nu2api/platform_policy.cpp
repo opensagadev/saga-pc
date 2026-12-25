@@ -4,6 +4,9 @@
 #include "nu2api/platform_policy.h"
 #include <string.h>
 #include "legoapi/ai/core/aisysall.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_SET()
 
 // IGameExplorer as gameux.h declares it for C++, methods in table order.
 struct PC_PLATFORM_POLICY {

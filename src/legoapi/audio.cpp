@@ -34,9 +34,19 @@
 #include <stdio.h>
 #include "nu2api/nucore/nuvuvec.h"
 
+extern "C" void (*ExtraDieSfxFn)(GAMEOBJECT *);
+
+/* The SDK's inline NuFabs (nufloat.h): a masked copy of the float bits. */
+static f32 AudioFabs(f32 f) {
+    f32 rv;
+
+    *(i32 *)&rv = *(i32 *)&f & 0x7fffffff;
+    return rv;
+}
+
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
-extern "C" void (*ExtraDieSfxFn)(GAMEOBJECT *);
 extern "C" {
 
     i32 GameAudio_GetPlrSfxBits(void *object_ptr) {
@@ -122,14 +132,6 @@ extern "C" {
         ActionMusicStickyTimeout[0] = initial_delay;
         ActionMusicStickyTimeout[1] = hold_time;
     }
-}
-
-/* The SDK's inline NuFabs (nufloat.h): a masked copy of the float bits. */
-static f32 AudioFabs(f32 f) {
-    f32 rv;
-
-    *(i32 *)&rv = *(i32 *)&f & 0x7fffffff;
-    return rv;
 }
 
 void legoSetMusicVolume(f32 volume) {

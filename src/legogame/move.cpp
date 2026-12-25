@@ -133,8 +133,6 @@
 #include "legoapi/actions/character/transform.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" void MoveNuError(void) {
 }
 
@@ -253,6 +251,9 @@ static void MoveVuVecCopy(NUVEC4 *destination, const NUVEC4 *source) {
     destination->z = source->z;
     destination->w = source->w;
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static void MovementMtxSetRotationX(NUMTX *matrix, i32 angle) {
     f32 cos_x = NuTrigTable[((angle + 0x4000) >> 1) & 0x7fff];
@@ -6745,17 +6746,6 @@ static void SetDefaultCharacterAnim(GAMEOBJECT *object) {
     }
 }
 
-/* Pushed back by something: the pushed animation, else falling, else standing. */
-static void SetPushedAnim(GAMEOBJECT *object) {
-    if (object->character_model->action_animations[43] != NULL) {
-        object->anim_packet.requested_animation = ACTION_PUSHED;
-    } else if (object->character_model->action_animations[5] != NULL) {
-        object->anim_packet.requested_animation = ACTION_FALL;
-    } else {
-        object->anim_packet.requested_animation = ACTION_IDLE;
-    }
-}
-
 /* Counts how long the character has been playing a fall animation (the protocol droid has three more). */
 static void UpdateFallAnimationTimer(GAMEOBJECT *object) {
     i16 animation = object->anim_packet.requested_animation;
@@ -7145,6 +7135,17 @@ void DisorientateCode(GAMEOBJECT *object, NUVEC *target, f32 distance) {
         object->player.context_timer > 3.0f) {
         object->player.character_context = CHARACTER_CONTEXT_NONE;
         StartTurn(object);
+    }
+}
+
+/* Pushed back by something: the pushed animation, else falling, else standing. */
+static void SetPushedAnim(GAMEOBJECT *object) {
+    if (object->character_model->action_animations[43] != NULL) {
+        object->anim_packet.requested_animation = ACTION_PUSHED;
+    } else if (object->character_model->action_animations[5] != NULL) {
+        object->anim_packet.requested_animation = ACTION_FALL;
+    } else {
+        object->anim_packet.requested_animation = ACTION_IDLE;
     }
 }
 

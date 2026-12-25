@@ -132,7 +132,7 @@ typedef struct FLOWBOX_CALLBACKS {                        // size 0xc
 extern "C" {
 #endif
     void GizFlowStoreProgress(struct GIZFLOW *system, GIZFLOWPROGRESS *progress);
-    extern const FLOWBOX_CALLBACKS flowbox_callbacks[3];
+    extern FLOWBOX_CALLBACKS flowbox_callbacks[3];
     i32 CheckOutputGizmoFlowBox(struct GIZFLOW *system, FLOWBOX *box, u8 output);
     i32 ProcessConditionFlowBox(struct GIZFLOW *system, FLOWBOX *box, u8 output);
     i32 CheckOutputConditionFlowBox(struct GIZFLOW *system, FLOWBOX *box, u8 output);

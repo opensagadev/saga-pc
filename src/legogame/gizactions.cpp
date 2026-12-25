@@ -14,6 +14,7 @@
 #include "legoapi/gizmo/base/gizmessage.h"
 #include "legoapi/gizmo/base/gizmo.h"
 #include "legoapi/gizmo/object/gizbuildit.h"
+#include "nu2api/nucore/nuvuvec.h"
 #include "legoapi/gizmo/object/gizmoblowups.h"
 #include "legoapi/gizmos/fx/gizmopickups.h"
 #include "legoapi/gizmos/object/gizobstacles.h"
@@ -40,8 +41,8 @@
 #include "legoapi/ai/core/aisysall.h"
 #include "legoapi/ai/game/creature.h"
 #include "legoapi/gizmo/object/gizbuildit.h"
-#include "nu2api/nucore/nuvuvec.h"
 
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" i32 turret_gizmotype_id;

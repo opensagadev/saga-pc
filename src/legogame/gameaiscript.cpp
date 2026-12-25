@@ -116,8 +116,6 @@
 #include "nu2api/nu3d/nurndr.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" void GameaiscriptNuError(void) {
 }
 
@@ -175,6 +173,16 @@ static f32 GameaiscriptFabs(f32 f) {
     return rv;
 }
 
+static f32 GameaiscriptFdiv(f32 a, f32 b) {
+    if (a == 0.0f || b == 0.0f) {
+        return 0.0f;
+    }
+    return a / b;
+}
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
+
 i16 id_PENGUIN_GOON = -1;
 i16 id_PENGUIN_GOON_GUN = -1;
 i16 id_JOKER_GOON = -1;
@@ -216,13 +224,6 @@ GAMEOBJECT *GetNamedGameObject(void *sys, char *name) {
         }
     }
     return NULL;
-}
-
-static f32 GameaiscriptFdiv(f32 a, f32 b) {
-    if (a == 0.0f || b == 0.0f) {
-        return 0.0f;
-    }
-    return a / b;
 }
 
 static i32 PartyMemberInWay(GAMEOBJECT *object, GAMEOBJECT *opponent) {

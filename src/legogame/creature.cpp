@@ -118,8 +118,6 @@
 #include "legoapi/gizmos/transport/grapples.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 typedef struct TERRAIN_PLAYER_IMPACT { // size 0x1c
     NUVEC position;                    // 0x00
     NUVEC normal;                      // 0x0c
@@ -164,6 +162,9 @@ static void CreatureVuVecCopy(NUVEC4 *destination, const NUVEC4 *source) {
     destination->z = source->z;
     destination->w = source->w;
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static void GameDrawMtxCopy(NUMTX *destination, const NUMTX *source) {
     CreatureVuVecCopy(&destination->rows[0], &source->rows[0]);

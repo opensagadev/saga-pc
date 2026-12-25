@@ -31,6 +31,7 @@
 #include <string.h>
 #include "nu2api/nucore/nuvuvec.h"
 
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* A copy of the 33-DWORD script cohort (script processor plus takeover link), without extending the

@@ -113,6 +113,9 @@
 #include "nu2api/nuwin32/d3dx9math.h"
 #include <stdlib.h>
 #include <vector>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_SET()
 
 extern "C" {
     // @@PREAMBLE
@@ -422,26 +425,26 @@ extern "C" {
         0x44334420u, 0x53203958u, 0x65646168u, 0x6f432072u, 0x6c69706du, 0x39207265u, 0x2e35312eu, 0x2e393737u, 0x30303030u,
         0xababab00u, 0x00000042u, 0xb00f0000u, 0x00000005u, 0x800f0000u, 0xb0e40000u, 0x90e40000u, 0x0000ffffu,
     };
-    extern const PC_VERTEX_ELEMENT NuMaterialDefaultElements[4] = {
+    PC_VERTEX_ELEMENT NuMaterialDefaultElements[4] = {
         {0, 0, 2, 0, 0, 0},
         {0, 12, 4, 0, 10, 0},
         {0, 16, 1, 0, 5, 0},
         {255, 0, 17, 0, 0, 0},
     };
-    extern const PC_VERTEX_ELEMENT NuMaterialDebrisElements[4] = {
+    PC_VERTEX_ELEMENT NuMaterialDebrisElements[4] = {
         {0, 0, 2, 0, 0, 0},
         {0, 12, 4, 0, 10, 0},
         {0, 16, 1, 0, 5, 0},
         {255, 0, 17, 0, 0, 0},
     };
-    extern const PC_VERTEX_ELEMENT NuMaterialFaceOnElements[5] = {
+    PC_VERTEX_ELEMENT NuMaterialFaceOnElements[5] = {
         {0, 0, 2, 0, 0, 0}, {0, 12, 4, 0, 10, 0}, {0, 16, 1, 0, 5, 0}, {0, 24, 1, 0, 5, 1}, {255, 0, 17, 0, 0, 0},
     };
-    extern const PC_VERTEX_ELEMENT NuMaterialInstancedElements[7] = {
+    PC_VERTEX_ELEMENT NuMaterialInstancedElements[7] = {
         {0, 0, 3, 0, 0, 0},  {1, 0, 3, 0, 0, 1},  {1, 16, 3, 0, 0, 2},   {1, 32, 3, 0, 0, 3},
         {1, 48, 3, 0, 0, 4}, {1, 64, 3, 0, 0, 5}, {255, 0, 17, 0, 0, 0},
     };
-    extern const u8 NuMaterialDistortImage[824] = {
+    u8 NuMaterialDistortImage[824] = {
         0x44, 0x44, 0x53, 0x20, 0x7c, 0x00, 0x00, 0x00, 0x07, 0x10, 0x0a, 0x00, 0x20, 0x00, 0x00, 0x00, 0x20, 0x00, 0x00, 0x00, 0x00, 0x02,
         0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x06, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
         0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
@@ -849,16 +852,6 @@ extern "C" {
 
     void Nu3dPlatformIncludesNuError(void) {
     }
-
-    static void PcVecCross(NUVEC *result, const NUVEC *a, const NUVEC *b) {
-        NuVecCross(result, a, b);
-    }
-}
-
-static void fun_005f7500(NUVEC &difference, const NUVEC &a, const NUVEC &b) {
-    difference.x = a.x - b.x;
-    difference.y = a.y - b.y;
-    difference.z = a.z - b.z;
 }
 
 static void fun_005f74c0(PC_GEOMETRY_BASIS_VECTOR &output, f32 x, f32 y, f32 z, f32 w) {
@@ -874,14 +867,16 @@ static void fun_005f74e0(VuVec &result, const VuVec &a, const VuVec &b) {
     result.z = a.z + b.z;
 }
 
+static void fun_005f7500(NUVEC &difference, const NUVEC &a, const NUVEC &b) {
+    difference.x = a.x - b.x;
+    difference.y = a.y - b.y;
+    difference.z = a.z - b.z;
+}
+
 static void fun_005f7520(VuVec &product, const VuVec &a, f32 scale) {
     product.x = a.x * scale;
     product.y = a.y * scale;
     product.z = a.z * scale;
-}
-
-inline PC_GEOMETRY_BASIS_VECTOR::PC_GEOMETRY_BASIS_VECTOR(const NUVEC4 &vector) {
-    fun_005f74c0(*this, vector.x, vector.y, vector.z, vector.w);
 }
 
 inline VuVec VuVec::operator+(const VuVec &other) const {
@@ -899,6 +894,12 @@ inline VuVec VuVec::operator*(f32 scale) const {
 static void fun_005f7540(PC_GEOMETRY_BASIS_VECTOR &output, PC_GEOMETRY_BASIS_VECTOR &input) {
     NuVecNorm(&output.xyz, &input.xyz);
     output.w = 1.0f;
+}
+
+extern "C" {
+    static void PcVecCross(NUVEC *result, const NUVEC *a, const NUVEC *b) {
+        NuVecCross(result, a, b);
+    }
 }
 
 static f32 Nu3dPcIncludesVuVecLengthSq(const VuVec &v) {
@@ -930,14 +931,6 @@ extern "C" {
         NuVecMtxTransform(result, v, matrix);
     }
 
-    static void fun_005f76a0(VuVec &output, const VuVec &input, const NUMTX &matrix) {
-        f32 x = (input.x * matrix.m00) + (input.y * matrix.m10) + (input.z * matrix.m20);
-        f32 y = (input.x * matrix.m01) + (input.y * matrix.m11) + (input.z * matrix.m21);
-        output.z = (input.x * matrix.m02) + (input.y * matrix.m12) + (input.z * matrix.m22);
-        output.x = x;
-        output.y = y;
-    }
-
     static void PCSpecialTransposeMatrix(NUMTX *out, NUMTX *matrix) {
         f32 saved;
         out->m00 = matrix->m00;
@@ -963,6 +956,21 @@ extern "C" {
         out->m32 = saved;
         out->m33 = matrix->m33;
     }
+
+    static void fun_005f76a0(VuVec &output, const VuVec &input, const NUMTX &matrix) {
+        f32 x = (input.x * matrix.m00) + (input.y * matrix.m10) + (input.z * matrix.m20);
+        f32 y = (input.x * matrix.m01) + (input.y * matrix.m11) + (input.z * matrix.m21);
+        output.z = (input.x * matrix.m02) + (input.y * matrix.m12) + (input.z * matrix.m22);
+        output.x = x;
+        output.y = y;
+    }
+}
+
+inline PC_GEOMETRY_BASIS_VECTOR::PC_GEOMETRY_BASIS_VECTOR(const NUVEC4 &vector) {
+    fun_005f74c0(*this, vector.x, vector.y, vector.z, vector.w);
+}
+
+extern "C" {
 
     VARIPTR *NuPrimStreamBufferPointer = 0;
     u8 NuPrimNeedsOverbrightening = 0;
@@ -3389,11 +3397,6 @@ extern "C" {
         level = 0;
         face = 0;
         height = width = 0;
-    }
-
-    inline PC_EFFECT_SURFACE::~PC_EFFECT_SURFACE() {
-        Reset();
-        PcSurfaceRegistry[registry_index] = NULL;
     }
 
     void PC_EFFECT_SURFACE::Attach(GRAPHICS_RENDER_TEXTURE *new_texture, i32 new_level, bool own) {
@@ -8611,6 +8614,11 @@ extern "C" {
             }
         }
     }
+
+    inline PC_EFFECT_SURFACE::~PC_EFFECT_SURFACE() {
+        Reset();
+        PcSurfaceRegistry[registry_index] = NULL;
+    }
 }
 f32 NuSpeedBlurVertexScale = 40000.0f;
 extern "C" {
@@ -10733,7 +10741,7 @@ extern "C" void Nu360MtlInit(void) {
     PCDeviceCreateVertexDeclaration(NuMaterialDefaultElements, &NuDisplayMaterialDefaultDeclaration);
     NUTEXDIM *texture = static_cast<NUTEXDIM *>(NuAlloc(0x28, "d:\\projects\\game_saga\\nu2api.saga\\nu3d\\pc\\numtl_dlist.c", 0x159));
     memset(texture, 0, sizeof(*texture));
-    texture->image_data = const_cast<u8 *>(NuMaterialDistortImage);
+    texture->image_data = NuMaterialDistortImage;
     texture->image_size = 0x338;
     NuDisplayMaterialDistortTexture = NuTexCreateNative(texture);
 }

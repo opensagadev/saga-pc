@@ -228,57 +228,6 @@ void *NuAlloc(i32 size, const char *file, i32 line) {
     return record;
 }
 
-void NuFree(void *user_data, const char *file, i32 line) {
-    NUALLOC_RECORD *record;
-    NUALLOC_TAIL *tail;
-    u32 *header;
-    i32 different;
-
-    if (NuAllocArena != NULL) {
-        NuAllocBadPointer();
-    }
-
-    if (user_data == NULL) {
-        NuAllocReport(file, line);
-        return;
-    }
-
-    record = (NUALLOC_RECORD *)user_data - 1;
-    tail = (NUALLOC_TAIL *)((char *)user_data + record->requested_size);
-    different = memcmp(tail, NuAllocTailMetadata, sizeof(*tail));
-    if (different != 0) {
-        NuAllocReport(file, line, tail);
-    }
-    header = record->header_metadata;
-    different = memcmp(header, NuAllocHeaderMetadata, sizeof(record->header_metadata));
-    if (different != 0) {
-        NuAllocReport(file, line, header);
-    }
-
-    if (record->next == NULL && record->previous == NULL) {
-        NuAllocReport(file, line);
-    }
-    if (record->next != NULL) {
-        record->next->previous = record->previous;
-    }
-    if (record->previous != NULL) {
-        record->previous->next = record->next;
-    } else {
-        NuAllocRecordHead = record->next;
-    }
-
-    NuAllocTrackedBytes -= record->requested_size;
-    record->next = NULL;
-    record->previous = NULL;
-
-    if (NuAllocManager != NULL) {
-        NuAllocManagerFree(NuAllocManager, record);
-        return;
-    }
-
-    free(record);
-}
-
 /* Resizes a tracked allocation in place through the CRT, re-linking its record at the list head. */
 void *NuReAlloc(void *user_data, u32 size, const char *file, i32 line) {
     NUALLOC_RECORD *record;
@@ -352,6 +301,57 @@ void *NuReAlloc(void *user_data, u32 size, const char *file, i32 line) {
         NuAllocPeakEnd1 = allocation_end;
     }
     return record;
+}
+
+void NuFree(void *user_data, const char *file, i32 line) {
+    NUALLOC_RECORD *record;
+    NUALLOC_TAIL *tail;
+    u32 *header;
+    i32 different;
+
+    if (NuAllocArena != NULL) {
+        NuAllocBadPointer();
+    }
+
+    if (user_data == NULL) {
+        NuAllocReport(file, line);
+        return;
+    }
+
+    record = (NUALLOC_RECORD *)user_data - 1;
+    tail = (NUALLOC_TAIL *)((char *)user_data + record->requested_size);
+    different = memcmp(tail, NuAllocTailMetadata, sizeof(*tail));
+    if (different != 0) {
+        NuAllocReport(file, line, tail);
+    }
+    header = record->header_metadata;
+    different = memcmp(header, NuAllocHeaderMetadata, sizeof(record->header_metadata));
+    if (different != 0) {
+        NuAllocReport(file, line, header);
+    }
+
+    if (record->next == NULL && record->previous == NULL) {
+        NuAllocReport(file, line);
+    }
+    if (record->next != NULL) {
+        record->next->previous = record->previous;
+    }
+    if (record->previous != NULL) {
+        record->previous->next = record->next;
+    } else {
+        NuAllocRecordHead = record->next;
+    }
+
+    NuAllocTrackedBytes -= record->requested_size;
+    record->next = NULL;
+    record->previous = NULL;
+
+    if (NuAllocManager != NULL) {
+        NuAllocManagerFree(NuAllocManager, record);
+        return;
+    }
+
+    free(record);
 }
 
 /* Walks every tracked allocation and returns the first guard block that no longer matches. */

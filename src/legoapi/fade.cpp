@@ -15,8 +15,6 @@
 #include "legoapi/menus/screens/gamestatus_lsw.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" {
     FadeSystem FadeSys;
 }
@@ -38,6 +36,9 @@ i32 fade_draw_suppressed = 0;
 
 FadeBase::~FadeBase() {
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" void MiniCut_SetFramesToWait(i32 frames) {
     FRAMES_TO_WAIT = frames;
@@ -141,6 +142,9 @@ void Fade::InitFade() {
     }
 }
 
+void Fade::UpdateFade() {
+}
+
 void Fade::DrawFade() {
     i32 index;
 
@@ -167,6 +171,9 @@ void FadeWipe::InitFade() {
     do {
         info->direction = 1u << (qrand() / 0x4000);
     } while (info->direction == old_direction);
+}
+
+void FadeWipe::UpdateFade() {
 }
 
 void FadeWipe::DrawFade() {
@@ -260,10 +267,4 @@ void FadeStill::DrawFade() {
     } else {
         wait_till_next_frame--;
     }
-}
-
-void Fade::UpdateFade() {
-}
-
-void FadeWipe::UpdateFade() {
 }

@@ -543,6 +543,12 @@ class DataMatchTests(unittest.TestCase):
         with self.assertRaisesRegex(BinaryError, "not a named COFF data"):
             self.compare(4)
 
+    def test_archive_member_table_in_a_code_section_is_data(self):
+        self.prepare(bytes(4), bytes(4), code=True)
+        obj = COFF(self.obj)
+        next(s for s in obj.symbols if s["name"] == "_data")["local_name"] = "_data"
+        self.assertTrue(compare_data(self.exe, obj, "_data", VA, 4)["exact_match"])
+
     def test_dir32_addend_and_incorrect_binding(self):
         self.prepare(struct.pack("<I", 0x405007), struct.pack("<I", 7),
                      relocations=[(0, 3, 6)])

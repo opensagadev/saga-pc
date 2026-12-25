@@ -27,10 +27,16 @@
 #include <string.h>
 #include "nu2api/nucore/nuvuvec.h"
 
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 EXPLOSION Explosions[8] = {0};
 static i32 i_explosion = 0;
+
+void ResetExplosions(void) {
+    memset(Explosions, 0, sizeof(Explosions));
+    i_explosion = 0;
+}
 
 EXPLOSION *AddExplosion(NUVEC *position, f32 radius, f32 duration, GAMEOBJECT *owner, i32 effect, u32 flags) {
     EXPLOSION *explosion = &Explosions[i_explosion];
@@ -52,11 +58,6 @@ EXPLOSION *AddExplosion(NUVEC *position, f32 radius, f32 duration, GAMEOBJECT *o
         i_explosion = 0;
     }
     return explosion;
-}
-
-void ResetExplosions(void) {
-    memset(Explosions, 0, sizeof(Explosions));
-    i_explosion = 0;
 }
 
 /* Native draw entry is a genuine one-byte RET. */

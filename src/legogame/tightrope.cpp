@@ -29,10 +29,20 @@
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" void TightropeNuError(void) {
 }
+
+extern "C" {
+    static f32 TightropeFabs(f32 f) {
+        f32 rv;
+
+        *(i32 *)&rv = *(i32 *)&f & 0x7fffffff;
+        return rv;
+    }
+}
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 typedef struct tightrope_progress_recovered_s {
     u32 active_mask[1];
@@ -140,14 +150,6 @@ extern "C" {
 }
 
 /* The SDK's inline NuFabs (nufloat.h): a masked copy of the float bits. */
-extern "C" {
-    static f32 TightropeFabs(f32 f) {
-        f32 rv;
-
-        *(i32 *)&rv = *(i32 *)&f & 0x7fffffff;
-        return rv;
-    }
-}
 
 extern "C" TIGHTROPE_s *TightRope_InRange(GAMEOBJECT *object, WORLDINFO *world, NUVEC *position) {
     TIGHTROPE_s *rope = world->tightropes;

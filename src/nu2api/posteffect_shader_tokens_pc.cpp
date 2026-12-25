@@ -1,5 +1,8 @@
 #include "nu2api/nucamera_dlist.h"
 #include "nu2api/nucore/common.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_SET()
 
 extern "C" {
     extern const DWORD PostCopyTexVertexShader[42] = {

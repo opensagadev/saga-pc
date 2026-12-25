@@ -28,13 +28,14 @@
 #include "legoapi/core/input/gamepads.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" void fun_006df010(void) {
 }
 
 extern "C" void D3dApiCallsNuError(void) {
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 i32 PC_DEVICE_BACKEND::IsMultisampled() {
     return multisample_index != 0;

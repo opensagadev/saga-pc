@@ -47,9 +47,12 @@
 #include "legoapi/ai/game/creature.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" void ZipupNuError(void) {
+}
+
+static __inline f32 ZipUpFabs(f32 value) {
+    u32 bits = *(u32 *)&value & 0x7fffffff;
+    return *(f32 *)&bits;
 }
 
 static f32 ZipUpRiderHeight = 0.5f;
@@ -69,8 +72,6 @@ typedef struct zipup_progress_s { // size 0x8
     u32 active_mask[1];           // 0x0
     u32 visible_mask[1];          // 0x4
 } ZIPUP_PROGRESS;
-
-static f32 ZipUpFabs(f32 value);
 
 static i16 ZipUpArcSine(f32 sin) {
     f32 abs;
@@ -112,6 +113,9 @@ static void ZipupVuVecCopy(NUVEC4 *destination, const NUVEC4 *source) {
     destination->z = source->z;
     destination->w = source->w;
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static void RopeMtxSetRotationZ(NUMTX *m, NUANG a) {
     f32 cosz = NU_COS_LUT(a);
@@ -1269,9 +1273,4 @@ void ZipUps_DrawLines() {
             DrawRopeSingle(&start->position, &end->position, 1.0f, ropemtl, object->player.context_timer, 0.2f, 3.5f, 1.0f);
         }
     }
-}
-
-static __inline f32 ZipUpFabs(f32 value) {
-    u32 bits = *(u32 *)&value & 0x7fffffff;
-    return *(f32 *)&bits;
 }

@@ -100,6 +100,10 @@
 #include <float.h>
 #include <stdio.h>
 #include <string.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_SET()
+
 extern "C" {
     i32 numtl_force_mipmode = 0;
 }

@@ -30,6 +30,7 @@
 #include "nu2api/numath/numtx.h"
 #include "nu2api/nucore/nuvuvec.h"
 
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 typedef void (*CHARACTER_UPDATE_CALLBACK)(GAMEOBJECT *);
@@ -40,16 +41,9 @@ extern "C" {
         {"BypassSecurity", 0x0u, 0x2000000u}, {"HazardProtection", 0x0u, 0x4000000u}, {NULL, 0x0u, 0x0u},
     };
     CHAR_CATEGORY_RECORD StartupCharCategoriesLsw[10] = {
-        {(char *)AreaFixUpName_Jedi, 0x8u, 0x0u},
-        {"JediBaddie", 0xcu, 0x0u},
-        {"BountyHunter", 0x1100080u, 0x0u},
-        {"Teleport", 0x40000u, 0x0u},
-        {"HighJump", 0x0u, 0x400000u},
-        {"Astromech", 0x40u, 0x0u},
-        {"Protocol", 0x20u, 0x0u},
-        {"ZipUp", 0x100080u, 0x0u},
-        {"Blaster", 0x80u, 0x0u},
-        {NULL, 0x0u, 0x0u},
+        {(char *)"Jedi", 0x8u, 0x0u},  {"JediBaddie", 0xcu, 0x0u}, {"BountyHunter", 0x1100080u, 0x0u}, {"Teleport", 0x40000u, 0x0u},
+        {"HighJump", 0x0u, 0x400000u}, {"Astromech", 0x40u, 0x0u}, {"Protocol", 0x20u, 0x0u},          {"ZipUp", 0x100080u, 0x0u},
+        {"Blaster", 0x80u, 0x0u},      {NULL, 0x0u, 0x0u},
     };
     char *StartupCharVariantNames[23] = {
         "weirdo",       "stormtrooper", "fett",       "macewindu", "battledroid",
@@ -61,9 +55,7 @@ extern "C" {
     i32 drawcharicon_i_panel = -1;
 }
 
-extern "C" {
-    extern char AreaFixUpName_Jedi[8] = "Jedi";
-}
+extern "C" {}
 
 i32 CharIDFromName(const char *name) {
     i32 index;

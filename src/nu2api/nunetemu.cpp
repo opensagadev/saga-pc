@@ -11,6 +11,8 @@
 #include "nu2api/nucore/nuvuvec.h"
 #include "nu2api/numath/nurand.h"
 
+SAGA_DEFINE_VUVEC_SET()
+
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* Network condition emulator. */

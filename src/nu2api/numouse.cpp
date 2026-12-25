@@ -2,6 +2,9 @@
 #include "nu2api/nucore/numouse.h"
 #include "nu2api/nuwin32/d3dCalls.h"
 #include "nu2api/nuwin32/nu2api_windows.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_SET()
 
 f32 PcMouseX = 0.0f;
 

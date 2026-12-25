@@ -62,7 +62,8 @@
 #include "legoapi/menus/screens/gamestatus_lsw.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
+extern "C" void fun_0057a810() {
+}
 
 /* The cutscene list report. Its print is compiled out of the shipped build; what is left stores through a pointer to its own local,
  * which emits nothing but keeps every call. */
@@ -129,6 +130,9 @@ static f32 CutscenesFabs(f32 f) {
     return rv;
 }
 
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
+
 typedef struct CUT_DRAW_RIGID {
     u8 unknown_00[0x58];
     u8 flags;
@@ -141,9 +145,6 @@ extern "C" {
                                         CUT_LOAD_LOCATOR *locator, f32 frame, NUMTX *parent, i32);
 }
 extern "C" {
-
-    void fun_0057a810() {
-    }
 
     void CutScenes_ConfigureList(char *filename, VARIPTR *buffer, VARIPTR end) {
         CUT_LOAD_LIST_ENTRY entries[1000];
@@ -1169,6 +1170,9 @@ void CutScene_SnapToEnd(void *cut) {
     if (cut != NULL) {
         instNuGCutSceneEnd(((CUTINFO *)cut)->instance);
     }
+}
+
+extern "C" void CutScene_StartAudio(void) {
 }
 
 extern "C" {
@@ -2333,9 +2337,6 @@ extern "C" {
             ++CutInstEndCount;
         }
     }
-}
-
-extern "C" void CutScene_StartAudio(void) {
 }
 
 extern "C" {

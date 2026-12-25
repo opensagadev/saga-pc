@@ -14,8 +14,6 @@
 #include "nu2api/nucore/nuvuvec.h"
 #include "nu2api/nufile/nufile.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 NetSessionManager *theNetSessionManager;
 
 /* TTNetwork object: the TTNetwork singleton. */
@@ -23,45 +21,10 @@ NetSessionManager *theNetSessionManager;
 extern "C" void TtNetworkNuError() {
 }
 
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
+
 extern "C" void fun_0060e680() {
-}
-
-NetLogFile::NetLogFile() {
-    state = 0;
-    name[0] = 0;
-}
-
-i32 NetLogFile::Flush() {
-    if (state != 2) {
-        return (i32)0xa1000003;
-    }
-    if (count > 0) {
-        NUFILE file = NuFileOpen(name, mode);
-        if (file == 0) {
-            return (i32)0xa1000001;
-        }
-        NuFileSeek(file, 0, 2);
-        NuFileWrite(file, buffer, count);
-        NuFileClose(file);
-        count = 0;
-        mode = 2;
-    }
-    return 0;
-}
-
-void NETMESSAGE::UnreadU8Copy(const u8 &value) {
-    if (data != NULL) {
-        read_offset--;
-        PCByteCopy(data->GetItem()->GetBytes() + read_offset, &value, 1);
-    }
-}
-
-NetLogFile::~NetLogFile() {
-    Flush();
-}
-
-char const *TTNetwork::GetName() {
-    return "Network";
 }
 
 void NETMESSAGE::MakeUnique() {
@@ -139,6 +102,28 @@ NuNetEmu::PackStats *NuNetEmu::GetPacketStats() {
     return &packet_stats;
 }
 
+void TTNetwork::Start() {
+    if (state != 0) {
+        return;
+    }
+    active_transfer = -1;
+    ftp.transfer_id = -1;
+    nos.SetPushOwner(-1);
+    theNetSessionManager = (NetSessionManager *)V2SessionManager::GetInstance();
+    session_manager = theNetSessionManager;
+    frame_count = 0;
+    elapsed_frames = 0;
+    ftp.Init();
+    nos.Init();
+    session_manager->Init(NULL);
+    theNetSessionManager->GetLocalAddress(&my_address);
+    state = 1;
+    error_count = 0;
+    theNuNetEmu.enabled = 1;
+    theNuNetEmu.SetConditions(NuNetEmu::CONDITIONS_NORMAL);
+    refpack_init();
+}
+
 void TTNetwork::Resume() {
 }
 
@@ -164,28 +149,6 @@ void TTNetwork::SetMyHostAddress(NetAddress *address) {
 
 void TTNetwork::ClearMyHostAddress() {
     has_my_host_address = 0;
-}
-
-void TTNetwork::Start() {
-    if (state != 0) {
-        return;
-    }
-    active_transfer = -1;
-    ftp.transfer_id = -1;
-    nos.SetPushOwner(-1);
-    theNetSessionManager = (NetSessionManager *)V2SessionManager::GetInstance();
-    session_manager = theNetSessionManager;
-    frame_count = 0;
-    elapsed_frames = 0;
-    ftp.Init();
-    nos.Init();
-    session_manager->Init(NULL);
-    theNetSessionManager->GetLocalAddress(&my_address);
-    state = 1;
-    error_count = 0;
-    theNuNetEmu.enabled = 1;
-    theNuNetEmu.SetConditions(NuNetEmu::CONDITIONS_NORMAL);
-    refpack_init();
 }
 
 void TTNetwork::Update() {
@@ -220,6 +183,36 @@ void TTNetwork::ProcessEvenWhenPaused(ThingProcessData *data) {
                 display_page = 1;
             }
         }
+    }
+}
+
+NetLogFile::NetLogFile() {
+    state = 0;
+    name[0] = 0;
+}
+
+i32 NetLogFile::Flush() {
+    if (state != 2) {
+        return (i32)0xa1000003;
+    }
+    if (count > 0) {
+        NUFILE file = NuFileOpen(name, mode);
+        if (file == 0) {
+            return (i32)0xa1000001;
+        }
+        NuFileSeek(file, 0, 2);
+        NuFileWrite(file, buffer, count);
+        NuFileClose(file);
+        count = 0;
+        mode = 2;
+    }
+    return 0;
+}
+
+void NETMESSAGE::UnreadU8Copy(const u8 &value) {
+    if (data != NULL) {
+        read_offset--;
+        PCByteCopy(data->GetItem()->GetBytes() + read_offset, &value, 1);
     }
 }
 
@@ -279,6 +272,10 @@ void TTNetwork::Display(ThingRenderData *data) {
     }
 }
 
+NetLogFile::~NetLogFile() {
+    Flush();
+}
+
 TTNetwork::TTNetwork() : state(0) {
     display_x = 0.3f;
     display_y = -0.3f;
@@ -287,6 +284,10 @@ TTNetwork::TTNetwork() : state(0) {
     display_page = 0;
     display_width = 0.5f;
     display_height = 0.3f;
+}
+
+char const *TTNetwork::GetName() {
+    return "Network";
 }
 
 TTNetwork::~TTNetwork() {

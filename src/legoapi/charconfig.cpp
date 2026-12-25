@@ -20,8 +20,6 @@
 #include "nu2api/numusic/sfx.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 CHARCONFIG charconfig = {0};
 
 /* Defined at the end of this file; called with and without a path. */
@@ -29,98 +27,56 @@ CHARCONFIG charconfig = {0};
  * without a prototype, as C allows no other way. */
 #define CHARCONFIG_PAK_DIAGNOSTIC_UNPROTOTYPED ((void (*)(...))CharConfigPakDiagnostic)
 
+extern "C" void fun_005845a0() {
+}
+
+/* Empty on PC. Defined after its callers and variadic, so CharConfig_ConfigureAll keeps the calls. */
+void CharConfigPakDiagnostic(const char *format, ...) {
+}
+
 extern "C" f32 CharConfigAbsFloat(f32 value) {
     u32 bits = *(u32 *)&value & 0x7fffffffu;
     return *(f32 *)&bits;
 }
 
-static i32 CC_ReadNumericLayerMask(NUFPAR *parser, u32 *mask) {
-    i32 count = 0;
-    *mask = 0;
-    while (NuFParGetWord(parser) != 0) {
-        u32 layer = (u32)NuAToI(parser->word_buffer_ptr);
-        if (layer <= 31) {
-            *mask |= 1u << layer;
-            ++count;
-        }
+static f32 CharConfigFdiv(f32 a, f32 b) {
+    if (a == 0.0f || b == 0.0f) {
+        return 0.0f;
     }
-    return count;
+    return a / b;
 }
 
-static i32 CC_ReadNamedLayerMask(NUFPAR *parser, u32 *mask) {
-    i32 count = 0;
-    *mask = 0;
-    while (NuFParGetWord(parser) != 0) {
-        i32 layer = LayerFromName(charconfig.runtime, parser->word_buffer_ptr);
-        if (layer != -1) {
-            *mask |= 1u << layer;
-            ++count;
-        }
-    }
-    return count;
-}
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
-static i32 CC_ReadLayerMask(NUFPAR *parser, u32 *mask) {
-    if (charconfig.named_layers == 0) {
-        return CC_ReadNumericLayerMask(parser, mask);
-    }
-    return CC_ReadNamedLayerMask(parser, mask);
-}
-
-static void CC_ReadJoint(NUFPAR *parser, i8 *joint) {
-    if (NuFParGetWord(parser) != 0) {
-        i32 index = NuAToI(parser->word_buffer_ptr);
-        if (index >= 0) {
-            *joint = (i8)index;
-        }
-    }
-}
-
-static void CC_ReadLocator(NUFPAR *parser, i8 *locator) {
-    if (NuFParGetWord(parser) != 0) {
-        i32 index = NuAToI(parser->word_buffer_ptr);
-        if (index >= -1 && index <= 15) {
-            *locator = (i8)index;
-        }
-    }
-}
-
-static i32 CC_ReadOnOff(NUFPAR *parser) {
-    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buffer_ptr, "off") == 0) {
-        return 0;
-    }
-    return 1;
-}
-
-static void CC_ReadSfx(NUFPAR *parser, i16 *sfx) {
-    if (NuFParGetWord(parser) != 0) {
-        *sfx = (i16)GetSfxId(parser->word_buffer_ptr);
-    }
-}
-
-static void CC_ReadStreakLocators(NUFPAR *parser, i8 *locators) {
-    i32 i;
-    for (i = 0; i < 2; ++i) {
-        locators[i] = -1;
-        if (NuFParGetWord(parser) != 0) {
-            u32 locator = (u32)NuAToI(parser->word_buffer_ptr);
-            if (locator <= 15) {
-                locators[i] = (i8)locator;
+static i32 RedirectTextFile(char *text, char *filename, i32 filename_capacity) {
+    i32 result = 0;
+    NUFPAR *parser = NuFParCreateMem("redirect", text, 0xffff);
+    if (parser != NULL) {
+        while (NuFParGetLine(parser) != 0) {
+            if (Text_StripComments(parser->line_buffer_ptr, parser->line_buffer_ptr, 1) == 0) {
+                continue;
+            }
+            if (NuFParGetWord(parser) == 0) {
+                continue;
+            }
+            if (NuStrICmp(parser->word_buffer_ptr, "txt_file") == 0) {
+                if (result == 0 && NuFParGetWord(parser) != 0 && NuStrLen(parser->word_buffer_ptr) < filename_capacity) {
+                    NuStrCpy(filename, parser->word_buffer_ptr);
+                    result = 1;
+                }
+            } else if (result != 0) {
+                NuFParDestroy(parser);
+                return 2;
             }
         }
+        NuFParDestroy(parser);
     }
+    return result;
 }
 
-static void CC_SetTimebase(NUFPAR *parser, i32 index) {
-    if (NuFParGetWord(parser) != 0) {
-        f32 distance = NuAToF(parser->word_buffer_ptr);
-        if (NuFParGetWord(parser) != 0) {
-            i32 frames = NuAToI(parser->word_buffer_ptr);
-            charconfig.runtime->ai_update_distances[index] = distance;
-            charconfig.runtime->ai_update_intervals[index] = (u8)frames;
-            charconfig.flags |= CHARCONFIG_TIMEBASE;
-        }
-    }
+extern "C" i32 fun_00584730(void) {
+    return 0;
 }
 
 static void CC_name_id(NUFPAR *parser) {
@@ -173,6 +129,13 @@ static void CC_layer(NUFPAR *parser) {
     charconfig.runtime->make_layer_list = MakeLayerList_Name;
 }
 
+static i32 CC_ReadOnOff(NUFPAR *parser) {
+    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buffer_ptr, "off") == 0) {
+        return 0;
+    }
+    return 1;
+}
+
 static void CC_fixed_layers(NUFPAR *parser) {
     charconfig.runtime->fixed_layers = CC_ReadOnOff(parser);
 }
@@ -201,6 +164,39 @@ static void CC_cape_layer(NUFPAR *parser) {
     if (NuFParGetWord(parser) != 0) {
         charconfig.runtime->cape_layer = (i8)(LayerFromName(charconfig.runtime, parser->word_buffer_ptr));
     }
+}
+
+static i32 CC_ReadNumericLayerMask(NUFPAR *parser, u32 *mask) {
+    i32 count = 0;
+    *mask = 0;
+    while (NuFParGetWord(parser) != 0) {
+        u32 layer = (u32)NuAToI(parser->word_buffer_ptr);
+        if (layer <= 31) {
+            *mask |= 1u << layer;
+            ++count;
+        }
+    }
+    return count;
+}
+
+static i32 CC_ReadNamedLayerMask(NUFPAR *parser, u32 *mask) {
+    i32 count = 0;
+    *mask = 0;
+    while (NuFParGetWord(parser) != 0) {
+        i32 layer = LayerFromName(charconfig.runtime, parser->word_buffer_ptr);
+        if (layer != -1) {
+            *mask |= 1u << layer;
+            ++count;
+        }
+    }
+    return count;
+}
+
+static i32 CC_ReadLayerMask(NUFPAR *parser, u32 *mask) {
+    if (charconfig.named_layers == 0) {
+        return CC_ReadNumericLayerMask(parser, mask);
+    }
+    return CC_ReadNamedLayerMask(parser, mask);
 }
 
 static void CC_layers_special(NUFPAR *parser) {
@@ -636,6 +632,15 @@ static void CC_anim_start(NUFPAR *parser) {
     }
 }
 
+static void CC_ReadLocator(NUFPAR *parser, i8 *locator) {
+    if (NuFParGetWord(parser) != 0) {
+        i32 index = NuAToI(parser->word_buffer_ptr);
+        if (index >= -1 && index <= 15) {
+            *locator = (i8)index;
+        }
+    }
+}
+
 static void CC_collision_locator(NUFPAR *parser) {
     CC_ReadLocator(parser, &charconfig.runtime->collision_locator);
 }
@@ -755,6 +760,19 @@ static void CC_hand_locators(NUFPAR *parser) {
     }
 }
 
+static void CC_ReadStreakLocators(NUFPAR *parser, i8 *locators) {
+    i32 i;
+    for (i = 0; i < 2; ++i) {
+        locators[i] = -1;
+        if (NuFParGetWord(parser) != 0) {
+            u32 locator = (u32)NuAToI(parser->word_buffer_ptr);
+            if (locator <= 15) {
+                locators[i] = (i8)locator;
+            }
+        }
+    }
+}
+
 static void CC_streak_1_locators(NUFPAR *parser) {
     CC_ReadStreakLocators(parser, charconfig.runtime->streak_joints[0]);
 }
@@ -771,6 +789,15 @@ static void CC_streak_4_locators(NUFPAR *parser) {
     CC_ReadStreakLocators(parser, charconfig.runtime->streak_joints[3]);
 }
 
+static void CC_ReadJoint(NUFPAR *parser, i8 *joint) {
+    if (NuFParGetWord(parser) != 0) {
+        i32 index = NuAToI(parser->word_buffer_ptr);
+        if (index >= 0) {
+            *joint = (i8)index;
+        }
+    }
+}
+
 static void CC_head_joint(NUFPAR *parser) {
     CC_ReadJoint(parser, &charconfig.runtime->head_joint);
 }
@@ -781,6 +808,12 @@ static void CC_cloak_joint(NUFPAR *parser) {
 
 static void CC_cloak_joint2(NUFPAR *parser) {
     CC_ReadJoint(parser, &charconfig.runtime->cloak_joint_2);
+}
+
+static void CC_ReadSfx(NUFPAR *parser, i16 *sfx) {
+    if (NuFParGetWord(parser) != 0) {
+        *sfx = (i16)GetSfxId(parser->word_buffer_ptr);
+    }
 }
 
 static void CC_sfx_die(NUFPAR *parser) {
@@ -908,12 +941,12 @@ static void CC_resist_zap(NUFPAR *parser) {
     CC_SetRuntimeFlag(parser, CHARACTER_RUNTIME_RESIST_ZAP);
 }
 
-static void CC_ghost(NUFPAR *parser) {
-    CC_SetRuntimeFlag(parser, CHARACTER_RUNTIME_GHOST);
-}
-
 static void CC_has_no_turn(NUFPAR *parser) {
     CC_SetRuntimeFlag(parser, CHARACTER_RUNTIME_HAS_NO_TURN);
+}
+
+static void CC_ghost(NUFPAR *parser) {
+    CC_SetRuntimeFlag(parser, CHARACTER_RUNTIME_GHOST);
 }
 
 static void CC_speed_up_time(NUFPAR *parser) {
@@ -1152,6 +1185,26 @@ static void CC_can_fire(NUFPAR *parser) {
     CC_SetModelFlag(parser, CHARACTER_MODEL_CAN_FIRE);
 }
 
+static void CC_minikit(NUFPAR *parser) {
+    CC_SetModelFlag(parser, CHARACTER_MODEL_MINIKIT);
+}
+
+static void CC_minikit_with_scene(NUFPAR *parser) {
+    charconfig.character->model_flags |= CHARACTER_MODEL_MINIKIT;
+    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buffer_ptr, "off") == 0) {
+        charconfig.character->model_flags &= ~CHARACTER_MODEL_MINIKIT;
+    }
+    charconfig.runtime->minikit_with_scene = charconfig.character->model_flags >> 26;
+}
+
+static void CC_minikit_noscenewhenplayable(NUFPAR *parser) {
+    charconfig.runtime->minikit_noscenewhenplayable = CC_ReadOnOff(parser);
+}
+
+static void CC_lift_hover(NUFPAR *parser) {
+    charconfig.runtime->lift_hover = CC_ReadOnOff(parser);
+}
+
 static void CC_can_poo(NUFPAR *parser) {
     charconfig.runtime->can_poo = CC_ReadOnOff(parser);
 }
@@ -1182,26 +1235,6 @@ static void CC_single_jump_slam(NUFPAR *parser) {
 
 static void CC_dont_draw_rider(NUFPAR *parser) {
     charconfig.runtime->dont_draw_rider = CC_ReadOnOff(parser);
-}
-
-static void CC_minikit(NUFPAR *parser) {
-    CC_SetModelFlag(parser, CHARACTER_MODEL_MINIKIT);
-}
-
-static void CC_minikit_with_scene(NUFPAR *parser) {
-    charconfig.character->model_flags |= CHARACTER_MODEL_MINIKIT;
-    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buffer_ptr, "off") == 0) {
-        charconfig.character->model_flags &= ~CHARACTER_MODEL_MINIKIT;
-    }
-    charconfig.runtime->minikit_with_scene = charconfig.character->model_flags >> 26;
-}
-
-static void CC_minikit_noscenewhenplayable(NUFPAR *parser) {
-    charconfig.runtime->minikit_noscenewhenplayable = CC_ReadOnOff(parser);
-}
-
-static void CC_lift_hover(NUFPAR *parser) {
-    charconfig.runtime->lift_hover = CC_ReadOnOff(parser);
 }
 
 static void CC_glide_anytime(NUFPAR *parser) {
@@ -1445,6 +1478,18 @@ static void CC_coin_value(NUFPAR *parser) {
     charconfig.runtime->coin_value = (i16)(value / 10) * 10;
 }
 
+static void CC_SetTimebase(NUFPAR *parser, i32 index) {
+    if (NuFParGetWord(parser) != 0) {
+        f32 distance = NuAToF(parser->word_buffer_ptr);
+        if (NuFParGetWord(parser) != 0) {
+            i32 frames = NuAToI(parser->word_buffer_ptr);
+            charconfig.runtime->ai_update_distances[index] = distance;
+            charconfig.runtime->ai_update_intervals[index] = (u8)frames;
+            charconfig.flags |= CHARCONFIG_TIMEBASE;
+        }
+    }
+}
+
 static void CC_set_timebaseupdate1(NUFPAR *parser) {
     CC_SetTimebase(parser, 0);
 }
@@ -1679,43 +1724,6 @@ i32 CHARPAK = 0;
 extern "C" char MiniBuffer[0x4000] = {0};
 // Includes the utility WORD at +0x10000.
 CONFIG_BUFFER ConfigBuffer = {0};
-
-static f32 CharConfigFdiv(f32 a, f32 b) {
-    if (a == 0.0f || b == 0.0f) {
-        return 0.0f;
-    }
-    return a / b;
-}
-
-static i32 RedirectTextFile(char *text, char *filename, i32 filename_capacity) {
-    i32 result = 0;
-    NUFPAR *parser = NuFParCreateMem("redirect", text, 0xffff);
-    if (parser != NULL) {
-        while (NuFParGetLine(parser) != 0) {
-            if (Text_StripComments(parser->line_buffer_ptr, parser->line_buffer_ptr, 1) == 0) {
-                continue;
-            }
-            if (NuFParGetWord(parser) == 0) {
-                continue;
-            }
-            if (NuStrICmp(parser->word_buffer_ptr, "txt_file") == 0) {
-                if (result == 0 && NuFParGetWord(parser) != 0 && NuStrLen(parser->word_buffer_ptr) < filename_capacity) {
-                    NuStrCpy(filename, parser->word_buffer_ptr);
-                    result = 1;
-                }
-            } else if (result != 0) {
-                NuFParDestroy(parser);
-                return 2;
-            }
-        }
-        NuFParDestroy(parser);
-    }
-    return result;
-}
-
-extern "C" i32 fun_00584730(void) {
-    return 0;
-}
 
 void CharConfig_CalculateJumpStats(float jump_speed, float gravity, float *duration, float *height) {
     f32 ascent_time = CharConfigFdiv(0.0f - jump_speed, gravity);
@@ -1999,10 +2007,3 @@ extern "C" {
 #ifdef __cplusplus
 }
 #endif
-
-extern "C" void fun_005845a0() {
-}
-
-/* Empty on PC. Defined after its callers and variadic, so CharConfig_ConfigureAll keeps the calls. */
-void CharConfigPakDiagnostic(const char *format, ...) {
-}

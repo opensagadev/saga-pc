@@ -2,6 +2,7 @@
 #include "legoapi/world/levels/levels.h"
 #include "nu2api/nucore/nuvuvec.h"
 
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* Where the hub was entered from; the players' start code reads and clears them. */

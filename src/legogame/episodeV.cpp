@@ -67,13 +67,7 @@
 #include "nu2api/nustencilshadows_PC.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
-static void AsteroidChaseD_SetTurretTarget(i32 index, NUVEC *position) {
-    if (StarDestroyerTurrets[index] != NULL && StarDestroyerTurrets[index]->opponent == NULL) {
-        StarDestroyerTurrets[index]->opponent = position;
-        StarDestroyerTurrets[index]->opponent_type = 2;
-    }
+extern "C" void fun_004e5eb0(void) {
 }
 
 static void AsteroidMtxSetRotateXYZ(NUMTX *matrix, NUANG x, NUANG y, NUANG z) {
@@ -83,6 +77,9 @@ static void AsteroidMtxSetRotateXYZ(NUMTX *matrix, NUANG x, NUANG y, NUANG z) {
     angles.z = z;
     NuMtxSetRotateXYZVU0(matrix, &angles);
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 TROOPERCANNON troopercannons[4] = {0};
 i32 netclient = 0;
@@ -105,9 +102,6 @@ static void KilledTrooperCannon(GAMEOBJECT *object) {
             return;
         }
     }
-}
-
-extern "C" void fun_004e5eb0(void) {
 }
 
 void InitTrooperCannons(WORLDINFO *unused) {
@@ -725,23 +719,38 @@ void AsteroidChaseD_Update(WORLDINFO *unused0) {
     NuSpecialFind(WORLD->current_gscn, &escape[6], "transport4", 0);
     position = NuSpecialGetDrawPos(&escape[6]);
     for (index = 0; index < 2; ++index) {
-        AsteroidChaseD_SetTurretTarget(index, position);
+        if (StarDestroyerTurrets[index] != NULL && StarDestroyerTurrets[index]->opponent == NULL) {
+            StarDestroyerTurrets[index]->opponent = position;
+            StarDestroyerTurrets[index]->opponent_type = 2;
+        }
     }
     position = NuSpecialGetDrawPos(&escape[0]);
     for (index = 2; index < 6; ++index) {
-        AsteroidChaseD_SetTurretTarget(index, position);
+        if (StarDestroyerTurrets[index] != NULL && StarDestroyerTurrets[index]->opponent == NULL) {
+            StarDestroyerTurrets[index]->opponent = position;
+            StarDestroyerTurrets[index]->opponent_type = 2;
+        }
     }
     position = NuSpecialGetDrawPos(&escape[1]);
     for (index = 6; index < 8; ++index) {
-        AsteroidChaseD_SetTurretTarget(index, position);
+        if (StarDestroyerTurrets[index] != NULL && StarDestroyerTurrets[index]->opponent == NULL) {
+            StarDestroyerTurrets[index]->opponent = position;
+            StarDestroyerTurrets[index]->opponent_type = 2;
+        }
     }
     position = NuSpecialGetDrawPos(&escape[5]);
     for (index = 10; index < 14; ++index) {
-        AsteroidChaseD_SetTurretTarget(index, position);
+        if (StarDestroyerTurrets[index] != NULL && StarDestroyerTurrets[index]->opponent == NULL) {
+            StarDestroyerTurrets[index]->opponent = position;
+            StarDestroyerTurrets[index]->opponent_type = 2;
+        }
     }
     position = NuSpecialGetDrawPos(&escape[4]);
     for (index = 14; index < 16; ++index) {
-        AsteroidChaseD_SetTurretTarget(index, position);
+        if (StarDestroyerTurrets[index] != NULL && StarDestroyerTurrets[index]->opponent == NULL) {
+            StarDestroyerTurrets[index]->opponent = position;
+            StarDestroyerTurrets[index]->opponent_type = 2;
+        }
     }
     if (melee_wavePhase == 1 && MiniCutCam == 0) {
         i32 index;

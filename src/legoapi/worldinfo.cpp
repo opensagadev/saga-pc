@@ -59,10 +59,11 @@
 #include <string.h>
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" void WorldinfoNuError(void) {
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* World info, with GizmoSysClearLevelProgress (gizmo.c) before it and SetAreaPickupGravity
    (gizmopickups.c) after it. The PortalDoors functions stay in gizportal.c, which relies on C

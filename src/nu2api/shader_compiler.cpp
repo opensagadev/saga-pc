@@ -15,7 +15,8 @@
 #include <string.h>
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
+extern "C" void ShaderManagerHLSLNuError(void) {
+}
 
 void ShaderCompilerDictionary::SetOutputStage(i32 stage) {
     output_stage = stage;
@@ -34,10 +35,6 @@ void ShaderCompilerDictionary::ResetDefinitionExpansion() {
 
 u8 PC_SHADER_MATERIAL_FILTER::HasAnisoFlip() const {
     return IsVariant() ? 0 : descriptor->layer.aniso_flip;
-}
-
-u8 PC_SHADER_MATERIAL_FILTER::HasPhongLighting() const {
-    return IsVariant() ? 0 : descriptor->layer.phong;
 }
 
 u8 PC_SHADER_MATERIAL_FILTER::HasLayerFlag2() const {
@@ -62,6 +59,10 @@ u8 PC_SHADER_MATERIAL_FILTER::HasLayerFlag10() const {
 
 u8 PC_SHADER_MATERIAL_FILTER::HasLayerFlag21() const {
     return IsVariant() ? 0 : descriptor->layer.dapple;
+}
+
+u8 PC_SHADER_MATERIAL_FILTER::HasPhongLighting() const {
+    return IsVariant() ? 0 : descriptor->layer.phong;
 }
 
 u8 PC_SHADER_MATERIAL_FILTER::HasLayerFlag4() const {
@@ -481,14 +482,6 @@ void ShaderCompilerHLSLPc::Configure(PC_SHADER_MATERIAL_FILTER *filter, ShaderCo
     dictionary->AddDefinition("COLOR_FACTOR", "2.0", 1);
 }
 
-ShaderBuilderGen::ShaderBuilderGen(VirtualStackAllocator &parent, i32 mode)
-    : build_flags(0), parsed_source(NULL), dictionary(parent, mode), source_buffer(parent, 0x2d000), parser_memory(parent, 0x32000) {
-    save_directory[0] = 0;
-}
-
-extern "C" void ShaderManagerHLSLNuError(void) {
-}
-
 void *ShaderCompilerBase::ParseSource(const char *source, i32 length, ShaderCompilerBufferAllocator *buffer, i32 prefix,
                                       VirtualStackAllocator *memory) {
     i32 source_length = length < 0 ? (i32)strlen(source) : length;
@@ -558,26 +551,8 @@ void ShaderCompilerBase::SaveFile(const char *suffix, const char *name, const vo
     }
 }
 
-/* Copies the next ';'-separated entry of list from *position into entry. */
-bool ShaderNextDirectory(const char *list, i32 *position, char *entry) {
-    if (*position >= (i32)strlen(list)) {
-        return false;
-    }
-    list += *position;
-    while (*list != 0 && *list != ';') {
-        *entry++ = *list++;
-        ++*position;
-    }
-    *entry = 0;
-    if (*list == ';') {
-        ++*position;
-    }
-    return true;
-}
-
-/* Diagnostics compiled out; varargs keeps the calls. */
-static void ShaderBuilderTrace(...) {
-}
+bool ShaderNextDirectory(const char *list, i32 *position, char *entry);
+static void ShaderBuilderTrace(...);
 
 void *ShaderCompilerBase::ParseFile(const char *name, ShaderCompilerBufferAllocator *buffer, i32 prefix, VirtualStackAllocator *memory) {
     char directory[0x100];
@@ -655,6 +630,28 @@ static void FormatColour(i32 colour, char *out) {
             (f32)((colour >> 16) & 0xff) / 255.0f, (f32)((colour >> 24) & 0xff) / 255.0f);
 }
 
+ShaderBuilderGen::ShaderBuilderGen(VirtualStackAllocator &parent, i32 mode)
+    : build_flags(0), parsed_source(NULL), dictionary(parent, mode), source_buffer(parent, 0x2d000), parser_memory(parent, 0x32000) {
+    save_directory[0] = 0;
+}
+
+/* Copies the next ';'-separated entry of list from *position into entry. */
+bool ShaderNextDirectory(const char *list, i32 *position, char *entry) {
+    if (*position >= (i32)strlen(list)) {
+        return false;
+    }
+    list += *position;
+    while (*list != 0 && *list != ';') {
+        *entry++ = *list++;
+        ++*position;
+    }
+    *entry = 0;
+    if (*list == ';') {
+        ++*position;
+    }
+    return true;
+}
+
 /* The default value of shader parameter id as an HLSL literal; ids without one leave out untouched. */
 void __stdcall ShaderParameterDefault(const NUSHADERMTLDESC *material, i32 id, char *out, i32 unused) {
     switch (id) {
@@ -726,6 +723,13 @@ void __stdcall ShaderParameterDefault(const NUSHADERMTLDESC *material, i32 id, c
             break;
     }
 }
+
+/* Diagnostics compiled out; varargs keeps the calls. */
+static void ShaderBuilderTrace(...) {
+}
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* No caller. */
 bool PC_SHADER_MATERIAL_FILTER::LacksVariantAndLayerFlag12() const {

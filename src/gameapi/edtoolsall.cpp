@@ -44,8 +44,6 @@
 #include "nu2api/nucore/nuvuvec.h"
 #include "nu2api/nu3d/nuprimcs.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" void EdtoolsallNuError(void) {
 }
 
@@ -222,6 +220,12 @@ extern "C" {
     static void EdcamVecZero(NUVEC *v) {
         v->x = v->y = v->z = 0.0f;
     }
+}
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
+
+extern "C" {
 
     static void EdtoolsallVecMtxTransform(NUVEC *result, const NUVEC *v, const NUMTX *matrix) {
         NuVecMtxTransform(result, v, matrix);

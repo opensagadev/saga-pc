@@ -12,8 +12,6 @@
 #include "nu2api/oggreader.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" {
     struct PC_OGG_CACHE_RECORD *PCOggCachePool = 0;
     i32 PCOggCriticalSection = 0;
@@ -24,6 +22,9 @@ extern "C" void fun_0069a7f0(void) {
 
 extern "C" void OggreaderNuError(void) {
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 OggReader::OggReader(void) {
     compressed = 0;
@@ -38,27 +39,8 @@ OggReader::OggReader(void) {
     }
 }
 
-OggReader::~OggReader(void) {
-    if (!compressed) {
-        WavReader::Close();
-    } else {
-        if (PCOggCriticalSection != 0) {
-            PCThreadCriticalSectionDeleteNoOp(PCOggCriticalSection);
-            PCOggCriticalSection = 0;
-        }
-        Close();
-    }
-}
-
 HRESULT OggReader::Unknown08(u32 a, u32 b) {
     return E_FAIL;
-}
-
-WAVEFORMATEX *OggReader::GetFormat(void) {
-    if (!compressed) {
-        return &format;
-    }
-    return &compressed_format;
 }
 
 i32 OggReader::GetSize(void) {
@@ -69,6 +51,13 @@ i32 OggReader::GetSize(void) {
         return (i32)ov_pcm_total(&vorbis_state, -1) * compressed_format.nBlockAlign;
     }
     return 0;
+}
+
+WAVEFORMATEX *OggReader::GetFormat(void) {
+    if (!compressed) {
+        return &format;
+    }
+    return &compressed_format;
 }
 
 HRESULT OggReader::Reset(void) {
@@ -220,6 +209,18 @@ long OggReader::TellCallback(void *source) {
         return 0;
     }
     return reader->position;
+}
+
+OggReader::~OggReader(void) {
+    if (!compressed) {
+        WavReader::Close();
+    } else {
+        if (PCOggCriticalSection != 0) {
+            PCThreadCriticalSectionDeleteNoOp(PCOggCriticalSection);
+            PCOggCriticalSection = 0;
+        }
+        Close();
+    }
 }
 
 HRESULT OggReader::Open(NUDATHDR *header, char *path, WAVEFORMATEX *output) {

@@ -32,13 +32,14 @@
 #include <string.h>
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" {
 
     void NuMainTrailerLeaf(void) {
     }
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 void AITriggerSetSysReset(AITRIGGERSETSYS_s *system) {
     i32 index;

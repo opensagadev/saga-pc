@@ -14,6 +14,8 @@
 #include "nu2api/nucore/nuvuvec.h"
 #include "nu2api/nufile/nufile.h"
 
+SAGA_DEFINE_VUVEC_SET()
+
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* Network transport: the per-channel listener entries, their statistics and the TTNetwork listener callbacks. */

@@ -19,8 +19,6 @@
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" void TubesNuError(void) {
 }
 
@@ -32,98 +30,33 @@ static f32 TubesFabs(f32 f) {
     return rv;
 }
 
-TUBE *Tube_InAnyCylinder(WORLDINFO *world, GAMEOBJECT *object, i32 ignore_height) {
-    TUBE *tube = world->tubes;
-    i32 index;
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
-    if (tube != NULL) {
-        for (index = 0; index < world->tube_count; ++index, ++tube) {
-            if ((tube->flags & TUBE_VISIBLE) != 0 && (tube->flags & TUBE_ACTIVE) != 0 && (tube->flags & TUBE_MAGNET) == 0 &&
-                Tube_InCylinder(object, tube, NULL, ignore_height) != 0) {
-                return tube;
+static i32 Tubes_Load(void *world_ptr, void *data) {
+    WORLDINFO *world = (WORLDINFO *)world_ptr;
+    TUBE *tube;
+    i32 version;
+    i32 i;
+    if (world->tube_count == 0) {
+        version = EdFileReadInt();
+        world->tube_count = EdFileReadInt();
+        tube = world->tubes;
+        for (i = 0; i < world->tube_count; ++i, ++tube) {
+            EdFileRead(tube->name, 16);
+            EdFileReadNuVec(&tube->position);
+            tube->height = EdFileReadFloat();
+            tube->radius = EdFileReadFloat();
+            if (version >= 2) {
+                tube->bits.flag_04 = EdFileReadChar() != 0;
+            } else {
+                tube->bits.flag_04 = 0;
             }
+            tube->momentum_y = 1.25f;
         }
-    }
-    return NULL;
-}
-
-/* Inlined into Tube_MoveCode but called from Tube_InAnyCylinder. */
-i32 Tube_InCylinder(GAMEOBJECT *object, TUBE *tube, f32 *horizontal_distance_squared, i32 ignore_height) {
-    f32 delta_x;
-    f32 delta_z;
-    f32 distance_squared;
-
-    if (tube == NULL || object == NULL) {
-        return 0;
-    }
-    if (ignore_height == 0 && (object->collision_max.y < tube->position.y || object->collision_min.y > tube->top)) {
-        return 0;
-    }
-    delta_x = object->collision_position.x - tube->position.x;
-    delta_z = object->collision_position.z - tube->position.z;
-    distance_squared = delta_x * delta_x + delta_z * delta_z;
-    if (distance_squared > tube->radius_squared) {
-        return 0;
-    }
-    if (horizontal_distance_squared != NULL) {
-        *horizontal_distance_squared = distance_squared;
-    }
-    return 1;
-}
-
-i32 ObjInTube(GAMEOBJECT *object) {
-    if (LEGOCONTEXT_TUBE != -1 && object->player.character_context == LEGOCONTEXT_TUBE) {
-        return 1;
-    }
-    if (LEGOCONTEXT_GLIDE != -1 && object->player.character_context == LEGOCONTEXT_GLIDE && object->player.techno != NULL) {
         return 1;
     }
     return 0;
-}
-
-void Tube_MoveCode(GAMEOBJECT *object, WORLDINFO *world) {
-    TUBE *tube;
-    i32 index;
-    if (LEGOCONTEXT_GLIDE != -1 && object->player.character_context == LEGOCONTEXT_GLIDE && object->player.techno != NULL) {
-        if (Tube_InCylinder(object, object->player.attached_tube, NULL, 0) == 0) {
-            object->player.techno = NULL;
-        }
-        return;
-    }
-    if (LEGOCONTEXT_TUBE == -1) {
-        return;
-    }
-    if (object->player.character_context == LEGOCONTEXT_TUBE) {
-        if (Tube_InCylinder(object, object->player.attached_tube, NULL, 0) == 0) {
-            object->player.character_context = CHARACTER_CONTEXT_NONE;
-        }
-        return;
-    }
-    if ((CInfo[object->player.character_context].flags & 0x400000) != 0 || world->tubes == NULL) {
-        return;
-    }
-    tube = world->tubes;
-    for (index = 0; index < world->tube_count; ++index, ++tube) {
-        if ((tube->flags & TUBE_VISIBLE) == 0 || (tube->flags & TUBE_ACTIVE) == 0 || (tube->flags & TUBE_MAGNET) != 0) {
-            continue;
-        }
-        if (Tube_InCylinder(object, tube, NULL, 0) == 0 &&
-            (object->player.panel_use_request != 5 || object->player.panel_request_data == NULL)) {
-            continue;
-        }
-        if (LEGOCONTEXT_GLIDE != -1 && object->player.character_context == LEGOCONTEXT_GLIDE) {
-            object->player.attached_tube = tube;
-            return;
-        }
-        object->player.attached_tube = tube;
-        object->player.character_context = (i8)LEGOCONTEXT_TUBE;
-        object->player.jump_variant_state = 0;
-        if ((object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 && tube->audio_cooldown == 0.0f) {
-            tube->audio_cooldown = 4.0f;
-            GameAudio_PlaySfx(6, &object->collision_position, 0, 0);
-        }
-        return;
-    }
 }
 
 typedef struct tube_progress_s { // size 0x8
@@ -210,6 +143,16 @@ static i32 Tubes_GetMaxGizmos(void *world_ptr) {
     return world != NULL ? world->current_level->max_tubes : 0;
 }
 
+static void Tubes_AddGizmos(void *system, i32 type_id, void *world_ptr, void *data) {
+    WORLDINFO *world = (WORLDINFO *)world_ptr;
+    i32 i;
+    for (i = 0; i < world->tube_count; ++i) {
+        if (NuStrLen((world->tubes)[i].name) != 0) {
+            AddGizmo(system, type_id, NULL, &(world->tubes)[i]);
+        }
+    }
+}
+
 static char *Tube_GetGizmoName(GIZMO *gizmo) {
     return gizmo != NULL ? gizmo->tube->name : NULL;
 }
@@ -227,13 +170,6 @@ static const char *Tube_GetOutputName(GIZMO *gizmo, i32 output) {
 
 static i32 Tube_GetNumOutputs(GIZMO *gizmo) {
     return 1;
-}
-
-static NUVEC *Tube_GetPos(GIZMO *gizmo) {
-    if (gizmo == NULL) {
-        return NULL;
-    }
-    return &gizmo->tube->position;
 }
 
 static void *Tubes_AllocateProgressData(VARIPTR *buffer, VARIPTR *end) {
@@ -279,40 +215,50 @@ static void Tubes_StoreProgress(void *world_ptr, void *data, void *progress_ptr)
     }
 }
 
-static void Tubes_AddGizmos(void *system, i32 type_id, void *world_ptr, void *data) {
-    WORLDINFO *world = (WORLDINFO *)world_ptr;
-    i32 i;
-    for (i = 0; i < world->tube_count; ++i) {
-        if (NuStrLen((world->tubes)[i].name) != 0) {
-            AddGizmo(system, type_id, NULL, &(world->tubes)[i]);
-        }
+static NUVEC *Tube_GetPos(GIZMO *gizmo) {
+    if (gizmo == NULL) {
+        return NULL;
     }
+    return &gizmo->tube->position;
 }
 
-static i32 Tubes_Load(void *world_ptr, void *data) {
-    WORLDINFO *world = (WORLDINFO *)world_ptr;
-    TUBE *tube;
-    i32 version;
-    i32 i;
-    if (world->tube_count == 0) {
-        version = EdFileReadInt();
-        world->tube_count = EdFileReadInt();
-        tube = world->tubes;
-        for (i = 0; i < world->tube_count; ++i, ++tube) {
-            EdFileRead(tube->name, 16);
-            EdFileReadNuVec(&tube->position);
-            tube->height = EdFileReadFloat();
-            tube->radius = EdFileReadFloat();
-            if (version >= 2) {
-                tube->bits.flag_04 = EdFileReadChar() != 0;
-            } else {
-                tube->bits.flag_04 = 0;
-            }
-            tube->momentum_y = 1.25f;
-        }
-        return 1;
+/* Inlined into Tube_MoveCode but called from Tube_InAnyCylinder. */
+i32 Tube_InCylinder(GAMEOBJECT *object, TUBE *tube, f32 *horizontal_distance_squared, i32 ignore_height) {
+    f32 delta_x;
+    f32 delta_z;
+    f32 distance_squared;
+
+    if (tube == NULL || object == NULL) {
+        return 0;
     }
-    return 0;
+    if (ignore_height == 0 && (object->collision_max.y < tube->position.y || object->collision_min.y > tube->top)) {
+        return 0;
+    }
+    delta_x = object->collision_position.x - tube->position.x;
+    delta_z = object->collision_position.z - tube->position.z;
+    distance_squared = delta_x * delta_x + delta_z * delta_z;
+    if (distance_squared > tube->radius_squared) {
+        return 0;
+    }
+    if (horizontal_distance_squared != NULL) {
+        *horizontal_distance_squared = distance_squared;
+    }
+    return 1;
+}
+
+TUBE *Tube_InAnyCylinder(WORLDINFO *world, GAMEOBJECT *object, i32 ignore_height) {
+    TUBE *tube = world->tubes;
+    i32 index;
+
+    if (tube != NULL) {
+        for (index = 0; index < world->tube_count; ++index, ++tube) {
+            if ((tube->flags & TUBE_VISIBLE) != 0 && (tube->flags & TUBE_ACTIVE) != 0 && (tube->flags & TUBE_MAGNET) == 0 &&
+                Tube_InCylinder(object, tube, NULL, ignore_height) != 0) {
+                return tube;
+            }
+        }
+    }
+    return NULL;
 }
 
 extern "C" void Tube_SetObjBit(TUBE *tube, i32 index) {
@@ -321,6 +267,61 @@ extern "C" void Tube_SetObjBit(TUBE *tube, i32 index) {
 
 extern "C" i32 Tube_IsObjBitSet(TUBE *tube, i32 index) {
     return (tube->occupied_object_masks[index / 32] & (1u << (index & 31))) != 0;
+}
+
+void Tube_MoveCode(GAMEOBJECT *object, WORLDINFO *world) {
+    TUBE *tube;
+    i32 index;
+    if (LEGOCONTEXT_GLIDE != -1 && object->player.character_context == LEGOCONTEXT_GLIDE && object->player.techno != NULL) {
+        if (Tube_InCylinder(object, object->player.attached_tube, NULL, 0) == 0) {
+            object->player.techno = NULL;
+        }
+        return;
+    }
+    if (LEGOCONTEXT_TUBE == -1) {
+        return;
+    }
+    if (object->player.character_context == LEGOCONTEXT_TUBE) {
+        if (Tube_InCylinder(object, object->player.attached_tube, NULL, 0) == 0) {
+            object->player.character_context = CHARACTER_CONTEXT_NONE;
+        }
+        return;
+    }
+    if ((CInfo[object->player.character_context].flags & 0x400000) != 0 || world->tubes == NULL) {
+        return;
+    }
+    tube = world->tubes;
+    for (index = 0; index < world->tube_count; ++index, ++tube) {
+        if ((tube->flags & TUBE_VISIBLE) == 0 || (tube->flags & TUBE_ACTIVE) == 0 || (tube->flags & TUBE_MAGNET) != 0) {
+            continue;
+        }
+        if (Tube_InCylinder(object, tube, NULL, 0) == 0 &&
+            (object->player.panel_use_request != 5 || object->player.panel_request_data == NULL)) {
+            continue;
+        }
+        if (LEGOCONTEXT_GLIDE != -1 && object->player.character_context == LEGOCONTEXT_GLIDE) {
+            object->player.attached_tube = tube;
+            return;
+        }
+        object->player.attached_tube = tube;
+        object->player.character_context = (i8)LEGOCONTEXT_TUBE;
+        object->player.jump_variant_state = 0;
+        if ((object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 && tube->audio_cooldown == 0.0f) {
+            tube->audio_cooldown = 4.0f;
+            GameAudio_PlaySfx(6, &object->collision_position, 0, 0);
+        }
+        return;
+    }
+}
+
+i32 ObjInTube(GAMEOBJECT *object) {
+    if (LEGOCONTEXT_TUBE != -1 && object->player.character_context == LEGOCONTEXT_TUBE) {
+        return 1;
+    }
+    if (LEGOCONTEXT_GLIDE != -1 && object->player.character_context == LEGOCONTEXT_GLIDE && object->player.techno != NULL) {
+        return 1;
+    }
+    return 0;
 }
 
 static void Tubes_Update(void *world_ptr, void *data, f32 frame_time) {

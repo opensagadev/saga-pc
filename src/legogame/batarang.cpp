@@ -55,8 +55,6 @@
 #include "legoapi/world/levels/episodeV.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 typedef PLAYER_BATARANG_SLOT BATARANG_NATIVE;
 extern "C" {
 
@@ -65,6 +63,15 @@ extern "C" {
 
         *(i32 *)&rv = *(i32 *)&f & 0x7fffffff;
         return rv;
+    }
+
+    /* The SDK's NuFdiv: zero when either operand is zero. */
+    static f32 BatarangFdiv(f32 a, f32 b) {
+        if (a == 0.0f || b == 0.0f) {
+            return 0.0f;
+        }
+        f32 result = a / b;
+        return result;
     }
 }
 
@@ -99,6 +106,9 @@ static i16 BatarangASin(f32 sin) {
 static i16 BatarangACos(f32 cos) {
     return 0x4000 - BatarangASin(cos);
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 // noinline: the original calls BatarangContainsTarget out of line from Batarang_FindTarget; VC8 would inline it
 // there.
@@ -385,17 +395,6 @@ void Batarangs_Reset(void) {
     for (i = 0; i < 8; ++i) {
         PLAYER_BATARANG_SLOT *slot = &BatarangPackets[i];
         BatarangSlotReset(slot);
-    }
-}
-
-extern "C" {
-    /* The SDK's NuFdiv: zero when either operand is zero. */
-    static f32 BatarangFdiv(f32 a, f32 b) {
-        if (a == 0.0f || b == 0.0f) {
-            return 0.0f;
-        }
-        f32 result = a / b;
-        return result;
     }
 }
 

@@ -3,6 +3,7 @@
 #include "legoapi/core/net/netplay.h"
 #include "nu2api/nucore/nuvuvec.h"
 
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* The character context ids; InitGameAfterConfig looks each one up by name. */

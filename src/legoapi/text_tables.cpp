@@ -12,6 +12,9 @@
 #include "legogame/game.h"
 #include "legogame/gamestatus.h"
 #include "legogame/startup.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_SET()
 extern "C" {
     i16 dat_008806dc = 0;
     i16 dat_008806e0 = 0;

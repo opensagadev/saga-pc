@@ -11,6 +11,7 @@
 #include "nu2api/nucore/nustring.h"
 #include "nu2api/nucore/nuvuvec.h"
 
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* AI script network replication. AINet is abstract: the game derives from it
@@ -93,33 +94,6 @@ void NETMESSAGE::ReadString(char *text, i32 size) {
     }
 }
 
-void NETMESSAGE::ReadI16Copy(i16 &value) {
-    if (data != NULL) {
-        PCByteCopy(&value, data->GetItem()->GetBytes() + read_offset, 2);
-        if (swap_endianness) {
-            EdFileSwapEndianess16(&value);
-        }
-        read_offset += 2;
-    }
-}
-
-void NETMESSAGE::ReadI8Copy(i8 &value) {
-    if (data != NULL) {
-        PCByteCopy(&value, data->GetItem()->GetBytes() + read_offset, 1);
-        read_offset++;
-    }
-}
-
-void NETMESSAGE::ReadU32(u32 &value) {
-    if (data != NULL) {
-        PCByteCopy(&value, data->GetItem()->GetBytes() + read_offset, 4);
-        if (swap_endianness) {
-            EdFileSwapEndianess32(&value);
-        }
-        read_offset += 4;
-    }
-}
-
 void AINet::Receive(NETMESSAGE message, u8 channel, const V2Peer &peer) {
     char param_text[16][256];
     char *params[16];
@@ -194,5 +168,32 @@ void AINet::ReplicateAction(AIACTION *action, AIPACKET *packet) {
 extern "C" void AINetReplicateAction(AIACTION *action, AIPACKET *packet) {
     if (AINet::sm_instance != NULL) {
         AINet::sm_instance->ReplicateAction(action, packet);
+    }
+}
+
+void NETMESSAGE::ReadI16Copy(i16 &value) {
+    if (data != NULL) {
+        PCByteCopy(&value, data->GetItem()->GetBytes() + read_offset, 2);
+        if (swap_endianness) {
+            EdFileSwapEndianess16(&value);
+        }
+        read_offset += 2;
+    }
+}
+
+void NETMESSAGE::ReadI8Copy(i8 &value) {
+    if (data != NULL) {
+        PCByteCopy(&value, data->GetItem()->GetBytes() + read_offset, 1);
+        read_offset++;
+    }
+}
+
+void NETMESSAGE::ReadU32(u32 &value) {
+    if (data != NULL) {
+        PCByteCopy(&value, data->GetItem()->GetBytes() + read_offset, 4);
+        if (swap_endianness) {
+            EdFileSwapEndianess32(&value);
+        }
+        read_offset += 4;
     }
 }

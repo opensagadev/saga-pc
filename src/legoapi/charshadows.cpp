@@ -20,6 +20,7 @@
 #include "nu2api/nuwin32/pcapi.h"
 #include "nu2api/nucore/nuvuvec.h"
 
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 void CharShadows_Reset(CHARACTER_SHADOW_PACKET *packet) {

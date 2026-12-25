@@ -41,8 +41,6 @@
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" void PushblocksNuError(void) {
 }
 
@@ -70,6 +68,9 @@ extern "C" {
         return result;
     }
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" void KnockPushBlock(PUSH_BLOCK *opaque_block, NUVEC *direction) {
     PUSH_BLOCK *block = opaque_block;
@@ -1121,6 +1122,13 @@ static void Push_AddGizmos(void *system, i32 type_id, void *world_ptr, void *) {
     }
 }
 
+static char *GizPush_GetGizmoName(GIZMO *gizmo) {
+    if (gizmo != NULL) {
+        return gizmo->push_block->name;
+    }
+    return NULL;
+}
+
 /* Whether the block completed the snap position of an output (0: any), -1 without a block. */
 i32 PushBlock_GetOutput(PUSH_BLOCK *block, i32 output_index) {
     if (block != NULL) {
@@ -1133,13 +1141,6 @@ i32 PushBlock_GetOutput(PUSH_BLOCK *block, i32 output_index) {
         return 0;
     }
     return -1;
-}
-
-static char *GizPush_GetGizmoName(GIZMO *gizmo) {
-    if (gizmo != NULL) {
-        return gizmo->push_block->name;
-    }
-    return NULL;
 }
 
 static i32 GizPush_GetOutput(GIZMO *gizmo, i32 output_index, i32) {

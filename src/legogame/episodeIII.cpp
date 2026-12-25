@@ -1,4 +1,3 @@
-#include <new>
 #include <stdio.h>
 #include <string.h>
 #include "gameapi/ai/aisys/aiscript_types.h"
@@ -52,7 +51,9 @@
 #include "nu2api/numath/numtx.h"
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/nucore/nuvuvec.h"
+#include <new>
 
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" NUVEC boulder_old_pos[2];

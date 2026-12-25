@@ -10,7 +10,53 @@
 #include "nu2api/nucore/nuvuvec.h"
 #include "decomp.h"
 
+extern "C" void fun_00698fe0(void) {
+}
+
+extern "C" void NuStreamNuError(void) {
+}
+
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
+
+i32 SoundQueue::FormatDiffers(const WAVEFORMATEX *format) {
+    if (wave_format.nSamplesPerSec != format->nSamplesPerSec) {
+        return 1;
+    }
+    return wave_format.nChannels != format->nChannels;
+}
+
+extern "C" extern const IID PCSoundBuffer8IID = {0x6825a449, 0x7524, 0x4d82, {0x92, 0xf, 0x50, 0xe3, 0x6a, 0xb3, 0xab, 0x1e}};
+
+i32 SoundQueue::SetFormat(const WAVEFORMATEX *format) {
+    if (volume_sink != NULL) {
+        EnterCriticalSection(&volume_lock);
+        volume_sink->Release();
+        volume_sink = NULL;
+        wave_format.nSamplesPerSec = format->nSamplesPerSec;
+        wave_format.nChannels = format->nChannels;
+        wave_format.nBlockAlign = format->nBlockAlign;
+        wave_format.wBitsPerSample = format->wBitsPerSample;
+        wave_format.nAvgBytesPerSec = format->nAvgBytesPerSec;
+        buffer_seconds = 4;
+        memset(&descriptor, 0, sizeof(descriptor));
+        descriptor.size = sizeof(descriptor);
+        descriptor.flags = 0x10080;
+        descriptor.bytes = buffer_seconds * wave_format.nAvgBytesPerSec;
+        descriptor.format = &wave_format;
+        IDirectSoundBuffer *temporary = NULL;
+        volume_sink = NULL;
+        if (SUCCEEDED(factory->CreateSoundBuffer(&descriptor, &temporary, NULL))) {
+            if (SUCCEEDED(temporary->QueryInterface(PCSoundBuffer8IID, (void **)&volume_sink))) {
+                volume_sink->SetVolume(requested_volume);
+                applied_volume = requested_volume;
+            }
+            temporary->Release();
+        }
+        LeaveCriticalSection(&volume_lock);
+    }
+    return 0;
+}
 
 i32 SoundQueue::SendCommand(i32 command_value, i32 argument_value) {
     i32 success = 0;
@@ -44,53 +90,6 @@ i32 SoundQueue::PopCommand(i32 *argument_value) {
     return command_value;
 }
 
-i32 SoundQueue::Stop() {
-    if (this == NULL) {
-        return 0;
-    }
-    if (active == 0) {
-        return 0;
-    }
-    return SendCommand(SOUNDQUEUE_CMD_STOP, 0);
-}
-
-/* Command 4 stops a playing buffer and keeps its position (pause). */
-i32 SoundQueue::Pause() {
-    if (this == NULL) {
-        return 0;
-    }
-    if (active == 0) {
-        return 0;
-    }
-    return SendCommand(SOUNDQUEUE_CMD_PAUSE, 0);
-}
-
-/* Command 5 restarts a paused buffer (resume). */
-i32 SoundQueue::Resume() {
-    if (this == NULL) {
-        return 0;
-    }
-    if (active == 0) {
-        return 0;
-    }
-    return SendCommand(SOUNDQUEUE_CMD_RESUME, 0);
-}
-
-i32 SoundQueue::SetVolume(i32 volume) {
-    if (this == NULL) {
-        return 0;
-    }
-    i32 previous = applied_volume;
-    EnterCriticalSection(&volume_lock);
-    requested_volume = volume;
-    if (volume_sink != NULL) {
-        volume_sink->SetVolume(requested_volume);
-        applied_volume = requested_volume;
-    }
-    LeaveCriticalSection(&volume_lock);
-    return 1;
-}
-
 bool SoundQueue::HasCommand(i32 command_value) {
     bool found = false;
     EnterCriticalSection(&lock);
@@ -102,159 +101,6 @@ bool SoundQueue::HasCommand(i32 command_value) {
     }
     LeaveCriticalSection(&lock);
     return found;
-}
-
-i32 SoundQueue::IsStreamIdle() {
-    if (this == NULL) {
-        return 1;
-    }
-    if (count == 0 && (stream_state == SOUNDQUEUE_STATE_STOPPED || stream_state == SOUNDQUEUE_STATE_PAUSED)) {
-        return 1;
-    }
-    return 0;
-}
-
-i32 SoundQueue::GetStatus() {
-    if (this == NULL) {
-        return 0;
-    }
-    if (HasCommand(SOUNDQUEUE_CMD_STOP) != 0) {
-        return 2;
-    }
-    if (stream_state == SOUNDQUEUE_STATE_PLAYING || (stream_state == SOUNDQUEUE_STATE_PAUSED && stream_flags != 0)) {
-        return 1;
-    }
-    return IsStreamIdle() != 0 ? 0 : 2;
-}
-
-void SoundQueue::StartTimer() {
-    if (timer_id != 0) {
-        timeKillEvent(timer_id);
-    }
-    timer_id = timeSetEvent(500, 100, timer_callback, 0, 0x21);
-}
-
-void SoundQueue::StopTimer() {
-    if (timer_id != 0) {
-        timeKillEvent(timer_id);
-    }
-    timer_id = 0;
-}
-
-i32 SoundQueue::SetStreamFile(const char *path, f32 offset) {
-    if (this == NULL) {
-        return 0;
-    }
-    if (active == 0) {
-        return 0;
-    }
-    NuStrNCpy(stream_path, path, sizeof(stream_path));
-    start_offset = offset;
-    return SendCommand(SOUNDQUEUE_CMD_SET_FILE, 0);
-}
-
-i32 SoundQueue::SetStreamFlags(i32 flags) {
-    if (this == NULL) {
-        return 0;
-    }
-    if (active == 0) {
-        return 0;
-    }
-    return SendCommand(SOUNDQUEUE_CMD_PLAY, flags);
-}
-
-void SoundQueue::CancelPause(void) {
-    if (this == NULL || stream_running == 0) {
-        return;
-    }
-    EnterCriticalSection(&volume_lock);
-    if (stream_state == SOUNDQUEUE_STATE_PLAYING && volume_sink != NULL) {
-        volume_sink->Play(0, 0, 1);
-    }
-    LeaveCriticalSection(&volume_lock);
-    stream_running = 0;
-    LeaveCriticalSection(&operation_lock);
-}
-
-SoundQueue::~SoundQueue(void) {
-    if (this == NULL) {
-        return;
-    }
-    if (active != 0) {
-        if (stream_running != 0) {
-            CancelPause();
-        }
-        if (active != 0) {
-            SendCommand(SOUNDQUEUE_CMD_STOP, 0);
-        }
-        SendCommand(SOUNDQUEUE_CMD_QUIT, 0);
-        if (thread != NULL) {
-            do {
-                Sleep(10);
-            } while (thread != NULL);
-        }
-    }
-    delete decoder;
-    decoder = NULL;
-    DeleteCriticalSection(&volume_lock);
-    DeleteCriticalSection(&operation_lock);
-    DeleteCriticalSection(&lock);
-    if (event != INVALID_HANDLE_VALUE) {
-        CloseHandle(event);
-    }
-    if ((HANDLE)timer_callback != INVALID_HANDLE_VALUE) {
-        CloseHandle((HANDLE)timer_callback);
-    }
-    event = INVALID_HANDLE_VALUE;
-    timer_callback = (LPTIMECALLBACK)INVALID_HANDLE_VALUE;
-    if (timer_id != 0) {
-        timeKillEvent(timer_id);
-    }
-    timer_id = 0;
-    if (volume_sink != NULL) {
-        volume_sink->Release();
-    }
-    volume_sink = NULL;
-    active = 0;
-}
-
-extern "C" {
-    extern const IID PCSoundBuffer8IID = {0x6825a449, 0x7524, 0x4d82, {0x92, 0xf, 0x50, 0xe3, 0x6a, 0xb3, 0xab, 0x1e}};
-}
-
-i32 SoundQueue::SetFormat(const WAVEFORMATEX *format) {
-    if (volume_sink != NULL) {
-        EnterCriticalSection(&volume_lock);
-        volume_sink->Release();
-        volume_sink = NULL;
-        wave_format.nSamplesPerSec = format->nSamplesPerSec;
-        wave_format.nChannels = format->nChannels;
-        wave_format.nBlockAlign = format->nBlockAlign;
-        wave_format.wBitsPerSample = format->wBitsPerSample;
-        wave_format.nAvgBytesPerSec = format->nAvgBytesPerSec;
-        buffer_seconds = 4;
-        memset(&descriptor, 0, sizeof(descriptor));
-        descriptor.size = sizeof(descriptor);
-        descriptor.flags = 0x10080;
-        descriptor.bytes = buffer_seconds * wave_format.nAvgBytesPerSec;
-        descriptor.format = &wave_format;
-        IDirectSoundBuffer *temporary = NULL;
-        volume_sink = NULL;
-        if (SUCCEEDED(factory->CreateSoundBuffer(&descriptor, &temporary, NULL))) {
-            if (SUCCEEDED(temporary->QueryInterface(PCSoundBuffer8IID, (void **)&volume_sink))) {
-                volume_sink->SetVolume(requested_volume);
-                applied_volume = requested_volume;
-            }
-            temporary->Release();
-        }
-        LeaveCriticalSection(&volume_lock);
-    }
-    return 0;
-}
-
-extern "C" {
-    i32 PCSoundDrainStart = 0;
-    i32 PCSoundDrainRemaining = 0;
 }
 
 i32 SoundQueue::FillBuffer(i32 bytes, u32 flags) {
@@ -365,6 +211,185 @@ i32 SoundQueue::FillBuffer(i32 bytes, u32 flags) {
         filled = 1;
     }
     return filled;
+}
+
+i32 SoundQueue::SetStreamFile(const char *path, f32 offset) {
+    if (this == NULL) {
+        return 0;
+    }
+    if (active == 0) {
+        return 0;
+    }
+    NuStrNCpy(stream_path, path, sizeof(stream_path));
+    start_offset = offset;
+    return SendCommand(SOUNDQUEUE_CMD_SET_FILE, 0);
+}
+
+i32 SoundQueue::SetStreamFlags(i32 flags) {
+    if (this == NULL) {
+        return 0;
+    }
+    if (active == 0) {
+        return 0;
+    }
+    return SendCommand(SOUNDQUEUE_CMD_PLAY, flags);
+}
+
+i32 SoundQueue::Stop() {
+    if (this == NULL) {
+        return 0;
+    }
+    if (active == 0) {
+        return 0;
+    }
+    return SendCommand(SOUNDQUEUE_CMD_STOP, 0);
+}
+
+/* Command 4 stops a playing buffer and keeps its position (pause). */
+i32 SoundQueue::Pause() {
+    if (this == NULL) {
+        return 0;
+    }
+    if (active == 0) {
+        return 0;
+    }
+    return SendCommand(SOUNDQUEUE_CMD_PAUSE, 0);
+}
+
+/* Command 5 restarts a paused buffer (resume). */
+i32 SoundQueue::Resume() {
+    if (this == NULL) {
+        return 0;
+    }
+    if (active == 0) {
+        return 0;
+    }
+    return SendCommand(SOUNDQUEUE_CMD_RESUME, 0);
+}
+
+i32 SoundQueue::SetVolume(i32 volume) {
+    if (this == NULL) {
+        return 0;
+    }
+    i32 previous = applied_volume;
+    EnterCriticalSection(&volume_lock);
+    requested_volume = volume;
+    if (volume_sink != NULL) {
+        volume_sink->SetVolume(requested_volume);
+        applied_volume = requested_volume;
+    }
+    LeaveCriticalSection(&volume_lock);
+    return 1;
+}
+
+i32 SoundQueue::IsStreamIdle() {
+    if (this == NULL) {
+        return 1;
+    }
+    if (count == 0 && (stream_state == SOUNDQUEUE_STATE_STOPPED || stream_state == SOUNDQUEUE_STATE_PAUSED)) {
+        return 1;
+    }
+    return 0;
+}
+
+i32 SoundQueue::GetStatus() {
+    if (this == NULL) {
+        return 0;
+    }
+    if (HasCommand(SOUNDQUEUE_CMD_STOP) != 0) {
+        return 2;
+    }
+    if (stream_state == SOUNDQUEUE_STATE_PLAYING || (stream_state == SOUNDQUEUE_STATE_PAUSED && stream_flags != 0)) {
+        return 1;
+    }
+    return IsStreamIdle() != 0 ? 0 : 2;
+}
+
+void SoundQueue::SuspendForFocus(void) {
+    if (this == NULL) {
+        return;
+    }
+    EnterCriticalSection(&operation_lock);
+    EnterCriticalSection(&volume_lock);
+    if (stream_state == SOUNDQUEUE_STATE_PLAYING && volume_sink != NULL) {
+        volume_sink->Stop();
+    }
+    LeaveCriticalSection(&volume_lock);
+    stream_running = 1;
+}
+
+void SoundQueue::CancelPause(void) {
+    if (this == NULL || stream_running == 0) {
+        return;
+    }
+    EnterCriticalSection(&volume_lock);
+    if (stream_state == SOUNDQUEUE_STATE_PLAYING && volume_sink != NULL) {
+        volume_sink->Play(0, 0, 1);
+    }
+    LeaveCriticalSection(&volume_lock);
+    stream_running = 0;
+    LeaveCriticalSection(&operation_lock);
+}
+
+void SoundQueue::StartTimer() {
+    if (timer_id != 0) {
+        timeKillEvent(timer_id);
+    }
+    timer_id = timeSetEvent(500, 100, timer_callback, 0, 0x21);
+}
+
+void SoundQueue::StopTimer() {
+    if (timer_id != 0) {
+        timeKillEvent(timer_id);
+    }
+    timer_id = 0;
+}
+
+SoundQueue::~SoundQueue(void) {
+    if (this == NULL) {
+        return;
+    }
+    if (active != 0) {
+        if (stream_running != 0) {
+            CancelPause();
+        }
+        if (active != 0) {
+            SendCommand(SOUNDQUEUE_CMD_STOP, 0);
+        }
+        SendCommand(SOUNDQUEUE_CMD_QUIT, 0);
+        if (thread != NULL) {
+            do {
+                Sleep(10);
+            } while (thread != NULL);
+        }
+    }
+    delete decoder;
+    decoder = NULL;
+    DeleteCriticalSection(&volume_lock);
+    DeleteCriticalSection(&operation_lock);
+    DeleteCriticalSection(&lock);
+    if (event != INVALID_HANDLE_VALUE) {
+        CloseHandle(event);
+    }
+    if ((HANDLE)timer_callback != INVALID_HANDLE_VALUE) {
+        CloseHandle((HANDLE)timer_callback);
+    }
+    event = INVALID_HANDLE_VALUE;
+    timer_callback = (LPTIMECALLBACK)INVALID_HANDLE_VALUE;
+    if (timer_id != 0) {
+        timeKillEvent(timer_id);
+    }
+    timer_id = 0;
+    if (volume_sink != NULL) {
+        volume_sink->Release();
+    }
+    volume_sink = NULL;
+    active = 0;
+}
+
+extern "C" {
+    i32 PCSoundDrainStart = 0;
+    i32 PCSoundDrainRemaining = 0;
 }
 
 DWORD SoundQueue::Run(void) {
@@ -646,30 +671,4 @@ SoundQueue::SoundQueue(IDirectSound8 *factory_value, i32 mode) {
         }
         temporary->Release();
     }
-}
-
-void SoundQueue::SuspendForFocus(void) {
-    if (this == NULL) {
-        return;
-    }
-    EnterCriticalSection(&operation_lock);
-    EnterCriticalSection(&volume_lock);
-    if (stream_state == SOUNDQUEUE_STATE_PLAYING && volume_sink != NULL) {
-        volume_sink->Stop();
-    }
-    LeaveCriticalSection(&volume_lock);
-    stream_running = 1;
-}
-
-extern "C" void fun_00698fe0(void) {
-}
-
-extern "C" void NuStreamNuError(void) {
-}
-
-i32 SoundQueue::FormatDiffers(const WAVEFORMATEX *format) {
-    if (wave_format.nSamplesPerSec != format->nSamplesPerSec) {
-        return 1;
-    }
-    return wave_format.nChannels != format->nChannels;
 }

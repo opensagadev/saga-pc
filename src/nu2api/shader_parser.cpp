@@ -9,8 +9,6 @@
 #include <stdlib.h>
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 // Copies a NUL-terminated string into the parse arena.
 inline char *ShaderCompilerParser::CopyToArena(const char *string) {
     VirtualStackAllocator *stack = arena;
@@ -19,6 +17,28 @@ inline char *ShaderCompilerParser::CopyToArena(const char *string) {
     stack->cursor += length + 1;
     memcpy(copy, string, length + 1);
     return copy;
+}
+
+extern "C" void ShaderParserNuError(void) {
+}
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
+
+void ShaderCompilerParser::LoadSourceLines(ShaderCompilerBufferAllocator *input, i32 offset) {
+    char line_memory[512];
+    VirtualStackAllocator memory(line_memory, sizeof(line_memory));
+    ShaderCompilerBufferAllocator line(memory, sizeof(line_memory));
+    while (ReadLine(input, &offset, &line)) {
+        i32 cursor = 0;
+        if (ShaderLineIsDirective(&line, &cursor)) {
+            ++cursor;
+            ProcessDirective(&line, &cursor);
+        } else if (emit_text != 0) {
+            AppendTextLine(line);
+        }
+        line.length = 0;
+    }
 }
 
 void ShaderCompilerParser::FlushText() {
@@ -37,6 +57,21 @@ void ShaderCompilerParser::FlushText() {
 
 extern "C" bool ShaderConditionHigherPrecedence(const char *left, const char *right) {
     return ShaderConditionPrecedence(left) > ShaderConditionPrecedence(right);
+}
+
+ShaderParserNode *ShaderCompilerParser::Parse(ShaderCompilerBufferAllocator *input, i32 offset, u8 emit, VirtualStackAllocator *memory) {
+    arena = memory;
+    emit_text = emit;
+    head = NULL;
+    tail = NULL;
+    branch_count = 0;
+    scope_count = 0;
+    LoadSourceLines(input, offset);
+    FlushText();
+    ShaderParserNode *result = head;
+    arena = NULL;
+    emit_text = 0;
+    return result;
 }
 
 void ShaderCompilerParser::DefineMacro(const char *name, const char *value) {
@@ -539,9 +574,6 @@ ShaderCompilerParser::~ShaderCompilerParser() {
     ClearIncludes();
 }
 
-extern "C" void ShaderParserNuError(void) {
-}
-
 ShaderCompilerBufferAllocator *ShaderCompilerParser::LoadInclude(const char *name) {
     for (std::vector<ShaderParserInclude *>::iterator i = includes.begin(); i < includes.end(); i++) {
         ShaderParserInclude *include = *i;
@@ -644,35 +676,4 @@ void ShaderCompilerParser::ProcessDirective(ShaderCompilerBufferAllocator *input
     if (state == SHADER_DIRECTIVE_DEFINE_VALUE) {
         DefineMacro(name, NULL);
     }
-}
-
-void ShaderCompilerParser::LoadSourceLines(ShaderCompilerBufferAllocator *input, i32 offset) {
-    char line_memory[512];
-    VirtualStackAllocator memory(line_memory, sizeof(line_memory));
-    ShaderCompilerBufferAllocator line(memory, sizeof(line_memory));
-    while (ReadLine(input, &offset, &line)) {
-        i32 cursor = 0;
-        if (ShaderLineIsDirective(&line, &cursor)) {
-            ++cursor;
-            ProcessDirective(&line, &cursor);
-        } else if (emit_text != 0) {
-            AppendTextLine(line);
-        }
-        line.length = 0;
-    }
-}
-
-ShaderParserNode *ShaderCompilerParser::Parse(ShaderCompilerBufferAllocator *input, i32 offset, u8 emit, VirtualStackAllocator *memory) {
-    arena = memory;
-    emit_text = emit;
-    head = NULL;
-    tail = NULL;
-    branch_count = 0;
-    scope_count = 0;
-    LoadSourceLines(input, offset);
-    FlushText();
-    ShaderParserNode *result = head;
-    arena = NULL;
-    emit_text = 0;
-    return result;
 }

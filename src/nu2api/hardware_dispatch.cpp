@@ -41,6 +41,9 @@
 #include "nu2api/nuwin32/pcapi.h"
 #include "nu2api/save_folder.h"
 #include "gameframework/saveload.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_SET()
 
 extern "C" void NuPrimPopCoordinateSystem(void) {
     NuPrimSetCoordinateSystem(NuPrimCoordSystemStack[--NuPrimCSPos]);

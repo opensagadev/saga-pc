@@ -45,11 +45,17 @@
 #include <string.h>
 #include "nu2api/nucore/nuvuvec.h"
 
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 struct panel_movement_s;
 
 // Kept as an assert, not a layout comment: the declaration count of this unit steers
 // BlockadeRunnerDEjectCreature (docs/codebase/layout-comments.md).
+
+void MosEisleyB_Init(WORLDINFO *world) {
+    NuSpecialFind(world->current_gscn, &LevHSpecial[0], "land_speeder_terrain1", 1);
+    LevGizObst[0] = GizObstacle_FindByName(world->giz_obstacle_sys, "Wash");
+}
 
 i32 MosEisleyC_PastBarrier(GAMEOBJECT *object) {
     if (WORLD->current_level == MOSEISLEYC_LDATA) {
@@ -58,110 +64,12 @@ i32 MosEisleyC_PastBarrier(GAMEOBJECT *object) {
     return 0;
 }
 
-void MosEisleyE_Update(WORLDINFO *unused0) {
-    if ((texanimbits & 2) == 0 && LevGizmo[0] != NULL && LevGizmo[0]->object != NULL &&
-        GizForce_Complete((GIZFORCE *)LevGizmo[0]->object)) {
-        texanimbits |= 2;
-    }
-}
-
-void DeathStarEscapeC_Reset(WORLDINFO *unused0) {
-    LevAIMessage[0] = CheckGizAIMessage(gizaimessagesys, "RescuedDroids", NULL);
+void MosEisleyD_AlwaysUpdate(WORLDINFO *world) {
+    LevelStreaming_DoorOverride(world, dat_0087b1c0, 7.5f, NULL);
 }
 
 // Kept as an assert, not a layout comment: the declaration count of this unit steers
 // BlockadeRunnerDEjectCreature (docs/codebase/layout-comments.md).
-
-i32 DeathStarShieldDown(void) {
-    GIZMOBLOWUP *blowup;
-    GAMEOBJECT *player;
-    TORPEDOPACKET *packet;
-    if (LevGizmo[0] == NULL) {
-        LevGizmo[0] = GizmoFindByName(WORLD->gizmo_sys, blowup_gizmotype_id, "bigbang1");
-    }
-    if (LevGizmo[0] == NULL || LevGizmo[0]->object == NULL) {
-        return 0;
-    }
-    blowup = (GIZMOBLOWUP *)LevGizmo[0]->object;
-    if ((blowup->status_flags & BLOWUP_STATUS_BLOWN_UP) != 0) {
-        return 1;
-    }
-    if ((blowup->status_flags & BLOWUP_STATUS_ACTIVE) == 0) {
-        return 0;
-    }
-    player = Player[0];
-    if (player != NULL &&
-        (WORLD->current_level != DEATHSTARBATTLED_LDATA || ObjInNarrowSock(player, WORLD->sock_sys, WORLD->level_idx) == 0)) {
-        player = Player[0];
-        packet = player->player.torpedo;
-        if (packet != NULL && (packet->count > 0 || (packet->flags & 2) != 0)) {
-            return 1;
-        }
-    }
-    player = Player[1];
-    if (player != NULL &&
-        (WORLD->current_level != DEATHSTARBATTLED_LDATA || ObjInNarrowSock(player, WORLD->sock_sys, WORLD->level_idx) == 0)) {
-        player = Player[1];
-        packet = player->player.torpedo;
-        if (packet != NULL && (packet->count > 0 || (packet->flags & 2) != 0)) {
-            return 1;
-        }
-    }
-    return 0;
-}
-
-void DeathStarEscapeB_Init(WORLDINFO *world) {
-    NUINSTANIM *animation[2];
-    void *data[2];
-    i32 index;
-    DeathStarEscapeBNetPacket = (i8 *)SetLevelHack(4);
-    LevAIMessage[0] = CheckGizAIMessage(gizaimessagesys, "WindowClean", NULL);
-    NuSpecialFind(world->current_gscn, &LevHSpecial[0], "lift_up", 1);
-    NuSpecialFind(world->current_gscn, &LevHSpecial[1], "lift_down", 1);
-    NuSpecialFind(world->current_gscn, &LevHSpecial[2], "sponge", 1);
-    fakeanimendframe[0] = 0.0f;
-    for (index = 0; index < 2; ++index) {
-        animation[index] = (NUINSTANIM *)NuSpecialGetInstAnim(&LevHSpecial[index]);
-        if (animation[index] != NULL) {
-            data[index] = LevHSpecial[index].scene->instance_animation_data[animation[index]->animation_index];
-            if (data[index] != NULL) {
-                fakeanimendframe[0] = (f32)((f64)NuAnimEndFrameOld(data[index]) + (f64)fakeanimendframe[0]);
-            }
-        }
-    }
-}
-
-void DeathStarEscapeB_Update(WORLDINFO *world) {
-    NUINSTANIM *animation[2] = {NULL, NULL};
-    void *data[2] = {NULL, NULL};
-    i32 index;
-    if (netclient == 0) {
-        DeathStarEscapeBNetPacket[0] = (i8)LevAIMessage[0]->value;
-    }
-    if (LevGameObject[0] == NULL && DeathStarEscapeBNetPacket[0] == 0) {
-        LevGameObject[0] = GetNamedGameObject(world->ai_sys, "WASHER_1");
-    }
-    if (LevGameObject[1] == NULL && DeathStarEscapeBNetPacket[0] == 0) {
-        LevGameObject[1] = GetNamedGameObject(world->ai_sys, "WASHER_2");
-    }
-    for (index = 0; index < 2; ++index) {
-        animation[index] = (NUINSTANIM *)NuSpecialGetInstAnim(&LevHSpecial[index]);
-        if (animation[index] != NULL) {
-            data[index] = LevHSpecial[index].scene->instance_animation_data[animation[index]->animation_index];
-        }
-    }
-    if (data[0] != NULL && data[1] != NULL) {
-        if (NuSpecialGetVisibilityFn(&LevHSpecial[0]) != 0) {
-            fakeanimframe[0] = animation[0]->ltime;
-            return;
-        }
-        if (NuSpecialGetVisibilityFn(&LevHSpecial[1]) != 0) {
-            fakeanimframe[0] = (f32)((f64)NuAnimEndFrameOld(data[0]) + (f64)animation[1]->ltime);
-            return;
-        }
-        fakeanimframe[0] = 0.0f;
-    }
-}
 
 i16 id_STORMTROOPER = -1;
 i16 id_BEACHTROOPER = -1;
@@ -169,17 +77,19 @@ i16 id_IMPERIALSHUTTLEPILOT = -1;
 /* Episode IV FixUpLevels callbacks (Mos Eisley, Blockade Runner, Death Star rescue and escape). */
 extern "C" i32 test_tb = 1;
 
-void MosEisleyB_Init(WORLDINFO *world) {
-    NuSpecialFind(world->current_gscn, &LevHSpecial[0], "land_speeder_terrain1", 1);
-    LevGizObst[0] = GizObstacle_FindByName(world->giz_obstacle_sys, "Wash");
-}
-
 void MosEisleyE_Init(WORLDINFO *world) {
     LevGizmo[0] = GizmoFindByName(world->gizmo_sys, force_gizmotype_id, "force1");
 }
 
 void MosEisleyE_Reset(WORLDINFO *world) {
     texanimbits &= ~2;
+}
+
+void MosEisleyE_Update(WORLDINFO *unused0) {
+    if ((texanimbits & 2) == 0 && LevGizmo[0] != NULL && LevGizmo[0]->object != NULL &&
+        GizForce_Complete((GIZFORCE *)LevGizmo[0]->object)) {
+        texanimbits |= 2;
+    }
 }
 
 void BlockadeRunnerB_Init(WORLDINFO *world) {
@@ -345,6 +255,79 @@ void DeathStarRescueB_Update(WORLDINFO *world) {
     }
 }
 
+void DeathStarRescueB_AlwaysUpdate(WORLDINFO *world) {
+    LevelStreaming_DoorOverride(world, dat_0087b1d0, 8.5f, NULL);
+}
+
+void DeathStarRescueC_AlwaysUpdate(WORLDINFO *world) {
+    LevelStreaming_DoorOverride(world, DEATHSTARRESCUEE_LDATA, 8.5f, NULL);
+}
+
+void DeathStarEscapeB_Init(WORLDINFO *world) {
+    NUINSTANIM *animation[2];
+    void *data[2];
+    i32 index;
+    DeathStarEscapeBNetPacket = (i8 *)SetLevelHack(4);
+    LevAIMessage[0] = CheckGizAIMessage(gizaimessagesys, "WindowClean", NULL);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[0], "lift_up", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[1], "lift_down", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[2], "sponge", 1);
+    fakeanimendframe[0] = 0.0f;
+    for (index = 0; index < 2; ++index) {
+        animation[index] = (NUINSTANIM *)NuSpecialGetInstAnim(&LevHSpecial[index]);
+        if (animation[index] != NULL) {
+            data[index] = LevHSpecial[index].scene->instance_animation_data[animation[index]->animation_index];
+            if (data[index] != NULL) {
+                fakeanimendframe[0] = (f32)((f64)NuAnimEndFrameOld(data[index]) + (f64)fakeanimendframe[0]);
+            }
+        }
+    }
+}
+
+void DeathStarEscapeB_Update(WORLDINFO *world) {
+    NUINSTANIM *animation[2] = {NULL, NULL};
+    void *data[2] = {NULL, NULL};
+    i32 index;
+    if (netclient == 0) {
+        DeathStarEscapeBNetPacket[0] = (i8)LevAIMessage[0]->value;
+    }
+    if (LevGameObject[0] == NULL && DeathStarEscapeBNetPacket[0] == 0) {
+        LevGameObject[0] = GetNamedGameObject(world->ai_sys, "WASHER_1");
+    }
+    if (LevGameObject[1] == NULL && DeathStarEscapeBNetPacket[0] == 0) {
+        LevGameObject[1] = GetNamedGameObject(world->ai_sys, "WASHER_2");
+    }
+    for (index = 0; index < 2; ++index) {
+        animation[index] = (NUINSTANIM *)NuSpecialGetInstAnim(&LevHSpecial[index]);
+        if (animation[index] != NULL) {
+            data[index] = LevHSpecial[index].scene->instance_animation_data[animation[index]->animation_index];
+        }
+    }
+    if (data[0] != NULL && data[1] != NULL) {
+        if (NuSpecialGetVisibilityFn(&LevHSpecial[0]) != 0) {
+            fakeanimframe[0] = animation[0]->ltime;
+            return;
+        }
+        if (NuSpecialGetVisibilityFn(&LevHSpecial[1]) != 0) {
+            fakeanimframe[0] = (f32)((f64)NuAnimEndFrameOld(data[0]) + (f64)animation[1]->ltime);
+            return;
+        }
+        fakeanimframe[0] = 0.0f;
+    }
+}
+
+void DeathStarEscapeB_AlwaysUpdate(WORLDINFO *world) {
+    NUVEC position;
+    SOCKPOSITION socket_position;
+    if (Players_AveragePos(&position, &socket_position) && socket_position.sock_index != -1) {
+        if (DEATHSTARESCAPEA_LDATA != NULL && socket_position.sock_index < 6) {
+            other_level_override = DEATHSTARESCAPEA_LDATA->index;
+        } else if (DEATHSTARESCAPEC_LDATA != NULL && socket_position.sock_index > 6) {
+            other_level_override = DEATHSTARESCAPEC_LDATA->index;
+        }
+    }
+}
+
 void DeathStarEscapeB_Draw(WORLDINFO *world) {
     NUMTX matrix;
     if (LevGameObject[0] != NULL && DeathStarEscapeBNetPacket[0] == 0) {
@@ -373,6 +356,10 @@ void DeathStarEscapeC_Init(WORLDINFO *world) {
                                                    &LevPathCnxDir);
 }
 
+void DeathStarEscapeC_Reset(WORLDINFO *unused0) {
+    LevAIMessage[0] = CheckGizAIMessage(gizaimessagesys, "RescuedDroids", NULL);
+}
+
 void DeathStarEscapeC_Update(WORLDINFO *world) {
     NUVEC *position;
     if (LevPathCnx[0] == NULL) {
@@ -399,30 +386,6 @@ void DeathStarEscapeD_Update(WORLDINFO *world) {
     LevChatterSfx("Dianoga_Groan", &position);
 }
 
-void MosEisleyD_AlwaysUpdate(WORLDINFO *world) {
-    LevelStreaming_DoorOverride(world, dat_0087b1c0, 7.5f, NULL);
-}
-
-void DeathStarRescueB_AlwaysUpdate(WORLDINFO *world) {
-    LevelStreaming_DoorOverride(world, dat_0087b1d0, 8.5f, NULL);
-}
-
-void DeathStarRescueC_AlwaysUpdate(WORLDINFO *world) {
-    LevelStreaming_DoorOverride(world, DEATHSTARRESCUEE_LDATA, 8.5f, NULL);
-}
-
-void DeathStarEscapeB_AlwaysUpdate(WORLDINFO *world) {
-    NUVEC position;
-    SOCKPOSITION socket_position;
-    if (Players_AveragePos(&position, &socket_position) && socket_position.sock_index != -1) {
-        if (DEATHSTARESCAPEA_LDATA != NULL && socket_position.sock_index < 6) {
-            other_level_override = DEATHSTARESCAPEA_LDATA->index;
-        } else if (DEATHSTARESCAPEC_LDATA != NULL && socket_position.sock_index > 6) {
-            other_level_override = DEATHSTARESCAPEC_LDATA->index;
-        }
-    }
-}
-
 LEVELDATA *dat_0087b1d0 = NULL;
 LEVELDATA *DEATHSTARESCAPEA_LDATA = 0;
 /* Death Star battle midtro level slot (never assigned by FixUpLevels). */
@@ -440,6 +403,47 @@ void DeathStarBattleC_AlwaysUpdate(WORLDINFO *world) {
     }
 }
 
+i32 DeathStarShieldDown(void) {
+    GIZMOBLOWUP *blowup;
+    GAMEOBJECT *player;
+    TORPEDOPACKET *packet;
+    if (LevGizmo[0] == NULL) {
+        LevGizmo[0] = GizmoFindByName(WORLD->gizmo_sys, blowup_gizmotype_id, "bigbang1");
+    }
+    if (LevGizmo[0] == NULL || LevGizmo[0]->object == NULL) {
+        return 0;
+    }
+    blowup = (GIZMOBLOWUP *)LevGizmo[0]->object;
+    if ((blowup->status_flags & BLOWUP_STATUS_BLOWN_UP) != 0) {
+        return 1;
+    }
+    if ((blowup->status_flags & BLOWUP_STATUS_ACTIVE) == 0) {
+        return 0;
+    }
+    player = Player[0];
+    if (player != NULL &&
+        (WORLD->current_level != DEATHSTARBATTLED_LDATA || ObjInNarrowSock(player, WORLD->sock_sys, WORLD->level_idx) == 0)) {
+        player = Player[0];
+        packet = player->player.torpedo;
+        if (packet != NULL && (packet->count > 0 || (packet->flags & 2) != 0)) {
+            return 1;
+        }
+    }
+    player = Player[1];
+    if (player != NULL &&
+        (WORLD->current_level != DEATHSTARBATTLED_LDATA || ObjInNarrowSock(player, WORLD->sock_sys, WORLD->level_idx) == 0)) {
+        player = Player[1];
+        packet = player->player.torpedo;
+        if (packet != NULL && (packet->count > 0 || (packet->flags & 2) != 0)) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/* Mutable tuning values. */
+extern "C" f32 TrenchLaneOffset = 10.0f;
+
 typedef struct trenchrun_s { // size 0x20
     GAMEOBJECT *objects[3];  // 0x00
     NUVEC position;          // 0x0c
@@ -449,29 +453,16 @@ typedef struct trenchrun_s { // size 0x20
 
 /* Death Star trench run state. */
 static TRENCHRUN trenchrun;
-i8 *DeathStarEscapeBNetPacket = 0;
 
-void DeathStarBattleDInit(WORLDINFO *world) {
-}
-
-void DeathStarBattleDReset(WORLDINFO *world) {
-    memset(&trenchrun, 0, sizeof(trenchrun));
-}
-
-void DeathStarBattleDDraw(WORLDINFO *world) {
-}
-
-/* Asteroid field. */
-
-/* Rotating rock at the end of AsteroidChase C. */
-
-/* Mutable tuning values. */
-extern "C" f32 TrenchLaneOffset = 10.0f;
 extern "C" f32 TrenchSeekX = 4.0f;
-extern "C" f32 TrenchSeekY = 0.5f;
-extern "C" f32 TrenchSeekZ = 0.5f;
-extern "C" f32 TrenchRollScale = 5000.0f;
+
 extern "C" f32 TrenchMaxHeightMove = 5.0f;
+
+extern "C" f32 TrenchSeekY = 0.5f;
+
+extern "C" f32 TrenchSeekZ = 0.5f;
+
+extern "C" f32 TrenchRollScale = 5000.0f;
 
 extern "C" void TrenchMove(GAMEOBJECT *object) {
     NUVEC target;
@@ -567,6 +558,19 @@ extern "C" void TrenchMove(GAMEOBJECT *object) {
     APIObjectVelocities(object);
     GameObjectOrigin(object);
 }
+
+i8 *DeathStarEscapeBNetPacket = 0;
+
+void DeathStarBattleDInit(WORLDINFO *world) {
+}
+
+void DeathStarBattleDReset(WORLDINFO *world) {
+    memset(&trenchrun, 0, sizeof(trenchrun));
+}
+
+/* Asteroid field. */
+
+/* Rotating rock at the end of AsteroidChase C. */
 
 /* Mutable tuning values. */
 extern "C" f32 TrenchBaseHeight = -10.5f;
@@ -674,4 +678,7 @@ void DeathStarBattleDUpdate(WORLDINFO *world) {
         PlaySfx("ffieldoff", NuSpecialGetDrawPos(&LevHSpecial[0]));
         LevFlag.bytes[4] = 1;
     }
+}
+
+void DeathStarBattleDDraw(WORLDINFO *world) {
 }

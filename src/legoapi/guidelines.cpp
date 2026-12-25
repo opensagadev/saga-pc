@@ -8,10 +8,11 @@
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" void GuidelinesNuError(void) {
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 typedef struct guideline_progress_s { // size 0x8
     u32 active_mask[1];               // 0x0
@@ -95,6 +96,9 @@ GUIDELINE_RECORD *GuideLine_FindNearest(NUVEC *position, WORLDINFO *world, i32 *
         *distance = nearest_distance;
     }
     return nearest;
+}
+
+void GuideLines_Draw(void *world, void *unused, f32 delta_time) {
 }
 
 extern "C" void GuideLine_Activate(GIZMO *gizmo, i32 active) {
@@ -213,7 +217,4 @@ ADDGIZMOTYPE *GuideLines_RegisterGizmo(i32 unused_type_id) {
     GuideLineAddType.fns.post_load_fn = NULL;
     GuideLineAddType.fns.add_level_sfx_fn = NULL;
     return &GuideLineAddType;
-}
-
-void GuideLines_Draw(void *world, void *unused, f32 delta_time) {
 }

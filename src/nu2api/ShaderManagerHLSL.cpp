@@ -18,6 +18,7 @@
 #include <new>
 #include "nu2api/nucore/nuvuvec.h"
 
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* Builds (or rebuilds in place) the shader object for a precompiled key. */

@@ -12,11 +12,6 @@
    "kind": "data"
   },
   {
-   "unit": "src/legogame/episodeV.cpp",
-   "symbol": "_AsteroidChaseD_SetTurretTarget",
-   "kind": "function"
-  },
-  {
    "unit": "src/nu2api/nu3d_includes.cpp",
    "symbol": "__bad_alloc_Message",
    "kind": "data"
@@ -119,11 +114,6 @@
   {
    "unit": "src/gameapi/gameliball.cpp",
    "symbol": "_edppDebrisReflectionOrientation",
-   "kind": "function"
-  },
-  {
-   "unit": "src/legogame/gamestatus.cpp",
-   "symbol": "?StatusLerp@@YAMMMM@Z",
    "kind": "function"
   },
   {

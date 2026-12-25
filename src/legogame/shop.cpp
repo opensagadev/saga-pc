@@ -50,8 +50,6 @@
 #include "legoapi/world/levels.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" shopitem_s *CodeItems;
 extern "C" i32 SHOPEXTRACOUNT;
 extern "C" i32 oldpicked;
@@ -105,6 +103,26 @@ struct nuvec_s *shopcampos = 0;
 f32 TopShelfScale[6] = {0};
 extern "C" i32 extracheatix = 0;
 extern "C" i32 (*ShopOldMenuFn)(void *) = 0;
+/* Filler: 144 bytes between these globals that no code reads. What they were is not known. They are more than a
+ * dozen variables, because SubItemMenu needs that many symbols here; the split into 18 is a guess. */
+extern "C" u8 dat_00880030[8] = {0};
+extern "C" u8 dat_00880038[8] = {0};
+extern "C" u8 dat_00880040[8] = {0};
+extern "C" u8 dat_00880048[8] = {0};
+extern "C" u8 dat_00880050[8] = {0};
+extern "C" u8 dat_00880058[8] = {0};
+extern "C" u8 dat_00880060[8] = {0};
+extern "C" u8 dat_00880068[8] = {0};
+extern "C" u8 dat_00880070[8] = {0};
+extern "C" u8 dat_00880078[8] = {0};
+extern "C" u8 dat_00880080[8] = {0};
+extern "C" u8 dat_00880088[8] = {0};
+extern "C" u8 dat_00880090[8] = {0};
+extern "C" u8 dat_00880098[8] = {0};
+extern "C" u8 dat_008800a0[8] = {0};
+extern "C" u8 dat_008800a8[8] = {0};
+extern "C" u8 dat_008800b0[8] = {0};
+extern "C" u8 dat_008800b8[8] = {0};
 extern "C" i32 (*menuptr)(void *menu) = 0;
 static f32 scalepicked;
 extern "C" i32 (*ShopMenuParent[3])(void *) = {0};
@@ -213,6 +231,9 @@ static void ShopMtxSetRotateXYZ(NUMTX *matrix, NUANG x, NUANG y, NUANG z) {
     angles.z = z;
     NuMtxSetRotateXYZVU0(matrix, &angles);
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static void ShopMtxCopy(NUMTX *destination, const NUMTX *source) {
     destination->m00 = source->m00;

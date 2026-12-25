@@ -54,10 +54,11 @@
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" void GizmoblowupsNuError(void) {
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 typedef struct {       // size 0x100
     u32 triggered[16]; // 0x00
@@ -507,6 +508,9 @@ void GizmoSortBlowups(WORLDINFO *world) {
         }
     next_type:;
     }
+}
+
+extern "C" void BlowupObjEmit_Stop(struct PART *part) {
 }
 
 void GizmoBlowUp_AddEffects(NUVEC *position, GIZMOBLOWUP *blowup, i32 offset, i32 flags, GAMEOBJECT *object) {
@@ -2379,7 +2383,4 @@ ADDGIZMOTYPE *NewBlowup_RegisterGizmo(i32 type_id) {
     addtype->fns.load_fn = (i32(*)(void *, void *))gizmoblowup_Load;
     blowup_gizmotype_id = type_id;
     return addtype;
-}
-
-extern "C" void BlowupObjEmit_Stop(struct PART *part) {
 }

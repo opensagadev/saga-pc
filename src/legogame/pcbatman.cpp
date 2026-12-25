@@ -20,8 +20,6 @@
 #include "nu2api/nucore/nustring.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" {
     i32 CHARACTERBUFFERSIZE = 0x02800000;
 }
@@ -31,6 +29,9 @@ const char *dat_007ef004 = "Lego Starwars";
 
 extern "C" void PcbatmanNuError(void) {
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" {
     i32 SUPERBUFFERSIZE = 0x09600000;

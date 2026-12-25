@@ -48,8 +48,6 @@
 #include "nu2api/nucore/NuDynamicLight.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 typedef struct CUT_LOOKAT_LOCATOR_INFO { // size 0x60
     u8 unknown_00[0x5b];                 // 0x00
     u8 character_id;                     // 0x5b
@@ -230,6 +228,12 @@ extern "C" {
         }
         return a / b;
     }
+}
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
+
+extern "C" {
 
     static void CutMatrixAssignPrivate(NUMTX *destination, const NUMTX *source) {
         destination->m00 = source->m00;

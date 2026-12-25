@@ -39,8 +39,6 @@
 #include <string.h>
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" void GamepadsNuError(void) {
 }
 
@@ -53,6 +51,9 @@ static f32 HitsFabs(f32 f) {
     *(i32 *)&rv = *(i32 *)&f & 0x7fffffff;
     return rv;
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 GAMEPAD *GamePad_Allocate(void) {
     i32 index;

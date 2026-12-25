@@ -152,8 +152,6 @@
 #include "legoapi/characters/motion/chris.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 static NUVEC BuckSnowmobForward = {0.0f, 0.0f, 1.0f};
 static f32 BuckSnowmobJumpDuration = 1.0f;
 static f32 BuckSnowmobJumpHeight = 1.0f;
@@ -272,6 +270,12 @@ extern "C" {
         *(i32 *)&rv = *(i32 *)&f & 0x7fffffff;
         return rv;
     }
+}
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
+
+extern "C" {
 
     /* A new game starts on the first difficulty level with the accumulator half way. */
     static void AdaptiveDifficultyReset(void) {
@@ -1302,6 +1306,9 @@ static void LEGO_100PercentFn(void) {
     }
 }
 
+static void LEGO_AllGoldBricksFn(void) {
+}
+
 static i32 LastSafePosExtra(GAMEOBJECT *object) {
     LEVELDATA *level = WORLD->current_level;
     if (level == dat_0087b1a8 && object->jump_animation_state == 0x0e) {
@@ -2094,7 +2101,7 @@ extern "C" void CheckResetBits(void) {
                 sprintf(script_name, (*player_slot)->character_data->name);
             } else {
                 if (((*player_slot)->character_data->model_flags & CHARACTER_MODEL_JEDI) != 0) {
-                    sprintf(script_name, AreaFixUpName_Jedi);
+                    sprintf(script_name, "Jedi");
                 } else if (((*player_slot)->character_data->model_flags & CHARACTER_MODEL_BLASTER) != 0) {
                     sprintf(script_name, "Blaster");
                 } else {
@@ -3495,7 +3502,4 @@ extern "C" {
             }
         }
     }
-}
-
-static void LEGO_AllGoldBricksFn(void) {
 }

@@ -21,6 +21,9 @@
 #include <math.h>
 #include <string.h>
 #include <xmmintrin.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_SET()
 
 static f32 fetol = 0.01f;
 u32 NuWindQS = 0x1365;
@@ -37,13 +40,6 @@ typedef struct NuMtxIndexedView { // size 0x40
     f32 elements[4][4];           // 0x00
 } NuMtxIndexedView;
 
-static f32 NumathIncludesFdiv(f32 a, f32 b) {
-    if (a == 0.0f || b == 0.0f) {
-        return 0.0f;
-    }
-    return a / b;
-}
-
 extern "C" void fun_005b2da0(void) {
 }
 
@@ -55,6 +51,13 @@ static f32 NumathIncludesFabs(f32 f) {
 
     *(i32 *)&rv = *(i32 *)&f & 0x7fffffff;
     return rv;
+}
+
+static f32 NumathIncludesFdiv(f32 a, f32 b) {
+    if (a == 0.0f || b == 0.0f) {
+        return 0.0f;
+    }
+    return a / b;
 }
 
 static i32 curve_points;
@@ -136,6 +139,52 @@ i16 NuASin(f32 sin) {
 
 extern "C" i16 NuACos(f32 cos) {
     return 0x4000 - NuASin(cos);
+}
+
+extern "C" {
+    static void fun_005b2f80(__m128 *output, const __m128 *input) {
+        *output = *input;
+    }
+}
+
+extern "C" {
+    static void fun_005b2f90(__m128 *output, const __m128 *input) {
+        *output = _mm_sub_ps(_mm_setzero_ps(), *input);
+    }
+}
+
+extern "C" {
+    static f32 fun_005b2fb0(const __m128 *left, const __m128 *right) {
+        __m128 products = _mm_mul_ps(*right, *left);
+        __m128 sum = _mm_add_ps(_mm_shuffle_ps(products, products, 0x4e), products);
+        sum = _mm_add_ss(_mm_shuffle_ps(sum, sum, 0xb1), sum);
+        return sum.m128_f32[0];
+    }
+}
+
+extern "C" {
+    static NUQUAT fun_005b2ff0(const __m128 *left, const __m128 *right, f32 left_scale, f32 right_scale) {
+        __declspec(align(16)) NUQUAT result;
+        _mm_store_ps(&result.x, _mm_add_ps(_mm_mul_ps(_mm_load1_ps(&left_scale), *left), _mm_mul_ps(_mm_load1_ps(&right_scale), *right)));
+        return result;
+    }
+}
+
+extern "C" {
+    static NUQUAT fun_005b3030(const __m128 *left, const __m128 *right, f32 factor) {
+        __declspec(align(16)) NUQUAT result;
+        _mm_store_ps(&result.x, _mm_add_ps(_mm_mul_ps(_mm_sub_ps(*right, *left), _mm_set1_ps(factor)), *left));
+        return result;
+    }
+}
+
+extern "C" {
+    static void fun_005b3060(__m128 *output, const __m128 *input) {
+        __m128 squared = _mm_mul_ps(*input, *input);
+        __m128 sum = _mm_add_ps(_mm_shuffle_ps(squared, squared, 0x4e), squared);
+        sum = _mm_add_ps(_mm_shuffle_ps(sum, sum, 0xb1), sum);
+        *output = _mm_mul_ps(_mm_rsqrt_ps(sum), *input);
+    }
 }
 
 void NuVecMtxTransform(NUVEC *out, const NUVEC *v, const NUMTX *m) {
@@ -378,31 +427,6 @@ void NuVecCrossRel(NUVEC *out, NUVEC *base, NUVEC *p0, NUVEC *p1) {
 
 f32 NuVecDot(NUVEC *left, NUVEC *right) {
     return left->x * right->x + left->y * right->y + left->z * right->z;
-}
-
-/* Smallest power of two that is at least value (1 for value <= 1). */
-i32 NuMiscNextPow2(i32 value) {
-    i32 shift;
-    for (shift = 0; (1 << shift) < value; shift++) {
-    }
-    return 1 << shift;
-}
-
-extern "C" i32 NuMiscPow2Exp(i32 value) {
-    i32 shift = 0;
-    while (value > 1) {
-        value >>= 1;
-        ++shift;
-    }
-    return shift;
-}
-
-extern "C" i32 NuMiscNextPow2Exp(i32 value) {
-    i32 shift = 0;
-    while ((1 << shift) < value) {
-        ++shift;
-    }
-    return shift;
 }
 
 f32 NuVecMag(NUVEC *v0) {
@@ -2644,42 +2668,6 @@ extern "C" void NuQuatNeg2(NUQUAT *out, NUQUAT *in) {
     out->w = -in->w;
 }
 
-extern "C" {
-    static void fun_005b2f80(__m128 *output, const __m128 *input) {
-        *output = *input;
-    }
-
-    static void fun_005b2f90(__m128 *output, const __m128 *input) {
-        *output = _mm_sub_ps(_mm_setzero_ps(), *input);
-    }
-
-    static f32 fun_005b2fb0(const __m128 *left, const __m128 *right) {
-        __m128 products = _mm_mul_ps(*right, *left);
-        __m128 sum = _mm_add_ps(_mm_shuffle_ps(products, products, 0x4e), products);
-        sum = _mm_add_ss(_mm_shuffle_ps(sum, sum, 0xb1), sum);
-        return sum.m128_f32[0];
-    }
-
-    static NUQUAT fun_005b2ff0(const __m128 *left, const __m128 *right, f32 left_scale, f32 right_scale) {
-        __declspec(align(16)) NUQUAT result;
-        _mm_store_ps(&result.x, _mm_add_ps(_mm_mul_ps(_mm_load1_ps(&left_scale), *left), _mm_mul_ps(_mm_load1_ps(&right_scale), *right)));
-        return result;
-    }
-
-    static NUQUAT fun_005b3030(const __m128 *left, const __m128 *right, f32 factor) {
-        __declspec(align(16)) NUQUAT result;
-        _mm_store_ps(&result.x, _mm_add_ps(_mm_mul_ps(_mm_sub_ps(*right, *left), _mm_set1_ps(factor)), *left));
-        return result;
-    }
-
-    static void fun_005b3060(__m128 *output, const __m128 *input) {
-        __m128 squared = _mm_mul_ps(*input, *input);
-        __m128 sum = _mm_add_ps(_mm_shuffle_ps(squared, squared, 0x4e), squared);
-        sum = _mm_add_ps(_mm_shuffle_ps(sum, sum, 0xb1), sum);
-        *output = _mm_mul_ps(_mm_rsqrt_ps(sum), *input);
-    }
-}
-
 void VuQuatSlerpFast(NUQUAT *out, NUQUAT *from, NUQUAT *to, f32 t) {
     __m128 source = _mm_load_ps(&from->x);
     __m128 target = _mm_load_ps(&to->x);
@@ -4635,4 +4623,29 @@ f32 NuExp10(f32 value) {
         }
     }
     return result;
+}
+
+/* Smallest power of two that is at least value (1 for value <= 1). */
+i32 NuMiscNextPow2(i32 value) {
+    i32 shift;
+    for (shift = 0; (1 << shift) < value; shift++) {
+    }
+    return 1 << shift;
+}
+
+extern "C" i32 NuMiscPow2Exp(i32 value) {
+    i32 shift = 0;
+    while (value > 1) {
+        value >>= 1;
+        ++shift;
+    }
+    return shift;
+}
+
+extern "C" i32 NuMiscNextPow2Exp(i32 value) {
+    i32 shift = 0;
+    while ((1 << shift) < value) {
+        ++shift;
+    }
+    return shift;
 }

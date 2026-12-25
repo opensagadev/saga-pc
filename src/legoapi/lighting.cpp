@@ -44,8 +44,6 @@
 #include <stdio.h>
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" {
     /* PC_SPECIAL_SHADOW_LIGHT::SetEnabled, inlined here. */
     static void EnableShadowLight(struct PC_SPECIAL_SHADOW_LIGHT *light, i32 enabled) {
@@ -82,6 +80,9 @@ extern "C" {
         return NuRndrSetAmbientLightPS(ambient);
     }
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 void VuVec::NormaliseXYZ() {
     NuVecNorm(GetXYZ(), GetXYZ());

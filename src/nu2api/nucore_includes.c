@@ -212,6 +212,37 @@ static void decode(u32 size, unsigned char *buf);
 static void ImplodeReadOffsetLengthsPrivate(i32 table_size, i32 bit_count, i32 zero_value);
 static void ImplodeReadLiteralLengthsPrivate();
 
+void PCByteCopy(void *destination, const void *source, u32 count) {
+    u8 *dst = destination;
+    const u8 *src = source;
+
+    if (dst < src) {
+        while (count != 0) {
+            count--;
+            *dst = *src;
+            dst = dst + 1;
+            src = src + 1;
+        }
+    } else {
+        dst += count;
+        src += count;
+        while (count != 0) {
+            count--;
+            dst--;
+            src--;
+            *dst = *src;
+        }
+    }
+}
+
+i32 fun_004ef6c0(void) {
+    return 0;
+}
+
+NUALLOC_ARENA *NuAllocGetArena(void) {
+    return NuAllocArena;
+}
+
 void NuMemSet128(void *destination, u32 value, i32 blocks) {
     memset(destination, (u8)value, (u32)blocks << 4);
 }
@@ -347,6 +378,10 @@ void NuFileReldirFix(NUFILE_DEVICE *device, char *path) {
     *destination = '\0';
 }
 
+i32 NuFileGetLastError(void) {
+    return nufile_lasterror;
+}
+
 NUFILE_DEVICE *NuFileAddDevice(NUFILE_DEVICE *device) {
     if (numdevices >= 16) {
         NuFileError();
@@ -417,20 +452,6 @@ void NuFileSetCurrentDllDirectory(const char *path) {
     } else {
         default_device->dll_dir[0] = '\0';
     }
-}
-
-i32 FileDeviceFormatDefaultName(char *destination, char *path, i32 maximum_size) {
-    return default_device->format_name_fn(default_device, destination, path, maximum_size);
-}
-
-i32 NuMemFileOpenSize(NUFILE file) {
-    file -= 0x400;
-    return pc_memfiles[file].end - pc_memfiles[file].buffer;
-}
-
-i32 NuMcFileSize(NUFILE file) {
-    file -= 0x1000;
-    return NuMcFileOpenSize(file);
 }
 
 NUFILE_DEVICE *NuFileFindDevice(i32 id, i32 unit) {
@@ -523,6 +544,20 @@ i32 NuFileGetCurrentSysPath(char *destination) {
     return default_device->format_name_fn(default_device, destination, "", 0x7fff);
 }
 
+i32 FileDeviceFormatDefaultName(char *destination, char *path, i32 maximum_size) {
+    return default_device->format_name_fn(default_device, destination, path, maximum_size);
+}
+
+i32 NuMemFileOpenSize(NUFILE file) {
+    file -= 0x400;
+    return pc_memfiles[file].end - pc_memfiles[file].buffer;
+}
+
+i32 NuMcFileSize(NUFILE file) {
+    file -= 0x1000;
+    return NuMcFileOpenSize(file);
+}
+
 void *NuFileLoad(char *path) {
     i32 buffering = nufile_buffering_enabled;
     void *data = NULL;
@@ -542,47 +577,6 @@ void *NuFileLoad(char *path) {
     }
     nufile_buffering_enabled = buffering;
     return data;
-}
-
-NUFILE_DEVICE *NuFileGetDeviceFromPath(const char *path) {
-    NUFILE_DEVICE *device;
-    i32 prefix_end;
-    i32 device_index;
-
-    device = NULL;
-
-    for (prefix_end = 0; prefix_end < 8; prefix_end++) {
-        if (path[prefix_end] == ':') {
-            break;
-        }
-    }
-
-    if (prefix_end < 8) {
-        for (device_index = 0; device_index < numdevices; device_index++) {
-            if (NuStrNICmp(path, devices[device_index].name, devices[device_index].match_len) == 0) {
-                device = &devices[device_index];
-                break;
-            }
-        }
-    }
-
-    return device;
-}
-
-i32 NuFileInitEx(i32 device_id, i32 reboot_iop, i32 eject) {
-    NuPSFileInitDevices(device_id, reboot_iop, eject);
-    memset(pc_memfiles, 0, sizeof(pc_memfiles));
-    memset(pc_dat_file_infos, 0, sizeof(pc_dat_file_infos));
-    file_criticalsection = PCThreadCriticalSectionCreate_candidate();
-    NuFileExtInit(NuFileUseHiresPC() == 0);
-    unpack_file_info = NULL;
-    unpack_file_odi = NULL;
-    unpack_file_pos = -1;
-    return device_id;
-}
-
-void NuFileInit(i32 device_id) {
-    NuFileInitEx(device_id, 1, 0);
 }
 
 // One register of the 68000 routine this decoder was translated from, viewed at each operand size.
@@ -612,211 +606,6 @@ static void NuPPGetBit(REG *bits, REG *bit, REG *src) {
     }
 }
 
-// RNC method 2 decoder; the header is skipped since NuPPLoadBuffer already knows the sizes.
-void NuPPUnpack(void *source, void *destination) {
-    REG temp;
-    REG bit;
-    REG second;
-    i32 more_bits;
-    i32 long_offset;
-    REG bits;
-    REG length;
-    REG distance;
-    REG count;
-    REG copy;
-    REG stack_top;
-    REG src;
-    REG dst;
-    u8 stack[132];
-
-    src.b_ptr = (u8 *)source + 0x12;
-    // The packer's saved-byte stack holds the output size and an empty byte count.
-    stack_top.l = (u32)&stack[128];
-    *stack_top.l_ptr = src.b_ptr[-0xe] << 24 | src.b_ptr[-0xd] << 16 | src.b_ptr[-0xc] << 8 | src.b_ptr[-0xb];
-    stack_top.l -= 2;
-    *stack_top.h_ptr = 0;
-    dst.b_ptr = destination;
-    // Skip the lock and key flags at the head of the bit stream.
-    bits.l = *src.b_ptr;
-    src.b_ptr++;
-    bits.l = bits.l * 2 + 1;
-    bits.l <<= 1;
-    for (;;) {
-        // Literal bytes are the common case, so the empty-buffer test only follows a set bit.
-        for (;;) {
-            bits.l <<= 1;
-            bit.l = bits.l >> 8;
-            bit.l &= 1;
-            if (bit.l == 0) {
-                temp.l = *src.b_ptr;
-                src.b_ptr++;
-                *dst.b_ptr = temp.b;
-                dst.b_ptr++;
-                bits.l <<= 1;
-                bit.l = bits.l >> 8;
-                bit.l &= 1;
-            }
-            if (bit.l != 0) {
-                bits.l &= 0xff;
-                if (bits.l != 0) {
-                    break;
-                }
-                bits.l = *src.b_ptr;
-                src.b_ptr++;
-                bits.l <<= 1;
-                bits.l += bit.l;
-                bit.l = bits.l >> 8;
-                bit.l &= 1;
-                if (bit.l != 0) {
-                    break;
-                }
-            }
-            temp.l = *src.b_ptr;
-            src.b_ptr++;
-            *dst.b_ptr = temp.b;
-            dst.b_ptr++;
-        }
-        length.l = 2;
-        distance.l = 0;
-        long_offset = 1;
-        NuPPGetBit(&bits, &bit, &src);
-        if (bit.l == 0) {
-            NuPPGetBit(&bits, &bit, &src);
-            length.l = length.l * 2 + bit.l;
-            NuPPGetBit(&bits, &bit, &src);
-            if (bit.l != 0) {
-                length.l--;
-                NuPPGetBit(&bits, &bit, &src);
-                length.l = length.l * 2 + bit.l;
-                temp.l = length.l - 9;
-                if (temp.l == 0) {
-                    // Literal run of 12..72 bytes copied in groups of four.
-                    length.l = 3;
-                    do {
-                        NuPPGetBit(&bits, &bit, &src);
-                        distance.l = distance.l * 2 + bit.l;
-                        length.l--;
-                    } while (length.sl >= 0);
-                    distance.l += 2;
-                    do {
-                        temp.l = src.b_ptr[0];
-                        second.l = src.b_ptr[1];
-                        dst.b_ptr[0] = temp.b;
-                        dst.b_ptr[1] = second.b;
-                        temp.l = src.b_ptr[2];
-                        second.l = src.b_ptr[3];
-                        dst.b_ptr[2] = temp.b;
-                        dst.b_ptr[3] = second.b;
-                        src.b_ptr += 4;
-                        distance.l--;
-                        dst.b_ptr += 4;
-                    } while (distance.sl >= 0);
-                    continue;
-                }
-            }
-        } else {
-            NuPPGetBit(&bits, &bit, &src);
-            if (bit.l == 0) {
-                long_offset = 0;
-            } else {
-                length.l = 3;
-                NuPPGetBit(&bits, &bit, &src);
-                if (bit.l != 0) {
-                    length.l = *src.b_ptr;
-                    src.b_ptr++;
-                    if (length.l == 0) {
-                        NuPPGetBit(&bits, &bit, &src);
-                        if (bit.l != 0) {
-                            continue;
-                        }
-                        count.l = *stack_top.h_ptr;
-                        stack_top.l += 2;
-                        for (; count.l != 0; count.l--) {
-                            temp.l = *stack_top.h_ptr;
-                            stack_top.l += 2;
-                            *dst.b_ptr = temp.b;
-                            dst.b_ptr++;
-                        }
-                        return;
-                    }
-                    length.l += 8;
-                }
-            }
-        }
-        if (long_offset) {
-            NuPPGetBit(&bits, &bit, &src);
-        }
-        if (long_offset && bit.l != 0) {
-            NuPPGetBit(&bits, &bit, &src);
-            distance.l = distance.l * 2 + bit.l;
-            NuPPGetBit(&bits, &bit, &src);
-            if (bit.l != 0) {
-                NuPPGetBit(&bits, &bit, &src);
-                distance.l = distance.l * 2 + bit.l;
-                distance.l |= 4;
-                NuPPGetBit(&bits, &bit, &src);
-                if (bit.l != 0) {
-                    more_bits = 0;
-                } else {
-                    more_bits = 1;
-                }
-            } else if (distance.l != 0) {
-                more_bits = 0;
-            } else {
-                distance.l = 1;
-                more_bits = 1;
-            }
-            if (more_bits) {
-                NuPPGetBit(&bits, &bit, &src);
-                distance.l = distance.l * 2 + bit.l;
-            }
-            temp.l = distance.l << 8;
-            temp.l &= 0xff00;
-            distance.l >>= 8;
-            distance.l |= temp.l;
-        }
-        temp.l = distance.l & 0xff00;
-        distance.l = *src.b_ptr;
-        src.b_ptr++;
-        distance.l |= temp.l;
-        copy.l = dst.l - distance.l;
-        copy.l--;
-        bit.l = length.l & 1;
-        length.l >>= 1;
-        if (bit.l != 0) {
-            temp.l = *copy.b_ptr;
-            copy.b_ptr++;
-            *dst.b_ptr = temp.b;
-            dst.b_ptr++;
-        }
-        length.l--;
-        if (distance.l != 0) {
-            do {
-                temp.l = copy.b_ptr[0];
-                second.l = copy.b_ptr[1];
-                dst.b_ptr[1] = second.b;
-                dst.b_ptr[0] = temp.b;
-                copy.b_ptr += 2;
-                length.l--;
-                dst.b_ptr += 2;
-            } while (length.sl >= 0);
-        }
-        if (distance.l == 0) {
-            // A zero offset repeats the previous byte.
-            second.l = *copy.b_ptr;
-            distance.l &= 0xff00;
-            do {
-                temp.l = second.l;
-                temp.l |= distance.l;
-                dst.b_ptr[0] = temp.b;
-                length.l--;
-                dst.b_ptr[1] = temp.b;
-                dst.b_ptr += 2;
-            } while (length.sl >= 0);
-        }
-    }
-}
-
 i64 NuFileOpenSize(NUFILE file) {
     if (file >= 0x1000) {
         return NuMcFileOpenSize(file - 0x1000);
@@ -835,6 +624,69 @@ i64 NuFileOpenSize(NUFILE file) {
     }
 
     return file_info[file - 1].file_len;
+}
+
+void NuFParSuspend(NUFPAR *parser) {
+    NUFILE file_handle = parser->file_handle;
+    if (file_handle >= 0x400 && file_handle < 0x800) {
+        return;
+    }
+
+    if (parser->file_name[0] == '\0' || file_handle == 0) {
+        NuFileError();
+    }
+
+    NuFileClose(file_handle);
+    parser->file_handle = 0;
+}
+
+void NuFParDestroy(NUFPAR *parser) {
+    NUFILE file_handle = parser->file_handle;
+
+    NuFreeFPar(parser);
+    NuFileClose(file_handle);
+}
+
+static void decode(u32 size, unsigned char *buf) {
+    static u32 ImplodeRingCursor = 0;
+
+    u32 c;
+    u32 n;
+
+    n = 0;
+
+    while (--ImplodePendingCopy >= 0) {
+        buf[n] = buf[ImplodeRingCursor];
+        ImplodeRingCursor = (ImplodeRingCursor + 1) & 0x1fff;
+
+        if (++n == size) {
+            return;
+        }
+    }
+
+    while (1) {
+        c = ImplodeDecodeC();
+
+        if (c <= 255) {
+            buf[n] = c;
+
+            if (++n == size) {
+                return;
+            }
+        } else {
+            ImplodePendingCopy = c - 0xfd;
+            ImplodeRingCursor = (n - ImplodeDecodeOffset() - 1) & 0x1fff;
+
+            while (--ImplodePendingCopy >= 0) {
+                buf[n] = buf[ImplodeRingCursor];
+                ImplodeRingCursor = (ImplodeRingCursor + 1) & 0x1fff;
+
+                if (++n == size) {
+                    return;
+                }
+            }
+        }
+    }
 }
 
 NUFILE NuFileOpenDF(const char *filepath, i32 mode, NUDATHDR *header, i32 quiet) {
@@ -922,24 +774,6 @@ NUFILE NuFileOpen(const char *filepath, i32 mode) {
     return NuFileOpenDF(filepath, mode, curr_dat, 0);
 }
 
-static void DecryptData(PC_FILEPAKHDR *header, u32 length, const u8 *key, i32 key_length) {
-    u8 *bytes;
-    i32 index;
-
-    length -= sizeof(PC_FILEPAKHDR);
-    index = 0;
-    bytes = (u8 *)(header + 1);
-    while (length != 0) {
-        --length;
-        *bytes -= key[index++];
-        if (index >= key_length) {
-            index = 0;
-        }
-        ++bytes;
-    }
-    header->flags &= ~1u;
-}
-
 void NuFileClose(NUFILE file) {
     FILEINFO *info;
 
@@ -961,6 +795,282 @@ void NuFileClose(NUFILE file) {
         info->buf->file_info = NULL;
     }
     memset(info, 0, sizeof(FILEINFO));
+}
+
+i32 NuFileFormat(char *path) {
+    i32 result = 0;
+    NUFILE_DEVICE *device = NuFileGetDeviceFromPath(path);
+    if (device != NULL && device->id == 1) {
+        i32 port = path[2] - '0';
+        i32 slot = path[3] - '0';
+        result = NuMcFormat(port, slot);
+    }
+    return result;
+}
+
+i32 NuDatFileFindTree(NUDATHDR *header, char *name) {
+    char buf[256];
+    char *backslash;
+    i32 node_idx;
+
+    if (*name == '@') {
+        name = name + 4;
+    }
+
+    NuStrCpy(buf, name);
+    NuFileUpCase(NULL, buf);
+
+    name = buf;
+
+    if (header->file_tree == NULL) {
+        return NuDatFileFindHash(header, name);
+    }
+
+    node_idx = header->file_tree->child_idx;
+
+    backslash = NuStrStr(name, "\\");
+    if (backslash != NULL) {
+        *backslash = '\0';
+    }
+
+    do {
+        if (NuStrICmp(header->file_tree[node_idx].name, name) == 0) {
+            if (backslash == NULL) {
+                if (header->file_tree[node_idx].child_idx <= 0) {
+                    return -header->file_tree[node_idx].child_idx;
+                }
+
+                return -1;
+            }
+
+            node_idx = header->file_tree[node_idx].child_idx;
+
+            name = backslash + 1;
+
+            backslash = NuStrStr(name, "\\");
+            if (backslash != NULL) {
+                *backslash = '\0';
+            }
+        } else {
+            node_idx = header->file_tree[node_idx].sibling_idx;
+        }
+    } while (node_idx != 0);
+
+    return -1;
+}
+
+static void NuDatFileDecodeNewFile(PC_NUDATFILEINFO *file, NUDATOPENFILEINFO *open_file);
+
+NUFILE NuDatFileOpen(NUDATHDR *hdr, char *filepath, i32 mode) {
+    i32 node_idx;
+    i32 info_idx;
+    i32 file_idx;
+    NUDATOPENFILEINFO *open_info;
+    i64 seek_pos;
+
+    if (mode == 0) {
+        node_idx = NuDatFileFindTree(hdr, filepath);
+        if (node_idx >= 0 && hdr->file_info[node_idx].file_len != 0) {
+            info_idx = NuDatFileGetFreeInfo();
+            if (info_idx != -1) {
+                file_idx = NuDatFileGetFreeHandleIX(hdr, info_idx);
+                if (file_idx != -1) {
+                    open_info = &hdr->open_files[file_idx];
+
+                    OpenDatFileBase(hdr, file_idx);
+
+                    pc_dat_file_infos[info_idx].header = hdr;
+                    pc_dat_file_infos[info_idx].start = NuDatCalcPos(hdr, hdr->file_info[node_idx].file_offset);
+                    pc_dat_file_infos[info_idx].position = pc_dat_file_infos[info_idx].start;
+
+                    pc_dat_file_infos[info_idx].file_length = hdr->file_info[node_idx].file_len;
+                    pc_dat_file_infos[info_idx].decompressed_length = hdr->file_info[node_idx].decompressed_len;
+                    pc_dat_file_infos[info_idx].compression_mode = hdr->file_info[node_idx].compression_mode;
+
+                    pc_dat_file_infos[info_idx].open_file_index = file_idx;
+
+                    open_info->position = pc_dat_file_infos[info_idx].position;
+
+                    do {
+                        seek_pos = NuFileSeek(open_info->dat_file, pc_dat_file_infos[info_idx].start, 0);
+                        if (seek_pos < 0) {
+                            NuFileRetry();
+                        }
+                    } while (seek_pos < 0);
+
+                    if (pc_dat_file_infos[info_idx].compression_mode == 2) {
+                        NuDatFileDecodeNewFile(&pc_dat_file_infos[info_idx], open_info);
+                    }
+
+                    return info_idx + 0x800;
+                }
+
+                pc_dat_file_infos[info_idx].is_used = 0;
+            } else {
+                NuFileRetry();
+            }
+        } else {
+            NuDatFileMissing(filepath);
+        }
+    }
+
+    return 0;
+}
+
+void NuDatClose(NUDATHDR *header) {
+    i32 index;
+    for (index = 0; index < 8; ++index) {
+        if (header->open_files[index].dat_file != 0) {
+            NuFileClose(header->open_files[index].dat_file);
+        }
+        if (header->open_files[index].info_idx >= 0) {
+            pc_dat_file_infos[header->open_files[index].info_idx].is_used = 0;
+        }
+    }
+    if (header->owns_allocation != 0) {
+        NuFree(header, "d:\\projects\\game_saga\\nu2api.saga\\nucore\\nufile.c", 0xd22);
+    }
+}
+
+i32 NuFilePakGetItem(void *pak, char *name) {
+    PC_FILEPAKHDR_V0 *header = pak;
+    PC_FILEPAKITEM *items;
+    u32 index;
+
+    fpk_err = 0;
+    items = GetItems(header);
+    for (index = 0; index < header->item_count; ++index) {
+        if (NuStrICmp((char *)header + items[index].name_offset, name) == 0) {
+            if ((items[index].flags & 2) != 0) {
+                return 0;
+            }
+            return index + 1;
+        }
+    }
+    return 0;
+}
+
+i32 NuFParGetInt(NUFPAR *parser) {
+    char buffer[64];
+
+    NuFParGetWord(parser);
+    if (parser->is_utf16 != 0) {
+        NuUnicodeToAscii(buffer, parser->word_buffer_wide);
+    } else {
+        NuStrCpy(buffer, parser->word_buffer_ptr);
+    }
+
+    if (buffer[0] != '\0') {
+        if (buffer[0] == '$') {
+            return NuHexStringToI(buffer + 1);
+        }
+        if (buffer[0] == '0' && (buffer[1] == 'x' || buffer[1] == 'X')) {
+            return NuHexStringToI(buffer + 2);
+        }
+        return NuAToI(buffer);
+    }
+    return 0;
+}
+
+f32 NuFParGetFloatRDP(NUFPAR *parser) {
+    char buffer[64];
+
+    NuFParGetWord(parser);
+    if (parser->is_utf16 != 0) {
+        NuUnicodeToAscii(buffer, parser->word_buffer_wide);
+    } else {
+        NuStrCpy(buffer, parser->word_buffer_ptr);
+    }
+
+    if (buffer[0] != '\0') {
+        return NuRDPF(buffer);
+    } else {
+        return 0.0f;
+    }
+}
+
+i32 NuFParInterpretWord(NUFPAR *parser) {
+    char buffer[64];
+    i32 index;
+    NUFPCOMJMP *commands;
+
+    if (parser->is_utf16 != 0) {
+        NuUnicodeToAscii(buffer, parser->word_buffer_wide);
+    } else {
+        NuStrCpy(buffer, parser->word_buffer_ptr);
+    }
+    if (buffer[0] == '\0') {
+        return 0;
+    }
+    if (buffer[0] == ';') {
+        return 0;
+    }
+
+    if (parser->command_position >= 0) {
+        commands = parser->command_stack[parser->command_position];
+        for (index = 0; commands[index].keyword != NULL; index++) {
+            if (NuStrICmp(commands[index].keyword, buffer) == 0) {
+                commands[index].callback(parser);
+                return 1;
+            }
+        }
+        if (parser->command_stack2[parser->command_position] != NULL) {
+            commands = parser->command_stack2[parser->command_position];
+            for (index = 0; commands[index].keyword != NULL; index++) {
+                if (NuStrICmp(commands[index].keyword, buffer) == 0) {
+                    commands[index].callback(parser);
+                    return 1;
+                }
+            }
+        }
+    }
+
+    if (fnInterpreterError != NULL) {
+        fnInterpreterError(parser);
+    }
+    return 0;
+}
+
+i32 NuFParInterpretWordCTX(NUFPAR *parser, void *context) {
+    char buffer[64];
+    i32 index;
+    NUFPCOMJMPCTX *commands;
+
+    if (parser->is_utf16 != 0) {
+        NuUnicodeToAscii(buffer, parser->word_buffer_wide);
+    } else {
+        NuStrCpy(buffer, parser->word_buffer_ptr);
+    }
+    if (buffer[0] == '\0') {
+        return 0;
+    }
+    if (buffer[0] == ';') {
+        return 0;
+    }
+
+    if (parser->command_position >= 0) {
+        commands = parser->command_stack_ctx[parser->command_position];
+        for (index = 0; commands[index].keyword != NULL; index++) {
+            if (NuStrICmp(commands[index].keyword, buffer) == 0) {
+                commands[index].callback(parser, context);
+                return 1;
+            }
+        }
+        if (parser->command_stack2_ctx[parser->command_position] != NULL) {
+            commands = parser->command_stack2_ctx[parser->command_position];
+            for (index = 0; commands[index].keyword != NULL; index++) {
+                if (NuStrICmp(commands[index].keyword, buffer) == 0) {
+                    commands[index].callback(parser, context);
+                    return 1;
+                }
+            }
+        }
+    }
+
+    if (fnInterpreterError != NULL) {
+        fnInterpreterError(parser);
+    }
+    return 0;
 }
 
 i32 NuFileStatus(NUFILE file) {
@@ -1228,35 +1338,35 @@ i64 NuFileSize(char *filepath) {
     return pos;
 }
 
-i32 NuFileBeginBlkRead(NUFILE file, i32 expected_tag) {
-    i32 index = nufile_blkcnt++;
-    i64 position = NuFilePos(file);
+i32 NuDatGetFileInfo(NUDATHDR *header, char *name, i64 *position, i32 *length) {
+    i32 index;
+    i64 file_position;
 
-    if (index > 1 && position >= nufile_blkinfo[index - 1].position + nufile_blkinfo[index - 1].size) {
-        --nufile_blkcnt;
-        return 0;
+    if (header == NULL) {
+        return -1;
     }
-    nufile_blkinfo[index].position = NuFilePos(file);
-    NuFileRead(file, &nufile_blkinfo[index], 8);
-    if (nufile_blkinfo[index].size < 0) {
-        nufile_blkinfo[index].size = -nufile_blkinfo[index].size;
-    }
-    if (expected_tag != 0 && expected_tag != nufile_blkinfo[index].tag) {
-        NuFileError();
-    }
-    return nufile_blkinfo[index].tag;
-}
 
-i32 NuFileAlignRead(NUFILE file, i32 mask) {
-    i32 count = 0;
-    i64 position = NuFilePos(file);
-    while ((position & (i64)mask) != 0) {
-        i8 byte = 0;
-        ++position;
-        ++count;
-        NuFileRead(file, &byte, 1);
+    index = NuDatFileFindTree(header, name);
+    if (index >= 0) {
+        file_position = NuDatCalcPos(header, header->file_info[index].file_offset);
+        if (nufile_lsn_allowed != 0 && header->start_lsn != 0) {
+            if (position != NULL) {
+                *position = header->start_lsn + (i32)(file_position / 0x800);
+            }
+            if (length != NULL) {
+                *length = header->file_info[index].file_len;
+            }
+            return index;
+        }
+        if (position != NULL) {
+            *position = file_position;
+        }
+        if (length != NULL) {
+            *length = header->file_info[index].file_len;
+        }
+        return index;
     }
-    return count;
+    return -1;
 }
 
 void NuFileEndBlkRead(NUFILE file) {
@@ -1266,43 +1376,6 @@ void NuFileEndBlkRead(NUFILE file) {
     if (position != end) {
         NuFileSeek(file, end, 0);
     }
-}
-
-i32 NuFileGetBlkSize(void) {
-    return nufile_blkinfo[nufile_blkcnt - 1].size;
-}
-
-i32 NuFileExtractPath(char *dest, char *path) {
-    i32 length;
-    char *end = strrchr(path, '\\');
-    if (end != NULL) {
-        ++end;
-    } else {
-        end = path;
-    }
-    length = end - path;
-    strncpy(dest, path, length);
-    dest[length] = '\0';
-    return length;
-}
-
-i32 NuFileExtractFile(char *dest, char *path) {
-    char *end;
-    i32 length;
-    char *start = strrchr(path, '\\');
-    if (start != NULL) {
-        ++start;
-    } else {
-        start = path;
-    }
-    end = strrchr(path, '.');
-    if (end == NULL) {
-        end = path + strlen(path);
-    }
-    length = end - start;
-    strncpy(dest, start, length);
-    dest[length] = '\0';
-    return length;
 }
 
 i32 NuFileLoadBuffer(char *filepath, void *destination, i32 capacity) {
@@ -1470,6 +1543,37 @@ u16 NuFileReadWChar(NUFILE file) {
     return value;
 }
 
+i32 NuFileBeginBlkRead(NUFILE file, i32 expected_tag) {
+    i32 index = nufile_blkcnt++;
+    i64 position = NuFilePos(file);
+
+    if (index > 1 && position >= nufile_blkinfo[index - 1].position + nufile_blkinfo[index - 1].size) {
+        --nufile_blkcnt;
+        return 0;
+    }
+    nufile_blkinfo[index].position = NuFilePos(file);
+    NuFileRead(file, &nufile_blkinfo[index], 8);
+    if (nufile_blkinfo[index].size < 0) {
+        nufile_blkinfo[index].size = -nufile_blkinfo[index].size;
+    }
+    if (expected_tag != 0 && expected_tag != nufile_blkinfo[index].tag) {
+        NuFileError();
+    }
+    return nufile_blkinfo[index].tag;
+}
+
+i32 NuFileAlignRead(NUFILE file, i32 mask) {
+    i32 count = 0;
+    i64 position = NuFilePos(file);
+    while ((position & (i64)mask) != 0) {
+        i8 byte = 0;
+        ++position;
+        ++count;
+        NuFileRead(file, &byte, 1);
+    }
+    return count;
+}
+
 i32 NuFileWrite(NUFILE file, const void *data, i32 size) {
     if (file >= 0x1000) {
         return NuMcWrite(file - 0x1000, data, size, 0);
@@ -1481,19 +1585,6 @@ i32 NuFileWrite(NUFILE file, const void *data, i32 size) {
 
     file -= 1;
     return NuPSFileWrite(file, data, size);
-}
-
-void NuFileWriteString(NUFILE file, const char *text) {
-    NuFileWrite(file, text, (i32)strlen(text));
-}
-
-void NuFilePrintf(NUFILE file, const char *format, ...) {
-    char buffer[1024];
-    va_list args;
-    va_start(args, format);
-    vsprintf(buffer, format, args);
-    va_end(args);
-    NuFileWrite(file, buffer, (i32)strlen(buffer));
 }
 
 i32 NuFileCopyEx(char *destination, char *source, void *buffer, i32 capacity) {
@@ -1527,98 +1618,7 @@ i32 NuFileCopy(char *destination, char *source) {
     return NuFileCopyEx(destination, source, buffer, sizeof(buffer));
 }
 
-void PCByteCopy(void *destination, const void *source, u32 count) {
-    u8 *dst = destination;
-    const u8 *src = source;
-
-    if (dst < src) {
-        while (count != 0) {
-            count--;
-            *dst = *src;
-            dst = dst + 1;
-            src = src + 1;
-        }
-    } else {
-        dst += count;
-        src += count;
-        while (count != 0) {
-            count--;
-            dst--;
-            src--;
-            *dst = *src;
-        }
-    }
-}
-
-i32 fun_004ef6c0(void) {
-    return 0;
-}
-
-NUALLOC_ARENA *NuAllocGetArena(void) {
-    return NuAllocArena;
-}
-
-static u32 CalcChecksum(void *data, i32 len) {
-    unsigned char *bytes;
-    u32 sum;
-
-    sum = 0x12345678;
-    bytes = data;
-
-    while (len != 0) {
-        len--;
-        sum += *(bytes++);
-    }
-
-    return sum;
-}
-
-static PC_FILEPAKITEM *GetItems(PC_FILEPAKHDR_V0 *header) {
-    switch (header->type) {
-        case 0x12345678:
-            return (PC_FILEPAKITEM *)(header + 1);
-        case 0x1234567a:
-            return (PC_FILEPAKITEM *)((PC_FILEPAKHDR *)header + 1);
-        default:
-            return (PC_FILEPAKITEM *)((PC_FILEPAKHDR_V1 *)header + 1);
-    }
-}
-
-static void NuFileEndianSwap16(void *value) {
-    u8 *value_ptr;
-    u16 swapped;
-    u8 *swap_ptr;
-
-    value_ptr = value;
-    swap_ptr = (u8 *)&swapped;
-    swap_ptr[0] = value_ptr[1];
-    swap_ptr[1] = value_ptr[0];
-    *((u16 *)value) = swapped;
-}
-
-static void NuFileEndianSwap32(void *value) {
-    u8 *value_ptr;
-    u32 swapped;
-    u8 *swap_ptr;
-
-    value_ptr = value;
-    swap_ptr = (u8 *)&swapped;
-    swap_ptr[0] = value_ptr[3];
-    swap_ptr[1] = value_ptr[2];
-    swap_ptr[2] = value_ptr[1];
-    swap_ptr[3] = value_ptr[0];
-    *((u32 *)value) = swapped;
-}
-
-i32 NuFileSwapEndianOnWrite(i32 enabled) {
-    i32 previous = NuFile_SwapEndianOnWrite;
-    NuFile_SwapEndianOnWrite = enabled;
-    return previous;
-}
-
-i32 NuFileGetEndianSwap(void) {
-    return NuFile_SwapEndianOnWrite;
-}
+static void NuFileEndianSwap32(void *value);
 
 i32 NuFileWriteFloat(NUFILE file, f32 value) {
     f32 tmp = value;
@@ -1650,6 +1650,8 @@ u32 NuFileWriteUnsignedInt(NUFILE file, u32 value) {
     return NuFileWrite(file, &tmp, sizeof(u32));
 }
 
+static void NuFileEndianSwap16(void *value);
+
 i32 NuFileWriteShort(NUFILE file, i16 value) {
     i16 tmp = value;
     if (NuFile_SwapEndianOnWrite != 0) {
@@ -1672,6 +1674,56 @@ i32 NuFileWriteChar(NUFILE file, i8 value) {
 
 i32 NuFileWriteUnsignedChar(NUFILE file, u8 value) {
     return NuFileWrite(file, &value, 1);
+}
+
+void NuFileWriteString(NUFILE file, const char *text) {
+    NuFileWrite(file, text, (i32)strlen(text));
+}
+
+void NuFilePrintf(NUFILE file, const char *format, ...) {
+    char buffer[1024];
+    va_list args;
+    va_start(args, format);
+    vsprintf(buffer, format, args);
+    va_end(args);
+    NuFileWrite(file, buffer, (i32)strlen(buffer));
+}
+
+i32 NuFileGetBlkSize(void) {
+    return nufile_blkinfo[nufile_blkcnt - 1].size;
+}
+
+i32 NuFileExtractPath(char *dest, char *path) {
+    i32 length;
+    char *end = strrchr(path, '\\');
+    if (end != NULL) {
+        ++end;
+    } else {
+        end = path;
+    }
+    length = end - path;
+    strncpy(dest, path, length);
+    dest[length] = '\0';
+    return length;
+}
+
+i32 NuFileExtractFile(char *dest, char *path) {
+    char *end;
+    i32 length;
+    char *start = strrchr(path, '\\');
+    if (start != NULL) {
+        ++start;
+    } else {
+        start = path;
+    }
+    end = strrchr(path, '.');
+    if (end == NULL) {
+        end = path + strlen(path);
+    }
+    length = end - start;
+    strncpy(dest, start, length);
+    dest[length] = '\0';
+    return length;
 }
 
 typedef struct NUFILE_WRITEBLOCK { // size 0x10
@@ -1971,6 +2023,38 @@ i32 NuDatFileLoadBuffer(NUDATHDR *header, char *filepath, void *destination, i32
     return 0;
 }
 
+i32 ExplodeBufferNoHeader(char *in_buf, char *out_buf, i32 compressed_size, i32 orig_size) {
+    i32 total_read;
+    u32 read_size;
+
+    if (gExplodeInitialised == 0) {
+        return 0;
+    }
+
+    implode_inbuffer = in_buf;
+    implode_outbuffer = out_buf;
+    implode_origsize = orig_size;
+    implode_compsize = compressed_size;
+
+    ImplodeHufDecodeStart();
+    ImplodePendingCopy = 0;
+
+    total_read = 0;
+    while (implode_origsize != 0) {
+        read_size = implode_origsize > 0x2000 ? 0x2000 : implode_origsize;
+
+        decode(read_size, ImplodeRingBuffer);
+
+        memcpy(implode_outbuffer, ImplodeRingBuffer, read_size);
+
+        implode_outbuffer += read_size;
+        implode_origsize -= read_size;
+        total_read += read_size;
+    }
+
+    return total_read;
+}
+
 i32 NuDatFileRead(NUFILE file, void *destination, i32 size) {
     PC_NUDATFILEINFO *info = &pc_dat_file_infos[file - 0x800];
     NUDATOPENFILEINFO *open_file = &info->header->open_files[info->open_file_index];
@@ -2087,66 +2171,56 @@ i32 NuDatFileFindHash(NUDATHDR *header, char *name) {
     return -1;
 }
 
-i32 NuFileFormat(char *path) {
-    i32 result = 0;
-    NUFILE_DEVICE *device = NuFileGetDeviceFromPath(path);
-    if (device != NULL && device->id == 1) {
-        i32 port = path[2] - '0';
-        i32 slot = path[3] - '0';
-        result = NuMcFormat(port, slot);
+static i32 NuFileMatchExtensionPC(char *extension, char *path_end, i32 path_len) {
+    while (*extension != '\0') {
+        u8 value;
+        --path_end;
+        if (path_len == 0) {
+            return 0;
+        }
+        value = (u8)*path_end;
+        if (value >= 'A' && value <= 'Z') {
+            value += 0x20;
+        } else if (value >= 0xc0 && value <= 0xdf) {
+            value += 0x20;
+        }
+        if (*extension != (char)value) {
+            return 0;
+        }
+        ++extension;
+        --path_len;
     }
-    return result;
+    return 1;
 }
 
-i32 NuDatFileFindTree(NUDATHDR *header, char *name) {
-    char buf[256];
-    char *backslash;
-    i32 node_idx;
+static void NuFileAddExtensionPC(const char *extension, i32 type, i32 platform) {
+    char *ext;
+    i32 len;
+    PC_FILEEXTINFO *next;
 
-    if (*name == '@') {
-        name = name + 4;
+    if (num_extensions >= 64) {
+        NuFileError();
     }
-
-    NuStrCpy(buf, name);
-    NuFileUpCase(NULL, buf);
-
-    name = buf;
-
-    if (header->file_tree == NULL) {
-        return NuDatFileFindHash(header, name);
+    next = &extensions[num_extensions];
+    len = 0;
+    while (extension[len] != '\0') {
+        ++len;
     }
-
-    node_idx = header->file_tree->child_idx;
-
-    backslash = NuStrStr(name, "\\");
-    if (backslash != NULL) {
-        *backslash = '\0';
+    next->len = (char)len;
+    if (len >= 13) {
+        /* The no-op diagnostic accepts and ignores this stack argument. */
+        NuFileError(13);
     }
-
-    do {
-        if (NuStrICmp(header->file_tree[node_idx].name, name) == 0) {
-            if (backslash == NULL) {
-                if (header->file_tree[node_idx].child_idx <= 0) {
-                    return -header->file_tree[node_idx].child_idx;
-                }
-
-                return -1;
-            }
-
-            node_idx = header->file_tree[node_idx].child_idx;
-
-            name = backslash + 1;
-
-            backslash = NuStrStr(name, "\\");
-            if (backslash != NULL) {
-                *backslash = '\0';
-            }
-        } else {
-            node_idx = header->file_tree[node_idx].sibling_idx;
-        }
-    } while (node_idx != 0);
-
-    return -1;
+    ext = next->extension;
+    while (len != 0) {
+        --len;
+        *ext = extension[len];
+        ++ext;
+    }
+    *ext = '\0';
+    next->type = (char)type;
+    next->platform = (char)platform;
+    ++num_extensions;
 }
 
 void NuDatFileClose(NUFILE file) {
@@ -2204,84 +2278,6 @@ static NUFILE OpenDatFileBase(NUDATHDR *header, i32 file_index) {
     return open_file->dat_file;
 }
 
-static void NuDatFileDecodeNewFile(PC_NUDATFILEINFO *file, NUDATOPENFILEINFO *open_file) {
-    unpack_file_info = file;
-    unpack_file_odi = open_file;
-    unpack_file_pos = file->start;
-    decode_buffer_left = 0;
-}
-
-NUFILE NuDatFileOpen(NUDATHDR *hdr, char *filepath, i32 mode) {
-    i32 node_idx;
-    i32 info_idx;
-    i32 file_idx;
-    NUDATOPENFILEINFO *open_info;
-    i64 seek_pos;
-
-    if (mode == 0) {
-        node_idx = NuDatFileFindTree(hdr, filepath);
-        if (node_idx >= 0 && hdr->file_info[node_idx].file_len != 0) {
-            info_idx = NuDatFileGetFreeInfo();
-            if (info_idx != -1) {
-                file_idx = NuDatFileGetFreeHandleIX(hdr, info_idx);
-                if (file_idx != -1) {
-                    open_info = &hdr->open_files[file_idx];
-
-                    OpenDatFileBase(hdr, file_idx);
-
-                    pc_dat_file_infos[info_idx].header = hdr;
-                    pc_dat_file_infos[info_idx].start = NuDatCalcPos(hdr, hdr->file_info[node_idx].file_offset);
-                    pc_dat_file_infos[info_idx].position = pc_dat_file_infos[info_idx].start;
-
-                    pc_dat_file_infos[info_idx].file_length = hdr->file_info[node_idx].file_len;
-                    pc_dat_file_infos[info_idx].decompressed_length = hdr->file_info[node_idx].decompressed_len;
-                    pc_dat_file_infos[info_idx].compression_mode = hdr->file_info[node_idx].compression_mode;
-
-                    pc_dat_file_infos[info_idx].open_file_index = file_idx;
-
-                    open_info->position = pc_dat_file_infos[info_idx].position;
-
-                    do {
-                        seek_pos = NuFileSeek(open_info->dat_file, pc_dat_file_infos[info_idx].start, 0);
-                        if (seek_pos < 0) {
-                            NuFileRetry();
-                        }
-                    } while (seek_pos < 0);
-
-                    if (pc_dat_file_infos[info_idx].compression_mode == 2) {
-                        NuDatFileDecodeNewFile(&pc_dat_file_infos[info_idx], open_info);
-                    }
-
-                    return info_idx + 0x800;
-                }
-
-                pc_dat_file_infos[info_idx].is_used = 0;
-            } else {
-                NuFileRetry();
-            }
-        } else {
-            NuDatFileMissing(filepath);
-        }
-    }
-
-    return 0;
-}
-
-void NuDatClose(NUDATHDR *header) {
-    i32 index;
-    for (index = 0; index < 8; ++index) {
-        if (header->open_files[index].dat_file != 0) {
-            NuFileClose(header->open_files[index].dat_file);
-        }
-        if (header->open_files[index].info_idx >= 0) {
-            pc_dat_file_infos[header->open_files[index].info_idx].is_used = 0;
-        }
-    }
-    if (header->owns_allocation != 0) {
-        NuFree(header, "d:\\projects\\game_saga\\nu2api.saga\\nucore\\nufile.c", 0xd22);
-    }
-}
-
 i32 NuDatFileOpenSize(NUFILE file) {
     PC_NUDATFILEINFO *info;
 
@@ -2294,10 +2290,6 @@ i32 NuDatFileOpenSize(NUFILE file) {
 }
 
 void APIEndianSwap(void) {
-}
-
-i32 NuFileGetLastError(void) {
-    return nufile_lasterror;
 }
 
 NUDATHDR *NuDatOpenEx(const char *filepath, VARIPTR *arena, i32 *size_out, i16 mode) {
@@ -2547,28 +2539,6 @@ void NuFileExtInit(i32 low_resolution) {
     NuFileAddExtensionPC(".pss", NUFILEEXT_VIDEO, NUFILEEXT_PLATFORM_PSP);
 }
 
-static i32 NuFileMatchExtensionPC(char *extension, char *path_end, i32 path_len) {
-    while (*extension != '\0') {
-        u8 value;
-        --path_end;
-        if (path_len == 0) {
-            return 0;
-        }
-        value = (u8)*path_end;
-        if (value >= 'A' && value <= 'Z') {
-            value += 0x20;
-        } else if (value >= 0xc0 && value <= 0xdf) {
-            value += 0x20;
-        }
-        if (*extension != (char)value) {
-            return 0;
-        }
-        ++extension;
-        --path_len;
-    }
-    return 1;
-}
-
 static PC_FILEEXTINFO *NuFileExtGetInfoPC(char *path, i32 path_len) {
     PC_FILEEXTINFO *info;
     char *path_end;
@@ -2649,6 +2619,50 @@ i32 NuFileExtGetExt(char *dest, i32 dest_size, i32 type) {
         }
     }
     return 0;
+}
+
+static PC_FILEPAKITEM *GetItems(PC_FILEPAKHDR_V0 *header) {
+    switch (header->type) {
+        case 0x12345678:
+            return (PC_FILEPAKITEM *)(header + 1);
+        case 0x1234567a:
+            return (PC_FILEPAKITEM *)((PC_FILEPAKHDR *)header + 1);
+        default:
+            return (PC_FILEPAKITEM *)((PC_FILEPAKHDR_V1 *)header + 1);
+    }
+}
+
+static u32 CalcChecksum(void *data, i32 len) {
+    unsigned char *bytes;
+    u32 sum;
+
+    sum = 0x12345678;
+    bytes = data;
+
+    while (len != 0) {
+        len--;
+        sum += *(bytes++);
+    }
+
+    return sum;
+}
+
+static void DecryptData(PC_FILEPAKHDR *header, u32 length, const u8 *key, i32 key_length) {
+    u8 *bytes;
+    i32 index;
+
+    length -= sizeof(PC_FILEPAKHDR);
+    index = 0;
+    bytes = (u8 *)(header + 1);
+    while (length != 0) {
+        --length;
+        *bytes -= key[index++];
+        if (index >= key_length) {
+            index = 0;
+        }
+        ++bytes;
+    }
+    header->flags &= ~1u;
 }
 
 i32 NuFileExtRemove(char *dest, char *path) {
@@ -2829,24 +2843,6 @@ void NuFilePakRelocate(void *pak, void *destination) {
 
     fpk_err = 0;
     PCByteCopy(destination, header, size);
-}
-
-i32 NuFilePakGetItem(void *pak, char *name) {
-    PC_FILEPAKHDR_V0 *header = pak;
-    PC_FILEPAKITEM *items;
-    u32 index;
-
-    fpk_err = 0;
-    items = GetItems(header);
-    for (index = 0; index < header->item_count; ++index) {
-        if (NuStrICmp((char *)header + items[index].name_offset, name) == 0) {
-            if ((items[index].flags & 2) != 0) {
-                return 0;
-            }
-            return index + 1;
-        }
-    }
-    return 0;
 }
 
 i32 NuFilePakGetItemInfo(void *pak, i32 handle, void **address, i32 *size) {
@@ -3249,28 +3245,6 @@ i32 NuFParGetWord(NUFPAR *parser) {
     return length;
 }
 
-i32 NuFParGetInt(NUFPAR *parser) {
-    char buffer[64];
-
-    NuFParGetWord(parser);
-    if (parser->is_utf16 != 0) {
-        NuUnicodeToAscii(buffer, parser->word_buffer_wide);
-    } else {
-        NuStrCpy(buffer, parser->word_buffer_ptr);
-    }
-
-    if (buffer[0] != '\0') {
-        if (buffer[0] == '$') {
-            return NuHexStringToI(buffer + 1);
-        }
-        if (buffer[0] == '0' && (buffer[1] == 'x' || buffer[1] == 'X')) {
-            return NuHexStringToI(buffer + 2);
-        }
-        return NuAToI(buffer);
-    }
-    return 0;
-}
-
 f32 NuFParGetFloat(NUFPAR *parser) {
     char buffer[64];
 
@@ -3347,364 +3321,6 @@ NUMEMBLK *NuMemBlkCreateVari(i32 element_size, i32 count, u32 alignment_mask, VA
     return pool;
 }
 
-f32 NuFParGetFloatRDP(NUFPAR *parser) {
-    char buffer[64];
-
-    NuFParGetWord(parser);
-    if (parser->is_utf16 != 0) {
-        NuUnicodeToAscii(buffer, parser->word_buffer_wide);
-    } else {
-        NuStrCpy(buffer, parser->word_buffer_ptr);
-    }
-
-    if (buffer[0] != '\0') {
-        return NuRDPF(buffer);
-    } else {
-        return 0.0f;
-    }
-}
-
-static i32 isnum(char c) {
-    switch (c) {
-        case '0':
-        case '1':
-        case '2':
-        case '3':
-        case '4':
-        case '5':
-        case '6':
-        case '7':
-        case '8':
-        case '9':
-            return 1;
-        default:
-            return 0;
-    }
-}
-
-static void NuRDPIGetToken(NURDPICTX *context) {
-    char variable[256];
-    i32 length;
-    NURDPGETVARFN get_variable;
-
-    for (;;) {
-        if (context->input[context->position] == '\0') {
-            context->token = RDPI_END;
-            return;
-        }
-        if (context->input[context->position] != ' ' && context->input[context->position] != '\t') {
-            break;
-        }
-        /* The PC increments the whitespace byte, not the input position. */
-        context->input[context->position]++;
-    }
-
-    switch (context->input[context->position]) {
-        case ';':
-            context->token = RDPI_END;
-            return;
-        case '+':
-            context->token = RDPI_ADD;
-            context->position++;
-            return;
-        case '-':
-            context->token = RDPI_SUBTRACT;
-            context->position++;
-            return;
-        case '*':
-            context->token = RDPI_MULTIPLY;
-            context->position++;
-            return;
-        case '/':
-            context->token = RDPI_DIVIDE;
-            context->position++;
-            return;
-        case '%':
-            context->token = RDPI_MODULO;
-            context->position++;
-            return;
-        case '(':
-            context->token = RDPI_LEFT_PAREN;
-            context->position++;
-            return;
-        case ')':
-            context->token = RDPI_RIGHT_PAREN;
-            context->position++;
-            return;
-        case '|':
-            context->token = RDPI_OR;
-            context->position++;
-            if (context->input[context->position] == '|') {
-                context->token = RDPI_LOGICAL_OR;
-                context->position++;
-            }
-            return;
-        case '&':
-            context->token = RDPI_AND;
-            context->position++;
-            if (context->input[context->position] == '&') {
-                context->token = RDPI_LOGICAL_AND;
-                context->position++;
-            }
-            return;
-        case '=':
-            context->token = RDPI_EQUAL;
-            context->position++;
-            if (context->input[context->position] == '=') {
-                context->position++;
-            }
-            return;
-        case '>':
-            context->token = RDPI_GREATER;
-            context->position++;
-            if (context->input[context->position] == '=') {
-                context->position++;
-                context->token = RDPI_GREATER_EQUAL;
-            }
-            return;
-        case '<':
-            context->token = RDPI_LESS;
-            context->position++;
-            if (context->input[context->position] == '=') {
-                context->position++;
-                context->token = RDPI_LESS_EQUAL;
-            }
-            return;
-        case '^':
-            context->token = RDPI_XOR;
-            context->position++;
-            return;
-        case '!':
-            context->token = RDPI_LOGICAL_NOT;
-            context->position++;
-            if (context->input[context->position] == '=') {
-                context->token = RDPI_NOT_EQUAL;
-                context->position++;
-            }
-            return;
-        case '~':
-            context->token = RDPI_NOT;
-            context->position++;
-            return;
-        case '$':
-            context->position++;
-            context->token = RDPI_NUMBER;
-            context->value = 0;
-            while (ishexnum(context->input[context->position])) {
-                context->value *= 16;
-                context->value += hexcodetoint(context->input[context->position]);
-                context->position++;
-            }
-            return;
-        case '0':
-        case '1':
-        case '2':
-        case '3':
-        case '4':
-        case '5':
-        case '6':
-        case '7':
-        case '8':
-        case '9':
-            context->token = RDPI_NUMBER;
-            context->value = 0;
-            while (isnum(context->input[context->position])) {
-                context->value *= 10;
-                context->value += context->input[context->position] - '0';
-                context->position++;
-            }
-            return;
-        case 'A':
-        case 'B':
-        case 'C':
-        case 'D':
-        case 'E':
-        case 'F':
-        case 'G':
-        case 'H':
-        case 'I':
-        case 'J':
-        case 'K':
-        case 'L':
-        case 'M':
-        case 'N':
-        case 'O':
-        case 'P':
-        case 'Q':
-        case 'R':
-        case 'S':
-        case 'T':
-        case 'U':
-        case 'V':
-        case 'W':
-        case 'X':
-        case 'Y':
-        case 'Z':
-        case 'a':
-        case 'b':
-        case 'c':
-        case 'd':
-        case 'e':
-        case 'f':
-        case 'g':
-        case 'h':
-        case 'i':
-        case 'j':
-        case 'k':
-        case 'l':
-        case 'm':
-        case 'n':
-        case 'o':
-        case 'p':
-        case 'q':
-        case 'r':
-        case 's':
-        case 't':
-        case 'u':
-        case 'v':
-        case 'w':
-        case 'x':
-        case 'y':
-        case 'z':
-            length = 0;
-            while (NuIsAlNum(context->input[context->position])) {
-                variable[length++] = context->input[context->position++];
-            }
-            variable[length] = '\0';
-            get_variable = context->get_variable;
-            if (get_variable == NULL) {
-                NuFileError(variable);
-            }
-            context->value = 0;
-            context->token = RDPI_NUMBER;
-            get_variable(variable, NULL, &context->value);
-            return;
-        default:
-            return;
-    }
-}
-
-static i32 NuRDPIPrimary(NURDPICTX *context) {
-    i32 value;
-
-    switch (context->token) {
-        case RDPI_NUMBER:
-            NuRDPIGetToken(context);
-            return context->value;
-        case RDPI_SUBTRACT:
-            NuRDPIGetToken(context);
-            return -NuRDPIPrimary(context);
-        case RDPI_NOT:
-            NuRDPIGetToken(context);
-            return ~NuRDPIPrimary(context);
-        case RDPI_LOGICAL_NOT:
-            NuRDPIGetToken(context);
-            return !NuRDPIPrimary(context);
-        case RDPI_LEFT_PAREN:
-            NuRDPIGetToken(context);
-            value = NuRDPIExpression(context);
-            if (context->token != RDPI_RIGHT_PAREN) {
-                NuFileError();
-            }
-            NuRDPIGetToken(context);
-            return value;
-        case RDPI_END:
-            return 1;
-        default:
-            NuFileError();
-            return 0;
-    }
-}
-
-static i32 NuRDPITerm(NURDPICTX *context) {
-    i32 value = NuRDPIPrimary(context);
-
-    for (;;) {
-        switch (context->token) {
-            case RDPI_MULTIPLY:
-                NuRDPIGetToken(context);
-                value *= NuRDPIPrimary(context);
-                break;
-            case RDPI_DIVIDE:
-                NuRDPIGetToken(context);
-                value /= NuRDPIPrimary(context);
-                break;
-            case RDPI_MODULO:
-                NuRDPIGetToken(context);
-                value %= NuRDPIPrimary(context);
-                break;
-            case RDPI_EQUAL:
-                NuRDPIGetToken(context);
-                value = value == NuRDPIPrimary(context);
-                break;
-            case RDPI_NOT_EQUAL:
-                NuRDPIGetToken(context);
-                value = value != NuRDPIPrimary(context);
-                break;
-            case RDPI_LESS:
-                NuRDPIGetToken(context);
-                value = value < NuRDPIPrimary(context);
-                break;
-            case RDPI_GREATER:
-                NuRDPIGetToken(context);
-                value = value > NuRDPIPrimary(context);
-                break;
-            case RDPI_LESS_EQUAL:
-                NuRDPIGetToken(context);
-                value = value <= NuRDPIPrimary(context);
-                break;
-            case RDPI_GREATER_EQUAL:
-                NuRDPIGetToken(context);
-                value = value >= NuRDPIPrimary(context);
-                break;
-            default:
-                return value;
-        }
-    }
-}
-
-static i32 NuRDPIExpression(NURDPICTX *context) {
-    i32 right;
-    i32 value = NuRDPITerm(context);
-
-    for (;;) {
-        switch (context->token) {
-            case RDPI_ADD:
-                NuRDPIGetToken(context);
-                value += NuRDPITerm(context);
-                break;
-            case RDPI_SUBTRACT:
-                NuRDPIGetToken(context);
-                value -= NuRDPITerm(context);
-                break;
-            case RDPI_AND:
-                NuRDPIGetToken(context);
-                value &= NuRDPITerm(context);
-                break;
-            case RDPI_OR:
-                NuRDPIGetToken(context);
-                value |= NuRDPITerm(context);
-                break;
-            case RDPI_XOR:
-                NuRDPIGetToken(context);
-                value ^= NuRDPITerm(context);
-                break;
-            case RDPI_LOGICAL_AND:
-                NuRDPIGetToken(context);
-                right = NuRDPITerm(context);
-                value = value != 0 && right != 0;
-                break;
-            case RDPI_LOGICAL_OR:
-                NuRDPIGetToken(context);
-                right = NuRDPITerm(context);
-                value = value != 0 || right != 0;
-                break;
-            default:
-                return value;
-        }
-    }
-}
-
 void NuFParGetPos(NUFPAR *parser, NUFPARPOS *position) {
     position->line_number = parser->line_number;
     position->line_position = parser->line_position;
@@ -3771,96 +3387,7 @@ void NuFParPopCom(NUFPAR *parser) {
     }
 }
 
-i32 NuFParInterpretWord(NUFPAR *parser) {
-    char buffer[64];
-    i32 index;
-    NUFPCOMJMP *commands;
-
-    if (parser->is_utf16 != 0) {
-        NuUnicodeToAscii(buffer, parser->word_buffer_wide);
-    } else {
-        NuStrCpy(buffer, parser->word_buffer_ptr);
-    }
-    if (buffer[0] == '\0') {
-        return 0;
-    }
-    if (buffer[0] == ';') {
-        return 0;
-    }
-
-    if (parser->command_position >= 0) {
-        commands = parser->command_stack[parser->command_position];
-        for (index = 0; commands[index].keyword != NULL; index++) {
-            if (NuStrICmp(commands[index].keyword, buffer) == 0) {
-                commands[index].callback(parser);
-                return 1;
-            }
-        }
-        if (parser->command_stack2[parser->command_position] != NULL) {
-            commands = parser->command_stack2[parser->command_position];
-            for (index = 0; commands[index].keyword != NULL; index++) {
-                if (NuStrICmp(commands[index].keyword, buffer) == 0) {
-                    commands[index].callback(parser);
-                    return 1;
-                }
-            }
-        }
-    }
-
-    if (fnInterpreterError != NULL) {
-        fnInterpreterError(parser);
-    }
-    return 0;
-}
-
-i32 NuFParInterpretWordCTX(NUFPAR *parser, void *context) {
-    char buffer[64];
-    i32 index;
-    NUFPCOMJMPCTX *commands;
-
-    if (parser->is_utf16 != 0) {
-        NuUnicodeToAscii(buffer, parser->word_buffer_wide);
-    } else {
-        NuStrCpy(buffer, parser->word_buffer_ptr);
-    }
-    if (buffer[0] == '\0') {
-        return 0;
-    }
-    if (buffer[0] == ';') {
-        return 0;
-    }
-
-    if (parser->command_position >= 0) {
-        commands = parser->command_stack_ctx[parser->command_position];
-        for (index = 0; commands[index].keyword != NULL; index++) {
-            if (NuStrICmp(commands[index].keyword, buffer) == 0) {
-                commands[index].callback(parser, context);
-                return 1;
-            }
-        }
-        if (parser->command_stack2_ctx[parser->command_position] != NULL) {
-            commands = parser->command_stack2_ctx[parser->command_position];
-            for (index = 0; commands[index].keyword != NULL; index++) {
-                if (NuStrICmp(commands[index].keyword, buffer) == 0) {
-                    commands[index].callback(parser, context);
-                    return 1;
-                }
-            }
-        }
-    }
-
-    if (fnInterpreterError != NULL) {
-        fnInterpreterError(parser);
-    }
-    return 0;
-}
-
-static i32 NuRDPFIsNumberChar(char c) {
-    if ((c >= '0' && c <= '9') || c == '.') {
-        return 1;
-    }
-    return 0;
-}
+static i32 NuRDPFIsNumberChar(char c);
 
 static void NuRDPFGetToken(NURDPFCTX *context) {
     char variable[256];
@@ -4086,20 +3613,6 @@ NUFPCOMFN NuFParSetInterpreterErrorHandler(NUFPCOMFN handler) {
     return previous;
 }
 
-void NuFParSuspend(NUFPAR *parser) {
-    NUFILE file_handle = parser->file_handle;
-    if (file_handle >= 0x400 && file_handle < 0x800) {
-        return;
-    }
-
-    if (parser->file_name[0] == '\0' || file_handle == 0) {
-        NuFileError();
-    }
-
-    NuFileClose(file_handle);
-    parser->file_handle = 0;
-}
-
 void NuFParResume(NUFPAR *parser) {
     NUFILE file_handle;
 
@@ -4199,13 +3712,6 @@ NUFPAR *NuFParOpen(NUFILE file_handle) {
         parser->file_size = (i32)NuFileOpenSize(file_handle);
     }
     return parser;
-}
-
-void NuFParDestroy(NUFPAR *parser) {
-    NUFILE file_handle = parser->file_handle;
-
-    NuFreeFPar(parser);
-    NuFileClose(file_handle);
 }
 
 NUFPAR *NuFParCreate(char *file_name) {
@@ -4788,6 +4294,13 @@ static void NuQTFixAddress(NUQTHDR *header) {
     }
 }
 
+static i32 NuRDPFIsNumberChar(char c) {
+    if ((c >= '0' && c <= '9') || c == '.') {
+        return 1;
+    }
+    return 0;
+}
+
 i32 NuQTWrite(char *path, NUQTHDR *header) {
     NUFILE file = NuFileOpen(path, 1);
 
@@ -4869,316 +4382,6 @@ void NuStringTableSaveCharacterList(char *filepath, char *scratch, i32 report_mi
         }
         NuFileClose(file);
     }
-}
-
-void fun_004ef7a0(void) {
-}
-
-void fun_004ef7c0(void) {
-}
-
-/* Block helpers of the heap manager. Every call is inlined, but VC8 keeps a copy of each static that is
-   defined before its callers. */
-static void NuAllocManagerSetUsed(NUALLOC_MANAGER_BLOCK *block, i32 used) {
-    if (used) {
-        block->size_flags |= 0x80000000U;
-    } else {
-        block->size_flags &= 0x7fffffffU;
-    }
-}
-
-static u32 NuAllocManagerIsUsed(NUALLOC_MANAGER_BLOCK *block) {
-    return block->used;
-}
-
-static void NuAllocManagerSetSize(NUALLOC_MANAGER_BLOCK *block, u32 size) {
-    block->size_flags &= 0x80000000U;
-    block->size_flags |= size;
-}
-
-static u32 NuAllocManagerGetSize(NUALLOC_MANAGER_BLOCK *block) {
-    return block->size;
-}
-
-static void NuAllocManagerSetNext(NUALLOC_MANAGER_BLOCK *block, NUALLOC_MANAGER_BLOCK *next) {
-    block->next = next;
-}
-
-static NUALLOC_MANAGER_BLOCK *NuAllocManagerGetNext(NUALLOC_MANAGER_BLOCK *block) {
-    return block->next;
-}
-
-static void NuAllocManagerSetPrevious(NUALLOC_MANAGER_BLOCK *block, NUALLOC_MANAGER_BLOCK *previous) {
-    block->previous = previous;
-}
-
-static void *NuAllocManagerPayload(NUALLOC_MANAGER_BLOCK *block) {
-    return block + 1;
-}
-
-static void NuAllocManagerSetTrailer(NUALLOC_MANAGER_BLOCK *block) {
-    ((NUALLOC_MANAGER_TRAILER *)((u8 *)(block + 1) + NuAllocManagerGetSize(block)))->previous_block = block;
-}
-
-static void NuAllocManagerUnlink(NUALLOC_MANAGER_BLOCK *block) {
-    if (block->previous != NULL) {
-        block->previous->next = block->next;
-    }
-    if (block->next != NULL) {
-        block->next->previous = block->previous;
-    }
-}
-
-/* Consistency check hook; empty. */
-static void NuAllocManagerCheck(NUALLOC_MANAGER_PREFIX *manager) {
-}
-
-static void NuAllocManagerSplit(NUALLOC_MANAGER_BLOCK **allocated, NUALLOC_MANAGER_BLOCK **remainder, NUALLOC_MANAGER_BLOCK *block,
-                                u32 *size, u32 alignment) {
-    u32 remainder_size = (block->size_flags & 0x7fffffffU) - *size - 16;
-    *remainder = block;
-    *allocated = (NUALLOC_MANAGER_BLOCK *)((u8 *)block + remainder_size + 16);
-    if (alignment > 0) {
-        u32 payload = (u32)(*allocated + 1);
-        u32 aligned_payload = (payload + alignment - 1) & ~(alignment - 1);
-        *allocated = (NUALLOC_MANAGER_BLOCK *)((u8 *)*allocated + aligned_payload - payload);
-        remainder_size += aligned_payload - payload;
-        *size -= aligned_payload - payload;
-    }
-    NuAllocManagerSetUsed(*allocated, 1);
-    NuAllocManagerSetSize(*allocated, *size);
-    (*allocated)->next = NULL;
-    (*allocated)->previous = NULL;
-    ((NUALLOC_MANAGER_TRAILER *)((u8 *)(*allocated + 1) + ((*allocated)->size_flags & 0x7fffffffU)))->previous_block = *allocated;
-    NuAllocManagerSetUsed(*remainder, 0);
-    NuAllocManagerSetSize(*remainder, remainder_size);
-    (*remainder)->next = NULL;
-    (*remainder)->previous = NULL;
-    ((NUALLOC_MANAGER_TRAILER *)((u8 *)(*remainder + 1) + ((*remainder)->size_flags & 0x7fffffffU)))->previous_block = *remainder;
-}
-
-static NUALLOC_MANAGER_BLOCK *NuAllocManagerNextBlock(NUALLOC_MANAGER_BLOCK *block) {
-    return (NUALLOC_MANAGER_BLOCK *)((u8 *)block + NuAllocManagerGetSize(block) + 16);
-}
-
-static NUALLOC_MANAGER_BLOCK *NuAllocManagerPreviousBlock(NUALLOC_MANAGER_BLOCK *block) {
-    return ((NUALLOC_MANAGER_TRAILER *)block)[-1].previous_block;
-}
-
-/* Carves a heap of size bytes from *buffer: a free-list sentinel, two used guard blocks and one free block. */
-NUALLOC_MANAGER_PREFIX *NuAllocManagerCreate(VARIPTR *buffer, VARIPTR buffer_end, u32 size) {
-    NUALLOC_MANAGER_HEAP *heap;
-    NUALLOC_MANAGER_BLOCK *list;
-    NUALLOC_MANAGER_BLOCK *first;
-    NUALLOC_MANAGER_BLOCK *last;
-    NUALLOC_MANAGER_BLOCK *free_block;
-
-    if (size < 0x50) {
-        return NULL;
-    }
-    heap = buffer->void_ptr;
-    buffer->addr += size;
-    list = &heap->list.block;
-    first = &heap->first.block;
-    last = &((NUALLOC_MANAGER_MARKER *)buffer->void_ptr)[-1].block;
-    free_block = &heap->free_block;
-    NuAllocManagerSetPrevious(list, NULL);
-    list->size = 0;
-    list->used = 0;
-    NuAllocManagerSetNext(list, free_block);
-    NuAllocManagerSetTrailer(list);
-    NuAllocManagerSetNext(first, NULL);
-    NuAllocManagerSetPrevious(first, NULL);
-    first->size = 0;
-    first->used = 1;
-    NuAllocManagerSetTrailer(first);
-    NuAllocManagerSetNext(last, NULL);
-    NuAllocManagerSetPrevious(last, NULL);
-    last->size = 0;
-    last->used = 1;
-    NuAllocManagerSetTrailer(last);
-    free_block->size_flags = size - 0x50;
-    NuAllocManagerSetNext(free_block, NULL);
-    NuAllocManagerSetPrevious(free_block, list);
-    NuAllocManagerSetTrailer(free_block);
-    heap->prefix.size = size;
-    heap->prefix.block_count = 0;
-    heap->prefix.used_bytes = 0;
-    heap->prefix.base = heap;
-    return &heap->prefix;
-}
-
-void NuAllocManagerDestroy(NUALLOC_MANAGER_PREFIX *manager) {
-}
-
-void NuAllocManagerDump(NUALLOC_MANAGER_PREFIX *manager) {
-}
-
-void *NuAllocManagerAllocate(NUALLOC_MANAGER_PREFIX *manager, u32 size, u32 alignment, u32 unused) {
-    NUALLOC_MANAGER_BLOCK *list = &manager->base->list.block;
-    NUALLOC_MANAGER_BLOCK *block;
-    NUALLOC_MANAGER_BLOCK *allocated;
-    NUALLOC_MANAGER_BLOCK *remainder;
-    u32 needed;
-    NuAllocManagerCheck(manager);
-    if (size == 0) {
-        return NULL;
-    }
-    size += alignment;
-    needed = size + 16;
-    for (block = list; block != NULL; block = NuAllocManagerGetNext(block)) {
-        if (NuAllocManagerGetSize(block) > needed) {
-            break;
-        }
-    }
-    if (block == NULL) {
-        return NULL;
-    }
-    NuAllocManagerUnlink(block);
-    NuAllocManagerSplit(&allocated, &remainder, block, &size, alignment);
-    if (NuAllocManagerGetNext(list) != NULL) {
-        NuAllocManagerSetPrevious(NuAllocManagerGetNext(list), remainder);
-    }
-    NuAllocManagerSetNext(remainder, NuAllocManagerGetNext(list));
-    NuAllocManagerSetPrevious(remainder, list);
-    NuAllocManagerSetNext(list, remainder);
-    manager->block_count++;
-    manager->used_bytes += NuAllocManagerGetSize(allocated) + 16;
-    return NuAllocManagerPayload(allocated);
-}
-
-void NuAllocManagerFree(NUALLOC_MANAGER_PREFIX *manager, void *payload) {
-    NUALLOC_MANAGER_HEAP *base = manager->base;
-    NUALLOC_MANAGER_BLOCK *sentinel = &base->list.block;
-    NUALLOC_MANAGER_BLOCK *block;
-    NUALLOC_MANAGER_BLOCK *next;
-    NUALLOC_MANAGER_BLOCK *previous;
-    if (payload == NULL || (u32)payload < (u32)base || (u32)payload > (u32)base + manager->size) {
-        return;
-    }
-    block = (NUALLOC_MANAGER_BLOCK *)payload - 1;
-    NuAllocManagerSetUsed(block, 0);
-    manager->block_count -= 1;
-    manager->used_bytes -= (block->size_flags & 0x7fffffffU) + 16;
-    if (sentinel->next != NULL) {
-        sentinel->next->previous = block;
-    }
-    block->next = sentinel->next;
-    block->previous = sentinel;
-    sentinel->next = block;
-    next = (NUALLOC_MANAGER_BLOCK *)((u8 *)block + (block->size_flags & 0x7fffffffU) + 16);
-    if (!(next->size_flags & 0x80000000U)) {
-        u8 *block_payload;
-        NuAllocManagerUnlink(next);
-        NuAllocManagerSetSize(block, (next->size_flags & 0x7fffffffU) + (block->size_flags & 0x7fffffffU) + 16);
-        block_payload = NuAllocManagerPayload(block);
-        ((NUALLOC_MANAGER_TRAILER *)(block_payload + (block->size_flags & 0x7fffffffU)))->previous_block = block;
-    }
-    previous = NuAllocManagerPreviousBlock(block);
-    if (!(previous->size_flags & 0x80000000U)) {
-        NuAllocManagerUnlink(block);
-        NuAllocManagerSetSize(previous, (block->size_flags & 0x7fffffffU) + (previous->size_flags & 0x7fffffffU) + 16);
-        ((NUALLOC_MANAGER_TRAILER *)((u8 *)(previous + 1) + (previous->size_flags & 0x7fffffffU)))->previous_block = previous;
-    }
-}
-
-u32 NuAllocManagerGetBlockCount(NUALLOC_MANAGER_PREFIX *manager) {
-    return manager->block_count;
-}
-
-u32 NuAllocManagerGetFreeBlockCount(NUALLOC_MANAGER_PREFIX *manager) {
-    NUALLOC_MANAGER_BLOCK *block = &manager->base->list.block;
-    u32 count = 0;
-    while (block != NULL) {
-        block = NuAllocManagerGetNext(block);
-        count++;
-    }
-    return count;
-}
-
-u32 NuAllocManagerGetUsedBytes(NUALLOC_MANAGER_PREFIX *manager) {
-    return manager->used_bytes;
-}
-
-u32 NuAllocManagerGetFreeBytes(NUALLOC_MANAGER_PREFIX *manager) {
-    NUALLOC_MANAGER_BLOCK *block = &manager->base->list.block;
-    u32 total = 0;
-    while (block != NULL) {
-        total += NuAllocManagerGetSize(block);
-        block = NuAllocManagerGetNext(block);
-    }
-    return total;
-}
-
-/* Moves an allocation above the free block that follows it and returns its new payload. The free block is
-   rebuilt at the old payload address, 12 bytes past the old header. No caller. */
-void *NuAllocManagerDefrag(NUALLOC_MANAGER_PREFIX *manager, void *payload) {
-    NUALLOC_MANAGER_BLOCK *block;
-    NUALLOC_MANAGER_BLOCK *next;
-    NUALLOC_MANAGER_BLOCK *list;
-    NUALLOC_MANAGER_BLOCK *moved;
-    NUALLOC_MANAGER_BLOCK *free_block;
-    void *new_payload;
-    u8 *src;
-    u8 *dst;
-    u32 size;
-    u32 next_size;
-    i32 i;
-
-    if (payload == NULL) {
-        return NULL;
-    }
-    block = (NUALLOC_MANAGER_BLOCK *)payload - 1;
-    size = NuAllocManagerGetSize(block);
-    next = NuAllocManagerNextBlock(block);
-    if (NuAllocManagerIsUsed(next)) {
-        return payload;
-    }
-    next_size = NuAllocManagerGetSize(next);
-    NuAllocManagerUnlink(next);
-    src = (u8 *)(block + 1);
-    dst = (u8 *)payload + next_size + 0x1c;
-    for (i = size - 1; i >= 0; i--) {
-        dst[i] = src[i];
-    }
-    moved = (NUALLOC_MANAGER_BLOCK *)((u8 *)payload + next_size + 0x1c) - 1;
-    NuAllocManagerSetNext(moved, NULL);
-    NuAllocManagerSetPrevious(moved, NULL);
-    moved->size = size;
-    moved->used = 1;
-    NuAllocManagerSetTrailer(moved);
-    new_payload = NuAllocManagerPayload(moved);
-    free_block = payload;
-    free_block->size_flags = next_size;
-    NuAllocManagerSetNext(free_block, NULL);
-    NuAllocManagerSetPrevious(free_block, NULL);
-    NuAllocManagerSetTrailer(free_block);
-    list = &manager->base->list.block;
-    if (NuAllocManagerGetNext(list) != NULL) {
-        NuAllocManagerSetPrevious(NuAllocManagerGetNext(list), free_block);
-    }
-    NuAllocManagerSetNext(free_block, NuAllocManagerGetNext(list));
-    NuAllocManagerSetPrevious(free_block, list);
-    NuAllocManagerSetNext(list, free_block);
-    return new_payload;
-}
-
-void NuFileUnpackReset(void) {
-    unpack_file_info = NULL;
-    unpack_file_odi = NULL;
-    unpack_file_pos = -1;
-}
-
-void *NuAllocManagerAllocateDefault(NUALLOC_MANAGER_PREFIX *manager, u32 size) {
-    return NuAllocManagerAllocate(manager, size, 4, 0);
-}
-
-void *NuAllocManagerAllocateFlags(NUALLOC_MANAGER_PREFIX *manager, u32 size, u32 flags) {
-    return NuAllocManagerAllocate(manager, size, 4, flags);
-}
-
-void *NuAllocManagerAllocateAligned(NUALLOC_MANAGER_PREFIX *manager, u32 size, u32 alignment) {
-    return NuAllocManagerAllocate(manager, size, alignment, 0);
 }
 
 /* Lists every tracked allocation of at least min_size bytes, then the running total. */
@@ -5423,6 +4626,22 @@ i32 NuStrFindPosU(u8 *text, i32 character_index) {
         }
     }
     return index;
+}
+
+char *NuStrStr(char *text, const char *needle) {
+    while (*text != '\0') {
+        const char *part = needle;
+        char *scan = text;
+        while (*part != '\0' && *scan != '\0' && *scan == *part) {
+            ++scan;
+            ++part;
+        }
+        if (*part == '\0') {
+            return text;
+        }
+        ++text;
+    }
+    return NULL;
 }
 
 char *NuStrIStr(char *text, char *substring) {
@@ -6496,22 +5715,6 @@ u8 NuToUpper(u8 character) {
     return character;
 }
 
-char *NuStrStr(char *text, const char *needle) {
-    while (*text != '\0') {
-        const char *part = needle;
-        char *scan = text;
-        while (*part != '\0' && *scan != '\0' && *scan == *part) {
-            ++scan;
-            ++part;
-        }
-        if (*part == '\0') {
-            return text;
-        }
-        ++text;
-    }
-    return NULL;
-}
-
 u8 NuToLower(u8 c) {
     if (c >= 'A' && c <= 'Z') {
         c += 0x20;
@@ -7498,6 +6701,211 @@ i32 NuStringFilterBadWords(u8 *dest, u8 *source, u8 *replacement) {
     return changed;
 }
 
+// RNC method 2 decoder; the header is skipped since NuPPLoadBuffer already knows the sizes.
+void NuPPUnpack(void *source, void *destination) {
+    REG temp;
+    REG bit;
+    REG second;
+    i32 more_bits;
+    i32 long_offset;
+    REG bits;
+    REG length;
+    REG distance;
+    REG count;
+    REG copy;
+    REG stack_top;
+    REG src;
+    REG dst;
+    u8 stack[132];
+
+    src.b_ptr = (u8 *)source + 0x12;
+    // The packer's saved-byte stack holds the output size and an empty byte count.
+    stack_top.l = (u32)&stack[128];
+    *stack_top.l_ptr = src.b_ptr[-0xe] << 24 | src.b_ptr[-0xd] << 16 | src.b_ptr[-0xc] << 8 | src.b_ptr[-0xb];
+    stack_top.l -= 2;
+    *stack_top.h_ptr = 0;
+    dst.b_ptr = destination;
+    // Skip the lock and key flags at the head of the bit stream.
+    bits.l = *src.b_ptr;
+    src.b_ptr++;
+    bits.l = bits.l * 2 + 1;
+    bits.l <<= 1;
+    for (;;) {
+        // Literal bytes are the common case, so the empty-buffer test only follows a set bit.
+        for (;;) {
+            bits.l <<= 1;
+            bit.l = bits.l >> 8;
+            bit.l &= 1;
+            if (bit.l == 0) {
+                temp.l = *src.b_ptr;
+                src.b_ptr++;
+                *dst.b_ptr = temp.b;
+                dst.b_ptr++;
+                bits.l <<= 1;
+                bit.l = bits.l >> 8;
+                bit.l &= 1;
+            }
+            if (bit.l != 0) {
+                bits.l &= 0xff;
+                if (bits.l != 0) {
+                    break;
+                }
+                bits.l = *src.b_ptr;
+                src.b_ptr++;
+                bits.l <<= 1;
+                bits.l += bit.l;
+                bit.l = bits.l >> 8;
+                bit.l &= 1;
+                if (bit.l != 0) {
+                    break;
+                }
+            }
+            temp.l = *src.b_ptr;
+            src.b_ptr++;
+            *dst.b_ptr = temp.b;
+            dst.b_ptr++;
+        }
+        length.l = 2;
+        distance.l = 0;
+        long_offset = 1;
+        NuPPGetBit(&bits, &bit, &src);
+        if (bit.l == 0) {
+            NuPPGetBit(&bits, &bit, &src);
+            length.l = length.l * 2 + bit.l;
+            NuPPGetBit(&bits, &bit, &src);
+            if (bit.l != 0) {
+                length.l--;
+                NuPPGetBit(&bits, &bit, &src);
+                length.l = length.l * 2 + bit.l;
+                temp.l = length.l - 9;
+                if (temp.l == 0) {
+                    // Literal run of 12..72 bytes copied in groups of four.
+                    length.l = 3;
+                    do {
+                        NuPPGetBit(&bits, &bit, &src);
+                        distance.l = distance.l * 2 + bit.l;
+                        length.l--;
+                    } while (length.sl >= 0);
+                    distance.l += 2;
+                    do {
+                        temp.l = src.b_ptr[0];
+                        second.l = src.b_ptr[1];
+                        dst.b_ptr[0] = temp.b;
+                        dst.b_ptr[1] = second.b;
+                        temp.l = src.b_ptr[2];
+                        second.l = src.b_ptr[3];
+                        dst.b_ptr[2] = temp.b;
+                        dst.b_ptr[3] = second.b;
+                        src.b_ptr += 4;
+                        distance.l--;
+                        dst.b_ptr += 4;
+                    } while (distance.sl >= 0);
+                    continue;
+                }
+            }
+        } else {
+            NuPPGetBit(&bits, &bit, &src);
+            if (bit.l == 0) {
+                long_offset = 0;
+            } else {
+                length.l = 3;
+                NuPPGetBit(&bits, &bit, &src);
+                if (bit.l != 0) {
+                    length.l = *src.b_ptr;
+                    src.b_ptr++;
+                    if (length.l == 0) {
+                        NuPPGetBit(&bits, &bit, &src);
+                        if (bit.l != 0) {
+                            continue;
+                        }
+                        count.l = *stack_top.h_ptr;
+                        stack_top.l += 2;
+                        for (; count.l != 0; count.l--) {
+                            temp.l = *stack_top.h_ptr;
+                            stack_top.l += 2;
+                            *dst.b_ptr = temp.b;
+                            dst.b_ptr++;
+                        }
+                        return;
+                    }
+                    length.l += 8;
+                }
+            }
+        }
+        if (long_offset) {
+            NuPPGetBit(&bits, &bit, &src);
+        }
+        if (long_offset && bit.l != 0) {
+            NuPPGetBit(&bits, &bit, &src);
+            distance.l = distance.l * 2 + bit.l;
+            NuPPGetBit(&bits, &bit, &src);
+            if (bit.l != 0) {
+                NuPPGetBit(&bits, &bit, &src);
+                distance.l = distance.l * 2 + bit.l;
+                distance.l |= 4;
+                NuPPGetBit(&bits, &bit, &src);
+                if (bit.l != 0) {
+                    more_bits = 0;
+                } else {
+                    more_bits = 1;
+                }
+            } else if (distance.l != 0) {
+                more_bits = 0;
+            } else {
+                distance.l = 1;
+                more_bits = 1;
+            }
+            if (more_bits) {
+                NuPPGetBit(&bits, &bit, &src);
+                distance.l = distance.l * 2 + bit.l;
+            }
+            temp.l = distance.l << 8;
+            temp.l &= 0xff00;
+            distance.l >>= 8;
+            distance.l |= temp.l;
+        }
+        temp.l = distance.l & 0xff00;
+        distance.l = *src.b_ptr;
+        src.b_ptr++;
+        distance.l |= temp.l;
+        copy.l = dst.l - distance.l;
+        copy.l--;
+        bit.l = length.l & 1;
+        length.l >>= 1;
+        if (bit.l != 0) {
+            temp.l = *copy.b_ptr;
+            copy.b_ptr++;
+            *dst.b_ptr = temp.b;
+            dst.b_ptr++;
+        }
+        length.l--;
+        if (distance.l != 0) {
+            do {
+                temp.l = copy.b_ptr[0];
+                second.l = copy.b_ptr[1];
+                dst.b_ptr[1] = second.b;
+                dst.b_ptr[0] = temp.b;
+                copy.b_ptr += 2;
+                length.l--;
+                dst.b_ptr += 2;
+            } while (length.sl >= 0);
+        }
+        if (distance.l == 0) {
+            // A zero offset repeats the previous byte.
+            second.l = *copy.b_ptr;
+            distance.l &= 0xff00;
+            do {
+                temp.l = second.l;
+                temp.l |= distance.l;
+                dst.b_ptr[0] = temp.b;
+                length.l--;
+                dst.b_ptr[1] = temp.b;
+                dst.b_ptr += 2;
+            } while (length.sl >= 0);
+        }
+    }
+}
+
 i32 NuPPLoadBuffer(NUFILE file, void *buf, i32 buf_size) {
     i32 size;
     i32 loaded;
@@ -7551,36 +6959,6 @@ i32 NuPPLoadBuffer(NUFILE file, void *buf, i32 buf_size) {
         } while (loaded < 0);
     }
     return size;
-}
-
-static void NuFileAddExtensionPC(const char *extension, i32 type, i32 platform) {
-    char *ext;
-    i32 len;
-    PC_FILEEXTINFO *next;
-
-    if (num_extensions >= 64) {
-        NuFileError();
-    }
-    next = &extensions[num_extensions];
-    len = 0;
-    while (extension[len] != '\0') {
-        ++len;
-    }
-    next->len = (char)len;
-    if (len >= 13) {
-        /* The no-op diagnostic accepts and ignores this stack argument. */
-        NuFileError(13);
-    }
-    ext = next->extension;
-    while (len != 0) {
-        --len;
-        *ext = extension[len];
-        ++ext;
-    }
-    *ext = '\0';
-    next->type = (char)type;
-    next->platform = (char)platform;
-    ++num_extensions;
 }
 
 void NuTimeStartFrame(void) {
@@ -7658,21 +7036,6 @@ f32 NuTimeMilliSeconds(NuTime *time) {
 
 f32 NuTimeScanlines(NuTime *time) {
     return (f32)(NuTimeSeconds(time) * 272.0 * 60.0);
-}
-
-// __restrict: without it VC8 reloads through count and arguments after each store, unlike the original.
-void NuCommandLine(i32 *__restrict count, char ***__restrict arguments) {
-    // NuMain passes separate stack arguments, not these global cursors.
-    argc = *count;
-    argv = *arguments;
-}
-
-void NuFrameEndRequest(void) {
-    nuapi.frame_end_state = 1;
-}
-
-void NuPadSetCorrectDeadZoning(u8 enabled) {
-    UseCorrectDeadZoning = enabled;
 }
 
 void NuAPIInit(void) {
@@ -7998,6 +7361,21 @@ void NuRegisterEndFrameCallBackFn(void (*callback)(void)) {
 void fun_004f4050(void) {
 }
 
+// __restrict: without it VC8 reloads through count and arguments after each store, unlike the original.
+void NuCommandLine(i32 *__restrict count, char ***__restrict arguments) {
+    // NuMain passes separate stack arguments, not these global cursors.
+    argc = *count;
+    argv = *arguments;
+}
+
+void NuFrameEndRequest(void) {
+    nuapi.frame_end_state = 1;
+}
+
+void NuPadSetCorrectDeadZoning(u8 enabled) {
+    UseCorrectDeadZoning = enabled;
+}
+
 void ParseCommandLine() {
     while (argc > 0) {
         if (*argv == NULL) {
@@ -8156,6 +7534,32 @@ static f32 CalcRamp(f32 ramp) {
     return FramePadRampValues[i].value;
 }
 
+void NuPadSetStatus(i32 pad, i32 status) {
+    i32 device = g_nupadMapping[pad].port;
+    if (device >= 0) {
+        if (status != 0) {
+            g_nupadScannedPads[device].mapped_to_pad = pad;
+        } else {
+            g_nupadScannedPads[device].mapped_to_pad = -1;
+        }
+    }
+    if (status == 1) {
+        if (FramePadActivated == 0) {
+            FramePadProfilePort = device;
+        }
+        FramePadActivated = 1;
+    }
+    g_nupadMapping[pad].is_active = status;
+}
+
+void NuPadSetValid(i32 port, i32 valid) {
+    g_nupadScannedPads[port].is_valid = (u8)valid;
+}
+
+i32 NuPadGetProfilePort(void) {
+    return FramePadProfilePort;
+}
+
 void NuPadProcessReadData(FRAME_SCANNED_PAD *pad) {
     f32 ramp_rate_normal;
 
@@ -8293,14 +7697,6 @@ void NuPadMapPort(i32 pad, i32 port) {
     g_nupadMapping[pad].port = port;
     g_nupadScannedPads[port].mapped_to_pad = pad;
     g_nupadScannedPads[port].digital_buttons_pressed = 0;
-}
-
-void NuPadSetValid(i32 port, i32 valid) {
-    g_nupadScannedPads[port].is_valid = (u8)valid;
-}
-
-i32 NuPadGetProfilePort(void) {
-    return FramePadProfilePort;
 }
 
 void NuPadUpdatePads(void) {
@@ -8577,6 +7973,26 @@ void NuPadSetMotors(FRAME_PAD *pad, i32 motor0, i32 motor1) {
     }
 }
 
+void NuPadResetState(i32 preserve_scanned_state) {
+    FramePadActivated = 0;
+    FramePadProfilePort = -1;
+    g_nupadMapping[0].port = -1;
+    g_nupadMapping[1].port = -1;
+
+    if (preserve_scanned_state == 0) {
+        i32 i;
+        for (i = 0; i <= 3; i++) {
+            g_nupadScannedPads[i].digital_buttons_pressed = 0;
+            g_nupadScannedPads[i].digital_buttons_prev = g_nupadScannedPads[i].digital_buttons_pressed;
+            g_nupadScannedPads[i].digital_buttons = g_nupadScannedPads[i].digital_buttons_prev;
+        }
+    }
+}
+
+void NuPadRecordStart(void) {
+    nuapi.frame_pad_record.is_recording = 1;
+}
+
 void NuPadRecordEndFrame() {
     FRAME_RECORD_CURSOR *cursor;
     if (nuapi.frame_pad_record.is_recording) {
@@ -8601,44 +8017,6 @@ void NuPadRecordEndFrame() {
         default:
             break;
     }
-}
-
-void NuPadResetState(i32 preserve_scanned_state) {
-    FramePadActivated = 0;
-    FramePadProfilePort = -1;
-    g_nupadMapping[0].port = -1;
-    g_nupadMapping[1].port = -1;
-
-    if (preserve_scanned_state == 0) {
-        i32 i;
-        for (i = 0; i <= 3; i++) {
-            g_nupadScannedPads[i].digital_buttons_pressed = 0;
-            g_nupadScannedPads[i].digital_buttons_prev = g_nupadScannedPads[i].digital_buttons_pressed;
-            g_nupadScannedPads[i].digital_buttons = g_nupadScannedPads[i].digital_buttons_prev;
-        }
-    }
-}
-
-void NuPadRecordStart(void) {
-    nuapi.frame_pad_record.is_recording = 1;
-}
-
-void NuPadSetStatus(i32 pad, i32 status) {
-    i32 device = g_nupadMapping[pad].port;
-    if (device >= 0) {
-        if (status != 0) {
-            g_nupadScannedPads[device].mapped_to_pad = pad;
-        } else {
-            g_nupadScannedPads[device].mapped_to_pad = -1;
-        }
-    }
-    if (status == 1) {
-        if (FramePadActivated == 0) {
-            FramePadProfilePort = device;
-        }
-        FramePadActivated = 1;
-    }
-    g_nupadMapping[pad].is_active = status;
 }
 
 void NuPadRecordPlay(FRAME_SCANNED_PAD *pad) {
@@ -8949,6 +8327,24 @@ void NuRegionSet(i32 region) {
     nuapi.region = region;
 }
 
+static i32 isnum(char c) {
+    switch (c) {
+        case '0':
+        case '1':
+        case '2':
+        case '3':
+        case '4':
+        case '5':
+        case '6':
+        case '7':
+        case '8':
+        case '9':
+            return 1;
+        default:
+            return 0;
+    }
+}
+
 static i32 ishexnum(char value) {
     switch (value) {
         case '0':
@@ -9008,6 +8404,329 @@ static i32 hexcodetoint(char value) {
             return value - 0x37;
         default:
             return 0;
+    }
+}
+
+static void NuRDPIGetToken(NURDPICTX *context) {
+    char variable[256];
+    i32 length;
+    NURDPGETVARFN get_variable;
+
+    for (;;) {
+        if (context->input[context->position] == '\0') {
+            context->token = RDPI_END;
+            return;
+        }
+        if (context->input[context->position] != ' ' && context->input[context->position] != '\t') {
+            break;
+        }
+        /* The PC increments the whitespace byte, not the input position. */
+        context->input[context->position]++;
+    }
+
+    switch (context->input[context->position]) {
+        case ';':
+            context->token = RDPI_END;
+            return;
+        case '+':
+            context->token = RDPI_ADD;
+            context->position++;
+            return;
+        case '-':
+            context->token = RDPI_SUBTRACT;
+            context->position++;
+            return;
+        case '*':
+            context->token = RDPI_MULTIPLY;
+            context->position++;
+            return;
+        case '/':
+            context->token = RDPI_DIVIDE;
+            context->position++;
+            return;
+        case '%':
+            context->token = RDPI_MODULO;
+            context->position++;
+            return;
+        case '(':
+            context->token = RDPI_LEFT_PAREN;
+            context->position++;
+            return;
+        case ')':
+            context->token = RDPI_RIGHT_PAREN;
+            context->position++;
+            return;
+        case '|':
+            context->token = RDPI_OR;
+            context->position++;
+            if (context->input[context->position] == '|') {
+                context->token = RDPI_LOGICAL_OR;
+                context->position++;
+            }
+            return;
+        case '&':
+            context->token = RDPI_AND;
+            context->position++;
+            if (context->input[context->position] == '&') {
+                context->token = RDPI_LOGICAL_AND;
+                context->position++;
+            }
+            return;
+        case '=':
+            context->token = RDPI_EQUAL;
+            context->position++;
+            if (context->input[context->position] == '=') {
+                context->position++;
+            }
+            return;
+        case '>':
+            context->token = RDPI_GREATER;
+            context->position++;
+            if (context->input[context->position] == '=') {
+                context->position++;
+                context->token = RDPI_GREATER_EQUAL;
+            }
+            return;
+        case '<':
+            context->token = RDPI_LESS;
+            context->position++;
+            if (context->input[context->position] == '=') {
+                context->position++;
+                context->token = RDPI_LESS_EQUAL;
+            }
+            return;
+        case '^':
+            context->token = RDPI_XOR;
+            context->position++;
+            return;
+        case '!':
+            context->token = RDPI_LOGICAL_NOT;
+            context->position++;
+            if (context->input[context->position] == '=') {
+                context->token = RDPI_NOT_EQUAL;
+                context->position++;
+            }
+            return;
+        case '~':
+            context->token = RDPI_NOT;
+            context->position++;
+            return;
+        case '$':
+            context->position++;
+            context->token = RDPI_NUMBER;
+            context->value = 0;
+            while (ishexnum(context->input[context->position])) {
+                context->value *= 16;
+                context->value += hexcodetoint(context->input[context->position]);
+                context->position++;
+            }
+            return;
+        case '0':
+        case '1':
+        case '2':
+        case '3':
+        case '4':
+        case '5':
+        case '6':
+        case '7':
+        case '8':
+        case '9':
+            context->token = RDPI_NUMBER;
+            context->value = 0;
+            while (isnum(context->input[context->position])) {
+                context->value *= 10;
+                context->value += context->input[context->position] - '0';
+                context->position++;
+            }
+            return;
+        case 'A':
+        case 'B':
+        case 'C':
+        case 'D':
+        case 'E':
+        case 'F':
+        case 'G':
+        case 'H':
+        case 'I':
+        case 'J':
+        case 'K':
+        case 'L':
+        case 'M':
+        case 'N':
+        case 'O':
+        case 'P':
+        case 'Q':
+        case 'R':
+        case 'S':
+        case 'T':
+        case 'U':
+        case 'V':
+        case 'W':
+        case 'X':
+        case 'Y':
+        case 'Z':
+        case 'a':
+        case 'b':
+        case 'c':
+        case 'd':
+        case 'e':
+        case 'f':
+        case 'g':
+        case 'h':
+        case 'i':
+        case 'j':
+        case 'k':
+        case 'l':
+        case 'm':
+        case 'n':
+        case 'o':
+        case 'p':
+        case 'q':
+        case 'r':
+        case 's':
+        case 't':
+        case 'u':
+        case 'v':
+        case 'w':
+        case 'x':
+        case 'y':
+        case 'z':
+            length = 0;
+            while (NuIsAlNum(context->input[context->position])) {
+                variable[length++] = context->input[context->position++];
+            }
+            variable[length] = '\0';
+            get_variable = context->get_variable;
+            if (get_variable == NULL) {
+                NuFileError(variable);
+            }
+            context->value = 0;
+            context->token = RDPI_NUMBER;
+            get_variable(variable, NULL, &context->value);
+            return;
+        default:
+            return;
+    }
+}
+
+static i32 NuRDPIPrimary(NURDPICTX *context) {
+    i32 value;
+
+    switch (context->token) {
+        case RDPI_NUMBER:
+            NuRDPIGetToken(context);
+            return context->value;
+        case RDPI_SUBTRACT:
+            NuRDPIGetToken(context);
+            return -NuRDPIPrimary(context);
+        case RDPI_NOT:
+            NuRDPIGetToken(context);
+            return ~NuRDPIPrimary(context);
+        case RDPI_LOGICAL_NOT:
+            NuRDPIGetToken(context);
+            return !NuRDPIPrimary(context);
+        case RDPI_LEFT_PAREN:
+            NuRDPIGetToken(context);
+            value = NuRDPIExpression(context);
+            if (context->token != RDPI_RIGHT_PAREN) {
+                NuFileError();
+            }
+            NuRDPIGetToken(context);
+            return value;
+        case RDPI_END:
+            return 1;
+        default:
+            NuFileError();
+            return 0;
+    }
+}
+
+static i32 NuRDPITerm(NURDPICTX *context) {
+    i32 value = NuRDPIPrimary(context);
+
+    for (;;) {
+        switch (context->token) {
+            case RDPI_MULTIPLY:
+                NuRDPIGetToken(context);
+                value *= NuRDPIPrimary(context);
+                break;
+            case RDPI_DIVIDE:
+                NuRDPIGetToken(context);
+                value /= NuRDPIPrimary(context);
+                break;
+            case RDPI_MODULO:
+                NuRDPIGetToken(context);
+                value %= NuRDPIPrimary(context);
+                break;
+            case RDPI_EQUAL:
+                NuRDPIGetToken(context);
+                value = value == NuRDPIPrimary(context);
+                break;
+            case RDPI_NOT_EQUAL:
+                NuRDPIGetToken(context);
+                value = value != NuRDPIPrimary(context);
+                break;
+            case RDPI_LESS:
+                NuRDPIGetToken(context);
+                value = value < NuRDPIPrimary(context);
+                break;
+            case RDPI_GREATER:
+                NuRDPIGetToken(context);
+                value = value > NuRDPIPrimary(context);
+                break;
+            case RDPI_LESS_EQUAL:
+                NuRDPIGetToken(context);
+                value = value <= NuRDPIPrimary(context);
+                break;
+            case RDPI_GREATER_EQUAL:
+                NuRDPIGetToken(context);
+                value = value >= NuRDPIPrimary(context);
+                break;
+            default:
+                return value;
+        }
+    }
+}
+
+static i32 NuRDPIExpression(NURDPICTX *context) {
+    i32 right;
+    i32 value = NuRDPITerm(context);
+
+    for (;;) {
+        switch (context->token) {
+            case RDPI_ADD:
+                NuRDPIGetToken(context);
+                value += NuRDPITerm(context);
+                break;
+            case RDPI_SUBTRACT:
+                NuRDPIGetToken(context);
+                value -= NuRDPITerm(context);
+                break;
+            case RDPI_AND:
+                NuRDPIGetToken(context);
+                value &= NuRDPITerm(context);
+                break;
+            case RDPI_OR:
+                NuRDPIGetToken(context);
+                value |= NuRDPITerm(context);
+                break;
+            case RDPI_XOR:
+                NuRDPIGetToken(context);
+                value ^= NuRDPITerm(context);
+                break;
+            case RDPI_LOGICAL_AND:
+                NuRDPIGetToken(context);
+                right = NuRDPITerm(context);
+                value = value != 0 && right != 0;
+                break;
+            case RDPI_LOGICAL_OR:
+                NuRDPIGetToken(context);
+                right = NuRDPITerm(context);
+                value = value != 0 || right != 0;
+                break;
+            default:
+                return value;
+        }
     }
 }
 
@@ -9131,80 +8850,6 @@ void ExplodeExit(void) {
     }
 }
 
-static void decode(u32 size, unsigned char *buf) {
-    static u32 ImplodeRingCursor = 0;
-
-    u32 c;
-    u32 n;
-
-    n = 0;
-
-    while (--ImplodePendingCopy >= 0) {
-        buf[n] = buf[ImplodeRingCursor];
-        ImplodeRingCursor = (ImplodeRingCursor + 1) & 0x1fff;
-
-        if (++n == size) {
-            return;
-        }
-    }
-
-    while (1) {
-        c = ImplodeDecodeC();
-
-        if (c <= 255) {
-            buf[n] = c;
-
-            if (++n == size) {
-                return;
-            }
-        } else {
-            ImplodePendingCopy = c - 0xfd;
-            ImplodeRingCursor = (n - ImplodeDecodeOffset() - 1) & 0x1fff;
-
-            while (--ImplodePendingCopy >= 0) {
-                buf[n] = buf[ImplodeRingCursor];
-                ImplodeRingCursor = (ImplodeRingCursor + 1) & 0x1fff;
-
-                if (++n == size) {
-                    return;
-                }
-            }
-        }
-    }
-}
-
-i32 ExplodeBufferNoHeader(char *in_buf, char *out_buf, i32 compressed_size, i32 orig_size) {
-    i32 total_read;
-    u32 read_size;
-
-    if (gExplodeInitialised == 0) {
-        return 0;
-    }
-
-    implode_inbuffer = in_buf;
-    implode_outbuffer = out_buf;
-    implode_origsize = orig_size;
-    implode_compsize = compressed_size;
-
-    ImplodeHufDecodeStart();
-    ImplodePendingCopy = 0;
-
-    total_read = 0;
-    while (implode_origsize != 0) {
-        read_size = implode_origsize > 0x2000 ? 0x2000 : implode_origsize;
-
-        decode(read_size, ImplodeRingBuffer);
-
-        memcpy(implode_outbuffer, ImplodeRingBuffer, read_size);
-
-        implode_outbuffer += read_size;
-        implode_origsize -= read_size;
-        total_read += read_size;
-    }
-
-    return total_read;
-}
-
 static void ImplodeReadOffsetLengthsPrivate(i32 table_size, i32 bit_count, i32 zero_value) {
     i32 n;
     i32 i;
@@ -9319,37 +8964,6 @@ static void ImplodeReadLiteralLengthsPrivate() {
     ImplodeMakeTable(sizeof(ImplodeLiteralLengths), ImplodeLiteralLengths, 0xc, ImplodeLiteralTable);
 }
 
-i32 NuDatGetFileInfo(NUDATHDR *header, char *name, i64 *position, i32 *length) {
-    i32 index;
-    i64 file_position;
-
-    if (header == NULL) {
-        return -1;
-    }
-
-    index = NuDatFileFindTree(header, name);
-    if (index >= 0) {
-        file_position = NuDatCalcPos(header, header->file_info[index].file_offset);
-        if (nufile_lsn_allowed != 0 && header->start_lsn != 0) {
-            if (position != NULL) {
-                *position = header->start_lsn + (i32)(file_position / 0x800);
-            }
-            if (length != NULL) {
-                *length = header->file_info[index].file_len;
-            }
-            return index;
-        }
-        if (position != NULL) {
-            *position = file_position;
-        }
-        if (length != NULL) {
-            *length = header->file_info[index].file_len;
-        }
-        return index;
-    }
-    return -1;
-}
-
 i32 ExplodeBufferSize(char *header) {
     char magic[] = "LZ2K";
     i32 i;
@@ -9407,6 +9021,47 @@ u32 ImplodeDecodeC() {
     ImplodeFillBuf(ImplodeLiteralLengths[value]);
 
     return value;
+}
+
+NUFILE_DEVICE *NuFileGetDeviceFromPath(const char *path) {
+    NUFILE_DEVICE *device;
+    i32 prefix_end;
+    i32 device_index;
+
+    device = NULL;
+
+    for (prefix_end = 0; prefix_end < 8; prefix_end++) {
+        if (path[prefix_end] == ':') {
+            break;
+        }
+    }
+
+    if (prefix_end < 8) {
+        for (device_index = 0; device_index < numdevices; device_index++) {
+            if (NuStrNICmp(path, devices[device_index].name, devices[device_index].match_len) == 0) {
+                device = &devices[device_index];
+                break;
+            }
+        }
+    }
+
+    return device;
+}
+
+i32 NuFileInitEx(i32 device_id, i32 reboot_iop, i32 eject) {
+    NuPSFileInitDevices(device_id, reboot_iop, eject);
+    memset(pc_memfiles, 0, sizeof(pc_memfiles));
+    memset(pc_dat_file_infos, 0, sizeof(pc_dat_file_infos));
+    file_criticalsection = PCThreadCriticalSectionCreate_candidate();
+    NuFileExtInit(NuFileUseHiresPC() == 0);
+    unpack_file_info = NULL;
+    unpack_file_odi = NULL;
+    unpack_file_pos = -1;
+    return device_id;
+}
+
+void NuFileInit(i32 device_id) {
+    NuFileInitEx(device_id, 1, 0);
 }
 
 u32 ImplodeDecodeOffset() {
@@ -9664,8 +9319,363 @@ i32 ImplodeMakeTree(i32 symbols, u16 *frequencies, u8 *lengths, u16 *codes) {
     return root;
 }
 
+void *NuAllocManagerAllocate(NUALLOC_MANAGER_PREFIX *manager, u32 size, u32 alignment, u32 unused);
+
+void *NuAllocManagerAllocateDefault(NUALLOC_MANAGER_PREFIX *manager, u32 size) {
+    return NuAllocManagerAllocate(manager, size, 4, 0);
+}
+
+void *NuAllocManagerAllocateFlags(NUALLOC_MANAGER_PREFIX *manager, u32 size, u32 flags) {
+    return NuAllocManagerAllocate(manager, size, 4, flags);
+}
+
+void *NuAllocManagerAllocateAligned(NUALLOC_MANAGER_PREFIX *manager, u32 size, u32 alignment) {
+    return NuAllocManagerAllocate(manager, size, alignment, 0);
+}
+
 /* The file and parser error report: a format and up to two values, of which callers pass none, one or two. Its
  * print is compiled out of the shipped build and nothing is returned; the structure result keeps every call, and
  * callers know that it changes neither registers nor memory. */
 NUREPORT NuFileError(const char *format, i32 value0, i32 value1) {
 } // NOLINT(clang-diagnostic-return-type): the shipped body returns nothing
+
+void fun_004ef7a0(void) {
+}
+
+void fun_004ef7c0(void) {
+}
+
+/* Block helpers of the heap manager. Every call is inlined, but VC8 keeps a copy of each static that is
+   defined before its callers. */
+static void NuAllocManagerSetUsed(NUALLOC_MANAGER_BLOCK *block, i32 used) {
+    if (used) {
+        block->size_flags |= 0x80000000U;
+    } else {
+        block->size_flags &= 0x7fffffffU;
+    }
+}
+
+static u32 NuAllocManagerIsUsed(NUALLOC_MANAGER_BLOCK *block) {
+    return block->used;
+}
+
+static void NuAllocManagerSetSize(NUALLOC_MANAGER_BLOCK *block, u32 size) {
+    block->size_flags &= 0x80000000U;
+    block->size_flags |= size;
+}
+
+static u32 NuAllocManagerGetSize(NUALLOC_MANAGER_BLOCK *block) {
+    return block->size;
+}
+
+static void NuAllocManagerSetNext(NUALLOC_MANAGER_BLOCK *block, NUALLOC_MANAGER_BLOCK *next) {
+    block->next = next;
+}
+
+static NUALLOC_MANAGER_BLOCK *NuAllocManagerGetNext(NUALLOC_MANAGER_BLOCK *block) {
+    return block->next;
+}
+
+static void NuAllocManagerSetPrevious(NUALLOC_MANAGER_BLOCK *block, NUALLOC_MANAGER_BLOCK *previous) {
+    block->previous = previous;
+}
+
+static void *NuAllocManagerPayload(NUALLOC_MANAGER_BLOCK *block) {
+    return block + 1;
+}
+
+static void NuAllocManagerSetTrailer(NUALLOC_MANAGER_BLOCK *block) {
+    ((NUALLOC_MANAGER_TRAILER *)((u8 *)(block + 1) + NuAllocManagerGetSize(block)))->previous_block = block;
+}
+
+static void NuAllocManagerUnlink(NUALLOC_MANAGER_BLOCK *block) {
+    if (block->previous != NULL) {
+        block->previous->next = block->next;
+    }
+    if (block->next != NULL) {
+        block->next->previous = block->previous;
+    }
+}
+
+/* Consistency check hook; empty. */
+static void NuAllocManagerCheck(NUALLOC_MANAGER_PREFIX *manager) {
+}
+
+static void NuAllocManagerSplit(NUALLOC_MANAGER_BLOCK **allocated, NUALLOC_MANAGER_BLOCK **remainder, NUALLOC_MANAGER_BLOCK *block,
+                                u32 *size, u32 alignment) {
+    u32 remainder_size = (block->size_flags & 0x7fffffffU) - *size - 16;
+    *remainder = block;
+    *allocated = (NUALLOC_MANAGER_BLOCK *)((u8 *)block + remainder_size + 16);
+    if (alignment > 0) {
+        u32 payload = (u32)(*allocated + 1);
+        u32 aligned_payload = (payload + alignment - 1) & ~(alignment - 1);
+        *allocated = (NUALLOC_MANAGER_BLOCK *)((u8 *)*allocated + aligned_payload - payload);
+        remainder_size += aligned_payload - payload;
+        *size -= aligned_payload - payload;
+    }
+    NuAllocManagerSetUsed(*allocated, 1);
+    NuAllocManagerSetSize(*allocated, *size);
+    (*allocated)->next = NULL;
+    (*allocated)->previous = NULL;
+    ((NUALLOC_MANAGER_TRAILER *)((u8 *)(*allocated + 1) + ((*allocated)->size_flags & 0x7fffffffU)))->previous_block = *allocated;
+    NuAllocManagerSetUsed(*remainder, 0);
+    NuAllocManagerSetSize(*remainder, remainder_size);
+    (*remainder)->next = NULL;
+    (*remainder)->previous = NULL;
+    ((NUALLOC_MANAGER_TRAILER *)((u8 *)(*remainder + 1) + ((*remainder)->size_flags & 0x7fffffffU)))->previous_block = *remainder;
+}
+
+static NUALLOC_MANAGER_BLOCK *NuAllocManagerNextBlock(NUALLOC_MANAGER_BLOCK *block) {
+    return (NUALLOC_MANAGER_BLOCK *)((u8 *)block + NuAllocManagerGetSize(block) + 16);
+}
+
+static NUALLOC_MANAGER_BLOCK *NuAllocManagerPreviousBlock(NUALLOC_MANAGER_BLOCK *block) {
+    return ((NUALLOC_MANAGER_TRAILER *)block)[-1].previous_block;
+}
+
+/* Carves a heap of size bytes from *buffer: a free-list sentinel, two used guard blocks and one free block. */
+NUALLOC_MANAGER_PREFIX *NuAllocManagerCreate(VARIPTR *buffer, VARIPTR buffer_end, u32 size) {
+    NUALLOC_MANAGER_HEAP *heap;
+    NUALLOC_MANAGER_BLOCK *list;
+    NUALLOC_MANAGER_BLOCK *first;
+    NUALLOC_MANAGER_BLOCK *last;
+    NUALLOC_MANAGER_BLOCK *free_block;
+
+    if (size < 0x50) {
+        return NULL;
+    }
+    heap = buffer->void_ptr;
+    buffer->addr += size;
+    list = &heap->list.block;
+    first = &heap->first.block;
+    last = &((NUALLOC_MANAGER_MARKER *)buffer->void_ptr)[-1].block;
+    free_block = &heap->free_block;
+    NuAllocManagerSetPrevious(list, NULL);
+    list->size = 0;
+    list->used = 0;
+    NuAllocManagerSetNext(list, free_block);
+    NuAllocManagerSetTrailer(list);
+    NuAllocManagerSetNext(first, NULL);
+    NuAllocManagerSetPrevious(first, NULL);
+    first->size = 0;
+    first->used = 1;
+    NuAllocManagerSetTrailer(first);
+    NuAllocManagerSetNext(last, NULL);
+    NuAllocManagerSetPrevious(last, NULL);
+    last->size = 0;
+    last->used = 1;
+    NuAllocManagerSetTrailer(last);
+    free_block->size_flags = size - 0x50;
+    NuAllocManagerSetNext(free_block, NULL);
+    NuAllocManagerSetPrevious(free_block, list);
+    NuAllocManagerSetTrailer(free_block);
+    heap->prefix.size = size;
+    heap->prefix.block_count = 0;
+    heap->prefix.used_bytes = 0;
+    heap->prefix.base = heap;
+    return &heap->prefix;
+}
+
+void NuAllocManagerDestroy(NUALLOC_MANAGER_PREFIX *manager) {
+}
+
+void NuAllocManagerDump(NUALLOC_MANAGER_PREFIX *manager) {
+}
+
+void *NuAllocManagerAllocate(NUALLOC_MANAGER_PREFIX *manager, u32 size, u32 alignment, u32 unused) {
+    NUALLOC_MANAGER_BLOCK *list = &manager->base->list.block;
+    NUALLOC_MANAGER_BLOCK *block;
+    NUALLOC_MANAGER_BLOCK *allocated;
+    NUALLOC_MANAGER_BLOCK *remainder;
+    u32 needed;
+    NuAllocManagerCheck(manager);
+    if (size == 0) {
+        return NULL;
+    }
+    size += alignment;
+    needed = size + 16;
+    for (block = list; block != NULL; block = NuAllocManagerGetNext(block)) {
+        if (NuAllocManagerGetSize(block) > needed) {
+            break;
+        }
+    }
+    if (block == NULL) {
+        return NULL;
+    }
+    NuAllocManagerUnlink(block);
+    NuAllocManagerSplit(&allocated, &remainder, block, &size, alignment);
+    if (NuAllocManagerGetNext(list) != NULL) {
+        NuAllocManagerSetPrevious(NuAllocManagerGetNext(list), remainder);
+    }
+    NuAllocManagerSetNext(remainder, NuAllocManagerGetNext(list));
+    NuAllocManagerSetPrevious(remainder, list);
+    NuAllocManagerSetNext(list, remainder);
+    manager->block_count++;
+    manager->used_bytes += NuAllocManagerGetSize(allocated) + 16;
+    return NuAllocManagerPayload(allocated);
+}
+
+void NuAllocManagerFree(NUALLOC_MANAGER_PREFIX *manager, void *payload) {
+    NUALLOC_MANAGER_HEAP *base = manager->base;
+    NUALLOC_MANAGER_BLOCK *sentinel = &base->list.block;
+    NUALLOC_MANAGER_BLOCK *block;
+    NUALLOC_MANAGER_BLOCK *next;
+    NUALLOC_MANAGER_BLOCK *previous;
+    if (payload == NULL || (u32)payload < (u32)base || (u32)payload > (u32)base + manager->size) {
+        return;
+    }
+    block = (NUALLOC_MANAGER_BLOCK *)payload - 1;
+    NuAllocManagerSetUsed(block, 0);
+    manager->block_count -= 1;
+    manager->used_bytes -= (block->size_flags & 0x7fffffffU) + 16;
+    if (sentinel->next != NULL) {
+        sentinel->next->previous = block;
+    }
+    block->next = sentinel->next;
+    block->previous = sentinel;
+    sentinel->next = block;
+    next = (NUALLOC_MANAGER_BLOCK *)((u8 *)block + (block->size_flags & 0x7fffffffU) + 16);
+    if (!(next->size_flags & 0x80000000U)) {
+        u8 *block_payload;
+        NuAllocManagerUnlink(next);
+        NuAllocManagerSetSize(block, (next->size_flags & 0x7fffffffU) + (block->size_flags & 0x7fffffffU) + 16);
+        block_payload = NuAllocManagerPayload(block);
+        ((NUALLOC_MANAGER_TRAILER *)(block_payload + (block->size_flags & 0x7fffffffU)))->previous_block = block;
+    }
+    previous = NuAllocManagerPreviousBlock(block);
+    if (!(previous->size_flags & 0x80000000U)) {
+        NuAllocManagerUnlink(block);
+        NuAllocManagerSetSize(previous, (block->size_flags & 0x7fffffffU) + (previous->size_flags & 0x7fffffffU) + 16);
+        ((NUALLOC_MANAGER_TRAILER *)((u8 *)(previous + 1) + (previous->size_flags & 0x7fffffffU)))->previous_block = previous;
+    }
+}
+
+u32 NuAllocManagerGetBlockCount(NUALLOC_MANAGER_PREFIX *manager) {
+    return manager->block_count;
+}
+
+u32 NuAllocManagerGetFreeBlockCount(NUALLOC_MANAGER_PREFIX *manager) {
+    NUALLOC_MANAGER_BLOCK *block = &manager->base->list.block;
+    u32 count = 0;
+    while (block != NULL) {
+        block = NuAllocManagerGetNext(block);
+        count++;
+    }
+    return count;
+}
+
+u32 NuAllocManagerGetUsedBytes(NUALLOC_MANAGER_PREFIX *manager) {
+    return manager->used_bytes;
+}
+
+u32 NuAllocManagerGetFreeBytes(NUALLOC_MANAGER_PREFIX *manager) {
+    NUALLOC_MANAGER_BLOCK *block = &manager->base->list.block;
+    u32 total = 0;
+    while (block != NULL) {
+        total += NuAllocManagerGetSize(block);
+        block = NuAllocManagerGetNext(block);
+    }
+    return total;
+}
+
+/* Moves an allocation above the free block that follows it and returns its new payload. The free block is
+   rebuilt at the old payload address, 12 bytes past the old header. No caller. */
+void *NuAllocManagerDefrag(NUALLOC_MANAGER_PREFIX *manager, void *payload) {
+    NUALLOC_MANAGER_BLOCK *block;
+    NUALLOC_MANAGER_BLOCK *next;
+    NUALLOC_MANAGER_BLOCK *list;
+    NUALLOC_MANAGER_BLOCK *moved;
+    NUALLOC_MANAGER_BLOCK *free_block;
+    void *new_payload;
+    u8 *src;
+    u8 *dst;
+    u32 size;
+    u32 next_size;
+    i32 i;
+
+    if (payload == NULL) {
+        return NULL;
+    }
+    block = (NUALLOC_MANAGER_BLOCK *)payload - 1;
+    size = NuAllocManagerGetSize(block);
+    next = NuAllocManagerNextBlock(block);
+    if (NuAllocManagerIsUsed(next)) {
+        return payload;
+    }
+    next_size = NuAllocManagerGetSize(next);
+    NuAllocManagerUnlink(next);
+    src = (u8 *)(block + 1);
+    dst = (u8 *)payload + next_size + 0x1c;
+    for (i = size - 1; i >= 0; i--) {
+        dst[i] = src[i];
+    }
+    moved = (NUALLOC_MANAGER_BLOCK *)((u8 *)payload + next_size + 0x1c) - 1;
+    NuAllocManagerSetNext(moved, NULL);
+    NuAllocManagerSetPrevious(moved, NULL);
+    moved->size = size;
+    moved->used = 1;
+    NuAllocManagerSetTrailer(moved);
+    new_payload = NuAllocManagerPayload(moved);
+    free_block = payload;
+    free_block->size_flags = next_size;
+    NuAllocManagerSetNext(free_block, NULL);
+    NuAllocManagerSetPrevious(free_block, NULL);
+    NuAllocManagerSetTrailer(free_block);
+    list = &manager->base->list.block;
+    if (NuAllocManagerGetNext(list) != NULL) {
+        NuAllocManagerSetPrevious(NuAllocManagerGetNext(list), free_block);
+    }
+    NuAllocManagerSetNext(free_block, NuAllocManagerGetNext(list));
+    NuAllocManagerSetPrevious(free_block, list);
+    NuAllocManagerSetNext(list, free_block);
+    return new_payload;
+}
+
+void NuFileUnpackReset(void) {
+    unpack_file_info = NULL;
+    unpack_file_odi = NULL;
+    unpack_file_pos = -1;
+}
+
+static void NuDatFileDecodeNewFile(PC_NUDATFILEINFO *file, NUDATOPENFILEINFO *open_file) {
+    unpack_file_info = file;
+    unpack_file_odi = open_file;
+    unpack_file_pos = file->start;
+    decode_buffer_left = 0;
+}
+
+static void NuFileEndianSwap16(void *value) {
+    u8 *value_ptr;
+    u16 swapped;
+    u8 *swap_ptr;
+
+    value_ptr = value;
+    swap_ptr = (u8 *)&swapped;
+    swap_ptr[0] = value_ptr[1];
+    swap_ptr[1] = value_ptr[0];
+    *((u16 *)value) = swapped;
+}
+
+static void NuFileEndianSwap32(void *value) {
+    u8 *value_ptr;
+    u32 swapped;
+    u8 *swap_ptr;
+
+    value_ptr = value;
+    swap_ptr = (u8 *)&swapped;
+    swap_ptr[0] = value_ptr[3];
+    swap_ptr[1] = value_ptr[2];
+    swap_ptr[2] = value_ptr[1];
+    swap_ptr[3] = value_ptr[0];
+    *((u32 *)value) = swapped;
+}
+
+i32 NuFileSwapEndianOnWrite(i32 enabled) {
+    i32 previous = NuFile_SwapEndianOnWrite;
+    NuFile_SwapEndianOnWrite = enabled;
+    return previous;
+}
+
+i32 NuFileGetEndianSwap(void) {
+    return NuFile_SwapEndianOnWrite;
+}

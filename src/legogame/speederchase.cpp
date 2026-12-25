@@ -31,6 +31,7 @@
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/nucore/nuvuvec.h"
 
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 i32 SpeederBlowupHack(GIZMOBLOWUP *blowup, i32 hit_type) {

@@ -6,6 +6,7 @@
 #include "legoapi/legoapi_types.h"
 #include "nu2api/nucore/nuvuvec.h"
 
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 void Shadow_SetMode(void) {

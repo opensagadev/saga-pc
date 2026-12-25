@@ -134,46 +134,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "nu2api/nucore/nuvuvec.h"
 
-/* Extracts the top three entries of a matrix column as a direction. */
-VuVec VuMtx::fun_005c1eb0(i32 column) const {
-    const f32 *elements = &matrix.m00;
-    const i32 row_width = sizeof(matrix.rows[0]) / sizeof(f32);
-    return VuVec(elements[column], elements[column + row_width], elements[column + 2 * row_width], 0.0f);
-}
-
-/* The animation load failure report. Its print is compiled out of the shipped build; what is left stores through a pointer to its own
- * local, which emits nothing but keeps every call. */
-extern "C" void PCAnimationLoadFailureNoOp(char *path, ...) {
-    i32 length;
-    i32 *out = &length;
-    *out = 0;
-}
-
-static f32 NuFdiv(f32 a, f32 b) {
-    if (a == 0.0f || b == 0.0f) {
-        return 0.0f;
-    }
-    return a / b;
-}
-
-extern "C" {
-    static void fun_005c1570(NUVEC *direction, NUVEC4 *intensity) {
-        if (direction != NULL) {
-            PCGlobalLightingState.specular_direction = *direction;
-            PCGlobalLightingState.specular_direction_missing = 0;
-        } else {
-            PCGlobalLightingState.specular_direction_missing = 1;
-        }
-        if (intensity != NULL) {
-            PCGlobalLightingState.specular_intensity = *intensity;
-            PCGlobalLightingState.specular_intensity_present = 1;
-        } else {
-            PCGlobalLightingState.specular_intensity_present = 0;
-        }
-        NuRndrSetSpecularLightPS(direction, intensity);
-    }
-}
+SAGA_DEFINE_VUVEC_SET()
 
 extern "C" i32 NuWindDlistValue;
 extern "C" i32 special_debug;
@@ -799,6 +762,14 @@ static i32 Nu3dIncludesChecksumEqual(const u8 *a, const u8 *b) {
 extern "C" void AnimationDiagnosticNoOp(...) {
 }
 
+/* The animation load failure report. Its print is compiled out of the shipped build; what is left stores through a pointer to its own
+ * local, which emits nothing but keeps every call. */
+extern "C" void PCAnimationLoadFailureNoOp(char *path, ...) {
+    i32 length;
+    i32 *out = &length;
+    *out = 0;
+}
+
 extern "C" {
 
     /* Debug print, compiled empty; varargs keeps the calls out-of-line. Callers pass anything from
@@ -827,41 +798,43 @@ static f32 Nu3dIncludesFabs(f32 f) {
     return rv;
 }
 
-extern "C" i16 RenderPostASin(f32 sin);
+static f32 NuFdiv(f32 a, f32 b) {
+    if (a == 0.0f || b == 0.0f) {
+        return 0.0f;
+    }
+    return a / b;
+}
+
+extern "C" i16 RenderPostASin(f32 sin) {
+    f32 abs;
+    f32 sqrt;
+    f32 unknown_a;
+    f32 unknown_b;
+    f32 unknown_c;
+    f32 unknown_d;
+
+    abs = Nu3dIncludesFabs(sin);
+    sqrt = NuFsqrt(1.0f - sin * sin);
+
+    unknown_a = MIN(sqrt, abs);
+
+    unknown_b = MAX(MIN((abs - 0.70710677f) * 3.40282e+38f, 1.0f), -1.0f);
+
+    unknown_c = MIN(sin * 3.40282e+38f, 1.0f);
+    unknown_c = MAX(unknown_c, -1.0f);
+
+    unknown_d = unknown_b * unknown_c + unknown_c;
+
+    return (NEG_3_OVER_40 * POW2(unknown_b * unknown_c * unknown_a) * POW3(unknown_b * unknown_c * unknown_a) +
+            (unknown_d * PI_OVER_4 + (-1.0f * (unknown_b * unknown_c * unknown_a)) +
+             NEG_1_OVER_6 * (unknown_b * unknown_c * unknown_a) * POW2(unknown_b * unknown_c * unknown_a)) +
+            NEG_5_OVER_112 * POW3(unknown_b * unknown_c * unknown_a) * POW4(unknown_b * unknown_c * unknown_a) +
+            NEG_35_OVER_1152 * POW4(unknown_b * unknown_c * unknown_a) * POW5(unknown_b * unknown_c * unknown_a)) *
+           MAX_SHORT_OVER_PI;
+}
 
 static i16 Nu3dIncludesACos(f32 cosine) {
     return 0x4000 - RenderPostASin(cosine);
-}
-
-extern "C" {
-
-    i16 RenderPostASin(f32 sin) {
-        f32 abs;
-        f32 sqrt;
-        f32 unknown_a;
-        f32 unknown_b;
-        f32 unknown_c;
-        f32 unknown_d;
-
-        abs = Nu3dIncludesFabs(sin);
-        sqrt = NuFsqrt(1.0f - sin * sin);
-
-        unknown_a = MIN(sqrt, abs);
-
-        unknown_b = MAX(MIN((abs - 0.70710677f) * 3.40282e+38f, 1.0f), -1.0f);
-
-        unknown_c = MIN(sin * 3.40282e+38f, 1.0f);
-        unknown_c = MAX(unknown_c, -1.0f);
-
-        unknown_d = unknown_b * unknown_c + unknown_c;
-
-        return (NEG_3_OVER_40 * POW2(unknown_b * unknown_c * unknown_a) * POW3(unknown_b * unknown_c * unknown_a) +
-                (unknown_d * PI_OVER_4 + (-1.0f * (unknown_b * unknown_c * unknown_a)) +
-                 NEG_1_OVER_6 * (unknown_b * unknown_c * unknown_a) * POW2(unknown_b * unknown_c * unknown_a)) +
-                NEG_5_OVER_112 * POW3(unknown_b * unknown_c * unknown_a) * POW4(unknown_b * unknown_c * unknown_a) +
-                NEG_35_OVER_1152 * POW4(unknown_b * unknown_c * unknown_a) * POW5(unknown_b * unknown_c * unknown_a)) *
-               MAX_SHORT_OVER_PI;
-    }
 }
 
 static void Nu3dIncludesVecZero(NUVEC *v) {
@@ -876,6 +849,24 @@ static void Nu3dIncludesMtxFlipZ(NUMTX *matrix) {
     matrix->m21 = -matrix->m21;
     matrix->m23 = -matrix->m23;
     matrix->m32 = -matrix->m32;
+}
+
+extern "C" {
+    static void fun_005c1570(NUVEC *direction, NUVEC4 *intensity) {
+        if (direction != NULL) {
+            PCGlobalLightingState.specular_direction = *direction;
+            PCGlobalLightingState.specular_direction_missing = 0;
+        } else {
+            PCGlobalLightingState.specular_direction_missing = 1;
+        }
+        if (intensity != NULL) {
+            PCGlobalLightingState.specular_intensity = *intensity;
+            PCGlobalLightingState.specular_intensity_present = 1;
+        } else {
+            PCGlobalLightingState.specular_intensity_present = 0;
+        }
+        NuRndrSetSpecularLightPS(direction, intensity);
+    }
 }
 
 extern "C" {
@@ -895,18 +886,6 @@ static void Nu3dIncludesVuVecCopy(VuVec &destination, const VuVec &source) {
     destination.w = source.w;
 }
 
-static void Nu3dIncludesVecSub(NUVEC &difference, const NUVEC &a, const NUVEC &b) {
-    difference.x = a.x - b.x;
-    difference.y = a.y - b.y;
-    difference.z = a.z - b.z;
-}
-
-static void Nu3dIncludesVecAdd(NUVEC &sum, const NUVEC &a, const NUVEC &b) {
-    sum.x = a.x + b.x;
-    sum.y = a.y + b.y;
-    sum.z = a.z + b.z;
-}
-
 static inline void OccluderVertexSet(NUVEC4 *vertex, f32 x, f32 y, f32 z, f32 w) {
     vertex->x = x;
     vertex->y = y;
@@ -919,6 +898,18 @@ static void Nu3dIncludesVec4SetOrigin(NUVEC4 &origin) {
     origin.y = 0.0f;
     origin.z = 0.0f;
     origin.w = 1.0f;
+}
+
+static void Nu3dIncludesVecAdd(NUVEC &sum, const NUVEC &a, const NUVEC &b) {
+    sum.x = a.x + b.x;
+    sum.y = a.y + b.y;
+    sum.z = a.z + b.z;
+}
+
+static void Nu3dIncludesVecSub(NUVEC &difference, const NUVEC &a, const NUVEC &b) {
+    difference.x = a.x - b.x;
+    difference.y = a.y - b.y;
+    difference.z = a.z - b.z;
 }
 
 static void Nu3dIncludesVecScale(NUVEC &product, const NUVEC &v, f32 scale) {
@@ -1051,10 +1042,6 @@ extern "C" {
         destination->m33 = source->m33;
     }
 
-    static void NuAnimMtxSetIdentityPrivate(NUMTX *matrix) {
-        NuAnimMtxCopyPrivate(matrix, &ANI3_EVAL_IDENTITY_MATRIX);
-    }
-
     /* The post shadow code's own copy of the matrix copy helper. */
     static void PostShadowMtxCopy(NUMTX *destination, const NUMTX *source) {
         destination->m00 = source->m00;
@@ -1074,6 +1061,28 @@ extern "C" {
         destination->m32 = source->m32;
         destination->m33 = source->m33;
     }
+}
+
+static void Nu3dIncludesVecMtxTransform(NUVEC *result, const NUVEC *v, const NUMTX *matrix) {
+    NuVecMtxTransform(result, v, matrix);
+}
+
+extern "C" {
+
+    static void VisibilityTransformFour(NUVEC4 *out, const NUVEC *point, const NUMTX *matrix) {
+        out->x = (point->x * matrix->m00) + (point->y * matrix->m10) + (point->z * matrix->m20) + matrix->m30;
+        out->y = (point->x * matrix->m01) + (point->y * matrix->m11) + (point->z * matrix->m21) + matrix->m31;
+        out->z = (point->x * matrix->m02) + (point->y * matrix->m12) + (point->z * matrix->m22) + matrix->m32;
+        out->w = (point->x * matrix->m03) + (point->y * matrix->m13) + (point->z * matrix->m23) + matrix->m33;
+    }
+}
+
+static void Nu3dIncludesVecMtxRotate(NUVEC *result, const NUVEC *v, const NUMTX *matrix) {
+    f32 x = matrix->m00 * v->x + matrix->m10 * v->y + matrix->m20 * v->z;
+    f32 y = matrix->m01 * v->x + matrix->m11 * v->y + matrix->m21 * v->z;
+    result->z = matrix->m02 * v->x + matrix->m12 * v->y + matrix->m22 * v->z;
+    result->x = x;
+    result->y = y;
 }
 
 inline VuVec::VuVec(const VuVec *v) {
@@ -1117,40 +1126,25 @@ inline f32 VuVec::Dot(const VuVec &other) const {
     return Nu3dIncludesVuVecDot(*this, other);
 }
 
-inline void VuVec::Transform(VuVec *out, const struct numtx_s *matrix) const {
-    NuVecMtxTransform(&out->xyz, &xyz, matrix);
-}
-
 inline VuMtx &VuMtx::Set(const NUMTX *other) {
     NuAnimMtxCopyPrivate(&matrix, other);
     return *this;
 }
 
+/* Extracts the top three entries of a matrix column as a direction. */
+VuVec VuMtx::fun_005c1eb0(i32 column) const {
+    const f32 *elements = &matrix.m00;
+    const i32 row_width = sizeof(matrix.rows[0]) / sizeof(f32);
+    return VuVec(elements[column], elements[column + row_width], elements[column + 2 * row_width], 0.0f);
+}
+
+inline void VuVec::Transform(VuVec *out, const struct numtx_s *matrix) const {
+    NuVecMtxTransform(&out->xyz, &xyz, matrix);
+}
+
 inline VuMtx &VuMtx::operator=(const NUMTX &other) {
     NuAnimMtxCopyPrivate(&matrix, &other);
     return *this;
-}
-
-static void Nu3dIncludesVecMtxTransform(NUVEC *result, const NUVEC *v, const NUMTX *matrix) {
-    NuVecMtxTransform(result, v, matrix);
-}
-
-extern "C" {
-
-    static void VisibilityTransformFour(NUVEC4 *out, const NUVEC *point, const NUMTX *matrix) {
-        out->x = (point->x * matrix->m00) + (point->y * matrix->m10) + (point->z * matrix->m20) + matrix->m30;
-        out->y = (point->x * matrix->m01) + (point->y * matrix->m11) + (point->z * matrix->m21) + matrix->m31;
-        out->z = (point->x * matrix->m02) + (point->y * matrix->m12) + (point->z * matrix->m22) + matrix->m32;
-        out->w = (point->x * matrix->m03) + (point->y * matrix->m13) + (point->z * matrix->m23) + matrix->m33;
-    }
-}
-
-static void Nu3dIncludesVecMtxRotate(NUVEC *result, const NUVEC *v, const NUMTX *matrix) {
-    f32 x = matrix->m00 * v->x + matrix->m10 * v->y + matrix->m20 * v->z;
-    f32 y = matrix->m01 * v->x + matrix->m11 * v->y + matrix->m21 * v->z;
-    result->z = matrix->m02 * v->x + matrix->m12 * v->y + matrix->m22 * v->z;
-    result->x = x;
-    result->y = y;
 }
 
 inline VuVec VuVec::operator*(f32 scale) const {
@@ -1314,6 +1308,12 @@ void *PC_POST_DATA_PORT_MANAGER::GetEntryData(i32 index) {
     return entries[index].data;
 }
 
+static i32 Nu3dIncludesSamplerTupleEqual(const i32 *state, const u32 *tuple) {
+    u32 flags = state[0];
+    u32 extra = state[1];
+    return flags == tuple[0] && extra == tuple[1];
+}
+
 GRAPHICS_RENDER_TEXTURE *PC_DEVICE_BACKEND::GetTargetTexture(u16 index) {
     return textures[index];
 }
@@ -1417,12 +1417,6 @@ void NuMainFilterGen::setAccumulationParameters(i32 frames, f32 blend, f32 mode)
 
 extern "C" i32 PCDeviceGetVertexProcessing(void) {
     return PCDeviceHardwareVertexProcessingPC;
-}
-
-static i32 Nu3dIncludesSamplerTupleEqual(const i32 *state, const u32 *tuple) {
-    u32 flags = state[0];
-    u32 extra = state[1];
-    return flags == tuple[0] && extra == tuple[1];
 }
 
 static void Nu3dIncludesBindEffectTexture(GRAPHICS_RENDER_TEXTURE *texture, u32 stage) {
@@ -2621,7 +2615,13 @@ void OcclusionManager::SetEnabled(bool value) {
     enabled = value;
 }
 
+OcclusionManager::~OcclusionManager() {
+}
+
 OccluderSet::OccluderSet() : occluders(NULL), indices(NULL), capacity(0), count(0) {
+}
+
+OccluderSet::~OccluderSet() {
 }
 
 void OccluderSet::Clear() {
@@ -3279,6 +3279,21 @@ NuMtx NuMtx::Multiply(NuMtx &other) {
     NuMtx result;
     NuMtxMulH(&result, this, &other);
     return result;
+}
+
+/* The bounds pass's by-value vector helpers. */
+static VuVec PostShadowVecTransformH(NUVEC4 &point, NUMTX &matrix) {
+    VuVec result;
+    NuVecMtxTransformH(&result.xyz, &point.xyz, &matrix);
+    return result;
+}
+
+static VuVec PostShadowVecMin(const VuVec &a, const VuVec &b) {
+    return VuVec(MIN(a.x, b.x), MIN(a.y, b.y), MIN(a.z, b.z), 1.0f);
+}
+
+static VuVec PostShadowVecMax(const VuVec &a, const VuVec &b) {
+    return VuVec(MAX(a.x, b.x), MAX(a.y, b.y), MAX(a.z, b.z), 1.0f);
 }
 
 extern "C" f32 NuGeometryPlaneDistance(const NUVEC4 *plane, const NUVEC *point) {
@@ -10109,7 +10124,7 @@ extern "C" void NuRndrRequestFrameFlags(void) {
     currentScene.render_frame_flags = 1;
 }
 
-static i32 kPRIM_COORD_LOOKUP[3] = {0, 1, 2};
+static const i32 kPRIM_COORD_LOOKUP[3] = {0, 1, 2};
 
 static i32 RndrMaskCoordinateSystem(i32 coordinate_mode) {
     return kPRIM_COORD_LOOKUP[coordinate_mode];
@@ -16773,6 +16788,12 @@ extern "C" void PostShadowCopyVectors(NUVEC4 *out, const NUVEC4 *in, i32 count) 
     }
 }
 
+extern "C" {
+    static void NuAnimMtxSetIdentityPrivate(NUMTX *matrix) {
+        NuAnimMtxCopyPrivate(matrix, &ANI3_EVAL_IDENTITY_MATRIX);
+    }
+}
+
 NuMainFilterGen::NuMainFilterGen() {
     dof_strength = 1.0f;
     dof_near = 1.0f;
@@ -17133,6 +17154,9 @@ extern "C" void NuPostEffectRender(PC_FRAMEBUFFER *output) {
 }
 
 PC_POST_DATA_PORT_MANAGER::PC_POST_DATA_PORT_MANAGER() {
+}
+
+PC_POST_DATA_PORT_MANAGER::~PC_POST_DATA_PORT_MANAGER() {
 }
 
 extern "C" {
@@ -22500,21 +22524,6 @@ extern "C" void PCSpecialShadowLightFree(PC_SPECIAL_SHADOW_LIGHT *light) {
     dynamicLightPool.next = index;
 }
 
-/* The bounds pass's by-value vector helpers. */
-static VuVec PostShadowVecTransformH(NUVEC4 &point, NUMTX &matrix) {
-    VuVec result;
-    NuVecMtxTransformH(&result.xyz, &point.xyz, &matrix);
-    return result;
-}
-
-static VuVec PostShadowVecMin(const VuVec &a, const VuVec &b) {
-    return VuVec(MIN(a.x, b.x), MIN(a.y, b.y), MIN(a.z, b.z), 1.0f);
-}
-
-static VuVec PostShadowVecMax(const VuVec &a, const VuVec &b) {
-    return VuVec(MAX(a.x, b.x), MAX(a.y, b.y), MAX(a.z, b.z), 1.0f);
-}
-
 void PC_SPECIAL_SHADOW_LIGHT::ComputeShadowMatrix(NURNDRLIGHTRECORD *set) {
     NUMTX *shadow_matrix = &set->shadow_matrix;
     VuMtx original(set->view);
@@ -24321,15 +24330,6 @@ template <class FILTER> static void NuPostFilterRelease(FILTER *&filter) {
 
 /* nutrig */
 // extern "C"
-
-OcclusionManager::~OcclusionManager() {
-}
-
-OccluderSet::~OccluderSet() {
-}
-
-PC_POST_DATA_PORT_MANAGER::~PC_POST_DATA_PORT_MANAGER() {
-}
 
 /* nudynamiclight */
 

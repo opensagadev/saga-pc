@@ -21,8 +21,6 @@
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 /* Vehicle models a traffic system and one animation can name (TRAFFICANIMSYS_s.vehicles, TRAFFICANIM_s.vehicle_indices). */
 enum traffic_limits { TRAFFIC_MAX_VEHICLES = 16 };
 
@@ -32,27 +30,62 @@ static const u32 TRAFFIC_ALL_ROOMS = 0xffffffffU;
 extern "C" void TrafficNuError(void) {
 }
 
-static TRAFFICANIM_s reference_trafficanim = {0};
-static TRAFFICANIM_s *parse_trafficanim = 0;
-static TRAFFICANIMSYS_s *parse_trafficanimsys = 0;
-static WORLDINFO *parse_worldinfo = 0;
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
-static void Traffic_tfactor(NUFPAR *parser) {
-    reference_trafficanim.tfactor = NuFParGetFloat(parser);
+static TRAFFICANIM_s *parse_trafficanim = 0;
+
+static void TrafficAnim_yoffset(NUFPAR *parser) {
+    if (parse_trafficanim != NULL) {
+        parse_trafficanim->y_offset = NuFParGetFloat(parser);
+    }
 }
 
-static void Traffic_rand_interval(NUFPAR *parser) {
-    reference_trafficanim.random_interval = NuFParGetFloat(parser);
+static WORLDINFO *parse_worldinfo = 0;
+
+static TRAFFICANIMSYS_s *parse_trafficanimsys = 0;
+
+static TRAFFICANIM_s reference_trafficanim = {0};
+
+static NUFPCOMJMP TrafficAnim_ConfigKeywords[] = {{"yoffset", TrafficAnim_yoffset}, {NULL, NULL}};
+
+static void Traffic_animobj(NUFPAR *parser) {
+    nuhspecial_s special;
+    NUINSTANIM *instance;
+    TRAFFICANIM_s *animation;
+    if (NuFParGetWord(parser) == 0) {
+        return;
+    }
+    if (NuSpecialFind(parse_worldinfo->current_gscn, &special, parser->word_buffer_ptr, 1) == 0) {
+        return;
+    }
+    instance = (NUINSTANIM *)NuSpecialGetInstAnim(&special);
+    if (instance == NULL || parse_trafficanimsys->animation_count >= 64) {
+        return;
+    }
+    animation = &parse_trafficanimsys->animations[parse_trafficanimsys->animation_count++];
+    *animation = reference_trafficanim;
+    animation->special = special;
+    animation->tfactor = instance->tfactor;
+    animation->animation = animation->special.scene->instance_animation_data[instance->animation_index];
+    parse_trafficanim = animation;
+    NuFParPushCom(parser, TrafficAnim_ConfigKeywords);
+    while (NuFParGetWord(parser) != 0) {
+        NuFParInterpretWord(parser);
+    }
+    NuFParPopCom(parser);
 }
 
 static void Traffic_frame_interval(NUFPAR *parser) {
     reference_trafficanim.frame_interval = NuFParGetFloat(parser);
 }
 
-static void TrafficAnim_yoffset(NUFPAR *parser) {
-    if (parse_trafficanim != NULL) {
-        parse_trafficanim->y_offset = NuFParGetFloat(parser);
-    }
+static void Traffic_rand_interval(NUFPAR *parser) {
+    reference_trafficanim.random_interval = NuFParGetFloat(parser);
+}
+
+static void Traffic_tfactor(NUFPAR *parser) {
+    reference_trafficanim.tfactor = NuFParGetFloat(parser);
 }
 
 static i32 Traffic_FindVehicle(char *name) {
@@ -87,34 +120,6 @@ static void Traffic_vehicle(NUFPAR *parser) {
 }
 
 i32 traffic_portalling = 1;
-static NUFPCOMJMP TrafficAnim_ConfigKeywords[] = {{"yoffset", TrafficAnim_yoffset}, {NULL, NULL}};
-
-static void Traffic_animobj(NUFPAR *parser) {
-    nuhspecial_s special;
-    NUINSTANIM *instance;
-    TRAFFICANIM_s *animation;
-    if (NuFParGetWord(parser) == 0) {
-        return;
-    }
-    if (NuSpecialFind(parse_worldinfo->current_gscn, &special, parser->word_buffer_ptr, 1) == 0) {
-        return;
-    }
-    instance = (NUINSTANIM *)NuSpecialGetInstAnim(&special);
-    if (instance == NULL || parse_trafficanimsys->animation_count >= 64) {
-        return;
-    }
-    animation = &parse_trafficanimsys->animations[parse_trafficanimsys->animation_count++];
-    *animation = reference_trafficanim;
-    animation->special = special;
-    animation->tfactor = instance->tfactor;
-    animation->animation = animation->special.scene->instance_animation_data[instance->animation_index];
-    parse_trafficanim = animation;
-    NuFParPushCom(parser, TrafficAnim_ConfigKeywords);
-    while (NuFParGetWord(parser) != 0) {
-        NuFParInterpretWord(parser);
-    }
-    NuFParPopCom(parser);
-}
 
 static NUFPCOMJMP Traffic_ConfigKeywords[] = {{"animobj", Traffic_animobj},
                                               {"frame_interval", Traffic_frame_interval},

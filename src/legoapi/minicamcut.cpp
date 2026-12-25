@@ -17,8 +17,6 @@
 #include <string.h>
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" void fun_00576bc0(void) {
 }
 
@@ -32,6 +30,9 @@ static f32 MinicamcutFdiv(f32 a, f32 b) {
     }
     return a / b;
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 MINICAM MiniCam = {0};
 

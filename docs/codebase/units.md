@@ -96,8 +96,25 @@ score changed):
   internal linkage; write it `extern const`. A `?:` between two `short` lvalues is a `short` lvalue in C++,
   so retail code that widens in each branch was an `if`/`else`.
 
-**Link order.** The Makefile links in `config/units.csv` order (`tools/linkorder.py`), so inline class
-members land in the same object as in retail. `match.py` scores the least similar copy of a COMDAT that
+**Function order in a unit.** VC8 does not write functions in plain source order. It walks the source several
+times: a function that calls a function of the same unit which is not compiled yet waits for the next walk, and
+within one walk the source order holds. So a unit reproduces the original's order when its functions stand in
+retail address order within each walk (`gizflow.cpp` came out completely in order this way). The copies of the
+header helpers open a unit in the order of their headers: the small float and angle helpers, `NuFdiv`, then the
+matrix helpers, then `VuVecSet`, which is why units write `SAGA_DEFINE_VUVEC_SET()` after their own copies of the others.
+
+**A helper the original does not have.** A small function that our object emits and the original's code does not
+contain was a macro or was written out there, since `/Gy /OPT:NOREF` keeps every compiled function (`StatusLerp`
+in `gamestatus.cpp` was one). Such a function also moves all code after it. `config/candidate-only.json` lists the ones
+that are left, next to the definitions the compiler makes itself.
+
+**Link order.** The original was linked from the game's own objects, then a static library per engine module
+(`nucore`, `gameapi`, `legoapi`, `numath`, `nu3d`, network, `edtools`, `gamelib`, `nusound`, editor, `nuwin`),
+the runtime, and the shader library. The linker takes library members in the order in which they are first
+referenced, so inside a library the order is not alphabetical. Our Makefile links the objects themselves in
+`config/units.csv` order (`tools/linkorder.py`), so inline class
+members land in the same object as in retail. `linkorder.py` also measures the result, the layout match
+([status.md](../mapping/status.md#what-the-readme-numbers-measure)). `match.py` scores the least similar copy of a COMDAT that
 several objects emit, so a unit whose discarded copy differs can read as a loss although the linked code is
 unchanged.
 

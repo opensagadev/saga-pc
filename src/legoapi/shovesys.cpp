@@ -8,8 +8,6 @@
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" void ShovesysNuError(void) {
 }
 
@@ -40,6 +38,13 @@ static f32 ShovesysFabs(f32 f) {
     return rv;
 }
 
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
+
+void ShoveObjectSysReset(void) {
+    ShoveSystem.count = 0;
+}
+
 void AddShoveObject(nuhspecial_s *special, i16 platform_id) {
     NUMTX *matrix;
     if (NuSpecialExistsFn(special) && ShoveSystem.count < 16) {
@@ -50,10 +55,6 @@ void AddShoveObject(nuhspecial_s *special, i16 platform_id) {
         NuVecMtxTransform(&ShoveSystem.objects[ShoveSystem.count].position, &ShoveSystem.objects[ShoveSystem.count].position, matrix);
         ++ShoveSystem.count;
     }
-}
-
-void ShoveObjectSysReset(void) {
-    ShoveSystem.count = 0;
 }
 
 void ShoveSystemCheckGameObject(GAMEOBJECT *object) {

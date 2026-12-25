@@ -16,10 +16,11 @@
 #include "legoapi/text_tables.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" void TextNuError(void) {
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 void Text_SetLanguage_Game(i32 language) {
     switch (language) {

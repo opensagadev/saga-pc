@@ -6,8 +6,6 @@
 #include "nu2api/nuwin32/d3dCore.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 static void PCVertexElementFill(PC_VERTEX_ELEMENT *element, u16 stream, u16 offset, u8 type, u8 method, u8 usage, u8 usage_index) {
     element->stream = stream;
     element->offset = offset;
@@ -16,6 +14,9 @@ static void PCVertexElementFill(PC_VERTEX_ELEMENT *element, u16 stream, u16 offs
     element->usage = usage;
     element->usage_index = usage_index;
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" {
     PC_VERTEX_DECL_ENTRY *PCVertexDeclarationFindSlot(const PC_VERTEX_DECL_ENTRY *key, PC_VERTEX_DECL_ENTRY *first, i32 count, u8 *found) {
