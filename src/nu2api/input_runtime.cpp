@@ -34,19 +34,20 @@ extern "C" i32 PcConfigureInputGraphicsCaps() {
     u32 vertex = PCDeviceBackend.caps.vertex_shader_version;
     u32 pixel = PCDeviceBackend.caps.pixel_shader_version;
     PcCapsConfigured = 1;
+    // MATCH-EXCEPTION: the original keeps the four stores below apart from the read that saves the class (they are
+    // not forwarded to it), which a plain store to the global does not do; the form that did it is not known
+    volatile i32 *model = &PCDeviceHardwareVertexProcessingPC;
     if (vertex >= 0xfffe0101 && pixel >= 0xffff0101) {
-        PCDeviceHardwareVertexProcessingPC = PC_SHADER_MODEL_1_1;
+        *model = PC_SHADER_MODEL_1_1;
     }
-    if (vertex >= 0xfffe0200) {
-        if (pixel >= 0xffff0200) {
-            PCDeviceHardwareVertexProcessingPC = PC_SHADER_MODEL_2_0;
-        }
-        if (vertex > 0xfffe0200 && pixel > 0xffff0200) {
-            PCDeviceHardwareVertexProcessingPC = PC_SHADER_MODEL_2_X;
-        }
+    if (vertex >= 0xfffe0200 && pixel >= 0xffff0200) {
+        *model = PC_SHADER_MODEL_2_0;
+    }
+    if (vertex > 0xfffe0200 && pixel > 0xffff0200) {
+        *model = PC_SHADER_MODEL_2_X;
     }
     if (vertex >= 0xfffe0300 && pixel >= 0xffff0300) {
-        PCDeviceHardwareVertexProcessingPC = PC_SHADER_MODEL_3_0;
+        *model = PC_SHADER_MODEL_3_0;
     }
     i32 original_class = PCDeviceHardwareVertexProcessingPC;
     if (!original_class) {
@@ -81,8 +82,12 @@ extern "C" i32 PcConfigureInputGraphicsCaps() {
                 break;
         }
     } else if (PCDeviceBackend.GetVendorId() == 0x8086) {
-        if (PCDeviceBackend.GetDeviceId() == 0x2582 || PCDeviceBackend.GetDeviceId() == 0x2772 || PCDeviceBackend.GetDeviceId() == 0x29b2) {
-            PCDeviceHardwareVertexProcessingPC = PC_SHADER_MODEL_1_1;
+        switch (PCDeviceBackend.GetDeviceId()) {
+            case 0x2582:
+            case 0x2772:
+            case 0x29b2:
+                PCDeviceHardwareVertexProcessingPC = PC_SHADER_MODEL_1_1;
+                break;
         }
     }
     switch (PcWindowOptions.GetForceShaderModel()) {

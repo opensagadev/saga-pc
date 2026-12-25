@@ -273,6 +273,15 @@ whose loads are hoisted into the same block go from the last parameter to the fi
   range as `if`/`else if` (as `NuToUpperW` writes it) takes the second character of `NuStrICmpWC` from 64 to 72,
   past the loop's guard temporary (68), and that function is exact; `NuToUpper` was exact in both forms. When a
   register differs around an inlined helper, check the helper's shape first, also when the helper is exact.
+- **A global stored in several arms and read once behind them is a register candidate, even when it gets no
+  register.** It counts as one more candidate in every block that stores it and in the block that reads it, and
+  the first conditional store adds a block of its own for the load of the old value. `PcConfigureInputGraphicsCaps`
+  stores the shader model in four `if`s and then saves it in a local: the candidate cost the pixel version 6 points
+  and gave the saved class 4, which swapped `EDX` and `ESI`. The retail registers need the stores not to be
+  forwarded to the read. No plain form does that (struct member, array element, static member, union, inline
+  setter or getter, pointer or reference to the global all stay candidates); the function is exact with the stores
+  through a `volatile` pointer, marked as an assumption. A second read of the global beside the copy is no way
+  out: it gives the global a register.
 - **A global read beside its own local copy changes the register order without changing the code.** With
   `TERRAIN_SET *terrain = CurrentTerrain;` at the top, the five array sizes read as `CurrentTerrain->max_groups`
   instead of `terrain->max_groups` compile to the same loads, but the base of the group array wins its tie against
