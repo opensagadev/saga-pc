@@ -45930,8 +45930,9 @@
     {"unit": "src/nu2api/nu3d_pc_includes.cpp", "symbol": "__bad_alloc_Message", "kind": "data"},
     {"unit": "src/editor/edlevelall.cpp", "symbol": "??4VuMtx@@QAEAAU0@ABU0@@Z", "kind": "function"},
     {"unit": "src/nu2api/nu3d_includes.cpp", "symbol": "?VuVecSet@@YAXPAUVuVec@@MMMM@Z", "kind": "function"},
-    {"unit": "src/nu2api/nustream.cpp", "symbol": "?SoundQueueTrace@@YAXPBDZZ", "kind": "function"},
-    {"unit": "src/nu2api/nu3d_pc_includes.cpp", "symbol": "?PostBlurTrace@@YAXPBDZZ", "kind": "function"}
+    {"unit": "src/nu2api/nustream.cpp", "symbol": "?CompiledOutDebugPrint@@YAXPBDZZ", "kind": "function"},
+    {"unit": "src/nu2api/nu3d_pc_includes.cpp", "symbol": "?CompiledOutDebugPrint@@YAXPBDZZ", "kind": "function"},
+    {"unit": "src/nu2api/nu3d_pc_includes.cpp", "symbol": "_PcGeometryBasisTrace", "kind": "function"}
   ],
   "code_components": [
     {"symbol": "__catch$??$_Uninit_copy@PAUPOST_VERTEX_SHADER_CACHE_ENTRY@@PAU1@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@YAPAUPOST_VERTEX_SHADER_CACHE_ENTRY@@PAU1@00AAV?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z$0", "address": "0x0060a367", "status": "compared in parent group", "target_size": null, "owners": [{"unit": "src/nu2api/nu3d_pc_includes.cpp", "parent": "??$_Uninit_copy@PAUPOST_VERTEX_SHADER_CACHE_ENTRY@@PAU1@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@YAPAUPOST_VERTEX_SHADER_CACHE_ENTRY@@PAU1@00AAV?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z", "address": 6333287, "candidate_offset": 119, "native_offset": 119}]},

@@ -8455,11 +8455,6 @@ extern "C" {
     POST_SHADER_PROGRAM *PostBlurAuxProgram = 0;
 }
 
-// MATCH-EXCEPTION: the original names the work size as floats, height then width, ahead of the output bias, in
-// code that compiles to nothing; a debug print is assumed, with its name and arguments
-static inline void PostBlurTrace(const char *text, ...) {
-}
-
 extern "C" void PostBlur7x7Low(GRAPHICS_RENDER_TEXTURE *source, i32 source_lod, GRAPHICS_RENDER_TEXTURE *textures, i32 first_lod,
                                i32 iterations, i32 levels, bool mip_chain, f32 radius, POST_SHADER_PROGRAM *program) {
     f32 weights[4] = {.25f, .25f, .25f, .25f};
@@ -8525,7 +8520,7 @@ extern "C" void PostBlur7x7Low(GRAPHICS_RENDER_TEXTURE *source, i32 source_lod, 
             vertical[3].x = step_x * -offset;
             vertical[3].y = step_y * -.5;
             f32 bias[4] = {1, 1, PostBlurInputBias / (f32)width, PostBlurInputBias / (f32)height};
-            PostBlurTrace("work %f x %f", (f32)work_width, (f32)work_height);
+            COMPILED_OUT_DEBUG_PRINT("work %f x %f", (f32)work_width, (f32)work_height);
             f32 output_bias[4] = {(f32)output_width / (f32)work_width, (f32)output_height / (f32)work_height,
                                   PostBlurOutputBias / (f32)work_width, PostBlurOutputBias / (f32)work_height};
             PCGraphicsAttachFramebuffer(PostBlurFramebuffer, 0, PCGraphicsPostEffectWorkTexture, 0);
