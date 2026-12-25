@@ -374,6 +374,16 @@ has the same two lines.
   code are the same constants, so each store ranks higher and goes first. `PC_NATIVE_DEBUG_STATE::UpdateGeometry` is
   exact with the running index; every form with constant indices left eight such pairs swapped. With constant indices
   on `this->vertices` the members of `this` are also no longer loaded again after each store.
+- **The order of the loads and sums hoisted in front of a loop** (`movzx edi, [a] / mov ecx, ebp / shr ecx, 1 /
+  lea edx, [ecx + 1] / movzx ecx, [b]` against `movzx ecx, [b] / movzx edi, [a] / mov edx, ebp / shr edx, 1 /
+  add edx, 1`). The hoisted pieces arrive in the order of the loop body, block by block, and the scheduler then moves
+  every load to the front that no register ties down. A sum is computed in the lowest free scratch register and
+  copied out with `lea` only while that register is free: a variable that already lives in it forces the sum into
+  its own register (`mov / shr / add` in place). So `lea` with the scratch register loaded again right behind it
+  means that the second value was set behind the sum in the source, and in a later block. A local set at the top
+  of the loop body is hoisted first. A local set right in front of its only use, in the same block, is folded
+  into the use, and a 16-bit field copied to a 16-bit element is then read as a dword. Measured on
+  `HothBattleE_Panel` (still open: its id is a variable that is set behind the half test).
 - What the scheduler does not explain (looked at, left open): `fmul st(0), st(0)` one instruction early in
   `x * x + y * y` sums (`TakeOverCode`, `NearestFacingPushBlock`), a constant register loaded in another block
   (`ParaphernaliaCommunicate`, `Episode_CountOpenAreas`), the merged bitfield `and` of `bgPostRequest` against two parameter loads (the
