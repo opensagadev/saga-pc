@@ -8697,7 +8697,6 @@ extern "C" {
             matrices[0] = input->bones[0] < 0xff ? &palette[input->bones[0]] : &identity;
             matrices[1] = input->bones[1] < 0xff ? &palette[input->bones[1]] : &identity;
             matrices[2] = input->bones[2] < 0xff ? &palette[input->bones[2]] : &identity;
-            const NUVEC &weights = input->weights;
             const VuVec *rows = input->rows;
             VuVec t0;
             VuVec t1;
@@ -8705,15 +8704,15 @@ extern "C" {
             NuVecMtxTransform(&t0.xyz, &point.xyz, matrices[0]);
             NuVecMtxTransform(&t1.xyz, &point.xyz, matrices[1]);
             NuVecMtxTransform(&t2.xyz, &point.xyz, matrices[2]);
-            PcGeometryTransforms[i].rows[0].NUVEC4::operator=(t0 * weights.x + t1 * weights.y + t2 * weights.z);
+            PcGeometryTransforms[i].rows[0].NUVEC4::operator=(t0 * input->weights.x + t1 * input->weights.y + t2 * input->weights.z);
             fun_005f76a0(t0, rows[1], *matrices[0]);
             fun_005f76a0(t1, rows[1], *matrices[1]);
             fun_005f76a0(t2, rows[1], *matrices[2]);
-            PcGeometryTransforms[i].rows[1].NUVEC4::operator=(t0 * weights.x + t1 * weights.y + t2 * weights.z);
+            PcGeometryTransforms[i].rows[1].NUVEC4::operator=(t0 * input->weights.x + t1 * input->weights.y + t2 * input->weights.z);
             fun_005f76a0(t0, rows[2], *matrices[0]);
             fun_005f76a0(t1, rows[2], *matrices[1]);
             fun_005f76a0(t2, rows[2], *matrices[2]);
-            PcGeometryTransforms[i].rows[2].NUVEC4::operator=(t0 * weights.x + t1 * weights.y + t2 * weights.z);
+            PcGeometryTransforms[i].rows[2].NUVEC4::operator=(t0 * input->weights.x + t1 * input->weights.y + t2 * input->weights.z);
         }
         return 1;
     }
