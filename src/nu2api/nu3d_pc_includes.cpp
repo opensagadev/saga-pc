@@ -8455,11 +8455,6 @@ extern "C" {
     POST_SHADER_PROGRAM *PostBlurAuxProgram = 0;
 }
 
-// MATCH-EXCEPTION: the original names the work size as floats, height then width, ahead of the output bias, in
-// code that compiles to nothing; a debug print is assumed, with its name and arguments
-static inline void PostBlurTrace(const char *text, ...) {
-}
-
 extern "C" void PostBlur7x7Low(GRAPHICS_RENDER_TEXTURE *source, i32 source_lod, GRAPHICS_RENDER_TEXTURE *textures, i32 first_lod,
                                i32 iterations, i32 levels, bool mip_chain, f32 radius, POST_SHADER_PROGRAM *program) {
     f32 weights[4] = {.25f, .25f, .25f, .25f};
@@ -8525,7 +8520,7 @@ extern "C" void PostBlur7x7Low(GRAPHICS_RENDER_TEXTURE *source, i32 source_lod, 
             vertical[3].x = step_x * -offset;
             vertical[3].y = step_y * -.5;
             f32 bias[4] = {1, 1, PostBlurInputBias / (f32)width, PostBlurInputBias / (f32)height};
-            PostBlurTrace("work %f x %f", (f32)work_width, (f32)work_height);
+            DECOMP_VALUES_USED("", (f32)work_width, (f32)work_height);
             f32 output_bias[4] = {(f32)output_width / (f32)work_width, (f32)output_height / (f32)work_height,
                                   PostBlurOutputBias / (f32)work_width, PostBlurOutputBias / (f32)work_height};
             PCGraphicsAttachFramebuffer(PostBlurFramebuffer, 0, PCGraphicsPostEffectWorkTexture, 0);
@@ -8664,6 +8659,11 @@ void NuSpeedBlurFilter::render() {
 
 extern "C" {
 
+    // MATCH-EXCEPTION: the original expands an empty call with five parameters ahead of the first weighted sum of
+    // PcInitializeGeometryBasis, in code that compiles to nothing; a debug print is assumed, with its name and arguments
+    static void PcGeometryBasisTrace(const char *text, u32 index, f32 x, f32 y, f32 z) {
+    }
+
     u8 PcInitializeGeometryBasis(PC_GEOMETRY_BASIS_SOURCE *source, NUMTX *palette, PC_GEOMETRY_MORPH_WEIGHTS *morph) {
         NUMTX identity;
         i32 morph_count;
@@ -8689,31 +8689,30 @@ extern "C" {
             for (i32 j = 0; j < morph_count; ++j) {
                 NUVEC delta;
                 VuVec *target = source->morph_deltas[j].vectors;
-                f32 weight = morph->weight_words[j + 2];
-                NuVecScale(&delta, &target[i].xyz, weight);
+                NuVecScale(&delta, &target[i].xyz, morph->weight_words[j + 2]);
                 NuVecAdd(&point.xyz, &point.xyz, &delta);
             }
+            VuVec t0;
+            VuVec t1;
+            VuVec t2;
             NUMTX *matrices[3];
             matrices[0] = input->bones[0] < 0xff ? &palette[input->bones[0]] : &identity;
             matrices[1] = input->bones[1] < 0xff ? &palette[input->bones[1]] : &identity;
             matrices[2] = input->bones[2] < 0xff ? &palette[input->bones[2]] : &identity;
-            const NUVEC &weights = input->weights;
             const VuVec *rows = input->rows;
-            VuVec t0;
-            VuVec t1;
-            VuVec t2;
             NuVecMtxTransform(&t0.xyz, &point.xyz, matrices[0]);
             NuVecMtxTransform(&t1.xyz, &point.xyz, matrices[1]);
             NuVecMtxTransform(&t2.xyz, &point.xyz, matrices[2]);
-            PcGeometryTransforms[i].rows[0].NUVEC4::operator=(t0 * weights.x + t1 * weights.y + t2 * weights.z);
+            PcGeometryBasisTrace("record %d weights %f %f %f", i, input->weights.x, input->weights.y, input->weights.z);
+            PcGeometryTransforms[i].rows[0].NUVEC4::operator=(t0 * input->weights.x + t1 * input->weights.y + t2 * input->weights.z);
             fun_005f76a0(t0, rows[1], *matrices[0]);
             fun_005f76a0(t1, rows[1], *matrices[1]);
             fun_005f76a0(t2, rows[1], *matrices[2]);
-            PcGeometryTransforms[i].rows[1].NUVEC4::operator=(t0 * weights.x + t1 * weights.y + t2 * weights.z);
+            PcGeometryTransforms[i].rows[1].NUVEC4::operator=(t0 * input->weights.x + t1 * input->weights.y + t2 * input->weights.z);
             fun_005f76a0(t0, rows[2], *matrices[0]);
             fun_005f76a0(t1, rows[2], *matrices[1]);
             fun_005f76a0(t2, rows[2], *matrices[2]);
-            PcGeometryTransforms[i].rows[2].NUVEC4::operator=(t0 * weights.x + t1 * weights.y + t2 * weights.z);
+            PcGeometryTransforms[i].rows[2].NUVEC4::operator=(t0 * input->weights.x + t1 * input->weights.y + t2 * input->weights.z);
         }
         return 1;
     }

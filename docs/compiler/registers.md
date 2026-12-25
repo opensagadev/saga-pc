@@ -273,6 +273,15 @@ whose loads are hoisted into the same block go from the last parameter to the fi
   range as `if`/`else if` (as `NuToUpperW` writes it) takes the second character of `NuStrICmpWC` from 64 to 72,
   past the loop's guard temporary (68), and that function is exact; `NuToUpper` was exact in both forms. When a
   register differs around an inlined helper, check the helper's shape first, also when the helper is exact.
+- **A global stored in several arms and read once behind them is a register candidate, even when it gets no
+  register.** It counts as one more candidate in every block that stores it and in the block that reads it, and
+  the first conditional store adds a block of its own for the load of the old value. `PcConfigureInputGraphicsCaps`
+  stores the shader model in four `if`s and then saves it in a local: the candidate cost the pixel version 6 points
+  and gave the saved class 4, which swapped `EDX` and `ESI`. The retail registers need the stores not to be
+  forwarded to the read. No plain form does that (struct member, array element, static member, union, inline
+  setter or getter, pointer or reference to the global all stay candidates); the function is exact with the stores
+  through a `volatile` pointer, marked as an assumption. A second read of the global beside the copy is no way
+  out: it gives the global a register.
 - **A global read beside its own local copy changes the register order without changing the code.** With
   `TERRAIN_SET *terrain = CurrentTerrain;` at the top, the five array sizes read as `CurrentTerrain->max_groups`
   instead of `terrain->max_groups` compile to the same loads, but the base of the group array wins its tie against
@@ -361,6 +370,23 @@ count of references; each time one statement had another form, and the swap was 
   frame 0x14) where ours has a scalar in `EAX`; with the array the loop is retail's, but `device` is
   still in a register in ours and in memory in retail, and the percentage falls (not landed, diff in
   `/tmp/claude-0/wt1-scripts/r84/control_setup_buttons_array.diff`).
+
+- **An inner list walk written as a `while` with the step in every arm, not as a `for`**
+  (`NuDisplayListRndrSpecial`). Retail has the outer counter in `ESI` and the object pointer in `EBX` around
+  an inner loop over a material chain; ours had them the other way round, and a zero in `EBX` from the test
+  in front of the loop on (a consequence: the constant shares the counter's register). Both values are split
+  around the inner loop and come back as small pieces. The pointer overlaps another pointer's `ESI` in front
+  of the loop, so it had been cut along the `EBX` regions, with the whole inner shadow loop as a hole; the
+  counter only had the hole of the innermost body. Pieces that get no register are then cut at every block
+  that is entered both from a hole and from the piece (`ForceNoAirlocks`). With
+  `for (; material != NULL; material = material->next)` every `continue` and the end of the body reach one
+  step block; the pointer's piece was entered there from its hole and lost the inner loop one cut before
+  the counter's, came back first (-4 against -30) and took `ESI`. With `while (material != NULL)`,
+  `material = material->next;` in front of the `continue` and again at the end of the body, the skip arm
+  has a block of its own, both pieces keep the inner loop for one more cut, come back together, and the
+  counter (8) goes in front of the pointer (-4). VC8 merges the two steps afterwards, so the instructions are
+  the same in both forms. Try it when two values that live across an inner loop with a `continue` have
+  swapped callee-saved registers and the trace shows them cut in different passes.
 
 So before comparing priorities of two swapped variables, check these three signs first: what sets
 `EAX` at each `ret`, where a loop's base pointer is loaded, and whether a constant-count loop ends in
@@ -982,6 +1008,14 @@ joined that region, and `mode` was cut at the end of the entry block. An `else` 
 (`} else { header = NULL; }`, then one `return header;` below) sends the jump of the entry block to the exit
 later, when the arm folds away. That makes it the newest edge, and the function is exact. An exit of its own
 (`if (file == 0) { ...; return NULL; }`) also loads `BX` at the entry but leaves two exits.
+
+**The arm an override test names first decides the edge order too.** `MoveGameCamera`: retail keeps 1 in `EDI` over a loop
+and a `cmp [count], edi` behind a call after it; ours had the loop alone in `ESI` and compared with an immediate. Three
+seeks stand in front, each `if (override != -1) { field = override; } else { field = Seek(...); }`; ours had the middle one
+as `if (override == -1) { seek } else { store }`. Both spellings give the same instructions for the seeks, since the store arm
+is merged into the tail of the seek, but the region that reaches the loop is another one. Written like its two neighbours
+the function has the original's piece. So when a constant is cut one block early, also try the other polarity of the
+`if`/`else` pairs in front of it, most of all one that is written unlike its neighbours.
 
 **One constant can move the start of another.** Constants that fail for want of a register in the same retry
 are cut over the same regions. In `ZipUp_MoveCode` (open) zero is loaded in front of a `cmp byte ptr [m], bl`

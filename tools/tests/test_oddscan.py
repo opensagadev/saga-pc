@@ -103,6 +103,20 @@ void Bar(void) {
         self.assertEqual(scan.counts["declspec-align"], 1)
         self.assertEqual(scan.counts["declspec-other"], 2)
 
+    def test_values_used_are_counted_by_use(self):
+        header = oddscan.FileScan("src/decomp.h", """\
+static void DecompValuesUsed(const void *values, ...) {
+}
+#define DECOMP_VALUES_USED(...) DecompValuesUsed(__VA_ARGS__)
+""")
+        unit = oddscan.FileScan("src/nu2api/thing.cpp", """\
+void Bar(f32 x) {
+    DECOMP_VALUES_USED(x);
+}
+""")
+        self.assertEqual(header.counts["values-used"], 0)
+        self.assertEqual(unit.counts["values-used"], 1)
+
     def test_standard_address_names_are_their_own_class(self):
         scan = oddscan.FileScan("src/legoapi/other.c", "i32 fun_0060a1b0(void);\nextern i32 dat_007facf0;\n"
                                 "i32 FUN_0060a1b0(void);\ni32 Thing67e8;\n")

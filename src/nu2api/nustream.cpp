@@ -8,6 +8,7 @@
 #include <stdio.h>
 #include "nu2api/nu3d/nushaderobject.h"
 #include "nu2api/nucore/nuvuvec.h"
+#include "decomp.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
@@ -256,11 +257,6 @@ extern "C" {
     i32 PCSoundDrainRemaining = 0;
 }
 
-// MATCH-EXCEPTION: the original has a stack cookie and no buffer left, so it built a text for a debug print
-// that compiles to nothing; name, size and arguments are assumed
-static inline void SoundQueueTrace(const char *text, ...) {
-}
-
 i32 SoundQueue::FillBuffer(i32 bytes, u32 flags) {
     i32 filled = 0;
     u32 read_count;
@@ -279,7 +275,7 @@ i32 SoundQueue::FillBuffer(i32 bytes, u32 flags) {
         if (available < 0) {
             available += total;
         }
-        SoundQueueTrace(text);
+        DECOMP_VALUES_USED(text);
         if ((flags & 2) == 0) {
             bytes = MIN(available, 2 * (i32)wave_format.nAvgBytesPerSec);
             if ((i32)buffer_write_position + bytes > total) {
