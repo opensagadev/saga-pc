@@ -11,6 +11,7 @@ import sys
 import tempfile
 import unittest
 from unittest.mock import patch
+import urllib.error
 import zipfile
 
 from tools import setup
@@ -202,6 +203,24 @@ class SetupTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "separate allowlisted"):
                 setup.install_compiler(self.archive)
         self.assertFalse((self.root / "build/tools").exists())
+
+    def test_download_retries_an_overloaded_server_but_not_a_missing_file(self):
+        def failure(code):
+            return urllib.error.HTTPError("https://example.invalid/tool", code, "refused", None, None)
+
+        with tempfile.TemporaryDirectory() as temp, patch("tools.setup.time.sleep") as sleep, \
+                patch("tools.setup.urllib.request.urlopen") as urlopen:
+            destination = Path(temp) / "tool"
+            urlopen.side_effect = [failure(503), io.BytesIO(b"tool")]
+            setup.download("https://example.invalid/tool", destination)
+            self.assertEqual(destination.read_bytes(), b"tool")
+            self.assertEqual(sleep.call_count, 1)
+            for code, attempts in ((404, 1), (503, 4)):
+                urlopen.reset_mock()
+                urlopen.side_effect = [failure(code)] * 4
+                with self.assertRaises(urllib.error.HTTPError):
+                    setup.download("https://example.invalid/tool", destination)
+                self.assertEqual(urlopen.call_count, attempts)
 
     def test_bad_objdiff_download_preserves_existing_binary(self):
         self.objdiff.parent.mkdir(parents=True)
