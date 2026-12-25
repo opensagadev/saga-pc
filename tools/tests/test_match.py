@@ -102,10 +102,10 @@ class ProgressTests(unittest.TestCase):
                                 "exact_game_functions": 13976, "differing_game_functions": 180,
                                 "unwritten_game_functions": 58, "library_functions": 1588})
             text = path.read_text()
-            self.assertIn("byte-identical (linked libraries included). One differing", text)
-            self.assertIn("- By count, **13,976 of 14,214 game functions** (98.32%) are byte-identical; 180 still "
-                          "differ and 58 are not written yet. The 1,588 functions of linked libraries are not "
-                          "counted.\n- Identified: ", text)
+            self.assertIn("byte-identical functions (linked libraries included). One differing", text)
+            self.assertIn("**Functions**\n\n- **13,976 of 14,214** game functions are byte-identical (98.32%)\n"
+                          "- 180 still differ\n- 58 are not written yet\n- 1,588 library functions are not "
+                          "counted\n\n**Identified in the executable**\n\n", text)
             self.assertNotIn("functions-exact", text)
 
     def test_unknown_boundaries_do_not_contribute(self):
@@ -140,12 +140,12 @@ class ProgressTests(unittest.TestCase):
             self.assertEqual(badges, ["exact.svg", "fuzzy-code-match.svg"])
             # The details are folded; their numbers are cut off after two decimals, never rounded up.
             self.assertIn("<!-- mapping-badge -->\n<details>\n<summary>What the numbers mean, and more detail"
-                          "</summary>\n\n- **Fuzzy match**: ", updated)
-            self.assertIn("\n- **Exact match**: how much of the code, by size, sits in functions that are "
-                          "byte-identical. One differing instruction makes its whole function count as not exact.\n"
-                          "- Identified: **24.99%** of the code, **25.00%** of the data stored in the executable "
-                          "and **75.00%** of the zero-filled storage.\n"
-                          "- What each number counts exactly, and every byte not yet covered: "
+                          "</summary>\n\n**The two badges**\n\n- *Fuzzy match*: ", updated)
+            self.assertIn("\n- *Exact match*: the share of all code, by size, in byte-identical functions. One "
+                          "differing instruction makes a whole function not exact.\n\n"
+                          "**Identified in the executable**\n\n- Code: **24.99%**\n"
+                          "- Data in the file: **25.00%**\n- Zero-filled storage: **75.00%**\n\n"
+                          "How each number is counted, and every byte not yet covered: "
                           "[docs/mapping/status.md](docs/mapping/status.md).\n\n</details>\n"
                           "<!-- /mapping-badge -->", updated)
             match.update_badge(stats)
@@ -485,17 +485,16 @@ class DataPaddingTests(unittest.TestCase):
                      "mapping_file_backed_data_percent": 40, "mapping_file_backed_data_with_padding_percent": 41,
                      "mapping_zero_fill_data_percent": 5, "mapping_zero_fill_data_with_padding_percent": 5}
             match.update_badge(stats)
-            self.assertIn("- Identified: **92.50%** of the code, **41.00%** of the data stored in the executable "
-                          "and **5.00%** of the zero-filled storage.", path.read_text().splitlines())
+            self.assertIn("- Code: **92.50%**\n- Data in the file: **41.00%**\n- Zero-filled storage: **5.00%**\n",
+                          path.read_text())
             # Named is a share of the mapped function bytes: 85.5 / (85.5 + 4.5), padding left out.
             match.update_badge({**stats, "mapping_code_named_percent": 85.5,
                                 "mapping_code_address_named_percent": 4.5,
                                 "mapping_code_address_named_functions": 7,
                                 "reproduced_file_backed_data_percent": 20})
             text = path.read_text()
-            self.assertIn("**92.50%** of the code (95.00% of it by size under real names; 7 small functions are "
-                          "still `fun_XXXXXXXX`), **41.00%** of the data stored in the executable (20.00% "
-                          "reproduced byte for byte) and", text)
+            self.assertIn("- Code: **92.50%** (95.00% by size under real names, 7 small functions still "
+                          "`fun_XXXXXXXX`)\n- Data in the file: **41.00%** (20.00% byte for byte)\n", text)
             self.assertNotIn("85.5", text)
 
 

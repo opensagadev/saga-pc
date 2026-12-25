@@ -674,43 +674,45 @@ def render_badges(stats, content):
              + " " + image(exact, "exact", "exact match") + "<!-- /matching-badge -->")
 
     libraries = " (linked libraries included)" if stats.get("library_functions") else ""
-    lines = ["**Fuzzy match**: how much of all the code lines up with the original, by size. A function that "
-             "differs still counts for the part that matches.",
-             f"**Exact match**: how much of the code, by size, sits in functions that are byte-identical{libraries}. "
-             "One differing instruction makes its whole function count as not exact."]
+    sections = [("The two badges", [
+        "*Fuzzy match*: the share of all code, by size, that lines up with the original. A function that "
+        "differs counts for the part that matches.",
+        f"*Exact match*: the share of all code, by size, in byte-identical functions{libraries}. One differing "
+        "instruction makes a whole function not exact."])]
     # The exact number is byte weighted and all or nothing per function: one differing instruction in a
     # 6 KB function costs all 6 KB. The count, of the functions we wrote only, is the finer view.
     if stats.get("game_functions"):
-        rest = [f"{stats[field]:,} {words}" for field, words in (
+        share = brief_percent(100 * stats["exact_game_functions"] / stats["game_functions"])
+        lines = [f"**{stats['exact_game_functions']:,} of {stats['game_functions']:,}** game functions are "
+                 f"byte-identical ({share})"]
+        lines += [f"{stats[field]:,} {words}" for field, words in (
             ("differing_game_functions", "still differ"), ("unwritten_game_functions", "are not written yet"))
             if stats.get(field)]
-        share = brief_percent(100 * stats["exact_game_functions"] / stats["game_functions"])
-        lines.append(f"By count, **{stats['exact_game_functions']:,} of {stats['game_functions']:,} game functions** "
-                     f"({share}) are byte-identical"
-                     + (f"; {' and '.join(rest)}" if rest else "") + "."
-                     + (f" The {stats['library_functions']:,} functions of linked libraries are not counted."
-                        if stats.get("library_functions") else ""))
+        if stats.get("library_functions"):
+            lines.append(f"{stats['library_functions']:,} library functions are not counted")
+        sections.append(("Functions", lines))
     # The mapped numbers count proven alignment padding between known extents when the report has it;
     # mapping_<kind>_percent stays the symbol-only number.
     def mapped(kind):
         return stats.get(f"mapping_{kind}_with_padding_percent", stats[f"mapping_{kind}_percent"])
-    code = f"**{brief_percent(mapped('code'))}** of the code"
+    code = f"Code: **{brief_percent(mapped('code'))}**"
     if "mapping_code_named_percent" in stats:
         # Named is a share of the mapped function bytes alone, padding left out, so that it and the
         # address-named rest add up to 100 %.
         named, address_named = stats["mapping_code_named_percent"], stats["mapping_code_address_named_percent"]
         share = 100 * named / (named + address_named) if named + address_named else 0
         count = stats.get("mapping_code_address_named_functions")
-        code += (f" ({brief_percent(share)} of it by size under real names"
-                 + (f"; {count:,} small functions are still `fun_XXXXXXXX`" if count else "") + ")")
-    data = f"**{brief_percent(mapped('file_backed_data'))}** of the data stored in the executable"
+        code += (f" ({brief_percent(share)} by size under real names"
+                 + (f", {count:,} small functions still `fun_XXXXXXXX`" if count else "") + ")")
+    data = f"Data in the file: **{brief_percent(mapped('file_backed_data'))}**"
     if "reproduced_file_backed_data_percent" in stats:
-        data += f" ({brief_percent(stats['reproduced_file_backed_data_percent'])} reproduced byte for byte)"
-    lines.append(f"Identified: {code}, {data} and "
-                 f"**{brief_percent(stats['mapping_zero_fill_data_percent'])}** of the zero-filled storage.")
+        data += f" ({brief_percent(stats['reproduced_file_backed_data_percent'])} byte for byte)"
+    sections.append(("Identified in the executable", [
+        code, data, f"Zero-filled storage: **{brief_percent(stats['mapping_zero_fill_data_percent'])}**"]))
     table = ("<!-- mapping-badge -->\n<details>\n<summary>What the numbers mean, and more detail</summary>\n\n"
-             + "\n".join(f"- {line}" for line in lines)
-             + "\n- What each number counts exactly, and every byte not yet covered: "
+             + "".join(f"**{title}**\n\n" + "".join(f"- {line}\n" for line in lines) + "\n"
+                       for title, lines in sections)
+             + "How each number is counted, and every byte not yet covered: "
              "[docs/mapping/status.md](docs/mapping/status.md).\n\n</details>\n<!-- /mapping-badge -->")
     for metric, replacement in (("matching", badge), ("mapping", table)):
         content, count = re.subn(f"<!-- {metric}-badge -->.*?<!-- /{metric}-badge -->",
