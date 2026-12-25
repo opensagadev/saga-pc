@@ -99,8 +99,6 @@ extern "C" {
     };
 #endif
 
-    extern const f32 PCSamplerBiasMinimum;
-    extern const f32 PCSamplerBiasMaximum;
     extern f32 PCShaderMaterialSamplerBiasOffset;
 #ifdef __cplusplus
 }

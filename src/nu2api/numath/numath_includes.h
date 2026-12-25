@@ -16,7 +16,6 @@ extern "C" {
     extern u16 ang[513];
 
     extern u32 NuWindQS;
-    extern const f64 PCAtan2RadianScale;
     i32 NuWindRand(void);
     extern NUMTX VisibilityZeroMatrixTemplate;
     extern i32 NuPowFirstTime;

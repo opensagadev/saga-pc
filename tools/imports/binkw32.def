@@ -1,27 +1,28 @@
-; Shipped DLL exports retain their leading underscore and stdcall suffix.
+; Shipped DLL exports retain their leading underscore and stdcall suffix. The numbers are the import hints of
+; the original executable.
 LIBRARY binkw32.dll
 EXPORTS
-    _BinkGetRealtime@12
+    _BinkGetRealtime@12 @25
     BinkGetRealtime@12 == _BinkGetRealtime@12
-    _BinkCopyToBufferRect@44
+    _BinkCopyToBufferRect@44 @18
     BinkCopyToBufferRect@44 == _BinkCopyToBufferRect@44
-    _BinkDoFrame@4
+    _BinkDoFrame@4 @22
     BinkDoFrame@4 == _BinkDoFrame@4
-    _BinkSetSoundSystem@8
+    _BinkSetSoundSystem@8 @54
     BinkSetSoundSystem@8 == _BinkSetSoundSystem@8
-    _BinkOpenDirectSound@4
+    _BinkOpenDirectSound@4 @37
     BinkOpenDirectSound@4 == _BinkOpenDirectSound@4
-    _BinkSetVolume@12
+    _BinkSetVolume@12 @57
     BinkSetVolume@12 == _BinkSetVolume@12
-    _BinkClose@4
+    _BinkClose@4 @15
     BinkClose@4 == _BinkClose@4
-    _BinkOpen@8
+    _BinkOpen@8 @36
     BinkOpen@8 == _BinkOpen@8
-    _BinkSetSoundTrack@8
+    _BinkSetSoundTrack@8 @55
     BinkSetSoundTrack@8 == _BinkSetSoundTrack@8
-    _BinkNextFrame@4
+    _BinkNextFrame@4 @35
     BinkNextFrame@4 == _BinkNextFrame@4
-    _BinkWait@4
+    _BinkWait@4 @58
     BinkWait@4 == _BinkWait@4
-    _BinkGoto@12
+    _BinkGoto@12 @32
     BinkGoto@12 == _BinkGoto@12

@@ -93,11 +93,11 @@ static i16 ZipUpArcSine(f32 sin) {
 
     base = upper_sign * sign + sign;
 
-    return (NEG_3_OVER_40 * POW2(upper_sign * sign * reduced) * POW3(upper_sign * sign * reduced) +
+    return ((f64)(NEG_3_OVER_40 * POW2(upper_sign * sign * reduced) * POW3(upper_sign * sign * reduced)) +
             (base * 0.785398f + (-1.0f * (upper_sign * sign * reduced)) +
-             NEG_1_OVER_6 * (upper_sign * sign * reduced) * POW2(upper_sign * sign * reduced)) +
-            NEG_5_OVER_112 * POW3(upper_sign * sign * reduced) * POW4(upper_sign * sign * reduced) +
-            NEG_35_OVER_1152 * POW4(upper_sign * sign * reduced) * POW5(upper_sign * sign * reduced)) *
+             (f64)(NEG_1_OVER_6 * (upper_sign * sign * reduced) * POW2(upper_sign * sign * reduced))) +
+            (f64)(NEG_5_OVER_112 * POW3(upper_sign * sign * reduced) * POW4(upper_sign * sign * reduced)) +
+            (f64)(NEG_35_OVER_1152 * POW4(upper_sign * sign * reduced) * POW5(upper_sign * sign * reduced))) *
            10430.4f;
 }
 

@@ -150,13 +150,17 @@ extern "C" {
     i32 peak_poly_count = 0;
     i32 poly_count = 0;
     i32 openlevels = 0;
+    extern "C" u8 dat_0087b508[0x1c] = {0};
     i32 NOAICREATURES = 0;
+    extern "C" i32 dat_0087b528 = 0;
     i32 NOTERRAINSTOP = 0;
     i32 DRAWBGLOAD = 0;
     i32 NuMainSkipCutBorders = 0;
     i32 LOADEROFF = 0;
+    extern "C" i32 dat_0087b540 = 0;
     static i32 frameout = 0;
     static i64 frameout_count = 0;
+    extern "C" i32 dat_0087b550[3] = {0};
     i32 HubMainRenderTimeHack = 0;
     DAT_HANDLES NuDatHandles = {0};
     char *Trailer[6] = {"demointro", (char *)&tINTRO, NULL, "indy", (char *)&dat_008810c0, NULL};

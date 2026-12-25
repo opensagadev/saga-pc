@@ -53,8 +53,7 @@ move out by this rule, applied by script from the build objects' relocations:
 2. Used by several units of one module (`src/<module>/`): defined in the unit
    that references it most (ties: the lower layer, then the name); the others
    see the module header's declaration.
-3. Used by several modules: a `float` or `double` constant goes to
-   `src/float_constants.c` (see below); any other object goes to the lowest
+3. Used by several modules: defined in the lowest
    layer that uses it (nu2api, gamelib, gameframework, gameapi, legoapi,
    legogame, editor, then the top level), in its most-referencing unit.
 4. Used only by other data (a string or a sub-table that only a table names):
@@ -68,12 +67,11 @@ move out by this rule, applied by script from the build objects' relocations:
    until code that uses it is recovered, unless one unit's globals stand on both sides of it: then it is
    defined in that unit.
 
-Two refinements keep the code identical and the files readable:
+A `float` or `double` constant in the read-only pool of the literals (`__real@` next to it, one copy for all units) is a
+literal in the original. Write it as a literal, not as a named `const` object: the pool lies in `.rdata` in
+the order in which the objects first use each value, and a named constant that takes its place moves everything behind it.
+Only a value that stands in `.data`, or between one unit's own globals, was a variable.
 
-- A `float` or `double` constant whose owner is a C++ unit goes to
-  `src/float_constants.c`: VC8 folds a `const` defined in the same C++ unit
-  into an immediate or a `__real@` constant, while retail reads the named
-  object from memory.
 - The key names and input labels of every language are in
   nu2api/input_key_names.inc, which only nu2api/PCInput.cpp includes: they belong
   to that unit (the empty string literal under I86 in

@@ -348,9 +348,6 @@ extern "C" {
     i32 TerrainImpactPlatform(u8 *);
     i32 TerrainPlatformMoveCheck(NUVEC *, NUVEC *, i32, i32, i32);
     void AddCollisionSphere(NUVEC *, f32);
-    extern const f64 TerrainOpposingContactThreshold;
-    /* The shared 0.0 double of float_constants.c: reading it keeps a subtraction or comparison from being folded. */
-    extern const f64 ActionSnapWeightedRandomZero;
     extern NUVEC TerrWallNorm;
     void ScanTerrain(i32, i32, i32);
     void ScanWallSplineTerrain(i32, i32, i32);
@@ -358,10 +355,6 @@ extern "C" {
     void DebrisTimeSlip(i32);
     void DebrisProcessTimeSlip(void);
     void TerrainDiagnosticNoOpPC(const void *context, ...);
-    extern const f32 TerrainUnusedSpatialBlock;
-    extern const f32 TerrainBoundsMinimum;
-    extern const f32 TerrainBoundsMaximum;
-    extern const f32 TerrainSteepNormalY;
     extern GAMEANIMPROGRESS gameanimsysprogress;
     i32 ShadowRoofInfo(void);
     i32 NewShadowOnPlatform(void);
@@ -416,40 +409,6 @@ extern "C" {
     void DebrisRegisterCutoffCameraVec(void *position);
     void DebrisSetRenderGroup(i32 group);
     void NewTerrHitInfo(u8 *);
-    extern const char LevelConfigGenericKeyword_reflect_y[10];
-    extern const char LevelConfigGenericKeyword_metal[6];
-    extern const char LevelConfigGenericKeyword_in_space[9];
-    extern const char LevelConfigGenericKeyword_override_nopickupgravity[25];
-    extern const char LevelConfigGenericKeyword_hidden_icons[13];
-    extern const char LevelConfigGenericKeyword_pickups_to_panel[17];
-    extern const char LevelConfigGenericKeyword_forget_takeovers[17];
-    extern const char LevelConfigGenericKeyword_narrow_socks[13];
-    extern const char LevelConfigGenericKeyword_camera_rain[12];
-    extern const char LevelConfigGenericKeyword_terrain_rain[13];
-    extern const char LevelConfigGenericKeyword_double_score[13];
-    extern const char LevelConfigGenericKeyword_flat_terrain[13];
-    extern const char LevelConfigGenericKeyword_cam_tilt[9];
-    extern const char LevelConfigGenericKeyword_raycaststep[12];
-    extern const char LevelConfigGenericKeyword_plat_scan_dist[15];
-    extern const char LevelConfigGenericKeyword_waterripple_startcol_r[23];
-    extern const char LevelConfigGenericKeyword_waterripple_startcol_g[23];
-    extern const char LevelConfigGenericKeyword_waterripple_startcol_b[23];
-    extern const char LevelConfigGenericKeyword_waterripple_startcol_a[23];
-    extern const char LevelConfigGenericKeyword_waterripple_endcol_r[21];
-    extern const char LevelConfigGenericKeyword_waterripple_endcol_g[21];
-    extern const char LevelConfigGenericKeyword_waterripple_endcol_b[21];
-    extern const char LevelConfigGenericKeyword_waterripple_endcol_a[21];
-    extern const char LevelConfigGenericKeyword_waterripple_life[17];
-    extern const char LevelConfigGenericKeyword_cam_pullback_dist[18];
-    extern const char LevelConfigGenericKeyword_cam_lateral_dist[17];
-    extern const char LevelConfigGenericKeyword_campos_seek[12];
-    extern const char LevelConfigGenericKeyword_camang_seek[12];
-    extern const char LevelConfigGenericKeyword_shadowtype[11];
-    extern const char LevelConfigGenericKeyword_music[6];
-    extern const char LevelConfigGenericKeyword_music_other[12];
-    extern const char LevelConfigGenericKeyword_sfx_ambient[12];
-    extern const char LevelConfigGenericKeyword_conveyor[9];
-    extern const f32 LevelConfigFarDistance;
     u32 SfxNameHash(const char *name);
     extern i16 *SfxHashHeads;
     void PlaySfxAndSetVolume(char *, NUVEC *, f32);
@@ -584,7 +543,6 @@ extern "C" {
     extern char edbits_datapath[256];
     extern i32 edbits_override_backups;
     i32 edppSaveEffects(char *filename, u8 page);
-    extern i32 edpp_usememcard;
     void edbriBridgeDestroy(i32 arg0);
 #ifdef __cplusplus
 }
@@ -913,9 +871,6 @@ extern "C" {
     void edbitsDrawSphere(NUVEC *centre, f32 radius, i32 colour, struct numtl_s *material);
     extern NUVEC TerrainRoofNormal;
     extern TERRAIN_POLYGON_INFO *TerrainCastAuxPolygon;
-    extern const f32 TerrainCastLowerSentinel;
-    extern const f32 TerrainSkinBoundsMax;
-    extern const f32 TerrainSkinBoundsMin;
     extern f32 TerrainShadowHeight;
     extern i16 TerrainCastAuxIndex;
     extern u16 TerrainCastAuxValid;

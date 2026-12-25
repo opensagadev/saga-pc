@@ -239,6 +239,7 @@ i32 players_going_forward = 1;
 f32 speeder_ahead_time = 15.0f;
 f32 speeder_midrange_time = 10.0f;
 f32 speeder_kill_dist = 75.0f;
+extern "C" f32 dat_007fcd94 = 5.0f;
 f32 speeder_shootrate = 1.0f;
 f32 speederfirerange = -1.0f;
 SPEEDERCHASEVALUES speedervals[4] = {

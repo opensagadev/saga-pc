@@ -191,7 +191,7 @@ void UpdateCables(void) {
             cable->total_length = 0.0f;
             for (i = 0; i < cable->point_count; ++i) {
                 f32 ground = GameShadow(NULL, &cable->points[i], 5.0f, -1);
-                if (ground == GameObjectNearFloorNoFloorHeight) {
+                if (ground == 2000000.0) {
                     ground = cable->points[i].y;
                 }
                 cable->velocities[i].x -= (cable->velocities[i].x * cable_damping) * FRAMETIME;
@@ -246,7 +246,7 @@ void UpdateCables(void) {
                     i32 last;
                     NUVEC *last_position;
                     if (cable->wrap_count == 0) {
-                        f32 nearest = AIPositionUnset;
+                        f32 nearest = 1000000000.0f;
                         i32 selected = 0;
                         for (i = 0; i < 4; ++i) {
                             distance = NuVecDistSqr(
@@ -403,7 +403,7 @@ void UpdateCables(void) {
                             NuVecScale(&delta, &delta, FRAMETIME);
                             NuVecScale(&offset, &delta, strength * targetmomf);
                             NuVecScale(&source_impulse, &delta, strength * ownermomf);
-                            if (cable->max_length == MoveSplineRunSpeedSentinel && cable->target->id != id_ATAT) {
+                            if (cable->max_length == 1000000000.0 && cable->target->id != id_ATAT) {
                                 offset.y = 0.0f;
                                 NuVecAdd(&cable->target->velocity, &cable->target->velocity, &offset);
                                 if (cable->total_length > tow_length) {
@@ -423,7 +423,7 @@ void UpdateCables(void) {
                     }
                     if (release == 0) {
                         cable->total_length = 0.0f;
-                        if (cable->max_length == MoveSplineRunSpeedSentinel) {
+                        if (cable->max_length == 1000000000.0) {
                             cable->point_count = (u8)count;
                             for (i = 0; i < count; ++i) {
                                 cable->points[i] = path[i];
@@ -452,7 +452,7 @@ void UpdateCables(void) {
                                 remaining -= distance;
                                 ++cable->point_count;
                                 if (i == count - 2) {
-                                    cable->max_length = AIPositionUnset;
+                                    cable->max_length = 1000000000.0f;
                                     PlaySfx("TowCable_Latch", &path[i + 1]);
                                 }
                             }
@@ -549,7 +549,7 @@ void DrawCables(void) {
             f32 ground_end;
             endpoint.y = CableFdiv(distance_along, cable->total_length) * y_span + cable->points[0].y;
             ground_end = GameShadow(NULL, &endpoint, 5.0f, -1);
-            if (ground_end == GameObjectNearFloorNoFloorHeight) {
+            if (ground_end == 2000000.0) {
                 ground_end = endpoint.y;
             }
             for (segment = 0; segment < cable->point_count - 1; ++segment) {
@@ -564,7 +564,7 @@ void DrawCables(void) {
                 endpoint = cable->points[segment + 1];
                 endpoint.y = fraction * y_span + cable->points[0].y;
                 ground_end = GameShadow(NULL, &endpoint, 5.0f, -1);
-                if (ground_end == GameObjectNearFloorNoFloorHeight) {
+                if (ground_end == 2000000.0) {
                     ground_end = endpoint.y;
                 }
                 NuVecSub(&step, &endpoint, &previous);

@@ -240,6 +240,7 @@ typedef struct techno_progress_s { // size 0x8
     u32 visible[1];                // 0x4
 } TECHNO_PROGRESS;
 
+extern "C" i32 dat_007fd114 = 1;
 TECHNO_CONFIG TechnoSys = {0.2f,
                            {85, 44, -1, -1},
                            {{0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f}},

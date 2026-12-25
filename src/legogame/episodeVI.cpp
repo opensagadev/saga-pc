@@ -155,6 +155,7 @@ extern "C" {
     f32 DeathStarZapWidthBias = 0.01f;
     f32 DeathStarZapEndWidth = 1.5f;
     i32 DeathStarZapLaserType = 0;
+    extern "C" i32 dat_0088aaf8 = 0;
     TIMER AreaTimer = {0};
 
     void DeathStar2BattleD_Update(WORLDINFO *world) {
@@ -373,7 +374,9 @@ extern "C" {
     static u64 routemask_efloor_on = 0;
     static nuhspecial_s *hspecial_efloor = 0;
     f32 eFloor_timer = 0;
+    extern "C" i32 dat_0088ab08 = 0;
     static u64 routemask_efloor_off = 0;
+    extern "C" u8 dat_0088a5c8[0x80] = {0};
 
     void EmperorFightA_Reset(WORLDINFO *world) {
         GIZMO *gizmo;

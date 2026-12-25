@@ -20,9 +20,6 @@ extern "C" {
     GAMEOBJECT *BossKilled(i32);
     extern EPISODEDATA *EDataList;
     EPISODEDATA *Episodes_ConfigureList(char *path, VARIPTR *buffer, VARIPTR *buffer_end, i32 max_count, i32 *count_out);
-    extern const char LoadPermLevelsPath[18];
-    extern const char LoadPermAreasPath[17];
-    extern const char LoadPermEpisodesPath[20];
     u32 Episode_FindAreaFromFlags(EPISODEDATA *, u32, u32);
     i32 Episode_ContainsArea(i32, i32 *);
     i32 Episode_IsComplete(EPISODEDATA *, i32 *);

@@ -32,7 +32,6 @@ extern "C" {
     char *GizAIMessage_GetName(GIZAIMESSAGE *message);
     f32 GetGizAIMessage(GIZAIMESSAGESYS *sys, const char *name, GIZAIMESSAGE *message);
     GIZAIMESSAGE *QueryGizAIMessage(GIZAIMESSAGESYS *sys, GIZAIMESSAGE *message);
-    extern const char GizAIMessage_PrefixedNameFormat[5];
     GIZAIMESSAGESYS *CreateGizAIMessageSys(VARIPTR *cursor, VARIPTR *end, i32 count);
     void GizAIMessage_AddGizmos(struct gizmosys_s *gizmo_sys, i32 arg1, void *arg2, void *arg3);
     char *GizAIMessage_GetGizmoName(GIZMO *gizmo);

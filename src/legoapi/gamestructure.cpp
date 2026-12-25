@@ -114,6 +114,7 @@ extern "C" {
 
     void (*ResumeGame_ExtraCodeFn)(void) = NULL;
     i32 GAMEDEMO = 0;
+    extern "C" i32 dat_0093b35c[2] = {0};
 
     void ResumeGame(i32 play_sound) {
         Paused = 0;

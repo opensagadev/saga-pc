@@ -113,7 +113,10 @@ that are left, next to the definitions the compiler makes itself.
 the runtime, and the shader library. The linker takes library members in the order in which they are first
 referenced, so inside a library the order is not alphabetical. Our Makefile links the objects themselves in
 `config/units.csv` order (`tools/linkorder.py`), so inline class
-members land in the same object as in retail. `linkorder.py` also measures the result, the layout match
+members land in the same object as in retail. The shader compiler is the exception: its code stands behind the
+runtime library's, and the original's exception handler table names its handlers last, so we link it as the static library
+that is searched last (`--library`). A unit that holds only data has no code address; it goes behind the unit that owns
+the data in front of its own. `linkorder.py` also measures the result, the layout match
 ([status.md](../mapping/status.md#what-the-readme-numbers-measure)). `match.py` scores the least similar copy of a COMDAT that
 several objects emit, so a unit whose discarded copy differs can read as a loss although the linked code is
 unchanged.

@@ -171,7 +171,6 @@ extern "C" {
     extern i32 MenusUsed;
     extern char MenuHeader[64];
     extern i32 MenuFadeEnabled;
-    extern const char Menu_ColonSeparator[3];
     extern f32 dme_sy;
     void MenuInitialiseEx(MENUFNINFO *menu_info, i32 menu_id_count, i32 language_count, void (*draw_save_slots_info_fn)(f32, f32, i32, i32),
                           i32 is_fade_enabled, i32 is_shadow_enabled);

@@ -166,7 +166,7 @@ static void Grapple_ResetPosition(GRAPPLE_MOTION *grapple, NUVEC *offset, NUVEC 
     rounded_height = GameShadow(NULL, &grapple->hook_position, 5.0f, -1);
     height = rounded_height;
     grapple->ground_position.y = height;
-    if ((f64)height != GameObjectNearFloorNoFloorHeight) {
+    if ((f64)height != 2000000.0) {
         grapple->ground_position.y = (f64)height + (f64)0.005f;
         FindAnglesZX(&ShadNorm, &grapple->ground_x_rotation, &grapple->ground_z_rotation);
     }
@@ -187,7 +187,7 @@ static void Grapple_Reset(GRAPPLE_MOTION *grapple) {
     f32 length;
     i32 point;
     Grapple_ResetPosition(grapple, &GrapplePointOffset, &grapple->position, grapple->has_terrain_platform);
-    if ((f64)grapple->ground_position.y != GameObjectNearFloorNoFloorHeight) {
+    if ((f64)grapple->ground_position.y != 2000000.0) {
         rounded_length = grapple->hook_position.y - ((f64)grapple->ground_position.y + (f64)0.1f);
         length = rounded_length;
         if (length < grapple->rope_length) {
@@ -674,7 +674,7 @@ extern "C" void Grapples_Update(WORLDINFO *world_pointer, void *unused_system, f
             grapple->ground_position.z = grapple->hook_position.z;
             height = GameShadow(NULL, &grapple->hook_position, 5.0f, -1);
             grapple->ground_position.y = height;
-            if ((f64)height != GameObjectNearFloorNoFloorHeight) {
+            if ((f64)height != 2000000.0) {
                 grapple->ground_position.y = (f64)height + (f64)0.005f;
                 FindAnglesZX(&ShadNorm, &grapple->ground_x_rotation, &grapple->ground_z_rotation);
             }

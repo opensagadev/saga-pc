@@ -44,7 +44,6 @@ extern "C" {
     extern i32 PushBlockHintId;
     extern char *PushBlocksName;
     extern u32 (*CanPushBlocksFn)(GAMEOBJECT *);
-    extern i32 runoutofpostabspace;
     void ResetSinglePushBlock(struct WORLDINFO_s *world, struct pushblock_s *block, i32 index);
     void ResetPushProgress(struct WORLDINFO_s *world, void *progress);
     void GizmoPushBlockInitAndReset(struct WORLDINFO_s *world, void *progress);

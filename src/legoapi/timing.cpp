@@ -79,6 +79,7 @@ MAINFRAMECOUNTERS MainFrameCounters = {0};
 TIMER SuperStoryTimer = {0};
 f32 LevelNameTime = 0.0f;
 f32 global_pulse = 0.0f;
+extern "C" i32 dat_009250e0[2] = {0};
 
 TIMER ChallengeTimer = {0};
 

@@ -315,7 +315,7 @@ static void Asteroid_AddParts(GIZMOBLOWUP *blowup) {
         AsteroidMtxSetRotateXYZ(&matrix, qrand(), qrand(), qrand());
         NuMtxTranslate(&matrix, &blowup->position);
         velocity.x = velocity.y = 0.0f;
-        velocity.z = (f32)(qrand() * (1.0f / 65535.0f) * NuTimeBarColumnStep + 2.0);
+        velocity.z = (f32)(qrand() * (1.0f / 65535.0f) * 3.0 + 2.0);
         NuVecRotateY(&velocity, &velocity, qrand());
         params = Default_ADDPART;
         params.matrix = &matrix;
@@ -331,7 +331,7 @@ static void Asteroid_AddParts(GIZMOBLOWUP *blowup) {
         params.time_step = FRAMETIME;
         params.collision_fn = (PART_ACTION)PartCollide_3D;
         params.kill_fn = (PART_KILL)Asteroid_PartKill;
-        params.fade_time = (f32)(qrand() * (1.0f / 65535.0f) * NuTimeBarColumnStep + 7.0);
+        params.fade_time = (f32)(qrand() * (1.0f / 65535.0f) * 3.0 + 7.0);
         part = AddPart(&params);
         if (part != NULL) {
             part->player_mask = (index != 0) + 1;
@@ -907,38 +907,27 @@ void CloudCityTrapC_Panel(WORLDINFO *world) {
     }
 }
 extern "C" struct panel_movement_s *LevGizPanel = NULL;
-static const char CloudCityEscapePanelName[8] = "panel5";
-static const char CloudCityEscapeGas3[8] = "gas_3";
-static const char CloudCityEscapeGas2[8] = "gas_2";
-static const char CloudCityEscapeGas1[8] = "gas_1";
-static const char CloudCityEscapeFightMessage[20] = "BobaFightStarted";
 
 void CloudCityEscapeA_Init(WORLDINFO *world) {
-    LevAIMessage[0] = CheckGizAIMessage(gizaimessagesys, (char *)CloudCityEscapeFightMessage, NULL);
+    LevAIMessage[0] = CheckGizAIMessage(gizaimessagesys, "BobaFightStarted", NULL);
     LevFlag.cloud_city.started = 0;
-    NuSpecialFind(world->current_gscn, &LevHSpecial[1], (char *)CloudCityEscapeGas1, 1);
-    NuSpecialFind(world->current_gscn, &LevHSpecial[2], (char *)CloudCityEscapeGas2, 1);
-    NuSpecialFind(world->current_gscn, &LevHSpecial[3], (char *)CloudCityEscapeGas3, 1);
-    LevGizPanel = GizPanel_FindByName(world, (char *)CloudCityEscapePanelName);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[1], "gas_1", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[2], "gas_2", 1);
+    NuSpecialFind(world->current_gscn, &LevHSpecial[3], "gas_3", 1);
+    LevGizPanel = GizPanel_FindByName(world, "panel5");
 }
-
-static const char CloudCityEscapeBuilditName[12] = "buildit2";
-static const char CloudCityEscapeBuiltMessage[12] = "Built_C3PO";
 
 void CloudCityEscapeA_Reset(WORLDINFO *world) {
-    LevAIMessage[0] = CheckGizAIMessage(gizaimessagesys, (char *)CloudCityEscapeFightMessage, NULL);
-    LevAIMessage[1] = CheckGizAIMessage(gizaimessagesys, (char *)CloudCityEscapeBuiltMessage, NULL);
-    LevGizmo[0] = GizmoFindByName(world->gizmo_sys, gizbuildit_gizmotype_id, (char *)CloudCityEscapeBuilditName);
+    LevAIMessage[0] = CheckGizAIMessage(gizaimessagesys, "BobaFightStarted", NULL);
+    LevAIMessage[1] = CheckGizAIMessage(gizaimessagesys, "Built_C3PO", NULL);
+    LevGizmo[0] = GizmoFindByName(world->gizmo_sys, gizbuildit_gizmotype_id, "buildit2");
 }
-
-static const char CloudCityEscapeDeskSfx[20] = "env_ctrl_desk_on";
-static const char CloudCityEscapeSteamSfx[16] = "env_steam_lp";
 
 void CloudCityEscapeA_Update(WORLDINFO *world) {
     i32 i;
     NUINSTANIM *animation;
     if (LevFlag.cloud_city.started == 0 && NuSpecialGetVisibilityFn(&LevHSpecial[0]) != 0) {
-        PlaySfx((char *)CloudCityEscapeDeskSfx, NuSpecialGetDrawPos(&LevHSpecial[0]));
+        PlaySfx("env_ctrl_desk_on", NuSpecialGetDrawPos(&LevHSpecial[0]));
         LevFlag.cloud_city.started = 1;
     }
     TerSurface[14].flags = 0x2002;
@@ -947,7 +936,7 @@ void CloudCityEscapeA_Update(WORLDINFO *world) {
             if (NuSpecialExistsFn(&LevHSpecial[i])) {
                 animation = (NUINSTANIM *)NuSpecialGetInstAnim(&LevHSpecial[i]);
                 if (animation != NULL && animation->ltime > 1.0f) {
-                    PlaySfx((char *)CloudCityEscapeSteamSfx, NuSpecialGetDrawPos(&LevHSpecial[i]));
+                    PlaySfx("env_steam_lp", NuSpecialGetDrawPos(&LevHSpecial[i]));
                     TerSurface[14].flags |= 0x4042;
                 }
             }
@@ -1138,14 +1127,11 @@ void IncrementMinikitCounter(GAMEOBJECT *unused) {
     }
 }
 
-static const char HothBattleCGreenBolt[16] = "trooper_green";
-static const char HothBattleAPickup[8] = "m_pup3";
-
 void HothBattleA_Init(WORLDINFO *world) {
     i32 count;
-    LevGizmo[0] = GizmoFindByName(world->gizmo_sys, gizmopickup_typeid, (char *)HothBattleAPickup);
+    LevGizmo[0] = GizmoFindByName(world->gizmo_sys, gizmopickup_typeid, "m_pup3");
     GizmoSetVisibility(world->gizmo_sys, LevGizmo[0], 0, 1);
-    gunship_bolts[1] = BoltType_FindIDByName((char *)HothBattleCGreenBolt, world);
+    gunship_bolts[1] = BoltType_FindIDByName("trooper_green", world);
     gunship_bolts[0] = BoltType_FindIDByName("trooper_red", world);
     trooper_side[0] = 0;
     trooper_side[1] = 1;
@@ -1190,21 +1176,15 @@ extern "C" void HothBattleB_Init(WORLDINFO *world) {
     NuSpecialFind(world->current_gscn, &LevHSpecial[3], "snow_ball_4", 1);
 }
 
-static const char HothBattleCIceB[8] = "ice_b";
-static const char HothBattleCIceA[8] = "ice_a";
-static const char HothBattleCObstacle[12] = "obstacle3";
-static const char HothBattleCPickup[8] = "m_pup7";
-
 void HothBattleC_Init(WORLDINFO *world) {
     i32 direction;
     i32 count;
     LevAIMessage[0] = CheckGizAIMessage(gizaimessagesys, "BombGen_ATAT_Killed", NULL);
-    LevPathCnx[0] = (AIPATHCNX *)AIPAthFindPathCnx(world->ai_sys, world->ai_sys->path_sys->active_path, (char *)HothBattleCIceA,
-                                                   (char *)HothBattleCIceB, &direction);
-    LevGizmo[0] = GizmoFindByName(world->gizmo_sys, obstacle_gizmotype_id, (char *)HothBattleCObstacle);
-    LevGizmo[1] = GizmoFindByName(world->gizmo_sys, gizmopickup_typeid, (char *)HothBattleCPickup);
+    LevPathCnx[0] = (AIPATHCNX *)AIPAthFindPathCnx(world->ai_sys, world->ai_sys->path_sys->active_path, "ice_a", "ice_b", &direction);
+    LevGizmo[0] = GizmoFindByName(world->gizmo_sys, obstacle_gizmotype_id, "obstacle3");
+    LevGizmo[1] = GizmoFindByName(world->gizmo_sys, gizmopickup_typeid, "m_pup7");
     NuSpecialSetVisibility(&LevHSpecial[10], 0);
-    gunship_bolts[1] = BoltType_FindIDByName((char *)HothBattleCGreenBolt, world);
+    gunship_bolts[1] = BoltType_FindIDByName("trooper_green", world);
     gunship_bolts[0] = BoltType_FindIDByName("trooper_red", world);
     trooper_side[0] = 0;
     trooper_side[1] = 1;

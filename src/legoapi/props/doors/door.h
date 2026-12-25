@@ -24,12 +24,9 @@ extern "C" {
     i32 StartDoorPositions(void);
     void Door_Reset(void);
     extern f32 Door_CutCamBlendTime;
-    extern NUVEC Door_CutCamPos0;
-    extern NUVEC Door_CutCamPos1;
     extern f32 Door_CutCamWait;
     extern f32 Door_CutCamWaitTime;
     extern i32 Door_CutLookAtPlayers;
-    extern char Door_ExitName[64];
     extern i32 gone_through_door_to_new_mode;
 #ifdef __cplusplus
 }
@@ -107,7 +104,6 @@ struct DOOR_s {                        // size 0x128
 extern "C" {
 #endif
     void Door_GoThrough(struct WORLDINFO_s *world, struct DOOR_s *door, i32 player_triggered);
-    extern struct DOOR_s *setlastdoor_last;
     void Doors_SetLastDoor(DOOR_s *door);
 #ifdef __cplusplus
 }

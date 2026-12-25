@@ -114,18 +114,6 @@ extern "C" {
     void NuQFntSetScale2d(VUFNT *font, f32 x_scale, f32 y_scale);
     extern u32 NuQFntModeStack[16];
     extern i32 NuQFntModeStackIndex;
-    extern const char NuMusicDebugClassInvalid[8];
-    extern const char NuMusicDebugClassQuiet[6];
-    extern const char NuMusicDebugClassAction[7];
-    extern const char NuMusicDebugClassSignature[10];
-    extern const char NuMusicDebugClassOverlay[8];
-    extern const char NuMusicDebugClassCutscene[9];
-    extern const char NuMusicDebugClassNoMusic[8];
-    extern const char NuMusicDebugVoiceFormat[9];
-    extern const char NuMusicDebugTrackFormat[9];
-    extern const char NuMusicDebugClassFormat[9];
-    extern const char NuMusicDebugTrackNone[11];
-    extern const char NuMusicDebugClassNone[11];
     void NuQFntPrintV(VUFNT *font, const char *format, char *arguments);
     f32 NuQFntPrintLenV(VUFNT *font, const char *format, char *arguments);
 #ifdef __cplusplus

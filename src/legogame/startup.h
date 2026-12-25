@@ -25,21 +25,10 @@ extern "C" {
     extern API_EXTRA_ACTION PlayerExtraActionInfo[33];
     extern void *PlayerBlockActionInfo;
     f32 LoadPermFadeAlpha(f32 t, f32 duration);
-    extern const f32 PermLegalScale;
-    extern const char PermLegalSpanish[11];
-    extern const char PermLegalFrench[10];
-    extern const char PermLegalUS[4];
-    extern const char PermLegalPlatformPrefix[];
     void LoadPermLoadLegalTexture(void);
     void StartPerm(void);
     void EndPerm(void);
     void LoadPermData(void *process);
-    extern const char NuFileExt_at3[5];
-    extern const char NuFileExt_psc[5];
-    extern const char NuFileExt_phg[5];
-    extern const char NuFileExt_nx2[5];
-    extern const char NuFileExt_hx2[5];
-    extern const char NuFileExt_h4m[5];
 #ifdef __cplusplus
     void PcControlRegister(struct PC_CONTROL_CONFIG *, VARIPTR *, VARIPTR *);
     void LoadPermProgressDraw(f32, f32, f32);

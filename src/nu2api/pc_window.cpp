@@ -487,6 +487,8 @@ extern "C" {
 }
 i32 PcUsePersonalFolder = 1;
 extern "C" {
+    extern "C" i32 dat_00827624[2] = {0x320, 0x258};
+    extern "C" f32 dat_0082762c = 1.0f;
     u32 PcClientWidth = 800;
     u32 PcClientHeight = 600;
     i32 PcCursorTextureId = -1;
@@ -520,7 +522,7 @@ extern "C" void PcDrawMouseCursor(f32 size) {
     f32 x = PcInputMouseX();
     f32 y = PcInputMouseY();
     f32 width;
-    size *= NuTimeBarSlotWidth;
+    size *= 0.025f;
     width = size / PcInputAspectRatio();
     NuPrimPushCoordinateSystem(2);
     NuRndrRectUV2dNoScale(x, y, 0.0f, width, size, 0.0f, 0.0f, 1.0f, 1.0f, -1, PcCursorMaterial);

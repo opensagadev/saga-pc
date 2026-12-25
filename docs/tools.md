@@ -15,7 +15,9 @@ The Makefile, CI and `make proof` call most of these.
 
 - `setup.py`: downloads and verifies the pinned compilers, runtime update, SDK libraries and objdiff. `make setup`.
 - `dependencies.py`: fetches the pinned Ogg/Vorbis sources ([DEPENDENCIES.md](../DEPENDENCIES.md)). `make dependencies`.
-- `cc.py`: runs the VC8 compiler and linker under Wine and builds the import libraries. Called by `make`.
+- `cc.py`: runs the VC8 compiler, linker and resource compiler under Wine and builds the libraries. Called by `make`.
+- `resources.py`: takes the icon and the Games Explorer files from your executable and finishes the resource section of the
+  linked one as the original's build did. Called by `make`.
 - `linkorder.py`: prints the objects in retail link order (`config/units.csv`), called by `make`, and measures how much of the
   linked code stands in the original's order (the layout match, in `match.py --update`).
 - `prune_objects.py`: deletes objects that no current source produces. Called by `make build`.
@@ -100,5 +102,5 @@ stated.
 
 ## tools/imports/
 
-`*.def` files from which `tools/cc.py` builds the import libraries of `binkw32`, `d3d9`, `d3dx9_35`,
-`dsound` and `xinput1_3` into `build/lib/imports/`.
+`binkw32.def`, from which `tools/cc.py` builds the import library of the video player into `build/lib/imports/`.
+Its `@` numbers are the original's import hints. The other DLLs come from the pinned SDK's own import libraries.

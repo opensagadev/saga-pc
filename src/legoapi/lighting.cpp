@@ -454,7 +454,7 @@ extern "C" {
             red = green = blue = NuTrigTable[angle >> 1] + 1.0f;
         }
         if (owner->player.surface_flag8_scale > 0.0f) {
-            f32 scale = (f32)((f64)owner->player.surface_flag8_scale * LightingSurfaceFadeSlope + 1.0);
+            f32 scale = (f32)((f64)(owner->player.surface_flag8_scale * -0.334f) + 1.0);
             red *= scale;
             green *= scale;
             blue *= scale;

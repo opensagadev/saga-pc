@@ -29,7 +29,7 @@ python3 tools/unmapped.py --write KIND    # add the provable rows of one kind (s
 | mapped file-backed data | union of sized map rows and typed data members in the raw-data part of `.rdata` and `.data`, plus proven zero padding between known extents | file-backed `.rdata` + `.data` |
 | mapped zero-fill/BSS | the same union in the zero-filled tail of `.data` | VirtualSize minus raw size of `.data` |
 | named code | mapped function bytes whose row has an identified name (`mapping_code_named_bytes`) | mapped function bytes without padding: named plus address-named (`fun_XXXXXXXX`, `mapping_code_address_named_bytes`); the README sentence gives the number of address-named functions, which are small, so their share by count is larger than by size. The report keeps `mapping_code_named_percent` over original `.text` |
-| reproduced file-backed data | file-backed bytes our objects define exactly plus bytes pinned library members provide exactly ([Reproduced data](#reproduced-data)) | file-backed `.rdata` + `.data` without the proven padding between known extents (`reproduced_file_backed_data_total_bytes`), unlike the mapped number, which counts that padding |
+| reproduced file-backed data | file-backed bytes our objects define exactly, bytes pinned library members provide exactly and equal tables of the linker ([Reproduced data](#reproduced-data)) | file-backed `.rdata` + `.data` without the proven padding between known extents (`reproduced_file_backed_data_total_bytes`), unlike the mapped number, which counts that padding |
 
 The three code measures do not share one total, so they do not add up: the fuzzy match leaves padding and
 text data out, the exact match counts both, and the function row counts functions. `objdiff_fuzzy_percent` in the report is objdiff's own total over the compiled functions,
@@ -51,8 +51,8 @@ CRC of the bytes, and the size is checked against retail.
 The mapped numbers count alignment fill that a rule proves, the way the exact badge does. In `.text`:
 int3/nop filler between two known extents (code, import thunks or data stored there) that is shorter than the alignment of the start it ends on, at
 most 16 (`match.pads_to`: functions start on 16-byte boundaries, runtime assembler and import thunks on
-smaller ones; `match.padding_runs`). In file-backed data: fewer than 4 zero bytes between two known extents,
-ending where the next one starts on a 4-byte boundary (`match.data_padding_runs`). The symbol-only numbers
+smaller ones; `match.padding_runs`). In data: zero bytes between two known extents, fewer than the alignment of the next one (4 bytes, or
+the alignment of the section that defines it, `unmapped.data_alignments`; `match.data_padding_runs`). The symbol-only numbers
 are in the report as `mapping_<kind>_percent`; the README uses `mapping_<kind>_with_padding_percent`.
 
 **What verifies a mapped byte.** `check.py` only checks that a row lies in the
@@ -100,13 +100,14 @@ part of `.data`) and zero-fill/BSS. Each byte counts in the first class that hol
 | --- | --- |
 | exact | defined by our objects and equal to retail (`tools/datadiff.py` class `=`; for zero-fill: defined with the right size) |
 | library | provided by a pinned archive member whose whole section is proven in place (`unmapped.library_layout`: bytes equal after relocation, or unique bytes in retail, or retail zero for BSS) |
+| linker | made by the linker and equal in our linked executable: import tables by DLL and function order, the exception handler table and the load configuration by function name, the debug record without its time stamp and identity (`unmapped.linked_structures`; only `match.py --update` reads the executable) |
 | different, padding only | defined by us; datadiff class `p` (our extent has extra zero padding) |
 | different | defined by us with a real difference (datadiff classes a-f, u) |
 | identified, defined nowhere | mapped, but no object or pinned member defines it |
 | proven padding | alignment fill between known extents |
 | unidentified | not mapped |
 
-**Reproduced** is exact plus library. The README shows the file-backed number.
+**Reproduced** is exact plus library plus linker. The README shows the file-backed number.
 
 The comparison is datadiff's: it compares every current object definition slot by slot and names
 pointers, so a pointer to an unmapped local compares by the bytes it points to. It is authoritative where it
@@ -117,14 +118,14 @@ disagrees with the blob comparison of the data rows in `matching.json`
 
 Ranges that no mapped function reads (no decoded operand of mapped code points into them) and no mapped
 table points into have nothing that tells their type, name or owning unit. `src/unreferenced_data.c`
-defines each of them once under its original address (`dat_XXXXXXXX`) with the original bytes. Zero-fill
-ranges shorter than 16 bytes stay out (they are probably padding). A pointer to a string literal is its own
+defines each of them once under its original address (`dat_XXXXXXXX`) with the original bytes. Zero fill
+that an alignment explains stays out (it is padding). A pointer to a string literal is its own
 `const char *` variable, so the literal is shared with the code that owns it; tables that point to anything
 else stay unmapped. Ranges were selected by decoded references, not by byte patterns, since float and
 integer constants can look like addresses. Move a range to its real unit, with its name and type, once a
 function that uses it is recovered. A range with globals of one unit on both sides belongs to that unit even
-without a reader: those of `nu3d_pc_includes.cpp` are defined there, and the unit's symbol numbers are then
-right for `NuRndrParticleGroup` (exact with them).
+without a reader: it is defined there, and the unit's symbol numbers are then
+right for functions like `NuRndrParticleGroup` (exact with them).
 
 `python3 tools/unmapped.py --worklist` lists the unmapped code and data bytes per original compiland, with
 the compilands whose mapped code references each range; `--list "unknown data, referenced"` and

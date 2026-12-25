@@ -269,7 +269,7 @@ extern "C" void Detonator_MoveCode(GAMEOBJECT *object) {
                 object->player.launch_origin.x = nearest->position.x - NU_SIN_LUT(object->movement_facing_angle) * 0.1684f;
                 object->player.launch_origin.z = nearest->position.z - NU_COS_LUT(object->movement_facing_angle) * 0.1684f;
                 object->player.takeover_start_angle = (u16)RotDiff(object->movement_facing_angle, nearest->rotation_y);
-            } else if (DetonatorPlacementSlot(object) != NULL && object->floor_height != GameObjectNearFloorNoFloorHeight &&
+            } else if (DetonatorPlacementSlot(object) != NULL && object->floor_height != 2000000.0 &&
                        object->lower_position.y - object->floor_height < 0.155f) {
                 object->player.launch_origin.x = object->lower_position.x;
                 object->player.launch_origin.y = object->floor_height;

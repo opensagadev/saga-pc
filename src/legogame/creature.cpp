@@ -1045,7 +1045,7 @@ void MovePlayerSpline(GAMEOBJECT *object) {
         object->player.turn_braking += FRAMETIME;
     }
 
-    if ((f64)object->run_speed_override != MoveSplineRunSpeedSentinel) {
+    if ((f64)object->run_speed_override != 1000000000.0) {
         speed = object->run_speed_override;
     } else {
         speed = object->character_data->game_character->run_speed;
@@ -3736,6 +3736,7 @@ void ResetAICreatures(AISYS *system) {
 }
 
 f32 default_mover_extra = 0.05f;
+extern "C" i32 dat_007f2378[2] = {0x666, 0x666};
 i32 addcreature_override_id_check = 0;
 
 i32 InitCreature(GAMEOBJECT *object, i32 id, i32 parameter) {

@@ -900,6 +900,7 @@ extern "C" {
     }
 
     NUFILE_DEVICE *FileDirectoryDefaultDevice = &host_device;
+    extern "C" i32 dat_00800788[6] = {1, 1, 0, 1, 2, 3};
 
     NUFILE NuFileOpenDir(char *path) {
         char formatted[256];

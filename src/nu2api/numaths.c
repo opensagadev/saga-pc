@@ -309,6 +309,7 @@ void NuVecInvMtxTransformVU0(NUVEC *out, NUVEC *v, NUMTX *m) {
 }
 
 static NUVEC tempvec = {0};
+i32 dat_029899ac = 0;
 
 NUVEC *makenuvec(f32 x, f32 y, f32 z) {
     tempvec.x = x;

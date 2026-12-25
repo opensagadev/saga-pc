@@ -58,16 +58,18 @@ RTM_OBJECTS := $(filter $(OBJ_DIR)/vendored/vorbis/% $(OBJ_DIR)/vendored/vorbis_
 $(RTM_OBJECTS): TOOLCHAIN := rtm
 $(RTM_OBJECTS): TOOLCHAIN_DIR := build/tools/msvc8-rtm
 $(filter $(OBJ_DIR)/nu2api/oggreader.obj $(OBJ_DIR)/nu2api/nustream.obj,$(OBJECTS)): $(VORBIS_HEADERS)
-D3DX_LIB := build/lib/imports/d3dx9_35.lib
-DSOUND_LIB := build/lib/imports/dsound.lib
-D3D9_LIB := build/lib/imports/d3d9.lib
-XINPUT_LIB := build/lib/imports/xinput1_3.lib
 BINK_LIB := build/lib/imports/binkw32.lib
-# DirectX SDK libraries, fetched with the toolchain. They hold code and data that the original links in: the
-# error texts (DxErr9), the DirectInput data formats (dinput8) and the interface identifiers (dxguid).
-DXERR_LIB := build/tools/dxsdk/Lib/x86/DxErr9.lib
-DINPUT8_LIB := build/tools/dxsdk/Lib/x86/dinput8.lib
-DXGUID_LIB := build/tools/dxsdk/Lib/x86/dxguid.lib
+# DirectX SDK libraries, fetched with the toolchain. Beside the imports they hold code and data that the
+# original links in: the error texts (DxErr9), the DirectInput data formats (dinput8) and the interface
+# identifiers (dxguid).
+DXSDK_LIB := build/tools/dxsdk/Lib/x86
+D3DX_LIB := $(DXSDK_LIB)/d3dx9.lib
+DSOUND_LIB := $(DXSDK_LIB)/dsound.lib
+D3D9_LIB := $(DXSDK_LIB)/d3d9.lib
+XINPUT_LIB := $(DXSDK_LIB)/XInput.lib
+DXERR_LIB := $(DXSDK_LIB)/DxErr9.lib
+DINPUT8_LIB := $(DXSDK_LIB)/dinput8.lib
+DXGUID_LIB := $(DXSDK_LIB)/dxguid.lib
 # Each object compiles against its own compiler's CRT and SDK headers (TOOLCHAIN_DIR is target-specific).
 TOOLCHAIN_DIR := build/tools/msvc8
 CPPFLAGS = /Isrc /Ilib/ogg-vorbis/vorbis /I$(TOOLCHAIN_DIR)/include /I$(TOOLCHAIN_DIR)/PlatformSDK/Include
@@ -87,14 +89,20 @@ else
 # The Matching executable also gets a map and, where the installation can write one, a PDB with
 # public symbols, so a crash address resolves to a function. Objects stay free of debug records.
 LDFLAGS += /DEBUG
+# The debug record names the PDB as the original's does; a debugger also looks for that file name beside the executable.
+LDFLAGS += /PDBALTPATH:'d:\Projects\GAME_SAGA\saga\PC_Release\LEGOStarWarsSaga.pdb'
 LINK_OPTIONS := --optional-pdb
 map_flag = /MAP:$(patsubst %.exe,%.map,$(1))
 endif
 # Each executable gets its own adjacent PDB, including link-strict.
 pdb_flag = /PDB:$(patsubst %.exe,%.pdb,$(1))
-# The import thunks at the end of the original's code stand in this order: the engine's libraries, then the
-# Visual Studio defaults.
-LDLIBS := $(abspath $(D3DX_LIB)) $(abspath $(D3D9_LIB)) winmm.lib $(abspath $(DSOUND_LIB)) $(abspath $(DINPUT8_LIB)) $(abspath $(DXGUID_LIB)) $(abspath $(BINK_LIB)) $(abspath $(XINPUT_LIB)) kernel32.lib user32.lib gdi32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib $(abspath $(DXERR_LIB))
+# The icon and the Games Explorer files come from the original executable, so without it the game has no resources.
+ORIGINAL_EXE := $(wildcard res/orig/LEGOStarWarsSaga.exe)
+RESOURCES := $(if $(ORIGINAL_EXE),build/resources/saga.res)
+# The original's shader compiler is a static library behind all others: its code follows the runtime library's.
+SHADER_LIB := build/lib/$(BUILD_KIND)/shader.lib
+# The original's library code, GUID tables and import tables stand in this order.
+LDLIBS := libcpmt.lib libcmt.lib user32.lib $(abspath $(D3DX_LIB)) $(abspath $(D3D9_LIB)) winmm.lib $(abspath $(DSOUND_LIB)) $(abspath $(DXGUID_LIB)) $(abspath $(DXERR_LIB)) $(abspath $(DINPUT8_LIB)) $(abspath $(BINK_LIB)) $(abspath $(XINPUT_LIB)) kernel32.lib gdi32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib uuid.lib $(abspath $(SHADER_LIB))
 
 .DEFAULT_GOAL := build
 .DELETE_ON_ERROR:
@@ -116,12 +124,13 @@ run: $(EXE)
 	cd res && WINEPREFIX="$(CURDIR)/build/tools/wine" WINEDEBUG=-all WINEDLLOVERRIDES="winemenubuilder.exe=d" wine ../$(EXE)
 
 # Directory dependencies also relink when a source is removed from the input list.
-$(EXE): $(DEBUG_CAPTURE_HELPER) $(OBJECTS) $(DIAGNOSTIC_OBJECTS) $(D3DX_LIB) $(DSOUND_LIB) $(D3D9_LIB) $(DINPUT8_LIB) $(XINPUT_LIB) $(BINK_LIB) $(DXERR_LIB) $(DXGUID_LIB) $(SOURCE_DIRS) config/ogg-vorbis.json tools/dependencies.py config/toolchain.json Makefile tools/cc.py tools/lib.py tools/linkorder.py config/units.csv
-	$(PYTHON) tools/cc.py $(LINK_OPTIONS) --link --allow-unresolved $@ $$($(PYTHON) tools/linkorder.py $(OBJECTS)) $(DIAGNOSTIC_OBJECTS) -- $(LDFLAGS) $(call map_flag,$@) $(call pdb_flag,$@) $(LDLIBS)
+$(EXE): $(DEBUG_CAPTURE_HELPER) $(OBJECTS) $(DIAGNOSTIC_OBJECTS) $(RESOURCES) $(SHADER_LIB) $(D3DX_LIB) $(DSOUND_LIB) $(D3D9_LIB) $(DINPUT8_LIB) $(XINPUT_LIB) $(BINK_LIB) $(DXERR_LIB) $(DXGUID_LIB) $(SOURCE_DIRS) src/resources/saga.manifest tools/resources.py config/ogg-vorbis.json tools/dependencies.py config/toolchain.json Makefile tools/cc.py tools/lib.py tools/linkorder.py config/units.csv
+	$(PYTHON) tools/cc.py $(LINK_OPTIONS) --link --allow-unresolved $@ $$($(PYTHON) tools/linkorder.py --program $(OBJECTS)) $(DIAGNOSTIC_OBJECTS) $(RESOURCES) -- $(LDFLAGS) $(call map_flag,$@) $(call pdb_flag,$@) $(LDLIBS)
+	$(if $(RESOURCES),$(PYTHON) tools/resources.py --finish $@ src/resources/saga.manifest)
 
 # The complete link: every referenced function must be implemented.
-link-strict: $(DEBUG_STRICT_CAPTURE_HELPER) $(OBJECTS) $(DIAGNOSTIC_OBJECTS) $(D3DX_LIB) $(DSOUND_LIB) $(D3D9_LIB) $(DINPUT8_LIB) $(XINPUT_LIB) $(BINK_LIB) $(DXERR_LIB) $(DXGUID_LIB)
-	$(PYTHON) tools/cc.py $(LINK_OPTIONS) --link $(STRICT_EXE) $$($(PYTHON) tools/linkorder.py $(OBJECTS)) $(DIAGNOSTIC_OBJECTS) -- $(LDFLAGS) $(call map_flag,$(STRICT_EXE)) $(call pdb_flag,$(STRICT_EXE)) $(LDLIBS)
+link-strict: $(DEBUG_STRICT_CAPTURE_HELPER) $(OBJECTS) $(DIAGNOSTIC_OBJECTS) $(RESOURCES) $(SHADER_LIB) $(D3DX_LIB) $(DSOUND_LIB) $(D3D9_LIB) $(DINPUT8_LIB) $(XINPUT_LIB) $(BINK_LIB) $(DXERR_LIB) $(DXGUID_LIB)
+	$(PYTHON) tools/cc.py $(LINK_OPTIONS) --link $(STRICT_EXE) $$($(PYTHON) tools/linkorder.py --program $(OBJECTS)) $(DIAGNOSTIC_OBJECTS) $(RESOURCES) -- $(LDFLAGS) $(call map_flag,$(STRICT_EXE)) $(call pdb_flag,$(STRICT_EXE)) $(LDLIBS)
 
 # Debug support contains diagnostics only and never enters Matching objects.
 # Recompile this small Debug-only object so its identity tracks source edits and commits.
@@ -129,20 +138,15 @@ link-strict: $(DEBUG_STRICT_CAPTURE_HELPER) $(OBJECTS) $(DIAGNOSTIC_OBJECTS) $(D
 build/Debug/log.obj: src/debug/log.c src/debug/diagnostics.h src/debug/support.h config/toolchain.json Makefile tools/cc.py tools/debug_identity.py debug-identity | build/tools/wine/.ready
 	$(PYTHON) tools/cc.py $< $@ $(CPPFLAGS) $(CXXFLAGS)
 
-$(D3DX_LIB): tools/imports/d3dx9_35.def tools/cc.py Makefile
-	$(PYTHON) tools/cc.py --implib $@ $<
+build/resources/saga.res: $(ORIGINAL_EXE) src/resources/saga.rc tools/resources.py tools/cc.py config/toolchain.json Makefile | build/tools/wine/.ready
+	$(PYTHON) tools/resources.py --extract $(ORIGINAL_EXE) $(@D)
+	$(PYTHON) tools/cc.py --resources $@ src/resources/saga.rc /i $(@D) /i build/tools/msvc8/include /i build/tools/msvc8/PlatformSDK/Include
 
-$(DSOUND_LIB): tools/imports/dsound.def tools/cc.py Makefile
-	$(PYTHON) tools/cc.py --implib $@ $<
-
-$(D3D9_LIB): tools/imports/d3d9.def tools/cc.py Makefile
-	$(PYTHON) tools/cc.py --implib $@ $<
+$(SHADER_LIB): $(OBJECTS) tools/cc.py tools/linkorder.py config/units.csv Makefile
+	$(PYTHON) tools/cc.py --library $@ $$($(PYTHON) tools/linkorder.py --library $(OBJECTS))
 
 $(BINK_LIB): tools/imports/binkw32.def tools/cc.py Makefile
 	$(PYTHON) tools/cc.py --implib --decorated-exports $@ $<
-
-$(XINPUT_LIB): tools/imports/xinput1_3.def tools/cc.py Makefile
-	$(PYTHON) tools/cc.py --implib $@ $<
 
 # Each object depends on the headers it read (its .d file, written by cl /showIncludes through tools/cc.py),
 # and on a stamp per base name of every file it read (SDK headers too): an added or removed project file of

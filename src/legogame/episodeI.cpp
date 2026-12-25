@@ -395,7 +395,7 @@ static void PodRaceResetMines(void) {
     pod_mines_bitfield.words[1] = 0;
     memset(minesys.mines, 0, sizeof(minesys.mines));
     memset(&client_mines, 0, sizeof(client_mines));
-    minesys.spawn_timer = AIPositionUnset;
+    minesys.spawn_timer = 1000000000.0f;
     mine_count = 0;
     minesys.update_timer = 0.0f;
 }
@@ -702,6 +702,7 @@ static f32 PodSebulbaThrowTime = 2.0f;
 static f32 PodSebulbaThrowJitter = 1.0f;
 static f32 PodSebulbaThrowSpeed = 20.0f;
 static f32 PodSebulbaThrowGravity = -10.0f;
+extern "C" f32 dat_007ffd18 = 0.1f;
 static f32 PodSebulbaFarThrow = 10.0f;
 static f32 PodSebulbaThrowSpread = 3.0f;
 static f32 PodSebulbaThrowAhead = 3.0f;

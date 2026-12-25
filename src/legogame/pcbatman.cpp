@@ -87,14 +87,17 @@ i32 PcInputCommandAllowed(i32 port, i32 command) {
 
 extern "C" {
     i32 InitOnceFileMode = 1;
+    extern "C" i32 dat_007ef018 = 1;
+    extern "C" i32 dat_007ef010 = 0x140000;
     const char *StartupDatNames[7] = {
         "GAME.DAT", "Episode_I.DAT", "Episode_II.DAT", "Episode_III.DAT", "Episode_IV.DAT", "Episode_V.DAT", "Episode_VI.DAT",
     };
     const char *SaveIconName = "lego.ico";
-    char SaveUnicodeName[20] = "LEGO Star Wars Saga";
+    char SaveUnicodeName[64] = "LEGO Star Wars Saga";
     i32 InitOnceSelector34 = 0;
-    char InitOnceCurrentDirectory[1] = {0};
+    char InitOnceCurrentDirectory[260] = {0};
     i32 InitOnceDvd = 0;
+    extern "C" i32 dat_00854830 = 0;
     i32 InitOnceHostFs = 0;
     i32 InitOnceEject = 0;
 }

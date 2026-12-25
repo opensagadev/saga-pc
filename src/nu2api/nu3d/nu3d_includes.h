@@ -248,8 +248,6 @@ extern "C" {
         u32 unknown_10;                // 0x10
     } FONT_LEGACY_GLYPH;
 
-    extern const char RenderSplineShopStart[11];
-
     void NuBackbufferCopy(i32);
     extern i32 PCPortalsEnabled;
 
@@ -266,26 +264,13 @@ extern "C" {
         i32 visible;             // 0x28
     } TimeBarSet;
 
-    extern const f64 NuTimeBarScanlineMicroseconds;
-    extern const f64 NuTimeBarScanlinesPerFrame;
     extern u32 NuTimeBar_EngineColours[7];
-    extern const f32 NuTimeBarQFontSize;
-    extern const f32 NuTimeBarQFontScale;
-    extern const f64 NuTimeBarSlotWidth;
-    extern const f64 NuTimeBarHorizontalTop;
-    extern const f64 NuTimeBarVerticalScale;
-    extern const f64 NuTimeBarNegativeSlotWidth;
-    extern const f64 NuTimeBarRight;
-    extern const f64 NuTimeBarNameMargin;
-    extern const f32 NuTimeBarHalfFontScale;
     extern i32 NuTimeBarPeakResetInterval;
     extern i32 NuTimeBarRenderPeakReset;
     extern i32 NuTimeBarHorizontalPeakReset;
-    extern const f64 NuTime_RefreshRate;
     extern f32 qfnt_justify_squash;
     extern f32 qfnt_justify_stretch;
     extern i32 nuqfnt_cs_mode;
-    extern const f32 NuPrimMinusTwo;
     void NuDisplayListBeginFrame(void);
     extern i32 nudlist_frame_active;
     extern u32 nudlist_field_9d0;
@@ -295,8 +280,6 @@ extern "C" {
     extern void *PCDisplayClipSet;
     extern i32 PCDisplayClipGroupIndex;
     extern NUPLANE NuPortalCameraPlane;
-    extern const char GHGJointFormatWarningPC[95];
-    extern const char GHGSceneFormatWarningPC[87];
     extern NUVEC debris_box_corners[8];
     void NuFree(void *user_data, const char *file, i32 line);
     extern u8 NuAnimDataBitCount[256];
@@ -1384,8 +1367,6 @@ extern "C" {
 #ifdef __cplusplus
 extern "C" {
 #endif
-    extern struct numtl_s *pAlphaMask;
-    extern struct numtl_s *pZClearMaterial;
 #ifdef __cplusplus
 }
 #endif
@@ -1413,9 +1394,6 @@ extern "C" {
     extern PC_FRAMEBUFFER *PostBlurFramebuffer;
     extern PC_FRAMEBUFFER *PostCopyFramebuffer;
     extern PC_TEXTURE_RESOURCE *RendererVertexDeclaration;
-    extern const WCHAR PostDeferredLabel[17];
-    extern const WCHAR PostEffectRenderLabel[];
-    extern const WCHAR PostShadowRenderLabel[14];
     extern i32 NuCameraScissorHeight;
     extern i32 NuCameraScissorWidth;
     extern i32 RendererArenaVertexCount;

@@ -760,7 +760,7 @@ void GameObjectRotation(GAMEOBJECT *object, i32 mode) {
             NuVecRotateY(&points[index], (NUVEC *)&offsets[index], object->movement_angle);
             NuVecAdd(&points[index], &points[index], &object->lower_position);
             height = GameShadow(NULL, &points[index], 5.0f, -1);
-            if (height == GameObjectNearFloorNoFloorHeight) {
+            if (height == 2000000.0) {
                 suspension->height = object->lower_position.y;
                 suspension->velocity = distance / FRAMETIME;
             } else {
@@ -841,7 +841,7 @@ void GameObjectRotation(GAMEOBJECT *object, i32 mode) {
         f32 hover =
             (object->character_data->model_flags & CHARACTER_MODEL_VEHICLE) != 0 ? GetVehicleHoverHeight(object, NULL) : game->hover_height;
         if (hover > 0.0f) {
-            if (GameObjectNearFloorNoFloorHeight != object->floor_height) {
+            if (2000000.0 != object->floor_height) {
                 f32 limit = 2.5 * hover;
                 distance = object->collision_min.y - object->floor_height;
                 if (distance < hover) {
@@ -863,7 +863,7 @@ void GameObjectRotation(GAMEOBJECT *object, i32 mode) {
         } else if ((object->character_data->model_flags & CHARACTER_MODEL_ORIENTATE) != 0 &&
                    object->character_data->game_character->hover_height == 0.0f &&
                    (object->character_data->game_character->flags_090 & CHARACTER_RUNTIME_TURNING_CIRCLE) != 0 &&
-                   GameObjectNearFloorNoFloorHeight != object->floor_height) {
+                   2000000.0 != object->floor_height) {
             f32 vertical_gap = object->collision_min.y - object->floor_height;
             if (vertical_gap < object->bounds_half_height) {
                 alignment = 1;
@@ -1268,7 +1268,9 @@ f32 CombatPlayerDeathDifficultyAmount = -0.025f;
 i8 adtabentries[9][4] = {{-1, -1, -1, -1}, {-1, -1, -1, 0}, {-1, -1, 0, 0}, {-1, 0, 0, 0}, {0, 0, 0, 0},
                          {1, 0, 0, 0},     {1, 1, 0, 0},    {1, 1, 1, 0},   {1, 1, 1, 1}};
 i8 (*adtab)[4] = &adtabentries[4];
+extern "C" i32 dat_007f6584 = 1;
 i32 timebase_updates = 1;
+extern "C" i32 dat_007f658c = 3;
 f32 InteractionArrowScale = 0.7f;
 NUVEC GAMEOBJECT_ROTATION_BUGGY_OFFSETS[4] = {
     {-0.1175f, 0.0f, 0.1575f},
@@ -2007,8 +2009,10 @@ char *GameObj_GetName(i32 model, GAMEOBJECT *object, char *buffer) {
 }
 
 KILLPARTS_BIKE KillPartsBikes[4] = {0};
+extern "C" u8 dat_00876780[0xd0] = {0};
 f32 tieonsfxwait = 0;
 f32 tieoffsfxwait = 0;
+extern "C" i32 dat_00876858 = 0;
 static i32 KillPartsPreviousVariant = 0;
 u32 LswForceUsedHintFlags = 0;
 i32 Tag_DoneFirst = 0;

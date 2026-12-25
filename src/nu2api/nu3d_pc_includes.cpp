@@ -1423,6 +1423,7 @@ static void PcShaderSetWorldTranspose(const f32 *values) {
 
 extern "C" {
     NUMTX PcGeometryViewMatrix = {0};
+    extern "C" i32 dat_00986f18 = 0;
 
     NUMTX *NuRndrGetViewMatrix(void) {
         return &PcGeometryViewMatrix;
@@ -1447,6 +1448,7 @@ extern "C" {
     }
 
     NUVEC4 NuDisplayHandlerTint = {0};
+    extern "C" i32 dat_00986ed0 = 0;
 
     static void PcDisplaySetTint(const NUVEC4 *tint) {
         NuDisplayHandlerTint = *tint;
@@ -1546,13 +1548,13 @@ static void NuDisplayListPerfBeginEvent(i32 event) {
             D3DPERF_BeginEvent(0xffffffff, L"3D render");
             break;
         case NUDISPLAYLIST_PERF_POST_EFFECT:
-            D3DPERF_BeginEvent(0xffffffff, PostEffectRenderLabel);
+            D3DPERF_BeginEvent(0xffffffff, L"Post-processing-effect render");
             break;
         case NUDISPLAYLIST_PERF_SHADOW:
-            D3DPERF_BeginEvent(0xffffffff, PostShadowRenderLabel);
+            D3DPERF_BeginEvent(0xffffffff, L"Shadow render");
             break;
         case NUDISPLAYLIST_PERF_DEFERRED:
-            D3DPERF_BeginEvent(0xffffffff, PostDeferredLabel);
+            D3DPERF_BeginEvent(0xffffffff, L"Deferred shading");
             break;
         case NUDISPLAYLIST_PERF_BLOOM_DOF:
             D3DPERF_BeginEvent(0xffffffff, L"bloom/dof");
@@ -2410,11 +2412,11 @@ extern "C" {
             NUVEC transformed;
             f64 speed = (NuRandFloatSeeded(&seed) * 0.4f + 0.8f) * dat_0080e174;
             point.x = NuRandFloatSeeded(&seed) * 6.283f + speed;
-            point.x = NuTrigTable[((i32)(point.x * AIPathAngularScale) >> 1) & 0x7fff] * radius;
+            point.x = NuTrigTable[((i32)(point.x * 10430.3779296875) >> 1) & 0x7fff] * radius;
             point.y = 0.0f;
             speed = (NuRandFloatSeeded(&seed) * 0.4f + 0.7f) * dat_0080e174;
             point.z = NuRandFloatSeeded(&seed) * 6.283f + speed;
-            point.z = NuTrigTable[((i32)(point.z * AIPathAngularScale) >> 1) & 0x7fff] * radius;
+            point.z = NuTrigTable[((i32)(point.z * 10430.3779296875) >> 1) & 0x7fff] * radius;
             NuVecMtxTransformH(&transformed, &point, &matrix);
             dat_028358c8[i].x = transformed.x;
             dat_028358c8[i].y = transformed.y;
@@ -2726,8 +2728,10 @@ extern "C" {
     }
 
     NUMTX PcGeometryResetMatrix = {0};
+    extern "C" i32 dat_0280d3e8 = 0;
     NUMTX PcGeometryInverseViewProjectionMatrix = {0};
     i32 PCDeviceSamplerInvalidation[16][2] = {0};
+    extern "C" i32 dat_0097fa58 = 0;
 
     void PcResetGeometryOriginState(void) {
         PcGeometryViewMatrix = NuMtxSetIdentityTemplate;
@@ -4217,6 +4221,7 @@ extern "C" {
     i32 PCGraphicsFrameState = 1;
     f32 NuDisplayHandlerOpacity = -1.0f;
     f32 NuDisplayHandlerShadow = 0.0f;
+    extern "C" i32 dat_0285716c[3] = {0};
 
     void NuDisplayHandlerSetShadow(f32 shadow) {
         if (shadow != PCGraphicsFrameState) {
@@ -4659,6 +4664,7 @@ extern "C" {
                            0x00, 0x00, 0x00, 0x80, 0x42, 0x00, 0x00, 0x00, 0x42, 0x00, 0x02, 0x00, 0x00, 0x00, 0x02,
                            0x00, 0x00, 0xbc, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x43, 0x00, 0x00, 0x00, 0x42};
     i32 DwaBlockCount = 0;
+    extern "C" i32 dat_02854c60 = 0;
     u8 DwaBlockTable[0x400] = {0};
 
     void NuRndrDwaInit(void) {
@@ -4872,6 +4878,7 @@ extern "C" {
     void *dat_02854bcc = NULL;
     u8 dat_0097fa60[0x200] = {0};
     u8 dat_0097fc60[0x2000] = {0};
+    extern "C" i32 dat_00981c60[2] = {0};
     u8 dat_02849110[0x200] = {0};
 
     /* Storage among this unit's zero-filled data that no recovered code reads: every range has globals of this
@@ -4983,6 +4990,7 @@ extern "C" {
 
     u8 dat_02854c6c[0x24] = {0};
     i32 dat_02854c94 = 0;
+    extern "C" i32 dat_02854c98[3] = {0};
 
     void fun_005fead0(i32 value) {
         dat_02854c94 = value;
@@ -5077,6 +5085,7 @@ extern "C" {
     PC_SHADOW_QUEUE_RECORD NuRndrShadPolDat[128] = {0};
     NURND_VERTEX3D NuRndrShadowVertices[4] = {0};
     i32 NuRndrShadowCnt = 0;
+    extern "C" i32 dat_02854ca8 = 0;
 
     void NuRndrShadPolys(NUMTL *material) {
         i32 index;
@@ -5240,20 +5249,20 @@ extern "C" {
         f32 width = (f32)PS2_REZ_W;
         f32 height = (f32)PS2_REZ_H;
         f32 min_z = vpCurrent.min_z;
-        NuCameraScalingTemplate.m00 = width * NuQFntHalfScale;
+        NuCameraScalingTemplate.m00 = width * 0.5;
         NuCameraScalingTemplate.m01 = 0.0f;
         NuCameraScalingTemplate.m02 = 0.0f;
         NuCameraScalingTemplate.m03 = 0.0f;
         NuCameraScalingTemplate.m10 = 0.0f;
-        NuCameraScalingTemplate.m11 = (f32)(-height * NuQFntHalfScale);
+        NuCameraScalingTemplate.m11 = (f32)(-height * 0.5);
         NuCameraScalingTemplate.m12 = 0.0f;
         NuCameraScalingTemplate.m13 = 0.0f;
         NuCameraScalingTemplate.m20 = 0.0f;
         NuCameraScalingTemplate.m21 = 0.0f;
         NuCameraScalingTemplate.m22 = (f32)(16777215.0 - (f64)min_z);
         NuCameraScalingTemplate.m23 = 0.0f;
-        NuCameraScalingTemplate.m30 = width * NuQFntHalfScale + 0.0;
-        NuCameraScalingTemplate.m31 = (f32)(0.0 + (f64)height * NuQFntHalfScale);
+        NuCameraScalingTemplate.m30 = width * 0.5 + 0.0;
+        NuCameraScalingTemplate.m31 = (f32)(0.0 + (f64)height * 0.5);
         NuCameraScalingTemplate.m32 = min_z;
         NuCameraScalingTemplate.m33 = 1.0f;
     }
@@ -5342,7 +5351,7 @@ extern "C" {
         NuVpBuildScalingTemplate();
         if (vpCurrent.clip_min_x == 0.0f && vpCurrent.clip_max_x == 1.0f) {
             vpCurrent.projection_scale_x = 1.0f;
-            vpCurrent.scissor_scale_x = (f64)vpCurrent.width * NuVpFixed16Scale;
+            vpCurrent.scissor_scale_x = (f64)vpCurrent.width * (1.0 / 65536.0);
         } else {
             reciprocal = (f32)(1.0 / ((f64)vpCurrent.clip_max_x - (f64)vpCurrent.clip_min_x));
             vpCurrent.scissor_scale_x = reciprocal;
@@ -5350,7 +5359,7 @@ extern "C" {
         }
         if (vpCurrent.clip_min_y == 0.0f && vpCurrent.clip_max_y == 1.0f) {
             vpCurrent.projection_scale_y = 1.0f;
-            vpCurrent.scissor_scale_y = (f64)vpCurrent.height * NuVpFixed16Scale;
+            vpCurrent.scissor_scale_y = (f64)vpCurrent.height * (1.0 / 65536.0);
         } else {
             reciprocal = (f32)(1.0 / ((f64)vpCurrent.clip_max_y - (f64)vpCurrent.clip_min_y));
             vpCurrent.scissor_scale_y = reciprocal;
@@ -5937,7 +5946,7 @@ extern "C" {
         switch (scale_mode) {
             case 0:
                 NuPrimXScale = 0.003125f;
-                NuPrimYScale = NuPrimPS2YScale;
+                NuPrimYScale = (-1.0f / 112.0f);
                 NuPrimXBias = -1.0f;
                 NuPrimYBias = 1.0f;
                 break;
@@ -6168,6 +6177,7 @@ extern "C" {
     }
 
     i32 NuDisplayHandlerReflection = 0;
+    extern "C" i32 dat_02854d74[2] = {0};
     NUVEC4 NuDisplayHandlerDefaultTint = {1.0f, 1.0f, 1.0f, 1.0f};
 }
 
@@ -6476,6 +6486,7 @@ extern "C" {
     }
 
     NULGTARCMATERIAL NuLgtArcMtl[4] = {0};
+    extern "C" i32 dat_0280a308 = 0;
 
     void NuLgtSetArcMatEx(i32 type, NUMTL *material, f32 u0, f32 v0, f32 u1, f32 v1) {
         if (type >= 4) {
@@ -8070,7 +8081,7 @@ extern "C" {
 
     void NuCameraSetProjectionMtx(NUMTX *out, f32 fov, f32 aspect, f32 near_clip, f32 far_clip) {
         f32 half_fov = (f32)((f64)fov * 0.5);
-        i32 angle = (i32)((f64)half_fov * AIPathAngularScale);
+        i32 angle = (i32)((f64)half_fov * 10430.3779296875);
         f32 cotangent = NuTrigTable[((angle + 0x4000) >> 1) & 0x7fff] / NuTrigTable[(angle >> 1) & 0x7fff];
         f32 depth_factor = far_clip / (far_clip - near_clip);
         memset(out, 0, sizeof(*out));
@@ -8304,6 +8315,7 @@ extern "C" {
 
     PC_FRAMEBUFFER PcFramebufferPool[32];
     u8 PcFramebufferActive[32] = {0};
+    extern "C" i32 dat_028490f0[2] = {0};
 
     PC_FRAMEBUFFER *PCGraphicsCreateFramebuffer(void) {
         i32 index;
@@ -8363,6 +8375,7 @@ extern "C" {
     }
 
     static PC_BUFFER_RESOURCE *RendererGeometryIndexBuffer = 0;
+    extern "C" i32 dat_02854c30 = 0;
 
     void NuRndrGeometryBuffersInit(void) {
         u16 *indices;
@@ -10111,6 +10124,7 @@ extern "C" {
     }
 
     static f32 RenderFrameShaderTime = 0.0f;
+    extern "C" i32 dat_02857298[3] = {0};
 }
 
 extern "C" i32 NuRndrSwapScreen(i32 mode) {

@@ -9,8 +9,8 @@ extern "C" {
 #endif
     extern NUALLOC_RECORD *NuAllocRecordHead;
     extern u32 NuAllocTrackedBytes;
-    extern u32 NuAllocHeaderMetadata[3];
-    extern u32 NuAllocTailMetadata[3];
+    extern u32 NuAllocHeaderMetadata[4];
+    extern u32 NuAllocTailMetadata[4];
     extern NUALLOC_POOL *NuAllocPool;
     void NuAllocDumpRecords(i32 min_size);
 #ifdef __cplusplus

@@ -31,13 +31,7 @@ extern "C" {
     void Text_InsertCommasIntoNumber(char *number, char *text, i32 length);
     void IntroText_SetTextID(i32 id);
     void Text_LoadAndFixUpStrings(char *path, u8 **buffer, char **table, i32 count);
-    extern const char TextLoadPermAPIExtension[9];
-    extern const char TextLoadPermTRCPath[19];
     extern i16 tALONGTIMEAGO;
-    extern const char TextPlatformXbox[5];
-    extern const char TextPlatformPC[3];
-    extern const char TextPlatformPSP[4];
-    extern const char TextPlatformPS3[4];
     extern i32 textcrawlactive;
 #ifdef __cplusplus
 }

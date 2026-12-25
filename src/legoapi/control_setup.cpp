@@ -377,7 +377,7 @@ void PC_CONTROL_SCREEN::DrawDeadzone(f32 x, f32 y, f32 z, f32 width, f32 height,
 }
 
 void PC_CONTROL_SCREEN::DrawBarMeter(f32 x, f32 y, f32 z, f32 width, f32 height, f32 brightness, f32 bars, f32 level) {
-    f32 base = height * NuQFntHalfScale;
+    f32 base = height * 0.5;
     u32 colour = ScaleAlpha(opacity * brightness, 0x40c88080);
     y = (f32)(-y - 0.05999999865889549);
     NuPrim2DBegin(13, 5, material);
@@ -518,6 +518,7 @@ extern "C" {
     PC_CONTROL_ITEM *PcControlRows[2] = {PcControlItems, NULL};
     PC_CONTROL_SCREEN PcControlScreen;
     char *PcControlText[45] = {0};
+    extern "C" u8 dat_00856064[0x804] = {0};
     i16 PcControlTextId = 0;
     i16 *PcControlTextIds[45] = {&tACCEPT,      &dat_00880890,    &dat_00880f00, &dat_00880f04, &dat_00880f0c, &dat_00880f10, &dat_00880f08,
                                  &dat_00880c34, &dat_00880c38,    &dat_00880c3c, &dat_00880c40, &dat_00880c44, &dat_00880c48, &dat_00880c4c,

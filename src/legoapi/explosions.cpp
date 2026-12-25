@@ -104,7 +104,7 @@ void UpdateExplosion_Generic(EXPLOSION *explosion) {
     radius = explosion->radius * progress;
     angle = explosion->random_angle;
     if ((explosion->flags & EXPLOSION_AS_BOLT) != 0) {
-        vertical_offset = (f64)progress * TerrainScanMargin10;
+        vertical_offset = (f64)progress * 0.1f;
         for (i = 0; i < 5; ++i) {
             count = ParticlesPerSecond(40.0f, FRAMETIME);
             f32 centre_x = explosion->position.x;

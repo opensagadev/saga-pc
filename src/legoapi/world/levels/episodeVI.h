@@ -20,32 +20,9 @@ typedef struct emperor_fight_packet_s { // size 0x8
 extern "C" {
 #endif
     extern i32 objhitobj_nohurtsfx;
-    extern const char EpisodeVI_obstacle21[11];
-    extern const char EpisodeVI_force15[8];
-    extern const char EpisodeVI_force16[8];
-    extern const char EpisodeVI_lift_force_lnull1[18];
-    extern const char EpisodeVI_lift_force_rnull1[18];
-    extern const char EpisodeVI_lift_main1[11];
-    extern const char EpisodeVI_electric_on[12];
     extern f32 eFloor_timer;
     extern i32 SarlaccRecharging;
     extern i32 SarlaccTargetShield[2];
-    extern const char EpisodeVI_magnet_drop[21];
-    extern const char EpisodeVI_magnet_on[14];
-    extern const char EpisodeVI_cannon_1[9];
-    extern const char EpisodeVI_cover_format[9];
-    extern const char EpisodeVI_cover_gizmo_format[10];
-    extern const char EpisodeVI_spinner_format[17];
-    extern const char EpisodeVI_doton03[10];
-    extern const char EpisodeVI_doton04[10];
-    extern const char EpisodeVI_doton05[10];
-    extern const char EpisodeVI_doton06[10];
-    extern const char EpisodeVI_doton07[10];
-    extern const char EpisodeVI_doton08[10];
-    extern const char EpisodeVI_doton09[10];
-    extern const char EpisodeVI_doton10[10];
-    extern const char EpisodeVI_doton11[10];
-    extern const char EpisodeVI_doton12[10];
     extern EMPEROR_FIGHT_PACKET *emperorfighta_netpacket;
     f32 DeathStar2BattleFire_GetSlowDownMul(GAMEOBJECT *);
     extern LEVELDATA *dat_0087b284;

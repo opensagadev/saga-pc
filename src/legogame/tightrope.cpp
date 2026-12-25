@@ -657,11 +657,10 @@ extern "C" {
         if (fraction > 1.0f) {
             fraction = 1.0f;
         }
-        amplitude = NuQFntHalfScale * NuTrigTable[(((i32)(fraction * 32768.0)) >> 1) & 0x7fff];
-        object->target_velocity.x += (qrand() * (1.0f / 65535.0f) - NuQFntHalfScale) * amplitude * NuTrigTable[rotation >> 1];
+        amplitude = 0.5 * NuTrigTable[(((i32)(fraction * 32768.0)) >> 1) & 0x7fff];
+        object->target_velocity.x += (qrand() * (1.0f / 65535.0f) - 0.5) * amplitude * NuTrigTable[rotation >> 1];
         object->target_velocity.y -= qrand() * (1.0f / 65535.0f) * amplitude;
-        object->target_velocity.z +=
-            (qrand() * (1.0f / 65535.0f) - NuQFntHalfScale) * amplitude * NuTrigTable[((rotation + 0x4000) >> 1) & 0x7fff];
+        object->target_velocity.z += (qrand() * (1.0f / 65535.0f) - 0.5) * amplitude * NuTrigTable[((rotation + 0x4000) >> 1) & 0x7fff];
         return object->player.context_animation != ACTION_JUMP && object->player.context_animation != ACTION_FALL;
     }
 }

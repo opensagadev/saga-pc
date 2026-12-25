@@ -140,10 +140,29 @@ class ProgressTests(unittest.TestCase):
             units.write_text("start,our_files\n0x401000,x/one.cpp:16\n0x403000,x/two.cpp:16\n")
             report.write_text(json.dumps({"functions": [
                 {"address": "0x00402010", "units": ["lib/ogg-vorbis/vorbis/info.c"]},
-                {"address": "0x00402000", "units": ["lib/ogg-vorbis/vorbis/info.c"]}]}))
+                {"address": "0x00402000", "units": ["lib/ogg-vorbis/vorbis/info.c"]}], "data": []}))
             keys = linkorder.source_keys(units, report)
         objects = [f"build/obj/{name}.obj" for name in ("x/two", "vendored/vorbis/info", "none", "x/one")]
         self.assertEqual(linkorder.ordered(objects, keys), [objects[3], objects[1], objects[0], objects[2]])
+
+    def test_a_unit_with_only_data_links_behind_the_owner_of_the_data_in_front(self):
+        def row(address, unit):
+            return {"address": hex(address), "units": [unit]}
+        data = [row(0x500000, "src/x/one.cpp"), row(0x500010, "src/x/table.c"), row(0x500020, "src/x/table.c"),
+                row(0x500030, "lib/libcmt.lib/00001:a.obj"), row(0x500040, "src/x/two.cpp"),
+                row(0x500050, "src/x/table.c"), row(0x500060, "src/x/spread.c"), row(0x500070, "src/x/one.cpp"),
+                row(0x500080, "src/x/spread.c")]
+        self.assertEqual(linkorder.data_neighbours(data, {"x/one": 0x401000, "x/two": 0x402000}), {"x/table": "x/one"})
+
+    def test_the_units_behind_the_runtime_library_form_the_static_library(self):
+        keys = {"x/game": 0x401000, "x/shader": 0x409000}
+        objects = [f"build/obj/{name}.obj" for name in ("x/shader", "x/other", "x/game")]
+        with patch.object(linkorder, "source_keys", return_value=keys), \
+                patch.object(linkorder, "runtime_start", return_value=0x408000):
+            for part, expected in (("--program", [objects[2], objects[1]]), ("--library", [objects[0]])):
+                with self.subTest(part=part), redirect_stdout(io.StringIO()) as output:
+                    linkorder.main([part, *objects])
+                    self.assertEqual(output.getvalue().split(), expected)
 
     def test_badge_line_and_summary_sentences(self):
         with tempfile.TemporaryDirectory() as temp, patch.object(match, "ROOT", Path(temp)):
@@ -491,14 +510,23 @@ class DataPaddingTests(unittest.TestCase):
         rows = [(0x402000, 5), (0x402008, 4), (0x40200c, 2), (0x402010, 4)]
         runs = match.data_padding_runs(rows, self.sections, 0x400000, self.reader({}))
         self.assertEqual(runs, [{"address": 0x402005, "size": 3}, {"address": 0x40200e, "size": 2}])
+        runs = match.data_padding_runs([(0x403200, 5), (0x403208, 4)], self.sections, 0x400000, self.reader({}))
+        self.assertEqual(runs, [{"address": 0x403205, "size": 3}])  # zero-fill storage has the same gaps
 
-    def test_nonzero_long_unbounded_or_zero_fill_storage_is_not_padding(self):
+    def test_a_longer_gap_needs_the_alignment_of_the_section_behind_it(self):
+        rows = [(0x402000, 4), (0x402010, 4)]
+        for alignments, expected in (({}, []), ({0x402010: 8}, []),
+                                     ({0x402010: 16}, [{"address": 0x402004, "size": 12}])):
+            with self.subTest(alignments=alignments):
+                self.assertEqual(match.data_padding_runs(rows, self.sections, 0x400000, self.reader({}),
+                                                         alignments), expected)
+
+    def test_nonzero_long_or_unbounded_storage_is_not_padding(self):
         cases = [
             ([(0x402000, 5), (0x402008, 4)], {0x402006: 1}),   # a nonzero byte in the gap
             ([(0x402000, 4), (0x402008, 4)], {}),              # four bytes: could be an object
             ([(0x402000, 5), (0x402007, 4)], {}),              # next start not aligned
             ([(0x402000, 5)], {}),                             # nothing follows
-            ([(0x403200, 5), (0x403208, 4)], {}),              # zero-fill storage, not file bytes
             ([(0x401000, 5), (0x401008, 4)], {}),              # code
         ]
         for rows, image in cases:
@@ -531,17 +559,18 @@ class DataPaddingTests(unittest.TestCase):
 class ReproducedDataTests(unittest.TestCase):
     def test_each_byte_counts_in_its_strongest_class(self):
         storage = {"file_backed_data": [(0x100, 0x140)], "zero_fill_data": [(0x140, 0x180)]}
-        classes = {"exact": [(0x100, 8)], "library": [(0x104, 12)], "different_padding": [(0x110, 4)],
+        classes = {"exact": [(0x100, 8)], "library": [(0x104, 12)], "linker": [(0x10c, 6)],
+                   "different_padding": [(0x110, 4)],
                    "different": [(0x114, 4)], "undefined": [(0x100, 0x20), (0x140, 0x10)],
                    "padding": [(0x120, 2)]}
         result = match.reproduced_data(storage, classes)
         self.assertEqual([result[f"reproduced_file_backed_data_{name}_bytes"] for name, _ in match.REPRODUCED_CLASSES],
-                         [8, 8, 4, 4, 8, 2, 30])
-        self.assertEqual(result["reproduced_file_backed_data_bytes"], 16)
-        # The 2 gap bytes are left out of the total: 16 of 62 scored bytes.
+                         [8, 8, 2, 2, 4, 8, 2, 30])
+        self.assertEqual(result["reproduced_file_backed_data_bytes"], 18)
+        # The 2 gap bytes are left out of the total: 18 of 62 scored bytes.
         self.assertEqual(result["reproduced_file_backed_data_gap_bytes"], 2)
         self.assertEqual(result["reproduced_file_backed_data_total_bytes"], 62)
-        self.assertAlmostEqual(result["reproduced_file_backed_data_percent"], 100 * 16 / 62)
+        self.assertAlmostEqual(result["reproduced_file_backed_data_percent"], 100 * 18 / 62)
         self.assertEqual(result["reproduced_zero_fill_data_undefined_bytes"], 16)
         self.assertEqual(result["reproduced_zero_fill_data_unidentified_bytes"], 48)
 
@@ -735,7 +764,8 @@ class InlinedInventoryTests(unittest.TestCase):
             for name, text in (import_definitions or {}).items():
                 (root / "tools/imports" / name).write_text(text)
             pe = SimpleNamespace(imports=lambda: [], import_thunk=lambda _: None,
-                                 read_va=lambda va, size: b"\xcc" * size, sections=[
+                                 read_va=lambda va, size: b"\xcc" * size,
+                                 read_data=lambda va, size: b"\xcc" * size, sections=[
                 {"name": ".text", "virtual_address": 0x1000, "virtual_size": 0x1000,
                  "raw_size": 0x1000, "characteristics": 0x20},
                 {"name": ".data", "virtual_address": 0x3000, "virtual_size": 0x1000,
@@ -756,21 +786,21 @@ class InlinedInventoryTests(unittest.TestCase):
 
     def test_import_definitions_are_hashed_as_report_inputs(self):
         definitions = {name + ".def": "LIBRARY " + name + ".dll\nEXPORTS\n"
-                       for name in ("d3dx9_35", "d3d9", "dsound", "dinput8", "xinput1_3")}
+                       for name in ("binkw32", "other")}
         result, _ = self.run_match([], import_definitions=definitions)
         for name, text in definitions.items():
             self.assertEqual(result["inputs"]["tools/imports/" + name], match.digest(text.encode()))
         self.assertIn("src/externals.h", result["inputs"])
 
     def test_import_export_change_updates_fingerprint_without_changing_match_results(self):
-        original = "LIBRARY d3dx9_35.dll\nEXPORTS\n"
-        revised = original + "    D3DXCompileShader@40\n"
-        before, _ = self.run_match([], import_definitions={"d3dx9_35.def": original})
-        after, _ = self.run_match([], import_definitions={"d3dx9_35.def": revised})
+        original = "LIBRARY binkw32.dll\nEXPORTS\n"
+        revised = original + "    _BinkOpen@8\n"
+        before, _ = self.run_match([], import_definitions={"binkw32.def": original})
+        after, _ = self.run_match([], import_definitions={"binkw32.def": revised})
         self.assertEqual(set(before["inputs"]), set(after["inputs"]))
         changed = {name for name in before["inputs"]
                    if before["inputs"][name] != after["inputs"][name]}
-        self.assertEqual(changed, {"tools/imports/d3dx9_35.def"})
+        self.assertEqual(changed, {"tools/imports/binkw32.def"})
         self.assertEqual({k: v for k, v in before.items() if k != "inputs"},
                          {k: v for k, v in after.items() if k != "inputs"})
 

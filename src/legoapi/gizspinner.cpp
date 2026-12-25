@@ -269,7 +269,7 @@ extern "C" i32 GizSpinner_Load(WORLDINFO *world_pointer, void *unused) {
                     object_count = EdFileReadChar();
                     for (object_index = 0; object_index < object_count; ++object_index) {
                         start_frame = 1.0f;
-                        end_frame = AIPositionUnset;
+                        end_frame = 1000000000.0f;
                         name_length = EdFileReadChar();
                         EdFileRead(special_name, name_length);
                         SpinnerFindSpecial(world, &special, special_name);
@@ -879,9 +879,9 @@ static void SpinnerResetEntry(GIZSPINNER_s *spinner, SpinnerProgressEntry *progr
     if (NuSpecialGetMtx(&spinner->special) != NULL) {
         spinner->ground_height = GameShadow(NULL, &NuSpecialGetMtx(&spinner->special)->translation, 5.0f, -1);
     } else {
-        spinner->ground_height = LevelConfigFarDistance;
+        spinner->ground_height = 2000000.0f;
     }
-    if ((f64)spinner->ground_height != GameObjectNearFloorNoFloorHeight && ShadowInfo() == 2) {
+    if ((f64)spinner->ground_height != 2000000.0 && ShadowInfo() == 2) {
         spinner->state_flags |= SPINNER_STATE_SHADOW;
     }
 }

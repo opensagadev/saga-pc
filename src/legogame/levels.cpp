@@ -1224,9 +1224,9 @@ extern "C" TEXTCRAWL TextCrawlLsw = {&TextCrawlChapterId, &TextCrawlVehicleBonus
 void LoadAreaCharacters(void) {
     static const char *crawl_music[] = {"Ep1_TextCrawl", "Ep2_TextCrawl", "Ep3_TextCrawl",
                                         "Ep4_TextCrawl", "Ep5_TextCrawl", "Ep6_TextCrawl"};
+    i32 skip_text_scroll = 0;
     i32 icon_stage = 0;
     i32 load_type = 2;
-    i32 skip_text_scroll = 0;
     i32 saved_override;
     i32 reload_same_area = 0;
     i32 fade_scene_active = 0;
@@ -2198,7 +2198,7 @@ extern "C" {
         "ds_esc_intro_2", "ds_1",          "helpmeobi", "lightening1", "plasma",      "screen",     "Dso_screen",  "anakinbows",
         "anakinkilling",  "anakinspod",    "boost1",    "boost2",      "boost3",      "boost4",     "gasganospod", "helpobi",
         "hologram1",      "hologramnoise", "play8",     "quidie",      "sebulbaspod", "sidius",     "crowd",       0};
-    char *debris_name[147] = {
+    char *debris_name[400] = {
         "BULLET_SPARK",   "SABER_RED",     "SABER_GREEN",   "SABER_BLUE",    "SABER_PURPLE", "EXPLD_1A",   "JS_THRUST",     "S1_THRUST",
         "COIN_BLUE",      "COIN_GOLD",     "COIN_SILVER",   "R2D2THRUSTER",  "R2Q5THRUSTER", "SPLASH",     "RIPPLE",        "HEART",
         "HEART_BIG",      "EXPLOSION",     "MINI_01",       "MINI_02",       "MINI_03",      "TER_SPARK",  "TER_SPARK2",    "EXPOL_02",

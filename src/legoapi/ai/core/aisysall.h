@@ -142,7 +142,7 @@ void AIScriptMissingConditionDiagnostic();
             (packet)->owner->field &= ~(mask);                                                                                             \
         }                                                                                                                                  \
         for (i = 0; i < (count); i++) {                                                                                                    \
-            if (NuStrICmp((params)[i], AIScriptFalse) == 0) {                                                                              \
+            if (NuStrICmp((params)[i], "false") == 0) {                                                                                    \
                 if (set_on_false) {                                                                                                        \
                     (packet)->owner->field |= (mask);                                                                                      \
                 } else {                                                                                                                   \

@@ -162,10 +162,8 @@ extern "C" {
     extern SoundVoiceManagerPC SoundVoiceManager;
     extern CRITICAL_SECTION SoundVoiceCriticalSection;
     extern i32 SoundVoiceVolumeOffset;
-    extern const char PCSoundOggExtensionText[5];
     extern const char *PCSoundOggExtension;
-    extern const IID PCSoundListenerIID;
-    extern const GUID PCSampleBufferAlgorithm;
+    extern const IID IID_IDirectSound3DListener;
     extern i32 PCSampleLoadEnabled;
     extern i32 PCSoundSampleLimit;
     extern i32 PCSoundStreamSerial;
@@ -177,7 +175,7 @@ extern "C" {
     void PCSoundPlayPositionedLoop(NUVEC *, i32, i32, i32, i32, f32, i32, f32, f32);
     void PCSoundPlayPositioned(NUVEC *, i32, i32, i32, i32, f32, i32, f32, f32, i32);
     void PCSoundPlayPositionedWrapper(NUVEC *, i32, i32, i32, i32, f32, i32, f32, f32);
-    extern const GUID SoundVoice3DBufferIID;
+    extern const GUID IID_IDirectSound3DBuffer;
 #ifdef __cplusplus
     void PCSoundAlreadyPlayingHook(...);
     void PCSoundFailure(...);
@@ -217,7 +215,7 @@ struct nusound_filename_info_s;
 #endif
 #ifdef __cplusplus
 
-extern "C" const IID PCSoundBuffer8IID;
+extern "C" const IID IID_IDirectSoundBuffer8;
 extern "C" DWORD __stdcall PCSoundStreamWorker(void *);
 #endif
 #ifdef __cplusplus

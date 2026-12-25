@@ -1,0 +1,74 @@
+// The game's resources. The icon and the Games Explorer files (saga.ico, gdf_*.xml, thumbnail.png) are taken
+// from the original executable at build time (tools/resources.py).
+#include <winresrc.h>
+
+#pragma code_page(1252)
+
+LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_UK
+
+101 ICON "saga.ico"
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION 1,0,0,0
+ PRODUCTVERSION 1,0,0,0
+ FILEFLAGSMASK 0x17L
+ FILEFLAGS 0x0L
+ FILEOS VOS__WINDOWS32
+ FILETYPE VFT_APP
+ FILESUBTYPE VFT2_UNKNOWN
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "080904b0"
+        BEGIN
+            VALUE "CompanyName", "Traveller's Tales (UK) Ltd"
+            VALUE "FileDescription", "LEGO\xAE Star Wars\x99 Saga Main Executable"
+            VALUE "FileVersion", "1.0.0.0"
+            VALUE "InternalName", "LEGO\xAE Star Wars\x99 Saga"
+            VALUE "LegalCopyright", "Copyright (C) 2007"
+            VALUE "OriginalFilename", "LEGOStarWarsSaga.exe"
+            VALUE "ProductName", "LEGO\xAE Star Wars\x99 Saga"
+            VALUE "ProductVersion", "1.0.0.0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x809, 1200
+    END
+END
+
+LANGUAGE LANG_ITALIAN, SUBLANG_DEFAULT
+
+101 ICON "saga.ico"
+__GDF_XML DATA "gdf_italian.xml"
+__GDF_THUMBNAIL DATA "thumbnail.png"
+
+LANGUAGE LANG_FRENCH, SUBLANG_DEFAULT
+
+101 ICON "saga.ico"
+__GDF_XML DATA "gdf_french.xml"
+__GDF_THUMBNAIL DATA "thumbnail.png"
+
+LANGUAGE LANG_GERMAN, SUBLANG_DEFAULT
+
+101 ICON "saga.ico"
+__GDF_XML DATA "gdf_german.xml"
+__GDF_THUMBNAIL DATA "thumbnail.png"
+
+LANGUAGE LANG_SPANISH, SUBLANG_DEFAULT
+
+101 ICON "saga.ico"
+__GDF_XML DATA "gdf_spanish.xml"
+__GDF_THUMBNAIL DATA "thumbnail.png"
+
+LANGUAGE LANG_DANISH, SUBLANG_DEFAULT
+
+101 ICON "saga.ico"
+__GDF_XML DATA "gdf_danish.xml"
+__GDF_THUMBNAIL DATA "thumbnail.png"
+
+LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
+
+101 ICON "saga.ico"
+__GDF_XML DATA "gdf_english.xml"
+__GDF_THUMBNAIL DATA "thumbnail.png"

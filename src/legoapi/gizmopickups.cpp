@@ -132,6 +132,7 @@ i32 gizmopickup_typeid = -1;
 f32 COINMSGTIME = 1.0f;
 f32 COINMAGNETSCALE = 3.0f;
 static PICKUP_TYPE_SYSTEM *GizmoPickupSys = &GizmoPickupSys_Game;
+extern "C" u8 dat_008033c4[8] = {0x00, 0x63, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00};
 
 void GizmoPickups_InitSys(PICKUP_TYPE_SYSTEM *system) {
     GizmoPickupSys = system;
@@ -238,7 +239,7 @@ static void GizmoPickups_DrawList(WORLDINFO *world, GIZMOPICKUP *pickup, i32 cou
                 EnableShadowMapRendering(0);
             }
         }
-        if (VehicleArea == 0 && (f64)pickup->floor != GameObjectNearFloorNoFloorHeight && distance_squared < shadow_distance_squared) {
+        if (VehicleArea == 0 && (f64)pickup->floor != 2000000.0 && distance_squared < shadow_distance_squared) {
             shadow_position.x = pickup->position.x;
             shadow_position.y = pickup->floor + 0.005f;
             shadow_position.z = pickup->position.z;
@@ -481,9 +482,9 @@ static void GizmoPickups_Reset(WORLDINFO *world, GIZMOPICKUP *pickup) {
     NewTerrPlatformsOff();
     floor = GameShadow(NULL, &pickup->position, 5.0f, -1);
     pickup->floor = floor;
-    if ((f64)pickup->floor != GameObjectNearFloorNoFloorHeight) {
+    if ((f64)pickup->floor != 2000000.0) {
         if (pickup->floor >= pickup->position.y) {
-            pickup->floor = LevelConfigFarDistance;
+            pickup->floor = 2000000.0f;
         } else {
             FindAnglesZX(&ShadNorm, &pickup->shadow_x, &pickup->shadow_z);
         }

@@ -503,6 +503,7 @@ extern "C" void MenuSetPulsateSpeed(f32 speed) {
 
 f32 MenuTopY = 0.8f;
 f32 MENUBOTY = -0.75f;
+extern "C" f32 dat_00800978[2] = {-0.8f, 0.8f};
 
 extern "C" void MenuSetTopBottom(f32 top, f32 bottom) {
     MenuTopY = top;
@@ -1044,6 +1045,7 @@ static i32 lastslot = 0;
 static i32 slideleft = 0;
 static i32 slideright = 0;
 i32 memcard_slot = 0;
+extern "C" i32 dat_00921de4[2] = {0};
 i32 memcard_cardchanged = 0;
 i32 memcard_slotsused = 0;
 i32 SAVESIZE = 50;
@@ -1891,6 +1893,7 @@ f32 memcard_autosavepredelay = 0;
 f32 memcard_autosavepostdelay = 0;
 i32 memcard_autosaveinprogress = 0;
 i32 memcard_justformatted = 0;
+extern "C" i32 dat_00921e3c[3] = {0};
 f32 memcard_createmessage_delay = 0.0f;
 f32 memcard_createresult_delay = 0.0f;
 f32 memcard_message_delay = 0.0f;
@@ -2722,16 +2725,20 @@ extern "C" {
         i32 box_height;
         i32 screen_x;
         i32 screen_y;
+        f64 center_x;
+        f64 center_y;
         if (MessageMtlInit == 0) {
             MessageBoxInitMtl();
         }
         if (!NuRndrBeginScene(1)) {
             return;
         }
-        box_width = width * 10240.0 * NuQFntHalfScale;
-        box_height = height * 3584.0 * NuQFntHalfScale;
-        screen_x = -(box_width / 2) - (i32)((x + 1.0f) * NuQFntHalfScale * -10240.0);
-        screen_y = -(box_height / 2) - (i32)((y + 1.0f) * NuQFntHalfScale * -3584.0);
+        box_width = width * 10240.0 * 0.5;
+        box_height = height * 3584.0 * 0.5;
+        center_x = (x + 1.0f) * 0.5;
+        center_y = (y + 1.0f) * 0.5;
+        screen_x = -(box_width / 2) - (i32)(center_x * -10240.0);
+        screen_y = -(box_height / 2) - (i32)(center_y * -3584.0);
         NuRndrRect2di(screen_x, screen_y, box_width, box_height, 0x80808080, MessageMtl);
         DRAW_MESSAGE_EDGE(screen_x - 30, screen_y, 60, box_height, 0.0f, 0.0f, 0.0f, 1.0f, 0x808080, 0x80808080, 0x808080, 0x80808080);
         DRAW_MESSAGE_EDGE(screen_x + box_width, screen_y, 60, box_height, 1.0f, 0.0f, 1.0f, 1.0f, 0x80808080, 0x808080, 0x80808080,
@@ -3566,6 +3573,7 @@ extern "C" void MenuDrawLowerText(char *text, u32 red, u32 green, u32 blue) {
 i32 menu_flash = 0;
 i32 dme_rgb = 0;
 i32 dme_align = 0;
+extern "C" i32 dat_00921dd8[2] = {0};
 u8 dme_b = 0;
 u8 dme_r = 0;
 u8 dme_g = 0;

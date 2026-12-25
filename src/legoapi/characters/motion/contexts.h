@@ -12,8 +12,6 @@ extern "C" {
     extern i32 LEGOCONTEXT_WEAPONOUT;
     extern i32 LEGOCONTEXT_PUNCH;
     extern i32 LEGOCONTEXT_LAND_JUMP;
-    extern const f32 PlayerPanelVariantOneX;
-    extern const f32 PlayerPanelVariantOneZ;
     extern i32 LEGOCONTEXT_COMBO;
     extern i32 LEGOCONTEXT_PUSHSPINNER;
     extern i32 LEGOCONTEXT_DOOMED;

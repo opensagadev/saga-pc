@@ -43,7 +43,6 @@ extern "C" {
     void MoveSplinePosition(SPLINEPOS *position, f32 distance);
     void GetNearestSplinePos(NUVEC *origin, SPLINEPOS *result, struct nugspline_s *spline, i32 looping, i16 first_point, i16 last_point);
     void InitSplinePosition(SPLINEPOS *position, struct nugspline_s *spline, f32 distance, i32 looping);
-    extern const char EditorSplineFileCheckText[13];
     void GameAntiNodeData_Init(void *, struct nuhspecial_s *);
     void GameAntiNodeData_Read(void *);
     struct nugspline_s *edSpline_SplineFind(struct NUGSCN_s *, char *);

@@ -233,11 +233,11 @@ static i16 MovementArcSine(f32 sin) {
 
     base_angle = upper_half * sign + sign;
 
-    return (NEG_3_OVER_40 * POW2(upper_half * sign * reduced) * POW3(upper_half * sign * reduced) +
+    return ((f64)(NEG_3_OVER_40 * POW2(upper_half * sign * reduced) * POW3(upper_half * sign * reduced)) +
             (base_angle * 0.785398f + (-1.0f * (upper_half * sign * reduced)) +
-             NEG_1_OVER_6 * (upper_half * sign * reduced) * POW2(upper_half * sign * reduced)) +
-            NEG_5_OVER_112 * POW3(upper_half * sign * reduced) * POW4(upper_half * sign * reduced) +
-            NEG_35_OVER_1152 * POW4(upper_half * sign * reduced) * POW5(upper_half * sign * reduced)) *
+             (f64)(NEG_1_OVER_6 * (upper_half * sign * reduced) * POW2(upper_half * sign * reduced))) +
+            (f64)(NEG_5_OVER_112 * POW3(upper_half * sign * reduced) * POW4(upper_half * sign * reduced)) +
+            (f64)(NEG_35_OVER_1152 * POW4(upper_half * sign * reduced) * POW5(upper_half * sign * reduced))) *
            10430.4f;
 }
 
@@ -392,8 +392,6 @@ static i32 IsAFallAnim(i32 animation) {
     return animation == ACTION_EXTRA_FALL;
 }
 
-const f64 VehicleTurnPhaseScale = 65536.0;
-
 f32 VehicleTurnOrLoopOffset(GAMEOBJECT *object) {
     f32 phase;
     f32 sine;
@@ -401,14 +399,14 @@ f32 VehicleTurnOrLoopOffset(GAMEOBJECT *object) {
 
     if (object->player.character_context == CHARACTER_CONTEXT_TURN) {
         phase = 1.0f - object->player.context_timer / object->player.context_duration;
-        sine = 1.0f - NuTrigTable[((i32)(phase * VehicleTurnPhaseScale + VehicleTurnPhaseOffset) >> 1) & 0x7fff];
-        half = sine * NuQFntHalfScale;
-        return half * object->character_data->game_character->text_height * NuQFntHalfScale;
+        sine = 1.0f - NuTrigTable[((i32)(phase * 65536.0 + 16384.0) >> 1) & 0x7fff];
+        half = sine * 0.5;
+        return half * object->character_data->game_character->text_height * 0.5;
     }
     if (object->player.character_context == CHARACTER_CONTEXT_LOOP) {
         phase = 1.0f - object->player.context_timer / object->player.context_duration;
-        sine = 1.0f - NuTrigTable[((i32)(phase * VehicleTurnPhaseScale + VehicleTurnPhaseOffset) >> 1) & 0x7fff];
-        half = sine * NuQFntHalfScale;
+        sine = 1.0f - NuTrigTable[((i32)(phase * 65536.0 + 16384.0) >> 1) & 0x7fff];
+        half = sine * 0.5;
         return half * object->character_data->game_character->text_height;
     }
     if (object->player.character_context == CHARACTER_CONTEXT_BARREL_ROLL && (object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 &&
@@ -428,8 +426,8 @@ f32 GetHoverPosY(GAMEOBJECT *object) {
         offset = VehicleTurnOrLoopOffset(object);
         if (object->ground_layer != 7 && object->ground_layer != 0x10) {
             height = object->floor_height;
-            if (height != GameObjectNearFloorNoFloorHeight) {
-                if (object->water_height != GameObjectNearFloorNoFloorHeight && object->water_height > height) {
+            if (height != 2000000.0) {
+                if (object->water_height != 2000000.0 && object->water_height > height) {
                     height = object->water_height;
                 }
                 if (WORLD->current_level->hover_height != 0.0f) {
@@ -437,11 +435,11 @@ f32 GetHoverPosY(GAMEOBJECT *object) {
                 }
                 return height + object->character_data->game_character->hover_height + offset;
             }
-            return LevelConfigFarDistance;
+            return 2000000.0f;
         }
         return object->water_height + offset;
     }
-    return LevelConfigFarDistance;
+    return 2000000.0f;
 }
 
 f32 GetVehicleHoverHeight(GAMEOBJECT *object, f32 *separation_offset) {
@@ -455,14 +453,14 @@ f32 GetVehicleHoverHeight(GAMEOBJECT *object, f32 *separation_offset) {
     f32 adjusted_height;
     i32 separate;
 
-    if (object->hover_height_override != MoveSplineRunSpeedSentinel) {
+    if (object->hover_height_override != 1000000000.0) {
         height = object->hover_height_override;
     } else if (WORLD->current_level->hover_height != 0.0f) {
         height = WORLD->current_level->hover_height;
     } else {
         height = object->character_data->game_character->hover_height;
         if (object->id == id_SPEEDERBIKE && WORLD->current_level == SPEEDERCHASEA_LDATA && disable_narrow_socks != 0) {
-            height = (f32)(height * NuQFntHalfScale);
+            height = (f32)(height * 0.5);
         }
     }
 
@@ -485,7 +483,7 @@ f32 GetVehicleHoverHeight(GAMEOBJECT *object, f32 *separation_offset) {
     if (separate) {
         offset = (f32)((Player[1]->bounds_half_height + Player[0]->bounds_half_height) * 0.6000000238418579);
         combined_radius = Player[1]->bounds_radius + Player[0]->bounds_radius;
-        outer_distance = (f32)(NuTimeBarColumnStep * combined_radius);
+        outer_distance = (f32)(3.0 * combined_radius);
         combined_radius = combined_radius * combined_radius;
         outer_distance = outer_distance * outer_distance;
         distance = NuVecXZDistSqr(&Player[0]->position, &Player[1]->position, NULL);
@@ -847,16 +845,16 @@ i32 FaceOpponent(GAMEOBJECT *object, NUVEC *position) {
 
 /* Kept with MovePlayer_DIRECTIONAL. */
 static f32 MovementWalkingSpeedPC(GAMEOBJECT *object, f32 scale) {
-    f32 speed = (object->character_data->game_character->run_speed * scale) / NuTimeBarColumnStep;
+    f32 speed = (object->character_data->game_character->run_speed * scale) / 3.0;
     if (object->player.pad->input_magnitude <=
-        (object->character_data->game_character->tiptoe_speed + object->character_data->game_character->walk_speed) * NuQFntHalfScale) {
+        (object->character_data->game_character->tiptoe_speed + object->character_data->game_character->walk_speed) * 0.5) {
         return speed;
     }
     if (object->player.pad->input_magnitude <=
-        (object->character_data->game_character->walk_speed + object->character_data->game_character->run_speed) * NuQFntHalfScale) {
+        (object->character_data->game_character->walk_speed + object->character_data->game_character->run_speed) * 0.5) {
         speed += speed;
     } else {
-        speed *= NuTimeBarColumnStep;
+        speed *= 3.0;
     }
     return speed;
 }
@@ -4763,7 +4761,7 @@ static void ForcePushCode(GAMEOBJECT *object, i32 held) {
             f32 duration;
             i32 throw_target;
             if (target != NULL) {
-                NewRumble(target->player.pad->bound_pad, (f64)qrand() * PlayerRandomScale * 0.4f, 0);
+                NewRumble(target->player.pad->bound_pad, (f64)qrand() * (1.0f / 65535.0f) * 0.4f, 0);
                 if (((object->player.flags_e20 >> 8) & 1) != 0) {
                     DrawLightningBolts(object, target, 1);
                 }
@@ -4776,7 +4774,7 @@ static void ForcePushCode(GAMEOBJECT *object, i32 held) {
                 CurrentAnim(&target->anim_packet) == target->player.context_animation) {
                 object->player.context_timer = FRAMETIME + object->player.context_timer;
             }
-            NewRumble(object->player.pad->bound_pad, (f64)qrand() * PlayerRandomScale * 0.4f, 0);
+            NewRumble(object->player.pad->bound_pad, (f64)qrand() * (1.0f / 65535.0f) * 0.4f, 0);
             if ((object->player.flags_e20 & APIOBJECT_FORCE_TAKE_OVER) != 0) {
                 duration = ForcePushMindTrickDuration;
             } else if ((object->player.flags_e20 & APIOBJECT_FORCE_CHOKE) != 0 ||
@@ -5286,7 +5284,7 @@ i32 ForcePushed_SetTargetMom(GAMEOBJECT *object, f32 *seek_rate) {
                 target.y = source->player.external_force.y - object->character_bottom * object->origin_scale;
                 target.z = source->player.external_force.z;
                 distance_squared = NuVecDistSqr(&target, &object->position, &direction);
-                if (!(ForcePushApproachInnerSquare > distance_squared)) {
+                if (!(distance_squared < 0.1f * 0.1f)) {
                     if (distance_squared < 0.2f * 0.2f) {
                         distance_squared = (f32)(((f64)NuFsqrt(distance_squared) - (f64)0.1f) / (f64)0.1f);
                     } else {
@@ -8253,6 +8251,7 @@ i32 Shop_UpdateHint(HINT *hint) {
 
 static f32 ApplyGravityContext22HoverHeight = 0.2f;
 static f32 ApplyGravityContext42HoverHeight = 0.2f;
+extern "C" f32 dat_007fc00c = 20.0f;
 i32 TwistSockRotationModeA = 3;
 i32 TwistSockRotationModeB = 5;
 i32 TwistYawLeanDegrees = 15;
@@ -8658,10 +8657,8 @@ i32 objopponent_ignoreaiopponent = 0;
 i32 ForcePush_Waft = 0;
 i32 ForcePush_SuperPush = 0;
 i32 ForcePush_SuperMindTrick = 0;
+extern "C" i32 dat_0087b930 = 0;
 i32 VehicleGunshipAngleBPlayer2 = 0;
-
-const f64 ApplyGravityVelocityFactor = 0.3330000042915344;
-const f64 ApplyGravityFrameScale = 180.0;
 
 void ApplyGravity(GAMEOBJECT *object, f32 *gravity, f32 hover_height, f32 seek_rate, f32 *ground_height) {
     CHARACTERDATA *character;
@@ -8750,8 +8747,7 @@ void ApplyGravity(GAMEOBJECT *object, f32 *gravity, f32 hover_height, f32 seek_r
             seek_rate = 8.0f;
         }
     } else if (object->player.character_context == CHARACTER_CONTEXT_BALLOONING && object->player.context_hover_target_y != 1.0e9) {
-        target_velocity =
-            (object->position.y - object->player.context_hover_target_y) * character->game_character->gravity * ApplyGravityVelocityFactor;
+        target_velocity = (object->position.y - object->player.context_hover_target_y) * character->game_character->gravity * 0.333f;
         object->velocity.y = SeekValF(object->velocity.y, target_velocity, 8.0f);
         return;
     }
@@ -8795,8 +8791,7 @@ void ApplyGravity(GAMEOBJECT *object, f32 *gravity, f32 hover_height, f32 seek_r
             }
             if (hover_mode == 2) {
                 object->player.terrain_origin_floor_offset = 0.0f;
-                target_velocity = (object->position.y - object->player.fall_hover_height) * character->game_character->gravity *
-                                  ApplyGravityVelocityFactor;
+                target_velocity = (object->position.y - object->player.fall_hover_height) * character->game_character->gravity * 0.333f;
                 object->velocity.y = SeekValF(object->velocity.y, target_velocity, seek_rate);
                 return;
             }
@@ -8809,12 +8804,12 @@ void ApplyGravity(GAMEOBJECT *object, f32 *gravity, f32 hover_height, f32 seek_r
                     target_velocity = object->hover_height_override + target_velocity;
                 }
                 target_velocity += VehicleTurnOrLoopOffset(object);
-                if (object->model_draw_result != 0 || ApplyGravityMinimumFrameTime > FRAMETIME) {
-                    target_velocity = (object->collision_position.y - target_velocity) * object->character_data->game_character->gravity *
-                                      ApplyGravityVelocityFactor;
+                if (object->model_draw_result != 0 || FRAMETIME < 1.0f / 60.0f) {
+                    target_velocity =
+                        (object->collision_position.y - target_velocity) * object->character_data->game_character->gravity * 0.333f;
                 } else {
                     target_velocity = ((object->collision_position.y - target_velocity) * object->character_data->game_character->gravity) /
-                                      (FRAMETIME * ApplyGravityFrameScale);
+                                      (FRAMETIME * 180.0);
                 }
                 object->velocity.y = SeekValF(object->velocity.y, target_velocity, seek_rate);
                 return;
@@ -8841,10 +8836,10 @@ void ApplyGravity(GAMEOBJECT *object, f32 *gravity, f32 hover_height, f32 seek_r
                 !(GamePlayTimer.time_elapsed >= 1.0f) || !((f32)(hover_height * 5.0) + floor_height < origin_height)) {
                 object->player.terrain_origin_floor_offset = hover_height;
                 pull = PODSPRINT_ADATA != NULL && WORLD->area == PODSPRINT_ADATA ? PODSPRINT_GRAVITY : character->game_character->gravity;
-                if (object->model_draw_result != 0 || ApplyGravityMinimumFrameTime > FRAMETIME) {
-                    target_velocity = (origin_height - (floor_height + hover_height)) * pull * ApplyGravityVelocityFactor;
+                if (object->model_draw_result != 0 || FRAMETIME < 1.0f / 60.0f) {
+                    target_velocity = (origin_height - (floor_height + hover_height)) * pull * 0.333f;
                 } else {
-                    target_velocity = ((origin_height - (floor_height + hover_height)) * pull) / (FRAMETIME * ApplyGravityFrameScale);
+                    target_velocity = ((origin_height - (floor_height + hover_height)) * pull) / (FRAMETIME * 180.0);
                 }
                 object->velocity.y = SeekValF(object->velocity.y, target_velocity, seek_rate);
                 return;
@@ -8973,6 +8968,7 @@ f32 testlaser_sizew = 0.02f;
 f32 testlaser_sizel = 0.1f;
 f32 testlaser_sizewab = 0.01f;
 f32 testlaser_endw = 0.1f;
+extern "C" f32 dat_007fb074 = 0.85f;
 static f32 PlayerFloatHeightFraction = 0.625f;
 static f32 PlayerSecondBackwardMomentumScale = 1.2f;
 static f32 VEHICLE_WATER_SPEED_MUL = 0.7f;
@@ -10472,6 +10468,7 @@ i32 MovePlayer_TWIST(GAMEOBJECT *object) {
     i32 roll_lean;
     i32 sock;
     f32 speed;
+    f32 spin = 0.0f;
     f32 scale;
     if (object->player_index == -1) {
         return 0;
@@ -10522,7 +10519,7 @@ i32 MovePlayer_TWIST(GAMEOBJECT *object) {
         ForceAlongSock(object);
         SeekVec(&object->velocity, &object->velocity, &object->target_velocity, object->character_data->game_character->velocity_seek_rate);
     }
-    scale = 1.0f - ActionSnapWeightedRandomZero;
+    scale = 1.0f - spin;
     if (scale < 0.0f) {
         scale = 0.0f;
     }
@@ -12008,6 +12005,7 @@ static f32 DefaultMotionSpiderNearSpeed = -0.4f;
 static f32 DefaultMotionSpiderRange = 1.0f;
 f32 VehicleZamSmokeRate = 10.0f;
 f32 speeder_offset_speed = 2.0f;
+extern "C" u8 dat_007fc158[4] = {0x00, 0x00, 0x20, 0x41};
 f32 speeder_smoke_rate = 5.0f;
 f32 VehicleGunshipHoverBase = 2.0f;
 f32 VehicleGunshipHoverOther = 1.25f;
@@ -12301,7 +12299,7 @@ gravity_done:
         object->joint_overrides[0].joint_index = 0;
         object->joint_overrides[0].flags = 1;
         object->joint_overrides[0].rotation.y =
-            (f32)(-(f64)RotDiff(object->previous_movement_angle, object->movement_angle) * PCAtan2RadianScale / (6.0 * (f64)FRAMETIME));
+            (f32)(-(RotDiff(object->previous_movement_angle, object->movement_angle) * 9.58738019107841e-05) / (6.0 * (f64)FRAMETIME));
         object->joint_overrides[0].rotation.z = 0.0f;
         object->joint_overrides[1] = object->joint_overrides[0];
         object->joint_overrides[1].joint_index = 1;

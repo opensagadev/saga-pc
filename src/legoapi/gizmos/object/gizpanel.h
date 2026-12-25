@@ -85,9 +85,6 @@ extern "C" {
 #endif
     extern u32 LswForceUsedHintFlags;
     i32 GizPanel_UpdateHint(HINT *);
-    extern const char EpisodeVI_shot_format[9];
-    extern const char EpisodeVI_shot_a_format[10];
-    extern const char EpisodeVI_panel2[7];
     extern i32 gizpanel_gizmotype_id;
     void GizPanel_GetAbsTargetPos(void *, NUVEC *, i32);
     void GizPanel_Activate(void *gizmo, i32 active);

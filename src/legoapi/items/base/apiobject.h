@@ -132,7 +132,6 @@ extern "C" {
     void *LoadAnim(char *path, i32 clip, VARIPTR *buffer, VARIPTR end);
     void APIObjectDestroyAll(APIOBJECTSYS *system);
     extern void (*APIObjPlaySfxByIdFn)(i32, NUVEC *);
-    extern const char WorldGrassFormat[7];
     void PCCharacterSystemExistingNoOp();
     void SetAPIObjPlaySfxByIdFn(void (*)(i32, NUVEC *));
     void APIDumpCharacterModels(i32 mode);

@@ -9,7 +9,7 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-    extern NUDATHDR *StartupDatList[7];
+    extern NUDATHDR *StartupDatList[10];
     extern i32 StartupDatCount;
 #ifdef __cplusplus
 }

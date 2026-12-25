@@ -658,11 +658,11 @@ extern "C" void InitGameBeforeConfig(void) {
         DEFAULTFRAMETIME = 0.02f;
     } else {
         NuStrCpy(SaveProductCode, "BASLUS-21409");
-        DEFAULTFRAMETIME = ApplyGravityMinimumFrameTime;
+        DEFAULTFRAMETIME = 0.016666668f;
     }
     FRAMETIME = DEFAULTFRAMETIME;
     DEFAULTFPS = 1.0f / DEFAULTFRAMETIME;
-    DEFAULTFRAMETIME = ApplyGravityMinimumFrameTime;
+    DEFAULTFRAMETIME = 0.016666668f;
     MAXFRAMETIME = 0.1f;
     SaveSystemInitialise(6, MakeSaveHash, &Game, sizeof(Game), 1, DrawAutoSaveIcon);
     Game_OptionsSave = &Game.options_save;
@@ -1698,7 +1698,7 @@ extern "C" {
     AREA_DATA *BONUSKASHYYYK_ADATA = 0;
     AREA_DATA *JIMTEST_ADATA = 0;
     LEVELDATA *DEATHSTARRESCUEE_LDATA = 0;
-    char SaveProductCode[12] = {0};
+    char SaveProductCode[16] = {0};
 
     i32 POINTS_PER_CHARACTER = 0;
     i32 POINTS_PER_SUPERSTORY = 0;

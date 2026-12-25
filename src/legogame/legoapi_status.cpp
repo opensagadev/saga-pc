@@ -1068,6 +1068,7 @@ void DrawStatusMiniKit(f32 x, f32 y, f32 z, f32 scale, f32 collected_scale, i32 
 
 extern "C" {
     PART_LIGHTING_DATA StatusMiniKitPartLighting = {0};
+    extern "C" u8 dat_0087a2d4[0x78] = {0};
 }
 
 void AddStatusMiniKitParts(void) {

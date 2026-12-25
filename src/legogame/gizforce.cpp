@@ -95,9 +95,6 @@ extern "C" void GizforceNuError(void) {
 SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
-const f32 PlayerBuildItNegativeLimit = -1000000000.0f;
-const f64 PlayerSlideSpeed = 1.2000000476837158;
-
 void GizForce_ResetLOS(GAMEOBJECT *object) {
     if (object->player.gizforce_los_info != NULL) {
         memset(object->player.gizforce_los_info, 0, sizeof(*object->player.gizforce_los_info));
@@ -1556,8 +1553,8 @@ extern "C" void GizForces_Update(void *world_pointer, void *system_pointer, f32 
                     NuVecAdd(&position, &force->position, &force->effect_position);
                     NuVecRotateX(&direction, &v010, force->pickup_rotation_x);
                     NuVecRotateY(&direction, &direction, force->pickup_rotation_y);
-                    AddPickups(force->pickup_count, hearts, 0, 0, &position, &direction, 2.0f, -1, force->activation_radius,
-                               LevelConfigFarDistance, NULL, 1, 0);
+                    AddPickups(force->pickup_count, hearts, 0, 0, &position, &direction, 2.0f, -1, force->activation_radius, 2000000.0f,
+                               NULL, 1, 0);
                     force->runtime_flags |= GIZFORCE_REWARD_RELEASED;
                 }
                 force->runtime_flags |= GIZFORCE_COMPLETION_RELEASED;

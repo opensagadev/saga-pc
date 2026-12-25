@@ -33,8 +33,10 @@
 SAGA_DEFINE_VUVEC_SET()
 
 u32 nudlist_field_fe4 = 0;
+extern "C" i32 dat_00973fe8 = 0;
 i32 DisplaySceneRenderDisabled = 0;
 i32 noscenespecials = 0;
+extern "C" i32 dat_00973ff4[2] = {0};
 i32 PCShadowPacketSequence = 0;
 f32 PCShadowNearValue = 0;
 f32 PCShadowFarValue = 0;

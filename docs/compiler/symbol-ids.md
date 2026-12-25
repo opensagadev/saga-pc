@@ -6,7 +6,9 @@ among them the **address** of every global or function used more than once. They
 address in bucket `symbol id & 63`. Candidates are numbered in bucket order, and the numbers break
 every full tie. The symbol id is one counter per translation unit: a global, function, string
 literal, float constant or static local gets the next id when the unit first uses or defines it.
-Prototypes, unused declarations and macros create no symbol. A new `typedef struct` in a shared header
+Prototypes and macros create no symbol. An unused `extern` of a variable does take a number: when the
+declarations that nothing defined or used left the shared headers, `SubItemMenu`, `NuRndrParticleGroup` and
+`FixUpLevels` became exact again and `BoulderSpawn` stopped. A new `typedef struct` in a shared header
 is not neutral: one added four-byte struct typedef in `numtl.h`, used nowhere, flipped
 `BlockadeRunnerDEjectCreature`, while added comment lines did not.
 
@@ -27,7 +29,8 @@ identical code.
 `SubItemMenu` loads `0.0f` and `1.0f` after `SelectSubItem()` in the original's order only for a run of about ten
 numbers in 64, and one unused `extern` less in `levels.h` was enough to leave it. No local order inside the
 function changes it. The original has 144 bytes between the globals of `shop.cpp` that no code reads: they stand in the
-unit as marked filler, split into as many variables as the function needs.
+unit as marked filler, split into as many variables as the function needs. When other data of the unit moves in or out, the number of
+pieces changes with it.
 
 ## The fragile list
 
@@ -62,10 +65,8 @@ initialised at the top (as its sibling `SubItemMenu` has them), which gives `ite
 `normal_push`. A pointer local that only holds the address of a static array
 (`list = DrawList;`) is substituted away but still shifts the numbers: `Hub_DrawFreePlaySelect` reloaded `0.0f` last
 in its icon loop until the array became a `static` array inside the function, indexed directly.
-`NuRndrParticleGroup` has only parameters in the affected positions: it needs the id of
-`NuDebrisVertexData` in bucket 49 to 62, which nothing inside the function decides.
 
-`normal_push`. `NuRndrParticleGroup` has only parameters in the affected positions: it needs the id of
+`NuRndrParticleGroup` has only parameters in the affected positions: it needs the id of
 `NuDebrisVertexData` in bucket 49 to 62, which nothing inside the function decides. What was missing were
 globals of the unit in front of it: data that no recovered code reads, but that lies between this unit's
 globals in the original, had been kept in `src/unreferenced_data.c`. Defined in the unit, it makes the

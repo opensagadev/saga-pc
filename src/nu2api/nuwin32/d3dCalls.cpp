@@ -559,6 +559,7 @@ extern "C" {
     u32 CpuHasPat = 0;
     u32 CpuHasMmx = 0;
     u32 CpuInitialized = 0;
+    extern "C" i32 dat_0297c194 = 0;
 }
 
 /* Detects the CPU with a hand-written inline assembly block; the shifts by
@@ -998,6 +999,7 @@ extern "C" u32 CpuGetUnsetFeature2(void) {
 
 extern "C" {
     u32 CpuUnsetFeature3 = 0;
+    extern "C" u8 dat_0297c170[0x20] = {0};
 }
 
 extern "C" u32 CpuGetUnsetFeature3(void) {

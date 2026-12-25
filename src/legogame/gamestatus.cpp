@@ -198,6 +198,7 @@ void TrueHero_LSW_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elap
 
 f32 StatusCoinsTitleScale = 0.5f;
 f32 StatusCoinsTitleY = 0.5f;
+extern "C" i32 dat_007fa4c4 = -1;
 f32 StatusTrueHeroBarScale = 1.75f;
 f32 StatusTrueHeroBarY = 0.7f;
 f32 StatusTrueHeroTextScale = 0.8f;
@@ -297,6 +298,7 @@ void MiniKit_LSW_Skip(STATUS_STAGE_s *stage, STATUSPACKET_s *packet) {
 }
 
 f32 slideseek = 0.0f;
+extern "C" u8 dat_0087a1d0[0x20] = {0};
 f32 iconalphaoverride = 0;
 f32 jibberlen = 0.1f;
 static f32 StatusMiniKitPieceDuration = 0.4f;

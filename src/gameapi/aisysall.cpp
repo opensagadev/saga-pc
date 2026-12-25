@@ -82,11 +82,7 @@ extern void (*AiEditorMovePlayersCallback)(NUVEC *);
 
 extern i32 ai_onlyusepackfile;
 
-const char AIScriptFalse[6] = "false";
-const char NoText[3] = "No";
-const char YesText[4] = "Yes";
 static const u32 iAISysPathColoursG[5] = {0xffff0000, 0xff00ff00, 0xff00ffff, 0xffff00ff, 0xffffff00};
-const f64 NuAnimDataFloatMax = 3.4028234663852886e38;
 
 static i32 iterator_count = 0;
 static f32 ***distance_tables = NULL;
@@ -247,6 +243,7 @@ extern i32 AIPathConnectionTypeCount;
 extern AI_PATH_CONNECTION_TYPE AIPathConnectionTypes[32];
 
 static i16 disable_cylinder_check = 0;
+extern "C" i32 dat_00923930 = 0;
 i32 AIPathConnectionTypeCount = 0;
 AI_PATH_CONNECTION_TYPE AIPathConnectionTypes[32] = {0};
 f32 AiEditorUpperHeightOverride = 0;
@@ -325,6 +322,7 @@ AI_CHARACTER_DISTANCE GetMaxViewHeightFn = 0;
 AI_CHARACTER_DISTANCE GetMinViewHeightFn = 0;
 AISYS_SPECIAL_NODE_CALLBACK AISysSpecialNodeCallback = 0;
 APIOBJECT_FROM_ID APIOBJECTFromObjIDFn = 0;
+extern "C" i32 dat_00923900 = 0;
 struct AIEDITOR_RENDER_STATE *aieditor = 0;
 void (*GameAISYSRebuildFromEditorDataFn)(AISYS *, VARIPTR *, VARIPTR *) = NULL;
 void (*GameAISaveFn)(AIPATHSYS *) = NULL;
@@ -363,6 +361,7 @@ static i32 ExpressionRequiredNameLookup = 0;
 static i32 ExpressionNameLookupFailed = 0;
 
 i32 AiParseExpressionFailed = 0;
+extern "C" i32 dat_00922278 = 0;
 AIPACKET *current_packet = 0;
 AISCRIPTPROCESS *current_processor = 0;
 i8 AiLoadMinimumRespawnCount = 0;
@@ -424,11 +423,11 @@ i16 PCPathArcSine(f32 sin) {
 
     quadrant = upper_step * sign + sign;
 
-    return (NEG_3_OVER_40 * POW2(upper_step * sign * reduced) * POW3(upper_step * sign * reduced) +
+    return ((f64)(NEG_3_OVER_40 * POW2(upper_step * sign * reduced) * POW3(upper_step * sign * reduced)) +
             (quadrant * PI_OVER_4 + (-1.0f * (upper_step * sign * reduced)) +
-             NEG_1_OVER_6 * (upper_step * sign * reduced) * POW2(upper_step * sign * reduced)) +
-            NEG_5_OVER_112 * POW3(upper_step * sign * reduced) * POW4(upper_step * sign * reduced) +
-            NEG_35_OVER_1152 * POW4(upper_step * sign * reduced) * POW5(upper_step * sign * reduced)) *
+             (f64)(NEG_1_OVER_6 * (upper_step * sign * reduced) * POW2(upper_step * sign * reduced))) +
+            (f64)(NEG_5_OVER_112 * POW3(upper_step * sign * reduced) * POW4(upper_step * sign * reduced)) +
+            (f64)(NEG_35_OVER_1152 * POW4(upper_step * sign * reduced) * POW5(upper_step * sign * reduced))) *
            MAX_SHORT_OVER_PI;
 }
 
@@ -1407,7 +1406,7 @@ static i32 AiEvalExpressionNameLoopup(char *expression, f32 *float_out, i32 *int
     if (NuStrICmp(expression, "Rand") == 0) {
         got_value = 1;
         value = NuRandFloat();
-    } else if (NuStrICmp(expression, AIScriptFalse) == 0) {
+    } else if (NuStrICmp(expression, "false") == 0) {
         got_value = 1;
         value = 0.0f;
     } else if (NuStrICmp(expression, "true") == 0) {
@@ -2271,7 +2270,7 @@ i32 Action_IgnoreWallSplines(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET
     }
     packet->flags |= AIPACKET_IGNORE_WALL_SPLINES;
     for (i = 0; i < count; i++) {
-        if (NuStrICmp(params[i], AIScriptFalse) == 0) {
+        if (NuStrICmp(params[i], "false") == 0) {
             packet->flags &= ~AIPACKET_IGNORE_WALL_SPLINES;
         }
     }
@@ -2285,7 +2284,7 @@ i32 Action_CheckWallSplines(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET 
     if (packet != NULL && first_time != 0) {
         packet->flags |= AIPACKET_CHECK_WALL_SPLINES;
         for (i = 0; i < count; i++) {
-            if (NuStrICmp(params[i], AIScriptFalse) == 0) {
+            if (NuStrICmp(params[i], "false") == 0) {
                 packet->flags &= ~AIPACKET_CHECK_WALL_SPLINES;
             }
         }
@@ -2320,7 +2319,7 @@ i32 Action_ShadowTerrain(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *pa
     }
     packet->owner->flags_1fc_word |= APIOBJECT_FLAG_SHADOW_TERRAIN;
     for (i = 0; i < param_count; i++) {
-        if (NuStrICmp(params[i], AIScriptFalse) == 0) {
+        if (NuStrICmp(params[i], "false") == 0) {
             packet->owner->flags_1fc_word &= ~APIOBJECT_FLAG_SHADOW_TERRAIN;
         }
     }
@@ -2352,7 +2351,7 @@ i32 Action_RequiresLOS(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet,
         }
         packet->flags |= 0x20000u;
         for (i = 0; i < count; i++) {
-            if (NuStrICmp(params[i], AIScriptFalse) == 0) {
+            if (NuStrICmp(params[i], "false") == 0) {
                 packet->flags &= ~0x20000u;
             }
         }
@@ -2536,7 +2535,7 @@ i32 Action_NoShadows(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, c
     }
     packet->owner->flags_1f8 |= APIOBJECT_NO_SHADOWS;
     for (i = 0; i < count; i++) {
-        if (NuStrICmp(params[i], AIScriptFalse) == 0) {
+        if (NuStrICmp(params[i], "false") == 0) {
             packet->owner->flags_1f8 &= ~APIOBJECT_NO_SHADOWS;
         }
     }
@@ -3094,8 +3093,7 @@ void AddToAIGroup(AIGROUP *group, APIOBJECT *object) {
         group->leader = object;
         if (group->x_spacing > 0.0f) {
             group->radius = ((f32)group->count_across - 1.0f) * group->x_spacing * 0.5f;
-            group->rotation_speed =
-                (i32)(AIPathAngularScale * AIPathSafeDivide(group->max_speed, (f32)(group->radius * NuTime_RefreshRate)));
+            group->rotation_speed = (i32)(10430.3779296875 * AIPathSafeDivide(group->max_speed, (f32)(group->radius * 60.0)));
         } else {
             group->radius = 0.0f;
             group->rotation_speed = 100;
@@ -3186,7 +3184,7 @@ void AISysProcess(AISYS *system, APIOBJECT *player_1, APIOBJECT *player_2) {
             NuVecAdd(&locator->position, &locator->position, &offset);
             NuVecScale(&offset, &direction, locator->path_info.width);
             NuVecAdd(&locator->position, &locator->position, &offset);
-            path_angle = (i32)(NuAtan2(delta.x, delta.z) * AIPathAngularScale);
+            path_angle = (i32)(NuAtan2(delta.x, delta.z) * 10430.3779296875);
             locator->rotation = NuAngAdd(path_angle, locator->rotation_offset);
         }
     }
@@ -3302,7 +3300,7 @@ static void AISysCheckAntinode_Circle(APIOBJECT *object, AIANTINODE *antinode, N
             object->ai->antinode_timer = antinode_time;
         }
         turn_fraction = ai_moveradius / radius;
-        max_turn = (i32)((f64)turn_fraction * AIPathAngularScale);
+        max_turn = (i32)((f64)turn_fraction * 10430.3779296875);
         if (turn > max_turn) {
             turn = max_turn;
         } else if (turn < -max_turn) {
@@ -4278,11 +4276,11 @@ void AIPathNodeUpdatePos(void *context, AIPATH *path, AIPATHNODE *node) {
         if (connection->node_indices[0] == node_index) {
             other = &path->nodes[connection->node_indices[1]];
             connection->horizontal_distance = NuVecXZDist(&other->position, &node->position, &direction);
-            connection->rotation = (i16)(NuAtan2(direction.x, direction.z) * AIPathAngularScale);
+            connection->rotation = (i16)(NuAtan2(direction.x, direction.z) * 10430.3779296875);
         } else {
             other = &path->nodes[connection->node_indices[0]];
             connection->horizontal_distance = NuVecXZDist(&node->position, &other->position, &direction);
-            connection->rotation = (i16)(NuAtan2(direction.x, direction.z) * AIPathAngularScale);
+            connection->rotation = (i16)(NuAtan2(direction.x, direction.z) * 10430.3779296875);
         }
 
         if (connection->max_horizontal_distance != 0.0f) {
@@ -8169,7 +8167,7 @@ static void TestPointPathCheck(NUVEC *point, EDAIPATHNODE_s *first, EDAIPATHNODE
     }
     distance_squared = NuVecXZDistSqr(&nearest, point, &radial);
     radius += tolerance;
-    *angle = (i32)(NuAtan2(direction.x, direction.z) * AIPathAngularScale);
+    *angle = (i32)(NuAtan2(direction.x, direction.z) * 10430.3779296875);
     NuVecRotateY(&relative, &relative, (i32)(0u - (u32)*angle));
     if (*fraction <= 0.0f) {
         beyond = -*fraction * distance;
@@ -8217,7 +8215,7 @@ static i32 TestPointWithinPathCheck(NUVEC *point, EDAIPATHNODE_s *first, EDAIPAT
     if (connection.horizontal_distance == 0.0f) {
         connection.horizontal_distance = 0.0001f;
     }
-    connection.rotation = (i16)(NuAtan2(horizontal.x, horizontal.z) * AIPathAngularScale);
+    connection.rotation = (i16)(NuAtan2(horizontal.x, horizontal.z) * 10430.3779296875);
     if (WithinConnection(NULL, point, &path, &connection, 1, NULL, AIPACKET_NO_ROUTE, 0xff, &info, 0.0f, 0)) {
         TestPointPathCheck(point, first, second, fraction, width, angle, tolerance);
         return 1;
@@ -9591,8 +9589,8 @@ eduimenu_s *antinodeEditor_DeleteAntinodeMenu(void) {
     if (aieditor->selected_antinode != NULL && aieditor->selected_antinode == aieditor->nearest_antinode) {
         menu = eduiMenuCreate(200, 70, 240, 270, ed_fnt, AiEditorDeleteAntinodeCancel, "Delete Antinode??");
         if (menu != NULL) {
-            eduiMenuAddItem(menu, eduiItemSelCreate(0, &AiEditorSaveMessageColours, 0, 0, AiEditorDeleteAntinodeAnswer, (char *)NoText));
-            eduiMenuAddItem(menu, eduiItemSelCreate(1, &AiEditorSaveMessageColours, 0, 0, AiEditorDeleteAntinodeAnswer, (char *)YesText));
+            eduiMenuAddItem(menu, eduiItemSelCreate(0, &AiEditorSaveMessageColours, 0, 0, AiEditorDeleteAntinodeAnswer, "No"));
+            eduiMenuAddItem(menu, eduiItemSelCreate(1, &AiEditorSaveMessageColours, 0, 0, AiEditorDeleteAntinodeAnswer, "Yes"));
             return menu;
         }
     }
@@ -12152,7 +12150,7 @@ i32 Action_NotifyStateChange(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET
 
     enabled = 1;
     for (i = 0; i < param_count; i++) {
-        if (NuStrICmp(params[i], AIScriptFalse) == 0) {
+        if (NuStrICmp(params[i], "false") == 0) {
             enabled = 0;
         }
     }
@@ -13515,10 +13513,8 @@ void locatorEditor_cbDeleteLocatorSet(eduimenu_s *parent, eduiitem_s *item, u32 
         case 0:
             menu = eduiMenuCreate(240, 90, 240, 250, ed_fnt, NULL, "Delete current locator set?");
             if (menu != NULL) {
-                eduiMenuAddItem(menu,
-                                eduiItemSelCreate(2, &AiEditorSaveMessageColours, 0, 0, locatorEditor_cbDeleteLocatorSet, (char *)NoText));
-                eduiMenuAddItem(menu,
-                                eduiItemSelCreate(1, &AiEditorSaveMessageColours, 0, 0, locatorEditor_cbDeleteLocatorSet, (char *)YesText));
+                eduiMenuAddItem(menu, eduiItemSelCreate(2, &AiEditorSaveMessageColours, 0, 0, locatorEditor_cbDeleteLocatorSet, "No"));
+                eduiMenuAddItem(menu, eduiItemSelCreate(1, &AiEditorSaveMessageColours, 0, 0, locatorEditor_cbDeleteLocatorSet, "Yes"));
                 eduiMenuAttach(parent, menu);
             }
             break;
@@ -13545,10 +13541,8 @@ void locatorEditor_cbEmptyLocatorSet(eduimenu_s *parent, eduiitem_s *item, u32 e
         case 0:
             menu = eduiMenuCreate(240, 90, 240, 250, ed_fnt, NULL, "Empty current locator set?");
             if (menu != NULL) {
-                eduiMenuAddItem(menu,
-                                eduiItemSelCreate(2, &AiEditorSaveMessageColours, 0, 0, locatorEditor_cbEmptyLocatorSet, (char *)NoText));
-                eduiMenuAddItem(menu,
-                                eduiItemSelCreate(1, &AiEditorSaveMessageColours, 0, 0, locatorEditor_cbEmptyLocatorSet, (char *)YesText));
+                eduiMenuAddItem(menu, eduiItemSelCreate(2, &AiEditorSaveMessageColours, 0, 0, locatorEditor_cbEmptyLocatorSet, "No"));
+                eduiMenuAddItem(menu, eduiItemSelCreate(1, &AiEditorSaveMessageColours, 0, 0, locatorEditor_cbEmptyLocatorSet, "Yes"));
                 eduiMenuAttach(parent, menu);
             }
             break;
@@ -14052,7 +14046,7 @@ AIPATHSYS *pathEditorCreateData(VARIPTR *cursor, VARIPTR *end, void **scratch_cu
                                                         runtime->connections[next]->horizontal_distance = 0.0001f;
                                                     }
                                                     runtime->connections[next]->rotation =
-                                                        (i16)(NuAtan2(difference.x, difference.z) * AIPathAngularScale);
+                                                        (i16)(NuAtan2(difference.x, difference.z) * 10430.3779296875);
                                                 }
                                                 ++next;
                                             }
@@ -16276,8 +16270,8 @@ eduimenu_s *locatorEditor_DeleteLocatorMenu(void) {
     if (aieditor->current_locator != NULL && aieditor->current_locator == aieditor->nearest_locator) {
         menu = eduiMenuCreate(200, 70, 240, 270, ed_fnt, AiEditorDeleteLocatorCancel, "Delete locator??");
         if (menu != NULL) {
-            eduiMenuAddItem(menu, eduiItemSelCreate(0, &AiEditorSaveMessageColours, 0, 0, AiEditorDeleteLocatorSelection, (char *)NoText));
-            eduiMenuAddItem(menu, eduiItemSelCreate(1, &AiEditorSaveMessageColours, 0, 0, AiEditorDeleteLocatorSelection, (char *)YesText));
+            eduiMenuAddItem(menu, eduiItemSelCreate(0, &AiEditorSaveMessageColours, 0, 0, AiEditorDeleteLocatorSelection, "No"));
+            eduiMenuAddItem(menu, eduiItemSelCreate(1, &AiEditorSaveMessageColours, 0, 0, AiEditorDeleteLocatorSelection, "Yes"));
             return menu;
         }
     }
@@ -17093,10 +17087,10 @@ eduimenu_s *locatorEditor_Process(FRAME_PAD *pad) {
             sprintf(title, "Add locators \"%s\" to set \"%s\"?", aieditor->pending_locator_name, aieditor->current_locator_set->name);
             menu = eduiMenuCreate(100, 70, 440, 270, ed_fnt, AiEditorMessageCloseMenu, title);
             if (menu != NULL) {
-                eduiMenuAddItem(
-                    menu, eduiItemSelCreate(0, &AiEditorSaveMessageColours, 0, 0, locatorEditor_cbAddLocatorsByNameYesNo, (char *)NoText));
-                eduiMenuAddItem(
-                    menu, eduiItemSelCreate(1, &AiEditorSaveMessageColours, 0, 0, locatorEditor_cbAddLocatorsByNameYesNo, (char *)YesText));
+                eduiMenuAddItem(menu,
+                                eduiItemSelCreate(0, &AiEditorSaveMessageColours, 0, 0, locatorEditor_cbAddLocatorsByNameYesNo, "No"));
+                eduiMenuAddItem(menu,
+                                eduiItemSelCreate(1, &AiEditorSaveMessageColours, 0, 0, locatorEditor_cbAddLocatorsByNameYesNo, "Yes"));
                 return menu;
             }
         }

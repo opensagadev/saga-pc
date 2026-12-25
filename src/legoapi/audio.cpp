@@ -211,6 +211,7 @@ extern "C" {
     }
 
     i32 TerrainLastChatterSfx = -1;
+    extern "C" i32 dat_008020c4[3] = {-1, -1, -1};
 
     void ChatterSfx(GAMEOBJECT *object, i32 sound, f32 interval) {
         if (TerrainChatterWait <= 0.0f && ParticlesPerSecond(2.0f, FRAMETIME) > 0 && object->dead == 0 &&
@@ -229,7 +230,7 @@ extern "C" {
     void LevChatterSfx(char *name, NUVEC *position) {
         if (TerrainChatterWait <= 0.0f && qrand() < 0x400) {
             PlaySfx(name, position);
-            TerrainChatterWait = (f32)(qrand() * (1.0f / 65535.0f) * 2.0 + NuTimeBarColumnStep);
+            TerrainChatterWait = (f32)(qrand() * (1.0f / 65535.0f) * 2.0 + 3.0);
         }
     }
 
@@ -569,6 +570,7 @@ extern "C" {
     static i32 MusicActiveReset = 0;
     REPEAT_SFX_ENTRY RepeatSfxQueue[32] = {0};
     SoundTable CurrentSFXTAB = {0};
+    extern "C" i32 dat_00924de0 = 0;
     static i16 *AmbientPairTab = 0;
     i32 (*SetSoundFadeDistCallBackFn)(WORLDINFO *) = NULL;
     static i32 sticky_attack = 0;

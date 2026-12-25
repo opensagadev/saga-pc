@@ -22,21 +22,8 @@ typedef struct GIZFLOW {       // size 0x10
 #ifdef __cplusplus
 extern "C" {
 #endif
-    extern const f32 PlayerBuildItNegativeLimit;
     void SetActionInfo(struct API_ACTION_INFO *, struct API_EXTRA_ACTION *);
     i32 ActionFromName(const char *);
-    extern const char NuMusicDebugClassInvalid[8];
-    extern const char NuMusicDebugClassQuiet[6];
-    extern const char NuMusicDebugClassAction[7];
-    extern const char NuMusicDebugClassSignature[10];
-    extern const char NuMusicDebugClassOverlay[8];
-    extern const char NuMusicDebugClassCutscene[9];
-    extern const char NuMusicDebugClassNoMusic[8];
-    extern const char NuMusicDebugVoiceFormat[9];
-    extern const char NuMusicDebugTrackFormat[9];
-    extern const char NuMusicDebugClassFormat[9];
-    extern const char NuMusicDebugTrackNone[11];
-    extern const char NuMusicDebugClassNone[11];
 #ifdef __cplusplus
 }
 #endif

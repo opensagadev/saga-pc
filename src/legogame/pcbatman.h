@@ -14,10 +14,9 @@ extern "C" {
     extern const char *StartupDatNames[7];
     extern i32 SUPERBUFFERSIZE;
     extern VARIPTR original_permbuffer_base;
-    extern const char InitOnceAllocSource[15];
-    extern char InitOnceCurrentDirectory[1];
+    extern char InitOnceCurrentDirectory[260];
     extern const char *SaveIconName;
-    extern char SaveUnicodeName[20];
+    extern char SaveUnicodeName[64];
     extern i32 CHARACTERBUFFERSIZE;
 #ifdef __cplusplus
     void PcControlPlaySound(i32);
@@ -28,8 +27,6 @@ extern "C" {
 #ifdef __cplusplus
 extern "C" {
 #endif
-    extern const char InitOnceCompany[10];
-    extern const char InitOnceProduct[35];
     extern i32 InitOnceFileMode;
     extern i32 InitOnceSelector34;
     extern i32 InitOnceDvd;

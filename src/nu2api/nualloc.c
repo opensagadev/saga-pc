@@ -42,7 +42,7 @@ struct nualloc_pool_s { // size 0x10
 extern NUALLOC_RECORD *NuAllocRecordHead;
 
 /* The PC copies these three dwords before the returned storage and after it. */
-extern u32 NuAllocHeaderMetadata[3];
+extern u32 NuAllocHeaderMetadata[4];
 
 /* Diagnostic hooks compiled out to a bare return; defined in nudebug.c. */
 
@@ -141,8 +141,8 @@ void NuFreeUntracked(void *memory) {
     free(memory);
 }
 
-u32 NuAllocHeaderMetadata[3] = {0x424d454d, 0x45484b4c, 0x52454441};
-u32 NuAllocTailMetadata[3] = {0x424d454d, 0x41544b4c, 0x31304c49};
+u32 NuAllocHeaderMetadata[4] = {0x424d454d, 0x45484b4c, 0x52454441};
+u32 NuAllocTailMetadata[4] = {0x424d454d, 0x41544b4c, 0x31304c49};
 
 void *NuAlloc(i32 size, const char *file, i32 line) {
     NUALLOC_ARENA *arena;

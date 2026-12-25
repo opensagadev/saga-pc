@@ -446,6 +446,7 @@ extern "C" {
         }
     }
 
+    extern "C" i32 dat_00947bd8 = 0;
     i32 Grass_Available = 0;
     i32 newlevelfrommenu_newmenuy = 0;
 
@@ -730,6 +731,7 @@ extern "C" {
     WORLDINFO WorldInfo[2] = {0};
 
     i32 other_level_override = -1;
+    extern "C" i32 dat_00802c64 = -1;
 
     void LevelStreaming_Update(WORLDINFO *world) {
         CUTINFO *cut;

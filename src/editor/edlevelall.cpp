@@ -1022,6 +1022,7 @@ f32 KnotHelperRadius = 0.25f;
 static i32 bezierline_depth = 0;
 /* Nothing in the executable sets it; the name is not known. */
 static i32 edterr_shadow_disabled = 0;
+extern "C" i32 dat_02973b10 = 0;
 
 f32 BezierDrawTolerance = 0.001f;
 static i32 bezierdraw_depth = 0;
@@ -4431,6 +4432,7 @@ void EdSpecialObjectControl::cbChanged(eduimenu_s *, eduiitem_s *item, u32) {
     }
 }
 
+extern "C" i32 dat_02973af8[3] = {0};
 static EdSpecialObjectControl *active_special_object_control;
 
 /* Item data -1 is the "None" entry. */

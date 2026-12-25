@@ -95,10 +95,6 @@ extern "C" {
     extern AI_MID_SPECIAL_MOVE MidSpecialMoveFn;
     void InitFn_PreparingForSpecialMove(AI_PREPARING_SPECIAL_MOVE);
     void InitFn_MidSpecialMove(AI_MID_SPECIAL_MOVE);
-    extern const f64 PCPathArcSineCoefficient3;
-    extern const f64 PCPathArcSineCoefficient5;
-    extern const f64 PCPathArcSineCoefficient7;
-    extern const f64 PCPathArcSineCoefficient9;
     void PlayerInitCapabilitiesDefault(struct gameobject_s *);
     extern f32 BatarangCatwomanStunTime;
 #ifdef __cplusplus

@@ -46,7 +46,7 @@ extern "C" {
 }
 
 extern "C" void NuShaderObjectBaseSetWaterSpeed(f32 speed) {
-    PCShaderWaterThetaStep = (f32)((f64)speed * TerrainScanMargin10);
+    PCShaderWaterThetaStep = (f32)((f64)speed * 0.1f);
 }
 
 SAGA_DEFINE_VUVEC_SET()

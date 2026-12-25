@@ -40,9 +40,6 @@ extern "C" {
     void MenuSmartTextEx(char *, f32, f32, f32, f32, f32, f32, u32, u8, u8, u8, f32, i32, void *, i32, i32);
     extern i32 MenuStopDraw;
     extern void (*Text_GameSetLanguageFn)(i32);
-    extern const char Text_TimeHMSC[18];
-    extern const char Text_TimeHMS[13];
-    extern const char Text_TimeMSC[13];
     void Text_SetLanguage(i32 language);
     void Text_SetLanguage_Game(i32 language);
     void Text_MakeTime(f32 time, i32 show_hours, i32 show_minutes, i32 show_centiseconds, char *text);

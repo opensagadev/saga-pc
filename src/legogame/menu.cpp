@@ -149,8 +149,10 @@ extern "C" {
     i32 BonusWinFlag = 0;
     i32 newgamefade = 0;
     u8 leftrepeatcount[2] = {0};
+    extern "C" i32 dat_0087b5c8[3] = {0};
     u8 uprepeatcount[2] = {0};
     f32 leftrepeattime[2] = {0};
+    extern "C" u8 dat_0087b5e0[0x100] = {0};
     static f32 newgamewait = 0.0f;
     MISSION_MENU_PACKET MissionMenuPacket = {0};
     u8 downrepeatcount[2] = {0};
@@ -1151,6 +1153,7 @@ extern "C" {
         Hub_UpdateKit();
     }
 
+    extern "C" f32 dat_007facb4 = 0.8f;
     static f32 MenuNewGameY = -0.5f;
     /* These bytes are MENUEXITR, MENUEXITG and the MENULOST* blend
        endpoints; MenuDrawPauseRestart/Exit and InitGameAfterConfig address all eight. */

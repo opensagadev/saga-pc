@@ -338,7 +338,6 @@ extern "C" {
     extern i16 id_ANAKINSSPEEDER;
     extern i16 id_ANAKINSSPEEDERGREEN;
     extern i16 id_ZAMSSPEEDER;
-    extern const char PodBoosterSoundName[13];
     extern i16 id_DODGEM;
     extern i16 id_SNOWMOB;
     extern i16 id_TRACTOR;
@@ -393,7 +392,6 @@ extern "C" {
     extern i16 id_ATAT;
     extern AI_LEVEL_CHARACTER_TYPE_ID LevelCharacterTypeIDFn;
     extern AI_LEVEL_CHARACTER_GLOBAL_ID LevelCharacterGlobalIDFn;
-    extern const char AICombatMinimumRangeName[10];
     extern i16 id_BASKETCANNON;
     extern i16 id_GONKDROID;
     extern i16 id_DRAGBOMB;

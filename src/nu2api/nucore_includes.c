@@ -92,6 +92,7 @@ static i32 fpk_err;
 static i32 file_time_count;
 i32 nufile_buffering_enabled = 0;
 i32 nufile_try_packed = 0;
+i32 dat_0091eeb8 = 0;
 i32 datsys_offset = 0;
 i32 NuFile_SwapEndianOnWrite = 0;
 i32 nufile_lasterror = 0;
@@ -1744,6 +1745,7 @@ static i32 iff_padsize = 16;
 char *iop_image_name = "ioprp300.img";
 i32 nufile_lsn_allowed = 1;
 NUFILE_DEVICE *default_device = &host_device;
+i32 dat_0080047c = 0x100ff;
 i32 nustring_format = 1;
 char *NuBlankString = " ";
 // PC reads pairs of 16-bit code points, ending with a zero pair.
@@ -6487,9 +6489,11 @@ static u16 **BadWords;
 static i32 NumBadWords;
 u32 NuTimeStartMilliseconds = 0;
 void (*NuApiEndFrameCallback)(void) = 0;
+i32 dat_0091ef28[3] = {0};
 static i32 argc = 0;
 static char **argv = 0;
 i32 ShowingError = 0;
+i32 dat_0091ef40[3] = {0};
 
 void NuStringFilterLoad(char *path, VARIPTR *buf, VARIPTR buf_end) {
     i32 count;
@@ -6996,8 +7000,6 @@ void NuTimeSub(NuTime *time, NuTime *a, NuTime *b) {
     }
 }
 
-const f64 NuTime_LowScale = 4294967295.0;
-
 f32 NuTimeSeconds(NuTime *time) {
     u32 low;
     u32 high;
@@ -7005,8 +7007,8 @@ f32 NuTimeSeconds(NuTime *time) {
     f64 ticks_per_second;
 
     NuTimeGetTicksPerSecondPS(&low, &high);
-    ticks = time->low + time->high * NuTime_LowScale;
-    ticks_per_second = low + high * NuTime_LowScale;
+    ticks = time->low + time->high * 4294967295.0;
+    ticks_per_second = low + high * 4294967295.0;
     return (f32)(ticks / ticks_per_second);
 }
 
@@ -7017,9 +7019,9 @@ f32 NuTimeMicroSeconds(NuTime *time) {
     f64 ticks_per_second;
 
     NuTimeGetTicksPerSecondPS(&low, &high);
-    ticks = time->low + time->high * NuTime_LowScale;
-    ticks_per_second = low + high * NuTime_LowScale;
-    return (f32)(ticks / ticks_per_second * NuTime_MicroScale);
+    ticks = time->low + time->high * 4294967295.0;
+    ticks_per_second = low + high * 4294967295.0;
+    return (f32)(ticks / ticks_per_second * 1000000.0);
 }
 
 f32 NuTimeMilliSeconds(NuTime *time) {
@@ -7029,8 +7031,8 @@ f32 NuTimeMilliSeconds(NuTime *time) {
     f64 ticks_per_second;
 
     NuTimeGetTicksPerSecondPS(&low, &high);
-    ticks = time->low + time->high * NuTime_LowScale;
-    ticks_per_second = low + high * NuTime_LowScale;
+    ticks = time->low + time->high * 4294967295.0;
+    ticks_per_second = low + high * 4294967295.0;
     return (f32)(ticks / ticks_per_second * 1000.0);
 }
 
@@ -7131,7 +7133,7 @@ void NuTimeWait(f32 milliseconds) {
         }
         NuTimeSub(&elapsed, &now, &start);
         NuTimeGetTicksPerSecondPS(&rate_low, &rate_high);
-        waited = (f32)((elapsed.low + elapsed.high * NuTime_LowScale) / (rate_low + rate_high * NuTime_LowScale) * 1000.0);
+        waited = (f32)((elapsed.low + elapsed.high * 4294967295.0) / (rate_low + rate_high * 4294967295.0) * 1000.0);
     }
 }
 
@@ -7161,7 +7163,7 @@ void NuErrorSleep(void) {
         }
         NuTimeSub(&elapsed, &now, &start);
         NuTimeGetTicksPerSecondPS(&rate_low, &rate_high);
-        milliseconds = (f32)((elapsed.high * NuTime_LowScale + elapsed.low) / (rate_high * NuTime_LowScale + rate_low) * 1000.0);
+        milliseconds = (f32)((elapsed.high * 4294967295.0 + elapsed.low) / (rate_high * 4294967295.0 + rate_low) * 1000.0);
         if (nuapi.frame_begin_count != 0) {
             NuFileError();
         }
@@ -7197,10 +7199,15 @@ void NuErrorSleep(void) {
 }
 
 f32 NuFrameAccumulatedTime = 0;
+u8 dat_029803e4[0x1c] = {0};
 NUFILE_DEVICE devices[16] = {0};
+i32 dat_02982740 = 0;
 u32 implode_compsize = 0;
+u8 dat_02982748[0x18] = {0};
 u16 implode_left[0x3fb] = {0};
+i32 dat_02982f58[2] = {0};
 u16 implode_right[0x3fb] = {0};
+i32 dat_02983758[2] = {0};
 PC_NUMEMFILE pc_memfiles[20] = {0};
 
 f32 NuFrameEnd(void) {
@@ -7689,6 +7696,7 @@ void NuPadSetMaxGamePads(i32 count) {
 
 NUPADMAPPING g_nupadMapping[3] = {0};
 i32 numdevices = 0;
+u8 dat_0297e088[0x18] = {0};
 
 void NuPadMapPort(i32 pad, i32 port) {
     if (g_nupadMapping[pad].port >= 0) {
@@ -8207,9 +8215,11 @@ void NuVideoSetResolution(i32 width, i32 height) {
 NUAPI nuapi = {0};
 f32 NuVideoFrameRate = 0;
 char *implode_inbuffer = 0;
+i32 dat_0297dc74[3] = {0};
 PC_NUDATFILEINFO pc_dat_file_infos[20] = {0};
 char *implode_outbuffer = 0;
 u32 implode_bitbuf = 0;
+u8 dat_0297e048[0x18] = {0};
 
 i32 NuVideoSetSwapMode(i32 mode) {
     i32 previous_mode = nuapi.video_swap_mode;

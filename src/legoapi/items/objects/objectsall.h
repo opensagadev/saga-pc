@@ -114,7 +114,6 @@ extern "C" {
     extern i32 part_page_on[8];
     extern f32 debris_render_scale;
     extern i32 edbits_editor_state;
-    extern const char DebrisTimeBarName[4];
     extern f32 PARTSCALEUPTIME;
     extern i32 part_scene_pageid[32];
     extern i32 part_page_used[8];

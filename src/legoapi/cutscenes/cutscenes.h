@@ -49,17 +49,6 @@ extern "C" {
     extern i32 (*CutScene_ReplaceCharacterModelFn)(struct cutinfo_s *cut, CUTSCENECHARACTER *character);
     extern i32 newlevel_resumecutaudio;
     void CutScenes_ConfigureList(char *path, VARIPTR *buffer, VARIPTR end);
-    extern const char AreaConfigKeyword_vehicle_area[13];
-    extern const char AreaConfigKeyword_override_things_scene[22];
-    extern const char AreaConfigKeyword_hub_area[9];
-    extern const char AreaConfigKeyword_test_area[10];
-    extern const char AreaConfigKeyword_minikit[8];
-    extern const char AreaConfigKeyword_single_buffer[14];
-    extern const char AreaConfigKeyword_level[6];
-    extern const char AreaConfigKeyword_area_end[9];
-    extern const char AreaConfigKeyword_resident[9];
-    extern const char AreaResidentsDirectory[8];
-    extern const char LevelConfigKeyword_zspeed[7];
     void CutScenes_Destroy(struct cutsys_s *);
 #ifdef __cplusplus
 }

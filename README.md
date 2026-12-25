@@ -1,7 +1,7 @@
 # saga-pc
 
 <!-- matching-badge -->
-<img src="docs/badges/fuzzy-code-match.svg" alt="fuzzy match: 100.000%" width="202" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 100.000%" width="202" height="28"><!-- /matching-badge --> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/saga-pc/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/saga-pc/actions/workflows/build.yml)
+<img src="docs/badges/fuzzy-code-match.svg" alt="fuzzy match: 99.999%" width="194" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 99.993%" width="194" height="28"><!-- /matching-badge --> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/saga-pc/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/saga-pc/actions/workflows/build.yml)
 
 <!-- mapping-badge -->
 <details>
@@ -14,18 +14,19 @@
 
 **Functions**
 
-- **14,196 of 14,196** game functions are byte-identical (100.00%)
+- **14,195 of 14,196** game functions are byte-identical (99.99%)
+- 1 still differ
 - 1,611 library functions are not counted
 
 **The executable as a whole**
 
-- *Layout match*: **92.26%** of all functions are followed by the same function, at the same distance, as in the original. At 100% all code stands where the original has it
+- *Layout match*: **92.33%** of all functions are followed by the same function, at the same distance, as in the original. At 100% all code stands where the original has it
 
 **Identified in the executable**
 
 - Code: **100.00%** (99.78% by size under real names, 442 small functions still `fun_XXXXXXXX`)
-- Data in the file: **98.99%** (98.40% byte for byte)
-- Zero-filled storage: **99.97%**
+- Data in the file: **99.99%** (99.86% byte for byte)
+- Zero-filled storage: **99.99%**
 
 How each number is counted, and every byte not yet covered: [docs/mapping/status.md](docs/mapping/status.md).
 

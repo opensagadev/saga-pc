@@ -21,7 +21,6 @@ extern "C" {
     extern i32 dagobah_training;
     extern u8 minikitCounter_C;
     extern u8 minikitCounter_A;
-    extern const char AITransferLiteral758430[5];
     extern struct level_data_s *dat_0087b250;
 #ifdef __cplusplus
 }

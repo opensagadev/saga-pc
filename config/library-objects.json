@@ -45,6 +45,14 @@
    ]
   },
   {
+   "archive": "platformsdk/Uuid.Lib",
+   "index": 19,
+   "member": "obj\\i386\\cguid_i.obj",
+   "symbols": [
+    "_GUID_NULL"
+   ]
+  },
+  {
    "archive": "dxsdk/dinput8.lib",
    "index": 4,
    "member": "obj\\i386\\dilib5.obj",

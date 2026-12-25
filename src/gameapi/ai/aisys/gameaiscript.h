@@ -15,62 +15,15 @@ struct gameobject_s;
 #ifdef __cplusplus
 extern "C" {
 #endif
-    extern const char AIUseCurrentSpeedMultiplierName[11];
-    extern const char AIUseCurrentSpeedSnapName[12];
-    extern const char AIAnimSpeedMultiplyByName[13];
-    extern const f64 MoveSplineRunSpeedSentinel;
-    extern const f32 MoveSplineTurnRate;
-    extern const char AIActionFaceOffsetName[11];
-    extern const char AIActionNearestOpponentName[17];
-    extern const char AIActionClockwiseName[10];
-    extern const char AIActionAnticlockwiseName[14];
-    extern const char AIActionReverseName[8];
-    extern const char AIActionIgnoreDoneFlagName[17];
     extern f32 party_follow_offsets[8];
     extern f32 aitol;
     extern f32 direction_scale;
-    extern const char AIGameStateName[7];
-    extern const char AIGameJediGoodieAttackName[18];
-    extern const char AIGameRangeName[6];
-    extern const char AIGameEndName[5];
-    extern const char AIGameStartName[7];
-    extern const char AIGameHoldSpecialButtonName[20];
-    extern const char AIGameTurnName[5];
-    extern const char AIGameRandomTurnDirectionName[14];
-    extern const char AIGameMaximumTurnName[9];
-    extern const char AIGameMinimumTurnName[9];
-    extern const char AIGameTakeOverTargetName[15];
     extern f32 idealgoalrange;
     extern f32 engagefiretime;
-    extern const char AICombatStaticName[7];
-    extern const char AICombatCircleName[7];
-    extern const char AICombatFrontArcOnlyName[13];
-    extern const char AICombatDroidName[15];
-    extern const char AICombatNearestEnemyName[23];
-    extern const char AIExpressionTrueName[5];
-    extern const char AIActionNumName[4];
 
-    extern const char AreaConfigKeyword_area_start[11];
-    extern const char AreaConfigKeyword_redbrick_extra[15];
-    extern const char AIControlSeekName[6];
-    extern const char AIControlClearName[6];
-    extern const char AIControlMaximumDefaultName[12];
-    extern const char AIControlMultiplyName[10];
-    extern const char AIControlLocatorName[8];
-
-    extern const char GameAIPlayer2Name[9];
-    extern const char GameAIPlayerFormat[9];
-    extern const char AIActionCircleAnticlockwiseName[14];
-    extern const char AIActionCircleClockwiseName[10];
-    extern const char PlayCountArgPrefix[11];
-    extern const char RepeatDelayArgPrefix[10];
-    extern const char StartDelayArgPrefix[12];
-    extern const char CharacterPosArgPrefix[15];
-    extern const char AIScriptFalse[6];
     extern i16 id_BATTLEDROIDCOMMANDER;
     extern i16 id_CLONEEP3;
     extern i16 id_CLONEEP3SAND;
-    extern const char AIActionTorpedoPrefix[9];
 
     extern i16 id_JOKER_GOON;
     extern i16 id_JOKER_GOON_GUN;

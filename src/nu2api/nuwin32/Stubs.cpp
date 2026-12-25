@@ -72,6 +72,7 @@ extern "C" i32 fun_006de710(void) {
 
 extern "C" {
     i32 PcHandlersRunning = 0;
+    extern "C" i32 dat_0297ad50[2] = {0};
     BGPROC_HANDLER *PcFrameHandlers = 0;
 
     void fun_006de720(void) {
@@ -155,6 +156,11 @@ extern "C" {
     }
 }
 u8 *ps2_scratch_free = NuScratchBackingAccess;
+extern "C" u32 dat_0082774c[17] = {0xffffffff, 0x88000000, 0x88444444, 0x88008800, 0x8800ff00, 0x88000088,
+                                   0x880000ff, 0x88008888, 0x8800ffff, 0x88880000, 0x88ff0000, 0xff888800,
+                                   0xffffff00, 0xff880088, 0xffff00ff, 0xff888888, 0xffffffff};
+extern "C" f32 dat_0082773c[4] = {2.0f, 10.0f, 10.0f, 0.05f};
+extern "C" i32 dat_00827734[2] = {8, 16};
 __declspec(align(4)) u8 NuScratchBackingAccess[0x4000] = {0};
 
 extern "C" void fun_006de8a0(void) {
@@ -297,6 +303,7 @@ extern "C" {
     }
 
     i32 dat_02976ce8 = 0;
+    extern "C" u8 dat_02976cec[0x14] = {0};
 
     void fun_006deb00(void) {
     }
@@ -313,12 +320,14 @@ extern "C" {
     }
 
     i32 dat_0297ad84 = 0;
+    extern "C" i32 dat_0297ad88[3] = {0};
 
     void fun_006deb40(void) {
         dat_0297ad84 = 1;
     }
 
     NUMTX dat_0297ad08 = {0};
+    extern "C" i32 dat_0297ad48 = 0;
 
     void fun_006deb50(NUVEC *out, NUVEC *in) {
         out->x = in->z * dat_0297ad08.m20 + (in->x * dat_0297ad08.m00 + in->y * dat_0297ad08.m10) + dat_0297ad08.m30;

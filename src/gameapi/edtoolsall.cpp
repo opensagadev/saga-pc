@@ -3437,6 +3437,7 @@ extern "C" {
     }
 
     static i32 bShowCursor = 1;
+    extern "C" f32 dat_0080f7b0[14] = {0.0f, 0.0f, 1.0f, 0.5f, 0.5f, 1.0f, 0.0f, 0.0f, 1.5f, 1.35f, 1.35f, 1.5f, 8.0f, 4.0f};
 
     void eduiShowCursor(i32 show) {
         bShowCursor = show;
@@ -3849,7 +3850,7 @@ extern "C" {
         f32 mouse_x;
         f32 mouse_y;
         f32 mouse_z;
-        u32 buttons;
+        u32 buttons = 0;
         f32 minimum;
         NUMTX rotation;
 
@@ -5057,6 +5058,7 @@ extern "C" {
     }
 
     char FileSelVolumeNames[1024] = {0};
+    extern "C" i32 dat_029110c8 = 0;
     char FS_ParentEntry[8] = "D######";
 
     void FS_GetDirList(char *path, char *filter, char *filter_out) {
@@ -6745,8 +6747,8 @@ extern "C" {
 
     void EduiUpdateCursor(f32 delta_time, FRAME_PAD *pad) {
         if (pad == NULL || !eduiUsedAlgPad(pad) || (pad->digital_buttons & PAD_BUTTON_CROSS)) {
-            edui_cursor_dx = -NuMouseReadXVel() * TerrainScanMargin10;
-            edui_cursor_dy = -NuMouseReadYVel() * TerrainScanMargin10;
+            edui_cursor_dx = -NuMouseReadXVel() * 0.1f;
+            edui_cursor_dy = -NuMouseReadYVel() * 0.1f;
         } else {
             edui_cursor_x = 320.0f;
             edui_cursor_y = 112.0f;
@@ -7736,6 +7738,7 @@ extern "C" {
     f32 EduiColourTempRed = 0.0f;
     f32 EduiColourTempGreen = 0.0f;
     f32 EduiColourTempBlue = 0.0f;
+    extern "C" i32 dat_02900a88 = 0;
     f32 EduiColourTempAlpha = 0.0f;
 }
 

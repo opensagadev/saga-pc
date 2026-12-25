@@ -59,6 +59,11 @@ unmodified into `build/tools/dxsdk/Lib/x86`. `tools/mapping/libmatch.py` maps
 the functions of both archives in retail and records their members in
 `config/library-objects.json`; `match.py` compares them like compiled sources.
 
+The icon, the box picture and the Games Explorer texts are not ours to publish, so the build takes them from your
+executable (`tools/resources.py`, into `build/resources/`) and compiles `src/resources/saga.rc` with the SDK's resource
+compiler. The finished resource section is equal to the original's byte by byte. Without the original
+executable the build works and leaves the resources out.
+
 ```text
 config/          target and tool pins, symbol map, layout and unit tables, scan limits
 src/nu2api/      engine, resources, rendering and Windows platform services
@@ -68,6 +73,7 @@ src/gameapi/     objects, AI, scripts and collision
 src/gamelib/, src/gameframework/, src/editor/  shared game library, framework and level editor
 src/debug/       Debug-only diagnostics
 src/externals/   the native Bink ABI declarations
+src/resources/   resource script and manifest
 src/MechInputTouch/  the packet types of the per-frame thing processing
 lib/ogg-vorbis/  fetched adapted Ogg/Vorbis sources (DEPENDENCIES.md)
 tools/           build, checks and matching (docs/tools.md)

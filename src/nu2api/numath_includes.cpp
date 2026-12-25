@@ -62,6 +62,7 @@ static f32 NumathIncludesFdiv(f32 a, f32 b) {
 
 static i32 curve_points;
 static NUVEC *curve;
+extern "C" u8 dat_0095e600[0x10] = {0};
 NUVEC4 PcGeometryDefaultOrigin = {0};
 NUMTX VisibilityZeroMatrixTemplate = {0};
 static NUVEC *control;
@@ -129,11 +130,11 @@ i16 NuASin(f32 sin) {
 
     unknown_d = unknown_b * unknown_c + unknown_c;
 
-    return (NEG_3_OVER_40 * POW2(unknown_b * unknown_c * unknown_a) * POW3(unknown_b * unknown_c * unknown_a) +
+    return ((f64)(NEG_3_OVER_40 * POW2(unknown_b * unknown_c * unknown_a) * POW3(unknown_b * unknown_c * unknown_a)) +
             (unknown_d * PI_OVER_4 + (-1.0f * (unknown_b * unknown_c * unknown_a)) +
-             NEG_1_OVER_6 * (unknown_b * unknown_c * unknown_a) * POW2(unknown_b * unknown_c * unknown_a)) +
-            NEG_5_OVER_112 * POW3(unknown_b * unknown_c * unknown_a) * POW4(unknown_b * unknown_c * unknown_a) +
-            NEG_35_OVER_1152 * POW4(unknown_b * unknown_c * unknown_a) * POW5(unknown_b * unknown_c * unknown_a)) *
+             (f64)(NEG_1_OVER_6 * (unknown_b * unknown_c * unknown_a) * POW2(unknown_b * unknown_c * unknown_a))) +
+            (f64)(NEG_5_OVER_112 * POW3(unknown_b * unknown_c * unknown_a) * POW4(unknown_b * unknown_c * unknown_a)) +
+            (f64)(NEG_35_OVER_1152 * POW4(unknown_b * unknown_c * unknown_a) * POW5(unknown_b * unknown_c * unknown_a))) *
            MAX_SHORT_OVER_PI;
 }
 
@@ -4259,9 +4260,9 @@ i32 NuAtani(i32 dx, i32 dy) {
 
 static f32 NuAngAtanQuadrantRadI(u32 dx, u32 dy) {
     if (dx > dy) {
-        return (f32)((0x4000 - ang[(dy << 9) / dx]) * PCAtan2RadianScale);
+        return (f32)((0x4000 - ang[(dy << 9) / dx]) * 9.58738019107841e-05);
     }
-    return (f32)((u32)ang[(dx << 9) / dy] * PCAtan2RadianScale);
+    return (f32)((u32)ang[(dx << 9) / dy] * 9.58738019107841e-05);
 }
 
 f32 NuAtanf(i32 dx, i32 dy) {
@@ -4284,7 +4285,7 @@ f32 NuAtanf(i32 dx, i32 dy) {
 }
 
 f32 NuAtan2(f32 x, f32 y) {
-    return (f32)(NuAtan2D(x, y) * PCAtan2RadianScale);
+    return (f32)(NuAtan2D(x, y) * 9.58738019107841e-05);
 }
 
 static u16 NuAngAtanQuadrant(f32 dx, f32 dy) {

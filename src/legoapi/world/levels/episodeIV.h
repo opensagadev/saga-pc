@@ -11,9 +11,6 @@ extern "C" {
     i32 MosEisleyC_PastBarrier(GAMEOBJECT *);
     extern f32 VehicleLoopTime;
     extern i8 *DeathStarEscapeBNetPacket;
-    extern const char DeathStarEscapeBSponge[7];
-    extern const char DeathStarEscapeBLiftDown[10];
-    extern const char DeathStarEscapeBLiftUp[8];
     i32 DeathStarShieldDown(void);
     void BlockadeRunnerB_Init(WORLDINFO *);
     void BlockadeRunnerB_Update(WORLDINFO *);

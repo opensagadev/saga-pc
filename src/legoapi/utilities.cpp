@@ -98,6 +98,7 @@ NUVEC v001 = {0.0f, 0.0f, 1.0f};
 NUVEC GizmoBlowupUnitScale = {1.0f, 1.0f, 1.0f};
 u32 LAYER_HOVERIGNORE = 0xffffffffu;
 u64 CharacterMaskAll = ~(u64)0;
+extern "C" f32 dat_00802530[2] = {0.00762f, 0.9f};
 NURAND GAMERAND = {0x1f3ad27f};
 i32 qseed = 0x3039;
 i32 dco_id = -1;
@@ -1675,13 +1676,13 @@ f32 FindReflectionNoPlatforms(NUVEC *position) {
     i32 material;
     NewTerrPlatformsOff();
     height = NewShadowEx(position, 0.0f, 5.0f, 5.0f, -1);
-    if (height != GameObjectNearFloorNoFloorHeight) {
+    if (height != 2000000.0) {
         material = ShadowInfo();
         if ((u32)material <= 31u && (TerSurface[material].flags & TERSURFACE_REFLECTIVE) != 0) {
             return height;
         }
     }
-    return LevelConfigFarDistance;
+    return 2000000.0f;
 }
 
 void InitSplinePosition(SPLINEPOS *position, NUGSPLINE *spline, f32 distance, i32 looping) {

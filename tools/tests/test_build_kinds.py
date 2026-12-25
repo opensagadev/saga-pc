@@ -30,7 +30,8 @@ class BuildKindTests(unittest.TestCase):
         depfile = r"python3 tools/cc.py --depfile (\S+)\.d --name-stamps \S+/\.names .* \1\.obj "
         self.assertTrue(all(re.match(depfile, line)
                             for line in lines if line.startswith("python3 tools/cc.py") and ".obj " in line
-                            and "--link" not in line and "build/Debug/" not in line))
+                            and "--link" not in line and "--library" not in line
+                            and "build/Debug/" not in line))
         lines = [re.sub(r"--depfile \S+ --name-stamps \S+ ", "", line) for line in lines]
         commands = [line.replace("--toolchain rtm ", "") for line in lines
                     if line.startswith(("python3 tools/cc.py lib/ogg-vorbis/",
@@ -107,8 +108,9 @@ class BuildKindTests(unittest.TestCase):
         self.assertNotIn("/entry:WinMainCRTStartup", result.stdout)
         # Retail carries a debug directory; Matching links symbols too, but compiles without /Z7.
         self.assertIn("--optional-pdb", result.stdout)
-        self.assertIn("/DEBUG /MAP:build/LEGOStarWarsSaga.map /PDB:build/LEGOStarWarsSaga.pdb",
-                      self.make("build").stdout)
+        build = self.make("build").stdout
+        self.assertIn("/MAP:build/LEGOStarWarsSaga.map /PDB:build/LEGOStarWarsSaga.pdb", build)
+        self.assertRegex(build, r"/DEBUG /PDBALTPATH:\S*LEGOStarWarsSaga\.pdb")
         self.assertNotIn("/Z7", result.stdout)
         self.assertNotIn("SAGA_RUNTIME", result.stdout)
         self.assertNotEqual(self.make("runtime").returncode, 0)
@@ -122,7 +124,8 @@ class BuildKindTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertIn("wine ../" + executable, result.stdout)
                 self.assertIn("/build/tools/wine", result.stdout)
-                self.assertIn("build/lib/imports/d3d9.lib", result.stdout)
+                self.assertIn("build/lib/imports/binkw32.lib", result.stdout)
+                self.assertIn(f"--library build/lib/{kind}/shader.lib", result.stdout)
                 result = self.make("BUILD_KIND=" + kind, "link-strict")
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertIn("--link " + strict, result.stdout)

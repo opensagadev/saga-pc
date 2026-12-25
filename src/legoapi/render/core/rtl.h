@@ -182,7 +182,6 @@ extern "C" {
     extern u16 rtltimer1;
     extern f32 rtltimer1adv;
     void rtlFrameUpdate(f32 frame_time);
-    extern const char RtlSearchTimebarName[];
     i32 rtlDynamicEnable(i32 id, i32 enabled);
     extern NULSTHDR *rtl_dynamic_pool;
     extern i32 rtl_dynamic_max;

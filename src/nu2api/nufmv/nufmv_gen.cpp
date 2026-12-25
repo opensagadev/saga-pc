@@ -59,6 +59,10 @@ static i32 FmvPollCallback(FMV_INPUT_CALLBACK callback) {
 }
 
 extern "C" {
+    f32 dat_0080fbd8 = 1.0f;
+    i32 dat_0080fbdc[3] = {-1, 0, 0};
+    FMV_INPUT_CALLBACK dat_0080fbe8 = fun_00630db0;
+    i32 dat_0080fbec = -5;
     i32 dat_0080fbf0 = 1;
 }
 

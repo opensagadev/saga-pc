@@ -121,14 +121,15 @@ def padding_runs(functions, target, read, externals=(), data=()):
 DATA_PADDING_ALIGNMENT = 4
 
 
-def data_padding_runs(ranges, sections, image_base, read):
-    """Zero fill the linker leaves between two known data extents.
+def data_padding_runs(ranges, sections, image_base, read, alignments=None):
+    """Zero fill that the compiler or the linker leaves between two known data extents.
 
-    A run qualifies when it lies in file-backed .rdata/.data storage, is shorter
-    than four bytes, ends on a four-byte boundary where the next known extent
-    starts, directly follows a known extent and holds only zero bytes (string
-    literals and other odd-sized items before a four-byte aligned item).
+    A run qualifies when it lies in .rdata/.data storage, directly follows a known extent, holds only zero
+    bytes, and is shorter than an alignment that explains it: the next known extent starts on a multiple of
+    it, and it is four bytes (string literals and other odd-sized items before a four-byte aligned item) or
+    at most the alignment of the section that defines that extent (`alignments`, by address).
     """
+    alignments = alignments or {}
     merged = []
     for start, size in sorted(ranges):
         if merged and start <= merged[-1][1]:
@@ -141,11 +142,14 @@ def data_padding_runs(ranges, sections, image_base, read):
         if section["name"] in (".rsrc", ".reloc") or flags & 0x20 or not flags & 0x40:
             continue
         start = image_base + section["virtual_address"]
-        storage.append((start, start + min(section["raw_size"], section["virtual_size"])))
+        storage.append((start, start + section["virtual_size"]))
     runs = []
     for (_, end), (start, _) in zip(merged, merged[1:]):
         gap = start - end
-        if 0 < gap < DATA_PADDING_ALIGNMENT and start % DATA_PADDING_ALIGNMENT == 0 \
+        alignment = max(DATA_PADDING_ALIGNMENT, alignments.get(start, 0))
+        while alignment > gap and start % alignment:
+            alignment //= 2
+        if 0 < gap < alignment and alignment >= DATA_PADDING_ALIGNMENT \
                 and any(lower <= end and start <= upper for lower, upper in storage) \
                 and not any(read(end, gap)):
             runs.append({"address": end, "size": gap})
@@ -181,6 +185,7 @@ def code_name_progress(records, target):
 REPRODUCED_CLASSES = (
     ("exact", "defined by our objects and byte-exact (tools/datadiff.py class =)"),
     ("library", "provided by a pinned archive member whose section is proven byte-exact in place"),
+    ("linker", "made by the linker (import tables, exception handler table) and equal in the linked executable"),
     ("different_padding", "defined by our objects; differs only by zero padding (datadiff class p)"),
     ("different", "defined by our objects with real differences (datadiff classes a-f, u)"),
     ("undefined", "identified (mapped) but defined by no object or member"),
@@ -193,8 +198,8 @@ def reproduced_data(storage, classes):
     """Bytes of each storage kind in each class of REPRODUCED_CLASSES.
 
     `storage` is {kind: [(start, end)]}; `classes` is {class: [(start, size)]}.
-    `reproduced_<kind>_bytes` is exact plus library: bytes an object or archive
-    member we link would place exactly.
+    `reproduced_<kind>_bytes` is exact plus library plus linker: bytes that an object or archive
+    member we link, or the linker itself, places exactly.
     """
     def merge(ranges):
         out = []
@@ -222,7 +227,7 @@ def reproduced_data(storage, classes):
             result[f"reproduced_{kind}_{name}_bytes"] = count
         # Gaps between known symbols are not scored: neither reproduced nor part of the total.
         scored = total - counts["padding"]
-        reproduced = counts["exact"] + counts["library"]
+        reproduced = counts["exact"] + counts["library"] + counts["linker"]
         result[f"reproduced_{kind}_bytes"] = reproduced
         result[f"reproduced_{kind}_total_bytes"] = scored
         result[f"reproduced_{kind}_gap_bytes"] = counts["padding"]
@@ -245,16 +250,17 @@ def data_storage(sections, image_base):
     return storage
 
 
-def reproduced_inputs(records, member_ranges, padding, data_rows):
+def reproduced_inputs(records, member_ranges, padding, data_rows, linked=False):
     """Class ranges for reproduced_data from tools/datadiff.py and tools/unmapped.py.
 
     datadiff compares every current object definition slot by slot (pointers by
     name); where it disagrees with the blob comparison in `data_rows`
-    (matching.json "exact"/"different"), datadiff is authoritative. Returns
+    (matching.json "exact"/"different"), datadiff is authoritative. With `linked`,
+    the tables that only the linker makes come from the linked executable. Returns
     (classes, disagreements).
     """
     from tools import datadiff
-    from tools.unmapped import Context, library_layout
+    from tools.unmapped import Context, library_layout, linked_structures, vftable_locators
     scanner = datadiff.Scanner()
     worst = {}
     for row in datadiff.scan(scanner, datadiff.data_rows(scanner)):
@@ -269,6 +275,10 @@ def reproduced_inputs(records, member_ranges, padding, data_rows):
         classes[{"=": "exact", "p": "different_padding", "x": "different"}[rank]].append((address, size))
     ctx = Context(retail(project()["target"]), records, member_ranges)
     classes["library"] = [(address, extent) for (address, _), extent in library_layout(ctx).items()]
+    # The compiler places the locator pointer and its table as one item, so it is as exact as the table.
+    exact = {address for name in ("exact", "library") for address, _ in classes[name]}
+    classes["exact"] += [(a, n) for a, n in vftable_locators(records, scanner.pe.read_va) if a + n in exact]
+    classes["linker"] = linked_structures(scanner.pe) if linked else []
     classes["undefined"] = [(r["address"], r["size"]) for r in records if r["address"] is not None and r["size"]] \
         + list(member_ranges)
     classes["padding"] = list(padding)
@@ -1058,16 +1068,20 @@ def main():
             result["progress"].update(linkorder.layout_progress(functions))
         member_ranges = [(number(r["address"]), r["target_size"]) for r in members
                          if r["target_size"] is not None]
+        from tools.unmapped import data_alignments, vftable_locators
+        member_ranges += vftable_locators(records, pe.read_va)
         result["progress"].update(mapping_progress(records, target, member_ranges))
         known = [(r["address"], r["size"]) for r in records if r["address"] is not None and r["size"]]
-        data_padding = data_padding_runs(known + member_ranges, pe.sections, number(target["image_base"]), pe.read_va)
+        data_padding = data_padding_runs(known + member_ranges, pe.sections, number(target["image_base"]),
+                                         pe.read_data, data_alignments(records))
         result["progress"].update(section_mapping_progress(
             records, target, pe.sections, member_ranges,
             [(number(run["address"]), run["size"]) for run in padding] +
             [(run["address"], run["size"]) for run in data_padding]))
         result["progress"].update(code_name_progress(records, target))
         classes, disagreements = reproduced_inputs(records, member_ranges,
-                                                   [(run["address"], run["size"]) for run in data_padding], data)
+                                                   [(run["address"], run["size"]) for run in data_padding], data,
+                                                   linked=args.update)
         result["progress"].update(reproduced_data(data_storage(pe.sections, number(target["image_base"])), classes))
         result["progress"]["reproduced_data_comparison"] = {
             "authority": "tools/datadiff.py (slot by slot, pointers by name) over the blob comparison of data rows",

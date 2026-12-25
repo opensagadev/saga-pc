@@ -245,7 +245,8 @@ DXSDK_LIBRARIES = ROOT / "build/tools/dxsdk/Lib/x86"
 
 
 def archive_path(archive):
-    """Pinned archive file: `dxsdk/NAME` is a DirectX SDK library, anything else a VC8 one.
+    """Pinned archive file: `dxsdk/NAME` is a DirectX SDK library, `platformsdk/NAME` a Windows SDK one of the
+    compiler package, anything else a VC8 one.
 
     A library the pinned runtime update provides is taken from it, verified, instead
     of the compiler package's copy.
@@ -253,6 +254,8 @@ def archive_path(archive):
     pin, runtime = runtime_pin(ROOT)
     if archive.startswith("dxsdk/"):
         path = DXSDK_LIBRARIES / archive.removeprefix("dxsdk/")
+    elif archive.startswith("platformsdk/"):
+        path = ROOT / "build/tools/msvc8/PlatformSDK/Lib" / archive.removeprefix("platformsdk/")
     elif pin and archive in pin["files"] and runtime_libraries(ROOT) is not None:
         path = runtime / archive
     else:

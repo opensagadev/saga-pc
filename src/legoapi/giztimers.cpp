@@ -95,6 +95,7 @@ void *GizTimer_ReserveBufferSpace(void *world_info) {
     return world->giz_timers;
 }
 
+extern "C" i32 dat_008061b4 = 1;
 i32 giztimer_gizmotype_id = -1;
 
 // NOLINTNEXTLINE(readability-identifier-naming) -- the subsystem's public name.

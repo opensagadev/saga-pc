@@ -41,16 +41,6 @@ extern "C" {
     void EmperorFightA_Update(WORLDINFO *);
     void SarlaccPitC_Reset(WORLDINFO *);
     void SarlaccPitC_Update(WORLDINFO *);
-    extern const char EpisodeVI_liftrlightbon1[17];
-    extern const char EpisodeVI_liftrlightbon2[17];
-    extern const char EpisodeVI_liftrlightbon3[17];
-    extern const char EpisodeVI_liftrlightbon4[17];
-    extern const char EpisodeVI_liftrarron1[14];
-    extern const char EpisodeVI_liftrarron2[14];
-    extern const char EpisodeVI_liftrarron3[14];
-    extern const char EpisodeVI_liftrarron4[14];
-    extern const char EpisodeVI_doton01[10];
-    extern const char EpisodeVI_doton02[10];
     void StoreSceneProgress(NUGSCN *scene, SCENEPROGRESS *progress, i32 reset_factor);
     extern i16 id_ANAKINPADAWAN;
 
@@ -66,8 +56,6 @@ extern "C" {
     extern i32 podrace_section;
     extern f32 pod_roll[2];
     extern f32 pod_roll_target[2];
-    extern const char AICombatLastAttackerName[14];
-    extern const char AICombatOpponentTypeName[13];
     extern AREA_DATA *JEDI_ADATA;
     extern AREA_DATA *DOOKU_ADATA;
     extern PODSPRINT podsprint;

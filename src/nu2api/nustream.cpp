@@ -26,8 +26,6 @@ i32 SoundQueue::FormatDiffers(const WAVEFORMATEX *format) {
     return wave_format.nChannels != format->nChannels;
 }
 
-extern "C" const IID PCSoundBuffer8IID = {0x6825a449, 0x7524, 0x4d82, {0x92, 0xf, 0x50, 0xe3, 0x6a, 0xb3, 0xab, 0x1e}};
-
 i32 SoundQueue::SetFormat(const WAVEFORMATEX *format) {
     if (volume_sink != NULL) {
         EnterCriticalSection(&volume_lock);
@@ -47,7 +45,7 @@ i32 SoundQueue::SetFormat(const WAVEFORMATEX *format) {
         IDirectSoundBuffer *temporary = NULL;
         volume_sink = NULL;
         if (SUCCEEDED(factory->CreateSoundBuffer(&descriptor, &temporary, NULL))) {
-            if (SUCCEEDED(temporary->QueryInterface(PCSoundBuffer8IID, (void **)&volume_sink))) {
+            if (SUCCEEDED(temporary->QueryInterface(IID_IDirectSoundBuffer8, (void **)&volume_sink))) {
                 volume_sink->SetVolume(requested_volume);
                 applied_volume = requested_volume;
             }
@@ -658,7 +656,7 @@ SoundQueue::SoundQueue(IDirectSound8 *factory_value, i32 mode) {
     InitializeCriticalSection(&operation_lock);
     InitializeCriticalSection(&volume_lock);
     if (SUCCEEDED(factory_value->CreateSoundBuffer(&descriptor, &temporary, NULL))) {
-        if (SUCCEEDED(temporary->QueryInterface(PCSoundBuffer8IID, (void **)&volume_sink))) {
+        if (SUCCEEDED(temporary->QueryInterface(IID_IDirectSoundBuffer8, (void **)&volume_sink))) {
             timer_callback = (LPTIMECALLBACK)CreateEvent(NULL, FALSE, FALSE, NULL);
             event = CreateEvent(NULL, TRUE, FALSE, NULL);
             if ((HANDLE)timer_callback != INVALID_HANDLE_VALUE && event != INVALID_HANDLE_VALUE) {

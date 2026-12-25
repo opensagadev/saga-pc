@@ -188,8 +188,10 @@ extern "C" {
     i32 pause_rndr_on = 0;
     i32 GrabScreenWhenFading = 0;
     i32 finishloop_backdroponly = 0;
+    extern "C" i32 dat_00950774[2] = {0};
     void (*RenderBackdropAlphaFn)(f32 *) = 0;
     f32 CutBorderScale = 0;
+    extern "C" i32 dat_00950784 = 0;
     static i32 old_pause_state = 0;
 
     void BackDrop_ResetColours(void) {
@@ -312,7 +314,7 @@ extern "C" {
     void DrawParallax(nuhspecial_s *special) {
         NUVEC scale;
         NUMTX matrix;
-        scale.x = scale.y = scale.z = pNuCam->far_clip * TerrainScanMargin10 * 0.5;
+        scale.x = scale.y = scale.z = pNuCam->far_clip * 0.1f * 0.5;
         NuMtxSetScale(&matrix, &scale);
         matrix.m30 = pNuCam->mtx.m30;
         matrix.m31 = pNuCam->mtx.m31;
@@ -339,6 +341,8 @@ extern "C" {
 
     static f32 GameFogDefaultFStop = 22.0f;
     f32 ScreenPauseFadeSpeed = 2.0f;
+    extern "C" i32 dat_00802e2c = -1;
+    extern "C" f32 dat_00802e28 = 32.0f;
     i32 clear_screen_onstill = 1;
     i32 ScreenStillX = -32;
     i32 ScreenStillY = -12;

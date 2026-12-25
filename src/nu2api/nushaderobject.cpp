@@ -19,8 +19,6 @@
 #include "nu2api/nucore/nuapi.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-extern "C" const f32 PCSamplerBiasMinimum;
-
 /* Original caller/helper cohort required; these are logical signatures only.
  * Physical register ABI remains a compiler proof hold until the real dispatcher
  * is compiled in its original TU. No public stack adapters are authorized.
@@ -100,7 +98,7 @@ extern "C" i32 fun_00742230(i32 value) {
 }
 
 extern "C" u32 PCShaderSamplerBiasBits(f32 bias) {
-    f32 value = PCSamplerBiasMinimum > bias ? PCSamplerBiasMinimum : bias > 15.96875 ? 15.96875f : bias;
+    f32 value = bias < -16.0f ? -16.0f : bias > 15.96875 ? 15.96875f : bias;
     return *reinterpret_cast<u32 *>(&value);
 }
 

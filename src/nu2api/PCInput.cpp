@@ -90,9 +90,6 @@ struct PC_INPUT_EXPORT_METADATA { // size 0xc
 };
 
 extern "C" f32 FmvOverlayTimer;
-extern "C" {
-    extern const char PCKeyboardMouse2Name[16] = "KeyboardMouse2";
-}
 
 /* DIJOYSTATE2 (dinput.h): the joystick state whose axes ConfigureJoystickRanges gives a range, by offset. */
 struct PC_DI_JOYSTATE2 {          // size 0x110
@@ -1563,6 +1560,7 @@ extern "C" i32 PcInput_GetFirstKeyboardPort(void) {
 
 extern "C" {
     i8 PcInputActionOrder[20] = {0};
+    extern "C" u8 dat_0297517c[0x10] = {0};
 }
 
 extern "C" void PcInputSetActionOrder(const i8 *order) {
@@ -3156,6 +3154,7 @@ i32 PC_INPUT_RUNTIME::UpdateMouse() {
 
 extern "C" {
     f32 PcMouseAxisIdle[3] = {0};
+    extern "C" u8 dat_029755e4[0x14] = {0};
 }
 
 i32 PC_INPUT_RUNTIME::TranslateBindings(i32 port, PC_INPUT_SAMPLE *out, i32 valid, PC_INPUT_RAW_SAMPLE *raw, PC_INPUT_MOUSE_RUNTIME *motion,
@@ -4193,7 +4192,7 @@ void PC_INPUT_RUNTIME::InitKeyboardProfiles() {
     if (config) {
         InstallConfig(config, 11, config->key, 0, 0);
     }
-    NuStrCpy(devices[12].name, PCKeyboardMouse2Name);
+    NuStrCpy(devices[12].name, "KeyboardMouse2");
     devices[12].kind = PC_INPUT_DEVICE_KEYBOARD_MOUSE2;
     devices[12].product.Data1 = 2;
     devices[12].config_dirty = 1;

@@ -900,5 +900,6 @@ extern "C" ADDGIZMOTYPE *HatMachine_RegisterGizmo(i32 type_id) {
 
 extern "C" {
     i16 id_PRINCESSLEIABOUSHH = -1;
+    extern "C" f32 dat_007f9264[2] = {0.5f, 0.5f};
     i32 hatmachine_gizmotype_id = -1;
 }

@@ -817,7 +817,9 @@ void MoveSockPosition(SOCKSYS *system, SOCKPOSITION *source, f32 distance, SOCKP
 }
 
 SOCKPOSITION TempSPosList[4] = {0};
+i32 dat_02983a00[14] = {0};
 i32 TempSPosCount = 0;
+i32 dat_02983908[2] = {0};
 NUVEC temp_pos = {0};
 
 void ComplexSockAngles(SOCKROT *angles) {
@@ -2586,6 +2588,7 @@ i32 SockSysCameraWithOverlapBlend(SOCKSYS *sock_sys, NUVEC *fallback_camera_posi
 }
 
 char SaveSlotName[256] = {0};
+i32 dat_00924818[2] = {0};
 
 /* the file name of a save slot. */
 char *slotname(i32 slot) {
@@ -2649,6 +2652,7 @@ char *fullcodename(i32 slot) {
 
 i32 saveload_savepresent = 0;
 i32 saveload_slotcode[6] = {0};
+u8 dat_02989358[0x208] = {0};
 i32 saveload_slotused[6] = {0};
 
 i32 saveload_getinfo(void) {

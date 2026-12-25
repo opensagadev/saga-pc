@@ -79,6 +79,7 @@ extern "C" NUVEC CutCurPos[7];
 extern "C" f32 pickedbing;
 static f32 scalenorm;
 extern "C" void (*ShopDrawParent[3])(void) = {0};
+extern "C" i32 dat_0087c50c[3] = {0};
 extern "C" i32 ShopOldMenuLevel = 0;
 extern "C" nuhspecial_s cutfilm_locked = {0};
 extern "C" f32 TopBigPush[6] = {0};
@@ -104,7 +105,7 @@ f32 TopShelfScale[6] = {0};
 extern "C" i32 extracheatix = 0;
 extern "C" i32 (*ShopOldMenuFn)(void *) = 0;
 /* Filler: 144 bytes between these globals that no code reads. What they were is not known. They are more than a
- * dozen variables, because SubItemMenu needs that many symbols here; the split into 18 is a guess. */
+ * dozen variables, because SubItemMenu needs that many symbols here; the split into 16 is a guess. */
 extern "C" u8 dat_00880030[8] = {0};
 extern "C" u8 dat_00880038[8] = {0};
 extern "C" u8 dat_00880040[8] = {0};
@@ -119,10 +120,8 @@ extern "C" u8 dat_00880080[8] = {0};
 extern "C" u8 dat_00880088[8] = {0};
 extern "C" u8 dat_00880090[8] = {0};
 extern "C" u8 dat_00880098[8] = {0};
-extern "C" u8 dat_008800a0[8] = {0};
-extern "C" u8 dat_008800a8[8] = {0};
-extern "C" u8 dat_008800b0[8] = {0};
-extern "C" u8 dat_008800b8[8] = {0};
+extern "C" u8 dat_008800a0[16] = {0};
+extern "C" u8 dat_008800b0[16] = {0};
 extern "C" i32 (*menuptr)(void *menu) = 0;
 static f32 scalepicked;
 extern "C" i32 (*ShopMenuParent[3])(void *) = {0};
@@ -405,6 +404,7 @@ extern "C" void (*ShopOldDrawParent[3])(void) = {0};
 static struct nugspline_s *splcodes = 0;
 extern "C" f32 codemenuscale[6] = {0};
 static struct nugspline_s *splshelf = 0;
+extern "C" i32 dat_0087bbc4[3] = {0};
 extern "C" f32 pickedbing = 0;
 extern "C" i32 ShopMenu = 0;
 
@@ -515,6 +515,7 @@ extern "C" {
     f32 dat_007fcbfc = 0.25f;
     i32 ShopCodeCharacter = 0;
     i32 ShopCodeValid = 0;
+    extern "C" i32 dat_008804c8 = 0;
     i32 ShopSubMoveSfxLock = 0;
     i32 ShopCodeMoveSfxLock = 0;
     i32 ShopCodeItemChanged = 0;

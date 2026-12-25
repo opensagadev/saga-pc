@@ -1212,6 +1212,7 @@ extern "C" {
     i32 bonusmodemode = 0;
     static f32 bonusmodeduration = 0;
     u8 HubEpisodeBlue = 0;
+    extern "C" i32 dat_00879b40 = 0;
     f32 HubHologramAlpha = 0.0f;
     f32 HubHologramTargetAlpha = 0.0f;
     i32 HubForceShopSave = 0;
@@ -2224,6 +2225,7 @@ extern "C" {
     f32 HubEpisodeSubtitleSize = 0.6f;
     u8 HubEpisodeRed = 255;
     u8 HubEpisodeGreen = 191;
+    extern "C" f32 dat_007f92fc = 0.5f;
 }
 static NUVEC HubPercentPosition = {-26.713f, 0.7f, -48.777f};
 extern "C" {
@@ -2239,6 +2241,8 @@ extern "C" {
     f32 HubBonusMenuY = 0.125f;
 }
 static u32 HubStatsHighColour = 255;
+extern "C" f32 dat_007fa228[26] = {0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f,  1.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f,
+                                   1.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f, -1.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f};
 static u32 HubStatsMiddleColour = 127;
 static u8 HubStatsLowColour = 0;
 
@@ -3127,7 +3131,7 @@ extern "C" void Hub_Update(WORLDINFO *world) {
     if (menu == MENU_MISSIONS) {
         HubJabbaAwake = 1;
     } else if (HubJabbaAwake > 0) {
-        HubJabbaAwake = (f32)((f64)HubJabbaAwake - (f64)FRAMETIME * ApplyGravityVelocityFactor);
+        HubJabbaAwake = (f32)((f64)HubJabbaAwake - (f64)FRAMETIME * 0.333f);
         if (HubJabbaAwake < 0) {
             HubJabbaAwake = 0;
         }
@@ -5132,6 +5136,7 @@ extern "C" {
     AREA_DATA *E5CHARACTER_ADATA = 0;
     AREA_DATA *E6CHARACTER_ADATA = 0;
     f32 rightrepeattime[2] = {0};
+    extern "C" i32 dat_0087b598[3] = {0};
     f32 downrepeattime[2] = {0};
     f32 uprepeattime[2] = {0};
     i16 TextCrawlChapterId = 0;

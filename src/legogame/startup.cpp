@@ -168,8 +168,8 @@ extern "C" {
                 NuStrCat(name, Text_GetLanguagePath(Text_Language));
             }
             if (Text_Language == NULANGUAGE_JAPANESE) {
-                TextScaleX = PermLegalScale;
-                TextScaleY = PermLegalScale;
+                TextScaleX = 2.2f;
+                TextScaleY = 2.2f;
             }
         }
 

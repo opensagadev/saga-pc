@@ -671,6 +671,7 @@ extern "C" void MenuUpdateViewTextStrings(MENU *menu) {
 }
 
 f32 MenuTextScale = 0.5f;
+extern "C" f32 dat_00800990 = 0.8f;
 f32 MENUDY = -0.10664f;
 f32 TextScaleX = 1.0f;
 f32 TextScaleY = 1.0f;

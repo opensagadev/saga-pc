@@ -153,8 +153,6 @@ extern "C" {
     extern f32 PartVehicleHeartGunshipScale;
     extern f32 PartVehicleHeartScale;
     extern f32 coinimpactwait;
-    extern const char PowerUpBounceSfx[21];
-    extern const char CoinDropGoldSfx[10];
     void AddTorpedoAsPart(NUVEC *, NUVEC *, f32, f32);
     void AddHeartAsPart(struct gameobject_s *, NUVEC *, NUVEC *, f32, f32);
     void PowerUp_AddPart(NUVEC *, NUVEC *, f32, f32);
@@ -163,8 +161,6 @@ extern "C" {
     i32 LoseCoins(struct gameobject_s *object, i32 cause);
     extern u8 CoinTab[4];
     extern f32 AddCoinDelay[2];
-    extern const f64 PlayerSlideSpeed;
-    extern const f64 PlayerTightRopePhase;
     void PowerUp_Update(struct gameobject_s *);
     void GizmoPickups_SetOnOff(void);
     i32 GetRandomCoinType(void);

@@ -5,9 +5,10 @@
 #include "nu2api/nuwin32/d3dCore.h"
 #include "nu2api/nuwin32/pcapi.h"
 
-NUDATHDR *StartupDatList[7] = {0};
+NUDATHDR *StartupDatList[10] = {0};
 i32 PCDeviceHardwareVertexProcessingPC = 0;
 i32 PcIntelShaderFallback = 0;
+i32 dat_02974d44[2] = {0};
 i32 StartupDatCount = 0;
 
 void StartupOpenDats(const char **names, i32 count, VARIPTR *arena) {

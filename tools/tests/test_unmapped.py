@@ -3,6 +3,8 @@
 import collections
 import struct
 import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
 
 from tools import unmapped
 
@@ -166,6 +168,40 @@ class MapSizeTests(unittest.TestCase):
         self.assertEqual(map_errors([self.row("??_C@_03KPANPEFB@?$FLX?$FN?$AA@", None)], self.target), [])
         self.assertEqual(len(map_errors([self.row("??_C@_03KPANPEFB@?$FLX?$FN?$AA@", 8)], self.target)), 1)
         self.assertEqual(len(map_errors([self.row("__real@3f800000", 8)], self.target)), 1)
+
+
+class LocatorTests(unittest.TestCase):
+    def test_the_pointer_in_front_of_a_table_counts_when_it_names_the_locator(self):
+        records = [{"symbol": name, "address": address, "size": 4} for name, address in (
+            ("??_7One@@6B@", 0x500010), ("??_R4One@@6B@", 0x500100), ("??_7Two@@6B@", 0x500020),
+            ("??_R4Two@@6B@", 0x500200), ("??_7Three@@6B@", 0x500030))]
+        words = {0x50000c: 0x500100, 0x50001c: 0x500104, 0x50002c: 0}
+        self.assertEqual(unmapped.vftable_locators(records, lambda va, size: struct.pack("<I", words[va])),
+                         [(0x50000c, 4)])
+
+
+class NeighbourLayoutTests(unittest.TestCase):
+    """Sections of one member stand one behind the other, unless the linker kept another member's copy."""
+
+    def place(self, retail, places):
+        body = bytearray(b"AAAABBBBCCCC")
+        sections = [{"name": ".rdata", "characteristics": 0x40301040, "raw_size": 4, "raw_offset": 4 * i + 1,
+                     "relocation_count": 0} for i in range(3)]
+        obj = SimpleNamespace(sections=sections)
+        symbols = [{"name": name, "section": i, "value": 0} for i, name in enumerate(("_a", "_b", "_c"), 1)]
+        context = SimpleNamespace(records=[{"symbol": n, "address": a} for n, a in places.items()],
+                                  read=lambda va, size: retail[va - 0x1000:va - 0x1000 + size])
+        with patch.object(unmapped, "COFF_section_bytes", lambda obj, section: bytes(
+                body[section["raw_offset"] - 1:section["raw_offset"] + 3])):
+            return unmapped.library_neighbour_layout(context, [("lib", 1, obj, symbols)], {})
+
+    def test_a_section_goes_behind_its_placed_neighbour_when_the_bytes_agree(self):
+        self.assertEqual(self.place(b"AAAABBBBCCCC", {"_a": 0x1000}), {(0x1004, "_b"): 4, (0x1008, "_c"): 4})
+        self.assertEqual(self.place(b"AAAAXXXXCCCC", {"_a": 0x1000}), {})
+
+    def test_a_copy_kept_elsewhere_does_not_move_the_edge(self):
+        retail = b"AAAACCCC" + bytes(0x100)
+        self.assertEqual(self.place(retail, {"_a": 0x1000, "_b": 0x1080}), {(0x1004, "_c"): 4})
 
 
 class StringScanTests(unittest.TestCase):

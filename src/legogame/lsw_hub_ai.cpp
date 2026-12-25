@@ -28,6 +28,7 @@ SAGA_DEFINE_VUVEC_CONSTANTS()
 HUB_AI_STATE HubAiMusicState = {0};
 const char *HubAreaNames[10] = {"MAINROOM", "EPISODE1", "EPISODE2", "EPISODE3", "EPISODE4",
                                 "EPISODE5", "EPISODE6", "JUNKYARD", "BONUS",    "BOUNTY"};
+extern "C" f32 dat_007fab4c = 5.0f;
 
 void LSW_Hub_InitAI(WORLDINFO *world) {
     i32 area;

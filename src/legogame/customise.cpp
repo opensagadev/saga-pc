@@ -963,6 +963,7 @@ static void CustomiserDrawNameEditor(CUSTOMISER_CONFIG *customiser) {
 static NUVEC CustomiseNoHatPos[2] = {0};
 static f32 CustomiseHeadOffset = 0.21f;
 char CustomiseLetter[39] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ- 0123456789";
+extern "C" f32 dat_007f3814[2] = {0.57f, -0.091f};
 
 void Customiser_Update(CUSTOMISER_CONFIG *customiser, WORLDINFO *world) {
     /* Native conversions must all happen before the NULL test. */

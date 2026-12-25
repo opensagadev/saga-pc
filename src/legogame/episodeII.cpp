@@ -182,6 +182,7 @@ static i32 JediBActiveCount = 0;
 extern "C" i32 painttry = 0;
 AREA_DATA *KAMINO_ADATA = 0;
 struct gizmo_s *paintobst[6] = {0};
+extern "C" i32 dat_00882ae0 = 0;
 
 void ResetPaintPuzzle(WORLDINFO *world) {
     i32 i;
@@ -341,6 +342,7 @@ static void JediBResetRecord(JEDIB_CREATURE *record) {
 }
 
 static f32 jedib_create_step_Normal = 2.0f;
+extern "C" f32 dat_007fff68 = 3.0f;
 NUVEC jedib_offsets[3] = {{0.1f, -0.1f, -0.1f}, {-0.1f, -0.1f, -0.1f}, {-0.1f, -0.1f, 0.1f}};
 i32 jedib_yrot[3] = {0x6000, 0xa000, 0xe000};
 i16 *JediB_playerids[3] = {&id_PADMECLAWED, &id_ANAKINPADAWAN, &id_OBIWANKENOBIJEDIMASTER};
@@ -1110,8 +1112,7 @@ void FactoryG_Update(WORLDINFO *world) {
         ObiWan->position.x = 112.76f;
         ObiWan->position.y = 0.75f;
         ObiWan->position.z = -10.5f;
-        lamp =
-            (f32)(NuTrigTable[(u16)(i32)((f64)NuFmod(GameTimer.time_elapsed, 2.0f) * NuQFntHalfScale * VehicleTurnPhaseScale) >> 1] * 30.0);
+        lamp = (f32)(NuTrigTable[(u16)(i32)((f64)NuFmod(GameTimer.time_elapsed, 2.0f) * 0.5 * 65536.0) >> 1] * 30.0);
         ObiWan->movement_angle = (u16)(0xc000 - (i16)(i32)((f64)lamp * -182.04444885253906));
         return;
     }
@@ -1927,14 +1928,8 @@ void KaminoOutro_Init(WORLDINFO *world) {
     debris_object_switches[1] = CUTSTOPGAME == 0 && GameCam->sock_position.sock_index != 5 && GameCam->sock_position.sock_index != 6;
 }
 
-static const char GunshipAGreenBolt[16] = "trooper_green";
-static const char GunshipAPowerA11[12] = "power_a11";
-static const char GunshipAPowerB11[12] = "power_b11";
-static const char GunshipAPowerA21[12] = "power_a21";
-static const char GunshipAPowerB21[12] = "power_b21";
-
 void GunshipA_Init(WORLDINFO *world) {
-    gunship_bolts[1] = BoltType_FindIDByName(GunshipAGreenBolt, world);
+    gunship_bolts[1] = BoltType_FindIDByName("trooper_green", world);
     gunship_bolts[0] = BoltType_FindIDByName("trooper_red", world);
     trooper_side[0] = 0;
     trooper_side[1] = 0;
@@ -1947,10 +1942,10 @@ void GunshipA_Init(WORLDINFO *world) {
     trooper_side[8] = 1;
     trooper_side[9] = 1;
     InitMiniSnowTroopers(world, 10, 32, 0);
-    LevGizmo[0] = GizmoFindByName(world->gizmo_sys, blowup_gizmotype_id, (char *)GunshipAPowerA11);
-    LevGizmo[1] = GizmoFindByName(world->gizmo_sys, blowup_gizmotype_id, (char *)GunshipAPowerB11);
-    LevGizmo[2] = GizmoFindByName(world->gizmo_sys, blowup_gizmotype_id, (char *)GunshipAPowerA21);
-    LevGizmo[3] = GizmoFindByName(world->gizmo_sys, blowup_gizmotype_id, (char *)GunshipAPowerB21);
+    LevGizmo[0] = GizmoFindByName(world->gizmo_sys, blowup_gizmotype_id, "power_a11");
+    LevGizmo[1] = GizmoFindByName(world->gizmo_sys, blowup_gizmotype_id, "power_b11");
+    LevGizmo[2] = GizmoFindByName(world->gizmo_sys, blowup_gizmotype_id, "power_a21");
+    LevGizmo[3] = GizmoFindByName(world->gizmo_sys, blowup_gizmotype_id, "power_b21");
 }
 
 void GunshipA_Update(WORLDINFO *world) {

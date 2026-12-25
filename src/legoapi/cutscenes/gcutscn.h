@@ -71,7 +71,6 @@ extern "C" {
     f32 *PCCutLocatorAni3(CUT_LOCATOR_ANIMATION *, NUMTX *, f32);
     void PCCutCharacterAni3(CUT_CHARACTER_ANIMATION *, f32, NUMTX *, i32 *, u32 *, f32 *, f32 *, f32 *, i32 *);
     i32 PCCutAni3CurveInteger(struct ANI3_HEADER *, f32 *, i32);
-    extern const f64 AIPathAngularScale;
 
     void instNuGCutSceneDestroy(struct instnugcutscene_s *);
     void instNuGCutSceneEnd(struct instnugcutscene_s *);

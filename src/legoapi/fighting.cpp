@@ -416,9 +416,6 @@ i32 CanStepBack(GAMEOBJECT *object) {
     return 0;
 }
 
-const f64 PlayerStepInnerAction = 1.75;
-const f64 PlayerStepOuterAction = 2.25;
-
 i32 StepBackFromTarget(GAMEOBJECT *object) {
     NUVEC *target_position;
     GIZMOBLOWUP *blowup = object->player.blowup_target;
@@ -432,8 +429,8 @@ i32 StepBackFromTarget(GAMEOBJECT *object) {
         if ((LEGOCONTEXT_COMBO != -1 && object->player.character_context == LEGOCONTEXT_COMBO) ||
             (LEGOCONTEXT_JUMP != -1 && object->player.character_context == LEGOCONTEXT_JUMP &&
              object->player.action_movement_state == JUMP_KIND_LUNGE)) {
-            inner_distance = object->collision_radius * PlayerStepInnerAction + blowup->target_scale;
-            outer_distance = object->collision_radius * PlayerStepOuterAction + blowup->target_scale;
+            inner_distance = object->collision_radius * 1.75 + blowup->target_scale;
+            outer_distance = object->collision_radius * 2.25 + blowup->target_scale;
         } else {
             inner_distance = object->collision_radius * 0.75 + blowup->target_scale;
             outer_distance = object->collision_radius * 1.25 + blowup->target_scale;
@@ -448,8 +445,8 @@ i32 StepBackFromTarget(GAMEOBJECT *object) {
             return 0;
         }
         target_position = &object->player.force_target->collision_position;
-        inner_distance = object->bounds_radius * PlayerStepInnerAction + object->player.force_target->bounds_radius;
-        outer_distance = object->bounds_radius * PlayerStepOuterAction + object->player.force_target->bounds_radius;
+        inner_distance = object->bounds_radius * 1.75 + object->player.force_target->bounds_radius;
+        outer_distance = object->bounds_radius * 2.25 + object->player.force_target->bounds_radius;
     }
     if (target_position == NULL) {
         return 0;
