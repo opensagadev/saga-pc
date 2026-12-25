@@ -22059,7 +22059,7 @@ extern "C" {
                     material = replacement;
                 }
             }
-            for (; material != NULL; material = material->next) {
+            while (material != NULL) {
                 bool draw;
                 if (PCDeviceHardwareVertexProcessingPC == PC_SHADER_MODEL_1_1) {
                     draw = material->shader.blend_ops[0] == 255 ||
@@ -22068,6 +22068,7 @@ extern "C" {
                     draw = material->shader.blend_ops[0] != 255;
                 }
                 if (!draw) {
+                    material = material->next;
                     continue;
                 }
                 if (clip != 0) {
@@ -22116,6 +22117,7 @@ extern "C" {
                         }
                     }
                 }
+                material = material->next;
             }
         }
         RndrStateSetConstAlphaTint(0, 0, 0.0f, NULL, NULL);
