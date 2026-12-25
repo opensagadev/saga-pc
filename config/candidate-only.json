@@ -265,6 +265,11 @@
    "unit": "src/nu2api/nustream.cpp",
    "symbol": "?SoundQueueTrace@@YAXPBDZZ",
    "kind": "function"
+  },
+  {
+   "unit": "src/nu2api/nu3d_pc_includes.cpp",
+   "symbol": "?PostBlurTrace@@YAXPBDZZ",
+   "kind": "function"
   }
  ]
 }
