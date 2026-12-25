@@ -7,11 +7,23 @@
 <details>
 <summary>What the numbers mean, and more detail</summary>
 
-- **Fuzzy match**: how much of all the code lines up with the original, by size. A function that differs still counts for the part that matches.
-- **Exact match**: how much of the code, by size, sits in functions that are byte-identical (linked libraries included). One differing instruction makes its whole function count as not exact.
-- By count, **14,196 of 14,196 game functions** (100.00%) are byte-identical. The 1,611 functions of linked libraries are not counted.
-- Identified: **100.00%** of the code (99.78% of it by size under real names; 442 small functions are still `fun_XXXXXXXX`), **98.99%** of the data stored in the executable (98.40% reproduced byte for byte) and **99.97%** of the zero-filled storage.
-- What each number counts exactly, and every byte not yet covered: [docs/mapping/status.md](docs/mapping/status.md).
+**The two badges**
+
+- *Fuzzy match*: the share of all code, by size, that lines up with the original. A function that differs counts for the part that matches.
+- *Exact match*: the share of all code, by size, in byte-identical functions (linked libraries included). One differing instruction makes a whole function not exact.
+
+**Functions**
+
+- **14,196 of 14,196** game functions are byte-identical (100.00%)
+- 1,611 library functions are not counted
+
+**Identified in the executable**
+
+- Code: **100.00%** (99.78% by size under real names, 442 small functions still `fun_XXXXXXXX`)
+- Data in the file: **98.99%** (98.40% byte for byte)
+- Zero-filled storage: **99.97%**
+
+How each number is counted, and every byte not yet covered: [docs/mapping/status.md](docs/mapping/status.md).
 
 </details>
 <!-- /mapping-badge -->
