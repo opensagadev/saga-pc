@@ -383,7 +383,11 @@ has the same two lines.
   means that the second value was set behind the sum in the source, and in a later block. A local set at the top
   of the loop body is hoisted first. A local set right in front of its only use, in the same block, is folded
   into the use, and a 16-bit field copied to a 16-bit element is then read as a dword. Measured on
-  `HothBattleE_Panel` (still open: its id is a variable that is set behind the half test).
+  `HothBattleE_Panel`. A local with two uses in its block is not folded: it stays a variable (word load) and is
+  hoisted at its place in the body. A second store of the same value to the same element, a few statements
+  earlier, is such a use and leaves no code (`id = field; targets[count] = id; ...; targets[count++] = id;` in
+  both arms made the function exact). With two candidates of equal priority the one assigned first in the block
+  takes the better register.
 - What the scheduler does not explain (looked at, left open): `fmul st(0), st(0)` one instruction early in
   `x * x + y * y` sums (`TakeOverCode`, `NearestFacingPushBlock`), a constant register loaded in another block
   (`ParaphernaliaCommunicate`, `Episode_CountOpenAreas`), the merged bitfield `and` of `bgPostRequest` against two parameter loads (the
