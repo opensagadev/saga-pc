@@ -862,6 +862,15 @@ So a U8 difference is a lifetime or use-count difference:
 3. **Same value.** -1 constants share a register only when they are the same value, so every field
    involved is signed: one `u8`/`u16` field turns its constant into 0xff/0xffff, and the count drops
    (`InitCreature`: `object->player_index = -1`, the `i8` member, not `player_slot`).
+   The same holds for a mask: a constant is a candidate by its value, whatever the width of the
+   instruction, and a byte constant needs two uses in the function to be one. `CutScene_Configure`
+   clears two flag bits of a byte (`and byte ptr [eax+18Ah], 0FCh`) and later aligns a pointer
+   (`and eax, 0FFFFFFFCh`). With the flag byte signed (`i8`, `&= ~3`) both are the value -4, one
+   candidate with a use in the block of the default stores, and that one candidate more there
+   (the pressure) lifts the -1 of the same block over the loop cursor it tied with. With a `u8`
+   member the mask is 252, used once, and no candidate. So a constant that loses a tie by one
+   candidate in its block: look for a byte mask or value there that equals a wider constant
+   elsewhere in the function once it is sign-extended.
 4. **A register that survives a call** ([Registers that survive a call, and the empty hooks](calls-and-hooks.md)). `fun_005fe910` holds zero in `ECX` across two calls
    to an empty hook of its unit.
 5. **A zero from `memset`.** A run of adjacent clears from `xor eax, eax`, with later `= 0` stores

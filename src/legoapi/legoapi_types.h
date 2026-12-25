@@ -231,7 +231,7 @@ typedef struct cutinfo_s {                  // size 0x190
     CUT_LOAD_FADE_FOG fade_fog[2];          // 0x164
     CUT_LOAD_SUBTITLE *subtitle_data;       // 0x184
     u16 subtitle_count;                     // 0x188
-    u8 end_flags;                           // 0x18a
+    i8 end_flags;                           // 0x18a
     u8 subtitle_shown;                      // 0x18b
     i32 music_handle;                       // 0x18c
 } CUTINFO;
