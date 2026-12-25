@@ -68,6 +68,9 @@ ordinary source and may stay.
   Never zero an automatic local to hide an uninitialised read the original had.
 - Empty debug hooks are written in the form of
   [calls-and-hooks.md](compiler/calls-and-hooks.md#the-empty-hooks).
+- A debug print that retail does not call, but whose arguments the generated code still shows, is written
+  `COMPILED_OUT_DEBUG_PRINT(...)` from `src/decomp.h`, with no mark at the call. Never invent a print
+  function for it.
 
 ## Process
 
