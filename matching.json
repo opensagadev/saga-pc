@@ -45930,8 +45930,8 @@
     {"unit": "src/nu2api/nu3d_pc_includes.cpp", "symbol": "__bad_alloc_Message", "kind": "data"},
     {"unit": "src/editor/edlevelall.cpp", "symbol": "??4VuMtx@@QAEAAU0@ABU0@@Z", "kind": "function"},
     {"unit": "src/nu2api/nu3d_includes.cpp", "symbol": "?VuVecSet@@YAXPAUVuVec@@MMMM@Z", "kind": "function"},
-    {"unit": "src/nu2api/nustream.cpp", "symbol": "?CompiledOutDebugPrint@@YAXPBDZZ", "kind": "function"},
-    {"unit": "src/nu2api/nu3d_pc_includes.cpp", "symbol": "?CompiledOutDebugPrint@@YAXPBDZZ", "kind": "function"},
+    {"unit": "src/nu2api/nustream.cpp", "symbol": "?DecompValuesUsed@@YAXPBXZZ", "kind": "function"},
+    {"unit": "src/nu2api/nu3d_pc_includes.cpp", "symbol": "?DecompValuesUsed@@YAXPBXZZ", "kind": "function"},
     {"unit": "src/nu2api/nu3d_pc_includes.cpp", "symbol": "_PcGeometryBasisTrace", "kind": "function"}
   ],
   "code_components": [

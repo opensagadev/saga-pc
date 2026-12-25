@@ -263,12 +263,12 @@
   },
   {
    "unit": "src/nu2api/nustream.cpp",
-   "symbol": "?CompiledOutDebugPrint@@YAXPBDZZ",
+   "symbol": "?DecompValuesUsed@@YAXPBXZZ",
    "kind": "function"
   },
   {
    "unit": "src/nu2api/nu3d_pc_includes.cpp",
-   "symbol": "?CompiledOutDebugPrint@@YAXPBDZZ",
+   "symbol": "?DecompValuesUsed@@YAXPBXZZ",
    "kind": "function"
   },
   {

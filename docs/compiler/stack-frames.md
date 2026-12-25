@@ -48,7 +48,7 @@ source:
   and the conversions in the order `a, b` had both values named once more ahead of the visible uses, in
   code that leaves nothing: the arguments of a deleted call are evaluated from the right, so
   `Trace("...", a_f, b_f)` in front of `a, b, a, b` gives the sequence `b, a, a, b, a, b`
-  (`PostBlur7x7Low`, with `COMPILED_OUT_DEBUG_PRINT` from `src/decomp.h`, an empty variadic function; an unused local, an empty
+  (`PostBlur7x7Low`, with `DECOMP_VALUES_USED` from `src/decomp.h`, an empty variadic function; an unused local, an empty
   two-parameter inline function and a dead statement under a zero flag do not act).
   Such a call does not move register priorities: integer variables, fields and sums as its arguments
   leave every candidate where it was (`HothBattleE_Panel`, `CustomiserDrawNameEditor`,
