@@ -968,6 +968,14 @@ joined that region, and `mode` was cut at the end of the entry block. An `else` 
 later, when the arm folds away. That makes it the newest edge, and the function is exact. An exit of its own
 (`if (file == 0) { ...; return NULL; }`) also loads `BX` at the entry but leaves two exits.
 
+**The arm an override test names first decides the edge order too.** `MoveGameCamera`: retail keeps 1 in `EDI` over a loop
+and a `cmp [count], edi` behind a call after it; ours had the loop alone in `ESI` and compared with an immediate. Three
+seeks stand in front, each `if (override != -1) { field = override; } else { field = Seek(...); }`; ours had the middle one
+as `if (override == -1) { seek } else { store }`. Both spellings give the same instructions for the seeks, since the store arm
+is merged into the tail of the seek, but the region that reaches the loop is another one. Written like its two neighbours
+the function has the original's piece. So when a constant is cut one block early, also try the other polarity of the
+`if`/`else` pairs in front of it, most of all one that is written unlike its neighbours.
+
 **One constant can move the start of another.** Constants that fail for want of a register in the same retry
 are cut over the same regions. In `ZipUp_MoveCode` (open) zero is loaded in front of a `cmp byte ptr [m], bl`
 where retail compares with an immediate and loads zero one block later: the `0x4000` of the function and the
