@@ -8520,7 +8520,7 @@ extern "C" void PostBlur7x7Low(GRAPHICS_RENDER_TEXTURE *source, i32 source_lod, 
             vertical[3].x = step_x * -offset;
             vertical[3].y = step_y * -.5;
             f32 bias[4] = {1, 1, PostBlurInputBias / (f32)width, PostBlurInputBias / (f32)height};
-            COMPILED_OUT_DEBUG_PRINT("work %f x %f", (f32)work_width, (f32)work_height);
+            DECOMP_VALUES_USED("", (f32)work_width, (f32)work_height);
             f32 output_bias[4] = {(f32)output_width / (f32)work_width, (f32)output_height / (f32)work_height,
                                   PostBlurOutputBias / (f32)work_width, PostBlurOutputBias / (f32)work_height};
             PCGraphicsAttachFramebuffer(PostBlurFramebuffer, 0, PCGraphicsPostEffectWorkTexture, 0);
