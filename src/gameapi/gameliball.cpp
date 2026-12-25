@@ -13751,7 +13751,7 @@ extern "C" {
                     /* The height of the chosen plane under the point; keep the nearest floor below and roof above. */
                     y = ((x - surface->vertices[0].x) * surface->normals[0].x + (z - surface->vertices[0].z) * surface->normals[0].z) /
                         -surface->normals[0].y;
-                    y += surface->vertices[0].y + CurrentTerrain->groups[group_index].origin.y;
+                    y = y + (surface->vertices[0].y + CurrentTerrain->groups[group_index].origin.y);
                     if (surface->material[1] != 0) {
                         if (y <= position->y && y > efloor_y && facing == 1) {
                             efloor_y = y;
@@ -13782,16 +13782,14 @@ extern "C" {
                     if (surface->normals[0].y > 0.0f) {
                         side = InsideLineF(x, z, surface->vertices[2].x, surface->vertices[2].z, surface->vertices[1].x,
                                            surface->vertices[1].z);
-                        if ((side != 0 &&
-                             InsideLineF(x, z, surface->vertices[1].x, surface->vertices[1].z, surface->vertices[0].x,
-                                         surface->vertices[0].z) &&
-                             InsideLineF(x, z, surface->vertices[0].x, surface->vertices[0].z, surface->vertices[2].x,
-                                         surface->vertices[2].z)) ||
-                            (side == 0 &&
-                             InsideLineF(x, z, surface->vertices[3].x, surface->vertices[3].z, surface->vertices[1].x,
-                                         surface->vertices[1].z) &&
-                             InsideLineF(x, z, surface->vertices[2].x, surface->vertices[2].z, surface->vertices[3].x,
-                                         surface->vertices[3].z))) {
+                        if (side != 0 ? (InsideLineF(x, z, surface->vertices[1].x, surface->vertices[1].z, surface->vertices[0].x,
+                                                     surface->vertices[0].z) &&
+                                         InsideLineF(x, z, surface->vertices[0].x, surface->vertices[0].z, surface->vertices[2].x,
+                                                     surface->vertices[2].z))
+                                      : (InsideLineF(x, z, surface->vertices[3].x, surface->vertices[3].z, surface->vertices[1].x,
+                                                     surface->vertices[1].z) &&
+                                         InsideLineF(x, z, surface->vertices[2].x, surface->vertices[2].z, surface->vertices[3].x,
+                                                     surface->vertices[3].z))) {
                             facing = 1;
                             if (side != 0) {
                                 side = 1;
