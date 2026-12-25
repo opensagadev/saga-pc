@@ -680,7 +680,7 @@ extern "C" {
             cut->sfx[i].id = -1;
         }
         cut->frames_per_second = 30.0f;
-        cut->end_flags &= 0xfc;
+        cut->end_flags &= ~3;
         cut->legacy_music_index = -1;
         cut->music_handle = -1;
         cut->burnout_threshold = 1.0f;

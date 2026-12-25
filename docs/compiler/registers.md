@@ -663,6 +663,12 @@ Natural changes that move a value between the kinds or add or remove a turn:
   the button mask of its skip test takes `EAX` only when `CutScene_IsSkippable` has a `return 0;` inside
   its condition as well as behind it. The helper's own copy decides between the forms: its last condition
   must join another failing path, or its tests fold as well and the copy gets shorter.
+- a test of a parameter written twice in a row (`if (c) { A } else { B }` and again `if (c) { C } else { D }`)
+  compiles to one branch with the arms joined, but the second compare still takes its turn where the first
+  arm ends. Retail then has every scratch register of the `else` arm one step on, with no instruction
+  between the arms to show for it. `FmvOpen`: the first `if (render_to_texture != 0)` sets up the target
+  and the sizes, the second one the position and the scales. One `if` with both parts in each arm, a
+  result variable, and a second test of the target pointer instead all lack the turn.
 
 ## Base and index order in an address (U1)
 
@@ -862,6 +868,15 @@ So a U8 difference is a lifetime or use-count difference:
 3. **Same value.** -1 constants share a register only when they are the same value, so every field
    involved is signed: one `u8`/`u16` field turns its constant into 0xff/0xffff, and the count drops
    (`InitCreature`: `object->player_index = -1`, the `i8` member, not `player_slot`).
+   The same holds for a mask: a constant is a candidate by its value, whatever the width of the
+   instruction, and a byte constant needs two uses in the function to be one. `CutScene_Configure`
+   clears two flag bits of a byte (`and byte ptr [eax+18Ah], 0FCh`) and later aligns a pointer
+   (`and eax, 0FFFFFFFCh`). With the flag byte signed (`i8`, `&= ~3`) both are the value -4, one
+   candidate with a use in the block of the default stores, and that one candidate more there
+   (the pressure) lifts the -1 of the same block over the loop cursor it tied with. With a `u8`
+   member the mask is 252, used once, and no candidate. So a constant that loses a tie by one
+   candidate in its block: look for a byte mask or value there that equals a wider constant
+   elsewhere in the function once it is sign-extended.
 4. **A register that survives a call** ([Registers that survive a call, and the empty hooks](calls-and-hooks.md)). `fun_005fe910` holds zero in `ECX` across two calls
    to an empty hook of its unit.
 5. **A zero from `memset`.** A run of adjacent clears from `xor eax, eax`, with later `= 0` stores
