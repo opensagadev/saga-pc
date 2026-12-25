@@ -371,6 +371,23 @@ count of references; each time one statement had another form, and the swap was 
   still in a register in ours and in memory in retail, and the percentage falls (not landed, diff in
   `/tmp/claude-0/wt1-scripts/r84/control_setup_buttons_array.diff`).
 
+- **An inner list walk written as a `while` with the step in every arm, not as a `for`**
+  (`NuDisplayListRndrSpecial`). Retail has the outer counter in `ESI` and the object pointer in `EBX` around
+  an inner loop over a material chain; ours had them the other way round, and a zero in `EBX` from the test
+  in front of the loop on (a consequence: the constant shares the counter's register). Both values are split
+  around the inner loop and come back as small pieces. The pointer overlaps another pointer's `ESI` in front
+  of the loop, so it had been cut along the `EBX` regions, with the whole inner shadow loop as a hole; the
+  counter only had the hole of the innermost body. Pieces that get no register are then cut at every block
+  that is entered both from a hole and from the piece (`ForceNoAirlocks`). With
+  `for (; material != NULL; material = material->next)` every `continue` and the end of the body reach one
+  step block; the pointer's piece was entered there from its hole and lost the inner loop one cut before
+  the counter's, came back first (-4 against -30) and took `ESI`. With `while (material != NULL)`,
+  `material = material->next;` in front of the `continue` and again at the end of the body, the skip arm
+  has a block of its own, both pieces keep the inner loop for one more cut, come back together, and the
+  counter (8) goes in front of the pointer (-4). VC8 merges the two steps afterwards, so the instructions are
+  the same in both forms. Try it when two values that live across an inner loop with a `continue` have
+  swapped callee-saved registers and the trace shows them cut in different passes.
+
 So before comparing priorities of two swapped variables, check these three signs first: what sets
 `EAX` at each `ret`, where a loop's base pointer is loaded, and whether a constant-count loop ends in
 `sub / jne` or `sub / test / jne`.
