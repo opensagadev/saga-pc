@@ -110,7 +110,7 @@ identified or ported). One format everywhere: no `FUN_`, `sub_`, upper-case
 digits or shortened addresses. The form for data is `dat_` plus eight hex
 digits (`dat_007facf0`, linker name `_dat_007facf0`). Address names are counted
 separately from identified names (`matching.json`
-`mapping_code_address_named_bytes`; README) and by `tools/scan/oddscan.py`
+`mapping_code_address_named_bytes`; README) and by `tools/decomp.py oddscan`
 (class `address-name`, over `src/` and the map rows). The count shrinks as rows
 get real names; a new address name raises it, which is expected. Older
 address-suffixed names are oddscan class `hex-name`.

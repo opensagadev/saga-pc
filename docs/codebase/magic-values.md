@@ -1,6 +1,6 @@
 # Magic values: what is named, and what is still a literal
 
-`python3 tools/scan/oddscan.py --magic` ranks the fields that are compared with,
+`python3 tools/decomp.py oddscan --magic` ranks the fields that are compared with,
 assigned or masked by integer literals. The values of a field get names when
 the game itself says what they mean: a config keyword that sets the bit, a
 name table indexed by the value, an editor menu label, a Windows SDK constant,
@@ -8,7 +8,7 @@ or function names that are indexed by the value. A descriptive name follows
 from the use where the use makes the meaning plain. Values whose meaning is
 not known keep their literal; the list below says where to look.
 
-`python3 tools/fix/magicnames.py FIELD --names PREFIX` writes the names at every
+`python3 tools/decomp.py magicnames FIELD --names PREFIX` writes the names at every
 literal of a field once they are chosen: comparisons, assignments, `case`
 labels and masks, also through locals, parameters and function results that
 only carry the field (`--dry-run` lists the edits and the values left without
@@ -16,18 +16,18 @@ a name). Prove the result like any change.
 
 Bare `type`, `state`, `mode` and `flags` locals and parameters of unrelated
 functions share a name, so a ranking by name pools them. `python3
-tools/fix/magicnames.py --locals type,state,mode,flags` lists their literals per
+tools/decomp.py magicnames --locals type,state,mode,flags` lists their literals per
 `Function:name` (the declaration keys of the carrier analysis: a local by its
 declaration, a parameter by its function and position), with the fields each
 one is stored from, into or compared with, also through other locals. A local
 that only carries a named field is named with it already; for the others the
-same `Function:name` is a field argument: `tools/fix/magicnames.py
+same `Function:name` is a field argument: `tools/decomp.py magicnames
 GizmoBlowupBlowup:hit_type --names BLOWUP_HIT_` names the literals of that
 parameter, the arguments passed for it and the locals and parameters that
 carry it.
 
 Before a number is named, check whether it is a size or a count:
-`python3 tools/fix/sizeofnames.py --dry-run` lists the literals that equal the size
+`python3 tools/decomp.py sizeofnames --dry-run` lists the literals that equal the size
 or element count of the object they act on (the length of `memset`, `memcpy`,
 `NuStrNCpy` and friends, an allocator's size, a `for` bound over arrays indexed
 by the counter, an offset past a record) and without `--dry-run` writes
@@ -36,7 +36,7 @@ by the counter, an offset past a record) and without `--dry-run` writes
 would make the comparison unsigned). The bounds of signed loop counters
 that stay literal this way are decided: they are matched code with signed
 counters, so they are not rewritten and not listed as open.
-`tools/scan/castscan.py` counts the sites left as `size-literal`;
+`tools/decomp.py castscan` counts the sites left as `size-literal`;
 `--list-multiples` shows sizes that are a multiple of an element size, whose
 count still needs a name. Loop counters and sizes are not magic values:
 `oddscan.py --magic` leaves out the literals of a variable that a `for` of the
@@ -72,9 +72,9 @@ The chosen names are in the headers, next to the field they name.
 
 ## Fields with many literals
 
-`python3 tools/scan/oddscan.py --magic` lists every field and bare local with its literal sites, values and
+`python3 tools/decomp.py oddscan --magic` lists every field and bare local with its literal sites, values and
 files, most used first. The largest groups of what is left are runtime state bits of `gameobject_s`
 (`flags_e20`, `flags_ef0`, `flags_ef4`, `flags_1f8`) set in code without a keyword; bare `flags`, `mode`,
-`type`, `result` and `index` locals of unrelated functions (`tools/fix/magicnames.py --locals` lists them per
+`type`, `result` and `index` locals of unrelated functions (`tools/decomp.py magicnames --locals` lists them per
 function); and values that are not magic: colours and colour components, USB device ids, character codes,
 model and debris indices of tables loaded at run time, and element counts.

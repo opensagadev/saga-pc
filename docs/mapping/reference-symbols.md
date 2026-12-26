@@ -68,5 +68,5 @@ difference alone is mostly noise.
 
 `--all --names` proposes original names for placeholder names whose aligned sibling name is unique.
 `config/sibling-names.csv` keeps the open suggestions (`high` when the pair appears in two functions or the
-names share a word, `low` otherwise; check `low` rows by hand), and `tools/fix/rename.py` applies a reviewed
+names share a word, `low` otherwise; check `low` rows by hand), and `tools/decomp.py rename` applies a reviewed
 list.

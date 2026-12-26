@@ -3,7 +3,7 @@
 ## The comment format
 
 A struct states its layout in trailing comments instead of `STATIC_ASSERT`
-lines. `tools/scan/layoutcheck.py` computes the layouts with the MSVC x86 ABI
+lines. `tools/decomp.py layoutcheck` computes the layouts with the MSVC x86 ABI
 (libclang, C and C++, with and without `SAGA_DEBUG`) and fails on a wrong,
 missing or misformatted comment in any struct that has a size comment.
 
@@ -36,7 +36,7 @@ size and offset asserts that agree.
 
 ## Layout comments instead of STATIC_ASSERT
 
-Struct layouts are stated in trailing comments, checked by `tools/scan/layoutcheck.py` in the format above. The tree has no layout `STATIC_ASSERT` left (oddscan's
+Struct layouts are stated in trailing comments, checked by `tools/decomp.py layoutcheck` in the format above. The tree has no layout `STATIC_ASSERT` left (oddscan's
 `assert-offsetof-header`, `assert-offsetof-unit` and `assert-sizeof` classes). `STATIC_ASSERT` itself is
 defined in `nu2api/nucore/common.h`.
 

@@ -17,7 +17,7 @@ import zipfile
 from tools import cc, setup
 from tools.lib import ROOT, load_symbols, tree_digest
 from tools.binary import COFF, PE
-from tools.scan.standalone import all_headers_source
+from tools.decomp import standalone
 
 
 def digest(data):
@@ -501,7 +501,7 @@ class CompilerHeadersTests(unittest.TestCase):
         imports = [r for r in load_symbols()
                    if r["symbol"].startswith(("__imp_", "_saga_import_"))]
         self.assertTrue(imports, "The external declaration inventory must not be empty")
-        source = [all_headers_source()]
+        source = [standalone.all_headers_source()]
         for index, row in enumerate(imports):
             symbol = row["symbol"]
             self.assertEqual(row["size"], 4, symbol)

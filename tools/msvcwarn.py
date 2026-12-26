@@ -22,8 +22,6 @@ import sys
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from tools.scan import budget  # noqa: E402
-
 ROOT = Path(__file__).resolve().parents[1]
 BUDGET = ROOT / "config/warning-budget.json"
 SUFFIX = ".warnings"
@@ -99,6 +97,7 @@ def main(argv=None):
     parser.add_argument("--write-budget", action="store_true", help="lower the budget to the current counts")
     parser.add_argument("--budget", type=Path, default=BUDGET)
     args = parser.parse_args(argv)
+    from tools.decomp import budget  # noqa: PLC0415 (the compiler driver imports this file too)
     report, missing = collect(args.objects)
     if missing:
         print(f"msvcwarn: {len(missing)} objects have no warning record (compiled before tools/cc.py "

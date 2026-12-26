@@ -8,17 +8,17 @@ tool tests), `make lint` in four shards, the Matching and Debug builds with `che
 |---|---|---|
 | Formatting follows [.clang-format](../.clang-format); never write `// clang-format off` | `make lint` | `make format` |
 | No clang-tidy finding ([.clang-tidy](../.clang-tidy)), Matching and `SAGA_DEBUG` view of each unit | `make lint` | `python3 tools/check.py --tidy` |
-| Units declare no other unit's functions or data: declare in the owner's header ([declarations.md](codebase/declarations.md)) | declscan | `python3 tools/scan/declscan.py --list` |
-| No oddities: pragmas, `goto`, `register`, `volatile`, `__cdecl`, commented-out code ([cleanup.md](codebase/cleanup.md)) | oddscan | `python3 tools/scan/oddscan.py --list --class NAME` |
-| No casts above the ceilings: redundant casts, duplicate or view types, `other` ([casts.md](codebase/casts.md)) | castscan | `python3 tools/scan/castscan.py --stats` |
-| Sizes and counts are `sizeof(x)` or `sizeof(a) / sizeof(a[0])`, not a number | castscan `size-literal` | `python3 tools/fix/sizeofnames.py --dry-run` |
-| A literal is written where it is used; a named constant needs a meaning beyond its text | literalscan | `python3 tools/scan/literalscan.py --list` |
-| Floating literals in their shortest form: `0.1f`, not `0.10000000149011612f` | floatlit | `python3 tools/scan/floatlit.py --fix` |
-| No Android, iOS or OpenGL in `src/`; `src/decomp.h` holds no game type | oddscan | `python3 tools/scan/oddscan.py --list --class other-platform` |
+| Units declare no other unit's functions or data: declare in the owner's header ([declarations.md](codebase/declarations.md)) | declscan | `python3 tools/decomp.py declscan --list` |
+| No oddities: pragmas, `goto`, `register`, `volatile`, `__cdecl`, commented-out code ([cleanup.md](codebase/cleanup.md)) | oddscan | `python3 tools/decomp.py oddscan --list --class NAME` |
+| No casts above the ceilings: redundant casts, duplicate or view types, `other` ([casts.md](codebase/casts.md)) | castscan | `python3 tools/decomp.py castscan --stats` |
+| Sizes and counts are `sizeof(x)` or `sizeof(a) / sizeof(a[0])`, not a number | castscan `size-literal` | `python3 tools/decomp.py sizeofnames --dry-run` |
+| A literal is written where it is used; a named constant needs a meaning beyond its text | literalscan | `python3 tools/decomp.py literalscan --list` |
+| Floating literals in their shortest form: `0.1f`, not `0.10000000149011612f` | floatlit | `python3 tools/decomp.py floatlit --fix` |
+| No Android, iOS or OpenGL in `src/`; `src/decomp.h` holds no game type | oddscan | `python3 tools/decomp.py oddscan --list --class other-platform` |
 | Headers start with `#pragma once`, never an include guard | `tools/check.py` | `python3 tools/check.py` |
 | `config/functions-open.csv` has one row per differing function of `matching.json`, each cell at most 600 characters | `tools/check.py` | `make match` |
-| Every module header compiles on its own, as C and as C++ ([headers.md](codebase/headers.md)) | standalone | `python3 tools/scan/standalone.py HEADER` |
-| Struct layouts are stated in [layout comments](codebase/layout-comments.md) | layoutcheck | `python3 tools/scan/layoutcheck.py` |
+| Every module header compiles on its own, as C and as C++ ([headers.md](codebase/headers.md)) | standalone | `python3 tools/decomp.py standalone HEADER` |
+| Struct layouts are stated in [layout comments](codebase/layout-comments.md) | layoutcheck | `python3 tools/decomp.py layoutcheck` |
 | No new MSVC warning codes, Matching and Debug | `make check-warnings` | `make build check-warnings` |
 | Every object builds and the tool tests pass | `make check-objects`, `make check-core` | `make test` |
 

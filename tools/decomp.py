@@ -5,25 +5,27 @@
     python3 tools/decomp.py diffclass [FUNCTION ...]         # why a function differs
     python3 tools/decomp.py idiomscan [FUNCTION ...]         # notes/idioms.md tags of each spot
     python3 tools/decomp.py c2trace registers StartJump      # the compiler's own choices; also slots, operands
+    python3 tools/decomp.py oddscan --check                  # the source checks and fixes: docs/tools.md lists them
 
-A function is its source name, linker name or 0xADDRESS. SagaPc below is all that vc8/ of decomp-tools knows
-about this repository. Other tools import it for vc8's parts: `from tools.decomp import diffclass`.
+A function is its source name, linker name or 0xADDRESS. SagaPc below is all that decomp-tools knows about this
+repository. Other tools import the shared modules from here: `from tools.decomp import diffclass, castscan`.
 """
 from functools import cached_property
+import importlib
 import json
 from pathlib import Path
 import sys
 
 HERE = Path(__file__).resolve().parent
-if not (HERE / "decomp-tools/vc8").is_dir():
-    raise SystemExit("tools/decomp-tools is empty; run: git submodule update --init")
+if not (HERE / "decomp-tools/source").is_dir():
+    raise SystemExit("tools/decomp-tools is empty or old; run: git submodule update --init")
 if not __package__:
     sys.path.insert(0, str(HERE.parent))
 sys.path.append(str(HERE / "decomp-tools"))
 from tools import binary, check, lib  # noqa: E402
 from tools.cc import environment, windows  # noqa: E402
 import vc8  # noqa: E402
-from vc8 import diffclass, idiomscan, project, whyline  # noqa: E402,F401  (whyline, idiomscan: for other tools)
+from vc8 import project  # noqa: E402
 
 FLAGS = ["/nologo", "/c", "/O2", "/Gy", "/GS", "/MT"]
 INCLUDES = ["src", "lib/ogg-vorbis/vorbis", "build/tools/msvc8/include", "build/tools/msvc8/PlatformSDK/Include"]
@@ -32,6 +34,19 @@ INCLUDES = ["src", "lib/ogg-vorbis/vorbis", "build/tools/msvc8/include", "build/
 class SagaPc(project.Game):
     root = lib.ROOT
     build = lib.ROOT / "build"
+    environment_prefix = "SAGA_"
+    vendored = ("lib/ogg-vorbis",)
+    include_folders = ("src", "lib/ogg-vorbis/vorbis")
+    header_list = check.HEADER_LIST
+    debug_define = "SAGA_DEBUG"
+    debug_macros = (r"\b(?:LOG(?:_[A-Z_]+)?|SAGA_DEBUG|SAGA_SKIN_CALL|SAGA_SOUND_[A-Z_]+|STUBBED(?:_NAMED)?"
+                    r"|UNIMPLEMENTED)\b")
+    own_names = ("saga_static_assert_", "SAGA_JOIN")
+    other_platforms = r"(?i:android)|\biOS\b|IOS_|OpenGL|\bGLES\d*\b"
+    worklists = {"config/sibling-names.csv": "our_name"}
+    budgets = {f"msvcwarn-{kind}": ("config/warning-budget.json", kind) for kind in ("Matching", "Debug")}
+    pages = {"oddscan": "docs/codebase/cleanup.md", "castscan": "docs/codebase/casts.md",
+             "declscan": "docs/codebase/declarations.md"}
 
     @cached_property
     def records(self):
@@ -58,9 +73,26 @@ class SagaPc(project.Game):
     def analysis(self):
         return check.analysis_configuration()
 
-    def analysis_args(self, unit):
+    def analysis_flags(self):
         _, overlay, flags = self.analysis
-        return [*flags, "-ivfsoverlay", str(overlay), *check.analysis_language(str(unit))]
+        return [*flags, "-ivfsoverlay", str(overlay)]
+
+    def analysis_language(self, unit):
+        return check.analysis_language(str(unit))
+
+    def vendored_units(self):
+        return [path for path in lib.dependency_files() if path.suffix == ".c" and path.is_file()]
+
+    def clang_format(self):
+        return check.clang_tool("clang-format")
+
+    def original_sections(self):
+        exe = self.root / "res/orig/LEGOStarWarsSaga.exe"
+        if not exe.is_file():
+            return {}
+        pe = binary.PE(exe)
+        starts = {s["name"]: pe.image_base + s["virtual_address"] for s in pe.sections}
+        return {s["name"]: (starts[s["name"]], starts[s["name"]] + s["virtual_size"]) for s in pe.sections}
 
     def functions(self, selectors, unit=None):
         found = []
@@ -101,6 +133,7 @@ class SagaPc(project.Game):
 
     def compare(self, function, obj):
         original, ours, relocations = self.bytes(function, obj)
+        diffclass = importlib.import_module("vc8.diffclass")
         return project.Comparison(diffclass.disassemble(original, function.address),
                                   diffclass.disassemble(ours, function.address), original == ours, len(original),
                                   tuple(r["offset"] for r in relocations))
@@ -112,6 +145,15 @@ class SagaPc(project.Game):
 
 
 project.setup(SagaPc())
+
+
+def __getattr__(name):
+    """A shared module, imported when it is first asked for: each scan needs only some of the packages."""
+    for package in ("vc8", "source"):
+        if (HERE / "decomp-tools" / package / f"{name}.py").is_file():
+            return importlib.import_module(f"{package}.{name}")
+    raise AttributeError(name)
+
 
 if __name__ == "__main__":
     sys.exit(vc8.run(project.game))
