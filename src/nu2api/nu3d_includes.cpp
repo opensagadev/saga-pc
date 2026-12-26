@@ -147,18 +147,20 @@ static void PostFilterSetDepthMode(i32 mode);
 static void PostSetPixelShaderFloats(i32 reg, const f32 *values, i32 count);
 
 template <class VECTOR> struct PostShadowVectors {
-    static void Copy(VECTOR *out, const VECTOR *in, i32 count) {
-        const VECTOR *end = in + count;
-        while (in < end) {
-            VECTOR *target = out++;
-            const VECTOR *source = in++;
-            target->x = source->x;
-            target->y = source->y;
-            target->z = source->z;
-            target->w = source->w;
-        }
-    }
+    static void Copy(VECTOR *out, const VECTOR *in, i32 count);
 };
+
+template <class VECTOR> void PostShadowVectors<VECTOR>::Copy(VECTOR *out, const VECTOR *in, i32 count) {
+    const VECTOR *end = in + count;
+    while (in < end) {
+        VECTOR *target = out++;
+        const VECTOR *source = in++;
+        target->x = source->x;
+        target->y = source->y;
+        target->z = source->z;
+        target->w = source->w;
+    }
+}
 
 extern "C" {
     static void PostShadowProjectBounds(const NUVEC4 *vertices, i32 count, NUVEC *offset, f32 scale, f32 *xmin_out, f32 *xmax_out,

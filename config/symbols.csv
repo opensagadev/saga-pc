@@ -1,6 +1,6 @@
 address,symbol,size,ctype
 0x400000,___ImageBase,,
-0x401000,_PcbatmanNuError,1,
+0x401000,legogame/pcbatman.cpp:?NuError@@YAXPBDZZ,1,
 0x401010,legogame/pcbatman.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x401030,??0VuVec@@QAE@MMMM@Z,32,
 0x401050,?GetSfxVolume@PC_WINDOW_OPTIONS@@QAEHXZ,7,
@@ -5139,7 +5139,7 @@ address,symbol,size,ctype
 0x55f2c0,_Player_HasDoubleBoltDamage_FromBolt,82,i32 __cdecl(BOLT*)
 0x0055f320,_Player_HasDoubleWeaponDamage,49,i32 __cdecl (GAMEOBJECT *)
 0x55f360,_CanWearHatsInFreePlay,71,i32 __cdecl(i32)
-0x55f3b0,_WorldinfoNuError,1,
+0x55f3b0,legoapi/worldinfo.cpp:?NuError@@YAXPBDZZ,1,
 0x55f3c0,legoapi/worldinfo.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x55f3e0,?SetEnabled@PC_SPECIAL_SHADOW_LIGHT@@QAEXH@Z,73,void __thiscall PC_SPECIAL_SHADOW_LIGHT::SetEnabled(i32)
 0x0055f430,_WorldInfo_InitOnce,21,void __cdecl (void)
@@ -8142,7 +8142,7 @@ address,symbol,size,ctype
 0x5e5be0,?SetOccupied@?$NuObjectPool@Unurndrlibstate_s@@$07@@QAEXH_N@Z,44,
 0x5e5c10,?IsOccupied@?$NuObjectPool@Unudisplaylistitem_s@@$07@@QAEHH@Z,30,
 0x5e5c30,?SetOccupied@?$NuObjectPool@Unudisplaylistitem_s@@$07@@QAEXH_N@Z,44,
-0x5e5c60,nu2api/nu3d_includes.cpp:??$NuMtxSetIdentityInline@Unumtx_s@@@@YAXPAUnumtx_s@@@Z,10,
+0x5e5c60,nu2api/nu3d_includes.cpp:?NuMtxSetIdentityInline@@YAXPAUnumtx_s@@@Z,10,
 0x5e5c70,??0NuMainFilterGen@@QAE@XZ,97,native ctor fullvptr/field proof
 0x5e5ce0,?isEnabled@NuMainFilterGen@@UAE_NXZ,12,native exactVT binding; unimplemented extent unclaimed
 0x5e5cf0,??1NuMainFilterGen@@UAE@XZ,7,
@@ -10480,8 +10480,8 @@ address,symbol,size,ctype
 0x63de50,?SetVal@?$EdValueControl@M@@QAEXPAM@Z,34,
 0x63de80,?GetSensitivity@?$EdValueControl@H@@SAMPAUeduiitem_s@@@Z,43,
 0x63deb0,?GetSensitivity@?$EdValueControl@M@@SAMPAUeduiitem_s@@@Z,59,
-0x63def0,gameapi/rtl.cpp:??$NuMtxSetIdentityInline@UVuMtx@@@@YAXPAUVuMtx@@@Z,10,
-0x63df00,gameapi/rtl.cpp:??$NuMtxSetIdentityInline@Unumtx_s@@@@YAXPAUnumtx_s@@@Z,10,void __cdecl(NUMTX *)
+0x63def0,gameapi/rtl.cpp:?NuMtxSetIdentityInline@@YAXPAUVuMtx@@@Z,10,
+0x63df00,gameapi/rtl.cpp:?NuMtxSetIdentityInline@@YAXPAUnumtx_s@@@Z,10,void __cdecl(NUMTX *)
 0x63df10,??0EdIntControl@@QAE@HH@Z,41,
 0x63df40,??3EdIntControl@@SAXPAX@Z,18,
 0x63df60,??1EdIntControl@@UAE@XZ,7,
@@ -12835,7 +12835,7 @@ address,symbol,size,ctype
 0x6c1d50,??$Drag@VEdMatrixControl@@@EdControl@@SAXPAUeduiitem_s@@@Z,173,
 0x6c1e00,??$Serialise@H@EdStream@@QAEHAAH@Z,19,
 0x6c1e20,??$Serialise@D@EdStream@@QAEHAAD@Z,19,
-0x6c1e40,editor/edlevelall.cpp:??$NuMtxSetIdentityInline@UVuMtx@@@@YAXPAUVuMtx@@@Z,10,
+0x6c1e40,editor/edlevelall.cpp:?NuMtxSetIdentityInline@@YAXPAUVuMtx@@@Z,10,
 0x6c1e50,??0EdInputStream@@QAE@PAUMemoryBuffer@@0@Z,40,
 0x6c1e80,??0EdFileInputStream@@QAE@PAUMemoryBuffer@@0@Z,68,
 0x6c1ed0,??_EEdFileInputStream@@UAEPAXI@Z,,COFF weak alias of ??_GEdFileInputStream@@UAEPAXI@Z; no independent body

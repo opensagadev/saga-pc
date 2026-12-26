@@ -663,6 +663,8 @@ struct FtpFile { // size 0xac
 
 /* Room for one item, which is created and destroyed by hand while its slot lives on. */
 template <typename T> struct TSlot {
+    typedef T Item;
+
     u32 storage[sizeof(T) / sizeof(u32)];
     u32 used;
 
@@ -751,7 +753,7 @@ class NetFtpManager : public NetListenerInterface { // size 0x1608
     void Reset();
     void Term();
     void Update();
-    FtpFile *FindTransfer(const char *name, const NetAddress &address, i32 direction);
+    FtpFileSlot::Item *FindTransfer(const char *name, const NetAddress &address, i32 direction);
     const FtpFile *FindTransfer(const char *name, const NetAddress &address, i32 direction) const;
     const FtpFileSlot *GetTransfers() const;
     void SetTransferId(i32 value);

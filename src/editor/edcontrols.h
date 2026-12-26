@@ -66,7 +66,9 @@ class EdStringControl : public EdControl { // size 0x10
         return theMemoryManager.AllocPool(size, 1);
     }
 
-    static void operator delete(void *memory);
+    static void operator delete(void *memory) {
+        theMemoryManager.FreePool(memory, sizeof(EdStringControl));
+    }
 
     EdStringControl();
     virtual ~EdStringControl();
@@ -83,9 +85,7 @@ class EdStringControl : public EdControl { // size 0x10
 /* Layout with T = f32 or i32: value_type at 0x10, format at 0x14, minimum at 0x18, maximum at 0x1c, size 0x20. */
 template <class T> class EdValueControl : public EdControl {
   public:
-    static void *operator new(size_t size) {
-        return theMemoryManager.AllocPool(size, 1);
-    }
+    static void *operator new(size_t size);
 
     static void operator delete(void *memory) {
         theMemoryManager.FreePool(memory, sizeof(EdValueControl));
@@ -106,15 +106,7 @@ template <class T> class EdValueControl : public EdControl {
     }
 
     /* Drag step per unit of stick or cursor travel; finer for narrow ranges. */
-    static f32 GetSensitivity(eduiitem_s *item) {
-        EdValueControl *control = static_cast<EdValueControl *>(item->data_ptr);
-        f32 sensitivity = 0.01f;
-        T range = control->maximum - control->minimum;
-        if (range < 5) {
-            sensitivity = 0.001f;
-        }
-        return sensitivity;
-    }
+    static f32 GetSensitivity(eduiitem_s *item);
 
     static void cbChanged(eduimenu_s *, eduiitem_s *item, u32);
     static void cbButton(eduimenu_s *menu, eduiitem_s *item, u32 flags);
@@ -126,6 +118,20 @@ template <class T> class EdValueControl : public EdControl {
     T minimum;
     T maximum;
 };
+
+template <class T> void *EdValueControl<T>::operator new(size_t size) {
+    return theMemoryManager.AllocPool(size, 1);
+}
+
+template <class T> f32 EdValueControl<T>::GetSensitivity(eduiitem_s *item) {
+    EdValueControl *control = static_cast<EdValueControl *>(item->data_ptr);
+    f32 sensitivity = 0.01f;
+    T range = control->maximum - control->minimum;
+    if (range < 5) {
+        sensitivity = 0.001f;
+    }
+    return sensitivity;
+}
 
 class EdIntControl : public EdValueControl<i32> {
   public:

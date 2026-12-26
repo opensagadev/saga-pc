@@ -77,6 +77,26 @@ typedef struct CHARACTER_PACK_ANIMATION { // size 0x8
 
 static f32 APIObjectFabs(f32 value);
 
+/* The character model and character system reports. Callers pass a format, values or nothing, which
+ * only the old definition style allows. Their prints are compiled out of the shipped build; what is left stores through a
+ * pointer to its own local, which emits nothing but keeps every call. */
+void PCCharacterSystemExistingNoOp(format, value0, value1) const char *format;
+i32 value0;
+i32 value1;
+{
+    i32 length;
+    i32 *out = &length;
+    *out = 0;
+}
+
+void PCCharacterModelDiagnosticNoOp(format, name) const char *format;
+const char *name;
+{
+    i32 length;
+    i32 *out = &length;
+    *out = 0;
+}
+
 /* Float fabs by clearing the sign bit. */
 static f32 APIObjectFabs(f32 value) {
     f32 result;
@@ -1516,7 +1536,7 @@ void APILoadCharacterModels(APICHARACTERMODELLIST *list, i32 area_animation, VAR
             }
         }
         if (buffer->addr >= buffer_end.addr) {
-            PCCharacterSystemExistingNoOp((buffer->addr - buffer_end.addr) / 1024, character->name);
+            PCCharacterSystemExistingNoOp((const char *)((buffer->addr - buffer_end.addr) / 1024), (i32)character->name);
         }
         if (loaded != 0) {
             model->model_id = (i16)model_id;
@@ -2905,23 +2925,4 @@ void APICharacterSysInit(VARIPTR *cursor, VARIPTR end, i32 character_count, i32 
     }
     apicharsys->char_data = characters;
     apicharsys->set_creature_lights = lights;
-}
-
-/* Table sine and cosine of an angle in radians; the cosine negates the angle. */
-
-// extern "C"
-
-/* The character model and character system reports: a format and its values, of which callers pass fewer or none.
- * Their prints are compiled out of the shipped build; what is left stores through a pointer to its own local, which
- * emits nothing but keeps every call. */
-void PCCharacterModelDiagnosticNoOp(const char *format, const char *name) {
-    i32 length;
-    i32 *out = &length;
-    *out = 0;
-}
-
-void PCCharacterSystemExistingNoOp(const char *format, i32 value0, i32 value1) {
-    i32 length;
-    i32 *out = &length;
-    *out = 0;
 }

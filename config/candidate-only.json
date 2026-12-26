@@ -22,11 +22,6 @@
    "kind": "data"
   },
   {
-   "unit": "src/legoapi/lighting.cpp",
-   "symbol": "_EnableShadowLight",
-   "kind": "function"
-  },
-  {
    "unit": "src/nu2api/nucore_includes.c",
    "symbol": "_NuPPGetBit",
    "kind": "function"

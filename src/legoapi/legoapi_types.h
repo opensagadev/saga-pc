@@ -1054,11 +1054,8 @@ struct FADEINFO_s {              // size 0x2c
 
 class FadeSystem : public FADEINFO_s { // size 0x2c
   public:
-    FadeSystem() {
-    }
-
-    ~FadeSystem() {
-    }
+    FadeSystem();
+    ~FadeSystem();
 
     void SetFadeStarted(i32 started) {
         fade_started = started;
@@ -1091,6 +1088,11 @@ class FadeSystem : public FADEINFO_s { // size 0x2c
     i32 SetFade(FADETYPE const &type, u32 frames);
     i32 AddFade(FadeBase *fade);
 };
+
+extern "C" {
+    void MiniCut_SetFramesToWait(i32 frames);
+    void MiniCut_PlayWipeSfx(void);
+}
 
 #endif
 

@@ -2,7 +2,7 @@
 
 /* The buffer the level editor's subsystems allocate from. */
 
-#include "editor/edcommon.h"
+#include "nu2api/nucore/common.h"
 #include <string.h>
 
 #ifdef __cplusplus

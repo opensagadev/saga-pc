@@ -1,4 +1,5 @@
 #include <new>
+#include "nu2api/numath/nuinline.h"
 #include "gameapi/edtools/edui.h"
 #include "gameframework/saveload.h"
 #include "globals.h"
@@ -18,7 +19,6 @@
 #include "legoapi/core/input/gamepads.h"
 #include "editor/aieditor_state.h"
 #include "nu2api/nucore/nustring.h"
-#include "nu2api/nucore/nuvuvec.h"
 
 extern "C" {
     i32 CHARACTERBUFFERSIZE = 0x02800000;
@@ -27,10 +27,6 @@ extern "C" {
 /* Unread title string. */
 const char *dat_007ef004 = "Lego Starwars";
 
-extern "C" void PcbatmanNuError(void) {
-}
-
-SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" {
@@ -40,6 +36,9 @@ extern "C" {
 /* Allocates the permanent arena (InitOnce does the same inline). */
 extern "C" void fun_004010c0(void) {
     permbuffer_base.void_ptr = NuAlloc(SUPERBUFFERSIZE, ".\\pcbatman.cpp", 0x112);
+    if (permbuffer_base.void_ptr == NULL) {
+        NuError(__FUNCTION__);
+    }
     superbuffer_end.addr = permbuffer_base.addr + (u32)SUPERBUFFERSIZE;
     original_permbuffer_base = permbuffer_base;
 }

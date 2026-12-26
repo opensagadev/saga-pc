@@ -50,6 +50,17 @@ inline void PC_SPECIAL_SHADOW_LIGHT::LookAt(NUVEC *eye, NUVEC *target, NUVEC *up
     NuMtxLookAtD3DInline(&view, eye, target, up);
 }
 
+inline void PC_SPECIAL_SHADOW_LIGHT::SetEnabled(i32 enabled) {
+    if (enabled != 0 && this->enabled == 0) {
+        i32 index;
+        for (index = 0; index < render_set_count; ++index) {
+            render_sets[index].shadow_lists[0].mtl_last = render_sets[index].shadow_lists[0].first;
+            render_sets[index].shadow_lists[1].mtl_last = render_sets[index].shadow_lists[1].first;
+        }
+    }
+    this->enabled = enabled;
+}
+
 struct NuDynamicLight { // size 0x710
     void resetGeometry();
     NURNDRLIGHTRECORD render_sets[2]; // 0x000

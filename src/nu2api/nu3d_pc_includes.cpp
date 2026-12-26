@@ -1,6 +1,5 @@
 #include "gameapi/ai/aisys/aisys.h"
 #include "legoapi/ai/core/gameai.h"
-#include "legoapi/characters/core/character.h"
 #include "legoapi/items/base/apiobject.h"
 #include "nu2api/nu3d/nu3d_includes.h"
 #include "nu2api/nu3d/nuhspecial.h"
@@ -13,7 +12,6 @@
 #include "decomp.h"
 #include "editor/edcommon.h"
 #include "gameapi/edtools/edui.h"
-#include "legoapi/characters/motion/move.h"
 #include "legoapi/cutscenes/gcutscn.h"
 #include "legoapi/items/collect/bolts.h"
 #include "legoapi/items/objects/objectsall.h"
@@ -10566,7 +10564,7 @@ extern "C" {
     }
 }
 
-i32 NuHGobjRndr(NUHGOBJ_EVAL *object, NUMTX *matrix, i32 count, i16 *layers) {
+extern "C" i32 NuHGobjRndr(NUHGOBJ_EVAL *object, NUMTX *matrix, i32 count, i16 *layers) {
     __declspec(align(16)) NUMTX matrices[256];
     NuHGobjEval(object, 0, NULL, matrices);
     return NuHGobjRndrMtxDwa(object, matrix, count, layers, matrices, NULL, 0);

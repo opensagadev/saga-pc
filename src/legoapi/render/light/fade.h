@@ -78,6 +78,12 @@ class FadeStill : public FadeBase {
     }
 };
 
+inline FadeSystem::FadeSystem() {
+}
+
+inline FadeSystem::~FadeSystem() {
+}
+
 extern "C" {
     extern Fade fade;
     extern FadeWipe fadeWipe;

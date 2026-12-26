@@ -39,6 +39,16 @@ static inline void NuVecMaxInline(NUVEC *result, const NUVEC *a, const NUVEC *b)
     NuVecMax(result, a, b);
 }
 
+static inline void NuMtxCopyElements(NUMTX *destination, const NUMTX *source);
+
+static inline void NuMtxSetIdentityInline(VuMtx *matrix) {
+    NuMtxCopyElements((NUMTX *)matrix, &ANI3_EVAL_IDENTITY_MATRIX);
+}
+
+static inline void NuMtxSetIdentityInline(NUMTX *matrix) {
+    NuMtxCopyElements(matrix, &ANI3_EVAL_IDENTITY_MATRIX);
+}
+
 static inline void NuMtxCopyElements(NUMTX *destination, const NUMTX *source) {
     destination->m00 = source->m00;
     destination->m01 = source->m01;
@@ -436,9 +446,5 @@ inline VuVec operator*(f32 scale, const VuVec &v) {
     result.y = v.y * scale;
     result.z = v.z * scale;
     return result;
-}
-
-template <class MATRIX> static void NuMtxSetIdentityInline(MATRIX *matrix) {
-    NuMtxCopyElements((NUMTX *)matrix, &ANI3_EVAL_IDENTITY_MATRIX);
 }
 #endif

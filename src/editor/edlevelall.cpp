@@ -113,14 +113,13 @@ class EdManScale : public EdManipulator {
 
 ClassEditor theClassEditor;
 CursorTool theCursorTool;
+extern PropertyTool thePropertyTool;
 extern "C" {
     NUMTL *EdDrawMtl[2] = {0};
 }
 static i32 class_editor_create_pending = 0;
 i32 BaseEditor::blockStart[8];
 i32 BaseEditor::blockDepth;
-LevelEditor theLevelEditor;
-PropertyTool thePropertyTool;
 EdManipulator theDefaultManipulator;
 EdManMove theMoveManipulator;
 EdManRotate theRotateManipulator;
@@ -200,6 +199,8 @@ i32 BezierLineMaxDepth = 2;
 f32 SplineMinStep = 0.1f;
 
 extern SplineHelper theSplineHelper;
+extern KnotHelper theKnotHelper;
+extern SplineTool theSplineTool;
 
 /* Member references of the "Spline" class; member_offset carries a pseudo
  * id: 0x80000001 step, 2 height, 3 drop, 4 closed. */
@@ -221,8 +222,6 @@ class EdRefKnot : public EdRef { // size 0x28
     virtual void SetMemberData(void *object, i32 requested_type, void *data, i32 data_size, i16 *) const;
 };
 
-SceneObjectHelper theSceneObjectHelper;
-
 f32 EdManipulator::Scale = 2.0f;
 f32 KnotHelperRadius = 0.25f;
 
@@ -233,10 +232,6 @@ extern "C" i32 dat_02973b10 = 0;
 
 f32 BezierDrawTolerance = 0.001f;
 static i32 bezierdraw_depth = 0;
-
-SplineHelper theSplineHelper;
-KnotHelper theKnotHelper;
-SplineTool theSplineTool;
 
 /* The placeable object types: every placeable helper registers its
  * interface here so tools can walk all placeables. */
@@ -2791,10 +2786,6 @@ void EdBitControl::Refresh() {
 EdStringControl::EdStringControl() {
 }
 
-void EdStringControl::operator delete(void *memory) {
-    theMemoryManager.FreePool(memory, sizeof(EdStringControl));
-}
-
 void EdStringControl::GetVal(char *value, i32 capacity) {
     if (reference->type_id == EdType_String) {
         reference->GetMemberData(object, EdType_String, value, capacity);
@@ -3598,6 +3589,8 @@ void edSetPadDisabled(i32 disabled) {
 i32 edGetPadDisabled() {
     return pad_disabled;
 }
+
+LevelEditor theLevelEditor;
 
 LevelEditor::LevelEditor() : active(0) {
     reset_pending = 0;
@@ -5499,6 +5492,8 @@ void PlaceableNameControl::Process(EdInputContext &input) {
 void PlaceableNameControl::Render() {
 }
 
+PropertyTool thePropertyTool;
+
 PropertyTool::PropertyTool() {
     show_type_names = 1;
     menu_attr.background = 0x80000000;
@@ -7234,6 +7229,8 @@ void SceneInstance::Render(const VuMtx *) const {
     NuSpecialDrawAt(&special, const_cast<NUMTX *>(&current_transform.matrix));
 }
 
+SceneObjectHelper theSceneObjectHelper;
+
 void SceneObjectHelper::Flush() {
     for (i32 i = 0; i < 10; i++) {
         scenes[i] = NULL;
@@ -8121,6 +8118,9 @@ void EdRefKnot::SetMemberData(void *object, i32 requested_type, void *data, i32 
     }
 }
 
+SplineHelper theSplineHelper;
+KnotHelper theKnotHelper;
+
 void SplineHelper::Initialise() {
     EdClass *spline_class = theRegistry.RegisterClass("Spline", this, EDCLASS_RENDER_ALL | EDREF_ATTR_NOT_IN_STATE | EDREF_ATTR_LED_FILE);
     spline_class->AddType(new EdRef("String", "Spline", 0xc, 0x20, 2, new EdStringControl, 0));
@@ -8481,6 +8481,8 @@ void KnotHelper::Process(void *object, EdInputContext &) {
     spline_object.Assign(theSplineHelper.object_class, knot->spline);
     theClassEditor.SelectObject(spline_object, 1);
 }
+
+SplineTool theSplineTool;
 
 void SplineTool::Initialise(variptr_u &, variptr_u &, i32) {
 }

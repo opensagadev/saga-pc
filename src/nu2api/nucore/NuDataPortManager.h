@@ -123,15 +123,9 @@ template <class T> struct PC_POST_DATA_PORT { // size 0x8
         manager = NULL;
     }
 
-    ~PC_POST_DATA_PORT() {
-        if (IsValid()) {
-            manager->ReleaseEntry(index);
-        }
-    }
+    ~PC_POST_DATA_PORT();
 
-    bool IsValid() {
-        return index >= 0;
-    }
+    bool IsValid();
 
     void Set(T data) {
         manager->SetEntryData(index, data);
@@ -145,14 +139,26 @@ template <class T> struct PC_POST_DATA_PORT { // size 0x8
         manager->ReleaseEntry(index);
     }
 
-    void Attach(const char *name, T data, PC_POST_DATA_PORT_MANAGER *owner) {
-        if (IsValid()) {
-            manager->ReleaseEntry(index);
-        }
-        manager = owner;
-        index = owner->Register(name, data);
-    }
+    void Attach(const char *name, T data, PC_POST_DATA_PORT_MANAGER *owner);
 };
+
+template <class T> PC_POST_DATA_PORT<T>::~PC_POST_DATA_PORT() {
+    if (IsValid()) {
+        manager->ReleaseEntry(index);
+    }
+}
+
+template <class T> bool PC_POST_DATA_PORT<T>::IsValid() {
+    return index >= 0;
+}
+
+template <class T> void PC_POST_DATA_PORT<T>::Attach(const char *name, T data, PC_POST_DATA_PORT_MANAGER *owner) {
+    if (IsValid()) {
+        manager->ReleaseEntry(index);
+    }
+    manager = owner;
+    index = owner->Register(name, data);
+}
 
 extern "C" PC_POST_DATA_PORT<PC_FRAMEBUFFER *> PostPortOutFramebuffer;
 extern "C" PC_POST_DATA_PORT<PC_POST_BUFFER_PROXY *> PostPortColorBuffer;

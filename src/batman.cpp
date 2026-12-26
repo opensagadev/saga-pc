@@ -127,6 +127,13 @@
 #include "legoapi/misc/utilities.h"
 #include "nu2api/nucore/nuvuvec.h"
 
+/* The release headers' two empty report hooks; this unit keeps its copies. */
+extern "C" void fun_00491b90(void) {
+}
+
+extern "C" void fun_00491ba0(void) {
+}
+
 SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
