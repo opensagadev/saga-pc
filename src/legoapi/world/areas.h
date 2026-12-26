@@ -29,7 +29,6 @@ extern "C" {
 #endif
     void Areas_ConfigureResidents(VARIPTR *buffer, VARIPTR *buffer_end);
     void SuperCounters_Reset(i32 area_index);
-    extern i32 openlevels;
     extern i32 last_area;
 #ifdef __cplusplus
 }
@@ -43,14 +42,9 @@ typedef struct AREA_EXTRA_MODEL { // size 0x8
 #ifdef __cplusplus
 extern "C" {
 #endif
-    extern AREA_EXTRA_MODEL ExtraModelList[6];
 
     void Area_Configure(i32, i32, AREA_EXTRA_MODEL *, i16 *);
-    extern i32 AreaMusic;
-    extern i32 Area_FreePlayModelCount;
     extern i32 LevelLoadCount;
-    extern i32 Area_MissionModelCount;
-    extern i32 Area_StoryModelCount;
 #ifdef __cplusplus
 }
 #endif

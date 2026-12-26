@@ -8,7 +8,8 @@ every full tie. The symbol id is one counter per translation unit: a global, fun
 literal, float constant or static local gets the next id when the unit first uses or defines it.
 Prototypes and macros create no symbol. An unused `extern` of a variable does take a number: when the
 declarations that nothing defined or used left the shared headers, `SubItemMenu`, `NuRndrParticleGroup` and
-`FixUpLevels` became exact again and `BoulderSpawn` stopped. A new `typedef struct` in a shared header
+`FixUpLevels` became exact again. `BoulderSpawn` followed when the globals that only their own unit
+uses (`AreaMusic`, `ExtraModelList` and four more) left `areas.h` too. A new `typedef struct` in a shared header
 is not neutral: one added four-byte struct typedef in `numtl.h`, used nowhere, flipped
 `BlockadeRunnerDEjectCreature`, while added comment lines did not.
 

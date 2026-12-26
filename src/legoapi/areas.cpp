@@ -39,6 +39,13 @@
 #include <string.h>
 #include "nu2api/nucore/nuvuvec.h"
 
+extern "C" {
+    extern i32 AreaMusic;
+    extern i32 Area_FreePlayModelCount;
+    extern i32 Area_MissionModelCount;
+    extern i32 Area_StoryModelCount;
+}
+
 extern "C" void fun_00572ac0(void) {
 }
 
