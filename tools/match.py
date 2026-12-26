@@ -19,6 +19,7 @@ else:
     from tools.decomp import badges, diffclass, fingerprint, idiomscan
     from tools.lib import (ROOT, TOOLCHAIN, DefinitionIndex, address_namer, bindings_for, compiled_objects, dependency_files, covered_bytes,
                      digest, external_symbols, load_code_groups, prepare_code_group_objects, library_objects, load_symbols, mapping_progress, number, object_path, project, retail, section_mapping_progress, sha256, toolchain_pins)
+from compare import recorded  # noqa: E402
 from compare.binary import COFF, ObjectAnalysis, PreparedBindings, compare_data, relocate_function, write_function  # noqa: E402
 from compare.coverage import (code_name_progress, data_padding_runs, data_storage, objdiff_percent,  # noqa: E402
                               objdiff_progress, padding_runs, progress, reproduced_data, text_coverage)
@@ -26,6 +27,12 @@ from report.matching import write_committed  # noqa: E402
 from vc8 import setup  # noqa: E402
 
 OUT = ROOT / "build/objdiff"
+HASHES = "config/retail-hashes.csv"
+
+
+def record_hashes(pe, records):
+    """Store the hash of the original's bytes of every mapped symbol, for tools/matchcheck.py."""
+    recorded.record(ROOT / HASHES, pe, [(r["address"], r["size"]) for r in records if r["address"] is not None and r["size"]])
 
 
 def linked_first(definitions, keys):
@@ -259,6 +266,7 @@ def refresh(path=None):
     layout numbers."""
     path = Path(path or OUT / "summary.json")
     config = project()
+    record_hashes(retail(config["target"]), load_symbols())
     report = json.loads((ROOT / "matching.json").read_text())
     # A fresh clone has no summary yet: start it from the committed report.
     result = json.loads(path.read_text()) if path.is_file() else report
@@ -310,6 +318,8 @@ def main():
             raise ValueError(f"{selected[0]['symbol']!r} is recorded as inlined, part of its caller; "
                              "no standalone original address is established. Compare the caller instead")
     pe = retail(target)
+    if args.update:
+        record_hashes(pe, records)
     cli, cli_pin = objdiff()
     OUT.mkdir(parents=True, exist_ok=True)
     # Per-function analysis keyed by (address, target bytes, relocated base bytes): an unchanged
