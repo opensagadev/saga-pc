@@ -42,7 +42,6 @@ DUPLICATE_OBJECTS := $(shell printf '%s\n' $(OBJECTS) | LC_ALL=C sort | uniq -d)
 ifneq ($(DUPLICATE_OBJECTS),)
 $(error Two sources compile to $(DUPLICATE_OBJECTS); give one of them another name)
 endif
-$(filter $(OBJ_DIR)/nu2api/pc_fmv%.obj $(OBJ_DIR)/nu2api/nufmv/pc/Bink/dsplay_bink.obj,$(OBJECTS)): src/nu2api/pc_fmv_native.h
 
 # Original Vorbis private headers/textual tables belong to these owners only.
 VORBIS_HEADERS := $(filter %.h %.inc,$(DEPENDENCY_FILES))
@@ -101,10 +100,12 @@ pdb_flag = /PDB:$(patsubst %.exe,%.pdb,$(1))
 ORIGINAL_EXE := $(wildcard res/orig/LEGOStarWarsSaga.exe)
 SAMPLE_RESOURCES ?=
 RESOURCES := $(if $(SAMPLE_RESOURCES),build/resources/placeholder/saga.res,$(if $(ORIGINAL_EXE),build/resources/original/saga.res))
-# The original's shader compiler is a static library behind all others: its code follows the runtime library's.
+# The original's static libraries (tools/linkorder.py). The shader compiler's comes behind all others.
+MODULE_LIBS := $(patsubst %,build/lib/$(BUILD_KIND)/%.lib,$(shell $(PYTHON) tools/linkorder.py --libraries))
 SHADER_LIB := build/lib/$(BUILD_KIND)/shader.lib
+# Visual Studio's list of system libraries comes first; the linker goes round the list until nothing is missing.
 # The original's library code, GUID tables and import tables stand in this order.
-LDLIBS := libcpmt.lib libcmt.lib user32.lib $(abspath $(D3DX_LIB)) $(abspath $(D3D9_LIB)) winmm.lib $(abspath $(DSOUND_LIB)) $(abspath $(DXGUID_LIB)) $(abspath $(DXERR_LIB)) $(abspath $(DINPUT8_LIB)) $(abspath $(BINK_LIB)) $(abspath $(XINPUT_LIB)) kernel32.lib gdi32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib uuid.lib $(abspath $(SHADER_LIB))
+LDLIBS := kernel32.lib user32.lib gdi32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib uuid.lib $(abspath $(filter-out $(SHADER_LIB),$(MODULE_LIBS))) libcpmt.lib libcmt.lib $(abspath $(D3DX_LIB)) $(abspath $(D3D9_LIB)) winmm.lib $(abspath $(DSOUND_LIB)) $(abspath $(DXGUID_LIB)) $(abspath $(DXERR_LIB)) $(abspath $(DINPUT8_LIB)) $(abspath $(BINK_LIB)) $(abspath $(XINPUT_LIB)) $(abspath $(SHADER_LIB))
 
 .DEFAULT_GOAL := build
 .DELETE_ON_ERROR:
@@ -126,12 +127,12 @@ run: $(EXE)
 	cd res && WINEPREFIX="$(CURDIR)/build/tools/wine" WINEDEBUG=-all WINEDLLOVERRIDES="winemenubuilder.exe=d" wine ../$(EXE)
 
 # Directory dependencies also relink when a source is removed from the input list.
-$(EXE): $(DEBUG_CAPTURE_HELPER) $(OBJECTS) $(DIAGNOSTIC_OBJECTS) $(RESOURCES) $(SHADER_LIB) $(D3DX_LIB) $(DSOUND_LIB) $(D3D9_LIB) $(DINPUT8_LIB) $(XINPUT_LIB) $(BINK_LIB) $(DXERR_LIB) $(DXGUID_LIB) $(SOURCE_DIRS) src/resources/saga.manifest tools/resources.py config/ogg-vorbis.json tools/dependencies.py config/toolchain.json Makefile tools/cc.py tools/lib.py tools/linkorder.py config/units.csv
+$(EXE): $(DEBUG_CAPTURE_HELPER) $(OBJECTS) $(DIAGNOSTIC_OBJECTS) $(RESOURCES) $(MODULE_LIBS) $(D3DX_LIB) $(DSOUND_LIB) $(D3D9_LIB) $(DINPUT8_LIB) $(XINPUT_LIB) $(BINK_LIB) $(DXERR_LIB) $(DXGUID_LIB) $(SOURCE_DIRS) src/resources/saga.manifest tools/resources.py config/ogg-vorbis.json tools/dependencies.py config/toolchain.json Makefile tools/cc.py tools/lib.py tools/linkorder.py config/units.csv
 	$(PYTHON) tools/cc.py $(LINK_OPTIONS) --link --allow-unresolved $@ $$($(PYTHON) tools/linkorder.py --program $(OBJECTS)) $(DIAGNOSTIC_OBJECTS) $(RESOURCES) -- $(LDFLAGS) $(call map_flag,$@) $(call pdb_flag,$@) $(LDLIBS)
 	$(if $(RESOURCES),$(PYTHON) tools/resources.py --finish $@ src/resources/saga.manifest)
 
 # The complete link: every referenced function must be implemented.
-link-strict: $(DEBUG_STRICT_CAPTURE_HELPER) $(OBJECTS) $(DIAGNOSTIC_OBJECTS) $(RESOURCES) $(SHADER_LIB) $(D3DX_LIB) $(DSOUND_LIB) $(D3D9_LIB) $(DINPUT8_LIB) $(XINPUT_LIB) $(BINK_LIB) $(DXERR_LIB) $(DXGUID_LIB)
+link-strict: $(DEBUG_STRICT_CAPTURE_HELPER) $(OBJECTS) $(DIAGNOSTIC_OBJECTS) $(RESOURCES) $(MODULE_LIBS) $(D3DX_LIB) $(DSOUND_LIB) $(D3D9_LIB) $(DINPUT8_LIB) $(XINPUT_LIB) $(BINK_LIB) $(DXERR_LIB) $(DXGUID_LIB)
 	$(PYTHON) tools/cc.py $(LINK_OPTIONS) --link $(STRICT_EXE) $$($(PYTHON) tools/linkorder.py --program $(OBJECTS)) $(DIAGNOSTIC_OBJECTS) $(RESOURCES) -- $(LDFLAGS) $(call map_flag,$(STRICT_EXE)) $(call pdb_flag,$(STRICT_EXE)) $(LDLIBS)
 
 # Debug support contains diagnostics only and never enters Matching objects.
@@ -148,8 +149,8 @@ build/resources/placeholder/saga.res: src/resources/saga.rc tools/resources.py t
 	$(PYTHON) tools/resources.py --placeholder $(@D)
 	$(PYTHON) tools/cc.py --resources $@ src/resources/saga.rc $(RESOURCE_FLAGS)
 
-$(SHADER_LIB): $(OBJECTS) tools/cc.py tools/linkorder.py config/units.csv Makefile
-	$(PYTHON) tools/cc.py --library $@ $$($(PYTHON) tools/linkorder.py --library $(OBJECTS))
+$(MODULE_LIBS): $(OBJECTS) tools/cc.py tools/linkorder.py config/units.csv Makefile
+	$(PYTHON) tools/cc.py --library $@ $$($(PYTHON) tools/linkorder.py --library $(@F:.lib=) $(OBJECTS))
 
 $(BINK_LIB): tools/imports/binkw32.def tools/cc.py Makefile
 	$(PYTHON) tools/cc.py --implib --decorated-exports $@ $<

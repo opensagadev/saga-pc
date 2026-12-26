@@ -154,14 +154,16 @@ class ProgressTests(unittest.TestCase):
                 row(0x500080, "src/x/spread.c")]
         self.assertEqual(linkorder.data_neighbours(data, {"x/one": 0x401000, "x/two": 0x402000}), {"x/table": "x/one"})
 
-    def test_the_units_behind_the_runtime_library_form_the_static_library(self):
-        keys = {"x/game": 0x401000, "x/shader": 0x409000}
-        objects = [f"build/obj/{name}.obj" for name in ("x/shader", "x/other", "x/game")]
+    def test_the_units_go_into_the_library_that_covers_their_address(self):
+        libraries = {"engine": 0x405000, "shader": 0x409000}
+        keys = {"x/game": 0x401000, "x/shader": 0x409010, "x/engine": 0x405000}
+        objects = [f"build/obj/{name}.obj" for name in ("x/shader", "x/other", "x/engine", "x/game")]
         with patch.object(linkorder, "source_keys", return_value=keys), \
-                patch.object(linkorder, "runtime_start", return_value=0x408000):
-            for part, expected in (("--program", [objects[2], objects[1]]), ("--library", [objects[0]])):
+                patch.object(linkorder, "LIBRARIES", libraries):
+            for part, expected in ((["--program"], [objects[3], objects[1]]), (["--library", "engine"], [objects[2]]),
+                                   (["--library", "shader"], [objects[0]]), (["--libraries"], ["engine", "shader"])):
                 with self.subTest(part=part), redirect_stdout(io.StringIO()) as output:
-                    linkorder.main([part, *objects])
+                    linkorder.main([*part, *objects])
                     self.assertEqual(output.getvalue().split(), expected)
 
     def test_badge_line_and_summary_sentences(self):

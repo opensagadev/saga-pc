@@ -345,8 +345,7 @@ def initialized_structs(pc, typedefs):
     for path in (ROOT / "src").rglob("*"):
         if path.suffix in (".c", ".cpp", ".h", ".inc"):
             text = path.read_text(encoding="latin-1")
-            # data.cpp holds globals only; its indented definitions are not locals.
-            locals_ = local.finditer(text) if path.suffix != ".h" and path.name != "data.cpp" else []
+            locals_ = local.finditer(text) if path.suffix != ".h" else []
             for match in [*pattern.finditer(text), *locals_]:
                 if match.group(1) in names:
                     used.add(names[match.group(1)])

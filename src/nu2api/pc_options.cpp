@@ -364,6 +364,10 @@ extern "C" void PcWindowOptionsSave(void) {
     PcWindowOptions.Save();
 }
 
+extern "C" i32 NuFileUseHiresPC(void) {
+    return PcWindowOptions.usehires;
+}
+
 PC_WINDOW_OPTIONS::PC_WINDOW_OPTIONS() : context(-1), speedblursupported(1), option459(1) {
     Defaults();
 }
@@ -431,34 +435,4 @@ void PC_WINDOW_OPTIONS::Load() {
         usehires = usehirespending;
     }
     Validate();
-}
-
-extern "C" void PCOptionsBuildFolder(char *destination) {
-#ifdef SAGA_DEBUG
-    // The Debug build keeps its user files (saves, pcconfig.txt) next to the game data in the working directory.
-    destination[0] = 0;
-    return;
-#endif
-    i32 folder = CSIDL_LOCAL_APPDATA;
-    if (PcUsePersonalFolder != 0) {
-        folder = CSIDL_PERSONAL;
-    }
-    HRESULT result = SHGetFolderPathA(NULL, folder, NULL, 0, PcUserFolder);
-    const char *source = result < 0 ? NULL : PcUserFolder;
-    // MATCH-EXCEPTION: copied by hand; the original walks both pointers, which the strcpy intrinsic never emits
-    char *target = destination;
-    char c;
-    do {
-        c = *source++;
-        *target++ = c;
-    } while (c != 0);
-    strcat(destination, "\\");
-    strcat(destination, PcCompanyName);
-    strcat(destination, "\\");
-    strcat(destination, PcProductName);
-    DWORD attributes = GetFileAttributesA(destination);
-    strcat(destination, "\\");
-    if (attributes == INVALID_FILE_ATTRIBUTES) {
-        SHCreateDirectoryExA(NULL, destination, NULL);
-    }
 }

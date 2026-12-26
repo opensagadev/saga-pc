@@ -10112,7 +10112,7 @@ address,symbol,size,ctype
 0x630e00,_NuFmvPlayV,612,
 0x631070,_NuFmvPlay,70,
 0x6310c0,_DsplayBinkNuError,1,
-0x6310d0,nu2api/nufmv/pc/Bink/dsplay_bink.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
+0x6310d0,nu2api/nufmv/pc/nufmv_pc.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x6310f0,?GetDevice@PC_DEVICE_BACKEND@@QAEPAUPC_D3D9_DEVICE@@XZ,4,
 0x631100,?GetFactory@PC_DEVICE_BACKEND@@QAEPAUGRAPHICS_FACTORY@@XZ,3,
 0x631110,_FmvGetTime,78,f32 __cdecl(void)
@@ -10123,7 +10123,7 @@ address,symbol,size,ctype
 0x631250,_FmvRestore,21,void __cdecl(void)
 0x631270,_FmvSkip,24,
 0x631290,_FmvMtxSetIdentity,56,
-0x6312d0,nu2api/pc_fmv_player.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
+0x6312d0,nu2api/nufmv/pc/Bink/dsplay_bink.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x6312f0,_FmvInitializeFormats,101,
 0x631360,_FmvSleep,224,
 0x631440,_FmvDraw,871,
@@ -13563,7 +13563,7 @@ address,symbol,size,ctype
 0x6dbb20,_fun_006dbb20,3,
 0x6dbb30,_NuInitHardware,2930,"i32 __cdecl(VARIPTR*,VARIPTR*,i32,...)"
 0x6dc6b0,_NuKeyboardDevicePresent,12,
-0x6dc6c0,nu2api/pc_window.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
+0x6dc6c0,nu2api/nuwin32/windows.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x6dc6e0,?NuPrimPushCoordinateSystem@@YAXH@Z,15,
 0x6dc6f0,_NuPrimPopCoordinateSystem,28,
 0x6dc710,?GetClientWidth@PC_WINDOW_OPTIONS@@QAEHXZ,7,
@@ -40770,20 +40770,20 @@ address,symbol,size,ctype
 0x80fbe8,_dat_0080fbe8,4,FMV_INPUT_CALLBACK
 0x80fbec,_dat_0080fbec,4,i32
 0x80fbf0,_dat_0080fbf0,4,i32
-0x80fc00,nu2api/nufmv/pc/Bink/dsplay_bink.cpp:_VuVec_X,16,const VuVec
-0x80fc10,nu2api/nufmv/pc/Bink/dsplay_bink.cpp:_VuVec_Y,16,const VuVec
-0x80fc20,nu2api/nufmv/pc/Bink/dsplay_bink.cpp:_VuVec_Z,16,const VuVec
-0x80fc30,nu2api/nufmv/pc/Bink/dsplay_bink.cpp:_VuVec_Up,16,const VuVec
-0x80fc40,nu2api/nufmv/pc/Bink/dsplay_bink.cpp:_VuVec_Down,16,const VuVec
-0x80fc50,nu2api/nufmv/pc/Bink/dsplay_bink.cpp:_VuVec_Zero,16,const VuVec
+0x80fc00,nu2api/nufmv/pc/nufmv_pc.cpp:_VuVec_X,16,const VuVec
+0x80fc10,nu2api/nufmv/pc/nufmv_pc.cpp:_VuVec_Y,16,const VuVec
+0x80fc20,nu2api/nufmv/pc/nufmv_pc.cpp:_VuVec_Z,16,const VuVec
+0x80fc30,nu2api/nufmv/pc/nufmv_pc.cpp:_VuVec_Up,16,const VuVec
+0x80fc40,nu2api/nufmv/pc/nufmv_pc.cpp:_VuVec_Down,16,const VuVec
+0x80fc50,nu2api/nufmv/pc/nufmv_pc.cpp:_VuVec_Zero,16,const VuVec
 0x80fc60,_FmvCopyFlags,4,i32
 0x80fc64,_FmvVolume,4,f32
-0x80fc70,nu2api/pc_fmv_player.cpp:_VuVec_X,16,const VuVec
-0x80fc80,nu2api/pc_fmv_player.cpp:_VuVec_Y,16,const VuVec
-0x80fc90,nu2api/pc_fmv_player.cpp:_VuVec_Z,16,const VuVec
-0x80fca0,nu2api/pc_fmv_player.cpp:_VuVec_Up,16,const VuVec
-0x80fcb0,nu2api/pc_fmv_player.cpp:_VuVec_Down,16,const VuVec
-0x80fcc0,nu2api/pc_fmv_player.cpp:_VuVec_Zero,16,const VuVec
+0x80fc70,nu2api/nufmv/pc/Bink/dsplay_bink.cpp:_VuVec_X,16,const VuVec
+0x80fc80,nu2api/nufmv/pc/Bink/dsplay_bink.cpp:_VuVec_Y,16,const VuVec
+0x80fc90,nu2api/nufmv/pc/Bink/dsplay_bink.cpp:_VuVec_Z,16,const VuVec
+0x80fca0,nu2api/nufmv/pc/Bink/dsplay_bink.cpp:_VuVec_Up,16,const VuVec
+0x80fcb0,nu2api/nufmv/pc/Bink/dsplay_bink.cpp:_VuVec_Down,16,const VuVec
+0x80fcc0,nu2api/nufmv/pc/Bink/dsplay_bink.cpp:_VuVec_Zero,16,const VuVec
 0x80fcd0,_FmvFrequency,8,LARGE_INTEGER
 0x80fce0,gameapi/supportall.cpp:__bad_alloc_Message,4,const char *
 0x80fce4,_EdAttr,16,u32[4]
@@ -41254,12 +41254,12 @@ address,symbol,size,ctype
 0x827644,_PcToggleKeys,8,TOGGLEKEYS
 0x82764c,_PcFilterKeys,24,FILTERKEYS
 0x827664,_PcArgc,4,i32
-0x827670,nu2api/pc_window.cpp:_VuVec_X,16,const VuVec
-0x827680,nu2api/pc_window.cpp:_VuVec_Y,16,const VuVec
-0x827690,nu2api/pc_window.cpp:_VuVec_Z,16,const VuVec
-0x8276a0,nu2api/pc_window.cpp:_VuVec_Up,16,const VuVec
-0x8276b0,nu2api/pc_window.cpp:_VuVec_Down,16,const VuVec
-0x8276c0,nu2api/pc_window.cpp:_VuVec_Zero,16,const VuVec
+0x827670,nu2api/nuwin32/windows.cpp:_VuVec_X,16,const VuVec
+0x827680,nu2api/nuwin32/windows.cpp:_VuVec_Y,16,const VuVec
+0x827690,nu2api/nuwin32/windows.cpp:_VuVec_Z,16,const VuVec
+0x8276a0,nu2api/nuwin32/windows.cpp:_VuVec_Up,16,const VuVec
+0x8276b0,nu2api/nuwin32/windows.cpp:_VuVec_Down,16,const VuVec
+0x8276c0,nu2api/nuwin32/windows.cpp:_VuVec_Zero,16,const VuVec
 0x8276d0,nu2api/nuwin32/nuwin32_empty.cpp:_VuVec_X,16,const VuVec
 0x8276e0,nu2api/nuwin32/nuwin32_empty.cpp:_VuVec_Y,16,const VuVec
 0x8276f0,nu2api/nuwin32/nuwin32_empty.cpp:_VuVec_Z,16,const VuVec
@@ -45982,8 +45982,7 @@ address,symbol,size,ctype
 0x2975a18,_NuWindowsConfigValues,76,i32[19]
 0x2975a64,_PcWindowClass,48,WNDCLASSEXA
 0x02975a94,_win_message,28,MSG
-0x2975ab0,_PcArgv,8,char *[2]
-0x2975ab8,_dat_02975ab8,392,u8[0x188]
+0x2975ab0,_PcArgv,400,char *[100]
 0x2975c40,_dat_02975c40,4,i32
 0x2975c44,_PcNoFocusPolicy,4,i32
 0x2975c48,_PcSaveHeaderMetadata,16,u8[16]
@@ -46000,10 +45999,8 @@ address,symbol,size,ctype
 0x2975c80,_PcScreenSaverEnabled,4,BOOL
 0x2975c88,_PcModuleFilename,260,char[260]
 0x2975d90,?PcUserFolder@@3PADA,260,char[260]
-0x2975e98,?PcFilePath@@3PADA,128,char[128]
-0x2975f18,_dat_02975f18,128,u8[0x80]
-0x2975f98,?PcFileDirectory@@3PADA,128,char[128]
-0x2976018,_dat_02976018,128,u8[0x80]
+0x2975e98,?PcFilePath@@3PADA,256,char[256]
+0x2975f98,?PcFileDirectory@@3PADA,256,char[256]
 0x2976098,_PCNativeWarningDebugState,1288,PC_NATIVE_DEBUG_STATE
 0x29765a0,_nu_keyboard_owner,68,NuKeyboardOwner
 0x29765e8,_PCDeviceBackend,1792,PC_DEVICE_BACKEND

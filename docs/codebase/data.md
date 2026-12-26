@@ -77,16 +77,18 @@ their values; masks, colours and values with the top bit set are written in
 hex, and a matrix, vec4, plane or SSE operand that retail keeps 16-aligned
 declares `__declspec(align(16))`.
 
-### What data.cpp still holds
+### The order of variables in `.bss`
 
-`src/data.cpp` keeps three C++ objects with a constructor and destructor, `PCDeviceBackend` and `PCDeviceStateCache` (owner
-nu2api/pc_device.cpp) and `nu_keyboard_owner` (nu2api/PCInput.cpp): their initialiser and atexit functions come out
-differently in the owner.
+VC8 orders the external variables of a unit's `.bss` by a hash of their undecorated names, not by definition,
+declaration or linkage. Many of our names are not the original ones, so a wrong order inside one unit says nothing about the
+owner. The initialisers do keep the order of the definitions: `PCDeviceBackend`, `nu_keyboard_owner` and
+`PCNativeWarningDebugState` (nu2api/nuwin32/nuwin32_empty.cpp) stand in the opposite order in `.bss`, which only one
+unit can produce.
 
-`bad_fluff`, `bad_equiv` and `debris_box_corners` used to be here too: they
-were declared `const`, so VC8 folded their values into the users. Retail
-keeps them in `.data`, so they are not `const`; without it they sit in their
-own units again. The same rule holds for any global: one that retail places
+### Writable tables
+
+`bad_fluff`, `bad_equiv` and `debris_box_corners` stand in `.data` in retail, so they are
+not `const`: declared `const`, VC8 folds their values into the users. The same rule holds for any global: one that retail places
 in `.data` (0x7ef000 up) is writable, and a `const` on it lets VC8 fold
 values that retail loads from memory.
 
@@ -108,4 +110,3 @@ alignment padding. `python3 tools/datadiff.py` gives the current list. Known ope
 
 - `MenuInfo` (`src/gameapi/gamemenuall.cpp`, class a): slots whose retail functions are not ported yet,
   so those menus have no enter, draw or update step (`--symbol MenuInfo --slots` lists them).
-- The three globals still in `src/data.cpp` (above).

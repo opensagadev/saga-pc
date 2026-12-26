@@ -273,8 +273,14 @@ REVIEW = {
     0x630d60: dict(name="nufmv_gen", area="nu2api/nufmv", conf="low",
                    why="bare-RET FmvOptionError opens it, then the Fmv overlay and poll helpers before NuFmv; Batman "
                    "nufmv/nufmv_gen.cpp; TCS spelling unknown"),
-    0x6310c0: dict(name="dsplay_bink", area="nu2api/nufmv/pc/Bink", lang="cpp", conf="high",
+    0x6310c0: dict(name="nufmv_pc", area="nu2api/nufmv/pc", lang="cpp", conf="low",
+                   why="marker, then a second vector-set copy at 0x6312d0 opens the next unit; the name is "
+                   "descriptive"),
+    0x6312d0: dict(name="dsplay_bink", area="nu2api/nufmv/pc/Bink", lang="cpp", conf="high",
                    why="marker; retail .\\pc\\Bink\\dsplay_bink.cpp from FmvInitialize"),
+    0x631e60: dict(name="d3d9rad", area="nu2api/nufmv/pc/Bink", lang="cpp", conf="low",
+                   why="RAD's Direct3D 9 sample code behind the player, built without the engine's headers (EBX "
+                   "static calls); the name is descriptive"),
     0x633390: dict(name="supportall", lang="cpp", conf="medium", why="marker; Batman supportall (C++ classes)"),
     0x633520: dict(name="supportall", join=True, why="continues supportall"),
     0x6335e0: dict(name="supportall", join=True, why="continues supportall"),
@@ -284,9 +290,11 @@ REVIEW = {
     0x697a50: dict(name="nusound", join=True, why="continues nusound"),
     0x6dbab0: dict(name="pcapi", area="nu2api/nuwin32", lang="cpp", conf="high",
                    why="marker; retail .\\pcapi.cpp from NuInitHardware (Mac nuwin32/pcapi.cpp)"),
-    0x6dddf0: dict(name="windows", area="nu2api/nuwin32", lang="cpp", conf="medium",
-                   why="retail .\\windows.cpp from PcCreateCursorMaterial, Batman WinMain in windows.cpp; "
-                   "start between 0x6ddd40 and 0x6ddec0 (no marker)"),
+    0x6dc6c0: dict(name="windows", area="nu2api/nuwin32", lang="cpp", conf="high",
+                   why="retail .\\windows.cpp from PcCreateCursorMaterial, Batman WinMain in windows.cpp; the "
+                   "coordinate-system helper at 0x6dc6e0 is a header static that PcDrawMouseCursor calls, so the "
+                   "block from the marker at 0x6dc6c0 is the same unit"),
+    0x6dddf0: dict(name="windows", join=True, why="continues windows"),
     0x6de660: dict(name="nuwin32_empty", area="nu2api/nuwin32", lang="cpp", conf="low",
                    why="a lone vector-set copy after CreateGameWindow whose .data is one constant set right after the "
                    "windows set (no bad_alloc pointer): a unit whose code is compiled out on PC; no build or string "

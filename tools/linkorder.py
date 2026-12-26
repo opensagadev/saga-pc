@@ -11,9 +11,10 @@ own (`data_neighbours`). Any other object keeps its given order after the others
 
     python3 tools/linkorder.py build/obj/a.obj build/obj/b.obj ...
 
-The original's shader compiler stands behind the runtime library's code, so it was a static library that
-the linker searched last. `--program` prints only the objects before the runtime library's code, `--library`
-only the ones behind it.
+The original was linked from the game's own objects and a static library per module (`LIBRARIES`), searched in
+that order. `--program` prints the objects that are linked themselves, `--library NAME` the members of one
+library, and `--libraries` the library names. The linker takes a member when something first needs it, so inside
+a library its order comes from the references in the code, not from this list.
 
 `layout_match` measures the result: how much of the linked executable's code
 stands in the original's order (tools/match.py reports it).
@@ -30,6 +31,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 # A symbol of the linker's map: section:offset, name, address, flags (f: a function), object.
 MAP_SYMBOL = re.compile(r"\s*[0-9a-f]{4}:[0-9a-f]{8}\s+(\S+)\s+([0-9a-f]{8})\s+(?:[fi]\s+)*(\S+)\s*", re.I)
+
+# The modules' static libraries: where the original's code of each starts. Everything before the first
+# is the game's own objects. The runtime library's code lies in front of the shader compiler's.
+LIBRARIES = {
+    "nucore": 0x4eeda0, "gameapi": 0x502000, "nuobject": 0x53d800, "legoapi": 0x5476e0, "numath": 0x5b2da0,
+    "nu3d": 0x5c12e0, "gamelibnet": 0x60dee0, "edtools": 0x617c10, "apiobject": 0x62a5e0, "nufmv": 0x630d60,
+    "support": 0x633390, "gamelibutil": 0x633df0, "gamelibobject": 0x642340, "gameliball": 0x64fd90,
+    "nusound": 0x693b60, "vorbis": 0x69b220, "editor": 0x6b7c40, "nuwin32": 0x6d3070, "shader": 0x740f00,
+}
 
 
 @functools.cache
@@ -54,6 +64,10 @@ def source_keys(units=ROOT / "config/units.csv", report=ROOT / "matching.json"):
                 stem = str(Path("vendored", unit[len(vendored):]).with_suffix(""))
                 start = int(row["address"], 16)
                 keys[stem] = min(start, keys.get(stem, start))
+    for row in report["data"]:
+        for unit in row.get("units") or ():
+            if unit.startswith(vendored):  # A table without code of its own: any place in the library does.
+                keys.setdefault(str(Path("vendored", unit[len(vendored):]).with_suffix("")), LIBRARIES["vorbis"])
     return keys | {stem: keys[before] + 1 for stem, before in data_neighbours(report["data"], keys).items()}
 
 
@@ -89,10 +103,9 @@ def ordered(objects, keys):
     return [obj for _, obj in sorted(enumerate(objects), key=key)]
 
 
-def runtime_start(report=ROOT / "matching.json"):
-    """The address of the first function that only the runtime library defines."""
-    return min(int(row["address"], 16) for row in json.loads(Path(report).read_text())["functions"]
-               if row.get("units") and all(unit.startswith("lib/libc") for unit in row["units"]))
+def library_of(address):
+    """The static library whose code covers an address of the original, or None for the game's own objects."""
+    return next((name for name, start in reversed(LIBRARIES.items()) if start <= address), None)
 
 
 def layout_match(functions, linker_map):
@@ -137,15 +150,18 @@ def layout_progress(functions, linker_map=ROOT / "build/LEGOStarWarsSaga.map"):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     part = parser.add_mutually_exclusive_group()
-    part.add_argument("--program", action="store_true", help="Only the objects before the runtime library's code")
-    part.add_argument("--library", action="store_true", help="Only the objects behind the runtime library's code")
-    parser.add_argument("objects", nargs="+")
+    part.add_argument("--program", action="store_true", help="Only the objects that are linked themselves")
+    part.add_argument("--library", choices=LIBRARIES, help="Only the members of this static library")
+    part.add_argument("--libraries", action="store_true", help="Print the library names in link order")
+    parser.add_argument("objects", nargs="*")
     args = parser.parse_args(argv)
+    if args.libraries:
+        print(" ".join(LIBRARIES))
+        return
     keys = source_keys()
     objects = ordered(args.objects, keys)
     if args.program or args.library:
-        start = runtime_start()
-        objects = [obj for obj in objects if (keys.get(stem_of(obj), 0) > start) == args.library]
+        objects = [obj for obj in objects if library_of(keys.get(stem_of(obj), 0)) == args.library]
     print(" ".join(objects))
 
 

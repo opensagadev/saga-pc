@@ -11,7 +11,7 @@ After tools/mapping/port.py inserts Android drafts into a unit, this:
      not map, then infers each one's PC address by aligning the compiled
      functions with retail (equal instructions carry the address in the same
      operand bytes);
-  4. maps them in config/symbols.csv and defines them in src/data.cpp with the
+  4. maps them in config/symbols.csv and defines them in the unit with the
      retail initial value.
 
   python3 tools/mapping/globals.py src/legogame/panel.cpp --android ../saga
@@ -45,7 +45,6 @@ else:
 K = ci.CursorKind
 T = ci.TypeKind
 HEADER = ROOT / "src/globals.h"
-DATA = ROOT / "src/data.cpp"
 SECTION_START = "/* Globals and constants transferred from the Android sources (tools/mapping/globals.py). */"
 CFLAGS = ["/nologo", "/c", "/O2", "/Gy", "/GS", "/MT", "/W3"]  # /W3 reports C4013 (no prototype)
 
@@ -368,7 +367,7 @@ def literal_rows(obj, pe, bindings, votes):
 
 
 def define(symbol, address, cursor, translator, pe, sections):
-    """data.cpp definition text and CSV type for one global, with the retail initial value."""
+    """The definition text and CSV type for one global, with the retail initial value."""
     name = symbol.lstrip("_")
     spelled = spell_variable(cursor.type, name, translator)
     # Define it exactly as a module header declares it, when one does.
@@ -502,10 +501,11 @@ def main():
                                                      row[1].strip() if row[0].strip() == "inlined" else ""))(
                 next(csv.reader([line], skipinitialspace=True))))
             path.write_text("\n".join([header, *body]) + "\n")
-            data = DATA.read_text(encoding="latin-1")
+            source = ROOT / unit
+            data = source.read_text(encoding="latin-1")
             data = data.rstrip("\n") + "\n\nextern \"C\" {\n" + "\n".join(definitions) + "}\n"
-            DATA.write_text(data, encoding="latin-1")
-            subprocess.run(["clang-format-18", "-i", "--style=file", str(DATA), str(HEADER)], check=True)
+            source.write_text(data, encoding="latin-1")
+            subprocess.run(["clang-format-18", "-i", "--style=file", str(source), str(HEADER)], check=True)
         print(f"{unit}: compiled; mapped and defined {len(rows)} globals")
     return 0
 

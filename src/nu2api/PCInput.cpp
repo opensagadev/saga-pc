@@ -1911,8 +1911,6 @@ extern "C" u32 PcMouseButtonPressed(i32 button) {
 void NuKeyboardOwner::fun_006d5940() {
 }
 
-/* Add out-of-line definitions to existing pc_input.cpp. The actual global
-   nu_keyboard_owner in data.cpp then uses genuine VC8 CRT construction/destruction. */
 void NuKeyboardOwner::ScheduleRescan(f32 interval, i32 repetitions) {
     rescan_interval = interval;
     rescan_count = repetitions;

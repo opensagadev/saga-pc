@@ -10489,19 +10489,3 @@ void ClassEditor::Process(EdInputContext &input) {
         eduiSetActiveMenu(edLevelActiveMenu != NULL ? edLevelActiveMenu : edLevelPinnedMenu);
     }
 }
-
-extern "C" void fun_006d3070(void) {
-}
-
-extern "C" void fun_006d3080(void) {
-}
-
-extern "C" void EdLevelAllNuError(void) {
-}
-
-extern "C" i32 edLevelGetHardwareVertexProcessing(void) {
-    return PCDeviceHardwareVertexProcessingPC;
-}
-
-extern "C" void fun_006d3140(void) {
-}

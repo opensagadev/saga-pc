@@ -30,11 +30,6 @@ extern "C" {
     HRESULT PCDeviceLastResult = 0;
 }
 
-/* Clears the frame counters after the stats overlay has shown them. */
-extern "C" void PcFrameStatsReset(void) {
-    memset(&PcFrameStats, 0, sizeof(PcFrameStats));
-}
-
 void PC_DEVICE_BACKEND::PostEffectBarrier() {
 }
 

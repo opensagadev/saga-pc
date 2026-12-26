@@ -258,7 +258,7 @@ def check_diagnostic_boundaries():
                           re.MULTILINE)
     # The exact user-authorized save-location block; other behavior forks stay forbidden.
     save_exceptions = {
-        'src/nu2api/pc_options.cpp': (
+        'src/nu2api/nuwin32/windows.cpp': (
             (
                 'extern "C" void PCOptionsBuildFolder(char *destination) {\n'
                 '#ifdef SAGA_DEBUG\n'

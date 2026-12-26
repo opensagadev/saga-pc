@@ -235,6 +235,13 @@ def exact(report, kind):
     return {r["address"]: r for r in report.get(kind, []) if r.get("status") == "exact"}
 
 
+def merged(row, rows):
+    """Whether a row's bytes lie inside a larger exact row: an array that took in the filler behind it."""
+    start, size = int(row["address"], 16), row.get("target_size") or 0
+    return size > 0 and any(int(r["address"], 16) <= start and start + size <= int(r["address"], 16) + (r.get("target_size") or 0)
+                            for r in rows)
+
+
 def verdict(before, after):
     """(lost, fragile lost, summary): losses that fail, and lost functions on the fragile list."""
     fragile = fragile_names()
@@ -242,6 +249,10 @@ def verdict(before, after):
     for kind in ("functions", "data"):
         old, new = exact(before, kind), exact(after, kind)
         lost, gained = sorted(set(old) - set(new)), sorted(set(new) - set(old))
+        if kind == "data":
+            for a in [a for a in lost if merged(old[a], new.values())]:
+                lost.remove(a)
+                print(f"  merged data {a} {old[a]['name']}")
         flips = [a for a in lost if kind == "functions" and {old[a]["name"], old[a].get("symbol")} & fragile]
         real = [a for a in lost if a not in flips]
         lost_real += len(real)

@@ -374,6 +374,7 @@ nu2api/nufile/nufile.h
 nu2api/nufile/nufilepak.h
 nu2api/nufile/nufpar.h
 nu2api/nufile_pc.h
+nu2api/nufmv/pc/Bink/d3d9rad.h
 nu2api/nufmv/pc/Bink/dsplay_bink.h
 nu2api/nufpar_gen.h
 nu2api/nugamma.h
@@ -421,7 +422,6 @@ nu2api/nuwin32/pcapi.h
 nu2api/oggreader.h
 nu2api/pc_options.h
 nu2api/platform_files.h
-nu2api/platform_policy.h
 nu2api/save_folder.h
 nu2api/shader_parser.h
 nu2api/wavreader.h

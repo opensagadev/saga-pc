@@ -1218,13 +1218,6 @@ def structure(scans, root=ROOT):
     units = [scan for scan in scans if scan.unit]
     result["units"] = len(units)
     result["headers"] = sorted(scan.path for scan in scans if not scan.unit)
-    data = by_path.get("src/data.cpp")
-    if data:
-        definitions = [s for _, s in data.top_level_statements
-                       if not re.match(r'(?:extern|typedef|STATIC_ASSERT|using|template)\b', s)
-                       and not re.search(r'\)\s*$', s)]
-        result["data_cpp_definitions"] = len(definitions)
-        result["data_cpp_lines"] = (root / "src/data.cpp").read_text(encoding="latin-1").count("\n")
     result["diagnostic_stub_files"] = sorted(s.path for s in scans if re.search(r'_diagnostic(_pc)?\.c', s.path))
     result["pc_suffixed_files"] = sorted(s.path for s in scans if re.search(r'_pc\.(?:c|cpp|h)$', s.path))
     _, _, bitfields = struct_index(scans)

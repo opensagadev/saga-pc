@@ -18,7 +18,10 @@ SAGA_DEFINE_VUVEC_SET()
 
 typedef i32 (*FMV_INPUT_CALLBACK)(void);
 typedef void (*FMV_DRAW_CALLBACK)(void);
-extern "C" i32 dat_0080fbf0;
+extern "C" {
+    extern i32 dat_0080fbf0;
+    FMV_DRAW_CALLBACK FmvDrawCallback = NULL;
+}
 
 /* The report for an unknown play option. Its print is compiled out of the shipped build; what is left stores through a pointer to
  * its own local, which emits nothing but keeps every call. */

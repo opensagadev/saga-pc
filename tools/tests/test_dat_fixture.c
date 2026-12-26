@@ -40,6 +40,11 @@ i32 nufile_try_packed;
 i32 nufile_lsn_allowed = 1;
 PC_FILEEXTINFO extensions[64];
 PC_WINDOW_OPTIONS PcWindowOptions;
+
+/* pc_options.cpp */
+i32 NuFileUseHiresPC(void) {
+    return PcWindowOptions.usehires;
+}
 i32 PCThreadCriticalSectionCount_candidate;
 CRITICAL_SECTION PCThreadCriticalSections_candidate[13];
 i32 PCFrameCriticalSectionIndex_candidate;
@@ -448,7 +453,6 @@ int main(int argc, char **argv) {
     PcWindowOptions.usehires = 1;
     NuFileInit(0);
     REQUIRE(file_criticalsection == 2 && extensions[62].len != 0 && extensions[63].len == 0);
-    REQUIRE(NuFileUseHiresPC() == 1);
     for (buffered = 0; buffered < 2; ++buffered) {
         for (i = 0; i < 4; ++i)
             REQUIRE(exercise(paths[i], i == 2 ? 64 : 0, buffered, 1) == 0);

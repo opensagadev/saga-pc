@@ -64,6 +64,15 @@ struct PC_GRAPHICS_SCREEN_VERTEX { // size 0x10
     f32 v;                         // 0xc
 };
 
+/* Two uncalled copies of the SDK's NuFabs (nufloat.h). */
+extern "C" f32 PCNativeDebugFabs(f32 value) {
+    return fabs((f64)value);
+}
+
+extern "C" f32 PCNativeDebugNuFabs(f32 value) {
+    return fabs((f64)value);
+}
+
 extern "C" void D3dCoreNuError(void) {
 }
 

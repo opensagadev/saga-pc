@@ -97,7 +97,7 @@ stated.
 - `sibling.py`: shows a function as the sibling build compiled it, next to retail and ours. *Reference*.
 - `sibscan.py`: ranks non-exact functions by differences the sibling build suggests. *Reference*.
 - `port.py`: drafts a PC port of an Android function; `--insert` places it in `src/`.
-- `globals.py`: declares, maps and defines the globals a ported unit uses (writes `src/globals.h`, `src/data.cpp`).
+- `globals.py`: declares, maps and defines the globals a ported unit uses (writes `src/globals.h` and the unit).
 - `typexfer.py`: parsing helpers for `port.py` and `globals.py`; its command line stops with a message.
 
 ## tools/imports/

@@ -108,7 +108,7 @@ start,end,unit,inner_files,area,evidence,confidence,marker,functions,bytes,imple
 0x55f3b0,0x560ab2,src/legoapi/worldinfo.cpp,,legoapi,batman+code+marker,high,ret 28,28,5658,5658,5658,0,0,legoapi/worldinfo.cpp:5658
 0x560ac0,0x561b7e,src/legoapi/gamemessages.cpp,,legoapi,batman+marker,high,fabs 54 28,13,4208,4208,4208,0,0,legoapi/gamemessages.cpp:4208
 0x561b80,0x5642ec,src/legoapi/jumping.cpp,,legoapi,batman+marker,high,,16,9969,9969,9969,0,0,legoapi/jumping.cpp:9969
-0x5642f0,0x5665f9,src/legoapi/screen.cpp,,legoapi,batman+code,medium,,57,8576,8576,8576,0,0,legoapi/screen.cpp:8302 legoapi/fade.cpp:274
+0x5642f0,0x5665f9,src/legoapi/screen.cpp,,legoapi,batman+code,medium,,57,8576,8576,8576,0,0,legoapi/screen.cpp:8576
 0x566600,0x56b6ea,src/legoapi/gizmoblowups.cpp,,legoapi,batman+marker,high,ret 28,69,20246,20246,20246,0,0,legoapi/gizmoblowups.cpp:20246
 0x56b6f0,0x56cd72,src/legoapi/climbing.cpp,,legoapi,batman+marker,high,fabs 28,17,5638,5638,5638,0,0,legoapi/climbing.cpp:5638
 0x56cd80,0x56cdac,src/legoapi/?0x56cd80,,legoapi,marker+android,none,ret 28,2,29,29,29,0,0,legoapi/guidelines.cpp:29
@@ -209,9 +209,10 @@ start,end,unit,inner_files,area,evidence,confidence,marker,functions,bytes,imple
 0x617c10,0x62a5d9,src/gameapi/edtoolsall.cpp,edmain.cpp edui.cpp edfile.c edui.cpp fileselect.c ? edui.cpp,gameapi,file+marker+review,high,ret fabs 22 11 28,402,73159,73159,73159,0,0,gameapi/edtoolsall.cpp:73159
 0x62a5e0,0x630d5c,src/gameapi/apiobject.c,,gameapi,marker+review,high,ret ret fabs 54 11,84,25843,25843,25843,0,0,gameapi/apiobject.c:25843
 0x630d60,0x6310b6,src/nu2api/nufmv/nufmv_gen.cpp,,nu2api,review,low,,8,787,787,787,0,0,nu2api/nufmv/nufmv_gen.cpp:787
-0x6310c0,0x6312c8,src/nu2api/nufmv/pc/Bink/dsplay_bink.cpp,,nu2api,marker+review,high,ret 28,12,426,426,426,0,0,nu2api/nufmv/pc/Bink/dsplay_bink.cpp:426
-0x6312d0,0x633386,src/gameapi/?0x6312d0,,gameapi,file+marker+android,none,,45,8069,8069,8069,0,0,nu2api/nufmv/pc/Bink/dsplay_bink.cpp:5214 nu2api/pc_fmv_player.cpp:2855
-0x633390,0x633def,src/gameapi/supportall.cpp,,gameapi,marker+review,medium,ret ret 28,34,2385,2385,2385,0,0,gameapi/supportall.cpp:2199 legoapi/memorymanager.cpp:169 editor/edlevelall.cpp:16 nu2api/nufmv/pc/Bink/dsplay_bink.cpp:1
+0x6310c0,0x6312c8,src/nu2api/nufmv/pc/nufmv_pc.cpp,,nu2api,marker+review,low,ret 28,12,426,426,426,0,0,nu2api/nufmv/pc/nufmv_pc.cpp:426
+0x6312d0,0x631e5c,src/nu2api/nufmv/pc/Bink/dsplay_bink.cpp,,nu2api,file+marker+review,high,,14,2855,2855,2855,0,0,nu2api/nufmv/pc/Bink/dsplay_bink.cpp:2855
+0x631e60,0x633386,src/nu2api/nufmv/pc/Bink/d3d9rad.cpp,,nu2api,review,low,,31,5214,5214,5214,0,0,nu2api/nufmv/pc/Bink/d3d9rad.cpp:5214
+0x633390,0x633def,src/gameapi/supportall.cpp,,gameapi,marker+review,medium,ret ret 28,34,2385,2385,2385,0,0,gameapi/supportall.cpp:2200 legoapi/memorymanager.cpp:169 editor/edlevelall.cpp:16
 0x633df0,0x64233d,src/gameapi/rtl.c,,gameapi,batman+file+marker+review,high,ret ret fabs 11,330,55879,55739,55739,0,0,gameapi/rtl.cpp:55060 editor/edlevelall.cpp:679
 0x642340,0x64fd8c,src/gameapi/objectsall.cpp,partterr.cpp edpart.cpp part.cpp ?,gameapi,marker+review,high,ret fabs 54,223,54161,54161,54161,0,0,gameapi/objectsall.cpp:54161
 0x64fd90,0x693b57,src/gameapi/gameliball.cpp,? audio.c ? debris.c ? edanim.c edbits.c edgra.c ? terrain.c ? edptl.c,gameapi,file+marker+review,high,ret ret ret fabs 54,894,271266,271266,271266,0,0,gameapi/gameliball.cpp:270944 legoapi/debris_callbacks.c:320 legoapi/parts.cpp:2
@@ -223,25 +224,24 @@ start,end,unit,inner_files,area,evidence,confidence,marker,functions,bytes,imple
 0x69a180,0x69a7e4,src/nu2api/wavreader.cpp,,nu2api,batman+marker,high,ret 28,17,1491,1491,1491,0,0,nu2api/wavreader.cpp:1491
 0x69a7f0,0x69b240,src/nu2api/oggreader.cpp,,nu2api,batman+file+marker,high,ret ret 28,19,2473,2473,2473,0,0,nu2api/oggreader.cpp:2473
 0x6b7c40,0x6d306f,src/editor/edlevelall.cpp,,editor,code+marker+review,medium,ret ret fabs 22 23 28,884,104548,104201,104201,0,0,editor/edlevelall.cpp:104201
-0x6d3070,0x6d3555,src/nu2api/?0x6d3070,,nu2api,marker+android,none,ret ret ret 28,22,1030,1030,1030,0,0,nu2api/input_runtime.cpp:701 legoapi/startup_dats.c:230 nu2api/keyboard_read.c:62 nu2api/pc_device.cpp:18 editor/edlevelall.cpp:10 nu2api/PCInput.cpp:5 nu2api/nuapi.c:3 nu2api/pc_fmv_leaves.cpp:1
+0x6d3070,0x6d3555,src/nu2api/?0x6d3070,,nu2api,marker+android,none,ret ret ret 28,22,1030,1030,1030,0,0,nu2api/input_runtime.cpp:1025 nu2api/PCInput.cpp:5
 0x6d3560,0x6daeb1,src/nu2api/PCInput.cpp,,nu2api,batman+code+marker,high,ret ret fabs 28,236,29158,29158,29158,0,0,nu2api/PCInput.cpp:29158
 0x6daec0,0x6daf9d,src/nu2api/?0x6daec0,,nu2api,marker+android,none,,13,178,178,178,0,0,nu2api/pc_options.cpp:178
 0x6dafa0,0x6db1b3,src/nu2api/?0x6dafa0,,nu2api,android,none,,18,470,470,470,0,0,nu2api/pc_options.cpp:470
 0x6db1c0,0x6db793,src/nu2api/?0x6db1c0,,nu2api,android,none,,29,1182,1182,1182,0,0,nu2api/pc_options.cpp:1182
-0x6db7a0,0x6dbaad,src/nu2api/?0x6db7a0,,nu2api,android,none,,6,746,746,746,0,0,nu2api/pc_options.cpp:738 nu2api/nufile_pc.c:8
+0x6db7a0,0x6dbaad,src/nu2api/?0x6db7a0,,nu2api,android,none,,6,746,746,746,0,0,nu2api/pc_options.cpp:746
 0x6dbab0,0x6dc6bc,src/nu2api/nuwin32/pcapi.cpp,,nu2api,file+marker+review,high,ret 28,9,3007,3007,3007,0,0,nu2api/nuwin32/pcapi.cpp:3007
-0x6dc6c0,0x6dddea,src/nu2api/?0x6dc6c0,,nu2api,code+marker+android,none,,37,5664,5664,5664,0,0,nu2api/platform_files.cpp:2030 nu2api/hardware_dispatch.cpp:1647 nu2api/pc_window.cpp:1129 nu2api/platform_policy.cpp:321 nu2api/pc_options.cpp:284 nu2api/nuwin.c:131 nu2api/save_folder.cpp:97 gameapi/shop_persistence.cpp:25
-0x6dddf0,0x6de654,src/nu2api/nuwin32/windows.cpp,,nu2api,file+review,medium,,13,2054,2054,2054,0,0,nu2api/pc_window.cpp:1900 nu2api/numouse.cpp:154
+0x6dc6c0,0x6de654,src/nu2api/nuwin32/windows.cpp,,nu2api,file+marker+review,high,,50,7718,7718,7718,0,0,nu2api/nuwin32/windows.cpp:7718
 0x6de660,0x6de67c,src/nu2api/nuwin32/nuwin32_empty.cpp,,nu2api,marker+review,low,,1,28,28,28,0,0,nu2api/nuwin32/nuwin32_empty.cpp:28
 0x6de680,0x6decfc,src/nu2api/nuwin32/Stubs.cpp,,nu2api,batman+marker+review,low,,74,748,748,748,0,0,nu2api/nuwin32/Stubs.cpp:748
 0x6ded00,0x6dedd1,src/nu2api/nuwin32/menusettings.cpp,,nu2api,marker+review,low,,2,205,205,205,0,0,nu2api/nuwin32/menusettings.cpp:205
 0x6dede0,0x6df004,src/nu2api/?0x6dede0,,nu2api,review+android,none,,28,196,196,196,0,0,nu2api/nuwin32/d3dApiCalls.cpp:116 nu2api/nufile_mc.c:80
 0x6df010,0x6dff30,src/nu2api/nuwin32/d3dApiCalls.cpp,,nu2api,file+marker+review,high,ret ret 28,57,3485,3485,3485,0,0,nu2api/nuwin32/d3dApiCalls.cpp:3453 nu2api/nudebug_pc.cpp:32
 0x6dff30,0x6e174f,src/nu2api/?0x6dff30,,nu2api,marker+android,none,ret ret 28,19,6037,6037,6037,0,0,nu2api/nudebug_pc.cpp:6035 nu2api/nuwin32/d3dApiCalls.cpp:2
-0x6e1750,0x6e181f,src/nu2api/?0x6e1750,,nu2api,android,none,,3,202,202,202,0,0,nu2api/nudebug_pc.cpp:172 nu2api/nudebug.c:30
+0x6e1750,0x6e181f,src/nu2api/?0x6e1750,,nu2api,android,none,,3,202,202,202,0,0,nu2api/nudebug_pc.cpp:172 nu2api/nuwin32/d3dCore.cpp:30
 0x6e1820,0x6e4530,src/nu2api/nuwin32/d3dCore.cpp,,nu2api,file+marker+review,high,ret 28,69,10997,10997,10997,0,0,nu2api/nuwin32/d3dCore.cpp:10991 nu2api/pc_device.cpp:6
 0x6e4530,0x6e4fe5,src/nu2api/?0x6e4530,,nu2api,code+marker+android,none,,72,2295,2295,2295,0,0,nu2api/pc_device.cpp:2295
-0x6e4ff0,0x6e6734,src/nu2api/nuwin32/d3dCalls.cpp,,nu2api,file+review,medium,,101,5442,5442,5442,0,0,nu2api/nuwin32/d3dCalls.cpp:5430 data.cpp:12
+0x6e4ff0,0x6e6734,src/nu2api/nuwin32/d3dCalls.cpp,,nu2api,file+review,medium,,101,5442,5442,5442,0,0,nu2api/nuwin32/d3dCalls.cpp:5442
 0x740f00,0x7412d4,src/gamelib/util/VirtualStackAllocator.cpp,,gamelib,review,medium,,40,592,592,592,0,0,gamelib/util/VirtualStackAllocator.cpp:420 nu2api/nushadermanager_gen.cpp:143 nu2api/ShaderManagerHLSL.cpp:29
 0x7412e0,0x7418ef,src/nu2api/nushadermanager_gen.cpp,,nu2api,batman+code,medium,,39,1317,1317,1317,0,0,nu2api/nushadermanager_gen.cpp:1093 nu2api/ShaderManagerHLSL.cpp:128 nu2api/VertexDeclarations.cpp:93 nu2api/ShaderObjectKey_pc.cpp:3
 0x7418f0,0x741962,src/nu2api/?0x7418f0,,nu2api,marker+android,none,,2,110,110,110,0,0,nu2api/VertexDeclarations.cpp:110

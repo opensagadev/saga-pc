@@ -1,0 +1,581 @@
+// RAD's Direct3D blitter (Bink SDK sample code) was built without the engine's SSE vector header:
+// RadFmvDrawOutline still takes a static-call argument in EBX (see nu2api/nucore/common.h).
+#define SAGA_VENDORED_LIBRARY
+#include "decomp.h"
+#include "nu2api/nufmv/pc/Bink/d3d9rad.h"
+#include "nu2api/nufmv/pc/Bink/dsplay_bink.h"
+#include "nu2api/nuwin32/d3dCore.h"
+#include <stdlib.h>
+#include <string.h>
+
+extern "C" i32 RadFmvCheckFormat(GRAPHICS_FACTORY *factory, u32 format, u32 display_format) {
+    return factory->CheckDeviceFormat(0, 1, display_format, 0, 3, format) >= 0;
+}
+
+extern "C" i32 RadFmvInitializeFormats(GRAPHICS_FACTORY *factory, u32 display_format, RADFMV_CONTEXT *context) {
+    const u32 formats[7][4] = {{22, 0, 4, 0}, {20, 8, 3, 0}, {23, 3, 2, 0}, {24, 2, 2, 0}, {21, 1, 4, 1}, {26, 5, 2, 1}, {25, 4, 2, 1}};
+    u32 i;
+    for (i = 0; i < sizeof(formats) / sizeof(formats[0]); ++i) {
+        if (RadFmvCheckFormat(factory, formats[i][0], display_format)) {
+            context->opaque_format = formats[i][0];
+            context->opaque_bink_format = formats[i][1];
+            context->opaque_bytes = formats[i][2];
+            break;
+        }
+    }
+    if (i == 7) {
+        return 0;
+    }
+    for (i = 0; i < sizeof(formats) / sizeof(formats[0]); ++i) {
+        if (formats[i][3] && RadFmvCheckFormat(factory, formats[i][0], display_format)) {
+            context->alpha_format = formats[i][0];
+            context->alpha_bink_format = formats[i][1];
+            context->alpha_bytes = formats[i][2];
+            break;
+        }
+    }
+    return i != 7;
+}
+
+extern "C" RADFMV_CONTEXT *RadFmvOpen(HWND window) {
+    GRAPHICS_PRESENT_PARAMETERS present = {0};
+    GRAPHICS_DISPLAY_MODE mode;
+    GRAPHICS_CAPS caps;
+    GRAPHICS_FACTORY *factory;
+    PC_D3D9_DEVICE *device;
+    RADFMV_CONTEXT *context;
+    factory = reinterpret_cast<GRAPHICS_FACTORY *>(Direct3DCreate9(32));
+    if (factory == NULL) {
+        return NULL;
+    }
+    if (factory->GetAdapterDisplayMode(0, &mode) < 0) {
+        factory->Release();
+        return NULL;
+    }
+    context = (RADFMV_CONTEXT *)malloc(sizeof(RADFMV_CONTEXT));
+    if (context == NULL) {
+        factory->Release();
+        return NULL;
+    }
+    if (!RadFmvInitializeFormats(factory, mode.format, context)) {
+        factory->Release();
+        return NULL;
+    }
+    present.format = mode.format;
+    present.window = window;
+    present.windowed = 1;
+    present.swap_effect = 1;
+    if (factory->CreateDevice(0, 1, window, 0x40, &present, &device) < 0 &&
+        factory->CreateDevice(0, 1, window, 0x20, &present, &device) < 0) {
+        free(context);
+        factory->Release();
+        return NULL;
+    }
+    device->GetDeviceCaps(&caps);
+    context->permits_nonpow2 = (caps.texture_caps >> 8) & 1;
+    context->factory = factory;
+    context->device = device;
+    context->window = window;
+    return context;
+}
+
+extern "C" void RadFmvClose(RADFMV_CONTEXT *context) {
+    if (context) {
+        if (context->device) {
+            context->device->Release();
+            context->device = NULL;
+        }
+        if (context->factory) {
+            context->factory->Release();
+            context->factory = NULL;
+        }
+        free(context);
+    }
+}
+
+extern "C" const char *RadFmvDescribe(void) {
+    return "Direct3D9";
+}
+
+extern "C" void RadFmvBeginScene(RADFMV_CONTEXT *context) {
+    if (context) {
+        context->device->Clear(0, NULL, 1, 0xff000000, 1.0f, 0);
+        context->device->BeginScene();
+    }
+}
+
+extern "C" void RadFmvEndScene(RADFMV_CONTEXT *context) {
+    if (context) {
+        context->device->EndScene();
+        context->device->Present(NULL, NULL, NULL, NULL);
+    }
+}
+
+extern "C" void RadFmvResize(RADFMV_CONTEXT *context, u32 width, u32 height) {
+    PC_VIEWPORT viewport;
+    if (width < 1) {
+        width = 1;
+    }
+    if (height < 1) {
+        height = 1;
+    }
+    viewport.x = 0;
+    viewport.y = 0;
+    viewport.width = width;
+    viewport.height = height;
+    viewport.min_z = 0;
+    viewport.max_z = 1;
+    context->device->SetViewport(&viewport);
+}
+
+static u32 RadFmvRoundTexture(u32 size) {
+    if (size > 16) {
+        if (size > 64) {
+            if (size > 128) {
+                if (size > 256) {
+                    return size > 512 ? 1024 : 512;
+                }
+                return 256;
+            }
+            return 128;
+        }
+        return size > 32 ? 64 : 32;
+    }
+    if (size > 4) {
+        return size > 8 ? 16 : 8;
+    }
+    return size > 2 ? 4 : size;
+}
+
+PC_TEXTURE_RESOURCE *RadFmvCreateTexture(PC_D3D9_DEVICE *device, u32 format, u32 pitch, u32 bytes, u32 width, u32 height) {
+    PC_TEXTURE_RESOURCE *texture = NULL;
+    PC_LOCKED_RECT locked;
+    if (device->CreateTexture(width, height, 1, 0x200, format, 0, &texture, NULL) < 0) {
+        if (device->CreateTexture(width, height, 1, 0, format, 1, &texture, NULL) < 0) {
+            return texture;
+        }
+    }
+    if (texture->LockRect(0, &locked, NULL, 0) < 0) {
+        return texture;
+    }
+    u8 *destination = static_cast<u8 *>(locked.bits);
+    u32 size = bytes * width;
+    for (u32 row = 0; row < height; ++row) {
+        memset(destination, 0, size);
+        destination += locked.pitch;
+    }
+    texture->UnlockRect(0);
+    return texture;
+}
+
+struct RADFMV_VERTEX { // size 0x20
+    f32 x;             // 0x00
+    f32 y;             // 0x04
+    f32 z;             // 0x08
+    f32 rhw;           // 0x0c
+    u32 diffuse;       // 0x10
+    u32 specular;      // 0x14
+    f32 u;             // 0x18
+    f32 v;             // 0x1c
+};
+
+static void RadFmvDrawQuad(PC_D3D9_DEVICE *device, f32 x, f32 y, f32 x_scale, f32 y_scale, i32 width, i32 height, f32 alpha) {
+    RADFMV_VERTEX vertices[4];
+    vertices[0].x = (f32)(x - 0.5);
+    vertices[0].y = (f32)(y - 0.5);
+    vertices[0].z = 0;
+    vertices[0].rhw = 1;
+    vertices[0].diffuse = ((u32)(alpha * 255.0) << 24) | 0xffffff;
+    vertices[0].specular = vertices[0].diffuse;
+    vertices[0].u = 0;
+    vertices[0].v = 0;
+    vertices[1] = vertices[0];
+    vertices[1].x = (f32)(x + width * x_scale - 0.5);
+    vertices[1].u = 1;
+    vertices[2] = vertices[0];
+    vertices[2].y = (f32)(y + height * y_scale - 0.5);
+    vertices[2].v = 1;
+    vertices[3] = vertices[1];
+    vertices[3].y = vertices[2].y;
+    vertices[3].v = 1;
+    SAGA_SKIN_CALL(skin_trace_invalidate, (unsigned)device);
+    device->SetVertexShader(NULL);
+    device->SetFVF(0x1c4);
+    device->DrawPrimitiveUP(5, 2, vertices, 32);
+}
+
+static void RadFmvDrawOutline(PC_D3D9_DEVICE *device, f32 x, f32 y, f32 xs, f32 ys, i32 w, i32 h) {
+    RADFMV_VERTEX vertices[12];
+    vertices[0].x = x;
+    vertices[0].y = y;
+    vertices[0].z = 0;
+    vertices[0].rhw = 1;
+    vertices[0].diffuse = 0xffffffff;
+    vertices[0].specular = 0xffffffff;
+    vertices[0].u = 0;
+    vertices[0].v = 0;
+    vertices[1] = vertices[0];
+    vertices[1].x = x + w * xs;
+    vertices[1].y = y;
+    vertices[2] = vertices[1];
+    vertices[3] = vertices[1];
+    vertices[3].y = y + h * ys;
+    vertices[4] = vertices[3];
+    vertices[5] = vertices[3];
+    vertices[5].x = x;
+    vertices[6] = vertices[5];
+    vertices[7] = vertices[0];
+    vertices[8] = vertices[0];
+    vertices[9] = vertices[3];
+    vertices[10] = vertices[1];
+    vertices[11] = vertices[5];
+    for (u32 i = 8; i < sizeof(vertices) / sizeof(vertices[0]); ++i) {
+        vertices[i].specular = vertices[i].diffuse = 0xffff0000;
+    }
+    device->SetTextureStageState(0, 2, 0);
+    device->SetTextureStageState(0, 5, 0);
+    SAGA_SKIN_CALL(skin_trace_invalidate, (unsigned)device);
+    device->SetVertexShader(NULL);
+    device->SetFVF(0x1c4);
+    device->DrawPrimitiveUP(2, 6, vertices, 32);
+}
+
+static void RadFmvSetDrawState(RADFMV_IMAGE *image, f32 alpha) {
+    if (alpha >= 0.9999 && image->alpha == 0) {
+        image->device->SetRenderState(27, 0);
+        image->device->SetTextureStageState(0, 4, 2);
+        image->device->SetTextureStageState(0, 2, 2);
+    } else {
+        image->device->SetRenderState(27, 1);
+        image->device->SetRenderState(19, 5);
+        image->device->SetRenderState(20, 6);
+        image->device->SetTextureStageState(0, 4, 4);
+        image->device->SetTextureStageState(0, 2, 2);
+        image->device->SetTextureStageState(0, 3, 0);
+    }
+    image->device->SetTextureStageState(0, 5, 2);
+    image->device->SetTextureStageState(0, 1, 4);
+}
+
+RADFMV_IMAGE *RadFmvCreateTiled(RADFMV_CONTEXT *context, u32 width, u32 height, u32 alpha, u32 maximum) {
+    u32 bytes = alpha ? context->alpha_bytes : context->opaque_bytes;
+    u32 columns = width / maximum;
+    u32 rw = width % maximum;
+    u32 pitch = (bytes * width + 15) & ~15u;
+    u32 texture_width = RadFmvRoundTexture(rw);
+    u32 rows = height / maximum;
+    u32 rh = height % maximum;
+    u32 texture_height = RadFmvRoundTexture(rh);
+    u32 count = ((width + maximum - 1) / maximum) * ((height + maximum - 1) / maximum);
+    RADFMV_IMAGE *image = static_cast<RADFMV_IMAGE *>(malloc(0x50 + count * 4));
+    if (image) {
+        memset(image, 0, sizeof(*image));
+    }
+    if (!image) {
+        return NULL;
+    }
+    image->textures = reinterpret_cast<PC_TEXTURE_RESOURCE **>(image + 1);
+    image->device = context->device;
+    image->width = width;
+    image->height = height;
+    image->alpha = alpha;
+    image->pitch = pitch;
+    image->bytes_per_pixel = bytes;
+    image->texture_count = count;
+    image->full_columns = columns;
+    image->full_rows = rows;
+    image->remainder_width = texture_width;
+    image->remainder_height = texture_height;
+    image->source_remainder_width = rw;
+    image->source_remainder_height = rh;
+    image->maximum_texture = maximum;
+    image->bink_format = alpha ? context->alpha_bink_format : context->opaque_bink_format;
+    image->format = alpha ? context->alpha_format : context->opaque_format;
+    PC_TEXTURE_RESOURCE **out = image->textures;
+    for (u32 row = 0; row < image->full_rows; ++row) {
+        for (u32 col = 0; col < image->full_columns; ++col) {
+            *out++ = RadFmvCreateTexture(context->device, image->format, image->pitch, image->bytes_per_pixel, image->maximum_texture,
+                                         image->maximum_texture);
+        }
+        if (image->remainder_width) {
+            *out++ = RadFmvCreateTexture(context->device, image->format, image->pitch, image->bytes_per_pixel, image->remainder_width,
+                                         image->maximum_texture);
+        }
+    }
+    if (image->remainder_height) {
+        for (u32 col = 0; col < image->full_columns; ++col) {
+            *out++ = RadFmvCreateTexture(context->device, image->format, image->pitch, image->bytes_per_pixel, image->maximum_texture,
+                                         image->remainder_height);
+        }
+        if (image->remainder_width) {
+            *out++ = RadFmvCreateTexture(context->device, image->format, image->pitch, image->bytes_per_pixel, image->remainder_width,
+                                         image->remainder_height);
+        }
+    }
+    for (u32 i = 0; i < image->texture_count; ++i) {
+        if (image->textures[i] == NULL) {
+            for (u32 j = 0; j < image->texture_count; ++j) {
+                if (image->textures[j]) {
+                    image->textures[j]->Release();
+                    image->textures[j] = NULL;
+                }
+            }
+            free(image);
+            return NULL;
+        }
+    }
+    image->single_texture = 0;
+    return image;
+}
+
+void RadFmvDestroyTiled(RADFMV_IMAGE *image) {
+    if (image->textures) {
+        for (u32 i = 0; i < image->texture_count; ++i) {
+            if (image->textures[i]) {
+                image->textures[i]->Release();
+            }
+        }
+        image->textures = NULL;
+        free(image);
+    }
+}
+
+i32 RadFmvLockTiled(RADFMV_IMAGE *image, void **pixels, u32 *pitch, u32 *surface, u32 *x, u32 *y, u32 *w, u32 *h, u32 discard) {
+    PC_LOCKED_RECT locked;
+    if (image->lock_index >= image->texture_count ||
+        image->textures[image->lock_index]->LockRect(0, &locked, NULL, discard ? 0x2000 : 0) < 0) {
+        image->lock_index = 0;
+        return 0;
+    }
+    if (pixels) {
+        *pixels = locked.bits;
+    }
+    if (pitch) {
+        *pitch = locked.pitch;
+    }
+    if (surface) {
+        *surface = image->bink_format;
+    }
+    u32 columns = image->full_columns + (image->remainder_width != 0);
+    u32 row = image->lock_index / columns;
+    u32 col = image->lock_index - row * columns;
+    if (x) {
+        *x = col * image->maximum_texture;
+    }
+    if (y) {
+        *y = row * image->maximum_texture;
+    }
+    if (w) {
+        *w = col >= image->full_columns ? image->remainder_width : image->maximum_texture;
+    }
+    if (h) {
+        *h = row >= image->full_rows ? image->remainder_height : image->maximum_texture;
+    }
+    ++image->lock_index;
+    return 1;
+}
+
+void RadFmvUnlockTiled(RADFMV_IMAGE *image) {
+    image->textures[image->lock_index - 1]->UnlockRect(0);
+}
+
+void RadFmvBlitTiled(RADFMV_IMAGE *image, f32 x, f32 y, f32 xs, f32 ys, f32 alpha) {
+    RadFmvSetDrawState(image, alpha);
+    PC_TEXTURE_RESOURCE **texture = image->textures;
+    f32 x_step = (f32)image->maximum_texture * xs;
+    f32 y_step = (f32)image->maximum_texture * ys;
+    f32 px;
+    f32 py = y;
+    for (u32 row = 0; row < image->full_rows; ++row) {
+        px = x;
+        for (u32 col = 0; col < image->full_columns; ++col) {
+            image->device->SetTexture(0, *texture);
+            ++texture;
+            RadFmvDrawQuad(image->device, px, py, xs, ys, image->maximum_texture, image->maximum_texture, alpha);
+            px += x_step;
+        }
+        if (image->remainder_width) {
+            image->device->SetTexture(0, *texture);
+            ++texture;
+            RadFmvDrawQuad(image->device, px, py, xs, ys, image->remainder_width, image->maximum_texture, alpha);
+        }
+        py += y_step;
+    }
+    if (image->remainder_height) {
+        px = x;
+        for (u32 col = 0; col < image->full_columns; ++col) {
+            image->device->SetTexture(0, *texture);
+            ++texture;
+            RadFmvDrawQuad(image->device, px, py, xs, ys, image->maximum_texture, image->remainder_height, alpha);
+            px += x_step;
+        }
+        if (image->remainder_width) {
+            image->device->SetTexture(0, *texture);
+            RadFmvDrawQuad(image->device, px, py, xs, ys, image->remainder_width, image->remainder_height, alpha);
+        }
+    }
+}
+
+void RadFmvOutlineTiled(RADFMV_IMAGE *image, f32 x, f32 y, f32 xs, f32 ys) {
+    f32 x_step = (f32)image->maximum_texture * xs;
+    f32 y_step = (f32)image->maximum_texture * ys;
+    f32 px;
+    f32 py = y;
+    for (u32 row = 0; row < image->full_rows; ++row) {
+        px = x;
+        for (u32 col = 0; col < image->full_columns; ++col) {
+            RadFmvDrawOutline(image->device, px, py, xs, ys, image->maximum_texture, image->maximum_texture);
+            px += x_step;
+        }
+        if (image->remainder_width) {
+            RadFmvDrawOutline(image->device, px, py, xs, ys, image->remainder_width, image->maximum_texture);
+        }
+        py += y_step;
+    }
+    if (image->remainder_height) {
+        px = x;
+        for (u32 col = 0; col < image->full_columns; ++col) {
+            RadFmvDrawOutline(image->device, px, py, xs, ys, image->maximum_texture, image->remainder_height);
+            px += x_step;
+        }
+        if (image->remainder_width) {
+            RadFmvDrawOutline(image->device, px, py, xs, ys, image->remainder_width, image->remainder_height);
+        }
+    }
+}
+
+void RadFmvBlitSingle(RADFMV_IMAGE *image, f32 x, f32 y, f32 xs, f32 ys, f32 alpha) {
+    RadFmvSetDrawState(image, alpha);
+    image->device->SetTexture(0, image->texture);
+    RadFmvDrawQuad(image->device, x, y, xs, ys, image->width, image->height, alpha);
+}
+
+void RadFmvOutlineSingle(RADFMV_IMAGE *image, f32 x, f32 y, f32 xs, f32 ys) {
+    RadFmvDrawOutline(image->device, x, y, xs, ys, image->width, image->height);
+}
+
+i32 RadFmvLockSingle(RADFMV_IMAGE *image, void **pixels, u32 *pitch, u32 *surface, u32 *x, u32 *y, u32 *w, u32 *h, u32 discard) {
+    if (!image->lock_index) {
+        if (pixels || pitch) {
+            PC_LOCKED_RECT locked;
+            if (image->texture->LockRect(0, &locked, NULL, discard ? 0x2000 : 0) < 0) {
+                return 0;
+            }
+            if (pixels) {
+                *pixels = locked.bits;
+            }
+            if (pitch) {
+                *pitch = locked.pitch;
+            }
+            if (x) {
+                *x = 0;
+            }
+            if (y) {
+                *y = 0;
+            }
+            if (w) {
+                *w = image->width;
+            }
+            if (h) {
+                *h = image->height;
+            }
+        }
+        if (surface) {
+            *surface = image->bink_format;
+        }
+        image->lock_index = 1;
+        return 1;
+    }
+    image->lock_index = 0;
+    return 0;
+}
+
+void RadFmvUnlockSingle(RADFMV_IMAGE *image) {
+    image->texture->UnlockRect(0);
+}
+
+RADFMV_IMAGE *RadFmvCreateSingle(RADFMV_CONTEXT *context, u32 width, u32 height, u32 alpha, u32 maximum) {
+    RADFMV_IMAGE *image = static_cast<RADFMV_IMAGE *>(malloc(0x50));
+    if (!image) {
+        return NULL;
+    }
+    memset(image, 0, sizeof(*image));
+    u32 bytes = alpha ? context->alpha_bytes : context->opaque_bytes;
+    image->device = context->device;
+    image->width = width;
+    image->height = height;
+    image->alpha = alpha;
+    image->bytes_per_pixel = bytes;
+    image->bink_format = alpha ? context->alpha_bink_format : context->opaque_bink_format;
+    image->format = alpha ? context->alpha_format : context->opaque_format;
+    image->lock_index = 0;
+    image->texture = RadFmvCreateTexture(context->device, image->format, image->pitch, bytes, width, height);
+    if (!image->texture) {
+        free(image);
+        image = NULL;
+    }
+    image->single_texture = 1;
+    return image;
+}
+
+void RadFmvDestroySingle(RADFMV_IMAGE *image) {
+    if (image->texture) {
+        image->texture->Release();
+    }
+    free(image);
+}
+
+extern "C" void RadFmvBlitImage(RADFMV_IMAGE *image, f32 x, f32 y, f32 xs, f32 ys, f32 alpha) {
+    if (image) {
+        if (image->single_texture) {
+            RadFmvBlitSingle(image, x, y, xs, ys, alpha);
+        } else {
+            RadFmvBlitTiled(image, x, y, xs, ys, alpha);
+        }
+    }
+}
+
+extern "C" void RadFmvDrawLines(RADFMV_IMAGE *image, f32 x, f32 y, f32 xs, f32 ys) {
+    if (image) {
+        if (image->single_texture) {
+            RadFmvOutlineSingle(image, x, y, xs, ys);
+        } else {
+            RadFmvOutlineTiled(image, x, y, xs, ys);
+        }
+    }
+}
+
+extern "C" i32 RadFmvLockImage(RADFMV_IMAGE *image, void **pixels, u32 *pitch, u32 *surface, u32 *x, u32 *y, u32 *w, u32 *h, u32 discard) {
+    if (!image) {
+        return 0;
+    }
+    return image->single_texture ? RadFmvLockSingle(image, pixels, pitch, surface, x, y, w, h, discard)
+                                 : RadFmvLockTiled(image, pixels, pitch, surface, x, y, w, h, discard);
+}
+
+extern "C" void RadFmvUnlockImage(RADFMV_IMAGE *image) {
+    if (image) {
+        if (image->single_texture) {
+            RadFmvUnlockSingle(image);
+        } else {
+            RadFmvUnlockTiled(image);
+        }
+    }
+}
+
+extern "C" RADFMV_IMAGE *RadFmvCreateImage(RADFMV_CONTEXT *context, u32 width, u32 height, u32 alpha, u32 maximum) {
+    if ((RadFmvRoundTexture(width) == width && RadFmvRoundTexture(height) == height) || context->permits_nonpow2) {
+        return RadFmvCreateSingle(context, width, height, alpha, maximum);
+    }
+    return RadFmvCreateTiled(context, width, height, alpha, maximum);
+}
+
+extern "C" void RadFmvDestroyImage(RADFMV_IMAGE *image) {
+    if (image) {
+        if (image->single_texture) {
+            RadFmvDestroySingle(image);
+        } else {
+            RadFmvDestroyTiled(image);
+        }
+    }
+}

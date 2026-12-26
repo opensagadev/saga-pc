@@ -11,6 +11,9 @@
 #include <string.h>
 #include "nu2api/nucore/nuvuvec.h"
 
+extern "C" void fun_00633390(void) {
+}
+
 extern "C" void SupportallNuError(void) {
 }
 

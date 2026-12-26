@@ -25,12 +25,3 @@ void NuFileRetry(void) {
 
 void NuDatFileMissing(char *filepath) {
 }
-
-/* Two uncalled copies of the SDK's NuFabs (nufloat.h). */
-f32 PCNativeDebugFabs(f32 value) {
-    return fabs(value);
-}
-
-f32 PCNativeDebugNuFabs(f32 value) {
-    return fabs(value);
-}

@@ -172,7 +172,7 @@ class BuildKindTests(unittest.TestCase):
     def test_only_exact_initialized_save_path_exceptions_are_accepted(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            for unit in ("src/nu2api/pc_options.cpp",):
+            for unit in ("src/nu2api/nuwin32/windows.cpp",):
                 source = root / unit
                 source.parent.mkdir(parents=True, exist_ok=True)
                 original = (ROOT / unit).read_text()

@@ -3727,7 +3727,6 @@ i32 InitCreature(GAMEOBJECT *object, i32 id, i32 parameter) {
 }
 
 i16 id_MOUSEDROID = -1;
-/* Place actual owners in canonical data.cpp extern-C cohort. */
 extern "C" i32 GameKeepMergeAction = 0;
 
 i32 GameDrawCharacterModel(CHARACTER_MODEL_LAYERS *model, ANIMPACKET *animation, NUMTX *matrix, NUMTX *secondary_matrix,
