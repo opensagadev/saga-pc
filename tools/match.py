@@ -666,8 +666,8 @@ def brief_percent(value):
 def render_badges(stats, content):
     """The README text with its badge blocks for `stats`, and {repository path: SVG text}.
 
-    The matching block is the two headline badges, fuzzy and exact. The mapping block is a folded
-    section for interested readers: what the two numbers mean, the function count, and what is identified.
+    The matching block is the headline badges: fuzzy, exact and layout. The mapping block is a folded
+    section for interested readers: what these numbers mean, the function count, and what is identified.
     A sentence or a part of one is left out when the report does not carry its numbers.
     """
     svgs = {}
@@ -683,14 +683,20 @@ def render_badges(stats, content):
     exact = next(field for field in ("exact_match_percent", "matching_with_padding_percent", "matching_percent")
                  if field in stats)
     badge = ("<!-- matching-badge -->\n" + image("fuzzy_coverage_percent", "fuzzy-code-match", "fuzzy match")
-             + " " + image(exact, "exact", "exact match") + "<!-- /matching-badge -->")
+             + " " + image(exact, "exact", "exact match")
+             + (" " + image("layout_match_percent", "layout", "layout match") if "layout_match_percent" in stats else "")
+             + "<!-- /matching-badge -->")
 
     libraries = " (linked libraries included)" if stats.get("library_functions") else ""
-    sections = [("The two badges", [
+    badges = [
         "*Fuzzy match*: the share of all code, by size, that lines up with the original. A function that "
         "differs counts for the part that matches.",
         f"*Exact match*: the share of all code, by size, in byte-identical functions{libraries}. One differing "
-        "instruction makes a whole function not exact."])]
+        "instruction makes a whole function not exact."]
+    if "layout_match_percent" in stats:
+        badges.append("*Layout match*: the share of all functions, by count, that are followed by the same function, "
+                      "at the same distance, as in the original. At 100% all code stands where the original has it.")
+    sections = [("The badges", badges)]
     # The exact number is byte weighted and all or nothing per function: one differing instruction in a
     # 6 KB function costs all 6 KB. The count, of the functions we wrote only, is the finer view.
     if stats.get("game_functions"):
@@ -703,11 +709,6 @@ def render_badges(stats, content):
         if stats.get("library_functions"):
             lines.append(f"{stats['library_functions']:,} library functions are not counted")
         sections.append(("Functions", lines))
-    if "layout_match_percent" in stats:
-        sections.append(("The executable as a whole", [
-            f"*Layout match*: **{brief_percent(stats['layout_match_percent'])}** of all functions are followed by the "
-            "same function, at the same distance, as in the original. At 100% all code stands where the "
-            "original has it"]))
     # The mapped numbers count proven alignment padding between known extents when the report has it;
     # mapping_<kind>_percent stays the symbol-only number.
     def mapped(kind):

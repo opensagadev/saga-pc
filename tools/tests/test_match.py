@@ -181,19 +181,20 @@ class ProgressTests(unittest.TestCase):
             self.assertTrue(updated.startswith("before\n"))
             self.assertTrue(updated.endswith("\nafter\n"))
             self.assertIn("<!-- matching-badge -->\n" + badge_img("fuzzy-code-match", "1.294%", "fuzzy match") + " "
-                          + badge_img("exact", "0.013%", "exact match")
+                          + badge_img("exact", "0.013%", "exact match") + " "
+                          + badge_img("layout", "91.940%", "layout match")
                           + "<!-- /matching-badge --> " + build_badge, updated)
             self.assertNotIn("img.shields.io/badge/", updated)
             badges = sorted(path.name for path in (Path(temp) / "docs/badges").iterdir())
-            self.assertEqual(badges, ["exact.svg", "fuzzy-code-match.svg"])
+            self.assertEqual(badges, ["exact.svg", "fuzzy-code-match.svg", "layout.svg"])
             # The details are folded; their numbers are cut off after two decimals, never rounded up.
             self.assertIn("<!-- mapping-badge -->\n<details>\n<summary>What the numbers mean, and more detail"
-                          "</summary>\n\n**The two badges**\n\n- *Fuzzy match*: ", updated)
+                          "</summary>\n\n**The badges**\n\n- *Fuzzy match*: ", updated)
             self.assertIn("\n- *Exact match*: the share of all code, by size, in byte-identical functions. One "
-                          "differing instruction makes a whole function not exact.\n\n"
-                          "**The executable as a whole**\n\n- *Layout match*: **91.93%** of all functions are "
-                          "followed by the same function, at the same distance, as in the original. At 100% all code "
-                          "stands where the original has it\n\n"
+                          "differing instruction makes a whole function not exact.\n"
+                          "- *Layout match*: the share of all functions, by count, that are followed by the same "
+                          "function, at the same distance, as in the original. At 100% all code stands where the "
+                          "original has it.\n\n"
                           "**Identified in the executable**\n\n- Code: **24.99%**\n"
                           "- Data in the file: **25.00%**\n- Zero-filled storage: **75.00%**\n\n"
                           "How each number is counted, and every byte not yet covered: "
@@ -216,7 +217,7 @@ class ProgressTests(unittest.TestCase):
                 with self.subTest(value=value):
                     match.update_badge({"fuzzy_coverage_percent": value, "matching_percent": value,
                                         "mapping_code_percent": value, "mapping_file_backed_data_percent": value,
-                                        "mapping_zero_fill_data_percent": value})
+                                        "mapping_zero_fill_data_percent": value, "layout_match_percent": value})
                     color = match.badge_color(value)
                     for svg in (Path(temp) / "docs/badges").glob("*.svg"):
                         self.assertIn(f'fill="#{color}"', svg.read_text())
