@@ -184,6 +184,16 @@ void NuRainSetTexture(f32 u0, f32 v0, f32 u1, f32 v1) {
     NuRainUVs[7] = (v1 - v0) * 0.00048828125;
 }
 
+void NuRainDrawDrop(i32 a, i32 b, f32 c, f32 d, i32 e) {
+}
+
+void NuRainDrawShape(f32 size) {
+}
+
+/* PC draws no rain; the debris glass pass still hands it the reserved texture. */
+void NuRainDraw(i32 reserved) {
+}
+
 void NuRainSetFall(f32 fall) {
     if (fall < 0.0f) {
         NuRainFall = 0.0f;
@@ -273,14 +283,4 @@ void NuFmvTextureRestore(void) {
     if (NuFmvTextureActive != 0) {
         FmvRestoreImage(&NuFmvTexture.movie);
     }
-}
-
-void NuRainDrawDrop(i32 a, i32 b, f32 c, f32 d, i32 e) {
-}
-
-void NuRainDrawShape(f32 size) {
-}
-
-/* PC draws no rain; the debris glass pass still hands it the reserved texture. */
-void NuRainDraw(i32 reserved) {
 }

@@ -1,4 +1,5 @@
 #include <new>
+#include "nu2api/numath/nuinline.h"
 #include <stdio.h>
 #include "batman.h"
 #include "gameapi/edptl.h"
@@ -65,7 +66,6 @@
 #include "legoapi/gizmos/traps/gizturret.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 PICKUP_TYPE_SYSTEM GizmoPickupSys_Game = {GizmoPickupType, CoinTab, 10, 4, 4, 2, 0, 0};
@@ -571,13 +571,6 @@ extern "C" void PartExtra_PurpleCoin(PART *part) {
     }
 }
 
-static f32 GizmopickupFdiv(f32 a, f32 b) {
-    if (a == 0.0f || b == 0.0f) {
-        return 0.0f;
-    }
-    return a / b;
-}
-
 static void PartMove_VehiclePickup(PART *part, f32 timestep) {
     f32 gain;
     f32 target;
@@ -585,7 +578,7 @@ static void PartMove_VehiclePickup(PART *part, f32 timestep) {
     if (part->initial_time == 0.0f) {
         gain = 0.0f;
     } else {
-        gain = 1.0f - GizmopickupFdiv(part->scale_time, part->initial_time);
+        gain = 1.0f - NuFdiv(part->scale_time, part->initial_time);
     }
     if (gain <= 0.0f) {
         part->active |= PART_STATE_STOPPED;

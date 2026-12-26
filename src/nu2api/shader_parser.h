@@ -1,6 +1,8 @@
 #pragma once
 
+#include "gamelib/util/CRC16.h"
 #include "nu2api/nucore/common.h"
+#include <string.h>
 
 struct ShaderConditionNode;
 
@@ -68,6 +70,72 @@ struct ShaderParserEmit : ShaderParserNode { // size 0xc
 };
 
 class ShaderCompilerParser;
+extern char ShaderLexicalClasses[256];
+
+/* Placement into an arena. */
+inline void *operator new(u32 size, VirtualStackAllocator *allocator) {
+    u8 *memory = allocator->cursor;
+    allocator->cursor = memory + size;
+    return memory;
+}
+
+inline ShaderLexicalReader::ShaderLexicalReader() {
+    ShaderLexicalClassesInit();
+}
+
+inline bool ShaderLexicalReader::IsDigitChar(char c) {
+    return (ShaderLexicalClasses[(u8)c] & SHADER_CHAR_DIGIT) != 0;
+}
+
+inline void ShaderCompilerBufferAllocator::AppendChar(char value) {
+    if (length + 1 > capacity) {
+        Resize((3 * (length + 1)) / 2);
+    }
+    data[length] = value;
+    ++length;
+}
+
+inline char *ShaderCompilerBufferAllocator::TerminatedText() {
+    if (length > 0 && data[length - 1] != 0) {
+        AppendChar(0);
+    }
+    return data;
+}
+
+inline ShaderCompilerBufferAllocator &ShaderCompilerBufferAllocator::operator<<(const char *source) {
+    AppendText(source);
+    return *this;
+}
+
+inline ShaderCompilerBufferAllocator &ShaderCompilerBufferAllocator::operator<<(i32 value) {
+    AppendInt(value);
+    return *this;
+}
+
+extern "C" inline i32 fun_00746520(u32 flags) {
+    return (flags >> 5) & 1;
+}
+
+extern "C" inline bool fun_00746530(u32 flags) {
+    return (flags & 0x4020) == 0x4020;
+}
+
+extern "C" inline i32 fun_00746550(u32 flags) {
+    return (flags >> 13) & 1;
+}
+
+extern "C" inline i32 fun_00746560(u32 flags) {
+    return (flags >> 12) & 1;
+}
+
+inline char *ShaderCloneArenaString(const char *source, VirtualStackAllocator *arena) {
+    i32 length = (i32)strlen(source);
+    char *result = reinterpret_cast<char *>(arena->cursor);
+    arena->cursor += length + 1;
+    memcpy(result, source, length + 1);
+    return result;
+}
+
 #ifdef SAGA_SHADER_PARSER_TYPES
 #include <vector>
 
@@ -154,7 +222,6 @@ class ShaderCompilerParser { // size 0x45c
     void LoadSourceLines(ShaderCompilerBufferAllocator *, i32);
     ShaderParserNode *Parse(ShaderCompilerBufferAllocator *, i32, u8, VirtualStackAllocator *);
     void FlushText();
-    char *CopyToArena(const char *string);
     void AppendNode(ShaderParserNode *node);
     void DefineMacro(const char *name, const char *value);
     void UndefineMacro(const char *name);
@@ -163,7 +230,6 @@ class ShaderCompilerParser { // size 0x45c
     void BeginElseIf(ShaderConditionNode *condition);
     void EndIf();
     void ParseDeclaration(ShaderCompilerBufferAllocator *, i32 *);
-    void ParseDebug(ShaderCompilerBufferAllocator *, i32 *);
     void SetShowDefinitions(u8);
     void UseDeclaration(u32, i32, const char *);
     void AddDeclaration(u32, i32, i32, const char *, i32, const char *, i32, i32);
@@ -173,20 +239,8 @@ class ShaderCompilerParser { // size 0x45c
 };
 
 i32 ShaderConditionPrecedence(const char *token);
-
-extern "C" inline bool ShaderLineIsDirective(ShaderCompilerBufferAllocator *line, i32 *position) {
-    for (i32 i = 0; i < line->length; ++i) {
-        u8 c = line->data[i];
-        if (c != ' ' && c != '\t') {
-            if (c == '#') {
-                *position = i;
-                return true;
-            }
-            break;
-        }
-    }
-    return false;
-}
+extern "C" bool ShaderConditionHigherPrecedence(const char *left, const char *right);
+extern "C" bool ShaderLineIsDirective(ShaderCompilerBufferAllocator *line, i32 *position);
 
 #endif
 #endif

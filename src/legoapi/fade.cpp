@@ -1,6 +1,6 @@
 #include <new>
+#include "nu2api/numath/nuinline.h"
 #include "legoapi/render/light/fade.h"
-#include "nu2api/nucore/vuvecset.h"
 #include "gameapi/edptl.h"
 #include "globals.h"
 #include "legoapi/core/input/qrand.h"

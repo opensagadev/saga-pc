@@ -1,10 +1,11 @@
-#include <new>
+#include "nu2api/nu3d/shaderpch.h"
 #define SAGA_SHADER_PARSER_TYPES
 #include "gamelib/util/CRC16.h"
-#include "gamelib/util/gamelib_util_types.h"
+#include "gamelib/util/VirtualStackAllocator.h"
 #include "legoapi/items/collect/bolts.h"
 #include "nu2api/PCInput.h"
 #include "nu2api/nu3d/ShaderManager.h"
+#include "nu2api/nu3d/ShaderMaterialFilter.h"
 #include "nu2api/nu3d/ShaderObjectKey.h"
 #include "nu2api/nu3d/nu3d_includes.h"
 #include "nu2api/nufile/nufile.h"
@@ -13,17 +14,8 @@
 #include "nu2api/shader_parser.h"
 #include <stdio.h>
 #include <string.h>
-#include "nu2api/nucore/nuvuvec.h"
 
 bool ShaderNextDirectory(const char *list, i32 *position, char *entry);
-static void ShaderBuilderTrace(...);
-
-inline u8 PC_SHADER_MATERIAL_FILTER::HasSpecular() const {
-    return variant != 0 ? 0 : descriptor->specular_map_tid > parameter;
-}
-
-extern "C" void ShaderManagerHLSLNuError(void) {
-}
 
 inline void ShaderCompilerBufferAllocator::SetLength(i32 new_length) {
     if (capacity < new_length) {
@@ -127,6 +119,11 @@ u8 PC_SHADER_MATERIAL_FILTER::HasUnfilteredLayerFlag22() const {
     return descriptor->layer.wind;
 }
 
+bool PC_SHADER_MATERIAL_FILTER::LacksVariantAndLayerFlag12() const {
+    // MATCH-EXCEPTION: the u8 cast gives a byte test of the 0/1 value; it is 0 or 1 anyway.
+    return (u8)IsVariantOrLayerFlag12() == 0;
+}
+
 i32 PC_SHADER_MATERIAL_FILTER::IsVariantOrLayerFlag12() const {
     return IsVariant() || (descriptor->layer_flags & 0x1000) != 0;
 }
@@ -145,6 +142,33 @@ u8 PC_SHADER_MATERIAL_FILTER::HasSelector0() const {
 
 u8 PC_SHADER_MATERIAL_FILTER::HasSelector1() const {
     return descriptor->selector.wind_only;
+}
+
+static void FormatFloat(char *out, f32 value) {
+    sprintf(out, "%f", value);
+}
+
+static void FormatFloat2(char *out, const f32 *value) {
+    sprintf(out, "float2(%f, %f)", value[0], value[1]);
+}
+
+static void FormatFloat4(char *out, f32 x, f32 y, f32 z, f32 w) {
+    sprintf(out, "float4(%f, %f, %f, %f)", x, y, z, w);
+}
+
+static void FormatColour(i32 colour, char *out) {
+    sprintf(out, "float4(%f, %f, %f, %f)", (f32)(colour & 0xff) / 255.0f, (f32)((colour >> 8) & 0xff) / 255.0f,
+            (f32)((colour >> 16) & 0xff) / 255.0f, (f32)((colour >> 24) & 0xff) / 255.0f);
+}
+
+ShaderBuilderGen::ShaderBuilderGen(VirtualStackAllocator &parent, i32 mode)
+    : build_flags(0), parsed_source(NULL), dictionary(parent, mode), source_buffer(parent, 0x2d000), parser_memory(parent, 0x32000) {
+    save_directory[0] = 0;
+}
+
+bool ShaderCompilerBase::LoadSource(const char *source, i32 length) {
+    parsed_source = ParseSource(source, length, &source_buffer, 0x5000, &parser_memory);
+    return parsed_source != NULL;
 }
 
 void *ShaderCompilerBase::ParseSource(const char *source, i32 length, ShaderCompilerBufferAllocator *buffer, i32 prefix,
@@ -199,23 +223,6 @@ void ShaderCompilerBase::Generate(PC_SHADER_MATERIAL_FILTER *filter, ShaderCompi
     }
 }
 
-static void FormatFloat(char *out, f32 value) {
-    sprintf(out, "%f", value);
-}
-
-static void FormatFloat2(char *out, const f32 *value) {
-    sprintf(out, "float2(%f, %f)", value[0], value[1]);
-}
-
-static void FormatFloat4(char *out, f32 x, f32 y, f32 z, f32 w) {
-    sprintf(out, "float4(%f, %f, %f, %f)", x, y, z, w);
-}
-
-static void FormatColour(i32 colour, char *out) {
-    sprintf(out, "float4(%f, %f, %f, %f)", (f32)(colour & 0xff) / 255.0f, (f32)((colour >> 8) & 0xff) / 255.0f,
-            (f32)((colour >> 16) & 0xff) / 255.0f, (f32)((colour >> 24) & 0xff) / 255.0f);
-}
-
 /* Writes data to "<save directory>\<name><suffix>"; no caller. */
 void ShaderCompilerBase::SaveFile(const char *suffix, const char *name, const void *data, i32 size) {
     char path[0x100];
@@ -226,11 +233,6 @@ void ShaderCompilerBase::SaveFile(const char *suffix, const char *name, const vo
         NuFileWrite(file, data, size);
         NuFileClose(file);
     }
-}
-
-ShaderBuilderGen::ShaderBuilderGen(VirtualStackAllocator &parent, i32 mode)
-    : build_flags(0), parsed_source(NULL), dictionary(parent, mode), source_buffer(parent, 0x2d000), parser_memory(parent, 0x32000) {
-    save_directory[0] = 0;
 }
 
 /* Copies the next ';'-separated entry of list from *position into entry. */
@@ -322,25 +324,7 @@ void __stdcall ShaderParameterDefault(const NUSHADERMTLDESC *material, i32 id, c
     }
 }
 
-/* Diagnostics compiled out; varargs keeps the calls. */
-static void ShaderBuilderTrace(...) {
-}
-
-SAGA_DEFINE_VUVEC_SET()
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
-/* No caller. */
-bool PC_SHADER_MATERIAL_FILTER::LacksVariantAndLayerFlag12() const {
-    i32 flagged = variant != 0 || (descriptor->layer_flags & 0x1000) != 0;
-    // MATCH-EXCEPTION: the u8 cast gives a byte test of the 0/1 value; flagged is 0 or 1 anyway.
-    return (u8)flagged == 0;
-}
-
-bool ShaderCompilerBase::LoadSource(const char *source, i32 length) {
-    parsed_source = ParseSource(source, length, &source_buffer, 0x5000, &parser_memory);
-    return parsed_source != NULL;
-}
-
+/* Compiles an effect from source into output; returns the compiled size. No caller. */
 void *ShaderCompilerBase::ParseFile(const char *name, ShaderCompilerBufferAllocator *buffer, i32 prefix, VirtualStackAllocator *memory) {
     char directory[0x100];
     char path[0x100];
@@ -358,11 +342,11 @@ void *ShaderCompilerBase::ParseFile(const char *name, ShaderCompilerBufferAlloca
     } while (file == 0);
     NuDatSet(dat);
     if (file == 0) {
-        ShaderBuilderTrace(path, include_directories);
+        NuError(__FUNCTION__, path, include_directories);
     }
     size = (i32)NuFileOpenSize(file);
     if (size <= 0) {
-        ShaderBuilderTrace();
+        NuError(__FUNCTION__);
         return NULL;
     }
     buffer->Clear();
@@ -532,7 +516,7 @@ void ShaderCompilerBase::Configure(PC_SHADER_MATERIAL_FILTER *filter, ShaderComp
             definitions->AddDefinition("LAYER3_DIFFUSEENABLE", NULL, 0);
         }
     }
-    if (!filter->IsVariantOrLayerFlag12()) {
+    if (filter->LacksVariantAndLayerFlag12()) {
         if (filter->HasLayerFlag17()) {
             definitions->AddDefinition("LIGHTING_STAGE", "LIGHTING_GOOCH", 0);
         } else if (filter->HasLayerFlag19()) {
@@ -726,12 +710,14 @@ bool ShaderCompilerBase::LoadFile(const char *name) {
     return parsed_source != NULL;
 }
 
-/* Compiles an effect from source into output; returns the compiled size. No caller. */
 i32 ShaderCompilerBase::CompileEffect(const char *source, i32 length, void *output, i32 unused) {
     ID3DXBuffer *effect;
     ID3DXEffectCompiler *compiler;
     i32 size;
     D3DXCreateBuffer(0x80, &effect);
+    if (0) { // An error report that is switched off: the function stands behind the ones that the unit takes from its header.
+        NuError(__FUNCTION__);
+    }
     D3DXCreateEffectCompiler(source, length, NULL, NULL, 0, &compiler, NULL);
     compiler->CompileEffect(0, &effect, NULL);
     size = effect->GetBufferSize();
@@ -741,18 +727,4 @@ i32 ShaderCompilerBase::CompileEffect(const char *source, i32 length, void *outp
         compiler->Release();
     }
     return size;
-}
-
-void ShaderCompilerHLSLPc::Prepare(const NUSHADERMTLDESC *descriptor, ShaderCompilerDictionary *dictionary) {
-    PC_SHADER_MATERIAL_FILTER filter;
-    filter.Initialize(descriptor, NULL, 0, 0);
-    Configure(&filter, dictionary);
-}
-
-void ShaderCompilerHLSLPc::Configure(PC_SHADER_MATERIAL_FILTER *filter, ShaderCompilerDictionary *dictionary) {
-    ShaderCompilerBase::Configure(filter, dictionary);
-    dictionary->AddDefinition("BUILD_VERTEX_SHADER", NULL, 0);
-    dictionary->AddDefinition("BUILD_PIXEL_SHADER", NULL, 0);
-    dictionary->AddDefinition("HLSL_LANGUAGE", NULL, 0);
-    dictionary->AddDefinition("COLOR_FACTOR", "2.0", 1);
 }

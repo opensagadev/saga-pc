@@ -1,4 +1,5 @@
 #include <new>
+#include "nu2api/numath/nuinline.h"
 #include "gameapi/edptl.h"
 #include "globals.h"
 #include "legoapi/actions/combat/hits.h"
@@ -40,7 +41,6 @@
 #include <stdio.h>
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 void DebrisKillPlayers(void) {

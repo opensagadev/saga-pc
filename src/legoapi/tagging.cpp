@@ -324,6 +324,3 @@ void Buck_MoveCode(GAMEOBJECT *object, i32 start) {
         Buck_Start(object, object->player.takeover_source);
     }
 }
-
-extern "C" void fun_005a0440(void) {
-}

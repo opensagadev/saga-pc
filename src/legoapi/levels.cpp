@@ -43,15 +43,9 @@
 #include <stdio.h>
 #include "nu2api/nucore/nuvuvec.h"
 
-/* The level list and level object reports (one function in the shipped build). Its print is compiled out of the shipped build; what is left
- * stores through a pointer to its own local, which emits nothing but keeps every call. */
-extern "C" void LevelsConfigDiagnostic(char *message, ...) {
-    i32 length;
-    i32 *out = &length;
-    *out = 0;
-}
-
-extern "C" void LevelObjectsArenaDiagnostic(i32 size, ...) {
+/* The report of the level list (a path) and of the level objects (a size). Its print is compiled out of the shipped build; what is
+ * left stores through a pointer to its own local, which emits nothing but keeps every call. */
+extern "C" void LevelsConfigDiagnostic(...) {
     i32 length;
     i32 *out = &length;
     *out = 0;
@@ -844,7 +838,7 @@ extern "C" {
             ExtraLevelObject_NameTableSize = name_table_size;
             buffer->addr += name_table_size;
             if (buffer->addr >= buffer_end->addr) {
-                LevelObjectsArenaDiagnostic(name_table_size);
+                LevelsConfigDiagnostic(name_table_size);
             }
         }
     }

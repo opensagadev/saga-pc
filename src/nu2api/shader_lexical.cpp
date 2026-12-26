@@ -4,25 +4,6 @@
 
 char ShaderLexicalClasses[256] = {0};
 
-inline bool ShaderLexicalReader::IsDigitChar(char c) {
-    return (ShaderLexicalClasses[(u8)c] & SHADER_CHAR_DIGIT) != 0;
-}
-
-bool ShaderCompilerDictionary::IsNumericToken(const char *text) {
-    if (!lexer.IsDigitChar(*text)) {
-        return false;
-    }
-    while (*++text != 0) {
-        if (!lexer.IsDigitChar(*text)) {
-            return false;
-        }
-    }
-    return true;
-}
-
-SAGA_DEFINE_VUVEC_SET()
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 /* The accessors below have no caller. */
 i32 ShaderLexicalReader::IsWordChar(u8 c) {
     return ShaderLexicalClasses[c] & SHADER_CHAR_IDENTIFIER;
@@ -285,3 +266,6 @@ extern "C" void ShaderLexicalClassesInit(void) {
     ShaderLexicalClasses['\n'] = SHADER_CHAR_NEWLINE;
     ShaderLexicalClasses['\r'] = SHADER_CHAR_NEWLINE;
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()

@@ -102,12 +102,13 @@ pdb_flag = /PDB:$(patsubst %.exe,%.pdb,$(1))
 ORIGINAL_EXE := $(wildcard res/orig/LEGOStarWarsSaga.exe)
 SAMPLE_RESOURCES ?=
 RESOURCES := $(if $(SAMPLE_RESOURCES),build/resources/placeholder/saga.res,$(if $(and $(ORIGINAL_EXE),$(shell command -v wine)),build/resources/original/saga.res))
-# The original's static libraries (tools/linkorder.py). The shader compiler's comes behind all others.
-MODULE_LIBS := $(patsubst %,build/lib/$(BUILD_KIND)/%.lib,$(shell $(PYTHON) tools/linkorder.py --libraries))
-SHADER_LIB := build/lib/$(BUILD_KIND)/shader.lib
+# The original's static libraries (tools/linkorder.py). Nothing asks for the first three until the others are in, so the linker
+# takes them on its second round.
+FIRST_LIBS := stackallocator shader nurain
+MODULE_LIBS := $(patsubst %,build/lib/$(BUILD_KIND)/%.lib,$(FIRST_LIBS) $(filter-out $(FIRST_LIBS),$(shell $(PYTHON) tools/linkorder.py --libraries)))
 # Visual Studio's list of system libraries comes first; the linker goes round the list until nothing is missing.
 # The original's library code, GUID tables and import tables stand in this order.
-LDLIBS := kernel32.lib user32.lib gdi32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib uuid.lib $(abspath $(filter-out $(SHADER_LIB),$(MODULE_LIBS))) libcpmt.lib libcmt.lib $(abspath $(D3DX_LIB)) $(abspath $(D3D9_LIB)) winmm.lib $(abspath $(DSOUND_LIB)) $(abspath $(DXGUID_LIB)) $(abspath $(DXERR_LIB)) $(abspath $(DINPUT8_LIB)) $(abspath $(BINK_LIB)) $(abspath $(XINPUT_LIB)) $(abspath $(SHADER_LIB))
+LDLIBS := kernel32.lib user32.lib gdi32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib uuid.lib $(abspath $(MODULE_LIBS)) libcpmt.lib libcmt.lib $(abspath $(D3DX_LIB)) $(abspath $(D3D9_LIB)) $(abspath $(DXERR_LIB)) winmm.lib $(abspath $(DSOUND_LIB)) $(abspath $(DXGUID_LIB)) $(abspath $(DINPUT8_LIB)) $(abspath $(BINK_LIB)) $(abspath $(XINPUT_LIB))
 
 .DEFAULT_GOAL := build
 .DELETE_ON_ERROR:
@@ -166,6 +167,11 @@ $(shell $(PYTHON) tools/cc.py --name-stamps $(NAME_STAMPS))
 DEPFILES := $(wildcard $(OBJECTS:.obj=.d))
 -include $(DEPFILES)
 $(filter-out $(DEPFILES:.d=.obj),$(OBJECTS)): $(PROJECT_HEADERS)
+
+# The original compiled these shader units with a precompiled header: its functions stand in the middle of each
+# unit's code, behind the functions that wait for nothing (docs/codebase/units.md, "Function order in a unit").
+SHADER_PCH_UNITS := HLSLShaderBuilder ShaderManagerHLSL nushadermanager_gen shader_compiler shader_dictionary shader_parser
+$(SHADER_PCH_UNITS:%=$(OBJ_DIR)/nu2api/%.obj): CXXFLAGS += /Ycnu2api/nu3d/shaderpch.h /Fp$(@:.obj=.pch)
 
 $(OBJ_DIR)/%.obj: src/%.cpp $(TOOLCHAIN_PINS) Makefile tools/cc.py tools/lib.py
 	$(PYTHON) tools/cc.py --depfile $(@:.obj=.d) --name-stamps $(NAME_STAMPS) $< $@ $(CPPFLAGS) $(CXXFLAGS)

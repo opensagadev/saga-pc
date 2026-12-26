@@ -8,6 +8,7 @@
 extern "C" {
 #endif
     i32 edanimLookupSpecial(char *, NUGSCN *);
+    i32 edanimFileSave(char *path);
 #ifdef __cplusplus
 }
 #endif

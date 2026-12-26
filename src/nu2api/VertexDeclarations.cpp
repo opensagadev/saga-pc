@@ -6,6 +6,10 @@
 #include "nu2api/nuwin32/d3dCore.h"
 #include "nu2api/nucore/nuvuvec.h"
 
+extern "C" i32 NuShaderManagerGenGetHardwareVertexProcessing(void) {
+    return PCDeviceHardwareVertexProcessingPC;
+}
+
 static void PCVertexElementFill(PC_VERTEX_ELEMENT *element, u16 stream, u16 offset, u8 type, u8 method, u8 usage, u8 usage_index) {
     element->stream = stream;
     element->offset = offset;
@@ -13,6 +17,21 @@ static void PCVertexElementFill(PC_VERTEX_ELEMENT *element, u16 stream, u16 offs
     element->method = method;
     element->usage = usage;
     element->usage_index = usage_index;
+}
+
+inline PC_VERTEX_DECL_ENTRY::PC_VERTEX_DECL_ENTRY() {
+}
+
+inline PC_VERTEX_DECL_ENTRY::PC_VERTEX_DECL_ENTRY(const u32 &new_key, PC_TEXTURE_RESOURCE *const &new_resource)
+    : key(new_key), resource(new_resource) {
+}
+
+inline bool PC_VERTEX_DECL_ENTRY::operator<(const PC_VERTEX_DECL_ENTRY &other) const {
+    return key < other.key;
+}
+
+inline bool PC_VERTEX_DECL_ENTRY::operator>(const PC_VERTEX_DECL_ENTRY &other) const {
+    return key > other.key;
 }
 
 SAGA_DEFINE_VUVEC_SET()

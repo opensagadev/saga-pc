@@ -28,6 +28,7 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 extern "C" {
+    HRESULT PCDeviceLastResult = 0;
     PC_DEVICE_STATE_CACHE PCDeviceStateCache;
     CPU_VENDOR_WORDS CpuVendorAmd = {0x68747541u, 0x69746e65u, 0x444d4163u, {0}};
     CPU_VENDOR_WORDS CpuVendorCyrix = {0x69727943u, 0x736e4978u, 0x64616574u, {0}};
@@ -35,6 +36,332 @@ extern "C" {
     CPU_VENDOR_WORDS CpuVendorIntel = {0x756e6547u, 0x49656e69u, 0x6c65746eu, {0}};
 }
 extern "C" const char *WINAPI DXGetErrorString9A(HRESULT result);
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
+
+PC_VIEWPORT *PC_DEVICE_BACKEND::GetRequestedViewport() {
+    return &requested_viewport;
+}
+
+extern "C" i32 PCDeviceGetHardwareVertexProcessing(void) {
+    return PCDeviceHardwareVertexProcessingPC;
+}
+
+extern "C" PC_D3D9_DEVICE *PCDeviceGetDevice() {
+    return PCDeviceBackend.device;
+}
+
+extern "C" GRAPHICS_FACTORY *PCDeviceGetFactory(void) {
+    return PCDeviceBackend.factory;
+}
+
+extern "C" void fun_006e4590(void) {
+}
+
+extern "C" i32 PCDeviceIsAbsent() {
+    return PCDeviceBackend.device == NULL;
+}
+
+extern "C" void PCDeviceBeginScene(void) {
+    PCDeviceStateCache.Invalidate();
+    PCDeviceBackend.BeginScene();
+}
+
+extern "C" void fun_006e45d0(void) {
+}
+
+extern "C" void PCDeviceClear(u32 count, const RECT *rectangles, u32 flags, u32 colour, f32 depth, u32 stencil) {
+    PC_D3D9_DEVICE *device = PCDeviceBackend.device;
+    PCDeviceLastResult = device->Clear(count, rectangles, flags, colour, depth, stencil);
+}
+
+/* Thin IDirect3DDevice9 getters (no caller); each records its result. */
+extern "C" void PCDeviceColorFill(PC_TEXTURE_RESOURCE *surface, const RECT *rect, u32 colour) {
+    PCDeviceLastResult = PCDeviceBackend.device->ColorFill(surface, rect, colour);
+}
+
+extern "C" void PCDeviceCreateAdditionalSwapChain(void *parameters, void **swap_chain) {
+    PCDeviceLastResult = PCDeviceBackend.device->CreateAdditionalSwapChain(parameters, swap_chain);
+}
+
+extern "C" void PCDeviceCreateCubeTexture(u32 edge_length, u32 levels, u32 usage, i32 format, i32 pool, PC_TEXTURE_RESOURCE **texture,
+                                          HANDLE *shared) {
+    PCDeviceLastResult = PCDeviceBackend.device->CreateCubeTexture(edge_length, levels, usage, format, pool, texture, shared);
+}
+
+extern "C" void PCDeviceCreateDepthSurface(u32 width, u32 height, i32 format, i32 multisample, u32 quality, BOOL discard,
+                                           PC_TEXTURE_RESOURCE **surface, HANDLE *shared_handle) {
+    PCDeviceLastResult =
+        PCDeviceBackend.device->CreateDepthStencilSurface(width, height, format, multisample, quality, discard, surface, shared_handle);
+}
+
+extern "C" void PCDeviceCreateIndexBuffer(u32 size, u32 usage, i32 format, i32 pool, PC_BUFFER_RESOURCE **resource, HANDLE *shared_handle) {
+    if (PCDeviceHardwareVertexProcessingPC == 0) {
+        usage |= 0x10;
+    }
+    PCDeviceLastResult = PCDeviceBackend.device->CreateIndexBuffer(size, usage, format, pool, resource, shared_handle);
+}
+
+extern "C" void PCDeviceCreateOffscreenPlainSurface(u32 width, u32 height, i32 format, i32 pool, PC_TEXTURE_RESOURCE **surface,
+                                                    HANDLE *shared) {
+    PCDeviceLastResult = PCDeviceBackend.device->CreateOffscreenPlainSurface(width, height, format, pool, surface, shared);
+}
+
+extern "C" HRESULT PCDeviceCreatePixelShader(const DWORD *tokens, IDirect3DPixelShader9 **shader) {
+    HRESULT result = PCDeviceBackend.device->CreatePixelShader(tokens, shader);
+    PCDeviceLastResult = result;
+    return result;
+}
+
+extern "C" void PCDeviceCreateQuery(i32 type, void **query) {
+    PCDeviceLastResult = PCDeviceBackend.device->CreateQuery(type, query);
+}
+
+extern "C" void PCDeviceCreateStateBlock(i32 type, void **state_block) {
+    PCDeviceLastResult = PCDeviceBackend.device->CreateStateBlock(type, state_block);
+}
+
+extern "C" void PCDeviceCreateTexture(u32 width, u32 height, u32 levels, u32 usage, i32 format, i32 pool, PC_TEXTURE_RESOURCE **texture) {
+    PCDeviceLastResult = PCDeviceBackend.device->CreateTexture(width, height, levels, usage, format, pool, texture, NULL);
+}
+
+extern "C" void PCDeviceCreateVertexBuffer(u32 size, u32 usage, u32 vertex_format, i32 pool, PC_BUFFER_RESOURCE **resource) {
+    if (PCDeviceHardwareVertexProcessingPC == 0) {
+        usage |= 0x10;
+    }
+    PCDeviceLastResult = PCDeviceBackend.device->CreateVertexBuffer(size, usage, vertex_format, pool, resource, NULL);
+}
+
+extern "C" void PCDeviceCreateVertexDeclaration(const PC_VERTEX_ELEMENT *elements, PC_TEXTURE_RESOURCE **out) {
+    PC_D3D9_DEVICE *device = PCDeviceBackend.device;
+    PCDeviceLastResult = device->CreateVertexDeclaration(elements, out);
+}
+
+extern "C" HRESULT PCDeviceCreateVertexShader(const DWORD *tokens, IDirect3DVertexShader9 **shader) {
+    HRESULT result = PCDeviceBackend.device->CreateVertexShader(tokens, shader);
+    PCDeviceLastResult = result;
+    return result;
+}
+
+extern "C" void PCDeviceCreateVolumeTexture(u32 width, u32 height, u32 depth, u32 levels, u32 usage, i32 format, i32 pool,
+                                            PC_TEXTURE_RESOURCE **texture) {
+    PCDeviceLastResult = PCDeviceBackend.device->CreateVolumeTexture(width, height, depth, levels, usage, format, pool, texture, NULL);
+}
+
+extern "C" void fun_006e48d0(void) {
+}
+
+extern "C" void PCDeviceDrawIndexedPrimitive(i32 type, i32 base_vertex, u32 minimum_vertex, u32 vertex_count, u32 start_index,
+                                             u32 primitive_count) {
+    ++PcFrameStats.indexed_primitive_calls;
+    PCDeviceLastResult =
+        PCDeviceBackend.device->DrawIndexedPrimitive(type, base_vertex, minimum_vertex, vertex_count, start_index, primitive_count);
+}
+
+extern "C" void PCDeviceDrawIndexedPrimitiveUPPc(i32 type, u32 minimum_vertex, u32 vertex_count, u32 primitive_count, const void *indices,
+                                                 i32 index_format, const void *vertices, u32 stride) {
+    ++PcFrameStats.indexed_primitive_up_calls;
+    PCDeviceStateCache.vertex_buffer = NULL;
+    PCDeviceStateCache.index_buffer = NULL;
+    PC_D3D9_DEVICE *device = PCDeviceBackend.device;
+    PCDeviceLastResult =
+        device->DrawIndexedPrimitiveUP(type, minimum_vertex, vertex_count, primitive_count, indices, index_format, vertices, stride);
+}
+
+extern "C" void PCDeviceDrawPrimitive(i32 type, u32 start, u32 count) {
+    ++PcFrameStats.primitive_calls;
+    PCDeviceLastResult = PCDeviceBackend.device->DrawPrimitive(type, start, count);
+}
+
+extern "C" void PCDeviceDrawPrimitiveUPPc(i32 type, u32 count, const void *vertices, u32 stride) {
+    ++PcFrameStats.primitive_up_calls;
+    PCDeviceStateCache.vertex_buffer = NULL;
+    PCDeviceStateCache.index_buffer = NULL;
+    PC_D3D9_DEVICE *device = PCDeviceBackend.device;
+    PCDeviceLastResult = device->DrawPrimitiveUP(type, count, vertices, stride);
+}
+
+extern "C" void fun_006e49f0(void) {
+}
+
+extern "C" void fun_006e4a00(void) {
+}
+
+extern "C" HRESULT PCDeviceEndScene(void) {
+    return PCDeviceBackend.EndScene();
+}
+
+extern "C" void PCDeviceEndStateBlock(void **state_block) {
+    PCDeviceLastResult = PCDeviceBackend.device->EndStateBlock(state_block);
+}
+
+void PCDeviceEvictManagedResources() {
+    PC_D3D9_DEVICE *view = PCDeviceBackend.device;
+    PCDeviceLastResult = view->EvictManagedResources();
+}
+
+extern "C" i32 PCDeviceGetAvailableTextureMem(void) {
+    PCDeviceLastResult = static_cast<HRESULT>(PCDeviceBackend.device->GetAvailableTextureMem());
+    return 0;
+}
+
+extern "C" void PCDeviceGetClipPlane(u32 index, f32 *plane) {
+    PCDeviceLastResult = PCDeviceBackend.device->GetClipPlane(index, plane);
+}
+
+extern "C" void PCDeviceGetClipStatus(void *status) {
+    PCDeviceLastResult = PCDeviceBackend.device->GetClipStatus(status);
+}
+
+extern "C" void PCDeviceGetCreationParameters(void *parameters) {
+    PCDeviceLastResult = PCDeviceBackend.device->GetCreationParameters(parameters);
+}
+
+extern "C" void PCDeviceGetCurrentTexturePalette(u32 *palette) {
+    PCDeviceLastResult = PCDeviceBackend.device->GetCurrentTexturePalette(palette);
+}
+
+/* Whether the adapter accepts format for the resource type and usage in its
+ * current display mode. */
+extern "C" HRESULT PCDeviceCheckFormat(i32 format, i32 resource_type, u32 usage) {
+    GRAPHICS_CAPS caps;
+    GRAPHICS_DISPLAY_MODE mode;
+    PCDeviceBackend.device->GetDeviceCaps(&caps);
+    PCDeviceBackend.factory->GetAdapterDisplayMode(caps.adapter_ordinal, &mode);
+    return PCDeviceBackend.factory->CheckDeviceFormat(caps.adapter_ordinal, caps.device_type, mode.format, usage, resource_type, format);
+}
+
+extern "C" void PCDeviceGetDisplayMode(u32 swap_chain, void *mode) {
+    PCDeviceLastResult = PCDeviceBackend.device->GetDisplayMode(swap_chain, mode);
+}
+
+extern "C" void PCDeviceGetFrontBufferData(u32 swap_chain, PC_TEXTURE_RESOURCE *surface) {
+    PCDeviceLastResult = PCDeviceBackend.device->GetFrontBufferData(swap_chain, surface);
+}
+
+extern "C" void PCDeviceGetFVFPc(u32 *fvf) {
+    PCDeviceLastResult = PCDeviceBackend.device->GetFVF(fvf);
+}
+
+extern "C" void PCDeviceGetIndices(PC_BUFFER_RESOURCE **indices) {
+    PCDeviceLastResult = PCDeviceBackend.device->GetIndices(indices);
+}
+
+extern "C" void PCDeviceGetLight(u32 index, void *light) {
+    PCDeviceLastResult = PCDeviceBackend.device->GetLight(index, light);
+}
+
+extern "C" void PCDeviceGetLightEnable(u32 index, BOOL *enabled) {
+    PCDeviceLastResult = PCDeviceBackend.device->GetLightEnable(index, enabled);
+}
+
+extern "C" void PCDeviceGetMaterial(void *material) {
+    PCDeviceLastResult = PCDeviceBackend.device->GetMaterial(material);
+}
+
+/* N-patches are not used: the mode always reads as 0. */
+extern "C" f32 PCDeviceGetNPatchMode(void) {
+    return 0.0f;
+}
+
+extern "C" i32 PCDeviceGetNumberOfSwapChains(void) {
+    PCDeviceLastResult = static_cast<HRESULT>(PCDeviceBackend.device->GetNumberOfSwapChains());
+    return 0;
+}
+
+extern "C" void PCDeviceGetPaletteEntries(u32 palette, PALETTEENTRY *entries) {
+    PCDeviceLastResult = PCDeviceBackend.device->GetPaletteEntries(palette, entries);
+}
+
+extern "C" void PCDeviceGetPixelShader(IDirect3DPixelShader9 **shader) {
+    PCDeviceLastResult = PCDeviceBackend.device->GetPixelShader(shader);
+}
+
+extern "C" void PCDeviceGetPixelShaderConstantBPc(u32 start, BOOL *data, u32 count) {
+    PCDeviceLastResult = PCDeviceBackend.device->GetPixelShaderConstantB(start, data, count);
+}
+
+extern "C" void PCDeviceGetPixelShaderConstantFPc(u32 start, f32 *data, u32 count) {
+    PCDeviceLastResult = PCDeviceBackend.device->GetPixelShaderConstantF(start, data, count);
+}
+
+extern "C" void PCDeviceGetPixelShaderConstantIPc(u32 start, i32 *data, u32 count) {
+    PCDeviceLastResult = PCDeviceBackend.device->GetPixelShaderConstantI(start, data, count);
+}
+
+extern "C" void PCDeviceGetRasterStatus(u32 swap_chain, void *status) {
+    PCDeviceLastResult = PCDeviceBackend.device->GetRasterStatus(swap_chain, status);
+}
+
+extern "C" void PCDeviceGetRenderState(i32 state, u32 *value) {
+    PCDeviceLastResult = PCDeviceBackend.device->GetRenderState(state, value);
+}
+
+extern "C" void PCDeviceGetRenderTarget(u32 index, PC_TEXTURE_RESOURCE **target) {
+    PCDeviceLastResult = PCDeviceBackend.device->GetRenderTarget(index, target);
+}
+
+extern "C" void PCDeviceGetRenderTargetData(PC_TEXTURE_RESOURCE *target, PC_TEXTURE_RESOURCE *destination) {
+    PCDeviceLastResult = PCDeviceBackend.device->GetRenderTargetData(target, destination);
+}
+
+extern "C" void PCDeviceGetSamplerState(u32 sampler, i32 type, u32 *value) {
+    PCDeviceLastResult = PCDeviceBackend.device->GetSamplerState(sampler, type, value);
+}
+
+extern "C" void PCDeviceGetScissorRect(RECT *rect) {
+    PCDeviceLastResult = PCDeviceBackend.device->GetScissorRect(rect);
+}
+
+extern "C" i32 PCDeviceGetSoftwareVertexProcessing(void) {
+    PCDeviceLastResult = PCDeviceBackend.device->GetSoftwareVertexProcessing();
+    return 0;
+}
+
+extern "C" void PCDeviceGetStreamSource(u32 stream, PC_BUFFER_RESOURCE **buffer, u32 *offset, u32 *stride) {
+    PCDeviceLastResult = PCDeviceBackend.device->GetStreamSource(stream, buffer, offset, stride);
+}
+
+extern "C" void PCDeviceGetStreamSourceFreq(u32 stream, u32 *divider) {
+    PCDeviceLastResult = PCDeviceBackend.device->GetStreamSourceFreq(stream, divider);
+}
+
+extern "C" void PCDeviceGetSwapChain(u32 index, void **swap_chain) {
+    PCDeviceLastResult = PCDeviceBackend.device->GetSwapChain(index, swap_chain);
+}
+
+extern "C" void PCDeviceGetTexture(u32 stage, void **texture) {
+    PCDeviceLastResult = PCDeviceBackend.device->GetTexture(stage, texture);
+}
+
+extern "C" void PCDeviceGetTextureStageState(u32 stage, i32 type, u32 *value) {
+    PCDeviceLastResult = PCDeviceBackend.device->GetTextureStageState(stage, type, value);
+}
+
+extern "C" void PCDeviceGetTransform(i32 state, NUMTX *matrix) {
+    PCDeviceLastResult = PCDeviceBackend.device->GetTransform(state, matrix);
+}
+
+extern "C" void PCDeviceGetVertexDeclaration(PC_TEXTURE_RESOURCE **declaration) {
+    PCDeviceLastResult = PCDeviceBackend.device->GetVertexDeclaration(declaration);
+}
+
+extern "C" void PCDeviceGetVertexShader(IDirect3DVertexShader9 **shader) {
+    PCDeviceLastResult = PCDeviceBackend.device->GetVertexShader(shader);
+}
+
+extern "C" void PCDeviceGetVertexShaderConstantBPc(u32 start, BOOL *data, u32 count) {
+    PCDeviceLastResult = PCDeviceBackend.device->GetVertexShaderConstantB(start, data, count);
+}
+
+extern "C" void PCDeviceGetVertexShaderConstantFPc(u32 start, f32 *data, u32 count) {
+    PCDeviceLastResult = PCDeviceBackend.device->GetVertexShaderConstantF(start, data, count);
+}
+
+extern "C" void PCDeviceGetVertexShaderConstantIPc(u32 start, i32 *data, u32 count) {
+    PCDeviceLastResult = PCDeviceBackend.device->GetVertexShaderConstantI(start, data, count);
+}
 
 extern "C" void NuPs2GetViewport(NUVPCURRENT *viewport) {
     if (viewport != NULL) {
@@ -559,6 +886,10 @@ extern "C" {
     i32 dat_0297c194 = 0;
 }
 
+PC_DEVICE_STATE_CACHE::PC_DEVICE_STATE_CACHE() {
+    Invalidate();
+}
+
 /* Detects the CPU with a hand-written inline assembly block; the shifts by
    zero come from its uniform field-extraction pattern. */
 extern "C" void CpuDetectFeatures(void) {
@@ -1029,315 +1360,4 @@ extern "C" u32 CpuGetHasSse2(void) {
         CpuInitialized = 1;
     }
     return CpuHasSse2;
-}
-
-SAGA_DEFINE_VUVEC_SET()
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
-extern "C" {
-    PC_GRAPHICS_QUERIED_GPU PCGraphicsQueriedGpu = {0xffffffffu, 0xffffffffu};
-    PC_GRAPHICS_GPU_RECORD PCGraphicsGpuRecords[268] = {
-        {32u, 0u, "RIVA TNT", "RIVA TNT"},
-        {40u, 0u, "RIVA TNT2/TNT2 Pro", "RIVA TNT2/TNT2 Pro"},
-        {41u, 0u, "RIVA TNT2 Ultra", "RIVA TNT2 Ultra"},
-        {44u, 0u, "Vanta/Vanta LT", "Vanta/Vanta LT"},
-        {45u, 0u, "RIVA TNT2 Model 64/Model 64 Pro", "RIVA TNT2 Model 64/Model 64 Pro"},
-        {160u, 0u, "Aladdin TNT2", "Aladdin TNT2"},
-        {256u, 0u, "GeForce 256", "GeForce 256"},
-        {257u, 0u, "GeForce DDR", "GeForce DDR"},
-        {272u, 0u, "GeForce2 MX/MX 400", "GeForce2 MX/MX 400"},
-        {273u, 0u, "GeForce2 MX 100/200", "GeForce2 MX 100/200"},
-        {416u, 0u, "GeForce2 Integrated GPU", "GeForce2 Integrated GPU"},
-        {336u, 0u, "GeForce2 GTS/GeForce2 Pro", "GeForce2 GTS/GeForce2 Pro"},
-        {337u, 0u, "GeForce2 Ti", "GeForce2 Ti"},
-        {338u, 0u, "GeForce2 Ultra", "GeForce2 Ultra"},
-        {259u, 0u, "Quadro", "Quadro"},
-        {339u, 0u, "Quadro2 Pro", "Quadro2 Pro"},
-        {275u, 0u, "Quadro2 MXR/EX/Go", "Quadro2 MXR/EX/Go"},
-        {274u, 0u, "GeForce2 Go", "GeForce2 Go"},
-        {368u, 0u, "GeForce4 MX 460", "GeForce4 MX 460"},
-        {369u, 0u, "GeForce4 MX 440", "GeForce4 MX 440"},
-        {370u, 0u, "GeForce4 MX 420", "GeForce4 MX 420"},
-        {371u, 0u, "GeForce4 MX 440-SE", "GeForce4 MX 440-SE"},
-        {385u, 0u, "GeForce4 MX 440 with AGP8X", "GeForce4 MX 440 with AGP8X"},
-        {386u, 0u, "GeForce4 MX 440SE with AGP8X", "GeForce4 MX 440SE with AGP8X"},
-        {387u, 0u, "GeForce4 MX 420 with AGP8X", "GeForce4 MX 420 with AGP8X"},
-        {496u, 0u, "GeForce4 MX Integrated GPU", "GeForce4 MX Integrated GPU"},
-        {395u, 0u, "Quadro4 380 XGL", "Quadro4 380 XGL"},
-        {376u, 0u, "Quadro4 550 XGL", "Quadro4 550 XGL"},
-        {392u, 0u, "Quadro4 580 XGL", "Quadro4 580 XGL"},
-        {378u, 0u, "Quadro NVS", "Quadro NVS"},
-        {394u, 0u, "Quadro NVS with AGP8X", "Quadro NVS with AGP8X"},
-        {396u, 0u, "Quadro NVS 50 PCI", "Quadro NVS 50 PCI"},
-        {357u, 0u, "NVIDIA Quadro NVS 285", "NVIDIA Quadro NVS 285"},
-        {512u, 0u, "GeForce3", "GeForce3"},
-        {513u, 0u, "GeForce3 Ti 200", "GeForce3 Ti 200"},
-        {514u, 0u, "GeForce3 Ti 500", "GeForce3 Ti 500"},
-        {515u, 0u, "Quadro DCC", "Quadro DCC"},
-        {594u, 0u, "NV25", "NV25"},
-        {595u, 0u, "GeForce4 Ti 4200", "GeForce4 Ti 4200"},
-        {640u, 0u, "GeForce4 Ti 4800", "GeForce4 Ti 4800"},
-        {641u, 0u, "GeForce4 Ti 4200 with AGP8X", "GeForce4 Ti 4200 with AGP8X"},
-        {642u, 0u, "GeForce4 Ti 4800 SE", "GeForce4 Ti 4800 SE"},
-        {592u, 0u, "GeForce4 Ti 4600", "GeForce4 Ti 4600"},
-        {593u, 0u, "GeForce4 Ti 4400", "GeForce4 Ti 4400"},
-        {600u, 0u, "Quadro4 900 XGL", "Quadro4 900 XGL"},
-        {601u, 0u, "Quadro4 750 XGL", "Quadro4 750 XGL"},
-        {603u, 0u, "Quadro4 700 XGL", "Quadro4 700 XGL"},
-        {648u, 0u, "Quadro4 980 XGL", "Quadro4 980 XGL"},
-        {649u, 0u, "Quadro4 780 XGL", "Quadro4 780 XGL"},
-        {769u, 3u, "GeForce FX 5800 Ultra", "GeForce FX 5800 Ultra"},
-        {770u, 3u, "GeForce FX 5800", "GeForce FX 5800"},
-        {776u, 3u, "Quadro FX 2000", "Quadro FX 2000"},
-        {777u, 3u, "Quadro FX 1000", "Quadro FX 1000"},
-        {778u, 3u, "ICE FX 2000", "ICE FX 2000"},
-        {785u, 3u, "GeForce FX 5600 Ultra", "GeForce FX 5600 Ultra"},
-        {786u, 1u, "GeForce FX 5600", "GeForce FX 5600"},
-        {787u, 1u, "NV31", "NV31"},
-        {788u, 1u, "GeForce FX 5600SE", "GeForce FX 5600SE"},
-        {801u, 1u, "GeForce FX 5200 Ultra", "GeForce FX 5200 Ultra"},
-        {802u, 1u, "GeForce FX 5200", "GeForce FX 5200"},
-        {803u, 1u, "GeForce FX 5200LE", "GeForce FX 5200LE"},
-        {833u, 3u, "GeForce FX 5700 Ultra", "GeForce FX 5700 Ultra"},
-        {834u, 3u, "GeForce FX 5700", "GeForce FX 5700"},
-        {835u, 1u, "GeForce FX 5700LE", "GeForce FX 5700LE"},
-        {836u, 1u, "GeForce FX 5700VE", "GeForce FX 5700VE"},
-        {837u, 3u, "NV36", "NV36"},
-        {839u, 3u, "GeForce FX Go5700", "GeForce FX Go5700"},
-        {840u, 3u, "GeForce FX Go5700", "GeForce FX Go5700"},
-        {841u, 3u, "NV36M Pro", "NV36M Pro"},
-        {843u, 3u, "NV36MAP", "NV36MAP"},
-        {847u, 3u, "NV36GL", "NV36GL"},
-        {810u, 3u, "NV34GL", "NV34GL"},
-        {815u, 3u, "NV34GL", "NV34GL"},
-        {816u, 3u, "GeForce FX 5900 Ultra", "GeForce FX 5900 Ultra"},
-        {817u, 3u, "GeForce FX 5900", "GeForce FX 5900"},
-        {818u, 3u, "GeForce FX 5900XT", "GeForce FX 5900XT"},
-        {819u, 3u, "GeForce FX 5950 Ultra", "GeForce FX 5950 Ultra"},
-        {818u, 3u, "GeForce FX 5900ZT", "GeForce FX 5900ZT"},
-        {811u, 3u, "Quadro FX 500", "Quadro FX 500"},
-        {815u, 3u, "Quadro FX 700", "Quadro FX 700"},
-        {809u, 3u, "NV34MAP", "NV34MAP"},
-        {824u, 3u, "Quadro FX 3000", "Quadro FX 3000"},
-        {372u, 0u, "GeForce4 440 Go", "GeForce4 440 Go"},
-        {373u, 0u, "GeForce4 420 Go", "GeForce4 420 Go"},
-        {374u, 0u, "GeForce4 420 Go 32M", "GeForce4 420 Go 32M"},
-        {375u, 0u, "GeForce4 460 Go", "GeForce4 460 Go"},
-        {377u, 0u, "GeForce4 440 Go 64M", "GeForce4 440 Go 64M"},
-        {381u, 0u, "GeForce4 410 Go 16M", "GeForce4 410 Go 16M"},
-        {389u, 0u, "GeForce4 MX 4000", "GeForce4 MX 4000"},
-        {390u, 0u, "GeForce4 448 Go", "GeForce4 448 Go"},
-        {391u, 0u, "GeForce4 488 Go", "GeForce4 488 Go"},
-        {397u, 0u, "GeForce4 448 Go", "GeForce4 448 Go"},
-        {646u, 0u, "GeForce4 4200 Go", "GeForce4 4200 Go"},
-        {380u, 0u, "Quadro4 500 GoGL", "Quadro4 500 GoGL"},
-        {652u, 0u, "Quadro4 700 GoGL", "Quadro4 700 GoGL"},
-        {794u, 1u, "GeForce FX Go5600", "GeForce FX Go5600"},
-        {795u, 1u, "GeForce FX Go5650", "GeForce FX Go5650"},
-        {804u, 1u, "GeForce FX Go5200", "GeForce FX Go5200"},
-        {805u, 1u, "GeForce FX Go5250", "GeForce FX Go5250"},
-        {806u, 1u, "GeForce FX 5500", "GeForce FX 5500"},
-        {807u, 1u, "GeForce FX 5100", "GeForce FX 5100"},
-        {808u, 1u, "GeForce FX Go5200 32M/64M", "GeForce FX Go5200 32M/64M"},
-        {812u, 1u, "GeForce FX Go53xx", "GeForce FX Go53xx"},
-        {813u, 1u, "GeForce FX Go5100", "GeForce FX Go5100"},
-        {796u, 1u, "Quadro FX Go700", "Quadro FX Go700"},
-        {844u, 1u, "Quadro FX Go1000", "Quadro FX Go1000"},
-        {846u, 1u, "Quadro FX 1100", "Quadro FX 1100"},
-        {790u, 3u, "NV31M", "NV31M"},
-        {791u, 3u, "NV31M Pro", "NV31M Pro"},
-        {797u, 3u, "NV31GLM", "NV31GLM"},
-        {798u, 3u, "NV31GLM Pro", "NV31GLM Pro"},
-        {799u, 3u, "NV31GLM Pro", "NV31GLM Pro"},
-        {334u, 1u, "NVIDIA Quadro FX 540", "NVIDIA Quadro FX 540"},
-        {78u, 3u, "NVIDIA Quadro FX 4000", "NVIDIA Quadro FX 4000"},
-        {204u, 3u, "NVIDIA Quadro FX Go1400", "NVIDIA Quadro FX Go1400"},
-        {205u, 3u, "NVIDIA Quadro FX 1400", "NVIDIA Quadro FX 1400"},
-        {206u, 3u, "NVIDIA Quadro FX 3450/4000 SDI", "NVIDIA Quadro FX 3450/4000 SDI"},
-        {248u, 3u, "NVIDIA Quadro FX 3400/4400", "NVIDIA Quadro FX 3400/4400"},
-        {250u, 3u, "NVIDIA GeForce PCX 5750", "NVIDIA GeForce PCX 5750"},
-        {251u, 3u, "NVIDIA GeForce PCX 5900", "NVIDIA GeForce PCX 5900"},
-        {252u, 1u, "NVIDIA GeForce PCX 5300", "NVIDIA GeForce PCX 5300"},
-        {253u, 3u, "NVIDIA Quadro PCI-E Series", "NVIDIA Quadro PCI-E Series"},
-        {254u, 1u, "NVIDIA Quadro FX 1300", "NVIDIA Quadro FX 1300"},
-        {255u, 3u, "NVIDIA GeForce PCX 4300", "NVIDIA GeForce PCX 4300"},
-        {240u, 67u, "NVIDIA GeForce 6800 Ultra", "NVIDIA GeForce 6800 Ultra"},
-        {64u, 67u, "NVIDIA GeForce 6800 Ultra", "NVIDIA GeForce 6800 Ultra"},
-        {528u, 67u, "NVIDIA GeForce 6800", "NVIDIA GeForce 6800"},
-        {529u, 67u, "NVIDIA GeForce 6800", "NVIDIA GeForce 6800"},
-        {530u, 67u, "NVIDIA GeForce 6800 LE", "NVIDIA GeForce 6800 LE"},
-        {533u, 67u, "NVIDIA GeForce 6800 GT", "NVIDIA GeForce 6800 GT"},
-        {65u, 67u, "NVIDIA GeForce 6800", "NVIDIA GeForce 6800"},
-        {66u, 67u, "NVIDIA GeForce 6800 LE", "NVIDIA GeForce 6800 LE"},
-        {67u, 67u, "NVIDIA NV40", "NVIDIA GeForce 6800 LE"},
-        {69u, 67u, "NVIDIA GeForce 6800 GT", "NVIDIA GeForce 6800 GT"},
-        {73u, 67u, "NVIDIA NV40GL", "NVIDIA GeForce 6800 LE"},
-        {192u, 67u, "NVIDIA GeForce 6800 ", "NVIDIA GeForce 6800 "},
-        {193u, 67u, "NVIDIA GeForce 6800 ", "NVIDIA GeForce 6800 "},
-        {194u, 67u, "NVIDIA GeForce 6800 LE", "NVIDIA GeForce 6800 LE"},
-        {320u, 67u, "NVIDIA GeForce 6600 GT", "NVIDIA GeForce 6600 GT"},
-        {321u, 67u, "NVIDIA GeForce 6600", "NVIDIA GeForce 6600"},
-        {322u, 67u, "NVIDIA GeForce 6600 LE", "NVIDIA GeForce 6600 LE"},
-        {323u, 67u, "NVIDIA NV43", "NVIDIA NV43"},
-        {325u, 67u, "NVIDIA GeForce 6610 XL", "NVIDIA GeForce 6610 XL"},
-        {331u, 67u, "NVIDIA NV43", "NVIDIA NV43"},
-        {332u, 67u, "NVIDIA NV43GL", "NVIDIA NV43GL"},
-        {333u, 67u, "NVIDIA NV43GL", "NVIDIA NV43GL"},
-        {335u, 67u, "NVIDIA GeForce 6200", "NVIDIA GeForce 6200"},
-        {241u, 67u, "NVIDIA GeForce 6600 GT ", "NVIDIA GeForce 6600 GT "},
-        {242u, 67u, "NVIDIA GeForce 6600 ", "NVIDIA GeForce 6600 "},
-        {242u, 67u, "NVIDIA GeForce 6200 ", "NVIDIA GeForce 6600 "},
-        {249u, 67u, "NVIDIA GeForce 6800 Series GPU", "NVIDIA GeForce 6800 Series GPU"},
-        {201u, 67u, "NVIDIA GeForce Go 6800 Ultra", "NVIDIA GeForce Go 6800 Ultra"},
-        {200u, 67u, "NVIDIA GeForce Go 6800", "NVIDIA GeForce Go 6800"},
-        {324u, 67u, "NVIDIA GeForce Go 6600", "NVIDIA GeForce Go 6600"},
-        {326u, 67u, "NVIDIA GeForce Go 6600 TE", "NVIDIA GeForce Go 6600 TE"},
-        {327u, 67u, "NVIDIA GeForce Go 6200 TE", "NVIDIA GeForce Go 6200 TE"},
-        {328u, 67u, "NVIDIA GeForce Go 6600", "NVIDIA GeForce Go 6600"},
-        {329u, 67u, "NVIDIA GeForce Go 6200 TE", "NVIDIA GeForce Go 6200 TE"},
-        {352u, 67u, "NVIDIA GeForce Go 6200", "NVIDIA GeForce Go 6200"},
-        {353u, 67u, "NVIDIA GeForce 6200 TurboCache(TM)", "NVIDIA GeForce 6200 TurboCache(TM)"},
-        {354u, 67u, "NVIDIA GeForce 6200 TurboCache(TM)", "NVIDIA GeForce 6200 TurboCache(TM)"},
-        {355u, 67u, "NV44", "NV44"},
-        {356u, 67u, "NVIDIA GeForce Go 6290", "NVIDIA GeForce Go 6200"},
-        {358u, 67u, "NVIDIA GeForce Go 6400", "NVIDIA GeForce Go 6400"},
-        {359u, 67u, "NVIDIA GeForce Go 6200", "NVIDIA GeForce Go 6200"},
-        {360u, 67u, "NVIDIA GeForce Go 6400", "NVIDIA GeForce Go 6400"},
-        {544u, 67u, "NV44", "NV44"},
-        {545u, 67u, "GeForce 6200", "GeForce 6200"},
-        {546u, 67u, "NV44", "NV44"},
-        {552u, 67u, "NV44M", "NV44M"},
-        {361u, 67u, "NV44M", "NV44M"},
-        {362u, 67u, "NV44GLM", "NV44GLM"},
-        {363u, 67u, "NV44GLM", "NV44GLM"},
-        {364u, 67u, "NV44GLM", "NV44GLM"},
-        {365u, 67u, "NV44GLM", "NV44GLM"},
-        {366u, 67u, "NV44GL", "NV44GL"},
-        {367u, 67u, "NV44GLM", "NV44GLM"},
-        {248u, 67u, "NVIDIA Other", "NVIDIA Other"},
-        {248u, 67u, "NVIDIA Other", "NVIDIA Other"},
-        {249u, 67u, "NVIDIA Other", "NVIDIA Other"},
-        {249u, 67u, "NVIDIA Other", "NVIDIA Other"},
-        {288u, 67u, "NVIDIA Other", "NVIDIA Other"},
-        {289u, 67u, "NVIDIA Other", "NVIDIA Other"},
-        {290u, 67u, "NVIDIA Other", "NVIDIA Other"},
-        {291u, 67u, "NVIDIA Other", "NVIDIA Other"},
-        {292u, 67u, "NVIDIA Other", "NVIDIA Other"},
-        {293u, 67u, "NVIDIA Other", "NVIDIA Other"},
-        {294u, 67u, "NVIDIA Other", "NVIDIA Other"},
-        {295u, 67u, "NVIDIA Other", "NVIDIA Other"},
-        {296u, 67u, "NVIDIA Other", "NVIDIA Other"},
-        {297u, 67u, "NVIDIA Other", "NVIDIA Other"},
-        {298u, 67u, "NVIDIA Other", "NVIDIA Other"},
-        {299u, 67u, "NVIDIA Other", "NVIDIA Other"},
-        {300u, 67u, "NVIDIA Other", "NVIDIA Other"},
-        {301u, 67u, "NVIDIA Other", "NVIDIA Other"},
-        {302u, 67u, "NVIDIA Other", "NVIDIA Other"},
-        {303u, 67u, "NVIDIA Other", "NVIDIA Other"},
-        {144u, 67u, "NVIDIA Other", "NVIDIA Other"},
-        {145u, 67u, "NVIDIA Other", "NVIDIA Other"},
-        {146u, 67u, "NVIDIA Other", "NVIDIA Other"},
-        {147u, 67u, "NVIDIA Other", "NVIDIA Other"},
-        {148u, 67u, "NVIDIA Other", "NVIDIA Other"},
-        {149u, 67u, "NVIDIA Other", "NVIDIA Other"},
-        {150u, 67u, "NVIDIA Other", "NVIDIA Other"},
-        {151u, 67u, "NVIDIA Other", "NVIDIA Other"},
-        {152u, 67u, "NVIDIA Other", "NVIDIA Other"},
-        {153u, 67u, "NVIDIA Other", "NVIDIA Other"},
-        {156u, 67u, "NVIDIA Other", "NVIDIA Other"},
-        {157u, 67u, "NVIDIA Other", "NVIDIA Other"},
-        {158u, 67u, "NVIDIA Other", "NVIDIA Other"},
-        {159u, 67u, "NVIDIA Other", "NVIDIA Other"},
-        {400u, 67u, "NVIDIA Other", "NVIDIA Other"},
-        {401u, 67u, "NVIDIA Other", "NVIDIA Other"},
-        {402u, 67u, "NVIDIA Other", "NVIDIA Other"},
-        {403u, 67u, "NVIDIA Other", "NVIDIA Other"},
-        {404u, 67u, "NVIDIA Other", "NVIDIA Other"},
-        {413u, 67u, "NVIDIA Other", "NVIDIA Other"},
-        {414u, 67u, "NVIDIA Other", "NVIDIA Other"},
-        {415u, 67u, "NVIDIA Other", "NVIDIA Other"},
-        {656u, 67u, "NVIDIA Other", "NVIDIA Other"},
-        {657u, 67u, "NVIDIA Other", "NVIDIA Other"},
-        {658u, 67u, "NVIDIA Other", "NVIDIA Other"},
-        {659u, 67u, "NVIDIA Other", "NVIDIA Other"},
-        {660u, 67u, "NVIDIA Other", "NVIDIA Other"},
-        {669u, 67u, "NVIDIA Other", "NVIDIA Other"},
-        {670u, 67u, "NVIDIA Other", "NVIDIA Other"},
-        {671u, 67u, "NVIDIA Other", "NVIDIA Other"},
-        {912u, 67u, "NVIDIA Other", "NVIDIA Other"},
-        {913u, 67u, "NVIDIA Other", "NVIDIA Other"},
-        {914u, 67u, "NVIDIA Other", "NVIDIA Other"},
-        {915u, 67u, "NVIDIA Other", "NVIDIA Other"},
-        {916u, 67u, "NVIDIA Other", "NVIDIA Other"},
-        {925u, 67u, "NVIDIA Other", "NVIDIA Other"},
-        {926u, 67u, "NVIDIA Other", "NVIDIA Other"},
-        {927u, 67u, "NVIDIA Other", "NVIDIA Other"},
-        {464u, 3u, "NVIDIA Other", "NVIDIA Other"},
-        {465u, 3u, "NVIDIA Other", "NVIDIA Other"},
-        {466u, 3u, "NVIDIA Other", "NVIDIA Other"},
-        {467u, 3u, "NVIDIA Other", "NVIDIA Other"},
-        {468u, 3u, "NVIDIA Other", "NVIDIA Other"},
-        {469u, 3u, "NVIDIA Other", "NVIDIA Other"},
-        {470u, 3u, "NVIDIA Other", "NVIDIA Other"},
-        {471u, 3u, "NVIDIA Other", "NVIDIA Other"},
-        {472u, 3u, "NVIDIA Other", "NVIDIA Other"},
-        {473u, 3u, "NVIDIA Other", "NVIDIA Other"},
-        {474u, 3u, "NVIDIA Other", "NVIDIA Other"},
-        {475u, 3u, "NVIDIA Other", "NVIDIA Other"},
-        {476u, 3u, "NVIDIA Other", "NVIDIA Other"},
-        {477u, 3u, "NVIDIA Other", "NVIDIA Other"},
-        {478u, 3u, "NVIDIA Other", "NVIDIA Other"},
-        {479u, 3u, "NVIDIA Other", "NVIDIA Other"},
-        {576u, 3u, "NVIDIA Other", "NVIDIA Other"},
-        {577u, 3u, "NVIDIA Other", "NVIDIA Other"},
-        {578u, 3u, "NVIDIA Other", "NVIDIA Other"},
-        {579u, 3u, "NVIDIA Other", "NVIDIA Other"},
-        {580u, 3u, "NVIDIA Other", "NVIDIA Other"},
-        {581u, 3u, "NVIDIA Other", "NVIDIA Other"},
-        {582u, 3u, "NVIDIA Other", "NVIDIA Other"},
-        {583u, 3u, "NVIDIA Other", "NVIDIA Other"},
-        {584u, 3u, "NVIDIA Other", "NVIDIA Other"},
-        {585u, 3u, "NVIDIA Other", "NVIDIA Other"},
-        {586u, 3u, "NVIDIA Other", "NVIDIA Other"},
-        {587u, 3u, "NVIDIA Other", "NVIDIA Other"},
-        {588u, 3u, "NVIDIA Other", "NVIDIA Other"},
-        {589u, 3u, "NVIDIA Other", "NVIDIA Other"},
-        {590u, 3u, "NVIDIA Other", "NVIDIA Other"},
-        {591u, 3u, "NVIDIA Other", "NVIDIA Other"},
-        {4294967295u, 67u, "NVIDIA NEW", "NVIDIA NEW"},
-    };
-    PC_GRAPHICS_GPU_RECORD PCGraphicsGpuFallback = {4294967295u, 67u, "NVIDIA NEW", "NVIDIA NEW"};
-    i32 PCGraphicsGpuSelectionEnabled = 0;
-    PC_GRAPHICS_GPU_RECORD *PCGraphicsSelectedGpuRecord = NULL;
-}
-
-extern "C" i32 PCGraphicsPrepareVendor() {
-    u32 vendor = PCDeviceBackend.identifier.vendor;
-    u32 device_id = PCDeviceBackend.identifier.device_id;
-    PC_GRAPHICS_GPU_RECORD *selected = NULL;
-    PCGraphicsGpuSelectionEnabled = 1;
-    PCGraphicsQueriedGpu.vendor_id = vendor;
-    PCGraphicsQueriedGpu.device_id = device_id;
-    if (vendor == 0x10de && device_id != 0xffffffffu) {
-        for (i32 i = 0; PCGraphicsGpuRecords[i].device_id != 0xffffffffu; ++i) {
-            if (selected != NULL) {
-                break;
-            }
-            if (PCGraphicsGpuRecords[i].device_id == device_id) {
-                selected = &PCGraphicsGpuRecords[i];
-            }
-        }
-        if (selected == NULL) {
-            selected = &PCGraphicsGpuFallback;
-        }
-    }
-    PCGraphicsSelectedGpuRecord = selected;
-    return 0;
-}
-
-extern "C" PC_GRAPHICS_GPU_RECORD *PCGraphicsGetSelectedGpu(void) {
-    if (PCGraphicsGpuSelectionEnabled == 0) {
-        PCGraphicsPrepareVendor();
-    }
-    return PCGraphicsSelectedGpuRecord;
 }

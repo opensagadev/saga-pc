@@ -1,4 +1,5 @@
 #include <new>
+#include "nu2api/numath/nuinline.h"
 #include "gameapi/edptl.h"
 #include "gameapi/edtools/edui.h"
 #include "gameapi/gui/apimenu.h"
@@ -35,7 +36,6 @@
 #include "nu2api/numath/nufloat.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 void EndMissionsMenu(void) {
@@ -49,14 +49,6 @@ void EndMissionsMenu(void) {
 static i32 MissionMenuSelection = 0;
 static f32 MissionIconTargetX[20] = {0};
 static f32 MissionIconX[20] = {0};
-
-/* The SDK's inline NuFabs (nufloat.h): a masked copy of the float bits. */
-static f32 MissionsFabs(f32 f) {
-    f32 rv;
-
-    *(i32 *)&rv = *(i32 *)&f & 0x7fffffff;
-    return rv;
-}
 
 static void UpdateMissionIconX(MISSIONSYS *system, i32 initialize) {
     i32 index;
@@ -142,7 +134,7 @@ void MenuDrawMissions(MENU *menu) {
     }
     for (i = 0; i < MissionSys->count; ++i) {
         opacity = (MissionIconScale[i] * 0.3f + 0.7f) * alpha;
-        absolute_x = MissionsFabs(MissionIconX[i] - 0.0f);
+        absolute_x = NuFabs(MissionIconX[i] - 0.0f);
         if (!(absolute_x > 1.0f)) {
             if (absolute_x > 0.5f) {
                 opacity *= 1.0f - (absolute_x - 0.5f) * 2.0f;

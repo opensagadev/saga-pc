@@ -11,10 +11,10 @@
 #include "nu2api/nustencilshadows_PC.h"
 #include "nu2api/nu3d/nu3d_includes.h"
 #include "gamelib/nuwind/nuwind.h"
-#include "nu2api/nu3d/nupostfilter.h"
 #include "nu2api/numath/nutrig.h"
 #include "nu2api/NuEffectTex_pc.h"
 #include "nu2api/nutex_pc.h"
+#include "nu2api/nu3d/nupostfilter.h"
 #include "nu2api/nucore/nuapi.h"
 #include "nu2api/nucore/nuvuvec.h"
 
@@ -782,7 +782,4 @@ extern "C" void PCShaderSetMaterialParameters(NuShaderObject *shader, NUMTL *mat
         }
         parameter = parameter->next;
     }
-}
-
-extern "C" void fun_00743970(void) {
 }

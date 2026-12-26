@@ -64,7 +64,7 @@ extern "C" {
     (((f32)((i32)(end) - (i32)(start)) * (fraction) / 4095.0 + (start)) * (scale_min)->scale + (scale_min)->minimum)
 #define NUANIM_1648_LAST_KEY(keys) ((u16)(((keys)[2] & 0xf000) >> 8 | ((keys)[3] & 0xf000) >> 4 | (keys)[1] >> 12))
 
-#define NUANIM_REBASE_POINTER(pointer, amount) ((pointer) == NULL ? NULL : (void *)((u32)(pointer) + (u32)(amount)))
+#define NUANIM_REBASE_POINTER(pointer, amount) ((pointer) != NULL ? (void *)((u32)(pointer) + (u32)(amount)) : NULL)
 
 #define PC_LEGACY_LIMIT_ANGLE(destination, maximum, minimum)                                                                               \
     do {                                                                                                                                   \

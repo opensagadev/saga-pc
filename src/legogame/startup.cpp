@@ -1,4 +1,6 @@
 #include <new>
+#include "nu2api/numath/nuinline.h"
+#include "nu2api/nu3d/nupriminline.h"
 #include "gameapi/apitext.h"
 #include "gameapi/edtools/edgra.h"
 #include "gameapi/gui/apimenu.h"
@@ -55,8 +57,6 @@
 #include "nu2api/nu3d/nugscn.h"
 #include "nu2api/nu3d/nuhspecial.h"
 #include "nu2api/nu3d/numtl.h"
-#include "nu2api/nu3d/nuprimcs.h"
-#include "nu2api/nu3d/nuprim.h"
 #include "nu2api/nu3d/nuqfnt.h"
 #include "nu2api/nu3d/nurndr.h"
 #include "nu2api/nu3d/nutex.h"
@@ -94,11 +94,7 @@
 #include "legoapi/world/areas.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
-
-extern "C" void fun_004c9a30(void) {
-}
 
 extern "C" char *lsw_memcard_objname;
 extern "C" void Alt_registerStatusScreen(void);
@@ -110,45 +106,6 @@ extern "C" {
     void RegisterHelpers(void);
 
     extern "C" {
-
-        typedef struct nuprimvertex_s { // size 0x18
-            f32 x;                      // 0x00
-            f32 y;                      // 0x04
-            f32 z;                      // 0x08
-            u32 colour;                 // 0x0c
-            f32 u;                      // 0x10
-            f32 v;                      // 0x14
-        } NUPRIMVERTEX;
-    }
-
-    extern "C" {
-
-        static void NuPrim2DSetColor(i32 colour) {
-            i32 converted;
-            if (NuPrimNeedsOverbrightening != 0) {
-                converted = ((colour & 0xff) << 16) + ((colour >> 16) & 0xff) + (colour & 0xff00) + (colour & 0xff000000);
-            } else {
-                converted = ((colour & 0xfe) << 15) + ((colour >> 1) & 0x7f00) + ((colour >> 17) & 0x7f) + (colour & 0xff000000);
-            }
-            ((NUPRIMVERTEX *)NuPrimStreamBufferPointer->void_ptr)->colour = converted;
-        }
-
-        static void NuPrim2DSetUV(f32 u, f32 v) {
-            NUPRIMVERTEX *vertex = (NUPRIMVERTEX *)NuPrimStreamBufferPointer->void_ptr;
-            vertex->u = u;
-            vertex->v = v;
-        }
-
-        /* The release headers' coordinate system stack push and pop; this unit keeps its own copies. */
-        static void StartupPushCoordinateSystem(i32 system) {
-            ++NuPrimCSPos;
-            NuPrimSetCoordinateSystem(system);
-        }
-
-        static void StartupPopCoordinateSystem(void) {
-            --NuPrimCSPos;
-            NuPrimSetCoordinateSystem(NuPrimCoordSystemStack[NuPrimCSPos]);
-        }
 
         static void LoadPermBuildLegalTextureName(char *name) {
             i32 pal = NuRegionGet() != 2;
@@ -611,16 +568,16 @@ extern "C" {
                         }
                         half = (1.0f - 1.3333334f / aspect) * 0.5f;
                         NuRndrClear(0xb00, 0, 1.0f);
-                        StartupPushCoordinateSystem(2);
+                        NuPrimPushCoordinateSystem(2);
                         NuPrim2DBegin(0x10, 7, legal_mtl);
-                        NuPrim2DSetColor(((i32)(alpha * 255.0) << 24) | 0x808080);
-                        NuPrim2DSetUV(0.0f, 0.0f);
+                        NuPrimSetColour(((i32)(alpha * 255.0) << 24) | 0x808080);
+                        NuPrimSetVertexUV(0.0f, 0.0f);
                         NuPrim2DAddXYZ(half + 0.0f, 0.0f, 0.0f);
-                        NuPrim2DSetColor(((i32)(alpha * 255.0) << 24) | 0x808080);
-                        NuPrim2DSetUV(1.0f, 1.0f);
+                        NuPrimSetColour(((i32)(alpha * 255.0) << 24) | 0x808080);
+                        NuPrimSetVertexUV(1.0f, 1.0f);
                         NuPrim2DAddXYZ(1.0f - half, 1.0f, 0.0f);
                         NuPrim2DEnd();
-                        StartupPopCoordinateSystem();
+                        NuPrimPopCoordinateSystem();
                     }
 
                     alpha = LoadPermFadeAlpha(intro_timer, 3.0f);

@@ -29,12 +29,6 @@
 struct NuDynamicLight;
 struct PC_TEXTURE_RESOURCE;
 
-typedef struct NUANGVEC { // size 0xc
-    NUANG x;              // 0x0
-    NUANG y;              // 0x4
-    NUANG z;              // 0x8
-} NUANGVEC;
-
 typedef struct nurnd_vertex2d_s { // size 0x1c
     f32 x;                        // 0x00
     f32 y;                        // 0x04
@@ -353,7 +347,6 @@ extern "C" {
 
     typedef struct NU_POST_BLOOM_PARAMETERS NU_POST_BLOOM_PARAMETERS;
 
-    i16 RenderPostASin(f32);
     void DrawAlphaGrid(i32, i32, NU_POST_BLOOM_PARAMETERS *);
 
     void NuTexAnimSetSignals(u32 signals);
@@ -1116,8 +1109,6 @@ typedef struct nurndrlibscene_s { // size 0x218
 #ifdef __cplusplus
 extern "C" {
 #endif
-    extern PC_GLOBAL_LIGHTING_STATE PCGlobalLightingState;
-
     /* Everything the display list code keeps between calls: the scenes, the material queues and stream, the 2D list,
      * the sorted priorities, the captured frames and the effect items. */
     typedef struct nudisplaylistmanager_s {             // size 0x5f4
@@ -1439,12 +1430,6 @@ extern "C" {
     void NuRndrScreenGrabTileInit(SCREENGRAB_TILE_PARAMS *params, i32 tiles, f32 b, f32 a, f32 c);
     void NuRndrScreenGrabTileDeInit(SCREENGRAB_TILE_PARAMS *params);
     i32 NuRndrSetViewMtx(NUMTX *view_projection, NUMTX *viewport_clip, NUMTX *scissor_clip);
-    /* An empty hook the callers pass their arguments to; C callers see it unprototyped. */
-#ifdef __cplusplus
-    void PCSpecialEmptyHandler(...);
-#else
-void PCSpecialEmptyHandler();
-#endif
 #ifdef __cplusplus
 }
 #endif

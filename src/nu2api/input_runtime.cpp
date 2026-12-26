@@ -1,3 +1,4 @@
+#include "nu2api/numath/nuinline.h"
 #include "gameapi/edtools/edui.h"
 #include "legoapi/startup_dats.h"
 #include "legogame/pcbatman.h"
@@ -25,16 +26,6 @@
 #include <string.h>
 #include "nu2api/nucore/nuvuvec.h"
 
-extern "C" void fun_006d3070(void) {
-}
-
-extern "C" void fun_006d3080(void) {
-}
-
-extern "C" void EdLevelAllNuError(void) {
-}
-
-SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" {
@@ -91,6 +82,7 @@ extern "C" i32 PcConfigureInputGraphicsCaps() {
             PCDeviceHardwareVertexProcessingPC = PC_SHADER_MODEL_1_1;
             if (PCDeviceBackend.GetDeviceId() == 0x2572 || PCDeviceBackend.GetDeviceId() == 0x3582 ||
                 PCDeviceBackend.GetDeviceId() == 0x2562 || PCDeviceBackend.GetDeviceId() == 0x3577) {
+                NuWarning(__FUNCTION__);
                 PcIntelShaderFallback = 1;
             }
         }
@@ -134,6 +126,7 @@ extern "C" i32 PcConfigureInputGraphicsCaps() {
             break;
     }
     if (!original_class) {
+        NuError(__FUNCTION__);
         switch (NuLanguageGet()) {
             case NULANGUAGE_FRENCH:
                 PCGraphicsFatalDiagnostic(&PCNativeWarningDebugState,
@@ -177,6 +170,7 @@ extern "C" i32 PcConfigureInputGraphicsCaps() {
 }
 
 extern "C" i32 NuKeyboardPlatformStartup(void) {
+    NuDebugMsg(__FUNCTION__);
     PcConfigureInputGraphicsCaps();
     NuKeyboardCreateWindowState(PCInputInstance, PCInputWindow);
     SetCursor(NULL);

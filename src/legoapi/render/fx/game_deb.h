@@ -52,6 +52,8 @@ extern "C" {
         i32 specular_intensity_present;       // 0x74
     } PC_GLOBAL_LIGHTING_STATE;
 
+    extern PC_GLOBAL_LIGHTING_STATE PCGlobalLightingState;
+
     void DebrisDraw(i32, i32);
     extern i32 g_renderingDebris;
     extern i32 DebrisSuspendDrawObjectSwitch;

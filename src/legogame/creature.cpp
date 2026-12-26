@@ -1,4 +1,5 @@
 #include <new>
+#include "nu2api/numath/nuinline.h"
 #include "gameapi/ai/aisys/aipath.h"
 #include "gameapi/ai/aisys/aiscript_types.h"
 #include "gameapi/ai/aisys/aisys.h"
@@ -144,103 +145,7 @@ extern "C" i32 GameKeepMergeAction;
 i16 id_YODA = -1;
 i16 id_YODAGHOST = -1;
 
-static __inline f32 PlayersFabs(f32 value) {
-    u32 bits = *(u32 *)&value & 0x7fffffff;
-    return *(f32 *)&bits;
-}
-
-static void CreatureMtxSetRotationXY(NUMTX *matrix, NUANG x, NUANG y) {
-    NUANGVEC angles;
-    angles.x = x;
-    angles.y = y;
-    NuMtxSetRotationXYVU0(matrix, &angles);
-}
-
-static void CreatureVuVecCopy(NUVEC4 *destination, const NUVEC4 *source) {
-    destination->x = source->x;
-    destination->y = source->y;
-    destination->z = source->z;
-    destination->w = source->w;
-}
-
-SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
-
-static void GameDrawMtxCopy(NUMTX *destination, const NUMTX *source) {
-    CreatureVuVecCopy(&destination->rows[0], &source->rows[0]);
-    CreatureVuVecCopy(&destination->rows[1], &source->rows[1]);
-    CreatureVuVecCopy(&destination->rows[2], &source->rows[2]);
-    CreatureVuVecCopy(&destination->rows[3], &source->rows[3]);
-}
-
-static void GameDrawMtxSetYRotation(NUMTX *matrix, NUANG angle) {
-    f32 cosine = NuTrigTable[((angle + 0x4000) >> 1) & 0x7fff];
-    f32 sine = NuTrigTable[(angle >> 1) & 0x7fff];
-    matrix->m00 = cosine;
-    matrix->m01 = 0.0f;
-    matrix->m02 = -sine;
-    matrix->m03 = 0.0f;
-    CreatureVuVecCopy(&matrix->rows[1], &ANI3_EVAL_IDENTITY_MATRIX.rows[1]);
-    matrix->m20 = sine;
-    matrix->m21 = 0.0f;
-    matrix->m22 = cosine;
-    matrix->m23 = 0.0f;
-    CreatureVuVecCopy(&matrix->rows[3], &ANI3_EVAL_IDENTITY_MATRIX.rows[3]);
-}
-
-static void GameDrawMtxRotateX(NUMTX *matrix, NUANG angle) {
-    f32 cosine = NuTrigTable[((angle + 0x4000) >> 1) & 0x7fff];
-    f32 sine = NuTrigTable[(angle >> 1) & 0x7fff];
-    f32 m01 = matrix->m01;
-    f32 m11 = matrix->m11;
-    f32 m21 = matrix->m21;
-    f32 m31 = matrix->m31;
-
-    matrix->m01 = (m01 * cosine) - (matrix->m02 * sine);
-    matrix->m02 = (m01 * sine) + (matrix->m02 * cosine);
-    matrix->m11 = (m11 * cosine) - (matrix->m12 * sine);
-    matrix->m12 = (m11 * sine) + (matrix->m12 * cosine);
-    matrix->m21 = (m21 * cosine) - (matrix->m22 * sine);
-    matrix->m22 = (m21 * sine) + (matrix->m22 * cosine);
-    matrix->m31 = (m31 * cosine) - (matrix->m32 * sine);
-    matrix->m32 = (m31 * sine) + (matrix->m32 * cosine);
-}
-
-static void GameDrawMtxRotateY(NUMTX *matrix, NUANG angle) {
-    f32 cosine = NuTrigTable[((angle + 0x4000) >> 1) & 0x7fff];
-    f32 sine = NuTrigTable[(angle >> 1) & 0x7fff];
-    f32 m00 = matrix->m00;
-    f32 m10 = matrix->m10;
-    f32 m20 = matrix->m20;
-    f32 m30 = matrix->m30;
-
-    matrix->m00 = m00 * cosine + matrix->m02 * sine;
-    matrix->m02 = matrix->m02 * cosine - m00 * sine;
-    matrix->m10 = m10 * cosine + matrix->m12 * sine;
-    matrix->m12 = matrix->m12 * cosine - m10 * sine;
-    matrix->m20 = m20 * cosine + matrix->m22 * sine;
-    matrix->m22 = matrix->m22 * cosine - m20 * sine;
-    matrix->m30 = m30 * cosine + matrix->m32 * sine;
-    matrix->m32 = matrix->m32 * cosine - m30 * sine;
-}
-
-static void GameDrawMtxRotateZ(NUMTX *matrix, NUANG angle) {
-    f32 cosine = NuTrigTable[((angle + 0x4000) >> 1) & 0x7fff];
-    f32 sine = NuTrigTable[(angle >> 1) & 0x7fff];
-    f32 m00 = matrix->m00;
-    f32 m10 = matrix->m10;
-    f32 m20 = matrix->m20;
-    f32 m30 = matrix->m30;
-
-    matrix->m00 = (m00 * cosine) - (matrix->m01 * sine);
-    matrix->m01 = (m00 * sine) + (matrix->m01 * cosine);
-    matrix->m10 = (m10 * cosine) - (matrix->m11 * sine);
-    matrix->m11 = (m10 * sine) + (matrix->m11 * cosine);
-    matrix->m20 = (m20 * cosine) - (matrix->m21 * sine);
-    matrix->m21 = (m20 * sine) + (matrix->m21 * cosine);
-    matrix->m30 = (m30 * cosine) - (matrix->m31 * sine);
-    matrix->m31 = (m30 * sine) + (matrix->m31 * cosine);
-}
 
 void FixUpCharacters(CHARFIXUP *fixup) {
     i32 i;
@@ -1123,7 +1028,7 @@ void MovePlayer(GAMEOBJECT *object) {
                     input.z = (f32)(z * (f64)0.007843138f);
                     angle = NuAtan2D(input.x, input.z);
                     axis.x = axis.y = 0.0f;
-                    axis.z = PlayersFabs(input.x) > PlayersFabs(input.z) ? PlayersFabs(input.x) : PlayersFabs(input.z);
+                    axis.z = NuFabs(input.x) > NuFabs(input.z) ? NuFabs(input.x) : NuFabs(input.z);
                     NuVecRotateY(&input, &axis, angle);
                     magnitude = NuFsqrt(input.x * input.x + input.z * input.z);
                     index = -1;
@@ -2419,7 +2324,7 @@ extern "C" void ParaphernaliaCommunicate(GAMEOBJECT *object, i32 reflection) {
         scaling.z = object->player.communicate_blend * object->origin_scale;
         scaling.x = scaling.y = scaling.z;
         NuMtxSetScale(&matrix, &scaling);
-        GameDrawMtxRotateY(&matrix, object->movement_angle + 0x8000);
+        NuMtxRotateYInline(&matrix, object->movement_angle + 0x8000);
         matrix.m30 = object->player.locator_matrices[locator].m30;
         matrix.m31 = object->player.locator_matrices[locator].m31;
         matrix.m32 = object->player.locator_matrices[locator].m32;
@@ -3045,7 +2950,7 @@ i32 Player_HasPurpleForce(GAMEOBJECT *object) {
 }
 
 static void GameDrawMtxSetIdentity(NUMTX *matrix) {
-    GameDrawMtxCopy(matrix, &ANI3_EVAL_IDENTITY_MATRIX);
+    NuMtxCopyInline(matrix, &ANI3_EVAL_IDENTITY_MATRIX);
 }
 
 void ResetPlayerMoves(GAMEOBJECT *object) {
@@ -3884,42 +3789,42 @@ i32 DrawGameObjectsProcess(void) {
         NuMtxSetScale(&matrix, &scale);
         switch ((u8)object->movement_mode) {
             case 0:
-                GameDrawMtxSetYRotation(&orientation, 0x8000);
+                NuMtxSetRotationYInline(&orientation, 0x8000);
                 if (object->pitch_angle != 0) {
-                    GameDrawMtxRotateX(&orientation, object->pitch_angle);
+                    NuMtxRotateXInline(&orientation, object->pitch_angle);
                 }
                 angle = object->movement_angle;
                 if (angle != 0) {
-                    GameDrawMtxRotateY(&orientation, angle);
+                    NuMtxRotateYInline(&orientation, angle);
                 }
                 if (object->roll_angle != 0) {
-                    GameDrawMtxRotateZ(&orientation, object->roll_angle);
+                    NuMtxRotateZInline(&orientation, object->roll_angle);
                 }
                 NuMtxMulVU0(&matrix, &matrix, &orientation);
                 NuMtxTranslate(&matrix, &position);
                 break;
             case 1:
-                GameDrawMtxSetYRotation(&orientation, object->movement_angle + 0x8000);
+                NuMtxSetRotationYInline(&orientation, object->movement_angle + 0x8000);
                 if (object->pitch_angle != 0) {
-                    GameDrawMtxRotateX(&orientation, object->pitch_angle);
+                    NuMtxRotateXInline(&orientation, object->pitch_angle);
                 }
                 if (object->roll_angle != 0) {
-                    GameDrawMtxRotateZ(&orientation, object->roll_angle);
+                    NuMtxRotateZInline(&orientation, object->roll_angle);
                 }
                 NuMtxMulVU0(&matrix, &matrix, &orientation);
                 NuMtxTranslate(&matrix, &position);
                 break;
             case 3:
-                GameDrawMtxSetYRotation(&orientation, 0x8000);
+                NuMtxSetRotationYInline(&orientation, 0x8000);
                 if (object->roll_angle != 0) {
-                    GameDrawMtxRotateZ(&orientation, object->roll_angle);
+                    NuMtxRotateZInline(&orientation, object->roll_angle);
                 }
                 if (object->pitch_angle != 0) {
-                    GameDrawMtxRotateX(&orientation, object->pitch_angle);
+                    NuMtxRotateXInline(&orientation, object->pitch_angle);
                 }
                 angle = object->movement_angle;
                 if (angle != 0) {
-                    GameDrawMtxRotateY(&orientation, angle);
+                    NuMtxRotateYInline(&orientation, angle);
                 }
                 NuMtxMulVU0(&matrix, &matrix, &orientation);
                 NuMtxTranslate(&matrix, &position);
@@ -3937,12 +3842,12 @@ i32 DrawGameObjectsProcess(void) {
                 break;
             default:
             case 2:
-                GameDrawMtxSetYRotation(&orientation, object->movement_angle + 0x8000);
+                NuMtxSetRotationYInline(&orientation, object->movement_angle + 0x8000);
                 if (object->roll_angle != 0) {
-                    GameDrawMtxRotateZ(&orientation, object->roll_angle);
+                    NuMtxRotateZInline(&orientation, object->roll_angle);
                 }
                 if (object->pitch_angle != 0) {
-                    GameDrawMtxRotateX(&orientation, object->pitch_angle);
+                    NuMtxRotateXInline(&orientation, object->pitch_angle);
                 }
                 NuMtxMulVU0(&matrix, &matrix, &orientation);
                 NuMtxTranslate(&matrix, &position);
@@ -3997,12 +3902,12 @@ i32 DrawGameObjectsProcess(void) {
         if (object->dead == 0 && (f64)object->floor_height != 2000000.0 && (object->flags_1f8 & 0x40) != 0 &&
             object->character_data->game_character->shadow_locators == 0) {
             GameDrawMtxSetIdentity(&shadow);
-            GameDrawMtxRotateY(&shadow, object->movement_angle + 0x8000);
+            NuMtxRotateYInline(&shadow, object->movement_angle + 0x8000);
             if (object->shadow_roll != 0) {
-                GameDrawMtxRotateZ(&shadow, object->shadow_roll);
+                NuMtxRotateZInline(&shadow, object->shadow_roll);
             }
             if (object->shadow_pitch != 0) {
-                GameDrawMtxRotateX(&shadow, object->shadow_pitch);
+                NuMtxRotateXInline(&shadow, object->shadow_pitch);
             }
             shadow.m30 = object->position.x;
             object->flags_ef0 |= 0x20000;
@@ -4377,7 +4282,7 @@ static void DrawParaphernalia(GAMEOBJECT *object) {
         if (passenger_locator != -1 && object->character_model->points_of_interest[passenger_locator] != NULL) {
             matrix = object->player.locator_matrices[passenger_locator];
         } else {
-            CreatureMtxSetRotationXY(&matrix, -0x4000, object->movement_angle);
+            NuMtxSetRotationXYInline(&matrix, -0x4000, object->movement_angle);
             matrix.m30 = object->position.x + NuTrigTable[object->movement_angle >> 1] * object->bounds_radius * 1.75;
             matrix.m31 = object->collision_min.y + (object->collision_max.y - object->collision_min.y) * 0.6000000238418579;
             matrix.m32 = object->position.z + NuTrigTable[((object->movement_angle + 0x4000) >> 1) & 0x7fff] * object->bounds_radius * 1.75;

@@ -10,6 +10,8 @@ extern "C" {
 #endif
     GRAPHICS_RENDER_TEXTURE *PCGraphicsCreateColourTarget(i32, i32);
     GRAPHICS_RENDER_TEXTURE *PCGraphicsCreateColourTargetFormat(i32, i32, i32);
+    GRAPHICS_RENDER_TEXTURE *PCGraphicsCreateColourTargetSize(i32, i32, i32);
+    GRAPHICS_RENDER_TEXTURE *PCGraphicsRenderTextureFromId(i32);
     void PCGraphicsInitRenderTexturePool(VARIPTR *buffer, VARIPTR end);
     void NuRndrGeometryBuffersInit(void);
     void NuRndrBufferDescriptorsInit(VARIPTR *, VARIPTR);

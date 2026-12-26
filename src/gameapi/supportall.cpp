@@ -1,8 +1,11 @@
 #include <new>
+#include "nu2api/numath/nuinline.h"
+#include "gamelib/util/Refpack.h"
+#include "legoapi/misc/supportall.h"
+#include "editor/edmembuffer.h"
 #include "MechInputTouch/MechInputTouch_types.h"
 #include "gameapi/edpart.h"
 #include "gameapi/edtools/edui.h"
-#include "gamelib/util/Refpack.h"
 #include "globals.h"
 #include "legoapi/items/objects/basething.h"
 #include "legoapi/legoapi_types.h"
@@ -11,23 +14,45 @@
 #include <string.h>
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_SET()
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 /* ThingManager's unit. */
 
-extern "C" void fun_00633390(void) {
+SAGA_DEFINE_VUVEC_CONSTANTS()
+
+/* theMemoryManager's 32-byte size-class pools.
+ * A freed block is pushed on its class list; allocation pops it, or carves a
+ * fresh 16-byte-aligned block from the permanent buffer. */
+
+/* Set to report linear allocations the arena could not satisfy. */
+i32 MemoryManagerTraceFailures = 0;
+
+void *memorymanager_s::AllocPool(u32 size, i32 clear) {
+    i32 size_class = static_cast<i32>(size - 1) / 32;
+    void *item = free_lists[size_class];
+    if (item == NULL) {
+        u32 block = (size_class + 1) << 5;
+        void *fresh = NULL;
+        if (block < *end_anchor - *start_anchor) {
+            *start_anchor = (*start_anchor + 15) & ~15;
+            fresh = reinterpret_cast<void *>(*start_anchor);
+            *start_anchor += block;
+            memset(fresh, 0, block);
+            allocated_bytes += block;
+            this->size -= block;
+            last_end = *start_anchor;
+        }
+        return fresh;
+    }
+    free_lists[size_class] = *static_cast<void **>(item);
+    if (clear != 0) {
+        memset(item, 0, size);
+    }
+    return item;
 }
 
-extern "C" void SupportallNuError(void) {
-}
-
-memorymanager_s::memorymanager_s() : start_anchor(NULL), end_anchor(NULL), allocated_bytes(0), size(0) {
-}
-
-/* A set flag bit switches the action off. */
-i32 BaseThing::IsActionEnabled(i32 action) {
-    return (flags & (1 << action)) == 0;
+void memorymanager_s::FreePool(void *memory, u32 size) {
+    i32 size_class = static_cast<i32>(size - 1) / 32;
+    *static_cast<void **>(memory) = free_lists[size_class];
+    free_lists[size_class] = memory;
 }
 
 BaseThing::BaseThing() {
@@ -65,7 +90,8 @@ extern "C" {
 
 /* Editor "Timings" menu: per-pass time bars, globally or per thing. */
 static eduimenu_s *edTimingMenu = NULL;
-extern "C" u8 dat_0291325c[0x14] = {0};
+/* Not used by any code. */
+MemoryBuffer dat_0291325c;
 extern "C" {
     MEMORYMANAGER theMemoryManager;
 }
@@ -96,6 +122,8 @@ ThingManager::ThingManager(i32 max_things) {
 BaseThing *ThingManager::AddThing(BaseThing *thing) {
     if (thing != NULL && count < max_things) {
         things[count++] = thing;
+    } else {
+        NuError(__FUNCTION__);
     }
     count += pending;
     pending = 0;
@@ -109,6 +137,8 @@ BaseThing *ThingManager::AddThingAfterThis(BaseThing *thing) {
         i32 index = count + pending;
         if (index < max_things) {
             things[index] = thing;
+        } else {
+            NuWarning(__FUNCTION__);
         }
         return thing;
     }
@@ -140,7 +170,7 @@ void ThingManager::RemoveTemporaryThings() {
 i32 ThingManager::RemoveDependanciesThings(ThingRemoveData *data) {
     i32 removed = 1;
     for (i32 i = 0; i < count; i++) {
-        if (things[i] != NULL && ((~(things[i]->flags >> (THING_SKIP_REMOVE_DEPENDANCIES)) & 1) != 0)) {
+        if (things[i] != NULL && things[i]->IsActionEnabled(THING_SKIP_REMOVE_DEPENDANCIES)) {
             removed &= things[i]->RemoveDependancies(data);
         }
     }
@@ -149,7 +179,7 @@ i32 ThingManager::RemoveDependanciesThings(ThingRemoveData *data) {
 
 void ThingManager::ResetThings(ThingResetData *data) {
     for (i32 i = 0; i < count; i++) {
-        if (things[i] != NULL && ((~(things[i]->flags >> (THING_SKIP_RESET)) & 1) != 0)) {
+        if (things[i] != NULL && things[i]->IsActionEnabled(THING_SKIP_RESET)) {
             if (things[i]->profiling != 0) {
                 _NuTimeBarSlotBegin(timebar, 4, "Res");
             }
@@ -163,7 +193,7 @@ void ThingManager::ResetThings(ThingResetData *data) {
 
 void ThingManager::EnterLevelThings(ThingLevelData *data) {
     for (i32 i = 0; i < count; i++) {
-        if (things[i] != NULL && ((~(things[i]->flags >> (THING_SKIP_ENTER_LEVEL)) & 1) != 0)) {
+        if (things[i] != NULL && things[i]->IsActionEnabled(THING_SKIP_ENTER_LEVEL)) {
             things[i]->EnterLevel(data);
         }
     }
@@ -171,7 +201,7 @@ void ThingManager::EnterLevelThings(ThingLevelData *data) {
 
 void ThingManager::ExitLevelThings(ThingLevelData *data) {
     for (i32 i = 0; i < count; i++) {
-        if (things[i] != NULL && ((~(things[i]->flags >> (THING_SKIP_EXIT_LEVEL)) & 1) != 0)) {
+        if (things[i] != NULL && things[i]->IsActionEnabled(THING_SKIP_EXIT_LEVEL)) {
             things[i]->ExitLevel(data);
         }
     }
@@ -181,7 +211,7 @@ void ThingManager::ExitLevelThings(ThingLevelData *data) {
 void ThingManager::ProcessThings(ThingProcessData *data) {
     i32 i;
     for (i = 0; i < count; i++) {
-        if (things[i] != NULL && ((~(things[i]->flags >> (THING_SKIP_PROCESS_EVEN_WHEN_PAUSED)) & 1) != 0)) {
+        if (things[i] != NULL && things[i]->IsActionEnabled(THING_SKIP_PROCESS_EVEN_WHEN_PAUSED)) {
             if (things[i]->profiling != 0) {
                 _NuTimeBarSlotBegin(timebar, 0, "PROC");
             }
@@ -193,7 +223,7 @@ void ThingManager::ProcessThings(ThingProcessData *data) {
     }
     if (data->paused != 0) {
         for (i = 0; i < count; i++) {
-            if (things[i] != NULL && ((~(things[i]->flags >> (THING_SKIP_PROCESS_ONLY_WHEN_PAUSED)) & 1) != 0)) {
+            if (things[i] != NULL && things[i]->IsActionEnabled(THING_SKIP_PROCESS_ONLY_WHEN_PAUSED)) {
                 if (things[i]->profiling != 0) {
                     _NuTimeBarSlotBegin(timebar, 0, "PROC");
                 }
@@ -205,7 +235,7 @@ void ThingManager::ProcessThings(ThingProcessData *data) {
         }
     } else {
         for (i = 0; i < count; i++) {
-            if (things[i] != NULL && ((~(things[i]->flags >> (THING_SKIP_PROCESS)) & 1) != 0)) {
+            if (things[i] != NULL && things[i]->IsActionEnabled(THING_SKIP_PROCESS)) {
                 if (things[i]->profiling != 0) {
                     _NuTimeBarSlotBegin(timebar, 0, "PROC");
                 }
@@ -220,7 +250,7 @@ void ThingManager::ProcessThings(ThingProcessData *data) {
 
 void ThingManager::RenderThings(ThingRenderData *data) {
     for (i32 i = 0; i < count; i++) {
-        if (things[i] != NULL && ((~(things[i]->flags >> (THING_SKIP_RENDER)) & 1) != 0)) {
+        if (things[i] != NULL && things[i]->IsActionEnabled(THING_SKIP_RENDER)) {
             if (things[i]->profiling != 0) {
                 _NuTimeBarSlotBegin(timebar, 1, "Rnd");
             }
@@ -234,7 +264,7 @@ void ThingManager::RenderThings(ThingRenderData *data) {
 
 void ThingManager::DisplayThings(ThingRenderData *data) {
     for (i32 i = 0; i < count; i++) {
-        if (things[i] != NULL && ((~(things[i]->flags >> (THING_SKIP_DISPLAY)) & 1) != 0)) {
+        if (things[i] != NULL && things[i]->IsActionEnabled(THING_SKIP_DISPLAY)) {
             if (things[i]->profiling != 0) {
                 _NuTimeBarSlotBegin(timebar, 3, "Dis");
             }
@@ -248,7 +278,7 @@ void ThingManager::DisplayThings(ThingRenderData *data) {
 
 void ThingManager::EffectsThings(ThingRenderData *data) {
     for (i32 i = 0; i < count; i++) {
-        if (things[i] != NULL && ((~(things[i]->flags >> (THING_SKIP_EFFECTS)) & 1) != 0)) {
+        if (things[i] != NULL && things[i]->IsActionEnabled(THING_SKIP_EFFECTS)) {
             if (things[i]->profiling != 0) {
                 _NuTimeBarSlotBegin(timebar, 5, "Fx");
             }

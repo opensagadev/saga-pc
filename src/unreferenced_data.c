@@ -48,7 +48,6 @@ i32 dat_007f6458[46] = {0};
 i32 dat_007f67e4[15] = {0};
 f32 dat_007f9148 = 1.0f;
 i32 dat_007f914c = -1;
-const char *dat_007fa290 = "bad allocation";
 i32 dat_007fabfc[2] = {35, -1};
 u32 dat_007fac28[8] = {0x01872a38, 0xc18f0933, 0x3f092173, 0x77e3afbc, 0x76191a02, 0xc9d9e45f, 0x6a95b2bb, 0x47f003c6};
 const char *dat_007facc8 = "PickupCoinB";

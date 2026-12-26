@@ -14,7 +14,6 @@ struct PC_FRAMEBUFFER;
 class NuDeferredFilterGen : public NuPostFilter { // size 0x2f8
   public:
     NuDeferredFilterGen();
-    virtual ~NuDeferredFilterGen();
     void setEnabled(bool enable);
     void AddDynamicLight(NuDynamicLight *light);
     void RemoveDynamicLight(NuDynamicLight *light);
@@ -26,7 +25,11 @@ class NuDeferredFilterGen : public NuPostFilter { // size 0x2f8
     virtual void destroyTextureResources();
     virtual void render();
     virtual void resetAll();
-    virtual bool isEnabled();
+
+    virtual bool isEnabled() {
+        return enabled && (dynamic_light_count > 0 || deferred_geometry_count > 0);
+    }
+
     i32 sample_count;                     // 0x00c
     POST_SHADER_PROGRAM *programs[6];     // 0x010
     GRAPHICS_RENDER_TEXTURE *textures[6]; // 0x028

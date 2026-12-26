@@ -6,18 +6,6 @@
 #include "gameapi/edtools/edcam.h"
 
 #ifdef __cplusplus
-struct EdDefunctList : public CSList<EdDefunctListEntry> { // size 0xc
-
-    EdDefunctList();
-    void ReviveAll(i32 flags);
-};
-
-struct EdDefunctListEntry : public CSListLink<EdDefunctListEntry> { // size 0x10
-    EdDefunctListEntry();
-    EdClass *object_class; // 0x8
-    void *object;          // 0xc
-};
-
 /* The editor's type/class registry, theRegistry. */
 struct EdRegistry { // size 0x44
     EdRegistry();

@@ -177,19 +177,7 @@ extern "C" {
     void PCSoundPlayPositionedWrapper(NUVEC *, i32, i32, i32, i32, f32, i32, f32, f32);
     extern const GUID IID_IDirectSound3DBuffer;
 #ifdef __cplusplus
-    void PCSoundAlreadyPlayingHook(...);
-    void PCSoundFailure(...);
-#ifdef __cplusplus
 }
-#endif
-#else
-#ifdef __cplusplus
-extern "C" {
-#endif
-    void PCSoundAlreadyPlayingHook(void);
-#ifdef __cplusplus
-}
-#endif
 #endif
 #ifdef __cplusplus
 extern "C" {

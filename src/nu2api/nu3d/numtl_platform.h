@@ -5,6 +5,7 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
+    void NuDisplayListDrawDebris(void *);
     void NuMtlAnimate(f32 frame_time);
 #ifdef __cplusplus
 }

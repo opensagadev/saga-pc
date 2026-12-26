@@ -1,3 +1,4 @@
+#include "nu2api/numath/nuinline.h"
 #include "gameapi/edtools/edui.h"
 #include "legoapi/items/collect/bolts.h"
 #include "nu2api/nu3d/nu3d_includes.h"
@@ -17,13 +18,6 @@ extern "C" {
     i32 PCOggCriticalSection = 0;
 }
 
-extern "C" void fun_0069a7f0(void) {
-}
-
-extern "C" void OggreaderNuError(void) {
-}
-
-SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 OggReader::OggReader(void) {
@@ -138,6 +132,7 @@ i32 OggReader::SeekTime(f32 seconds) {
     NuThreadCriticalSectionBegin(PCOggCriticalSection);
     if (cache == NULL) {
         NuThreadCriticalSectionEnd(PCOggCriticalSection);
+        NuError(__FUNCTION__);
         return -1;
     }
     ov_time_seek(&vorbis_state, seconds);
@@ -150,6 +145,7 @@ u32 OggReader::ReadCallback(void *output, u32 element_size, u32 element_count, v
     NuThreadCriticalSectionBegin(PCOggCriticalSection);
     OggReader *reader = (OggReader *)source;
     if (reader->cache == NULL || reader->cache->data == NULL) {
+        NuWarning(__FUNCTION__);
         NuThreadCriticalSectionEnd(PCOggCriticalSection);
         return 0;
     }

@@ -13,6 +13,13 @@
 #include "nu2api/nufile/nufpar.h"
 #include "nu2api/nucore/nuvuvec.h"
 
+/* Empty on PC: its print is compiled out. */
+extern "C" void MissionsConfigMissing(char *filename, ...) {
+    i32 length;
+    i32 *out = &length;
+    *out = 0;
+}
+
 SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 // Hub arrays are two-entry source views; full original capacities remain unknown.

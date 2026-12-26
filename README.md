@@ -1,7 +1,7 @@
 # saga-pc
 
 <!-- matching-badge -->
-<img src="docs/badges/fuzzy-code-match.svg" alt="fuzzy match: 100.000%" width="202" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 100.000%" width="202" height="28"> <img src="docs/badges/layout.svg" alt="layout match: 95.419%" width="202" height="28"><!-- /matching-badge --> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/saga-pc/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/saga-pc/actions/workflows/build.yml)
+<img src="docs/badges/fuzzy-code-match.svg" alt="fuzzy match: 100.000%" width="202" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 100.000%" width="202" height="28"> <img src="docs/badges/layout.svg" alt="layout match: 100.000%" width="210" height="28"><!-- /matching-badge --> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/saga-pc/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/saga-pc/actions/workflows/build.yml)
 
 <!-- mapping-badge -->
 <details>
@@ -15,12 +15,12 @@
 
 **Functions**
 
-- **14,196 of 14,196** game functions are byte-identical (100.00%)
+- **14,195 of 14,195** game functions are byte-identical (100.00%)
 - 1,611 library functions are not counted
 
 **Identified in the executable**
 
-- Code: **100.00%** (99.78% by size under real names, 433 small functions still `fun_XXXXXXXX`)
+- Code: **100.00%** (99.79% by size under real names, 416 small functions still `fun_XXXXXXXX`)
 - Data in the file: **99.99%** (99.99% byte for byte)
 - Zero-filled storage: **99.99%**
 

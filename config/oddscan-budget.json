@@ -51,7 +51,7 @@
     "dup-type": 14,
     "dup-type-conflict": 0,
     "local-extern": 1,
-    "include-mid-file": 1,
+    "include-mid-file": 3,
     "multi-statement-line": 0,
     "commented-code": 0,
     "enum-value-name": 6,

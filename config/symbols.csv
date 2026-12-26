@@ -1,6 +1,6 @@
 address,symbol,size,ctype
 0x400000,___ImageBase,,
-0x401000,_PcbatmanNuError,1,
+0x401000,legogame/pcbatman.cpp:?NuError@@YAXPBDZZ,1,
 0x401010,legogame/pcbatman.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x401030,??0VuVec@@QAE@MMMM@Z,32,
 0x401050,?GetSfxVolume@PC_WINDOW_OPTIONS@@QAEHXZ,7,
@@ -125,8 +125,8 @@ address,symbol,size,ctype
 0x408af0,_UpdateCables,3725,void __cdecl(void)
 0x409980,_DrawCables,2326,void __cdecl(void)
 0x40a2a0,_CableTargetGameObject,517,"GAMEOBJECT *__cdecl(GAMEOBJECT*,NUVEC*,f32)"
-0x40a4b0,?CameraFabs@@YAMM@Z,18,
-0x40a4d0,?CameraVuAngleDifference@@YAHHH@Z,22,
+0x40a4b0,legogame/camera.cpp:?NuFabs@@YAMM@Z,18,
+0x40a4d0,legogame/camera.cpp:?NuAngDifference@@YAHHH@Z,22,
 0x40a4f0,legogame/camera.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x40a510,?GetAspectMode@PC_WINDOW_OPTIONS@@QAEHXZ,7,i32 __thiscall(void)
 0x40a520,?GetActiveAspect@PC_DEVICE_BACKEND@@QAEMXZ,64,f32 __thiscall(void)
@@ -244,15 +244,15 @@ address,symbol,size,ctype
 0x413b10,_ChrisDogFightADraw,64,void __cdecl (WORLDINFO *)
 0x413b50,legogame/config.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x413b70,?CC_variant@@YAXPAUnufpar_s@@@Z,910,
-0x413f00,?PlayersFabs@@YAMM@Z,18,static f32 __cdecl(f32)
-0x413f20,?CreatureMtxSetRotationXY@@YAXPAUnumtx_s@@HH@Z,28,
-0x413f40,?CreatureVuVecCopy@@YAXPAUNUVEC4@@PBU1@@Z,23,
+0x413f00,legogame/creature.cpp:?NuFabs@@YAMM@Z,18,static f32 __cdecl(f32)
+0x413f20,legogame/creature.cpp:?NuMtxSetRotationXYInline@@YAXPAUnumtx_s@@HH@Z,28,
+0x413f40,legogame/creature.cpp:?NuVec4Copy@@YAXPAUNUVEC4@@PBU1@@Z,23,
 0x413f60,legogame/creature.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
-0x413f80,?GameDrawMtxCopy@@YAXPAUnumtx_s@@PBU1@@Z,95,
-0x413fe0,?GameDrawMtxSetYRotation@@YAXPAUnumtx_s@@H@Z,162,
-0x414090,?GameDrawMtxRotateX@@YAXPAUnumtx_s@@H@Z,217,
-0x414170,?GameDrawMtxRotateY@@YAXPAUnumtx_s@@H@Z,219,
-0x414250,?GameDrawMtxRotateZ@@YAXPAUnumtx_s@@H@Z,215,
+0x413f80,legogame/creature.cpp:?NuMtxCopyInline@@YAXPAUnumtx_s@@PBU1@@Z,95,
+0x413fe0,legogame/creature.cpp:?NuMtxSetRotationYInline@@YAXPAUnumtx_s@@H@Z,162,
+0x414090,legogame/creature.cpp:?NuMtxRotateXInline@@YAXPAUnumtx_s@@H@Z,217,
+0x414170,legogame/creature.cpp:?NuMtxRotateYInline@@YAXPAUnumtx_s@@H@Z,219,
+0x414250,legogame/creature.cpp:?NuMtxRotateZInline@@YAXPAUnumtx_s@@H@Z,215,
 0x414330,?GetShadowMethod@PC_WINDOW_OPTIONS@@QAEHXZ,7,
 0x414340,_FixUpCharacters,178,void __cdecl(CHARFIXUP *)
 0x414400,_ExtraCharacterFixUpAfterConfig,1174,void __cdecl(void)
@@ -1312,7 +1312,7 @@ address,symbol,size,ctype
 0x46a6d0,_GizmoSys_BoltHit,287,"i32 __cdecl(void*,WORLDINFO*,BOLT*,NUVEC*,NUVEC*,NUVEC*,f32,u8*)"
 0x46a7f0,_GizObstacle_CheckExcludeFlagsFn_LSW,69,"i32 __cdecl(GIZOBSTACLE*,GAMEOBJECT*)"
 0x46a840,_GizmoSysSetGame,40,
-0x46a870,?GizmopickupFdiv@@YAMMM@Z,54,
+0x46a870,legogame/gizmopickup.cpp:?NuFdiv@@YAMMM@Z,54,
 0x46a8b0,legogame/gizmopickup.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x46a8d0,_PowerUp_Particles,101,"void __cdecl(WORLDINFO*,NUVEC*)"
 0x46a940,_Pup_UpdatePowerUp,35,"void __cdecl (WORLDINFO *, GIZMOPICKUP *)"
@@ -1438,7 +1438,7 @@ address,symbol,size,ctype
 0x471650,_Grabber_Update,4380,void __cdecl (WORLDINFO *)
 0x472770,_HatmachineNuError,1,
 0x472780,_HatmachineFabs,18,
-0x4727a0,?NuFdiv@@YAMMM@Z,54,
+0x4727a0,legogame/hatmachine.cpp:?NuFdiv@@YAMMM@Z,54,
 0x4727e0,legogame/hatmachine.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x472800,_Hat_GetAbsTargetPos,111,"void __cdecl(HATMACHINE *, NUVEC *)"
 0x472870,_HatMachineSetModelSpecial,23,
@@ -1464,15 +1464,15 @@ address,symbol,size,ctype
 0x474070,_HatMachine_MoveCode,1618,"void __cdecl (WORLDINFO *, GAMEOBJECT *, i32)"
 0x4746d0,_HatMachine_Activate,50,
 0x474710,_HatMachine_RegisterGizmo,282,ADD_GIZMO_CONFIG_TYPE_PC * __cdecl (i32)
-0x474830,_HubNuError,1,
-0x474840,?HubFabs@@YAMM@Z,18,
-0x474860,?HubVuVecCopy@@YAXAAUNUVEC4@@ABU1@@Z,23,"void __cdecl (NUVEC4 &, const NUVEC4 &)"
-0x474880,?HubVuVecMake@@YA?AUNUVEC4@@MMMM@Z,28,"NUVEC4 __cdecl (f32, f32, f32, f32)"
-0x4748a0,?MiniKitSetRotationX@@YAXPAUnumtx_s@@H@Z,160,
-0x474940,?HubStatsTextMatrix@@YAPAUnumtx_s@@PAU1@H@Z,162,
-0x4749f0,?MiniKitRotateX@@YAXPAUnumtx_s@@H@Z,217,
-0x474ad0,?MiniKitRotateY@@YAXPAUnumtx_s@@H@Z,219,
-0x474bb0,?MiniKitRotateZ@@YAXPAUnumtx_s@@H@Z,215,
+0x474830,legogame/hub.cpp:?NuError@@YAXPBDZZ,1,
+0x474840,legogame/hub.cpp:?NuFabs@@YAMM@Z,18,
+0x474860,legogame/hub.cpp:?NuVec4Copy@@YAXPAUNUVEC4@@PBU1@@Z,23,"void __cdecl (NUVEC4 &, const NUVEC4 &)"
+0x474880,legogame/hub.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
+0x4748a0,legogame/hub.cpp:?NuMtxSetRotationXInline@@YAXPAUnumtx_s@@H@Z,160,
+0x474940,legogame/hub.cpp:?NuMtxSetRotationYInline@@YAXPAUnumtx_s@@H@Z,162,
+0x4749f0,legogame/hub.cpp:?NuMtxRotateXInline@@YAXPAUnumtx_s@@H@Z,217,
+0x474ad0,legogame/hub.cpp:?NuMtxRotateYInline@@YAXPAUnumtx_s@@H@Z,219,
+0x474bb0,legogame/hub.cpp:?NuMtxRotateZInline@@YAXPAUnumtx_s@@H@Z,215,
 0x474c90,?SetFade@FadeSystem@@QAEXM@Z,10,void __thiscall(f32)
 0x474ca0,?GetInfo@FadeSystem@@QAEPAUFADEINFO_s@@XZ,3,
 0x474cb0,?HubResolveAreaInfo@@YAXPAUhub_area_info_s@@PAUWORLDINFO_s@@@Z,127,
@@ -1556,7 +1556,7 @@ address,symbol,size,ctype
 0x47ecb0,?HubUpdateBonusMode@@YAXXZ,2344,
 0x47f5e0,_MenuUpdateSelectMode,5,
 0x47f5f0,_MenuUpdateBonusMode,5,
-0x47f600,legogame/hub.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
+0x47f600,legogame/indy_gameai.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x47f620,_IndyConnectionHelperIsType,58,"i32 __cdecl(GAMEOBJECT *, u8)"
 0x47f660,_Indy_MidSpecialMove_Default,647,"i32 __cdecl(AISYS *, AIPACKET *, APIOBJECT *)"
 0x47f8f0,_Indy_PrepareClimb,238,"i32 __cdecl(AIPACKET *, APIOBJECT *, i32)"
@@ -1657,7 +1657,7 @@ address,symbol,size,ctype
 0x00488660,_TakeOverGameObject2,197,void __cdecl (GAMEOBJECT *; GAMEOBJECT *; i32)
 0x00488730,_TakeOverGameObject,50,void __cdecl (GAMEOBJECT *; GAMEOBJECT *; i32; i32)
 0x00488770,_TakeOverCode,1810,void __cdecl (GAMEOBJECT *; i32)
-0x488e90,_LevelsNuError,1,
+0x488e90,legogame/levels.cpp:?NuError@@YAXPBDZZ,1,
 0x488ea0,legogame/levels.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x488ec0,?GetPendingType@FadeSystem@@QAE?AW4FADETYPE_VALUE@@XZ,4,FADETYPE_VALUE __thiscall(void)
 0x488ed0,?World_HasImperialPrivate@@YAHPAUapicharactermodellist_s@@@Z,133,
@@ -1802,7 +1802,7 @@ address,symbol,size,ctype
 0x491d50,?NuMainUpdateFrame@@YAXPAUWORLDINFO_s@@PAH@Z,2715,"void __cdecl (WORLDINFO *, i32 *)"
 0x4927f0,?NuMainRenderWorld@@YAXPAUWORLDINFO_s@@@Z,845,void __cdecl (WORLDINFO *)
 0x00492b40,_NuMain,4332,"i32 __cdecl (i32, char **)"
-0x493c30,?MenuFabs@@YAMM@Z,18,
+0x493c30,legogame/menu.cpp:?NuFabs@@YAMM@Z,18,
 0x493c50,legogame/menu.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x493c70,?GetAspectMode@PC_DEVICE_BACKEND@@QAEHXZ,17,
 0x493c90,_MenuSettingsString,22,
@@ -1850,7 +1850,7 @@ address,symbol,size,ctype
 0x496ca0,_MenuDrawBonusWin,146,
 0x496d40,_MenuUpdateBonusComplete,83,void __cdecl(MENU *)
 0x496da0,_MenuDrawBonusComplete,113,void __cdecl(MENU *)
-0x496e20,?MissionsFabs@@YAMM@Z,18,
+0x496e20,legogame/missions.cpp:?NuFabs@@YAMM@Z,18,
 0x496e40,legogame/missions.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x496e60,_EndMissionsMenu,65,void __cdecl(void)
 0x496eb0,?UpdateMissionIconX@@YAXPAUmission_sys_s@@H@Z,214,
@@ -2205,9 +2205,9 @@ address,symbol,size,ctype
 0x4c0d00,?ShopMtxSetRotateXYZ@@YAXPAUnumtx_s@@HHH@Z,36,
 0x4c0d30,legogame/shop.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x4c0d50,?ShopMtxCopy@@YAXPAUnumtx_s@@PBU1@@Z,95,
-0x4c0db0,?NuMtxRotateXInline@@YAXPAUnumtx_s@@H@Z,217,
-0x4c0e90,?NuMtxRotateYInline@@YAXPAUnumtx_s@@H@Z,219,
-0x4c0f70,?NuMtxRotateZInline@@YAXPAUnumtx_s@@H@Z,215,
+0x4c0db0,legogame/shop.cpp:?NuMtxRotateXInline@@YAXPAUnumtx_s@@H@Z,217,
+0x4c0e90,legogame/shop.cpp:?NuMtxRotateYInline@@YAXPAUnumtx_s@@H@Z,219,
+0x4c0f70,legogame/shop.cpp:?NuMtxRotateZInline@@YAXPAUnumtx_s@@H@Z,215,
 0x4c1050,?Shop_CharacterUnlocked@@YAHH@Z,39,i32 __cdecl(i32)
 0x4c1080,?Shop_GetInput@@YAXPAUSHOP_INPUT@@@Z,314,void __cdecl(SHOP_INPUT *)
 0x4c11c0,_LoadShelfSplines,464,
@@ -2287,11 +2287,11 @@ address,symbol,size,ctype
 0x4c9290,_Action_SpeederBeingChased,1812,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
 0x004c99b0,_SpeederChaseATATInOutMul,85,f32 __cdecl (GAMEOBJECT *)
 0x4c9a10,legogame/startup.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
-0x4c9a30,_fun_004c9a30,1,
-0x004c9a40,_NuPrim2DSetColor,108,void __cdecl (i32)
-0x4c9ab0,_NuPrim2DSetUV,22,"void __cdecl (f32, f32)"
-0x4c9ad0,_StartupPushCoordinateSystem,15,
-0x4c9ae0,_StartupPopCoordinateSystem,28,
+0x4c9a30,legogame/startup.cpp:?NuPrimCheckVertex@@YAXXZ,1,
+0x004c9a40,legogame/startup.cpp:?NuPrimSetColour@@YAXH@Z,108,void __cdecl (i32)
+0x4c9ab0,legogame/startup.cpp:?NuPrimSetVertexUV@@YAXMM@Z,22,"void __cdecl (f32, f32)"
+0x4c9ad0,legogame/startup.cpp:?NuPrimPushCoordinateSystem@@YAXH@Z,15,
+0x4c9ae0,legogame/startup.cpp:?NuPrimPopCoordinateSystem@@YAXXZ,28,
 0x4c9b00,?ClearFreeLists@memorymanager_s@@QAEXXZ,20,"void __thiscall(void)"
 0x004c9b20,_LoadPermBuildLegalTextureName,169,void (char *)
 0x004c9bd0,_LoadPermLoadLegalTexture,309,void (void)
@@ -2915,10 +2915,8 @@ address,symbol,size,ctype
 0x4ef720,_NuMemBufAlloc,65,
 0x4ef770,_NuMemFreeBuffer,24,
 0x004ef790,_NuFileError,1,void __cdecl (void)
-0x004ef790,_NuRDPIVariableError,1,void __cdecl (char *)
 0x4ef7a0,_fun_004ef7a0,1,
 0x004ef7b0,_NuFileRetry,1,void __cdecl (void)
-0x004ef7b0,_NuDatFileMissing,1,void __cdecl (char *)
 0x4ef7c0,_fun_004ef7c0,1,
 0x4ef7d0,_NuAllocManagerSetUsed,21,"void __cdecl(NUALLOC_MANAGER_BLOCK *,i32)"
 0x4ef7f0,_NuAllocManagerIsUsed,6,
@@ -4445,11 +4443,11 @@ address,symbol,size,ctype
 0x53d2d0,?GetItem@CSlot@?$TPool@U?$TData@$0ELA@@@$0CAA@@@QAEPAU?$TData@$0ELA@@@XZ,3,
 0x53d2e0,?AddReference@CSlot@?$TPool@U?$TData@$0ELA@@@$0CAA@@@QAEXXZ,8,
 0x53d2f0,?GetBytes@?$TData@$0ELA@@@QAEPAEXZ,3,
-0x53d300,?Read8@NETMESSAGE@@QAEXAAE@Z,39,void __thiscall NETMESSAGE::Read8(u8 &)
-0x53d330,?ReadI8@NETMESSAGE@@QAEXAAC@Z,39,
-0x53d360,?ReadI16@NETMESSAGE@@QAEXAAF@Z,55,
-0x53d3a0,?Write8@NETMESSAGE@@QAEXABE@Z,39,void __thiscall NETMESSAGE::Write8(const u8 &)
-0x53d3d0,?Write16@NETMESSAGE@@QAEXABG@Z,59,void __thiscall NETMESSAGE::Write16(const u16 &)
+0x53d300,??$ReadCopy@E@NETMESSAGE@@QAEXAAE@Z,39,
+0x53d330,??$ReadCopy@_N@NETMESSAGE@@QAEXAA_N@Z,39,
+0x53d360,??$ReadCopy@G@NETMESSAGE@@QAEXAAG@Z,55,
+0x53d3a0,??$Write@E@NETMESSAGE@@QAEXABE@Z,39,
+0x53d3d0,??$Write@G@NETMESSAGE@@QAEXABG@Z,59,
 0x53d410,?Begin@?$TPool@U?$TData@$0ELA@@@$0CAA@@@QAEPAUCSlot@1@XZ,3,
 0x53d420,?End@?$TPool@U?$TData@$0ELA@@@$0CAA@@@QAEPAUCSlot@1@XZ,7,
 0x53d430,?IsAllocated@CSlot@?$TPool@U?$TData@$0ELA@@@$0CAA@@@QBEHXZ,13,
@@ -5141,7 +5139,7 @@ address,symbol,size,ctype
 0x55f2c0,_Player_HasDoubleBoltDamage_FromBolt,82,i32 __cdecl(BOLT*)
 0x0055f320,_Player_HasDoubleWeaponDamage,49,i32 __cdecl (GAMEOBJECT *)
 0x55f360,_CanWearHatsInFreePlay,71,i32 __cdecl(i32)
-0x55f3b0,_WorldinfoNuError,1,
+0x55f3b0,legoapi/worldinfo.cpp:?NuError@@YAXPBDZZ,1,
 0x55f3c0,legoapi/worldinfo.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x55f3e0,?SetEnabled@PC_SPECIAL_SHADOW_LIGHT@@QAEXH@Z,73,void __thiscall PC_SPECIAL_SHADOW_LIGHT::SetEnabled(i32)
 0x0055f430,_WorldInfo_InitOnce,21,void __cdecl (void)
@@ -5608,8 +5606,7 @@ address,symbol,size,ctype
 0x578810,_NetPlay_Pack8x4,36,
 0x578840,_NetPlay_Unpack16x2,24,
 0x578860,_NetPlay_Unpack8x4,47,
-0x578890,_LevelsConfigDiagnostic,1,void __cdecl (char *)
-0x578890,_LevelObjectsArenaDiagnostic,1,void __cdecl (i32)
+0x578890,_LevelsConfigDiagnostic,1,void __cdecl (...)
 0x5788a0,_fun_005788a0,1,
 0x5788b0,legoapi/levels.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x005788d0,_Level_RegisterGameConfigKeywords,20,"void __cdecl (NUFPCOMJMP *, NUFPCOMJMP *)"
@@ -5785,7 +5782,7 @@ address,symbol,size,ctype
 0x57f6a0,?BoltsMtxSetRotationXY@@YAXPAUnumtx_s@@HH@Z,28,
 0x57f6c0,?BoltsVuVecCopy@@YAXPAUNUVEC4@@PBU1@@Z,23,
 0x57f6e0,legoapi/bolts.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
-0x57f700,_NuMtxSetRotationYInline,162,"static void(NUMTX *, NUANG)"
+0x57f700,legoapi/bolts.cpp:_NuMtxSetRotationYInline,162,"static void(NUMTX *, NUANG)"
 0x57f7b0,_BoltDrawRotateXPrivate,217,"NUMTX *(NUMTX *, i32) [private native EAX matrix; ECX angle; returns EAX]"
 0x57f890,_BoltDrawRotateZPrivate,215,"NUMTX *(NUMTX *, i32) [private native EAX matrix; ECX angle; returns EAX]"
 0x57f970,_Bolts_Reset,45,
@@ -5837,10 +5834,10 @@ address,symbol,size,ctype
 0x580a10,_Bolt_HitParts,492,"PART *__cdecl (BOLT *,NUVEC *,NUVEC *,NUVEC *,f32,i32)"
 0x00580c00,_Bolt_Debris_Default,149,"void __cdecl (BOLT *, NUVEC *, i32, NUVEC *, i32)"
 0x580ca0,_BoltSys_Init,161,void __cdecl(BOLTSYS*)
-0x580d50,?Write32@NETMESSAGE@@QAEXABH@Z,59,void __thiscall NETMESSAGE::Write32(const i32 &)
-0x580d90,?Read16@NETMESSAGE@@QAEXAAF@Z,55,void __thiscall NETMESSAGE::Read16(i16 &)
-0x580dd0,?Read32@NETMESSAGE@@QAEXAAH@Z,55,
-0x580e10,?Read16@NETMESSAGE@@QAEXAAG@Z,55,void __thiscall NETMESSAGE::Read16(u16 &)
+0x580d50,??$Write@H@NETMESSAGE@@QAEXABH@Z,59,
+0x580d90,??$Read@G@NETMESSAGE@@QAEXAAG@Z,55,
+0x580dd0,??$Read@H@NETMESSAGE@@QAEXAAH@Z,55,
+0x580e10,??$Read@F@NETMESSAGE@@QAEXAAF@Z,55,
 0x580e50,?Write@NETMESSAGE@@QAEXPBXHH@Z,120,
 0x580ed0,?Read@NETMESSAGE@@QAEXPAXHH@Z,117,
 0x580f50,?Bolt_HitPlatPrivate@@YAHPAUbolt_s@@PAE@Z,445,
@@ -6207,7 +6204,6 @@ address,symbol,size,ctype
 0x5912e0,_GizBuildIts_LateUpdate,3683,"void __cdecl(void *,void *,f32)"
 0x592150,_GizBuildIts_RegisterGizmo,298,ADDGIZMOTYPE * __cdecl(i32)
 0x592280,_BuildIt_MoveCode,825,
-0x5925c0,_Customiser_Dump,1,void __cdecl(void)
 0x5925c0,_CustomiserLoadTrace,1,void __cdecl (char *)
 0x5925d0,legoapi/customiser.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x5925f0,?Customiser_ResourceAvailable@@YAHPAUcustomiser_config_s@@HH@Z,101,
@@ -6245,13 +6241,13 @@ address,symbol,size,ctype
 0x594b20,_CollectAllCharacters,71,
 0x594b70,_Collection_GetIDList,185,"i32 __cdecl(COLLECTION_BUILD*,u32,u32,i16*,i32*,i32*,i32)"
 0x00594c30,_Collection_Draw,1198,"void(COLLECTION_BUILD *,f32,f32,f32,APICHARACTERMODELLIST *,f32,i32)"
-0x5950e0,_fun_005950e0,1,
-0x5950f0,legoapi/lighting.cpp:?MtxLookAtD3D@@YAXPAUnumtx_s@@PAUnuvec_s@@11@Z,21,
-0x595110,_ZeroLightSetupPrivate,183,
-0x5951d0,_LightingSetAmbientLight,36,
+0x5950e0,legoapi/lighting.cpp:?NuError@@YAXPBDZZ,1,
+0x5950f0,legoapi/lighting.cpp:?NuMtxLookAtD3DInline@@YAXPAUnumtx_s@@PAUnuvec_s@@11@Z,21,
+0x595110,legoapi/lighting.cpp:?NuSetDirectionalLights@@YAXPAUnuvec_s@@00000@Z,183,
+0x5951d0,legoapi/lighting.cpp:?NuSetAmbientLight@@YAHPAUnuvec_s@@@Z,36,
 0x595200,legoapi/lighting.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
-0x595220,legoapi/lighting.cpp:?Vec4NormaliseXYZ@@YAXAAUNUVEC4@@0@Z,18,
-0x595240,?GetXYZ@VuVec@@QAEPAUnuvec_s@@XZ,3,
+0x595220,legoapi/lighting.cpp:?NuVec4NormaliseXYZ@@YAXAAUNUVEC4@@0@Z,18,
+0x595240,??0VuVec@@QAE@XZ,3,
 0x595250,?SetXYZW@VuVec@@QAEXMMMM@Z,30,
 0x595270,?NormaliseXYZ@VuVec@@QAEXXZ,22,
 0x595290,?SetPoint@VuVec@@QAEAAU1@ABUnuvec_s@@@Z,46,
@@ -7190,46 +7186,46 @@ address,symbol,size,ctype
 0x5c1260,_NuVec4MtxTransformHVU0,5,
 0x5c1270,_NuExpf,18,
 0x5c1290,_NuExpf2,18,
-0x5c12b0,?Nu3dIncludesChecksumEqual@@YAHPBE0@Z,36,
-0x005c12e0,_AnimationDiagnosticNoOp,1,
-0x005c12f0,_PCAnimationLoadFailureNoOp,1,void __cdecl (char *)
-0x005c1300,_PCSpecialEmptyHandler,1,"void __cdecl (const char *, ...)"
-0x5c1310,nu2api/nu3d_includes.cpp:?MtxLookAtD3D@@YAXPAUnumtx_s@@PAUnuvec_s@@11@Z,21,
-0x5c1330,?Nu3dIncludesMtxGetPerspective@@YAXPAUnumtx_s@@PAM111@Z,26,
-0x5c1350,_NuRndrIsScreenGrabbing,6,
-0x5c1360,?Nu3dIncludesFabs@@YAMM@Z,18,
-0x5c1380,_NuFdiv,54,"f32 __cdecl(f32,f32)"
-0x5c13c0,_RenderPostASin,320,i16 __cdecl(f32)
-0x5c1500,?Nu3dIncludesACos@@YAFM@Z,27,
-0x5c1520,?Nu3dIncludesVecZero@@YAXPAUnuvec_s@@@Z,11,
-0x5c1530,?Nu3dIncludesMtxFlipZ@@YAXPAUnumtx_s@@@Z,49,
-0x5c1570,_fun_005c1570,129,"void __cdecl(NUVEC *,NUVEC4 *)"
-0x5c1600,_VisibilityAbsoluteFour,90,
-0x5c1660,?Nu3dIncludesVuVecCopy@@YAXAAUVuVec@@ABU1@@Z,23,
-0x5c1680,?OccluderVertexSet@@YAXPAUNUVEC4@@MMMM@Z,28,"void private (NUVEC4 *vertex EAX, f32 x, f32 y, f32 z, f32 w)"
-0x5c16a0,?Nu3dIncludesVec4SetOrigin@@YAXAAUNUVEC4@@@Z,16,
-0x5c16b0,?Nu3dIncludesVecAdd@@YAXAAUnuvec_s@@ABU1@1@Z,29,
-0x5c16d0,?Nu3dIncludesVecSub@@YAXAAUnuvec_s@@ABU1@1@Z,29,
-0x5c16f0,?Nu3dIncludesVecScale@@YAXAAUnuvec_s@@ABU1@M@Z,29,
-0x5c1710,?Nu3dIncludesVecNeg@@YAXPAUnuvec_s@@PBU1@@Z,23,"void __cdecl(NUVEC *,const NUVEC *)"
-0x5c1730,nu2api/nu3d_includes.cpp:?Vec4NormaliseXYZ@@YAXAAUNUVEC4@@0@Z,18,
-0x5c1750,?OccluderCross@@YAXPAUnuvec_s@@ABUNUVEC4@@1@Z,16,"void private (NUVEC *dst stack, const NUVEC4 &a ECX, const NUVEC4 &b EAX); out-of-line copy of the inline cross-product helper, no callers"
-0x5c1760,?AnimQuatNegate@@YAXPAT__m128@@@Z,25,void __cdecl(__m128 *)
-0x5c1780,?AnimQuatDot@@YAMPBT__m128@@0@Z,53,"f32 __cdecl(const __m128 *,const __m128 *)"
-0x5c17c0,?AnimQuatAlign@@YAXPBT__m128@@PAT1@@Z,71,"void __cdecl(const __m128 *,__m128 *)"
-0x5c1810,?AnimQuatLerp@@YAXPAT__m128@@PBT1@1M@Z,40,"void __cdecl(__m128 *,const __m128 *,const __m128 *,f32)"
-0x5c1840,?AnimQuatNormalise@@YAXPAT__m128@@PBT1@@Z,51,"void __cdecl(__m128 *,const __m128 *)"
+0x5c12b0,?NuChecksumEqual@@YAHPBE0@Z,36,
+0x005c12e0,nu2api/nu3d_includes.cpp:?NuError@@YAXPBDZZ,1,
+0x005c12f0,nu2api/nu3d_includes.cpp:?NuWarning@@YAXPBDZZ,1,void __cdecl (char *)
+0x005c1300,nu2api/nu3d_includes.cpp:?NuDebugMsg@@YAXPBDZZ,1,"void __cdecl (const char *, ...)"
+0x5c1310,nu2api/nu3d_includes.cpp:?NuMtxLookAtD3DInline@@YAXPAUnumtx_s@@PAUnuvec_s@@11@Z,21,
+0x5c1330,nu2api/nu3d_includes.cpp:?NuMtxGetPerspectiveInline@@YAXPAUnumtx_s@@PAM111@Z,26,
+0x5c1350,?NuRndrIsScreenGrabbing@@YAHXZ,6,
+0x5c1360,nu2api/nu3d_includes.cpp:?NuFabs@@YAMM@Z,18,
+0x5c1380,nu2api/nu3d_includes.cpp:?NuFdiv@@YAMMM@Z,54,"f32 __cdecl(f32,f32)"
+0x5c13c0,nu2api/nu3d_includes.cpp:?NuASinInline@@YAFM@Z,320,i16 __cdecl(f32)
+0x5c1500,nu2api/nu3d_includes.cpp:?NuACosInline@@YAFM@Z,27,
+0x5c1520,nu2api/nu3d_includes.cpp:?NuVecZero@@YAXPAUnuvec_s@@@Z,11,
+0x5c1530,nu2api/nu3d_includes.cpp:?NuMtxFlipZ@@YAXPAUnumtx_s@@@Z,49,
+0x5c1570,nu2api/nu3d_includes.cpp:?NuSetSpecularLight@@YAXPBUnuvec_s@@PBUNUVEC4@@@Z,129,"void __cdecl(NUVEC *,NUVEC4 *)"
+0x5c1600,nu2api/nu3d_includes.cpp:?NuVec4Abs@@YAXPAUNUVEC4@@0@Z,90,
+0x5c1660,nu2api/nu3d_includes.cpp:?NuVec4Copy@@YAXPAUNUVEC4@@PBU1@@Z,23,
+0x5c1680,nu2api/nu3d_includes.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void private (NUVEC4 *vertex EAX, f32 x, f32 y, f32 z, f32 w)"
+0x5c16a0,nu2api/nu3d_includes.cpp:?NuVec4SetOrigin@@YAXAAUNUVEC4@@@Z,16,
+0x5c16b0,nu2api/nu3d_includes.cpp:?NuVecAddInline@@YAXAAUnuvec_s@@ABU1@1@Z,29,
+0x5c16d0,nu2api/nu3d_includes.cpp:?NuVecSubInline@@YAXAAUnuvec_s@@ABU1@1@Z,29,
+0x5c16f0,nu2api/nu3d_includes.cpp:?NuVecScaleInline@@YAXAAUnuvec_s@@ABU1@M@Z,29,
+0x5c1710,nu2api/nu3d_includes.cpp:?NuVecNegInline@@YAXPAUnuvec_s@@PBU1@@Z,23,"void __cdecl(NUVEC *,const NUVEC *)"
+0x5c1730,nu2api/nu3d_includes.cpp:?NuVec4NormaliseXYZ@@YAXAAUNUVEC4@@0@Z,18,
+0x5c1750,nu2api/nu3d_includes.cpp:?NuVec4CrossXYZ@@YAXPAUnuvec_s@@ABUNUVEC4@@1@Z,16,"void private (NUVEC *dst stack, const NUVEC4 &a ECX, const NUVEC4 &b EAX); out-of-line copy of the inline cross-product helper, no callers"
+0x5c1760,nu2api/nu3d_includes.cpp:?AnimQuatNegate@@YAXPAT__m128@@@Z,25,void __cdecl(__m128 *)
+0x5c1780,nu2api/nu3d_includes.cpp:?AnimQuatDot@@YAMPBT__m128@@0@Z,53,"f32 __cdecl(const __m128 *,const __m128 *)"
+0x5c17c0,nu2api/nu3d_includes.cpp:?AnimQuatAlign@@YAXPBT__m128@@PAT1@@Z,71,"void __cdecl(const __m128 *,__m128 *)"
+0x5c1810,nu2api/nu3d_includes.cpp:?AnimQuatLerp@@YAXPAT__m128@@PBT1@1M@Z,40,"void __cdecl(__m128 *,const __m128 *,const __m128 *,f32)"
+0x5c1840,nu2api/nu3d_includes.cpp:?AnimQuatNormalise@@YAXPAT__m128@@PBT1@@Z,51,"void __cdecl(__m128 *,const __m128 *)"
 0x5c1880,_NuQuatMulAligned,118,"void private (NUQUAT *out stack, const NUQUAT *parent ECX, const NUQUAT *rotation EDX; caller cleanup)"
-0x5c1900,?Nu3dIncludesVuVecDot@@YAMABUVuVec@@0@Z,29,
-0x5c1920,?Nu3dIncludesVuVecLengthSq@@YAMABUVuVec@@@Z,33,
-0x5c1950,_NuVec4AbsPrivate,90,"void private (NUVEC4 *out, const NUVEC4 *in); native source EAX, destination ECX"
-0x5c19b0,?Nu3dIncludesVecMin@@YAXPAUnuvec_s@@PBU1@1@Z,16,
-0x5c19c0,?Nu3dIncludesVecMax@@YAXPAUnuvec_s@@PBU1@1@Z,16,
-0x5c19d0,_NuAnimMtxCopyPrivate,95,
-0x5c1a30,_PostShadowMtxCopy,95,"void __cdecl(NUMTX *,const NUMTX *)"
-0x5c1a90,?Nu3dIncludesVecMtxTransform@@YAXPAUnuvec_s@@PBU1@PBUnumtx_s@@@Z,16,
-0x5c1aa0,_VisibilityTransformFour,111,
-0x5c1b10,?Nu3dIncludesVecMtxRotate@@YAXPAUnuvec_s@@PBU1@PBUnumtx_s@@@Z,91,
+0x5c1900,nu2api/nu3d_includes.cpp:?VuVecDot@@YAMABUVuVec@@0@Z,29,
+0x5c1920,nu2api/nu3d_includes.cpp:?VuVecLengthSq@@YAMABUVuVec@@@Z,33,
+0x5c1950,nu2api/nu3d_includes.cpp:?NuVec4AbsEach@@YAXPAUNUVEC4@@PBU1@@Z,90,"void private (NUVEC4 *out, const NUVEC4 *in); native source EAX, destination ECX"
+0x5c19b0,nu2api/nu3d_includes.cpp:?NuVecMinInline@@YAXPAUnuvec_s@@PBU1@1@Z,16,
+0x5c19c0,nu2api/nu3d_includes.cpp:?NuVecMaxInline@@YAXPAUnuvec_s@@PBU1@1@Z,16,
+0x5c19d0,nu2api/nu3d_includes.cpp:?NuMtxCopyElements@@YAXPAUnumtx_s@@PBU1@@Z,95,
+0x5c1a30,nu2api/nu3d_includes.cpp:?NuMtxCopyRef@@YAXAAUnumtx_s@@ABU1@@Z,95,"void __cdecl(NUMTX *,const NUMTX *)"
+0x5c1a90,nu2api/nu3d_includes.cpp:?NuVecMtxTransformInline@@YAXPAUnuvec_s@@PBU1@PBUnumtx_s@@@Z,16,
+0x5c1aa0,nu2api/nu3d_includes.cpp:?NuVec4MtxTransformInline@@YAXPAUNUVEC4@@PBUnuvec_s@@PBUnumtx_s@@@Z,111,
+0x5c1b10,nu2api/nu3d_includes.cpp:?NuVecMtxRotateInline@@YAXPAUnuvec_s@@PBU1@PBUnumtx_s@@@Z,91,
 0x5c1b70,??0VuVec@@QAE@PBU0@@Z,31,
 0x5c1b90,??0VuVec@@QAE@ABUNUVEC4@@@Z,31,
 0x5c1bb0,?SetPoint@VuVec@@QAEAAU1@PBUnuvec_s@@@Z,46,
@@ -7247,23 +7243,22 @@ address,symbol,size,ctype
 0x5c1df0,??ZVuVec@@QAEAAU0@ABU0@@Z,33,"VuVec &__thiscall VuVec::operator-=(const VuVec &other)"
 0x5c1e20,??HVuVec@@QBE?AU0@ABU0@@Z,42,"VuVec __thiscall VuVec::operator+(const VuVec &other) const"
 0x5c1e50,??GVuVec@@QBE?AU0@ABU0@@Z,42,"VuVec __thiscall VuVec::operator-(const VuVec &other) const"
-0x5c1e80,??0VuVec@@QAE@XZ,3,
-0x5c1e90,??0VuMtx@@QAE@XZ,3,
+0x5c1e80,??0VuMtx@@QAE@XZ,3,
+0x5c1e90,?GetMtx@VuMtx@@QAEPAUnumtx_s@@XZ,3,
 0x5c1ea0,?Set@VuMtx@@QAEAAU1@PBUnumtx_s@@@Z,14,
-0x5c1eb0,?fun_005c1eb0@VuMtx@@QBE?AUVuVec@@H@Z,35,
+0x5c1eb0,?GetColumn@VuMtx@@QBE?AUVuVec@@H@Z,35,
 0x5c1ee0,??4VuMtx@@QAEAAU0@ABUnumtx_s@@@Z,14,
 0x5c1ef0,??0VuMtx@@QAE@ABUnumtx_s@@@Z,22,
 0x5c1f10,?Transform@VuVec@@QBEXPAU1@PBUnumtx_s@@@Z,22,
 0x5c1f30,??D@YA?AUVuVec@@MABU0@@Z,43,
-0x5c1f60,_fun_005c1f60,1,
-0x5c1f70,?NuRndrPrimSetColourLocal@@YAXH@Z,108,ICF-folded with NuRndrPrimSetColourPrivate (nurndr copy of the same static)
-0x5c1f70,_NuRndrPrimSetColourPrivate,108,
-0x5c1fe0,_NuPrimSetUV,22,
-0x005c2000,?NuRndrPrimPosition@@YAXMMM@Z,51,"void __cdecl(f32,f32,f32)"
-0x5c2040,?Nu3dIncludesPushCoordinateSystem@@YAXH@Z,15,
-0x5c2050,_NuPrimPopCoordinateSystem3,28,
+0x5c1f60,nu2api/nu3d_includes.cpp:?NuPrimCheckVertex@@YAXXZ,1,
+0x5c1f70,nu2api/nu3d_includes.cpp:?NuPrimSetColour@@YAXH@Z,108,
+0x5c1fe0,nu2api/nu3d_includes.cpp:?NuPrimSetVertexUV@@YAXMM@Z,22,
+0x005c2000,nu2api/nu3d_includes.cpp:?NuPrimAddVertexXYZ@@YAXMMM@Z,51,"void __cdecl(f32,f32,f32)"
+0x5c2040,nu2api/nu3d_includes.cpp:?NuPrimPushCoordinateSystem@@YAXH@Z,15,
+0x5c2050,nu2api/nu3d_includes.cpp:?NuPrimPopCoordinateSystem@@YAXXZ,28,
 0x5c2070,??0PC_POST_DATA_PORT_ENTRY@@QAE@XZ,10,
-0x5c2080,_fun_005c2080,1,
+0x5c2080,??1PC_POST_DATA_PORT_ENTRY@@QAE@XZ,1,
 0x5c2090,?NameEquals@PC_POST_DATA_PORT_ENTRY@@QAE_NPBD@Z,27,
 0x5c20b0,?AssignPort@PC_POST_DATA_PORT_ENTRY@@QAEXPBDPAX@Z,46,
 0x5c20e0,?PortReleaseReference@PC_POST_DATA_PORT_ENTRY@@QAEXXZ,5,
@@ -7273,7 +7268,7 @@ address,symbol,size,ctype
 0x5c2120,?ReleaseEntry@PC_POST_DATA_PORT_MANAGER@@QAEPAUPC_POST_DATA_PORT_ENTRY@@H@Z,18,
 0x5c2140,?SetEntryData@PC_POST_DATA_PORT_MANAGER@@QAEXHPAX@Z,17,
 0x5c2160,?GetEntryData@PC_POST_DATA_PORT_MANAGER@@QAEPAXH@Z,13,
-0x5c2170,?Nu3dIncludesSamplerTupleEqual@@YAHPBHPBI@Z,23,
+0x5c2170,?PostSamplerStateEqual@@YAHPBHPBI@Z,23,
 0x5c2190,?GetTargetTexture@PC_DEVICE_BACKEND@@QAEPAUGRAPHICS_RENDER_TEXTURE@@G@Z,15,
 0x5c21a0,??0PC_POST_BUFFER_PROXY@@QAE@XZ,24,
 0x5c21c0,?SetProxy@PC_POST_BUFFER_PROXY@@QAEXPAUGRAPHICS_RENDER_TEXTURE@@HEE@Z,30,
@@ -7352,11 +7347,11 @@ address,symbol,size,ctype
 0x5c3140,?setParameters@NuSpeedBlurFilterGen@@QAEXPBUNU_POST_SPEED_PARAMETERS@@@Z,10,
 0x5c3150,??0NuMotionFilter@@QAE@XZ,39,native ctor fullvptr/field proof
 0x5c3180,??0NuCopyFilter@@QAE@XZ,17,native ctor fullvptr/field proof
-0x5c31a0,??1NuMotionFilter@@UAE@XZ,7,
-0x5c31b0,??1NuCopyFilter@@UAE@XZ,7,
-0x5c31c0,??1NuMotionAccumFilterGen@@UAE@XZ,7,
-0x5c31d0,??1NuSpeedBlurFilterGen@@UAE@XZ,7,
-0x5c31e0,??1NuDeferredFilterGen@@UAE@XZ,7,
+0x5c31a0,??1NuMotionAccumFilterGen@@UAE@XZ,7,
+0x5c31b0,??1NuSpeedBlurFilterGen@@UAE@XZ,7,
+0x5c31c0,??1NuDeferredFilterGen@@UAE@XZ,7,
+0x5c31d0,??1NuMotionFilter@@UAE@XZ,7,
+0x5c31e0,??1NuCopyFilter@@UAE@XZ,7,
 0x5c31f0,_NuPostEffectReset,13,void __cdecl(void)
 0x5c3200,_NuPostEffectEnd,177,
 0x5c32c0,_NuPostEffectIsInitialised,16,i32 __cdecl(u32)
@@ -7420,7 +7415,7 @@ address,symbol,size,ctype
 0x5c52c0,?SetOccluderScreenThreshold@OcclusionManager@@QAEXM@Z,13,
 0x5c52d0,?GetCurrentSet@OcclusionManager@@QAEPAUOccluderSet@@XZ,7,
 0x5c52e0,?SetEnabled@OcclusionManager@@QAEX_N@Z,10,
-0x5c52f0,??1OcclusionManager@@QAE@XZ,1,
+0x5c52f0,?EndFrame@OcclusionManager@@QAEXXZ,1,
 0x5c5300,??0OccluderSet@@QAE@XZ,16,
 0x5c5310,??1OccluderSet@@QAE@XZ,1,
 0x5c5320,?Clear@OccluderSet@@QAEXXZ,9,
@@ -7506,7 +7501,7 @@ address,symbol,size,ctype
 0x5c79f0,_PostShadowComputeClippingPlanes,1451,"void __cdecl(const NUMTX *,bool,NUVEC4 *,NUVEC4 *,NUVEC4 *,NUVEC4 *,NUVEC4 *,NUVEC4 *)"
 0x5c7fa0,?PostShadowMakePlanePrivate@@YAXPBUNUVEC4@@00PAU1@@Z,135,
 0x5c8030,_PostShadowComputeFrustumCube,558,"void __cdecl(const NUCAMERA *,NUVEC4 *,NUVEC4 *)"
-0x5c8260,?PostShadowMakePlaneFromNormal@@YAXPBUNUVEC4@@PBUnuvec_s@@PAU1@@Z,91,"void __cdecl(const NUVEC4 *,const NUVEC *,NUVEC4 *)"
+0x5c8260,?PostShadowMakePlaneFromNormal@@YAXPBUNUVEC4@@PBUnuvec_s@@PAUVuVec@@@Z,91,"void __cdecl(const NUVEC4 *,const NUVEC *,NUVEC4 *)"
 0x5c82c0,_PostShadowComputePlanes,626,"i32 __cdecl(const NUVEC4 *,const NUVEC4 *,NUVEC4 *)"
 0x5c8540,_PostShadowComputeCapsule,713,"void __cdecl(const NUVEC4 *,const NUVEC4 *,NUVEC4 *,NUVEC4 *,f32 *)"
 0x5c8810,?ShadowSegmentClip@@YAHPBUnuvec_s@@00MM@Z,417,"i32 private(const NUVEC *, const NUVEC *, const NUVEC *, f32, f32)"
@@ -8137,7 +8132,7 @@ address,symbol,size,ctype
 0x5e5a20,??0?$NuObjectPool@UPC_SPECIAL_SHADOW_LIGHT@@$07@@QAE@XZ,17,
 0x5e5a40,??0?$NuObjectPool@Unurndrlibstate_s@@$07@@QAE@XZ,17,
 0x5e5a60,??0?$NuObjectPool@Unudisplaylistitem_s@@$07@@QAE@XZ,17,
-0x5e5a80,??$PostShadowCopyVectors@UVuVec@@@@YAXPAUVuVec@@PBU0@H@Z,200,
+0x5e5a80,?Copy@?$PostShadowVectors@UVuVec@@@@SAXPAUVuVec@@PBU2@H@Z,200,
 0x5e5b50,?IsValid@?$PC_POST_DATA_PORT@PAUPC_FRAMEBUFFER@@@@QAE_NXZ,8,
 0x5e5b60,?IsValid@?$PC_POST_DATA_PORT@PAUPC_POST_BUFFER_PROXY@@@@QAE_NXZ,8,
 0x5e5b70,?SetOccupied@?$NuObjectPool@UPC_SPECIAL_SHADOW_LIGHT@@$07@@QAEXH_N@Z,44,
@@ -8146,7 +8141,7 @@ address,symbol,size,ctype
 0x5e5be0,?SetOccupied@?$NuObjectPool@Unurndrlibstate_s@@$07@@QAEXH_N@Z,44,
 0x5e5c10,?IsOccupied@?$NuObjectPool@Unudisplaylistitem_s@@$07@@QAEHH@Z,30,
 0x5e5c30,?SetOccupied@?$NuObjectPool@Unudisplaylistitem_s@@$07@@QAEXH_N@Z,44,
-0x5e5c60,??$NuAnimMtxSetIdentityPrivate@Unumtx_s@@@@YAXPAUnumtx_s@@@Z,10,
+0x5e5c60,nu2api/nu3d_includes.cpp:?NuMtxSetIdentityInline@@YAXPAUnumtx_s@@@Z,10,
 0x5e5c70,??0NuMainFilterGen@@QAE@XZ,97,native ctor fullvptr/field proof
 0x5e5ce0,?isEnabled@NuMainFilterGen@@UAE_NXZ,12,native exactVT binding; unimplemented extent unclaimed
 0x5e5cf0,??1NuMainFilterGen@@UAE@XZ,7,
@@ -8187,7 +8182,7 @@ address,symbol,size,ctype
 0x5e7070,?render@NuMotionAccumFilterGen@@UAEXXZ,1146,native exactVT binding
 0x5e74f0,?render@NuSpeedBlurFilterGen@@UAEXXZ,627,native exactVT binding
 0x5e7770,??0OcclusionManager@@QAE@XZ,83,
-0x5e77d0,?EndFrame@OcclusionManager@@QAEXXZ,1,void __thiscall (void)
+0x5e77d0,??1OcclusionManager@@QAE@XZ,1,void __thiscall (void)
 0x5e77e0,?BeginFrame@OcclusionManager@@QAEXXZ,58,void __thiscall (void)
 0x5e7820,?OnCameraSet@OcclusionManager@@QAEXXZ,22,void __thiscall (void)
 0x5e7840,?AddOccluder@OcclusionManager@@QAEXPBUnuvec_s@@000@Z,653,"void __thiscall (const NUVEC *, const NUVEC *, const NUVEC *, const NUVEC *)"
@@ -8910,75 +8905,75 @@ address,symbol,size,ctype
 0x604c50,_NuHGobjGetPOI,49,"NUHGOBJ_POI *__cdecl(NUHGOBJ_EVAL *, u8)"
 0x604c90,?GetSize@?$NuObjectPool@UFRAME_NATIVE_TEXTURE@@$0BA@@@QAEHXZ,6,
 0x604ca0,?Get@?$NuObjectPool@UFRAME_NATIVE_TEXTURE@@$0BA@@@QAEPAUFRAME_NATIVE_TEXTURE@@H@Z,15,
-0x604cb0,??0POST_VERTEX_SHADER_CACHE_ENTRY@@QAE@PBKPAUIDirect3DVertexShader9@@@Z,18,
-0x604cd0,??8POST_VERTEX_SHADER_CACHE_ENTRY@@QBE_NABU0@@Z,20,
-0x604cf0,??4POST_VERTEX_SHADER_CACHE_ENTRY@@QAEAAU0@ABU0@@Z,19,
-0x604d10,??0POST_PIXEL_SHADER_CACHE_ENTRY@@QAE@PBKPAUIDirect3DPixelShader9@@@Z,18,
-0x604d30,??8POST_PIXEL_SHADER_CACHE_ENTRY@@QBE_NABU0@@Z,20,
-0x604d50,??4POST_PIXEL_SHADER_CACHE_ENTRY@@QAEAAU0@ABU0@@Z,19,
-0x00604d70,?c_str@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEPBDXZ,14,
-0x00604d80,?capacity@?$vector@UPOST_VERTEX_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@QBEIXZ,19,
-0x00604da0,?size@?$vector@UPOST_VERTEX_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@QBEIXZ,19,
-0x00604dc0,??0?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@QAE@XZ,3,
-0x00604dd0,?capacity@?$vector@UPOST_PIXEL_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@std@@QBEIXZ,19,
-0x00604df0,?size@?$vector@UPOST_PIXEL_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@std@@QBEIXZ,19,
-0x00604e10,??0?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@QAE@XZ,3,
-0x00604e20,??D?$_Vector_const_iterator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@QBEABUPOST_VERTEX_SHADER_CACHE_ENTRY@@XZ,37,
-0x00604e50,??8?$_Vector_const_iterator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@QBE_NABV01@@Z,41,
-0x00604e80,??D?$_Vector_const_iterator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@std@@QBEABUPOST_PIXEL_SHADER_CACHE_ENTRY@@XZ,37,
-0x00604eb0,??8?$_Vector_const_iterator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@std@@QBE_NABV01@@Z,41,
+0x604cb0,??0?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@QAE@PBKPAUIDirect3DVertexShader9@@@Z,18,
+0x604cd0,??8?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@QBE_NABU0@@Z,20,
+0x604cf0,??4?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@QAEAAU0@ABU0@@Z,19,
+0x604d10,??0?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@QAE@PBKPAUIDirect3DPixelShader9@@@Z,18,
+0x604d30,??8?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@QBE_NABU0@@Z,20,
+0x604d50,??4?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@QAEAAU0@ABU0@@Z,19,
+0x00604d70,?_Myptr@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IBEPBDXZ,14,
+0x00604d80,?capacity@?$vector@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@std@@QBEIXZ,19,
+0x00604da0,?size@?$vector@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@std@@QBEIXZ,19,
+0x00604dc0,??0?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@QAE@XZ,3,
+0x00604dd0,?capacity@?$vector@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@std@@QBEIXZ,19,
+0x00604df0,?size@?$vector@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@std@@QBEIXZ,19,
+0x00604e10,??0?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@QAE@XZ,3,
+0x00604e20,??D?$_Vector_const_iterator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@std@@QBEABU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@XZ,37,
+0x00604e50,??8?$_Vector_const_iterator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@std@@QBE_NABV01@@Z,41,
+0x00604e80,??D?$_Vector_const_iterator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@std@@QBEABU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@XZ,37,
+0x00604eb0,??8?$_Vector_const_iterator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@std@@QBE_NABV01@@Z,41,
 0x00604ee0,?size@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEIXZ,4,
 0x00604ef0,?_Myptr@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IAEPADXZ,14,
 0x00604f00,??0?$allocator@D@std@@QAE@ABV01@@Z,5,
 0x00604f10,?deallocate@?$allocator@D@std@@QAEXPADI@Z,14,
-0x00604f20,??0?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@QAE@ABV01@@Z,5,
-0x00604f30,?deallocate@?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@QAEXPAUPOST_VERTEX_SHADER_CACHE_ENTRY@@I@Z,14,
-0x00604f40,??0?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@QAE@ABV01@@Z,5,
-0x00604f50,?deallocate@?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@QAEXPAUPOST_PIXEL_SHADER_CACHE_ENTRY@@I@Z,14,
-0x00604f60,??E?$_Vector_const_iterator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@QAEAAV01@XZ,36,
-0x00604f90,??E?$_Vector_const_iterator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@std@@QAEAAV01@XZ,36,
-0x00604fc0,??0?$_Ranit@UPOST_VERTEX_SHADER_CACHE_ENTRY@@HPBU1@ABU1@@std@@QAE@XZ,9,
-0x00604fd0,??0?$_Ranit@UPOST_PIXEL_SHADER_CACHE_ENTRY@@HPBU1@ABU1@@std@@QAE@XZ,9,
-0x00604fe0,?max_size@?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@QBEIXZ,6,
-0x00604ff0,?max_size@?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@QBEIXZ,6,
-0x00605000,??G?$_Vector_const_iterator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@QBEHABV01@@Z,37,
-0x00605030,??G?$_Vector_const_iterator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@std@@QBEHABV01@@Z,37,
+0x00604f20,??0?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@QAE@ABV01@@Z,5,
+0x00604f30,?deallocate@?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@QAEXPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@I@Z,14,
+0x00604f40,??0?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@QAE@ABV01@@Z,5,
+0x00604f50,?deallocate@?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@QAEXPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@I@Z,14,
+0x00604f60,??E?$_Vector_const_iterator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@std@@QAEAAV01@XZ,36,
+0x00604f90,??E?$_Vector_const_iterator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@std@@QAEAAV01@XZ,36,
+0x00604fc0,??0?$_Ranit@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@HPBU1@ABU1@@std@@QAE@XZ,9,
+0x00604fd0,??0?$_Ranit@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@HPBU1@ABU1@@std@@QAE@XZ,9,
+0x00604fe0,?max_size@?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@QBEIXZ,6,
+0x00604ff0,?max_size@?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@QBEIXZ,6,
+0x00605000,??G?$_Vector_const_iterator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@std@@QBEHABV01@@Z,37,
+0x00605030,??G?$_Vector_const_iterator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@std@@QBEHABV01@@Z,37,
 0x00605060,??0?$_String_val@DV?$allocator@D@std@@@std@@IAE@V?$allocator@D@1@@Z,5,
 0x00605070,??0?$allocator@D@std@@QAE@XZ,3,
 0x00605080,?max_size@?$allocator@D@std@@QBEIXZ,4,
-0x00605090,??Y?$_Vector_const_iterator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@QAEAAV01@H@Z,56,
-0x006050d0,??Y?$_Vector_const_iterator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@std@@QAEAAV01@H@Z,56,
+0x00605090,??Y?$_Vector_const_iterator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@std@@QAEAAV01@H@Z,56,
+0x006050d0,??Y?$_Vector_const_iterator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@std@@QAEAAV01@H@Z,56,
 0x00605110,?_Inside@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IAE_NPBD@Z,57,
 0x605150,??0?$NuObjectPool@UFRAME_NATIVE_TEXTURE@@$0BA@@@QAE@XZ,18,
 0x605170,?Contains@?$NuObjectPool@UFRAME_NATIVE_TEXTURE@@$0BA@@@QAE_NPAUFRAME_NATIVE_TEXTURE@@@Z,38,
 0x6051a0,??0?$NuObjectPool@UPOST_SHADER_PROGRAM@@$0EA@@@QAE@XZ,23,
-0x6051c0,??$_Allocate@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@YAPAUPOST_VERTEX_SHADER_CACHE_ENTRY@@IPAU1@@Z,91,native typed VC8 helper
-0x605220,??$_Allocate@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@YAPAUPOST_PIXEL_SHADER_CACHE_ENTRY@@IPAU1@@Z,91,native typed VC8 helper
+0x6051c0,??$_Allocate@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@YAPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@IPAU1@@Z,91,native typed VC8 helper
+0x605220,??$_Allocate@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@YAPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@IPAU1@@Z,91,native typed VC8 helper
 0x605280,??$_Allocate@D@std@@YAPADIPAD@Z,84,"char *__cdecl(unsigned int, char *)"
 0x6052e0,??0bad_alloc@std@@QAE@ABV01@@Z,25,
 0x605300,?SetOccupied@?$NuObjectPool@UFRAME_NATIVE_TEXTURE@@$0BA@@@QAEXH_N@Z,44,
 0x00605330,??$_Char_traits_cat@U?$char_traits@D@std@@@std@@YA?AU_Secure_char_traits_tag@0@XZ,7,
 0x00605340,??$copy_s@U?$char_traits@D@std@@@_Traits_helper@std@@YAPADPADIPBDIU_Secure_char_traits_tag@1@@Z,33,
-0x00605370,??$_Ptr_cat@PAUPOST_VERTEX_SHADER_CACHE_ENTRY@@PAU1@@std@@YA?AU_Nonscalar_ptr_iterator_tag@0@AAPAUPOST_VERTEX_SHADER_CACHE_ENTRY@@0@Z,7,
-0x00605380,??$_Ptr_cat@PAUPOST_PIXEL_SHADER_CACHE_ENTRY@@PAU1@@std@@YA?AU_Nonscalar_ptr_iterator_tag@0@AAPAUPOST_PIXEL_SHADER_CACHE_ENTRY@@0@Z,7,
+0x00605370,??$_Ptr_cat@PAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@PAU1@@std@@YA?AU_Nonscalar_ptr_iterator_tag@0@AAPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@0@Z,7,
+0x00605380,??$_Ptr_cat@PAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@PAU1@@std@@YA?AU_Nonscalar_ptr_iterator_tag@0@AAPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@0@Z,7,
 0x00605390,??$move_s@U?$char_traits@D@std@@@_Traits_helper@std@@YAPADPADIPBDIU_Secure_char_traits_tag@1@@Z,33,
-0x006053c0,??$_Fill@PAUPOST_VERTEX_SHADER_CACHE_ENTRY@@U1@@std@@YAXPAUPOST_VERTEX_SHADER_CACHE_ENTRY@@0ABU1@@Z,36,
-0x006053f0,??$_Iter_random@PAUPOST_VERTEX_SHADER_CACHE_ENTRY@@PAU1@@std@@YA?AUrandom_access_iterator_tag@0@ABQAUPOST_VERTEX_SHADER_CACHE_ENTRY@@0@Z,5,
-0x00605400,??$_Move_cat@PAUPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@YA?AU_Undefined_move_tag@0@ABQAUPOST_VERTEX_SHADER_CACHE_ENTRY@@@Z,7,
-0x00605410,??$_Fill@PAUPOST_PIXEL_SHADER_CACHE_ENTRY@@U1@@std@@YAXPAUPOST_PIXEL_SHADER_CACHE_ENTRY@@0ABU1@@Z,36,
-0x00605440,??$_Iter_random@PAUPOST_PIXEL_SHADER_CACHE_ENTRY@@PAU1@@std@@YA?AUrandom_access_iterator_tag@0@ABQAUPOST_PIXEL_SHADER_CACHE_ENTRY@@0@Z,5,
-0x00605450,??$_Move_cat@PAUPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@YA?AU_Undefined_move_tag@0@ABQAUPOST_PIXEL_SHADER_CACHE_ENTRY@@@Z,7,
+0x006053c0,??$_Fill@PAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@U1@@std@@YAXPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@0ABU1@@Z,36,
+0x006053f0,??$_Iter_random@PAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@PAU1@@std@@YA?AUrandom_access_iterator_tag@0@ABQAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@0@Z,5,
+0x00605400,??$_Move_cat@PAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@YA?AU_Undefined_move_tag@0@ABQAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@Z,7,
+0x00605410,??$_Fill@PAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@U1@@std@@YAXPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@0ABU1@@Z,36,
+0x00605440,??$_Iter_random@PAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@PAU1@@std@@YA?AUrandom_access_iterator_tag@0@ABQAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@0@Z,5,
+0x00605450,??$_Move_cat@PAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@YA?AU_Undefined_move_tag@0@ABQAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@Z,7,
 0x605460,?IsOccupied@?$NuObjectPool@UFRAME_NATIVE_TEXTURE@@$0BA@@@QAEHH@Z,30,
 0x605480,?IsOccupied@?$NuObjectPool@UPOST_SHADER_PROGRAM@@$0EA@@@QAEHH@Z,30,
 0x6054a0,?SetOccupied@?$NuObjectPool@UPOST_SHADER_PROGRAM@@$0EA@@@QAEXH_N@Z,44,
-0x006054d0,??$_Checked_base@PAUPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@YAPAUPOST_VERTEX_SHADER_CACHE_ENTRY@@AAPAU1@U_Unchanged_checked_iterator_base_type_tag@0@@Z,7,
-0x006054e0,??$_Checked_base@PAUPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@YAPAUPOST_PIXEL_SHADER_CACHE_ENTRY@@AAPAU1@U_Unchanged_checked_iterator_base_type_tag@0@@Z,7,
-0x006054f0,??$_Construct@UPOST_VERTEX_SHADER_CACHE_ENTRY@@U1@@std@@YAXPAUPOST_VERTEX_SHADER_CACHE_ENTRY@@ABU1@@Z,23,
-0x605510,??$_Destroy@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@YAXPAUPOST_VERTEX_SHADER_CACHE_ENTRY@@@Z,1,
-0x00605520,??$_Construct@UPOST_PIXEL_SHADER_CACHE_ENTRY@@U1@@std@@YAXPAUPOST_PIXEL_SHADER_CACHE_ENTRY@@ABU1@@Z,23,
-0x605540,??$_Destroy@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@YAXPAUPOST_PIXEL_SHADER_CACHE_ENTRY@@@Z,1,
-0x00605550,??$_Copy_backward_opt@PAUPOST_VERTEX_SHADER_CACHE_ENTRY@@PAU1@Uforward_iterator_tag@std@@@std@@YAPAUPOST_VERTEX_SHADER_CACHE_ENTRY@@PAU1@00Uforward_iterator_tag@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z,40,
-0x00605580,??$_Copy_backward_opt@PAUPOST_PIXEL_SHADER_CACHE_ENTRY@@PAU1@Uforward_iterator_tag@std@@@std@@YAPAUPOST_PIXEL_SHADER_CACHE_ENTRY@@PAU1@00Uforward_iterator_tag@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z,40,
+0x006054d0,??$_Checked_base@PAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@YAPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@AAPAU1@U_Unchanged_checked_iterator_base_type_tag@0@@Z,7,
+0x006054e0,??$_Checked_base@PAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@YAPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@AAPAU1@U_Unchanged_checked_iterator_base_type_tag@0@@Z,7,
+0x006054f0,??$_Construct@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@U1@@std@@YAXPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@ABU1@@Z,23,
+0x605510,??$_Destroy@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@YAXPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@Z,1,
+0x00605520,??$_Construct@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@U1@@std@@YAXPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@ABU1@@Z,23,
+0x605540,??$_Destroy@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@YAXPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@Z,1,
+0x00605550,??$_Copy_backward_opt@PAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@PAU1@Uforward_iterator_tag@std@@@std@@YAPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@PAU1@00Uforward_iterator_tag@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z,40,
+0x00605580,??$_Copy_backward_opt@PAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@PAU1@Uforward_iterator_tag@std@@@std@@YAPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@PAU1@00Uforward_iterator_tag@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z,40,
 0x6055b0,_PcSetAmbientLight,81,
 0x605610,_PcGeometrySetIdentity,10,
 0x605620,_PcGeometryBasisSetIdentity,10,
@@ -9035,45 +9030,45 @@ address,symbol,size,ctype
 0x609b90,_NuGobjReleaseChild,96,void __cdecl(PC_GOBJ_REGISTRY_CHILD *)
 0x609bf0,_fun_00609bf0,78,
 0x609c40,_fun_00609c40,111,
-0x00609cb0,??D?$_Vector_iterator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@QBEAAUPOST_VERTEX_SHADER_CACHE_ENTRY@@XZ,37,
-0x00609ce0,??9?$_Vector_const_iterator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@QBE_NABV01@@Z,41,
-0x00609d10,??D?$_Vector_iterator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@std@@QBEAAUPOST_PIXEL_SHADER_CACHE_ENTRY@@XZ,37,
-0x00609d40,??9?$_Vector_const_iterator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@std@@QBE_NABV01@@Z,41,
+0x00609cb0,??D?$_Vector_iterator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@std@@QBEAAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@XZ,37,
+0x00609ce0,??9?$_Vector_const_iterator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@std@@QBE_NABV01@@Z,41,
+0x00609d10,??D?$_Vector_iterator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@std@@QBEAAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@XZ,37,
+0x00609d40,??9?$_Vector_const_iterator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@std@@QBE_NABV01@@Z,41,
 0x00609d70,??0?$_String_val@DV?$allocator@D@std@@@std@@QAE@ABV01@@Z,5,
-0x00609d80,??0?$_Vector_val@UPOST_VERTEX_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@IAE@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@1@@Z,5,
-0x00609d90,??0?$_Vector_val@UPOST_PIXEL_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@std@@IAE@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@1@@Z,5,
-0x00609da0,??E?$_Vector_iterator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@QAEAAV01@XZ,36,
-0x00609dd0,??E?$_Vector_iterator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@std@@QAEAAV01@XZ,36,
+0x00609d80,??0?$_Vector_val@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@std@@IAE@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@1@@Z,5,
+0x00609d90,??0?$_Vector_val@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@std@@IAE@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@1@@Z,5,
+0x00609da0,??E?$_Vector_iterator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@std@@QAEAAV01@XZ,36,
+0x00609dd0,??E?$_Vector_iterator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@std@@QAEAAV01@XZ,36,
 0x00609e00,?_Eos@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IAEXI@Z,31,
-0x00609e20,?max_size@?$vector@UPOST_VERTEX_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@QBEIXZ,6,
-0x00609e30,?allocate@?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@QAEPAUPOST_VERTEX_SHADER_CACHE_ENTRY@@I@Z,18,
-0x00609e50,?max_size@?$vector@UPOST_PIXEL_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@std@@QBEIXZ,6,
-0x00609e60,?allocate@?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@QAEPAUPOST_PIXEL_SHADER_CACHE_ENTRY@@I@Z,18,
-0x00609e80,??G?$_Vector_iterator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@QBEHABV?$_Vector_const_iterator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@1@@Z,37,
-0x00609eb0,??0?$_Vector_const_iterator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@QAE@PAUPOST_VERTEX_SHADER_CACHE_ENTRY@@PBU_Container_base@1@@Z,51,
-0x00609ef0,??G?$_Vector_iterator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@std@@QBEHABV?$_Vector_const_iterator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@1@@Z,37,
-0x00609f20,??0?$_Vector_const_iterator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@std@@QAE@PAUPOST_PIXEL_SHADER_CACHE_ENTRY@@PBU_Container_base@1@@Z,51,
+0x00609e20,?max_size@?$vector@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@std@@QBEIXZ,6,
+0x00609e30,?allocate@?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@QAEPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@I@Z,18,
+0x00609e50,?max_size@?$vector@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@std@@QBEIXZ,6,
+0x00609e60,?allocate@?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@QAEPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@I@Z,18,
+0x00609e80,??G?$_Vector_iterator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@std@@QBEHABV?$_Vector_const_iterator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@1@@Z,37,
+0x00609eb0,??0?$_Vector_const_iterator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@std@@QAE@PAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@PBU_Container_base@1@@Z,51,
+0x00609ef0,??G?$_Vector_iterator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@std@@QBEHABV?$_Vector_const_iterator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@1@@Z,37,
+0x00609f20,??0?$_Vector_const_iterator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@std@@QAE@PAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@PBU_Container_base@1@@Z,51,
 0x00609f60,?max_size@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEIXZ,6,
-0x00609f70,??Y?$_Vector_iterator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@QAEAAV01@H@Z,56,
-0x00609fb0,??Y?$_Vector_iterator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@std@@QAEAAV01@H@Z,56,
+0x00609f70,??Y?$_Vector_iterator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@std@@QAEAAV01@H@Z,56,
+0x00609fb0,??Y?$_Vector_iterator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@std@@QAEAAV01@H@Z,56,
 0x609ff0,?allocate@?$allocator@D@std@@QAEPADI@Z,18,
 0x60a010,?Free@?$NuObjectPool@UFRAME_NATIVE_TEXTURE@@$0BA@@@QAEXPAUFRAME_NATIVE_TEXTURE@@@Z,63,
 0x0060a050,??$copy_s@U?$char_traits@D@std@@@_Traits_helper@std@@YAPADPADIPBDI@Z,33,
 0x0060a080,??$move_s@U?$char_traits@D@std@@@_Traits_helper@std@@YAPADPADIPBDI@Z,33,
 0x60a0b0,?Allocate@?$NuObjectPool@UFRAME_NATIVE_TEXTURE@@$0BA@@@QAEPAUFRAME_NATIVE_TEXTURE@@XZ,156,
 0x60a150,?Allocate@?$NuObjectPool@UPOST_SHADER_PROGRAM@@$0EA@@@QAEPAUPOST_SHADER_PROGRAM@@XZ,153,
-0x0060a1f0,??$_Checked_base@PAUPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@YAPAUPOST_VERTEX_SHADER_CACHE_ENTRY@@AAPAU1@@Z,7,
-0x0060a200,??$_Checked_base@PAUPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@YAPAUPOST_PIXEL_SHADER_CACHE_ENTRY@@AAPAU1@@Z,7,
-0x60a210,?construct@?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@QAEXPAUPOST_VERTEX_SHADER_CACHE_ENTRY@@ABU3@@Z,25,native typed VC8 helper
-0x0060a230,?destroy@?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@QAEXPAUPOST_VERTEX_SHADER_CACHE_ENTRY@@@Z,3,
-0x60a240,?construct@?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@QAEXPAUPOST_PIXEL_SHADER_CACHE_ENTRY@@ABU3@@Z,25,native typed VC8 helper
-0x0060a260,?destroy@?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@QAEXPAUPOST_PIXEL_SHADER_CACHE_ENTRY@@@Z,3,
-0x0060a270,??$_Copy_backward_opt@PAUPOST_VERTEX_SHADER_CACHE_ENTRY@@PAU1@@std@@YAPAUPOST_VERTEX_SHADER_CACHE_ENTRY@@PAU1@00Urandom_access_iterator_tag@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z,62,
-0x0060a2b0,??$_Copy_backward_opt@PAUPOST_PIXEL_SHADER_CACHE_ENTRY@@PAU1@@std@@YAPAUPOST_PIXEL_SHADER_CACHE_ENTRY@@PAU1@00Urandom_access_iterator_tag@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z,62,
-0x60a2f0,??$_Uninit_copy@PAUPOST_VERTEX_SHADER_CACHE_ENTRY@@PAU1@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@YAPAUPOST_VERTEX_SHADER_CACHE_ENTRY@@PAU1@00AAV?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z,129,native typed VC8 helper
-0x60a367,__catch$??$_Uninit_copy@PAUPOST_VERTEX_SHADER_CACHE_ENTRY@@PAU1@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@YAPAUPOST_VERTEX_SHADER_CACHE_ENTRY@@PAU1@00AAV?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z$0,,
-0x60a380,??$_Uninit_copy@PAUPOST_PIXEL_SHADER_CACHE_ENTRY@@PAU1@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@std@@YAPAUPOST_PIXEL_SHADER_CACHE_ENTRY@@PAU1@00AAV?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z,129,native typed VC8 helper
-0x60a3f7,__catch$??$_Uninit_copy@PAUPOST_PIXEL_SHADER_CACHE_ENTRY@@PAU1@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@std@@YAPAUPOST_PIXEL_SHADER_CACHE_ENTRY@@PAU1@00AAV?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z$0,,
+0x0060a1f0,??$_Checked_base@PAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@YAPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@AAPAU1@@Z,7,
+0x0060a200,??$_Checked_base@PAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@YAPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@AAPAU1@@Z,7,
+0x60a210,?construct@?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@QAEXPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@ABU3@@Z,25,native typed VC8 helper
+0x0060a230,?destroy@?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@QAEXPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@Z,3,
+0x60a240,?construct@?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@QAEXPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@ABU3@@Z,25,native typed VC8 helper
+0x0060a260,?destroy@?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@QAEXPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@Z,3,
+0x0060a270,??$_Copy_backward_opt@PAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@PAU1@@std@@YAPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@PAU1@00Urandom_access_iterator_tag@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z,62,
+0x0060a2b0,??$_Copy_backward_opt@PAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@PAU1@@std@@YAPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@PAU1@00Urandom_access_iterator_tag@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z,62,
+0x60a2f0,??$_Uninit_copy@PAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@PAU1@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@std@@YAPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@PAU1@00AAV?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z,129,native typed VC8 helper
+0x60a367,__catch$??$_Uninit_copy@PAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@PAU1@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@std@@YAPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@PAU1@00AAV?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z$0,,
+0x60a380,??$_Uninit_copy@PAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@PAU1@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@std@@YAPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@PAU1@00AAV?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z,129,native typed VC8 helper
+0x60a3f7,__catch$??$_Uninit_copy@PAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@PAU1@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@std@@YAPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@PAU1@00AAV?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z$0,,
 0x60a410,_PCGraphicsClearFrameTextures,220,void __cdecl(void)
 0x60a4f0,_FrameNativeTextureRelease,85,
 0x60a550,??0PC_FRAMEBUFFER@@QAE@XZ,37,
@@ -9089,31 +9084,31 @@ address,symbol,size,ctype
 0x60b5b0,_NuRndrSwapScreenEx,24,"i32 __cdecl(i32,void (__cdecl*)(void))"
 0x60b5d0,_BuildDebrisVerts,1360,"void __cdecl (DEBRIS_PART_HEADER *, DEBRIS_PARTICLE_CHUNK *, NUMTL *, f32, NUMTX *, i32, f32, f32, f32, f32)"
 0x60bb20,_NuGobjRegistryRelease,78,
-0x60bb70,??E?$_Vector_iterator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@QAE?AV01@H@Z,53,
-0x60bbb0,??E?$_Vector_iterator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@std@@QAE?AV01@H@Z,53,
+0x60bb70,??E?$_Vector_iterator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@std@@QAE?AV01@H@Z,53,
+0x60bbb0,??E?$_Vector_iterator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@std@@QAE?AV01@H@Z,53,
 0x0060bbf0,?_Tidy@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IAEX_NI@Z,74,
-0x0060bc40,??0?$_Vector_iterator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@QAE@PAUPOST_VERTEX_SHADER_CACHE_ENTRY@@PBU_Container_base@1@@Z,51,
-0x0060bc80,??0?$_Vector_iterator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@std@@QAE@PAUPOST_PIXEL_SHADER_CACHE_ENTRY@@PBU_Container_base@1@@Z,51,
+0x0060bc40,??0?$_Vector_iterator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@std@@QAE@PAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@PBU_Container_base@1@@Z,51,
+0x0060bc80,??0?$_Vector_iterator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@std@@QAE@PAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@PBU_Container_base@1@@Z,51,
 0x60bcc0,?erase@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@II@Z,131,
-0x0060bd50,??H?$_Vector_iterator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@QBE?AV01@H@Z,52,
-0x0060bd90,??H?$_Vector_iterator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@std@@QBE?AV01@H@Z,52,
+0x0060bd50,??H?$_Vector_iterator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@std@@QBE?AV01@H@Z,52,
+0x0060bd90,??H?$_Vector_iterator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@std@@QBE?AV01@H@Z,52,
 0x60bdd0,?_Copy@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IAEXII@Z,335,
 0x60be53,__catch$?_Copy@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IAEXII@Z$0,,
 0x60beee,__catch$?_Copy@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IAEXII@Z$1,,
 0x60bf20,??$?2UFRAME_NATIVE_TEXTURE@@$0BA@@@YAPAXIAAV?$NuObjectPool@UFRAME_NATIVE_TEXTURE@@$0BA@@@@Z,9,
 0x60bf30,??$?2UPOST_SHADER_PROGRAM@@$0EA@@@YAPAXIAAV?$NuObjectPool@UPOST_SHADER_PROGRAM@@$0EA@@@@Z,9,
-0x60bf40,??$fill@PAUPOST_VERTEX_SHADER_CACHE_ENTRY@@U1@@std@@YAXPAUPOST_VERTEX_SHADER_CACHE_ENTRY@@0ABU1@@Z,36,native typed VC8 helper
-0x60bf70,??$fill@PAUPOST_PIXEL_SHADER_CACHE_ENTRY@@U1@@std@@YAXPAUPOST_PIXEL_SHADER_CACHE_ENTRY@@0ABU1@@Z,36,native typed VC8 helper
-0x60bfa0,??$_Uninit_fill_n@PAUPOST_VERTEX_SHADER_CACHE_ENTRY@@IU1@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@YAXPAUPOST_VERTEX_SHADER_CACHE_ENTRY@@IABU1@AAV?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z,129,native typed VC8 helper
-0x60c017,__catch$??$_Uninit_fill_n@PAUPOST_VERTEX_SHADER_CACHE_ENTRY@@IU1@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@YAXPAUPOST_VERTEX_SHADER_CACHE_ENTRY@@IABU1@AAV?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z$0,,
-0x60c030,??$_Uninit_fill_n@PAUPOST_PIXEL_SHADER_CACHE_ENTRY@@IU1@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@std@@YAXPAUPOST_PIXEL_SHADER_CACHE_ENTRY@@IABU1@AAV?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z,129,native typed VC8 helper
-0x60c0a7,__catch$??$_Uninit_fill_n@PAUPOST_PIXEL_SHADER_CACHE_ENTRY@@IU1@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@std@@YAXPAUPOST_PIXEL_SHADER_CACHE_ENTRY@@IABU1@AAV?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z$0,,
-0x60c0c0,??$_Destroy_range@UPOST_VERTEX_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@YAXPAUPOST_VERTEX_SHADER_CACHE_ENTRY@@0AAV?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@0@U_Nonscalar_ptr_iterator_tag@0@@Z,1,
-0x0060c0d0,??$_Move_backward_opt@PAUPOST_VERTEX_SHADER_CACHE_ENTRY@@PAU1@Urandom_access_iterator_tag@std@@U_Undefined_move_tag@3@@std@@YAPAUPOST_VERTEX_SHADER_CACHE_ENTRY@@PAU1@00Urandom_access_iterator_tag@0@U_Undefined_move_tag@0@U_Range_checked_iterator_tag@0@@Z,62,
-0x60c110,??$_Destroy_range@UPOST_PIXEL_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@std@@YAXPAUPOST_PIXEL_SHADER_CACHE_ENTRY@@0AAV?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@0@U_Nonscalar_ptr_iterator_tag@0@@Z,1,
-0x0060c120,??$_Move_backward_opt@PAUPOST_PIXEL_SHADER_CACHE_ENTRY@@PAU1@Urandom_access_iterator_tag@std@@U_Undefined_move_tag@3@@std@@YAPAUPOST_PIXEL_SHADER_CACHE_ENTRY@@PAU1@00Urandom_access_iterator_tag@0@U_Undefined_move_tag@0@U_Range_checked_iterator_tag@0@@Z,62,
-0x0060c160,??$unchecked_uninitialized_copy@PAUPOST_VERTEX_SHADER_CACHE_ENTRY@@PAU1@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@stdext@@YAPAUPOST_VERTEX_SHADER_CACHE_ENTRY@@PAU1@00AAV?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@Z,43,
-0x0060c190,??$unchecked_uninitialized_copy@PAUPOST_PIXEL_SHADER_CACHE_ENTRY@@PAU1@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@stdext@@YAPAUPOST_PIXEL_SHADER_CACHE_ENTRY@@PAU1@00AAV?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@Z,43,
+0x60bf40,??$fill@PAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@U1@@std@@YAXPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@0ABU1@@Z,36,native typed VC8 helper
+0x60bf70,??$fill@PAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@U1@@std@@YAXPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@0ABU1@@Z,36,native typed VC8 helper
+0x60bfa0,??$_Uninit_fill_n@PAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@IU1@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@std@@YAXPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@IABU1@AAV?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z,129,native typed VC8 helper
+0x60c017,__catch$??$_Uninit_fill_n@PAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@IU1@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@std@@YAXPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@IABU1@AAV?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z$0,,
+0x60c030,??$_Uninit_fill_n@PAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@IU1@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@std@@YAXPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@IABU1@AAV?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z,129,native typed VC8 helper
+0x60c0a7,__catch$??$_Uninit_fill_n@PAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@IU1@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@std@@YAXPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@IABU1@AAV?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z$0,,
+0x60c0c0,??$_Destroy_range@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@std@@YAXPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@0AAV?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@0@U_Nonscalar_ptr_iterator_tag@0@@Z,1,
+0x0060c0d0,??$_Move_backward_opt@PAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@PAU1@Urandom_access_iterator_tag@std@@U_Undefined_move_tag@3@@std@@YAPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@PAU1@00Urandom_access_iterator_tag@0@U_Undefined_move_tag@0@U_Range_checked_iterator_tag@0@@Z,62,
+0x60c110,??$_Destroy_range@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@std@@YAXPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@0AAV?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@0@U_Nonscalar_ptr_iterator_tag@0@@Z,1,
+0x0060c120,??$_Move_backward_opt@PAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@PAU1@Urandom_access_iterator_tag@std@@U_Undefined_move_tag@3@@std@@YAPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@PAU1@00Urandom_access_iterator_tag@0@U_Undefined_move_tag@0@U_Range_checked_iterator_tag@0@@Z,62,
+0x0060c160,??$unchecked_uninitialized_copy@PAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@PAU1@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@stdext@@YAPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@PAU1@00AAV?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@Z,43,
+0x0060c190,??$unchecked_uninitialized_copy@PAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@PAU1@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@stdext@@YAPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@PAU1@00AAV?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@Z,43,
 0x60c1c0,_NuTexRegisterRenderTarget,147,i32 __cdecl(GRAPHICS_RENDER_TEXTURE *)
 0x60c260,?copy@NuPostFilterGen@@SAXPAUGRAPHICS_RENDER_TEXTURE@@PAUPC_FRAMEBUFFER@@@Z,126,"void __cdecl (GRAPHICS_RENDER_TEXTURE *, PC_FRAMEBUFFER *)"
 0x60c2e0,_PostFilterCopyTexture,219,"void __cdecl (GRAPHICS_RENDER_TEXTURE *, i32, GRAPHICS_RENDER_TEXTURE *, i32, POST_SHADER_PROGRAM *, GRAPHICS_RENDER_TEXTURE *)"
@@ -9123,65 +9118,65 @@ address,symbol,size,ctype
 0x60c410,_NuRndrParticleGroup,705,"void __cdecl (DEBRIS_PARTICLE_CHUNK *, DEBRIS_PART_HEADER *, NUMTL *, f32, NUMTX *, i32, f32, f32, f32, f32)"
 0x60c6e0,_NuGobjRegistryCleanup,117,void __cdecl(void)
 0x60c760,??1?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@XZ,38,
-0x0060c790,?begin@?$vector@UPOST_VERTEX_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@QAE?AV?$_Vector_iterator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@2@XZ,41,
-0x0060c7c0,?end@?$vector@UPOST_VERTEX_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@QAE?AV?$_Vector_iterator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@2@XZ,41,
-0x0060c7f0,?begin@?$vector@UPOST_PIXEL_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@std@@QAE?AV?$_Vector_iterator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@2@XZ,41,
-0x0060c820,?end@?$vector@UPOST_PIXEL_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@std@@QAE?AV?$_Vector_iterator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@2@XZ,41,
+0x0060c790,?begin@?$vector@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@std@@QAE?AV?$_Vector_iterator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@2@XZ,41,
+0x0060c7c0,?end@?$vector@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@std@@QAE?AV?$_Vector_iterator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@2@XZ,41,
+0x0060c7f0,?begin@?$vector@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@std@@QAE?AV?$_Vector_iterator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@2@XZ,41,
+0x0060c820,?end@?$vector@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@std@@QAE?AV?$_Vector_iterator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@2@XZ,41,
 0x0060c850,?_Grow@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IAE_NI_N@Z,188,
-0x0060c910,??$unchecked_uninitialized_fill_n@PAUPOST_VERTEX_SHADER_CACHE_ENTRY@@IU1@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@stdext@@YAXPAUPOST_VERTEX_SHADER_CACHE_ENTRY@@IABU1@AAV?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@Z,42,
-0x0060c940,??$unchecked_uninitialized_fill_n@PAUPOST_PIXEL_SHADER_CACHE_ENTRY@@IU1@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@stdext@@YAXPAUPOST_PIXEL_SHADER_CACHE_ENTRY@@IABU1@AAV?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@Z,42,
-0x60c970,??$_Destroy_range@UPOST_VERTEX_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@YAXPAUPOST_VERTEX_SHADER_CACHE_ENTRY@@0AAV?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@0@@Z,1,
-0x60c980,??$_Unchecked_move_backward@PAUPOST_VERTEX_SHADER_CACHE_ENTRY@@PAU1@@stdext@@YAPAUPOST_VERTEX_SHADER_CACHE_ENTRY@@PAU1@00@Z,62,native typed VC8 helper
-0x60c9c0,??$_Destroy_range@UPOST_PIXEL_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@std@@YAXPAUPOST_PIXEL_SHADER_CACHE_ENTRY@@0AAV?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@0@@Z,1,
-0x60c9d0,??$_Unchecked_move_backward@PAUPOST_PIXEL_SHADER_CACHE_ENTRY@@PAU1@@stdext@@YAPAUPOST_PIXEL_SHADER_CACHE_ENTRY@@PAU1@00@Z,62,native typed VC8 helper
-0x0060ca10,??$_Uninit_move@PAUPOST_VERTEX_SHADER_CACHE_ENTRY@@PAU1@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@U_Undefined_move_tag@3@@std@@YAPAUPOST_VERTEX_SHADER_CACHE_ENTRY@@PAU1@00AAV?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@0@U_Undefined_move_tag@0@U_Range_checked_iterator_tag@0@@Z,28,
-0x0060ca30,??$_Uninit_move@PAUPOST_PIXEL_SHADER_CACHE_ENTRY@@PAU1@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@U_Undefined_move_tag@3@@std@@YAPAUPOST_PIXEL_SHADER_CACHE_ENTRY@@PAU1@00AAV?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@0@U_Undefined_move_tag@0@U_Range_checked_iterator_tag@0@@Z,28,
+0x0060c910,??$unchecked_uninitialized_fill_n@PAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@IU1@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@stdext@@YAXPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@IABU1@AAV?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@Z,42,
+0x0060c940,??$unchecked_uninitialized_fill_n@PAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@IU1@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@stdext@@YAXPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@IABU1@AAV?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@Z,42,
+0x60c970,??$_Destroy_range@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@std@@YAXPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@0AAV?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@0@@Z,1,
+0x60c980,??$_Unchecked_move_backward@PAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@PAU1@@stdext@@YAPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@PAU1@00@Z,62,native typed VC8 helper
+0x60c9c0,??$_Destroy_range@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@std@@YAXPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@0AAV?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@0@@Z,1,
+0x60c9d0,??$_Unchecked_move_backward@PAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@PAU1@@stdext@@YAPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@PAU1@00@Z,62,native typed VC8 helper
+0x0060ca10,??$_Uninit_move@PAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@PAU1@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@U_Undefined_move_tag@3@@std@@YAPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@PAU1@00AAV?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@0@U_Undefined_move_tag@0@U_Range_checked_iterator_tag@0@@Z,28,
+0x0060ca30,??$_Uninit_move@PAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@PAU1@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@U_Undefined_move_tag@3@@std@@YAPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@PAU1@00AAV?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@0@U_Undefined_move_tag@0@U_Range_checked_iterator_tag@0@@Z,28,
 0x60ca50,??1logic_error@std@@UAE@XZ,50,
-0x0060ca90,?_Myptr@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IBEPBDXZ,14,
+0x0060ca90,?c_str@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEPBDXZ,14,
 0x60caa0,?what@logic_error@std@@UBEPBDXZ,14,
 0x60cab0,??_Elogic_error@std@@UAEPAXI@Z,,
 0x60cab0,??_Glogic_error@std@@UAEPAXI@Z,71,
 0x60cb00,_NuGobjRegistryInit,35,void __cdecl(void)
 0x60cb30,?assign@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@ABV12@II@Z,218,
-0x60cc10,?_Ufill@?$vector@UPOST_VERTEX_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@IAEPAUPOST_VERTEX_SHADER_CACHE_ENTRY@@PAU3@IABU3@@Z,51,native typed VC8 helper
-0x60cc50,?_Ufill@?$vector@UPOST_PIXEL_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@std@@IAEPAUPOST_PIXEL_SHADER_CACHE_ENTRY@@PAU3@IABU3@@Z,51,native typed VC8 helper
-0x0060cc90,?_Destroy@?$vector@UPOST_VERTEX_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@IAEXPAUPOST_VERTEX_SHADER_CACHE_ENTRY@@0@Z,3,
-0x0060cca0,?_Destroy@?$vector@UPOST_PIXEL_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@std@@IAEXPAUPOST_PIXEL_SHADER_CACHE_ENTRY@@0@Z,3,
+0x60cc10,?_Ufill@?$vector@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@std@@IAEPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@PAU3@IABU3@@Z,51,native typed VC8 helper
+0x60cc50,?_Ufill@?$vector@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@std@@IAEPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@PAU3@IABU3@@Z,51,native typed VC8 helper
+0x0060cc90,?_Destroy@?$vector@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@std@@IAEXPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@0@Z,3,
+0x0060cca0,?_Destroy@?$vector@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@std@@IAEXPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@0@Z,3,
 0x60ccb0,?assign@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@PBDI@Z,193,
-0x0060cd80,??$_Unchecked_uninitialized_move@PAUPOST_VERTEX_SHADER_CACHE_ENTRY@@PAU1@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@stdext@@YAPAUPOST_VERTEX_SHADER_CACHE_ENTRY@@PAU1@00AAV?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@Z,43,
-0x0060cdb0,??$_Unchecked_uninitialized_move@PAUPOST_PIXEL_SHADER_CACHE_ENTRY@@PAU1@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@stdext@@YAPAUPOST_PIXEL_SHADER_CACHE_ENTRY@@PAU1@00AAV?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@Z,43,
+0x0060cd80,??$_Unchecked_uninitialized_move@PAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@PAU1@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@stdext@@YAPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@PAU1@00AAV?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@Z,43,
+0x0060cdb0,??$_Unchecked_uninitialized_move@PAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@PAU1@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@stdext@@YAPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@PAU1@00AAV?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@Z,43,
 0x0060cde0,??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@ABV01@@Z,37,
-0x0060ce10,?_Tidy@?$vector@UPOST_VERTEX_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@IAEXXZ,42,
-0x0060ce40,?_Tidy@?$vector@UPOST_PIXEL_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@std@@IAEXXZ,42,
+0x0060ce10,?_Tidy@?$vector@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@std@@IAEXXZ,42,
+0x0060ce40,?_Tidy@?$vector@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@std@@IAEXXZ,42,
 0x0060ce70,?assign@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@PBD@Z,39,
-0x60cea0,??$_Umove@PAUPOST_VERTEX_SHADER_CACHE_ENTRY@@@?$vector@UPOST_VERTEX_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@IAEPAUPOST_VERTEX_SHADER_CACHE_ENTRY@@PAU2@00@Z,41,native typed VC8 helper
-0x60ced0,??$_Umove@PAUPOST_PIXEL_SHADER_CACHE_ENTRY@@@?$vector@UPOST_PIXEL_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@std@@IAEPAUPOST_PIXEL_SHADER_CACHE_ENTRY@@PAU2@00@Z,41,native typed VC8 helper
+0x60cea0,??$_Umove@PAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@?$vector@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@std@@IAEPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@PAU2@00@Z,41,native typed VC8 helper
+0x60ced0,??$_Umove@PAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@?$vector@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@std@@IAEPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@PAU2@00@Z,41,native typed VC8 helper
 0x60cf00,??0logic_error@std@@QAE@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@@Z,51,
 0x0060cf40,??0length_error@std@@QAE@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@@Z,57,
 0x60cf80,??1length_error@std@@UAE@XZ,50,
 0x60cfc0,??_Elength_error@std@@UAEPAXI@Z,,
 0x60cfc0,??_Glength_error@std@@UAEPAXI@Z,71,
-0x0060d010,??1?$vector@UPOST_VERTEX_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@QAE@XZ,42,
-0x0060d040,??1?$vector@UPOST_PIXEL_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@std@@QAE@XZ,42,
+0x0060d010,??1?$vector@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@std@@QAE@XZ,42,
+0x0060d040,??1?$vector@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@std@@QAE@XZ,42,
 0x60d070,??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@PBD@Z,59,
-0x60d0b0,?_Xlen@?$vector@UPOST_VERTEX_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@KAXXZ,112,native typed VC8 helper
+0x60d0b0,?_Xlen@?$vector@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@std@@KAXXZ,112,native typed VC8 helper
 0x60d120,??0logic_error@std@@QAE@ABV01@@Z,57,
 0x60d160,??0length_error@std@@QAE@ABV01@@Z,63,
-0x60d1a0,?_Xlen@?$vector@UPOST_PIXEL_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@std@@KAXXZ,112,native typed VC8 helper
-0x0060d210,?_Buy@?$vector@UPOST_VERTEX_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@IAE_NI@Z,72,
-0x0060d260,?_Buy@?$vector@UPOST_PIXEL_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@std@@IAE_NI@Z,72,
-0x60d2b0,?_Insert_n@?$vector@UPOST_VERTEX_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@IAEXV?$_Vector_iterator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@2@IABUPOST_VERTEX_SHADER_CACHE_ENTRY@@@Z,587,native typed VC8 helper
-0x60d418,__catch$?_Insert_n@?$vector@UPOST_VERTEX_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@IAEXV?$_Vector_iterator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@2@IABUPOST_VERTEX_SHADER_CACHE_ENTRY@@@Z$0,,
-0x60d424,__catch$?_Insert_n@?$vector@UPOST_VERTEX_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@IAEXV?$_Vector_iterator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@2@IABUPOST_VERTEX_SHADER_CACHE_ENTRY@@@Z$2,,
-0x60d500,?_Insert_n@?$vector@UPOST_PIXEL_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@std@@IAEXV?$_Vector_iterator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@2@IABUPOST_PIXEL_SHADER_CACHE_ENTRY@@@Z,587,native typed VC8 helper
-0x60d668,__catch$?_Insert_n@?$vector@UPOST_PIXEL_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@std@@IAEXV?$_Vector_iterator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@2@IABUPOST_PIXEL_SHADER_CACHE_ENTRY@@@Z$0,,
-0x60d674,__catch$?_Insert_n@?$vector@UPOST_PIXEL_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@std@@IAEXV?$_Vector_iterator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@2@IABUPOST_PIXEL_SHADER_CACHE_ENTRY@@@Z$2,,
-0x0060d750,??0?$vector@UPOST_VERTEX_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@QAE@XZ,14,
-0x0060d760,??0?$vector@UPOST_PIXEL_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@std@@QAE@XZ,14,
-0x60d770,?insert@?$vector@UPOST_VERTEX_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@QAE?AV?$_Vector_iterator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@2@V32@ABUPOST_VERTEX_SHADER_CACHE_ENTRY@@@Z,137,native typed VC8 helper
-0x60d800,?insert@?$vector@UPOST_PIXEL_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@std@@QAE?AV?$_Vector_iterator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@2@V32@ABUPOST_PIXEL_SHADER_CACHE_ENTRY@@@Z,137,native typed VC8 helper
-0x60d890,?push_back@?$vector@UPOST_VERTEX_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@QAEXABUPOST_VERTEX_SHADER_CACHE_ENTRY@@@Z,130,native typed VC8 helper
-0x60d920,?push_back@?$vector@UPOST_PIXEL_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@std@@QAEXABUPOST_PIXEL_SHADER_CACHE_ENTRY@@@Z,130,native typed VC8 helper
+0x60d1a0,?_Xlen@?$vector@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@std@@KAXXZ,112,native typed VC8 helper
+0x0060d210,?_Buy@?$vector@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@std@@IAE_NI@Z,72,
+0x0060d260,?_Buy@?$vector@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@std@@IAE_NI@Z,72,
+0x60d2b0,?_Insert_n@?$vector@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@std@@IAEXV?$_Vector_iterator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@2@IABU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@Z,587,native typed VC8 helper
+0x60d418,__catch$?_Insert_n@?$vector@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@std@@IAEXV?$_Vector_iterator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@2@IABU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@Z$0,,
+0x60d424,__catch$?_Insert_n@?$vector@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@std@@IAEXV?$_Vector_iterator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@2@IABU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@Z$2,,
+0x60d500,?_Insert_n@?$vector@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@std@@IAEXV?$_Vector_iterator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@2@IABU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@Z,587,native typed VC8 helper
+0x60d668,__catch$?_Insert_n@?$vector@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@std@@IAEXV?$_Vector_iterator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@2@IABU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@Z$0,,
+0x60d674,__catch$?_Insert_n@?$vector@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@std@@IAEXV?$_Vector_iterator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@2@IABU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@Z$2,,
+0x0060d750,??0?$vector@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@std@@QAE@XZ,14,
+0x0060d760,??0?$vector@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@std@@QAE@XZ,14,
+0x60d770,?insert@?$vector@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@std@@QAE?AV?$_Vector_iterator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@2@V32@ABU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@Z,137,native typed VC8 helper
+0x60d800,?insert@?$vector@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@std@@QAE?AV?$_Vector_iterator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@2@V32@ABU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@Z,137,native typed VC8 helper
+0x60d890,?push_back@?$vector@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@std@@QAEXABU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@Z,130,native typed VC8 helper
+0x60d920,?push_back@?$vector@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@std@@QAEXABU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@Z,130,native typed VC8 helper
 0x60d9b0,_PostShaderProgramCreate,399,"POST_SHADER_PROGRAM* __cdecl(i32,const DWORD*,const DWORD*)"
 0x60db40,_PostFilterInitPrograms,146,"void __cdecl(i32,i32)"
 0x60dbe0,?initResources@NuMainFilter@@UAEXXZ,281,native exactVT binding; unimplemented extent unclaimed
@@ -9200,8 +9195,8 @@ address,symbol,size,ctype
 0x60dff0,??4NetTransportEntry@@QAEAAV0@ABV0@@Z,21,
 0x60e010,??8NetTransportEntry@@QAEHABV0@@Z,33,
 0x60e040,??0?$CSListLink@VNetTransportEntry@@@@QAE@XZ,20,
-0x60e060,?First@?$CSList@VNetTransportEntry@@@@QAEPAVNetTransportEntry@@XZ,3,
-0x60e070,?Next@?$CSListLink@VNetTransportEntry@@@@QAEPAVNetTransportEntry@@XZ,3,
+0x60e060,?Next@?$CSListLink@VNetTransportEntry@@@@QAEPAVNetTransportEntry@@XZ,3,
+0x60e070,?First@?$CSList@VNetTransportEntry@@@@QAEPAVNetTransportEntry@@XZ,3,
 0x60e080,?InsertAfter@?$CSList@VNetTransportEntry@@@@QAEXPAVNetTransportEntry@@0@Z,94,
 0x60e0e0,?Remove@?$CSList@VNetTransportEntry@@@@QAEXPAVNetTransportEntry@@@Z,63,
 0x60e120,??0NetTransportEntry@@QAE@PAVNetListenerInterface@@EPBD@Z,84,
@@ -9251,16 +9246,16 @@ address,symbol,size,ctype
 0x60e9a0,??0?$CSList@VNetTransportEntry@@@@QAE@XZ,13,
 0x60e9b0,?First@?$CSList@VV2Peer@@@@QAEPAVV2Peer@@XZ,3,
 0x60e9c0,?Next@?$CSListLink@VV2Peer@@@@QAEPAVV2Peer@@XZ,3,
-0x60e9d0,??0NetLogFile@@QAE@XZ,13,
-0x60e9e0,?Flush@NetLogFile@@QAEHXZ,124,
-0x60ea60,?UnreadU8Copy@NETMESSAGE@@QAEXABE@Z,35,
+0x60e9d0,??0?$NetLogFile@$0CAAA@@@QAE@XZ,13,
+0x60e9e0,?Flush@?$NetLogFile@$0CAAA@@@QAEHXZ,124,
+0x60ea60,??$Prepend@E@NETMESSAGE@@QAEXABE@Z,35,
 0x60ea90,??_GNetTransporterInterface@@UAEPAXI@Z,31,
 0x60ea90,??_ENetTransporterInterface@@UAEPAXI@Z,,COFF weak alias of ??_GNetTransporterInterface@@UAEPAXI@Z
 0x60eab0,??0NetTransportList@@QAE@XZ,13,
 0x60eac0,?GetFirstPeer@V2SessionManager@@QAEPAVV2Peer@@XZ,7,
 0x60ead0,?Shutdown@TTNetwork@@QAEXXZ,59,
 0x60eb10,?Display@TTNetwork@@UAEXPAUThingRenderData@@@Z,290,
-0x60ec40,??1NetLogFile@@QAE@XZ,5,
+0x60ec40,??1?$NetLogFile@$0CAAA@@@QAE@XZ,5,
 0x60ec50,??0NetTransporter@@QAE@XZ,20,
 0x60ec70,??_GNetTransporter@@UAEPAXI@Z,31,
 0x60ec70,??_ENetTransporter@@UAEPAXI@Z,,COFF weak alias of ??_GNetTransporter@@UAEPAXI@Z
@@ -9290,8 +9285,8 @@ address,symbol,size,ctype
 0x60f2f0,??0CSlot@?$TPool@U?$TData@$0ELA@@@$0CAA@@@QAE@XZ,13,
 0x60f300,??1CSlot@?$TPool@U?$TData@$0ELA@@@$0CAA@@@QAE@XZ,1,
 0x60f310,??0?$TPool@U?$TData@$0ELA@@@$0CAA@@@QAE@XZ,35,
-0x60f340,??1?$TPool@U?$TData@$0ELA@@@$0CAA@@@QAE@XZ,43,
-0x60f370,?Clear@?$TPool@U?$TData@$0ELA@@@$0CAA@@@QAEXXZ,43,
+0x60f340,?Clear@?$TPool@U?$TData@$0ELA@@@$0CAA@@@QAEXXZ,43,
+0x60f370,??1?$TPool@U?$TData@$0ELA@@@$0CAA@@@QAE@XZ,43,
 0x60f3a0,gamelib/net/NetStats.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x60f3c0,_fun_0060f3c0,1,
 0x60f3d0,?NetPrimSetColour@@YAXH@Z,108,
@@ -9373,9 +9368,9 @@ address,symbol,size,ctype
 0x611290,?SplitSendPacket@NuNetEmu@@QAEHPAVEmuPacket@1@@Z,490,
 0x611480,?SendTo@NuNetEmu@@QAEHPAXHPAIH@Z,432,
 0x611630,?Update@NuNetEmu@@QAEXXZ,601,
-0x611890,?NetTrace@@YAXZZ,1,
-0x6118a0,_NetworkObjectManagerNuError,1,
-0x6118b0,_SequenceDifference,22,
+0x611890,gamelib/net/NetworkObjectManager.cpp:?NuError@@YAXPBDZZ,1,
+0x6118a0,gamelib/net/NetworkObjectManager.cpp:?NuDebugMsg@@YAXPBDZZ,1,
+0x6118b0,gamelib/net/NetworkObjectManager.cpp:?NuAngDifference@@YAHHH@Z,22,
 0x6118d0,gamelib/net/NetworkObjectManager.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x6118f0,?NOSTrace@@YAXZZ,1,
 0x611900,??1EdStream@@UAE@XZ,7,
@@ -9486,12 +9481,12 @@ address,symbol,size,ctype
 0x613030,??$Serialise@E@EdStream@@QAEHAAE@Z,19,
 0x613050,??$Serialise@M@EdStream@@QAEHAAM@Z,19,
 0x613070,??$Allocate@UPredictorData@NetPredictor@@@ReplicatorData@@QAEPAUPredictorData@NetPredictor@@I@Z,27,
-0x613090,??$Prepend@E@NETMESSAGE@@QAEXABE@Z,35,
+0x613090,??$Prepend@C@NETMESSAGE@@QAEXABC@Z,35,
 0x006130c0,??$Prepend@F@NETMESSAGE@@QAEXABF@Z,59,
-0x613100,?Write16@NETMESSAGE@@QAEXABF@Z,59,
-0x613140,?ReadI16Copy@NETMESSAGE@@QAEXAAF@Z,55,
-0x613180,?ReadI8Copy@NETMESSAGE@@QAEXAAC@Z,39,
-0x6131b0,?ReadU32@NETMESSAGE@@QAEXAAI@Z,55,
+0x613100,??$Write@F@NETMESSAGE@@QAEXABF@Z,59,
+0x613140,??$ReadCopy@F@NETMESSAGE@@QAEXAAF@Z,55,
+0x613180,??$ReadCopy@C@NETMESSAGE@@QAEXAAC@Z,39,
+0x6131b0,??$ReadCopy@I@NETMESSAGE@@QAEXAAI@Z,55,
 0x6131f0,??_EEdInputStream@@UAEPAXI@Z,,COFF weak alias of ??_GEdInputStream@@UAEPAXI@Z; no independent body
 0x6131f0,??_GEdInputStream@@UAEPAXI@Z,31,
 0x613210,??_EEdOutputStream@@UAEPAXI@Z,,COFF weak alias of ??_GEdOutputStream@@UAEPAXI@Z; no independent body
@@ -9574,7 +9569,7 @@ address,symbol,size,ctype
 0x617290,?Send@NetFtpManager@@QAEHPBDPBXHABUNetAddress@@@Z,5,
 0x6172a0,?Get@NetFtpManager@@QAEHPBDPAXHABUNetAddress@@@Z,5,
 0x6172b0,?Abort@NetFtpManager@@QAEHPBDABUNetAddress@@HH@Z,5,
-0x6172c0,?GetTransfers@NetFtpManager@@QBEPBUFtpFileSlot@@XZ,4,
+0x6172c0,?GetTransfers@NetFtpManager@@QBEPBU?$TSlot@UFtpFile@@@@XZ,4,
 0x6172d0,?Update@NetFtpManager@@QAEXXZ,1,
 0x6172e0,?Init@FtpFile@@QAEXHPBDHABUNetAddress@@PAXH@Z,86,
 0x617340,?Term@FtpFile@@QAEXXZ,1,
@@ -9584,29 +9579,29 @@ address,symbol,size,ctype
 0x617400,_fun_00617400,1,
 0x617410,?RecvData@FtpFile@@QAEXAAUNETMESSAGE@@@Z,3,
 0x617420,?GetReferences@CSlot@?$TPool@U?$TData@$0ELA@@@$0CAA@@@QBEIXZ,7,
-0x617430,?InUse@FtpFileSlot@@QBE_NXZ,13,
-0x617440,?GetFile@FtpFileSlot@@QAEPAUFtpFile@@XZ,3,
-0x617450,?ItemsBegin@FtpFileArray@@QAEPAUFtpFileSlot@@XZ,3,
-0x617460,?ItemsBeginConst@FtpFileArray@@QBEPBUFtpFileSlot@@XZ,3,
-0x617470,?GetFile@FtpFileSlot@@QBEPBUFtpFile@@XZ,3,
-0x617480,?ItemsEnd@FtpFileArray@@QAEPAUFtpFileSlot@@XZ,7,
-0x617490,?ItemsEndConst@FtpFileArray@@QBEPBUFtpFileSlot@@XZ,7,
-0x6174a0,??0FtpFileSlot@@QAE@XZ,13,
-0x6174b0,_fun_006174b0,1,
+0x617430,?InUse@?$TSlot@UFtpFile@@@@QBE_NXZ,13,
+0x617440,?GetItem@?$TSlot@UFtpFile@@@@QAEPAUFtpFile@@XZ,3,
+0x617450,?GetItem@?$TSlot@UFtpFile@@@@QBEPBUFtpFile@@XZ,3,
+0x617460,?Begin@?$TSlotArray@U?$TSlot@UFtpFile@@@@$0CA@@@QAEPAU?$TSlot@UFtpFile@@@@XZ,3,
+0x617470,?Begin@?$TSlotArray@U?$TSlot@UFtpFile@@@@$0CA@@@QBEPBU?$TSlot@UFtpFile@@@@XZ,3,
+0x617480,?End@?$TSlotArray@U?$TSlot@UFtpFile@@@@$0CA@@@QAEPAU?$TSlot@UFtpFile@@@@XZ,7,
+0x617490,?End@?$TSlotArray@U?$TSlot@UFtpFile@@@@$0CA@@@QBEPBU?$TSlot@UFtpFile@@@@XZ,7,
+0x6174a0,??0?$TSlot@UFtpFile@@@@QAE@XZ,13,
+0x6174b0,??1?$TSlot@UFtpFile@@@@QAE@XZ,1,
 0x6174c0,?GetReferenceCount@NETMESSAGE@@QBEIXZ,15,
 0x6174d0,?FindTransfer@NetFtpManager@@QAEPAUFtpFile@@PBDABUNetAddress@@H@Z,111,
 0x617540,?FindTransfer@NetFtpManager@@QBEPBUFtpFile@@PBDABUNetAddress@@H@Z,111,
-0x6175b0,??0FtpFileArray@@QAE@XZ,35,FtpFileArray::FtpFileArray(void)
+0x6175b0,??0?$TSlotArray@U?$TSlot@UFtpFile@@@@$0CA@@@QAE@XZ,35,
 0x6175e0,??4NETMESSAGE@@QAEAAU0@ABU0@@Z,80,NETMESSAGE &__thiscall NETMESSAGE::operator=(const NETMESSAGE &)
 0x617630,?Receive@NetFtpManager@@UAEXUNETMESSAGE@@EABUNetAddress@@@Z,44,
 0x617660,?Update@FtpFile@@QAEXXZ,108,void __thiscall FtpFile::Update(void)
 0x6176d0,??1FtpFile@@QAE@XZ,42,
 0x617700,??_GFtpFile@@QAEPAXI@Z,67,
-0x617750,?Close@FtpFileSlot@@QAEXXZ,63,
-0x617790,?Clear@FtpFileArray@@QAEXXZ,85,void __thiscall FtpFileArray::Clear(void)
+0x617750,?Close@?$TSlot@UFtpFile@@@@QAEXXZ,63,
+0x617790,?Clear@?$TSlotArray@U?$TSlot@UFtpFile@@@@$0CA@@@QAEXXZ,85,
 0x6177f0,?Reset@NetFtpManager@@QAEXXZ,108,
 0x617860,?PeerLeft@NetFtpManager@@UAEXABUNetAddress@@H@Z,128,
-0x6178e0,??1FtpFileArray@@QAE@XZ,5,FtpFileArray::~FtpFileArray(void)
+0x6178e0,??1?$TSlotArray@U?$TSlot@UFtpFile@@@@$0CA@@@QAE@XZ,5,
 0x6178f0,??0NetFtpManager@@QAE@XZ,61,
 0x617930,??1NetFtpManager@@UAE@XZ,25,
 0x617950,?Term@NetFtpManager@@QAEXXZ,23,
@@ -10111,7 +10106,7 @@ address,symbol,size,ctype
 0x630de0,_fun_00630de0,20,
 0x630e00,_NuFmvPlayV,612,
 0x631070,_NuFmvPlay,70,
-0x6310c0,_DsplayBinkNuError,1,
+0x6310c0,nu2api/nufmv/pc/nufmv_pc.cpp:?NuError@@YAXPBDZZ,1,
 0x6310d0,nu2api/nufmv/pc/nufmv_pc.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x6310f0,?GetDevice@PC_DEVICE_BACKEND@@QAEPAUPC_D3D9_DEVICE@@XZ,4,
 0x631100,?GetFactory@PC_DEVICE_BACKEND@@QAEPAUGRAPHICS_FACTORY@@XZ,3,
@@ -10168,8 +10163,8 @@ address,symbol,size,ctype
 0x6332c0,_RadFmvUnlockImage,47,
 0x6332f0,_RadFmvCreateImage,93,
 0x633350,_RadFmvDestroyImage,54,
-0x633390,_fun_00633390,1,
-0x6333a0,_SupportallNuError,1,
+0x633390,gameapi/supportall.cpp:?NuError@@YAXPBDZZ,1,
+0x6333a0,gameapi/supportall.cpp:?NuWarning@@YAXPBDZZ,1,
 0x6333b0,gameapi/supportall.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x6333d0,??0memorymanager_s@@QAE@XZ,17,
 0x6333f0,??0MemoryBuffer@@QAE@XZ,16,
@@ -10203,25 +10198,24 @@ address,symbol,size,ctype
 0x633dc0,?edTimingRender@ThingManager@@SAXXZ,13,
 0x633dd0,??_EBaseThing@@UAEPAXI@Z,,COFF weak alias of ??_GBaseThing@@UAEPAXI@Z; no independent body
 0x633dd0,??_GBaseThing@@UAEPAXI@Z,31,native scalar-deleting dtor exactVTidentity
-0x633df0,_rtlSwapSetEndianess,1,void __cdecl rtlSwapSetEndianess(void *)
-0x633df0,_RtlUiCreateFailed,1,void __cdecl(void)
-0x633e00,_RtlNuError,1,
-0x633e10,_RtlFabs,18,static f32 __cdecl(f32)
-0x633e30,_NuVecClear,11,void __cdecl(NUVEC *)
-0x633e40,_RtlDirectionState,183,
-0x633f00,_RtlAmbientState,36,static void (NUVEC *)
-0x633f30,_RtlSpecularState,129,"static void (const NUVEC *, const NUVEC4 *)"
-0x633fc0,?RtlVuVecCopy@@YAXAAUVuVec@@ABU1@@Z,23,"static void (VuVec &, const VuVec &)"
+0x633df0,gameapi/rtl.cpp:?NuError@@YAXPBDZZ,1,void __cdecl(void)
+0x633e00,gameapi/rtl.cpp:?NuWarning@@YAXPBDZZ,1,
+0x633e10,gameapi/rtl.cpp:?NuFabs@@YAMM@Z,18,static f32 __cdecl(f32)
+0x633e30,gameapi/rtl.cpp:?NuVecZero@@YAXPAUnuvec_s@@@Z,11,void __cdecl(NUVEC *)
+0x633e40,gameapi/rtl.cpp:?NuSetDirectionalLights@@YAXPAUnuvec_s@@00000@Z,183,
+0x633f00,gameapi/rtl.cpp:?NuSetAmbientLight@@YAHPAUnuvec_s@@@Z,36,static void (NUVEC *)
+0x633f30,gameapi/rtl.cpp:?NuSetSpecularLight@@YAXPBUnuvec_s@@PBUNUVEC4@@@Z,129,"static void (const NUVEC *, const NUVEC4 *)"
+0x633fc0,gameapi/rtl.cpp:?NuVec4Copy@@YAXPAUNUVEC4@@PBU1@@Z,23,"static void (VuVec &, const VuVec &)"
 0x633fe0,gameapi/rtl.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
-0x634000,?RtlVuVecAdd@@YAXAAUVuVec@@ABU1@1@Z,29,"static void (VuVec &, const VuVec &, const VuVec &)"
-0x634020,?RtlVuVecSub@@YAXAAUVuVec@@ABU1@1@Z,29,"static void (VuVec &, const VuVec &, const VuVec &)"
-0x634040,?RtlVuVecScale@@YAXAAUVuVec@@ABU1@M@Z,29,"static void (VuVec &, const VuVec &, f32)"
-0x634060,?RtlVuVecNormalise@@YAXAAUVuVec@@0@Z,18,"static void (VuVec &, VuVec &)"
-0x634080,?RtlVuVecLengthSq@@YAMABUVuVec@@@Z,33,static f32 (const VuVec &)
-0x6340b0,?RtlVuVecLength@@YAMABUVuVec@@@Z,46,static f32 (const VuVec &)
-0x6340e0,?RtlHelperCopyMtx@@YAXPAUnumtx_s@@PBU1@@Z,95,
-0x634140,?RtlVecMtxTransform@@YAXPAUnuvec_s@@PBU1@PBUnumtx_s@@@Z,16,
-0x634150,?fun_00634150@@YAXAAUVuMtx@@ABUVuVec@@@Z,29,"static void (VuMtx &, const VuVec &); native translation-row helper"
+0x634000,gameapi/rtl.cpp:?NuVecAddInline@@YAXAAUnuvec_s@@ABU1@1@Z,29,"static void (VuVec &, const VuVec &, const VuVec &)"
+0x634020,gameapi/rtl.cpp:?NuVecSubInline@@YAXAAUnuvec_s@@ABU1@1@Z,29,"static void (VuVec &, const VuVec &, const VuVec &)"
+0x634040,gameapi/rtl.cpp:?NuVecScaleInline@@YAXAAUnuvec_s@@ABU1@M@Z,29,"static void (VuVec &, const VuVec &, f32)"
+0x634060,gameapi/rtl.cpp:?NuVec4NormaliseXYZ@@YAXAAUNUVEC4@@0@Z,18,"static void (VuVec &, VuVec &)"
+0x634080,gameapi/rtl.cpp:?VuVecLengthSq@@YAMABUVuVec@@@Z,33,static f32 (const VuVec &)
+0x6340b0,gameapi/rtl.cpp:?VuVecLength@@YAMABUVuVec@@@Z,46,static f32 (const VuVec &)
+0x6340e0,gameapi/rtl.cpp:?NuMtxCopyElements@@YAXPAUnumtx_s@@PBU1@@Z,95,
+0x634140,gameapi/rtl.cpp:?NuVecMtxTransformInline@@YAXPAUnuvec_s@@PBU1@PBUnumtx_s@@@Z,16,
+0x634150,gameapi/rtl.cpp:?VuMtxSetTranslation@@YAXAAUVuMtx@@ABUVuVec@@@Z,29,"static void (VuMtx &, const VuVec &); native translation-row helper"
 0x634170,?Length@VuVec@@QAEMXZ,46,
 0x6341a0,?SetTranslation@VuMtx@@QAEXABUVuVec@@@Z,35,
 0x6341d0,?GetRow@VuMtx@@QAEAAUVuVec@@H@Z,12,
@@ -10256,9 +10250,9 @@ address,symbol,size,ctype
 0x6343c0,??1EdControl@@UAE@XZ,7,
 0x6343d0,??_EEdControl@@UAEPAXI@Z,,COFF weak alias of ??_GEdControl@@UAEPAXI@Z; no independent body
 0x6343d0,??_GEdControl@@UAEPAXI@Z,35,native scalar-deleting dtor exactVTidentity
-0x634400,??2EdStringControl@@SAPAXI@Z,18,
+0x634400,??2EdIntControl@@SAPAXI@Z,18,
 0x634420,??1?$EdValueControl@H@@UAE@XZ,7,
-0x634430,??2EdColourControl@@SAPAXI@Z,18,
+0x634430,??2EdFloatControl@@SAPAXI@Z,18,
 0x634450,??1?$EdValueControl@M@@UAE@XZ,7,
 0x634460,??2EdVectorControl@@SAPAXI@Z,18,
 0x634480,??2EdMatrixControl@@SAPAXI@Z,18,
@@ -10270,8 +10264,8 @@ address,symbol,size,ctype
 0x634530,??0EdBitControl@@QAE@IPAUItem@EdEnumControl@@@Z,25,
 0x634550,??3EdBitControl@@SAXPAX@Z,18,
 0x634570,??1EdBitControl@@UAE@XZ,7,
-0x634580,??2EdRefRTL@@SAPAXI@Z,18,
-0x6345a0,??2EdRefFog@@SAPAXI@Z,18,
+0x634580,??2EdStringControl@@SAPAXI@Z,18,
+0x6345a0,??2EdColourControl@@SAPAXI@Z,18,
 0x6345c0,??0ClassObject@@QAE@PAUEdClass@@PAX@Z,25,
 0x6345e0,??0RTLHelper@@QAE@XZ,17,
 0x634600,??1RTLHelper@@UAE@XZ,7,
@@ -10485,8 +10479,8 @@ address,symbol,size,ctype
 0x63de50,?SetVal@?$EdValueControl@M@@QAEXPAM@Z,34,
 0x63de80,?GetSensitivity@?$EdValueControl@H@@SAMPAUeduiitem_s@@@Z,43,
 0x63deb0,?GetSensitivity@?$EdValueControl@M@@SAMPAUeduiitem_s@@@Z,59,
-0x63def0,?RtlHelperSetIdentity@@YAXPAUnumtx_s@@@Z,10,
-0x63df00,?RtlLightSetIdentity@@YAXPAUnumtx_s@@@Z,10,void __cdecl(NUMTX *)
+0x63def0,gameapi/rtl.cpp:?NuMtxSetIdentityInline@@YAXPAUVuMtx@@@Z,10,
+0x63df00,gameapi/rtl.cpp:?NuMtxSetIdentityInline@@YAXPAUnumtx_s@@@Z,10,void __cdecl(NUMTX *)
 0x63df10,??0EdIntControl@@QAE@HH@Z,41,
 0x63df40,??3EdIntControl@@SAXPAX@Z,18,
 0x63df60,??1EdIntControl@@UAE@XZ,7,
@@ -11661,8 +11655,8 @@ address,symbol,size,ctype
 0x693180,_cbPtlEmitMenu,880,
 0x6934f0,_edppInit,1558,void __cdecl (void)
 0x693b10,_NewTerrain,71,
-0x693b60,_PCStereoUnknownToken,1,void __cdecl(...) [C++ logical prototype; true retail RET no arguments consumed]
-0x00693b70,_PCMusicTrackNotFound,1,void __cdecl(...) [C++ logical prototype; retail passes the track name]
+0x693b60,nu2api/nusound_music.cpp:?NuError@@YAXPBDZZ,1,void __cdecl(...) [C++ logical prototype; true retail RET no arguments consumed]
+0x00693b70,nu2api/nusound_music.cpp:?NuWarning@@YAXPBDZZ,1,void __cdecl(...) [C++ logical prototype; retail passes the track name]
 0x693b80,nu2api/nusound_music.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x693ba0,?GetDuck@NuMusic@@QAEMXZ,14,
 0x00693bb0,?GetPlayer@NuMusic@@SAPAV1@XZ,6,NuMusic *__cdecl (void)
@@ -11765,9 +11759,9 @@ address,symbol,size,ctype
 0x696a40,_NuSoundLog10,18,
 0x696a60,_NuSoundAbs,10,
 0x696a70,_NuSoundLog10b,18,
-0x00696a90,_PCSoundAlreadyPlayingHook,1,void __cdecl (void)
-0x696aa0,_fun_00696aa0,1,
-0x00696ab0,_PCSoundFailure,1,PC RET-only diagnostic hook; observed varying cdecl arguments
+0x00696a90,nu2api/nusound3/pc/nusound.cpp:?NuError@@YAXPBDZZ,1,void __cdecl (void)
+0x696aa0,nu2api/nusound3/pc/nusound.cpp:?NuWarning@@YAXPBDZZ,1,
+0x00696ab0,nu2api/nusound3/pc/nusound.cpp:?NuDebugMsg@@YAXPBDZZ,1,PC RET-only diagnostic hook; observed varying cdecl arguments
 0x696ac0,nu2api/nusound3/pc/nusound.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x696ae0,nu2api/nusound3/pc/nusound.cpp:__ov_header_fseek_wrap,32,
 0x696b00,_NuSound3ResumeAfterFocus,32,void __cdecl(void)
@@ -11899,8 +11893,8 @@ address,symbol,size,ctype
 0x698f20,_NuFmvStopSound,118,void __cdecl(i32)
 0x698fa0,_NuSound3SuspendForFocus,42,void __cdecl(void)
 0x698fd0,??1SoundVoiceManagerPC@@QAE@XZ,5,
-0x698fe0,_fun_00698fe0,1,
-0x698ff0,_NuStreamNuError,1,
+0x698fe0,nu2api/nustream.cpp:?NuError@@YAXPBDZZ,1,
+0x698ff0,nu2api/nustream.cpp:?NuWarning@@YAXPBDZZ,1,
 0x699000,nu2api/nustream.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x699020,nu2api/nustream.cpp:__ov_header_fseek_wrap,32,
 0x699040,?FormatDiffers@SoundQueue@@QAEHPBUtWAVEFORMATEX@@@Z,38,
@@ -11943,8 +11937,8 @@ address,symbol,size,ctype
 0x69a680,?Read@WavReader@@UAEJPAXIPAI@Z,291,"HRESULT __thiscall(WavReader *,void *,u32,u32 *)"
 0x69a7b0,??_EWavReader@@UAEPAXI@Z,,Natural weak vector-delete alias to emitted scalar deleting destructor; no separate sourcecredit
 0x69a7b0,??_GWavReader@@UAEPAXI@Z,52,"void *__thiscall(WavReader *,u32)"
-0x69a7f0,_fun_0069a7f0,1,
-0x69a800,_OggreaderNuError,1,
+0x69a7f0,nu2api/oggreader.cpp:?NuError@@YAXPBDZZ,1,
+0x69a800,nu2api/oggreader.cpp:?NuWarning@@YAXPBDZZ,1,
 0x69a810,nu2api/oggreader.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x69a830,nu2api/oggreader.cpp:__ov_header_fseek_wrap,32,
 0x69a850,??0OggReader@@QAE@XZ,139,OggReader::OggReader(void)
@@ -12319,33 +12313,33 @@ address,symbol,size,ctype
 0x6b7820,_vorbis_lpc_to_lsp,1044,"int vorbis_lpc_to_lsp(float *lpc,float *lsp,int m);"
 0x6b7c40,?EdTrace@@YAXZZ,1,
 0x6b7c50,?EdMessage@@YAXPBDZZ,1,
-0x6b7c60,?VuFabs@@YAMM@Z,18,
-0x6b7c80,?VuAngleDifference@@YAHHH@Z,22,
-0x6b7ca0,?VuVecCopy@@YAXAAUVuVec@@ABU1@@Z,23,
+0x6b7c60,editor/edlevelall.cpp:?NuFabs@@YAMM@Z,18,
+0x6b7c80,editor/edlevelall.cpp:?NuAngDifference@@YAHHH@Z,22,
+0x6b7ca0,editor/edlevelall.cpp:?NuVec4Copy@@YAXPAUNUVEC4@@PBU1@@Z,23,
 0x6b7cc0,editor/edlevelall.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
-0x6b7ce0,?VuVecSetOrigin@@YAXAAUVuVec@@@Z,16,
-0x6b7cf0,?VuVecAdd@@YAXAAUVuVec@@ABU1@1@Z,29,
-0x6b7d10,?VuVecSub@@YAXAAUVuVec@@ABU1@1@Z,29,
-0x6b7d30,?VuVecScale@@YAXAAUVuVec@@ABU1@M@Z,29,
-0x6b7d50,?VuVecNormalise@@YAXAAUVuVec@@0@Z,18,
-0x6b7d70,?VuVecDot@@YAMABUVuVec@@0@Z,29,
-0x6b7d90,?VuVecLengthSq@@YAMABUVuVec@@@Z,33,
-0x6b7dc0,?VuVecLength@@YAMABUVuVec@@@Z,46,
-0x6b7df0,?VuMtxCopy@@YAXAAUVuMtx@@ABU1@@Z,95,
-0x6b7e50,?VuVecMtxTransform@@YAXAAUVuVec@@0PAUnumtx_s@@@Z,16,"void __cdecl(VuVec &,VuVec &,NUMTX *)"
-0x6b7e60,?VuMtxRotateVec@@YAXAAUVuVec@@ABU1@ABUVuMtx@@@Z,91,
-0x6b7ec0,?VuMtxInvRotateVec@@YAXAAUVuMtx@@AAUVuVec@@1@Z,16,
-0x6b7ed0,?VuMtxSetScale@@YAXAAUVuMtx@@ABUVuVec@@@Z,81,
-0x6b7f30,?VuMtxSetTranslation@@YAXAAUVuMtx@@ABUVuVec@@@Z,29,
-0x6b7f50,?VuMtxMul@@YAXABUVuMtx@@0AAU1@@Z,444,
-0x6b8110,?VuMtxRotateX@@YAXAAUVuMtx@@H@Z,217,
-0x6b81f0,?VuMtxRotateY@@YAXAAUVuMtx@@H@Z,219,
-0x6b82d0,?VuMtxRotateZ@@YAXAAUVuMtx@@H@Z,215,
+0x6b7ce0,editor/edlevelall.cpp:?NuVec4SetOrigin@@YAXAAUNUVEC4@@@Z,16,
+0x6b7cf0,editor/edlevelall.cpp:?NuVecAddInline@@YAXAAUnuvec_s@@ABU1@1@Z,29,
+0x6b7d10,editor/edlevelall.cpp:?NuVecSubInline@@YAXAAUnuvec_s@@ABU1@1@Z,29,
+0x6b7d30,editor/edlevelall.cpp:?NuVecScaleInline@@YAXAAUnuvec_s@@ABU1@M@Z,29,
+0x6b7d50,editor/edlevelall.cpp:?NuVec4NormaliseXYZ@@YAXAAUNUVEC4@@0@Z,18,
+0x6b7d70,editor/edlevelall.cpp:?VuVecDot@@YAMABUVuVec@@0@Z,29,
+0x6b7d90,editor/edlevelall.cpp:?VuVecLengthSq@@YAMABUVuVec@@@Z,33,
+0x6b7dc0,editor/edlevelall.cpp:?VuVecLength@@YAMABUVuVec@@@Z,46,
+0x6b7df0,editor/edlevelall.cpp:?NuMtxCopyElements@@YAXPAUnumtx_s@@PBU1@@Z,95,
+0x6b7e50,editor/edlevelall.cpp:?NuVecMtxTransformInline@@YAXPAUnuvec_s@@PBU1@PBUnumtx_s@@@Z,16,"void __cdecl(VuVec &,VuVec &,NUMTX *)"
+0x6b7e60,editor/edlevelall.cpp:?VuMtxRotateVec@@YAXAAUVuVec@@ABU1@ABUVuMtx@@@Z,91,
+0x6b7ec0,editor/edlevelall.cpp:?VuMtxInvRotateVec@@YAXAAUVuMtx@@AAUVuVec@@1@Z,16,
+0x6b7ed0,editor/edlevelall.cpp:?VuMtxSetScale@@YAXAAUVuMtx@@ABUVuVec@@@Z,81,
+0x6b7f30,editor/edlevelall.cpp:?VuMtxSetTranslation@@YAXAAUVuMtx@@ABUVuVec@@@Z,29,
+0x6b7f50,editor/edlevelall.cpp:?VuMtxMul@@YAXABUVuMtx@@0AAU1@@Z,444,
+0x6b8110,editor/edlevelall.cpp:?VuMtxRotateX@@YAXAAUVuMtx@@H@Z,217,
+0x6b81f0,editor/edlevelall.cpp:?VuMtxRotateY@@YAXAAUVuMtx@@H@Z,219,
+0x6b82d0,editor/edlevelall.cpp:?VuMtxRotateZ@@YAXAAUVuMtx@@H@Z,215,
 0x6b83b0,?SetOrigin@VuVec@@QAEXXZ,16,
 0x6b83c0,?SetUnitX@VuVec@@QAEXXZ,16,
 0x6b83d0,?SetUnitY@VuVec@@QAEXXZ,16,
 0x6b83e0,?SetUnitZ@VuVec@@QAEXXZ,16,
-0x6b83f0,?Component@VuVec@@QAEAAMH@Z,10,
+0x6b83f0,??AVuVec@@QAEAAMH@Z,10,
 0x6b8400,?DividedBy@VuVec@@QBE?AU1@M@Z,57,
 0x6b8440,?DotPc@VuVec@@QBEMABU1@@Z,35,
 0x6b8470,?SetScale@VuMtx@@QAEXABUVuVec@@@Z,91,
@@ -12380,7 +12374,7 @@ address,symbol,size,ctype
 0x6b8890,?SetVal@EdBitControl@@QAEXAAH@Z,37,
 0x6b88c0,?GetVal@EdColourControl@@QAEXAAUnuvec_s@@@Z,35,
 0x6b88f0,?SetVal@EdColourControl@@QAEXAAUnuvec_s@@@Z,37,
-0x6b8920,??2SplinePointBlock@@SAPAXI@Z,18,
+0x6b8920,??2EdSfxNameControl@@SAPAXI@Z,18,
 0x6b8940,??1EdTool@@UAE@XZ,7,
 0x6b8950,?Initialise@EdTool@@UAEXAATvariptr_u@@0H@Z,3,
 0x6b8960,?GetName@EdTool@@UAEPBDXZ,6,
@@ -12416,8 +12410,8 @@ address,symbol,size,ctype
 0x6b8bb0,?AddMenuItems@BaseEditor@@UAEXPAUeduimenu_s@@@Z,3,
 0x6b8bc0,??_EBaseEditor@@UAEPAXI@Z,,COFF weak alias of ??_GBaseEditor@@UAEPAXI@Z; no independent body
 0x6b8bc0,??_GBaseEditor@@UAEPAXI@Z,31,native scalar-deleting dtor exactVTidentity
-0x6b8be0,?GetFirstTool@ClassEditor@@QAEPAVEdTool@@XZ,4,
-0x6b8bf0,?SnapDistance@ClassEditor@@QAEAAMXZ,4,
+0x6b8be0,?GetSelectedAttribute@EdManipulator@@QAEHXZ,4,
+0x6b8bf0,?GetCursor@EdManipulator@@QAEAAUVuVec@@XZ,4,
 0x6b8c00,??1ClassEditor@@UAE@XZ,7,
 0x6b8c10,?GetSelectedAttribute@ClassEditor@@QAEHXZ,14,
 0x6b8c20,?SetActiveTool@ClassEditor@@QAEXPAVEdTool@@@Z,10,
@@ -12439,8 +12433,8 @@ address,symbol,size,ctype
 0x6b8d60,?GetObjectTypeId@PlaceableInterface@@QAEHXZ,4,
 0x6b8d70,?OwnsObject@PlaceableInterface@@QAEHPAVPlaceable@@@Z,19,
 0x6b8d90,??1PlaceableInterface@@UAE@XZ,7,
-0x6b8da0,??2EdSfxNameControl@@SAPAXI@Z,18,
-0x6b8dc0,??2PlaceableNameControl@@SAPAXI@Z,18,
+0x6b8da0,??2PlaceableNameControl@@SAPAXI@Z,18,
+0x6b8dc0,??2SplinePointBlock@@SAPAXI@Z,18,
 0x6b8de0,??2SplineKnot@@SAPAXI@Z,18,
 0x6b8e00,??3SplineKnot@@SAXPAX@Z,18,
 0x6b8e20,??2SplineObject@@SAPAXI@Z,18,
@@ -12767,15 +12761,15 @@ address,symbol,size,ctype
 0x6c11b0,??0?$EdStack@H$07@@QAE@XZ,14,
 0x6c11c0,?Push@?$EdStack@H$07@@QAEXH@Z,22,
 0x6c11e0,?Pop@?$EdStack@H$07@@QAEHXZ,11,
-0x6c11f0,?InsertAfter@?$CSList@VEdTool@@@@QAEXPAVEdTool@@0@Z,101,
-0x6c1260,??0?$CSListLink@VEdTool@@@@QAE@XZ,20,
-0x6c1280,??0?$CSListLink@VBaseEditor@@@@QAE@XZ,20,
-0x6c12a0,??0?$CSList@VEdTool@@@@QAE@XZ,13,
-0x6c12b0,?First@?$CSList@VEdTool@@@@QAEPAVEdTool@@XZ,3,
+0x6c11f0,?InsertAfter@?$CSList@VEdRef@@@@QAEXPAVEdRef@@0@Z,101,
+0x6c1260,??0?$CSListLink@VEdRef@@@@QAE@XZ,20,
+0x6c1280,??0?$CSListLink@VEdTool@@@@QAE@XZ,20,
+0x6c12a0,??0?$CSList@UEdDefunctListEntry@@@@QAE@XZ,13,
+0x6c12b0,?First@?$CSList@UEdDefunctListEntry@@@@QAEPAUEdDefunctListEntry@@XZ,3,
 0x6c12c0,?InsertAfter@?$CSList@UEdDefunctListEntry@@@@QAEXPAUEdDefunctListEntry@@0@Z,94,
 0x6c1320,?Remove@?$CSList@UEdDefunctListEntry@@@@QAEXPAUEdDefunctListEntry@@@Z,63,
-0x6c1360,??0?$CSList@VBaseEditor@@@@QAE@XZ,13,
-0x6c1370,?InsertAfter@?$CSList@VBaseEditor@@@@QAEXPAVBaseEditor@@0@Z,101,
+0x6c1360,??0?$CSList@VEdTool@@@@QAE@XZ,13,
+0x6c1370,?InsertAfter@?$CSList@VEdTool@@@@QAEXPAVEdTool@@0@Z,101,
 0x6c13e0,??0?$CSListLink@UEdDefunctListEntry@@@@QAE@XZ,20,
 0x6c1400,??0?$CSListLink@UClassObjectListEntry@@@@QAE@XZ,20,
 0x6c1420,?Next@?$CSListLink@UClassObjectListEntry@@@@QAEPAUClassObjectListEntry@@XZ,3,
@@ -12793,12 +12787,12 @@ address,symbol,size,ctype
 0x6c1570,?InsertBefore@?$CSList@VPropertyMenu@@@@QAEXPAVPropertyMenu@@0@Z,96,
 0x6c15d0,?InsertAfter@?$CSList@VPropertyMenu@@@@QAEXPAVPropertyMenu@@0@Z,94,
 0x6c1630,?Remove@?$CSList@VPropertyMenu@@@@QAEXPAVPropertyMenu@@@Z,63,
-0x6c1670,??0?$CSList@UEdDefunctListEntry@@@@QAE@XZ,13,
-0x6c1680,?First@?$CSList@VEdRef@@@@QAEPAVEdRef@@XZ,3,
-0x6c1690,?InsertAfter@?$CSList@VEdRef@@@@QAEXPAVEdRef@@0@Z,101,
-0x6c1700,?Count@?$CSList@VEdRef@@@@QAEHXZ,4,
-0x6c1710,??0?$CSListLink@VSplineObject@@@@QAE@XZ,20,
-0x6c1730,?Next@?$CSListLink@VSplineObject@@@@QAEPAVSplineObject@@XZ,3,
+0x6c1670,??0?$CSList@VBaseEditor@@@@QAE@XZ,13,
+0x6c1680,?First@?$CSList@VBaseEditor@@@@QAEPAVBaseEditor@@XZ,3,
+0x6c1690,?InsertAfter@?$CSList@VBaseEditor@@@@QAEXPAVBaseEditor@@0@Z,101,
+0x6c1700,?Count@?$CSList@VBaseEditor@@@@QAEHXZ,4,
+0x6c1710,??0?$CSListLink@VBaseEditor@@@@QAE@XZ,20,
+0x6c1730,?Next@?$CSListLink@VBaseEditor@@@@QAEPAVBaseEditor@@XZ,3,
 0x6c1740,??0?$CSListLink@VSplinePointBlock@@@@QAE@XZ,20,
 0x6c1760,?Next@?$CSListLink@VSplinePointBlock@@@@QAEPAVSplinePointBlock@@XZ,3,
 0x6c1770,??0?$CSList@VSplinePointBlock@@@@QAE@XZ,13,
@@ -12821,26 +12815,26 @@ address,symbol,size,ctype
 0x6c19b0,?InsertAfter@?$CSList@VSplineObject@@@@QAEXPAVSplineObject@@0@Z,101,
 0x6c1a20,?Remove@?$CSList@VSplineObject@@@@QAEXPAVSplineObject@@@Z,68,
 0x6c1a70,?Count@?$CSList@VSplineObject@@@@QAEHXZ,4,
-0x6c1a80,??0?$CSListLink@VEdSubSystem@@@@QAE@XZ,20,
-0x6c1aa0,?Next@?$CSListLink@VEdSubSystem@@@@QAEPAVEdSubSystem@@XZ,3,
+0x6c1a80,??0?$CSListLink@VSplineObject@@@@QAE@XZ,20,
+0x6c1aa0,?Next@?$CSListLink@VSplineObject@@@@QAEPAVSplineObject@@XZ,3,
 0x6c1ab0,??0?$CSList@VEdSubSystem@@@@QAE@XZ,13,
 0x6c1ac0,?First@?$CSList@VEdSubSystem@@@@QAEPAVEdSubSystem@@XZ,3,
 0x6c1ad0,?InsertAfter@?$CSList@VEdSubSystem@@@@QAEXPAVEdSubSystem@@0@Z,101,
-0x6c1b40,??0?$CSListLink@VSceneInstance@@@@QAE@XZ,20,
-0x6c1b60,?Next@?$CSListLink@VSceneInstance@@@@QAEPAVSceneInstance@@XZ,3,
+0x6c1b40,??0?$CSListLink@VEdSubSystem@@@@QAE@XZ,20,
+0x6c1b60,?Next@?$CSListLink@VEdSubSystem@@@@QAEPAVEdSubSystem@@XZ,3,
 0x6c1b70,??0?$CSList@VSceneInstance@@@@QAE@XZ,13,
 0x6c1b80,?First@?$CSList@VSceneInstance@@@@QAEPAVSceneInstance@@XZ,3,
 0x6c1b90,?Clear@?$CSList@VSceneInstance@@@@QAEXXZ,11,
 0x6c1ba0,?InsertAfter@?$CSList@VSceneInstance@@@@QAEXPAVSceneInstance@@0@Z,101,
 0x6c1c10,?Remove@?$CSList@VSceneInstance@@@@QAEXPAVSceneInstance@@@Z,68,
 0x6c1c60,?Count@?$CSList@VSceneInstance@@@@QAEHXZ,4,
-0x6c1c70,??0?$CSListLink@VEdRef@@@@QAE@XZ,20,
-0x6c1c90,?Next@?$CSListLink@VEdRef@@@@QAEPAVEdRef@@XZ,3,
+0x6c1c70,??0?$CSListLink@VSceneInstance@@@@QAE@XZ,20,
+0x6c1c90,?Next@?$CSListLink@VSceneInstance@@@@QAEPAVSceneInstance@@XZ,3,
 0x6c1ca0,??$Drag@VEdVectorControl@@@EdControl@@SAXPAUeduiitem_s@@@Z,173,
 0x6c1d50,??$Drag@VEdMatrixControl@@@EdControl@@SAXPAUeduiitem_s@@@Z,173,
 0x6c1e00,??$Serialise@H@EdStream@@QAEHAAH@Z,19,
 0x6c1e20,??$Serialise@D@EdStream@@QAEHAAD@Z,19,
-0x6c1e40,??$VuMtxSetIdentity@UVuMtx@@@@YAXAAUVuMtx@@@Z,10,
+0x6c1e40,editor/edlevelall.cpp:?NuMtxSetIdentityInline@@YAXPAUVuMtx@@@Z,10,
 0x6c1e50,??0EdInputStream@@QAE@PAUMemoryBuffer@@0@Z,40,
 0x6c1e80,??0EdFileInputStream@@QAE@PAUMemoryBuffer@@0@Z,68,
 0x6c1ed0,??_EEdFileInputStream@@UAEPAXI@Z,,COFF weak alias of ??_GEdFileInputStream@@UAEPAXI@Z; no independent body
@@ -12897,9 +12891,9 @@ address,symbol,size,ctype
 0x6c2520,??_EKnotHelper@@UAEPAXI@Z,,COFF weak alias of ??_GKnotHelper@@UAEPAXI@Z; no independent body
 0x6c2520,??_GKnotHelper@@UAEPAXI@Z,31,native scalar-deleting dtor exactVTidentity
 0x6c2540,??0EdSubSystem@@QAE@XZ,29,
-0x6c2560,??0EdToolList@@QAE@XZ,13,
-0x6c2570,??0SceneInstanceList@@QAE@XZ,13,
-0x6c2580,??0EdSubSystemList@@QAE@XZ,13,
+0x6c2560,??0SceneInstanceList@@QAE@XZ,13,
+0x6c2570,??0EdToolList@@QAE@XZ,13,
+0x6c2580,??0ClassObjectList@@QAE@XZ,13,
 0x6c2590,?RegisterTool@ClassEditor@@QAEXAAVEdTool@@@Z,46,
 0x6c25c0,?SnapPoint@ClassEditor@@QAEXAAUVuVec@@@Z,72,
 0x6c2610,?UpdateClassFilter@ClassEditor@@QAEXAAUEdInputContext@@@Z,222,
@@ -12963,7 +12957,7 @@ address,symbol,size,ctype
 0x6c5c80,?SetDefaultActiveMenu@PropertyTool@@QAEXPAVPropertyMenu@@@Z,67,
 0x6c5cd0,?ProcessControls@PropertyTool@@QAEHAAUEdInputContext@@@Z,46,
 0x6c5d00,?HasActiveMenu@PropertyTool@@QAE_NXZ,8,
-0x6c5d10,??0ClassObjectList@@QAE@XZ,13,
+0x6c5d10,??0EdDefunctList@@QAE@XZ,13,
 0x6c5d20,?SerialiseChar@@YAXAAVEdStream@@PAXH@Z,21,
 0x6c5d40,?SerialiseShort@@YAXAAVEdStream@@PAXH@Z,21,
 0x6c5d60,?SerialiseInt@@YAXAAVEdStream@@PAXH@Z,21,
@@ -13050,7 +13044,7 @@ address,symbol,size,ctype
 0x6c8430,?Open@EdFileOutputStream@@QAEXHH@Z,66,
 0x6c8480,?BeginBlock@EdFileOutputStream@@UAEPBDPBD@Z,86,
 0x6c84e0,?EndBlock@EdFileOutputStream@@UAEXXZ,109,
-0x6c8550,??0EdSystem@@QAE@XZ,13,
+0x6c8550,??0EdSubSystemList@@QAE@XZ,13,
 0x6c8560,?RegisterSubSystem@EdSystem@@QAEXPAVEdSubSystem@@@Z,44,
 0x6c8590,?Initalise@EdSystem@@QAEXAATvariptr_u@@0H@Z,48,
 0x6c85c0,?Reset@EdSystem@@QAEXXZ,25,
@@ -13177,7 +13171,7 @@ address,symbol,size,ctype
 0x6cef70,?AddMenuItems@SplineHelper@@UAEXPAUeduimenu_s@@@Z,208,
 0x6cf040,?CreateObject@KnotHelper@@UAEPAXPAXHH@Z,320,
 0x6cf180,?Process@KnotHelper@@UAEXPAXAAUEdInputContext@@@Z,77,
-0x6cf1d0,??0EdDefunctList@@QAE@XZ,13,
+0x6cf1d0,??0EdSystem@@QAE@XZ,13,
 0x6cf1e0,??$CreateObject@UEdRegistry@@@@YAPAUEdRegistry@@PAUMemoryBuffer@@@Z,90,
 0x6cf240,??0SplineTool@@QAE@XZ,18,
 0x6cf260,?GetName@SplineTool@@UAEPBDXZ,6,
@@ -13230,9 +13224,9 @@ address,symbol,size,ctype
 0x6d2830,?AddMenuItems@ClassEditor@@UAEXPAUeduimenu_s@@@Z,489,
 0x6d2a20,?Process@CursorTool@@UAEHAAUEdInputContext@@@Z,673,
 0x6d2cd0,?Process@ClassEditor@@UAEXAAUEdInputContext@@@Z,927,
-0x6d3070,_fun_006d3070,1,
-0x6d3080,_fun_006d3080,1,
-0x6d3090,_EdLevelAllNuError,1,
+0x6d3070,nu2api/input_runtime.cpp:?NuError@@YAXPBDZZ,1,
+0x6d3080,nu2api/input_runtime.cpp:?NuWarning@@YAXPBDZZ,1,
+0x6d3090,nu2api/input_runtime.cpp:?NuDebugMsg@@YAXPBDZZ,1,
 0x6d30a0,nu2api/input_runtime.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x6d30c0,?GetForceShaderModel@PC_WINDOW_OPTIONS@@QAEHXZ,7,
 0x6d30d0,?GetIdentifier@PC_DEVICE_BACKEND@@QAEPAUGRAPHICS_ADAPTER_IDENTIFIER@@XZ,7,
@@ -13564,7 +13558,7 @@ address,symbol,size,ctype
 0x6dbb30,_NuInitHardware,2930,"i32 __cdecl(VARIPTR*,VARIPTR*,i32,...)"
 0x6dc6b0,_NuKeyboardDevicePresent,12,
 0x6dc6c0,nu2api/nuwin32/windows.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
-0x6dc6e0,?NuPrimPushCoordinateSystem@@YAXH@Z,15,
+0x6dc6e0,nu2api/nuwin32/windows.cpp:?NuPrimPushCoordinateSystem@@YAXH@Z,15,
 0x6dc6f0,_NuPrimPopCoordinateSystem,28,
 0x6dc710,?GetClientWidth@PC_WINDOW_OPTIONS@@QAEHXZ,7,
 0x6dc720,?GetClientHeight@PC_WINDOW_OPTIONS@@QAEHXZ,7,
@@ -13866,7 +13860,7 @@ address,symbol,size,ctype
 0x6e4230,?RestoreSavedMode@PC_DEVICE_BACKEND@@QAEXXZ,146,
 0x6e42d0,?InitializeAdapter@PC_DEVICE_BACKEND@@QAEXXZ,476,void __thiscall PC_DEVICE_BACKEND::InitializeAdapter(void)
 0x6e44b0,?Invalidate@PC_DEVICE_STATE_CACHE@@QAEXXZ,128,void __thiscall(void)
-0x6e4530,nu2api/pc_device.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
+0x6e4530,nu2api/nuwin32/d3dCalls.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x6e4550,?GetRequestedViewport@PC_DEVICE_BACKEND@@QAEPAUPC_VIEWPORT@@XZ,7,
 0x6e4560,_PCDeviceGetHardwareVertexProcessing,6,
 0x6e4570,_PCDeviceGetDevice,6,PC_D3D9_DEVICE* __cdecl(void)
@@ -14036,7 +14030,7 @@ address,symbol,size,ctype
 0x6e6630,_CpuGetHas3dnow,30,
 0x6e6650,_CpuGetHasSse,30,
 0x6e6670,_CpuGetHasSse2,30,
-0x6e6690,nu2api/nuwin32/d3dCalls.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
+0x6e6690,nu2api/nuwin32/pcgpu.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x6e66b0,_PCGraphicsPrepareVendor,100,i32 __cdecl(void)
 0x6e6720,_PCGraphicsGetSelectedGpu,20,
 0x6e6734,??0invalid_argument@std@@QAE@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@@Z,24,
@@ -15511,15 +15505,15 @@ address,symbol,size,ctype
 0x741140,nu2api/nushadermanager_gen.cpp:?NuShaderObjectBaseGetRefCount@@YAHPBVNuShaderObject@@@Z,4,
 0x741150,nu2api/nushadermanager_gen.cpp:?NuShaderObjectBaseGetKeyAddress@@YAPAIPAVNuShaderObject@@@Z,4,
 0x741160,nu2api/nushadermanager_gen.cpp:?PCShaderObjectHasMarkerHLSLPc@@YA_NPBVNuShaderObject@@@Z,8,
-0x741170,_fun_00741170,1,
-0x741180,_fun_00741180,1,
+0x741170,nu2api/nushadermanager_gen.cpp:?PCShaderObjectBeginHLSLPc@@YAXPAVNuShaderObject@@@Z,1,
+0x741180,nu2api/nushadermanager_gen.cpp:?PCShaderObjectEndHLSLPc@@YAXPAVNuShaderObject@@@Z,1,
 0x741190,nu2api/nushadermanager_gen.cpp:?PCShaderObjectIncRefCountHLSLPc@@YAXPAVNuShaderObject@@@Z,5,
 0x7411a0,nu2api/nushadermanager_gen.cpp:?PCShaderObjectDecRefCountHLSLPc@@YAXPAVNuShaderObject@@@Z,5,
 0x7411b0,nu2api/nushadermanager_gen.cpp:?PCShaderObjectGetRefCountHLSLPc@@YAHPBVNuShaderObject@@@Z,4,
 0x7411c0,nu2api/nushadermanager_gen.cpp:?PCShaderObjectGetKeyAddressHLSLPc@@YAPAIPAVNuShaderObject@@@Z,4,
 0x7411d0,nu2api/nushadermanager_gen.cpp:?NuShaderObjectHasMarker@@YA_NPBVNuShaderObject@@@Z,8,
 0x7411e0,?NuShaderObjectBindShaders@@YAXPAVNuShaderObject@@@Z,28,
-0x741200,_fun_00741200,1,
+0x741200,nu2api/nushadermanager_gen.cpp:?NuShaderObjectUnbindShaders@@YAXPAVNuShaderObject@@@Z,1,
 0x741210,nu2api/nushadermanager_gen.cpp:?NuShaderObjectIncRefCount@@YAXPAVNuShaderObject@@@Z,5,
 0x741220,nu2api/nushadermanager_gen.cpp:?NuShaderObjectDecRefCount@@YAXPAVNuShaderObject@@@Z,5,
 0x741230,nu2api/nushadermanager_gen.cpp:?NuShaderObjectGetKeyAddress@@YAPAIPAVNuShaderObject@@@Z,4,
@@ -15527,7 +15521,7 @@ address,symbol,size,ctype
 0x741250,?ShaderUnInit@NuShaderObject@@QAEXXZ,8,
 0x741260,?HasMarker@NuShaderObject@@QBE_NXZ,8,
 0x741270,?BindShaders@NuShaderObject@@QAEXXZ,32,
-0x741290,_fun_00741290,1,
+0x741290,?UnbindShaders@NuShaderObject@@QAEXXZ,1,
 0x7412a0,?IncRefCount@NuShaderObject@@QAEXXZ,5,
 0x7412b0,?DecRefCount@NuShaderObject@@QAEXXZ,5,
 0x7412c0,?GetRefCount@NuShaderObject@@QBEHXZ,4,
@@ -15549,7 +15543,7 @@ address,symbol,size,ctype
 0x007414d0,?BindShader@?$ShaderManagerTemplate@VNuShaderObject@@@@QAEXPAVNuShaderObject@@@Z,54,
 0x00741510,?SetShininessFactor@?$ShaderManagerTemplate@VNuShaderObject@@@@SAXM@Z,11,
 0x00741520,?GetShininessFactor@?$ShaderManagerTemplate@VNuShaderObject@@@@SAMXZ,7,
-0x00741530,?FindShader@?$ShaderManagerTemplate@VNuShaderObject@@@@QAEPAVNuShaderObject@@PBI@Z,56,
+0x00741530,?FindShader@?$ShaderManagerTemplate@VNuShaderObject@@@@QAEPAVNuShaderObject@@ABUShaderObjectKey@@@Z,56,
 0x741570,?AllocateSlot@?$ShaderManagerTemplate@VNuShaderObject@@@@QAEPAVNuShaderObject@@PAH@Z,128,PC_SHADER_OBJECT_FULL_VIEW* __thiscall ShaderManagerTemplate<NuShaderObject>::AllocateSlot(i32*)
 0x7415f0,nu2api/nushadermanager_gen.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x00741610,_NuShaderManagerDestroy,50,
@@ -15567,7 +15561,7 @@ address,symbol,size,ctype
 0x741840,_NuShaderManagerRetrieveShaderVariant,31,"PC_SHADER_OBJECT_FULL_VIEW* __cdecl(const NUSHADERMTLDESC*,const NUMTL*,i32)"
 0x741860,_NuShaderManagerGenGetHardwareVertexProcessing,6,
 0x741870,?PCVertexElementFill@@YAXPAUPC_VERTEX_ELEMENT@@GGEEEE@Z,41,
-0x7418a0,??0PC_SHADER_MATERIAL_FILTER@@QAE@XZ,3,
+0x7418a0,??0PC_VERTEX_DECL_ENTRY@@QAE@XZ,3,
 0x7418b0,??0PC_VERTEX_DECL_ENTRY@@QAE@ABIABQAUPC_TEXTURE_RESOURCE@@@Z,22,
 0x7418d0,??MPC_VERTEX_DECL_ENTRY@@QBE_NABU0@@Z,15,
 0x7418e0,??OPC_VERTEX_DECL_ENTRY@@QBE_NABU0@@Z,15,
@@ -15606,7 +15600,7 @@ address,symbol,size,ctype
 0x007427b0,?SetFloat3@PC_SHADER_PARAMETER_LOCAL@@QAEXPBM@Z,48,void __thiscall PC_SHADER_PARAMETER_LOCAL::SetFloat3(const f32*)
 0x007427e0,_PCShaderSetMaterialParameters,4472,"void __cdecl(PC_SHADER_OBJECT_FULL_VIEW *,NUMTL *)"
 0x743960,nu2api/nushaderobjectbase.cpp:?ClearKey@@YAXPAI@Z,7,
-0x743970,_fun_00743970,1,
+0x743970,nu2api/nushaderobjectbase.cpp:?PCShaderObjectBeginHLSLPc@@YAXPAVNuShaderObject@@@Z,1,
 0x743980,nu2api/nushaderobjectbase.cpp:?NuShaderObjectHasUniform@@YAHPBVNuShaderObject@@H@Z,16,
 0x743990,_NuShaderObjectBaseCreate,22,void __cdecl NuShaderObjectBaseCreate(PC_SHADER_OBJECT_FULL_VIEW *)
 0x7439b0,_NuShaderObjectBaseDestroy,12,void __cdecl NuShaderObjectBaseDestroy(PC_SHADER_OBJECT_FULL_VIEW *)
@@ -15621,10 +15615,10 @@ address,symbol,size,ctype
 0x743d30,_PCShaderObjectDestroyHLSLPc,5,void __cdecl PCShaderObjectDestroyHLSLPc(PC_SHADER_OBJECT_FULL_VIEW *)
 0x743d40,_PCShaderAllocateParameter,16,"PC_SHADER_PARAMETER_LOCAL* __cdecl(PC_SHADER_OBJECT_FULL_VIEW*,i32)"
 0x743d50,_fun_00743d50,3,
-0x743d60,??$SafeRelease@UID3DXBuffer@@@@YAXAAPAUID3DXBuffer@@@Z,21,
-0x743d80,??$SafeRelease@UID3DXConstantTable@@@@YAXAAPAUID3DXConstantTable@@@Z,21,
-0x743da0,??$SafeRelease@UIDirect3DVertexShader9@@@@YAXAAPAUIDirect3DVertexShader9@@@Z,21,
-0x743dc0,??$SafeRelease@UIDirect3DPixelShader9@@@@YAXAAPAUIDirect3DPixelShader9@@@Z,21,
+0x743d60,?SafeRelease@@YAXAAPAUID3DXBuffer@@@Z,21,
+0x743d80,?SafeRelease@@YAXAAPAUID3DXConstantTable@@@Z,21,
+0x743da0,?SafeRelease@@YAXAAPAUIDirect3DVertexShader9@@@Z,21,
+0x743dc0,?SafeRelease@@YAXAAPAUIDirect3DPixelShader9@@@Z,21,
 0x743de0,_NushaderobjectbaseNuError,1,
 0x743df0,nu2api/nushaderobject_pc.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x743e10,?SetClassValues@PC_SHADER_PARAMETER_LOCAL@@QAEXHHPBM@Z,60,
@@ -15667,8 +15661,8 @@ address,symbol,size,ctype
 0x7448f0,?HasNormalLayer0@PC_SHADER_MATERIAL_FILTER@@QBEEXZ,34,
 0x744920,?HasLayerFlag14@PC_SHADER_MATERIAL_FILTER@@QBEEXZ,24,
 0x744940,?HasLayerFlag13@PC_SHADER_MATERIAL_FILTER@@QBEEXZ,24,
-0x744960,?HasFlag31With23@PC_SHADER_MATERIAL_FILTER@@QBEHXZ,30,
-0x744980,?HasFlag31Without23@PC_SHADER_MATERIAL_FILTER@@QBEHXZ,30,
+0x744960,?HasFlag31With23@PC_SHADER_MATERIAL_FILTER@@QBE_NXZ,30,
+0x744980,?HasFlag31Without23@PC_SHADER_MATERIAL_FILTER@@QBE_NXZ,30,
 0x7449a0,?HasSecondPath@PC_SHADER_MATERIAL_FILTER@@QBEHXZ,9,
 0x7449b0,?HasExtraTexture@PC_SHADER_MATERIAL_FILTER@@QBE_NXZ,16,
 0x7449c0,?HasEnvironmentTexture@PC_SHADER_MATERIAL_FILTER@@QBE_NXZ,16,
@@ -15729,7 +15723,7 @@ address,symbol,size,ctype
 0x7454b0,_NuShaderManagerGetHardwareVertexProcessing,6,
 0x7454c0,?AdaptDescriptor@ShaderManagerHLSL@@UAEXPBUnushadermtldesc_s@@PBUnumtl_s@@@Z,835,"void __thiscall ShaderManagerHLSL::AdaptDescriptor(const NUSHADERMTLDESC *, const NUMTL *)"
 0x745810,?CreateShader@ShaderManagerHLSL@@UAE_NPBUPC_SHADER_MATERIAL_FILTER@@_NPAVNuShaderObject@@H@Z,265,
-0x745920,_ShaderManagerHLSLNuError,1,
+0x745920,nu2api/ShaderManagerHLSL.cpp:?NuError@@YAXPBDZZ,1,
 0x745930,nu2api/ShaderManagerHLSL.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x745950,??_EHLSLShaderBuilder@@UAEPAXI@Z,,COFF weak alias to same scalar deleting destructor; zero new byte credit
 0x745950,??_GHLSLShaderBuilder@@UAEPAXI@Z,74,
@@ -15752,7 +15746,7 @@ address,symbol,size,ctype
 0x746360,?hash@CRC16@@SAIPBEH@Z,61,"u32 __cdecl CRC16::hash(const u8*,i32)"
 0x7463a0,?hashInverse@CRC16@@SAIPBEH@Z,64,"u32 __cdecl CRC16::hashInverse(const u8*,i32)"
 0x7463e0,nu2api/CRC16.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
-0x746400,_ShaderBufferReserve,17,
+0x746400,??2@YAPAXIPAUVirtualStackAllocator@@@Z,17,
 0x746420,??0ShaderLexicalReader@@QAE@XZ,12,
 0x746430,?IsDigitChar@ShaderLexicalReader@@QAE_ND@Z,20,
 0x746450,?AppendChar@ShaderCompilerBufferAllocator@@QAEXD@Z,51,
@@ -15848,7 +15842,7 @@ address,symbol,size,ctype
 0x00748f00,?SaveFile@ShaderBuilderGen@@QAEXPBD0PBXH@Z,134,
 0x00748f90,?ShaderNextDirectory@@YA_NPBDPAHPAD@Z,91,
 0x00748ff0,?ShaderParameterDefault@@YGXPBUnushadermtldesc_s@@HPADH@Z,1000,
-0x007493e0,?ShaderBuilderTrace@@YAXZZ,1,
+0x007493e0,nu2api/shader_compiler.cpp:?NuError@@YAXPBDZZ,1,
 0x7493f0,nu2api/shader_compiler.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x00749410,?LacksVariantAndLayerFlag12@PC_SHADER_MATERIAL_FILTER@@QBE_NXZ,47,
 0x749440,?LoadSource@ShaderBuilderGen@@QAE_NPBDH@Z,58,"bool __thiscall (const char *,i32)"
@@ -15858,7 +15852,7 @@ address,symbol,size,ctype
 0x0074a890,?CompileEffect@ShaderBuilderGen@@QAEHPBDHPAXH@Z,149,
 0x74a930,?Prepare@HLSLShaderBuilder@@UAEXPBUnushadermtldesc_s@@PAUShaderCompilerDictionary@@@Z,52,"void __thiscall HLSLShaderBuilder::Prepare(const NUSHADERMTLDESC *, ShaderCompilerDictionary *)"
 0x74a970,?Configure@HLSLShaderBuilder@@UAEXPAUPC_SHADER_MATERIAL_FILTER@@PAUShaderCompilerDictionary@@@Z,87,"void __thiscall HLSLShaderBuilder::Configure(PC_SHADER_MATERIAL_FILTER *, ShaderCompilerDictionary *)"
-0x74a9d0,nu2api/shader_lexical.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
+0x74a9d0,nu2api/HLSLShaderBuilder.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x0074a9f0,?IsWordChar@ShaderLexicalReader@@QAEHE@Z,18,
 0x0074aa10,?IsTokenChar@ShaderLexicalReader@@QAEHE@Z,22,
 0x0074aa30,?GetBegin@ShaderLexicalSlice@@QAEPBDXZ,3,
@@ -15870,7 +15864,7 @@ address,symbol,size,ctype
 0x74ab30,?AsInteger@ShaderLexicalSlice@@QAEHH@Z,61,i32 __thiscall ShaderLexicalSlice::AsInteger(i32 skipped_prefix)
 0x74ab70,?Next@ShaderLexicalReader@@QAE_NPAUShaderCompilerBufferAllocator@@PAHPAUShaderLexicalSlice@@@Z,614,"bool __thiscall ShaderLexicalReader::Next(ShaderCompilerBufferAllocator *input, i32 *cursor, ShaderLexicalSlice *slice)"
 0x74ade0,_ShaderLexicalClassesInit,409,
-0x74af80,nu2api/shader_parser_util.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
+0x74af80,nu2api/shader_lexical.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x0074afa0,?AppendSlice@ShaderCompilerBufferAllocator@@QAEXABUShaderLexicalSlice@@@Z,19,
 0x0074afc0,??6ShaderCompilerBufferAllocator@@QAEAAU0@ABUShaderLexicalSlice@@@Z,27,
 0x74afe0,_ShaderDeclarationFlags,49,
@@ -15923,7 +15917,7 @@ address,symbol,size,ctype
 0x0074ba70,??$_Iter_cat@PAPAUShaderParserInclude@@@std@@YA?AUrandom_access_iterator_tag@0@ABQAPAUShaderParserInclude@@@Z,5,
 0x0074ba80,??$_Fill_n@PAPAUShaderParserInclude@@IPAU1@@std@@YAXPAPAUShaderParserInclude@@IABQAU1@U_Range_checked_iterator_tag@0@@Z,33,
 0x0074bab0,??$_Uninit_copy@PAPAUShaderParserInclude@@PAPAU1@V?$allocator@PAUShaderParserInclude@@@std@@@std@@YAPAPAUShaderParserInclude@@PAPAU1@00AAV?$allocator@PAUShaderParserInclude@@@0@U_Scalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z,46,
-0x74bae0,_ShaderParserNuError,1,
+0x74bae0,nu2api/shader_parser.cpp:?NuError@@YAXPBDZZ,1,
 0x74baf0,nu2api/shader_parser.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x0074bb10,??1ShaderParserInclude@@AAE@XZ,33,
 0x74bb40,?LoadSourceLines@ShaderCompilerParser@@QAEXPAUShaderCompilerBufferAllocator@@H@Z,299,"void __thiscall (ShaderCompilerBufferAllocator *, i32)"
@@ -15958,8 +15952,7 @@ address,symbol,size,ctype
 0x74c5e0,?ParseExpression@ShaderCompilerParser@@QAEPAUShaderConditionNode@@PAUShaderCompilerBufferAllocator@@PAH@Z,705,"ShaderConditionNode *__thiscall ShaderCompilerParser::ParseExpression(ShaderCompilerBufferAllocator *, i32 *)"
 0x74c8b0,??E?$_Vector_iterator@PAUShaderParserInclude@@V?$allocator@PAUShaderParserInclude@@@std@@@std@@QAE?AV01@H@Z,53,
 0x74c8f0,??0?$_Vector_iterator@PAUShaderParserInclude@@V?$allocator@PAUShaderParserInclude@@@std@@@std@@QAE@PAPAUShaderParserInclude@@PBU_Container_base@1@@Z,51,
-0x0074c920,?_Destroy@?$vector@PAUShaderParserInclude@@V?$allocator@PAUShaderParserInclude@@@std@@@std@@IAEXPAPAUShaderParserInclude@@0@Z,3,
-0x74c930,?ParseDebug@ShaderCompilerParser@@QAEXPAUShaderCompilerBufferAllocator@@PAH@Z,3,
+0x74c930,?_Destroy@?$vector@PAUShaderParserInclude@@V?$allocator@PAUShaderParserInclude@@@std@@@std@@IAEXPAPAUShaderParserInclude@@0@Z,3,
 0x0074c940,??H?$_Vector_iterator@PAUShaderParserInclude@@V?$allocator@PAUShaderParserInclude@@@std@@@std@@QBE?AV01@H@Z,52,
 0x0074c980,??$unchecked_copy@PAPAUShaderParserInclude@@PAPAU1@@stdext@@YAPAPAUShaderParserInclude@@PAPAU1@00@Z,50,
 0x74c9c0,??$fill@PAPAUShaderParserInclude@@PAU1@@std@@YAXPAPAUShaderParserInclude@@0ABQAU1@@Z,30,
@@ -16018,13 +16011,13 @@ address,symbol,size,ctype
 0x0074fbdc,_D3DXCompileShader@40,6,"HRESULT __stdcall (const char *, UINT, const D3DXMACRO *, ID3DXInclude *, const char *, const char *, DWORD, ID3DXBuffer **, ID3DXBuffer **, ID3DXConstantTable **)"
 0x0074fbe2,_D3DXCreateEffectCompiler@28,6,"HRESULT __stdcall (const char *, UINT, const D3DXMACRO *, ID3DXInclude *, DWORD, ID3DXEffectCompiler **, ID3DXBuffer **)"
 0x0074fbe8,_D3DXCreateBuffer@8,6,"HRESULT __stdcall (DWORD, ID3DXBuffer **)"
-0x74fbf0,__ehhandler$??$_Uninit_copy@PAUPOST_VERTEX_SHADER_CACHE_ENTRY@@PAU1@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@YAPAUPOST_VERTEX_SHADER_CACHE_ENTRY@@PAU1@00AAV?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z,27,native EH handler
-0x74fc10,__ehhandler$??$_Uninit_copy@PAUPOST_PIXEL_SHADER_CACHE_ENTRY@@PAU1@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@std@@YAPAUPOST_PIXEL_SHADER_CACHE_ENTRY@@PAU1@00AAV?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z,27,native EH handler
+0x74fbf0,__ehhandler$??$_Uninit_copy@PAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@PAU1@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@std@@YAPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@PAU1@00AAV?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z,27,native EH handler
+0x74fc10,__ehhandler$??$_Uninit_copy@PAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@PAU1@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@std@@YAPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@PAU1@00AAV?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z,27,native EH handler
 0x74fc30,__ehhandler$?_Copy@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IAEXII@Z,27,
-0x74fc50,__ehhandler$??$_Uninit_fill_n@PAUPOST_VERTEX_SHADER_CACHE_ENTRY@@IU1@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@YAXPAUPOST_VERTEX_SHADER_CACHE_ENTRY@@IABU1@AAV?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z,27,native EH handler
-0x74fc70,__ehhandler$??$_Uninit_fill_n@PAUPOST_PIXEL_SHADER_CACHE_ENTRY@@IU1@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@std@@YAXPAUPOST_PIXEL_SHADER_CACHE_ENTRY@@IABU1@AAV?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z,27,native EH handler
-0x74fc90,__ehhandler$?_Insert_n@?$vector@UPOST_VERTEX_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@IAEXV?$_Vector_iterator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@2@IABUPOST_VERTEX_SHADER_CACHE_ENTRY@@@Z,27,native EH handler
-0x74fcb0,__ehhandler$?_Insert_n@?$vector@UPOST_PIXEL_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@std@@IAEXV?$_Vector_iterator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@2@IABUPOST_PIXEL_SHADER_CACHE_ENTRY@@@Z,27,native EH handler
+0x74fc50,__ehhandler$??$_Uninit_fill_n@PAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@IU1@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@std@@YAXPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@IABU1@AAV?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z,27,native EH handler
+0x74fc70,__ehhandler$??$_Uninit_fill_n@PAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@IU1@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@std@@YAXPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@IABU1@AAV?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z,27,native EH handler
+0x74fc90,__ehhandler$?_Insert_n@?$vector@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@std@@IAEXV?$_Vector_iterator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@2@IABU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@Z,27,native EH handler
+0x74fcb0,__ehhandler$?_Insert_n@?$vector@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@std@@IAEXV?$_Vector_iterator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@2@IABU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@Z,27,native EH handler
 0x74fccb,libcpmt#00017:__unwindfunclet$?_Xlen@_String_base@std@@SAXXZ$0,8,
 0x74fcd3,libcpmt#00017:__ehhandler$?_Xlen@_String_base@std@@SAXXZ,27,
 0x74fcee,libcpmt#00017:__unwindfunclet$?_Xran@_String_base@std@@SAXXZ$0,8,
@@ -36936,41 +36929,41 @@ address,symbol,size,ctype
 0x7eca28,__CTA2?AVbad_alloc@std@@,12,Natural owning C++ RTTI/throw metadata
 0x7eca34,__CT??_R0?AVbad_alloc@std@@@8??0bad_alloc@std@@QAE@ABV01@@Z12,28,Natural owning C++ RTTI/throw metadata
 0x7eca50,__CT??_R0?AVexception@std@@@8??0exception@std@@QAE@ABV01@@Z12,28,Natural owning C++ RTTI/throw metadata
-0x7eca6c,__catchsym$??$_Uninit_copy@PAUPOST_VERTEX_SHADER_CACHE_ENTRY@@PAU1@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@YAPAUPOST_VERTEX_SHADER_CACHE_ENTRY@@PAU1@00AAV?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z$2,16,native EH catchrecord
-0x7eca7c,__unwindtable$??$_Uninit_copy@PAUPOST_VERTEX_SHADER_CACHE_ENTRY@@PAU1@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@YAPAUPOST_VERTEX_SHADER_CACHE_ENTRY@@PAU1@00AAV?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z,16,native EH unwindtable
-0x7eca8c,__tryblocktable$??$_Uninit_copy@PAUPOST_VERTEX_SHADER_CACHE_ENTRY@@PAU1@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@YAPAUPOST_VERTEX_SHADER_CACHE_ENTRY@@PAU1@00AAV?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z,20,native EH trytable
-0x7ecaa0,__ehfuncinfo$??$_Uninit_copy@PAUPOST_VERTEX_SHADER_CACHE_ENTRY@@PAU1@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@YAPAUPOST_VERTEX_SHADER_CACHE_ENTRY@@PAU1@00AAV?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z,36,native EH funcinfo
-0x7ecac4,__catchsym$??$_Uninit_copy@PAUPOST_PIXEL_SHADER_CACHE_ENTRY@@PAU1@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@std@@YAPAUPOST_PIXEL_SHADER_CACHE_ENTRY@@PAU1@00AAV?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z$2,16,native EH catchrecord
-0x7ecad4,__unwindtable$??$_Uninit_copy@PAUPOST_PIXEL_SHADER_CACHE_ENTRY@@PAU1@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@std@@YAPAUPOST_PIXEL_SHADER_CACHE_ENTRY@@PAU1@00AAV?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z,16,native EH unwindtable
-0x7ecae4,__tryblocktable$??$_Uninit_copy@PAUPOST_PIXEL_SHADER_CACHE_ENTRY@@PAU1@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@std@@YAPAUPOST_PIXEL_SHADER_CACHE_ENTRY@@PAU1@00AAV?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z,20,native EH trytable
-0x7ecaf8,__ehfuncinfo$??$_Uninit_copy@PAUPOST_PIXEL_SHADER_CACHE_ENTRY@@PAU1@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@std@@YAPAUPOST_PIXEL_SHADER_CACHE_ENTRY@@PAU1@00AAV?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z,36,native EH funcinfo
+0x7eca6c,__catchsym$??$_Uninit_copy@PAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@PAU1@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@std@@YAPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@PAU1@00AAV?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z$2,16,native EH catchrecord
+0x7eca7c,__unwindtable$??$_Uninit_copy@PAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@PAU1@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@std@@YAPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@PAU1@00AAV?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z,16,native EH unwindtable
+0x7eca8c,__tryblocktable$??$_Uninit_copy@PAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@PAU1@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@std@@YAPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@PAU1@00AAV?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z,20,native EH trytable
+0x7ecaa0,__ehfuncinfo$??$_Uninit_copy@PAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@PAU1@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@std@@YAPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@PAU1@00AAV?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z,36,native EH funcinfo
+0x7ecac4,__catchsym$??$_Uninit_copy@PAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@PAU1@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@std@@YAPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@PAU1@00AAV?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z$2,16,native EH catchrecord
+0x7ecad4,__unwindtable$??$_Uninit_copy@PAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@PAU1@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@std@@YAPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@PAU1@00AAV?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z,16,native EH unwindtable
+0x7ecae4,__tryblocktable$??$_Uninit_copy@PAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@PAU1@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@std@@YAPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@PAU1@00AAV?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z,20,native EH trytable
+0x7ecaf8,__ehfuncinfo$??$_Uninit_copy@PAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@PAU1@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@std@@YAPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@PAU1@00AAV?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z,36,native EH funcinfo
 0x7ecb1c,__catchsym$?_Copy@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IAEXII@Z$5,16,
 0x7ecb2c,__catchsym$?_Copy@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IAEXII@Z$4,16,
 0x7ecb3c,__unwindtable$?_Copy@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IAEXII@Z,32,
 0x7ecb5c,__ehfuncinfo$?_Copy@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IAEXII@Z,36,
 0x7ecb80,__tryblocktable$?_Copy@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IAEXII@Z,40,
-0x7ecba8,__catchsym$??$_Uninit_fill_n@PAUPOST_VERTEX_SHADER_CACHE_ENTRY@@IU1@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@YAXPAUPOST_VERTEX_SHADER_CACHE_ENTRY@@IABU1@AAV?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z$2,16,native EH catchrecord
-0x7ecbb8,__unwindtable$??$_Uninit_fill_n@PAUPOST_VERTEX_SHADER_CACHE_ENTRY@@IU1@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@YAXPAUPOST_VERTEX_SHADER_CACHE_ENTRY@@IABU1@AAV?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z,16,native EH unwindtable
-0x7ecbc8,__tryblocktable$??$_Uninit_fill_n@PAUPOST_VERTEX_SHADER_CACHE_ENTRY@@IU1@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@YAXPAUPOST_VERTEX_SHADER_CACHE_ENTRY@@IABU1@AAV?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z,20,native EH trytable
-0x7ecbdc,__ehfuncinfo$??$_Uninit_fill_n@PAUPOST_VERTEX_SHADER_CACHE_ENTRY@@IU1@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@YAXPAUPOST_VERTEX_SHADER_CACHE_ENTRY@@IABU1@AAV?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z,36,native EH funcinfo
-0x7ecc00,__catchsym$??$_Uninit_fill_n@PAUPOST_PIXEL_SHADER_CACHE_ENTRY@@IU1@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@std@@YAXPAUPOST_PIXEL_SHADER_CACHE_ENTRY@@IABU1@AAV?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z$2,16,native EH catchrecord
-0x7ecc10,__unwindtable$??$_Uninit_fill_n@PAUPOST_PIXEL_SHADER_CACHE_ENTRY@@IU1@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@std@@YAXPAUPOST_PIXEL_SHADER_CACHE_ENTRY@@IABU1@AAV?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z,16,native EH unwindtable
-0x7ecc20,__tryblocktable$??$_Uninit_fill_n@PAUPOST_PIXEL_SHADER_CACHE_ENTRY@@IU1@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@std@@YAXPAUPOST_PIXEL_SHADER_CACHE_ENTRY@@IABU1@AAV?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z,20,native EH trytable
-0x7ecc34,__ehfuncinfo$??$_Uninit_fill_n@PAUPOST_PIXEL_SHADER_CACHE_ENTRY@@IU1@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@std@@YAXPAUPOST_PIXEL_SHADER_CACHE_ENTRY@@IABU1@AAV?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z,36,native EH funcinfo
+0x7ecba8,__catchsym$??$_Uninit_fill_n@PAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@IU1@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@std@@YAXPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@IABU1@AAV?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z$2,16,native EH catchrecord
+0x7ecbb8,__unwindtable$??$_Uninit_fill_n@PAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@IU1@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@std@@YAXPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@IABU1@AAV?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z,16,native EH unwindtable
+0x7ecbc8,__tryblocktable$??$_Uninit_fill_n@PAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@IU1@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@std@@YAXPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@IABU1@AAV?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z,20,native EH trytable
+0x7ecbdc,__ehfuncinfo$??$_Uninit_fill_n@PAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@IU1@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@std@@YAXPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@IABU1@AAV?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z,36,native EH funcinfo
+0x7ecc00,__catchsym$??$_Uninit_fill_n@PAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@IU1@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@std@@YAXPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@IABU1@AAV?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z$2,16,native EH catchrecord
+0x7ecc10,__unwindtable$??$_Uninit_fill_n@PAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@IU1@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@std@@YAXPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@IABU1@AAV?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z,16,native EH unwindtable
+0x7ecc20,__tryblocktable$??$_Uninit_fill_n@PAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@IU1@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@std@@YAXPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@IABU1@AAV?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z,20,native EH trytable
+0x7ecc34,__ehfuncinfo$??$_Uninit_fill_n@PAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@IU1@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@std@@YAXPAU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@IABU1@AAV?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z,36,native EH funcinfo
 0x7ecc58,__TI3?AVlength_error@std@@,16,Natural owning C++ RTTI/throw metadata
 0x7ecc68,__CTA3?AVlength_error@std@@,16,Natural owning C++ RTTI/throw metadata
 0x7ecc78,__CT??_R0?AVlength_error@std@@@8??0length_error@std@@QAE@ABV01@@Z40,28,Natural owning C++ RTTI/throw metadata
 0x7ecc94,__CT??_R0?AVlogic_error@std@@@8??0logic_error@std@@QAE@ABV01@@Z40,28,Natural owning C++ RTTI/throw metadata
-0x7eccb0,__catchsym$?_Insert_n@?$vector@UPOST_VERTEX_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@IAEXV?$_Vector_iterator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@2@IABUPOST_VERTEX_SHADER_CACHE_ENTRY@@@Z$5,16,native EH catchrecord
-0x7eccc0,__catchsym$?_Insert_n@?$vector@UPOST_VERTEX_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@IAEXV?$_Vector_iterator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@2@IABUPOST_VERTEX_SHADER_CACHE_ENTRY@@@Z$4,16,native EH catchrecord
-0x7eccd0,__unwindtable$?_Insert_n@?$vector@UPOST_VERTEX_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@IAEXV?$_Vector_iterator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@2@IABUPOST_VERTEX_SHADER_CACHE_ENTRY@@@Z,32,native EH unwindtable
-0x7eccf0,__ehfuncinfo$?_Insert_n@?$vector@UPOST_VERTEX_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@IAEXV?$_Vector_iterator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@2@IABUPOST_VERTEX_SHADER_CACHE_ENTRY@@@Z,36,native EH funcinfo
-0x7ecd14,__tryblocktable$?_Insert_n@?$vector@UPOST_VERTEX_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@IAEXV?$_Vector_iterator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@2@IABUPOST_VERTEX_SHADER_CACHE_ENTRY@@@Z,40,native EH trytable
-0x7ecd3c,__catchsym$?_Insert_n@?$vector@UPOST_PIXEL_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@std@@IAEXV?$_Vector_iterator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@2@IABUPOST_PIXEL_SHADER_CACHE_ENTRY@@@Z$5,16,native EH catchrecord
-0x7ecd4c,__catchsym$?_Insert_n@?$vector@UPOST_PIXEL_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@std@@IAEXV?$_Vector_iterator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@2@IABUPOST_PIXEL_SHADER_CACHE_ENTRY@@@Z$4,16,native EH catchrecord
-0x7ecd5c,__unwindtable$?_Insert_n@?$vector@UPOST_PIXEL_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@std@@IAEXV?$_Vector_iterator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@2@IABUPOST_PIXEL_SHADER_CACHE_ENTRY@@@Z,32,native EH unwindtable
-0x7ecd7c,__ehfuncinfo$?_Insert_n@?$vector@UPOST_PIXEL_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@std@@IAEXV?$_Vector_iterator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@2@IABUPOST_PIXEL_SHADER_CACHE_ENTRY@@@Z,36,native EH funcinfo
-0x7ecda0,__tryblocktable$?_Insert_n@?$vector@UPOST_PIXEL_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@std@@IAEXV?$_Vector_iterator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@2@IABUPOST_PIXEL_SHADER_CACHE_ENTRY@@@Z,40,native EH trytable
+0x7eccb0,__catchsym$?_Insert_n@?$vector@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@std@@IAEXV?$_Vector_iterator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@2@IABU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@Z$5,16,native EH catchrecord
+0x7eccc0,__catchsym$?_Insert_n@?$vector@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@std@@IAEXV?$_Vector_iterator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@2@IABU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@Z$4,16,native EH catchrecord
+0x7eccd0,__unwindtable$?_Insert_n@?$vector@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@std@@IAEXV?$_Vector_iterator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@2@IABU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@Z,32,native EH unwindtable
+0x7eccf0,__ehfuncinfo$?_Insert_n@?$vector@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@std@@IAEXV?$_Vector_iterator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@2@IABU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@Z,36,native EH funcinfo
+0x7ecd14,__tryblocktable$?_Insert_n@?$vector@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@std@@IAEXV?$_Vector_iterator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@std@@@2@IABU?$POST_SHADER_CACHE_ENTRY@UIDirect3DVertexShader9@@@@@Z,40,native EH trytable
+0x7ecd3c,__catchsym$?_Insert_n@?$vector@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@std@@IAEXV?$_Vector_iterator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@2@IABU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@Z$5,16,native EH catchrecord
+0x7ecd4c,__catchsym$?_Insert_n@?$vector@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@std@@IAEXV?$_Vector_iterator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@2@IABU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@Z$4,16,native EH catchrecord
+0x7ecd5c,__unwindtable$?_Insert_n@?$vector@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@std@@IAEXV?$_Vector_iterator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@2@IABU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@Z,32,native EH unwindtable
+0x7ecd7c,__ehfuncinfo$?_Insert_n@?$vector@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@std@@IAEXV?$_Vector_iterator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@2@IABU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@Z,36,native EH funcinfo
+0x7ecda0,__tryblocktable$?_Insert_n@?$vector@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@std@@IAEXV?$_Vector_iterator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@V?$allocator@U?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@std@@@2@IABU?$POST_SHADER_CACHE_ENTRY@UIDirect3DPixelShader9@@@@@Z,40,native EH trytable
 0x7ecdc8,__sehtable$_CpuDetectFeatures,28,
 0x7ecde4,libcpmt#00017:__unwindtable$?_Xlen@_String_base@std@@SAXXZ,8,
 0x7ecdec,libcpmt#00017:__ehfuncinfo$?_Xlen@_String_base@std@@SAXXZ,36,
@@ -38165,20 +38158,25 @@ address,symbol,size,ctype
 0x7fa21c,_HubStatsBobAmplitude,4,f32
 0x7fa220,_HubStatsMiddleColour,4,u32
 0x7fa224,_HubStatsHighColour,4,u32
-0x7fa228,_dat_007fa228,104,f32[26]
-0x7fa290,_dat_007fa290,4,const char *
+0x7fa230,legogame/hub.cpp:_VuVec_X,16,const VuVec
+0x7fa240,legogame/hub.cpp:_VuVec_Y,16,const VuVec
+0x7fa250,legogame/hub.cpp:_VuVec_Z,16,const VuVec
+0x7fa260,legogame/hub.cpp:_VuVec_Up,16,const VuVec
+0x7fa270,legogame/hub.cpp:_VuVec_Down,16,const VuVec
+0x7fa280,legogame/hub.cpp:_VuVec_Zero,16,const VuVec
+0x7fa290,legogame/indy_gameai.cpp:__bad_alloc_Message,4,const char *
 0x7fa294,_IndyGrappleHeightTolerance,4,f32
 0x7fa298,_IndyGrappleReleaseRadius,4,f32
 0x7fa29c,_IndyGrappleTimeout,4,f32
 0x7fa2a0,_IndyJumpDistance,8,f32[2]
 0x7fa2a8,_IndyMidSpecialMoveFns,40,AI_MID_SPECIAL_MOVE[10]
 0x7fa2d0,_IndyPrepareSpecialMove,56,INDY_PREPARE_SPECIAL_MOVE[7]
-0x7fa310,legogame/hub.cpp:_VuVec_X,16,const VuVec
-0x7fa320,legogame/hub.cpp:_VuVec_Y,16,const VuVec
-0x7fa330,legogame/hub.cpp:_VuVec_Z,16,const VuVec
-0x7fa340,legogame/hub.cpp:_VuVec_Up,16,const VuVec
-0x7fa350,legogame/hub.cpp:_VuVec_Down,16,const VuVec
-0x7fa360,legogame/hub.cpp:_VuVec_Zero,16,const VuVec
+0x7fa310,legogame/indy_gameai.cpp:_VuVec_X,16,const VuVec
+0x7fa320,legogame/indy_gameai.cpp:_VuVec_Y,16,const VuVec
+0x7fa330,legogame/indy_gameai.cpp:_VuVec_Z,16,const VuVec
+0x7fa340,legogame/indy_gameai.cpp:_VuVec_Up,16,const VuVec
+0x7fa350,legogame/indy_gameai.cpp:_VuVec_Down,16,const VuVec
+0x7fa360,legogame/indy_gameai.cpp:_VuVec_Zero,16,const VuVec
 0x7fa370,legogame/ledge.cpp:__bad_alloc_Message,4,const char *
 0x7fa374,_LedgeOutputName,4,char *
 0x7fa378,_LedgePiece,192,LEDGEPIECE[6]
@@ -41323,12 +41321,12 @@ address,symbol,size,ctype
 0x828308,_dat_00828308,20,f32[5]
 0x82831c,_dat_0082831c,4,i32
 0x828320,_dat_00828320,8,f32[2]
-0x828330,nu2api/pc_device.cpp:_VuVec_X,16,const VuVec
-0x828340,nu2api/pc_device.cpp:_VuVec_Y,16,const VuVec
-0x828350,nu2api/pc_device.cpp:_VuVec_Z,16,const VuVec
-0x828360,nu2api/pc_device.cpp:_VuVec_Up,16,const VuVec
-0x828370,nu2api/pc_device.cpp:_VuVec_Down,16,const VuVec
-0x828380,nu2api/pc_device.cpp:_VuVec_Zero,16,const VuVec
+0x828330,nu2api/nuwin32/d3dCalls.cpp:_VuVec_X,16,const VuVec
+0x828340,nu2api/nuwin32/d3dCalls.cpp:_VuVec_Y,16,const VuVec
+0x828350,nu2api/nuwin32/d3dCalls.cpp:_VuVec_Z,16,const VuVec
+0x828360,nu2api/nuwin32/d3dCalls.cpp:_VuVec_Up,16,const VuVec
+0x828370,nu2api/nuwin32/d3dCalls.cpp:_VuVec_Down,16,const VuVec
+0x828380,nu2api/nuwin32/d3dCalls.cpp:_VuVec_Zero,16,const VuVec
 0x828390,_CpuVendorAmd,16,CPU_VENDOR_WORDS
 0x8283a0,_CpuVendorCyrix,16,CPU_VENDOR_WORDS
 0x8283b0,_CpuVendorName,16,CPU_VENDOR_WORDS
@@ -41337,12 +41335,12 @@ address,symbol,size,ctype
 0x8283e0,_PCGraphicsQueriedGpu,8,PC_GRAPHICS_QUERIED_GPU
 0x8283e8,_PCGraphicsGpuRecords,4288,PC_GRAPHICS_GPU_RECORD[268]
 0x8294a8,_PCGraphicsGpuFallback,16,PC_GRAPHICS_GPU_RECORD
-0x8294c0,nu2api/nuwin32/d3dCalls.cpp:_VuVec_X,16,const VuVec
-0x8294d0,nu2api/nuwin32/d3dCalls.cpp:_VuVec_Y,16,const VuVec
-0x8294e0,nu2api/nuwin32/d3dCalls.cpp:_VuVec_Z,16,const VuVec
-0x8294f0,nu2api/nuwin32/d3dCalls.cpp:_VuVec_Up,16,const VuVec
-0x829500,nu2api/nuwin32/d3dCalls.cpp:_VuVec_Down,16,const VuVec
-0x829510,nu2api/nuwin32/d3dCalls.cpp:_VuVec_Zero,16,const VuVec
+0x8294c0,nu2api/nuwin32/pcgpu.cpp:_VuVec_X,16,const VuVec
+0x8294d0,nu2api/nuwin32/pcgpu.cpp:_VuVec_Y,16,const VuVec
+0x8294e0,nu2api/nuwin32/pcgpu.cpp:_VuVec_Z,16,const VuVec
+0x8294f0,nu2api/nuwin32/pcgpu.cpp:_VuVec_Up,16,const VuVec
+0x829500,nu2api/nuwin32/pcgpu.cpp:_VuVec_Down,16,const VuVec
+0x829510,nu2api/nuwin32/pcgpu.cpp:_VuVec_Zero,16,const VuVec
 0x829520,libcpmt#00017:__bad_alloc_Message,4,const char *
 0x00829524,??_R0?AVinvalid_argument@std@@@8,35,
 0x00829548,??_R0?AVout_of_range@std@@@8,31,
@@ -41575,18 +41573,18 @@ address,symbol,size,ctype
 0x854540,nu2api/shader_compiler.cpp:_VuVec_Up,16,const VuVec
 0x854550,nu2api/shader_compiler.cpp:_VuVec_Down,16,const VuVec
 0x854560,nu2api/shader_compiler.cpp:_VuVec_Zero,16,const VuVec
-0x854570,nu2api/shader_lexical.cpp:_VuVec_X,16,const VuVec
-0x854580,nu2api/shader_lexical.cpp:_VuVec_Y,16,const VuVec
-0x854590,nu2api/shader_lexical.cpp:_VuVec_Z,16,const VuVec
-0x8545a0,nu2api/shader_lexical.cpp:_VuVec_Up,16,const VuVec
-0x8545b0,nu2api/shader_lexical.cpp:_VuVec_Down,16,const VuVec
-0x8545c0,nu2api/shader_lexical.cpp:_VuVec_Zero,16,const VuVec
-0x8545d0,nu2api/shader_parser_util.cpp:_VuVec_X,16,const VuVec
-0x8545e0,nu2api/shader_parser_util.cpp:_VuVec_Y,16,const VuVec
-0x8545f0,nu2api/shader_parser_util.cpp:_VuVec_Z,16,const VuVec
-0x854600,nu2api/shader_parser_util.cpp:_VuVec_Up,16,const VuVec
-0x854610,nu2api/shader_parser_util.cpp:_VuVec_Down,16,const VuVec
-0x854620,nu2api/shader_parser_util.cpp:_VuVec_Zero,16,const VuVec
+0x854570,nu2api/HLSLShaderBuilder.cpp:_VuVec_X,16,const VuVec
+0x854580,nu2api/HLSLShaderBuilder.cpp:_VuVec_Y,16,const VuVec
+0x854590,nu2api/HLSLShaderBuilder.cpp:_VuVec_Z,16,const VuVec
+0x8545a0,nu2api/HLSLShaderBuilder.cpp:_VuVec_Up,16,const VuVec
+0x8545b0,nu2api/HLSLShaderBuilder.cpp:_VuVec_Down,16,const VuVec
+0x8545c0,nu2api/HLSLShaderBuilder.cpp:_VuVec_Zero,16,const VuVec
+0x8545d0,nu2api/shader_lexical.cpp:_VuVec_X,16,const VuVec
+0x8545e0,nu2api/shader_lexical.cpp:_VuVec_Y,16,const VuVec
+0x8545f0,nu2api/shader_lexical.cpp:_VuVec_Z,16,const VuVec
+0x854600,nu2api/shader_lexical.cpp:_VuVec_Up,16,const VuVec
+0x854610,nu2api/shader_lexical.cpp:_VuVec_Down,16,const VuVec
+0x854620,nu2api/shader_lexical.cpp:_VuVec_Zero,16,const VuVec
 0x854630,nu2api/shader_parser.cpp:__bad_alloc_Message,4,const char *
 0x854640,nu2api/shader_parser.cpp:_VuVec_X,16,const VuVec
 0x854650,nu2api/shader_parser.cpp:_VuVec_Y,16,const VuVec
@@ -45152,7 +45150,7 @@ address,symbol,size,ctype
 0x2913250,?MemoryManagerTraceFailures@@3HA,4,i32
 0x2913254,_theThingManager,4,ThingManager *
 0x2913258,_edTimingMenu,4,eduimenu_s *
-0x291325c,_dat_0291325c,20,u8[0x14]
+0x291325c,?dat_0291325c@@3UMemoryBuffer@@A,16,MemoryBuffer
 0x002913270,_theMemoryManager,584,MEMORYMANAGER
 0x29134b8,_rt_low_item,4,eduiitem_s *
 0x29134bc,_modifierid_item,4,eduiitem_s *

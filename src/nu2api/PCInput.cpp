@@ -2481,6 +2481,539 @@ extern "C" void PcInputSetCapturedPort(i32 port) {
     nu_input_state->captured_port = port;
 }
 
+extern "C" {
+    char **TextInputKeyNames = TextInputKeyNameTable;
+}
+static i32 PcXInputDeviceCount; // XInput pads found by the current device enumeration
+static i32 PcInputSelectedPort = -1;
+
+void NuKeyboardOwner::Setup(HWND window, HINSTANCE instance) {
+    DirectInput8Create(instance, 0x800, IID_IDirectInput8A, (void **)&factory, NULL);
+    factory->CreateDevice(GUID_SysMouse, &mouse, NULL);
+    PC_DI_CAPS capabilities;
+    capabilities.size = sizeof(capabilities);
+    mouse->GetCapabilities(&capabilities);
+    if (capabilities.flags & 1) {
+        mouse_axes = capabilities.axes;
+        mouse_buttons = capabilities.buttons;
+        mouse->SetCooperativeLevel(window, 5);
+        mouse->SetDataFormat(&c_dfDIMouse2);
+        PC_DI_PROPERTY property;
+        property.header.header_size = 16;
+        property.header.size = 20;
+        property.header.how = 0;
+        property.header.object = 0;
+        property.data = 0;
+        mouse->SetProperty(*(const GUID *)2, &property.header);
+        property.header.size = 20;
+        property.header.header_size = 16;
+        property.header.object = 0;
+        property.header.how = 0;
+        property.data = 16;
+        mouse->SetProperty(*(const GUID *)1, &property.header);
+        mouse->Acquire();
+    } else {
+        mouse_axes = 0;
+        mouse_buttons = 0;
+    }
+    nu_input_state = new PC_INPUT_RUNTIME;
+    PcInput_EnableKeyboards(NULL, 0);
+    device_count = 0;
+    PcXInputDeviceCount = 0;
+    factory->EnumDevices(3, InputEnumDevices, NULL, 1);
+    factory->EnumDevices(2, InputEnumDevices, NULL, 1);
+    factory->EnumDevices(4, InputEnumDevices, NULL, 1);
+    nu_keyboard_owner.rescan_interval = 0.2f;
+    nu_keyboard_owner.rescan_timer = 0.2f;
+    PcInputSelectedPort = -1;
+    nu_keyboard_owner.rescan_count = 3;
+}
+
+extern "C" i32 NuPadReadOutputs(i32 port, u8 *lx, u8 *ly, u8 *rx, u8 *ry, u8 *l1, u8 *l2, u8 *r1, u8 *r2, u32 *buttons, u8 *unknown,
+                                i32 *flags) {
+    if (nu_input_state != NULL) {
+        return nu_input_state->ReadSample(port, lx, ly, rx, ry, l1, l2, r1, r2, buttons, unknown, flags);
+    }
+    return 0;
+}
+
+extern "C" void NuPadAutoConfigure(i32 count) {
+    nu_input_state->AutoConfigurePads(count);
+}
+
+extern "C" void PcInputSavePlayerConfig(i32 player) {
+    PC_INPUT_RUNTIME *state = nu_input_state;
+    PC_INPUT_CONFIG config;
+    i32 port = NuPadGetPort(player);
+    state->ExportConfig(port, &config, 0, 0, 0);
+    state->PromoteConfig(state->primary, 64, &config);
+    state->SaveConfiguration();
+}
+
+extern "C" char *TextInputActionLabel(i32 device, i32 action, i32 custom, i32 custom_index) {
+    nu_input_state->ButtonNameDefault(device, action, TextInputActionLabelBuffer, custom, custom_index);
+    return TextInputActionLabelBuffer;
+}
+
+extern "C" i32 PcInput_GetCtrlInputString(i32 device, i32 button, char *destination) {
+    PC_INPUT_RUNTIME *manager = nu_input_state;
+    if (device < 0) {
+        device = 0;
+    }
+    i32 linked_device = NuPadGetPort(device);
+    if (button >= 0) {
+        return manager->ButtonNameDefault(linked_device, button, destination, 0, 0);
+    }
+    *destination = 0;
+    return 0;
+}
+
+extern "C" void PcInputLoadPlayerConfigs(i32 player) {
+    PC_INPUT_RUNTIME *runtime = nu_input_state;
+    PC_INPUT_CONFIG config;
+    for (i32 port = 0; port < 14; ++port) {
+        i32 owner = NuPadGetPlayer(port);
+        if (runtime->devices[port].kind != PC_INPUT_DEVICE_NONE && (owner == -1 || owner == player)) {
+            PC_INPUT_CONFIG *found = runtime->FindConfig(3, port, player);
+            if (found == NULL) {
+                found = runtime->FindConfig(3, port, -1);
+                if (found == NULL) {
+                    continue;
+                }
+                runtime->InstallConfig(found, port, player, 1, player);
+                runtime->ExportConfig(port, &config, 1, player, player);
+                runtime->PromoteConfig(runtime->primary, 64, &config);
+                runtime->SaveConfiguration();
+                runtime->InstallConfig(&config, port, player, 0, -1);
+            }
+            NuPadMapPlayerToPort(player, port);
+            NuPadSetValid(port, 1);
+            return;
+        }
+    }
+}
+
+extern "C" void PcInputSaveConfiguration() {
+    nu_input_state->SaveConfiguration();
+}
+
+PC_INPUT_RUNTIME::PC_INPUT_RUNTIME() {
+    memset(devices, 0, sizeof(devices));
+    memset(primary, 0, sizeof(primary));
+    memset(secondary, 0, sizeof(secondary));
+    memset(&mouse, 0, offsetof(PC_INPUT_MOUSE_RUNTIME, clear_end));
+    keyboard_state = NULL;
+    memset(&raw_sample, 0, sizeof(raw_sample));
+    i32 cleared = 0;
+    do {
+        reinterpret_cast<u8 *>(auxiliary_bindings)[cleared] = 0;
+    } while (++cleared < (i32)sizeof(auxiliary_bindings));
+    for (i32 i = 0; i < 32; ++i) {
+        commands[i].active = 0;
+        commands[i].button = -1;
+        commands[i].axis = -1;
+        commands[i].value = 0;
+    }
+    shutdown_state = 0;
+    InitConfiguration();
+    pending_binding = -1;
+    first_mouse = 1;
+    action_mask = 0;
+    completed_mask = 0;
+    for (i32 i = 0; i < 14; ++i) {
+        mouse.port_activity[i] = 0;
+        captures[i].kind[2] = 0;
+        captures[i].kind[0] = 0;
+        captures[i].kind[1] = 0;
+        staged_capture[i].kind[2] = 0;
+        staged_capture[i].kind[0] = 0;
+        staged_capture[i].kind[1] = 0;
+    }
+    captured_port = -1;
+    keyboard_ui_override = 0;
+    preferred_key = 0;
+    mouse.custom_bindings_active = 0;
+    suppress_key_1 = 0;
+    blocked_keys[0] = '\xff';
+    ClearResetPairs();
+    ramp_seconds = 0.1f;
+    axis_threshold = 0x1fff;
+    motion_threshold = 32;
+    read_mask = 0;
+    keyboard_polled = 0;
+    mouse_polled = 0;
+    mouse_ui_override = 0;
+    InitializeDefaultRecords();
+    if (PcInputStateInitializedCallback) {
+        PcInputStateInitializedCallback(this);
+    }
+    InitKeyboardProfiles();
+    switch (NuLanguageGet()) {
+        case NULANGUAGE_ENGLISH:
+            TextInputKeyNames = TextInputKeyNameTable;
+            TextInputDefaultLabels = &TextInputLabelsEnglish;
+            TextInputAlternateLabels = &TextInputLabelsEnglish;
+            break;
+        case NULANGUAGE_JAPANESE:
+            TextInputKeyNames = TextInputKeyNamesJapanese;
+            TextInputDefaultLabels = &TextInputLabelsJapanese;
+            TextInputAlternateLabels = &TextInputLabelsJapanese;
+            break;
+        case NULANGUAGE_FRENCH:
+            TextInputKeyNames = TextInputKeyNamesFrench;
+            TextInputDefaultLabels = &TextInputLabelsFrench;
+            TextInputAlternateLabels = &TextInputLabelsFrench;
+            break;
+        case NULANGUAGE_ITALIAN:
+            TextInputKeyNames = TextInputKeyNamesItalian;
+            TextInputDefaultLabels = &TextInputLabelsItalian;
+            TextInputAlternateLabels = &TextInputLabelsItalian;
+            break;
+        case NULANGUAGE_GERMAN:
+            TextInputKeyNames = TextInputKeyNamesGerman;
+            TextInputDefaultLabels = &TextInputLabelsGerman;
+            TextInputAlternateLabels = &TextInputLabelsGerman;
+            break;
+        case NULANGUAGE_SPANISH:
+            TextInputKeyNames = TextInputKeyNamesSpanish;
+            TextInputDefaultLabels = &TextInputLabelsSpanish;
+            TextInputAlternateLabels = &TextInputLabelsSpanish;
+            break;
+        case NULANGUAGE_DANISH:
+            TextInputKeyNames = TextInputKeyNamesDanish;
+            TextInputDefaultLabels = &TextInputLabelsDanish;
+            TextInputAlternateLabels = &TextInputLabelsDanish;
+            break;
+        case NULANGUAGE_RUSSIAN:
+            TextInputKeyNames = TextInputKeyNamesRussian;
+            TextInputDefaultLabels = &TextInputLabelsRussian;
+            TextInputAlternateLabels = &TextInputLabelsRussian;
+            break;
+        case NULANGUAGE_POLISH:
+            TextInputKeyNames = TextInputKeyNamesPolish;
+            TextInputDefaultLabels = &TextInputLabelsPolish;
+            TextInputAlternateLabels = &TextInputLabelsPolish;
+            break;
+        case NULANGUAGE_CZECH:
+            TextInputKeyNames = TextInputKeyNamesCzech;
+            TextInputDefaultLabels = &TextInputLabelsCzech;
+            TextInputAlternateLabels = &TextInputLabelsCzech;
+            break;
+        case NULANGUAGE_DUTCH:
+            TextInputKeyNames = TextInputKeyNamesDutch;
+            TextInputDefaultLabels = &TextInputLabelsDutch;
+            TextInputAlternateLabels = &TextInputLabelsDutch;
+            break;
+        case NULANGUAGE_PORTUGUESE:
+            TextInputKeyNames = TextInputKeyNamesPortuguese;
+            TextInputDefaultLabels = &TextInputLabelsPortuguese;
+            TextInputAlternateLabels = &TextInputLabelsPortuguese;
+            break;
+        case NULANGUAGE_BRAZILIAN_PORTUGUESE:
+            TextInputKeyNames = TextInputKeyNamesBrazilianPortuguese;
+            TextInputDefaultLabels = &TextInputLabelsPortuguese;
+            TextInputAlternateLabels = &TextInputLabelsPortuguese;
+            break;
+        case NULANGUAGE_NORWEGIAN:
+            TextInputKeyNames = TextInputKeyNamesNorwegian;
+            TextInputDefaultLabels = &TextInputLabelsNorwegian;
+            TextInputAlternateLabels = &TextInputLabelsNorwegian;
+            break;
+        case NULANGUAGE_SWEDISH:
+            TextInputKeyNames = TextInputKeyNamesSwedish;
+            TextInputDefaultLabels = &TextInputLabelsSwedish;
+            TextInputAlternateLabels = &TextInputLabelsSwedish;
+            break;
+        case NULANGUAGE_FINNISH:
+            TextInputKeyNames = TextInputKeyNamesFinnish;
+            TextInputDefaultLabels = &TextInputLabelsFinnish;
+            TextInputAlternateLabels = &TextInputLabelsFinnish;
+            break;
+        case NULANGUAGE_US_ENGLISH:
+            TextInputKeyNames = TextInputKeyNamesDefault;
+            TextInputDefaultLabels = &TextInputLabelsEnglish;
+            TextInputAlternateLabels = &TextInputLabelsEnglish;
+            break;
+        default:
+            TextInputKeyNames = TextInputKeyNamesDefault;
+            TextInputDefaultLabels = &TextInputLabelsEnglish;
+            TextInputAlternateLabels = &TextInputLabelsEnglish;
+            break;
+    }
+}
+
+void PC_INPUT_RUNTIME::AutoConfigurePads(i32 count) {
+    i32 device = 0;
+    for (i32 pad = 0; pad < count; ++pad) {
+        i32 linked = NuPadGetPort(pad);
+        for (; device < 14; ++device) {
+            if (devices[device].kind != PC_INPUT_DEVICE_NONE && (device < 10 || device > 13 || devices[device].action_keys_active)) {
+                if (device != linked) {
+                    NuPadMapPlayerToPort(pad, device);
+                    NuPadSetValid(device, 1);
+                    BindPreferredConfig(7, device);
+                }
+                ++device;
+                break;
+            }
+        }
+    }
+}
+
+i32 PC_INPUT_RUNTIME::ReadSample(i32 port, u8 *lx, u8 *ly, u8 *rx, u8 *ry, u8 *l1, u8 *l2, u8 *r1, u8 *r2, u32 *buttons, u8 *unknown,
+                                 i32 *flags) {
+    i32 valid = 0;
+    if (PcInput_PortIsKeyboard(port) && !devices[port].action_keys_active) {
+        return 0;
+    }
+    if (!keyboard_polled) {
+        if (nu_keyboard_owner.rescan_count > 0) {
+            nu_keyboard_owner.rescan_timer = (f32)((f64)nu_keyboard_owner.rescan_timer - NuTimeGetFrameTime());
+            if (nu_keyboard_owner.rescan_timer <= 0.0f) {
+                nu_keyboard_owner.rescan_timer += nu_keyboard_owner.rescan_interval;
+                --nu_keyboard_owner.rescan_count;
+                nu_keyboard_owner.RescanDevices();
+            }
+        }
+        if (!keyboard_polled) {
+            keyboard_polled = 1;
+            keyboard_state = nu_keyboard_owner.PollKeyboard();
+        }
+    }
+    UpdateMouse();
+    PC_INPUT_SAMPLE *sample = &devices[port].sample;
+    if (!(read_mask & (1u << port))) {
+        read_mask |= 1u << port;
+        valid = SampleDevice(port, &raw_sample);
+        if ((action_mask & (1u << port)) && valid) {
+            CaptureBinding(port);
+        }
+        TranslateBindings(port, sample, valid, &raw_sample, &mouse, &keyboard_state);
+        if ((port == 10 || port == 12) && !keyboard_ui_override) {
+            ApplyMouseAxis(sample);
+        }
+        if (keyboard_ui_override && valid) {
+            if (PcInput_PortIsKeyboard(port)) {
+                sample->buttons = 0;
+            }
+            i32 linked = NuPadGetPort(PcInput_GetCtrlStringPlayer());
+            if (port == linked || (linked == -1 && PcInput_PortIsKeyboard(port))) {
+                sample->buttons = CombineUiButtons(port, sample->buttons);
+            }
+        }
+    }
+    *buttons = sample->buttons;
+    if (!(nu_keyboard_device_flags & 4) && SoundVoiceEnabledGate) {
+        *lx = sample->analog[0];
+        *ly = sample->analog[1];
+        *rx = sample->analog[2];
+        *ry = sample->analog[3];
+        *l1 = sample->analog[4];
+        *l2 = sample->analog[5];
+        *r1 = sample->analog[6];
+        *r2 = sample->analog[7];
+    } else {
+        *lx = ANALOG_CENTER;
+        *ly = ANALOG_CENTER;
+        *rx = ANALOG_CENTER;
+        *ry = ANALOG_CENTER;
+        *l1 = 0;
+        *l2 = 0;
+        *r1 = 0;
+        *r2 = 0;
+        *buttons = 0;
+    }
+    *unknown = 0;
+    *flags = 0;
+    return valid;
+}
+
+extern "C" i32 PcInput_ScanForAnyInput(u32 excluded, u8 kinds, i32 *kind, i32 *value, i32 skip_active) {
+    PC_INPUT_RUNTIME *runtime = nu_input_state;
+    runtime->action_mask = (u32)-1;
+    i32 selected_kind = 0;
+    i32 selected_value;
+    i32 port;
+    for (port = 0; port < 14; ++port) {
+        if ((skip_active && runtime->mouse.port_activity[port]) || (excluded & (1u << port))) {
+            continue;
+        }
+        if (PcInput_PortIsKeyboard(port)) {
+            if ((kinds & 16) && runtime->staged_capture[port].kind[0]) {
+                selected_kind = runtime->staged_capture[port].kind[0];
+                selected_value = runtime->staged_capture[port].value[0];
+                break;
+            }
+            if ((kinds & 8) && runtime->staged_capture[port].kind[1]) {
+                selected_kind = runtime->staged_capture[port].kind[1];
+                selected_value = runtime->staged_capture[port].value[1];
+                break;
+            }
+            if ((kinds & 4) && runtime->staged_capture[port].kind[2]) {
+                selected_kind = runtime->staged_capture[port].kind[2];
+                selected_value = runtime->staged_capture[port].value[2];
+                break;
+            }
+        } else {
+            if ((kinds & 2) && runtime->staged_capture[port].kind[0]) {
+                selected_kind = runtime->staged_capture[port].kind[0];
+                selected_value = runtime->staged_capture[port].value[0];
+                break;
+            }
+            if ((kinds & 1) && runtime->staged_capture[port].kind[2]) {
+                selected_kind = runtime->staged_capture[port].kind[2];
+                selected_value = runtime->staged_capture[port].value[2];
+                break;
+            }
+        }
+    }
+    if (selected_kind) {
+        if (kind != NULL) {
+            *kind = selected_kind;
+        }
+        if (value != NULL) {
+            *value = selected_value;
+        }
+        return port;
+    }
+    return -1;
+}
+
+extern "C" void PcInputAssignBinding(i32 action, i32 port, i32 kind, i32 value, i32 unused, i32 auxiliary, i32 bank, u32 excluded) {
+    nu_input_state->AssignBinding(action, port, kind, value, unused, auxiliary, bank, excluded);
+}
+
+extern "C" void PcInputAssignButtonBinding(i32 button, i32 port, i32 kind, i32 value, i32 unused, i32 auxiliary, i32 bank, u32 excluded) {
+    PC_INPUT_RUNTIME *runtime = nu_input_state;
+    i32 command_button;
+    for (i32 action = 0; action < 32; ++action) {
+        runtime->GetCommand(action, NULL, NULL, &command_button, NULL);
+        if (command_button == button) {
+            runtime->AssignBinding(action, port, kind, value, unused, auxiliary, bank, excluded);
+            return;
+        }
+    }
+}
+
+extern "C" void PcInputAssignAxisBinding(i32 axis, i32 active, i32 port, i32 kind, i32 value, i32 unused, i32 auxiliary, i32 bank,
+                                         u32 excluded) {
+    PC_INPUT_RUNTIME *runtime = nu_input_state;
+    i32 command_active;
+    i32 command_axis;
+    for (i32 action = 0; action < 32; ++action) {
+        runtime->GetCommand(action, &command_active, &command_axis, NULL, NULL);
+        if (command_axis == axis && command_active == active) {
+            runtime->AssignBinding(action, port, kind, value, unused, auxiliary, bank, excluded);
+            return;
+        }
+    }
+}
+
+extern "C" void NuKeyboardRead(void) {
+    nu_input_state->PollKeyboard();
+}
+
+extern "C" i32 NuPadGetDeadzoneByPortPS(i32 port) {
+    if (PcInput_PortIsKeyboard(port)) {
+        return 0;
+    }
+    return nu_input_state->devices[port].deadzone;
+}
+
+extern "C" i32 PcInputAlternateDeadzone(i32 port) {
+    if (!PcInput_PortIsKeyboard(port)) {
+        return 0;
+    }
+    return nu_input_state->devices[port].alternate_deadzone;
+}
+
+extern "C" void PcInputSetDeadzone(i32 port, i32 value) {
+    PC_INPUT_DEVICE *device = &nu_input_state->devices[port];
+    if (!PcInput_PortIsKeyboard(port)) {
+        device->deadzone = value;
+    } else {
+        device->deadzone = 0;
+    }
+}
+
+extern "C" void PcInputSetAlternateDeadzone(i32 port, i32 value) {
+    PC_INPUT_DEVICE *device = &nu_input_state->devices[port];
+    if (PcInput_PortIsKeyboard(port)) {
+        device->alternate_deadzone = value;
+    } else {
+        device->alternate_deadzone = 0;
+    }
+}
+
+extern "C" void NuPadSetMotorsPS(i32 port, i32 motor0, i32 motor1) {
+    PC_INPUT_DEVICE *device = &nu_input_state->devices[port];
+    if (PcInput_PortIsUC(port)) {
+        XINPUT_VIBRATION vibration;
+        vibration.wLeftMotorSpeed = device->left_trigger * motor1 / 256;
+        if (motor0 != 0) {
+            motor0 = 1;
+        }
+        vibration.wRightMotorSpeed = device->right_trigger * motor0;
+        XInputSetState(port, &vibration);
+    }
+}
+
+extern "C" i32 PcInputPlayerOnPadPort(i32 player) {
+    i32 port = NuPadGetPort(player);
+    return PcInput_PortIsUC(port);
+}
+
+extern "C" i32 NuPadButtonName(i32 player, i32 button, char *destination, i32, i32, i32 use_callback, i32 alternate_labels,
+                               char *delimiters) {
+    PC_INPUT_RUNTIME *manager = nu_input_state;
+    i32 port = NuPadGetPort(player);
+    return manager->ButtonName(port, button, destination, 0, 0, use_callback, alternate_labels, delimiters);
+}
+
+extern "C" void PcInputClearOtherBankConflicts(i32 bank, i32 bank_count) {
+    nu_input_state->ClearOtherBankConflicts(bank, bank_count);
+}
+
+extern "C" i32 PcInput_RemapVirtualKeyboard(i32 port, i32 player) {
+    if (port < 10) {
+        return port;
+    }
+    if (port >= 14) {
+        return port;
+    }
+    if (player != PcInputCapturedPort()) {
+        ++port;
+    }
+    if (player >= 0) {
+        port += player * 2;
+    }
+    return port;
+}
+
+void PcInput_EnableKeyboards(const i16 *keys, i32 count) {
+    NuKeyboardActionState *state;
+    i32 i;
+    i32 recognized;
+
+    state = (NuKeyboardActionState *)nu_input_state;
+    recognized = 0;
+    for (i = 0; i < count; ++i) {
+        i32 key;
+        key = keys[i];
+        if (PcInput_PortIsKeyboard(key)) {
+            recognized = 1;
+            state->records[key].active = 1;
+        }
+    }
+    if (!recognized) {
+        i32 key = NUKEYBOARDACTION_PRIMARY;
+        if (state->fallback_action != 0) {
+            key = NUKEYBOARDACTION_SECONDARY;
+        }
+        state->records[key].active = 1;
+    }
+}
+
 extern "C" i32 PcInputCapturedPort() {
     return nu_input_state->captured_port;
 }
@@ -2724,8 +3257,6 @@ extern "C" void PcKeyUp(i32 scan_code) {
 }
 
 extern "C" {
-    char **TextInputKeyNames = TextInputKeyNameTable;
-
     char **PcInput_GetKeyNameTable(void) {
         return TextInputKeyNames;
     }
@@ -2739,6 +3270,289 @@ extern "C" void PcInput_SetIsUsedCallBack(i32 (*filter)(i32, i32)) {
 
 extern "C" PC_INPUT_COMMAND_FILTER PcInputGetCommandFilter() {
     return PcInputCommandFilter;
+}
+
+extern "C" u8 PcInput_SafeGetMapping(i32 port, i32 key, i32 auxiliary_index) {
+    return nu_input_state->SelectConfiguration(port, key, auxiliary_index);
+}
+
+extern "C" u8 PcInput_MappingIsGood(i32 port, i32 player_index) {
+    return nu_input_state->InstallDropInConfiguration(port, player_index);
+}
+
+extern "C" i32 PcInputBindingAvailable(i32 bank, i32 bank_count, i32 kind, i32 value) {
+    return nu_input_state->BindingAvailable(bank, bank_count, kind, value);
+}
+
+extern "C" void PcInputEndFrame(void) {
+    PC_INPUT_RUNTIME *state = nu_input_state;
+    state->ServicePendingCapture();
+    state->AdvanceCaptureRecords();
+    state->read_mask = 0;
+    state->keyboard_polled = 0;
+    state->mouse_polled = 0;
+    state->capture_available = 0;
+}
+
+extern "C" i32 PcInputResolveAuxiliaryConflicts(i32 bank, i32 bank_count) {
+    return nu_input_state->ResolveAuxiliaryConflicts(bank, bank_count);
+}
+
+extern "C" i32 PcInputBindingButtonName(i32 action, i32 port, char *destination, i32 auxiliary, i32 bank, i32 a, i32 b, char *c) {
+    return nu_input_state->ButtonName(action, port, destination, auxiliary, bank, a, b, c);
+}
+
+void PC_INPUT_RUNTIME::InitializeDefaultRecords() {
+    ResetInputRecords();
+    AddInputRecord(1, 0, -1, 0);
+    AddInputRecord(2, 0, -1, 0);
+    AddInputRecord(1, 1, -1, 0);
+    AddInputRecord(2, 1, -1, 0);
+    AddInputRecord(1, 2, -1, 0);
+    AddInputRecord(2, 2, -1, 0);
+    AddInputRecord(1, 3, -1, 0);
+    AddInputRecord(2, 3, -1, 0);
+    AddInputRecord(3, -1, 12, 0);
+    AddInputRecord(3, -1, 13, 0);
+    AddInputRecord(3, -1, 14, 0);
+    AddInputRecord(3, -1, 15, 0);
+    AddInputRecord(3, -1, 4, 0);
+    AddInputRecord(3, -1, 5, 0);
+    AddInputRecord(3, -1, 6, 0);
+    AddInputRecord(3, -1, 7, 0);
+    AddInputRecord(2, 4, 2, 0);
+    AddInputRecord(2, 5, 0, 0);
+    AddInputRecord(2, 6, 3, 0);
+    AddInputRecord(2, 7, 1, 0);
+    AddInputRecord(3, -1, 9, 0);
+    AddInputRecord(3, -1, 10, 0);
+    AddInputRecord(3, -1, 8, 0);
+    AddInputRecord(3, -1, 11, 0);
+}
+
+i32 PC_INPUT_RUNTIME::HasConfig(i32 port, u8 mask) {
+    return FindPortConfig(mask, port) != NULL;
+}
+
+u8 PcInputWriteTextProfiles = 0;
+
+void PC_INPUT_RUNTIME::WriteConfiguration(PC_INPUT_CONFIG *records, i32 count, const char *directory) {
+    char path[1024];
+    i32 i;
+    NuStrCpy(path, directory);
+    NuStrCat(path, "Mappings.dat");
+    FILE *file = PcOpenPlatformFile(path, "", 0, "wb");
+    if (file != NULL) {
+        i = 0x4d415056;
+        fwrite(&i, 4, 1, file);
+        i = 19;
+        fwrite(&i, 4, 1, file);
+        fwrite(records, count * sizeof(*records), 1, file);
+        fclose(file);
+    }
+    for (i = 0; i < count; ++i) {
+        if (records[i].name[0] && PcInputWriteTextProfiles) {
+            WriteConfigText(directory, &records[i]);
+        }
+    }
+}
+
+void PC_INPUT_RUNTIME::SaveConfiguration() {
+    char directory[1024];
+    /* Retail passes only the folder; the two missing %s read the company and product arguments that
+       PcGetUserFolder left on the stack (cdecl cleanup is deferred). */
+    sprintf(directory, "%s\\%s\\%s\\", PcGetUserFolder(PcCompanyName, PcProductName));
+    WriteConfiguration(primary, 64, directory);
+}
+
+void PC_INPUT_RUNTIME::BindPreferredConfig(i32 mask, i32 port) {
+    InstallConfigFor((u8)mask, port, preferred_key, 0, 0, 1);
+}
+
+void PC_INPUT_RUNTIME::InitKeyboardProfiles() {
+    NuStrCpy(devices[10].name, "KeyboardMouse1");
+    devices[10].kind = PC_INPUT_DEVICE_KEYBOARD_MOUSE1;
+    devices[10].product.Data1 = 1;
+    devices[10].config_dirty = 1;
+    devices[10].capabilities_valid = 1;
+    devices[10].button_count = 255;
+    InstallConfigFor(3, 10, preferred_key, 0, 0, 1);
+    devices[11].device = nu_keyboard_owner.device;
+    NuStrCpy(devices[11].name, "Keyboard1");
+    devices[11].kind = PC_INPUT_DEVICE_KEYBOARD1;
+    devices[11].product.Data1 = 3;
+    devices[11].config_dirty = 1;
+    devices[11].capabilities_valid = 1;
+    devices[11].button_count = 255;
+    InstallConfigFor(3, 11, preferred_key, 0, 0, 1);
+    NuStrCpy(devices[12].name, "KeyboardMouse2");
+    devices[12].kind = PC_INPUT_DEVICE_KEYBOARD_MOUSE2;
+    devices[12].product.Data1 = 2;
+    devices[12].config_dirty = 1;
+    devices[12].capabilities_valid = 1;
+    devices[12].button_count = 255;
+    InstallConfigFor(3, 12, preferred_key, 0, 0, 1);
+    devices[13].device = nu_keyboard_owner.device;
+    NuStrCpy(devices[13].name, "Keyboard2");
+    devices[13].kind = PC_INPUT_DEVICE_KEYBOARD2;
+    devices[13].product.Data1 = 4;
+    devices[13].config_dirty = 1;
+    devices[13].capabilities_valid = 1;
+    devices[13].button_count = 255;
+    InstallConfigFor(3, 13, preferred_key, 0, 0, 1);
+}
+
+i32 PC_INPUT_RUNTIME::ButtonNameDefault(i32 device, i32 button, char *destination, i32 custom, i32 custom_index) {
+    return ButtonName(device, button, destination, custom, custom_index, 1, 1, "()");
+}
+
+PC_DI_CAPS PcKeyboardCapabilities = {0};
+
+extern "C" BOOL __stdcall InputEnumDevices(const PC_DI_INSTANCE *instance, void *unused) {
+    PC_INPUT_RUNTIME *state = nu_input_state;
+    PC_INPUT_DEVICE *devices = state->devices;
+    NuKeyboardDevice *device;
+    if (IsXInputProduct(&instance->product)) {
+        PcInputSelectedPort = PcXInputDeviceCount;
+        i32 port = PcInputSelectedPort;
+        devices[port].product = instance->product;
+        i32 length = (i32)strlen(instance->product_name);
+        if (length > 63) {
+            length = 63;
+        }
+        memset(devices[port].name, 0, 63);
+        PCByteCopy(devices[port].name, instance->product_name, length);
+        devices[port].kind = PC_INPUT_DEVICE_XINPUT;
+        devices[port].capabilities_valid = 0;
+        devices[port].deadzone = 64;
+        PC_XINPUT_CAPABILITIES capabilities;
+        if (XInputGetCapabilities(port, 1, (XINPUT_CAPABILITIES *)&capabilities) == 0) {
+            state->InitXInputCaps(&capabilities, &devices[port]);
+            if (devices[port].button_count == 10 && devices[port].axis_count == 5 && devices[port].pov_count == 1) {
+                devices[port].product.Data1 = 0x028e045e;
+            }
+        }
+        state->BindPreferredConfig(7, port);
+        ++PcXInputDeviceCount;
+        return TRUE;
+    }
+    u32 type = (u8)instance->device_type;
+    PC_DI_FACTORY *factory = nu_keyboard_owner.GetFactory();
+    if (type != 19) {
+        if (type - 20 > 1) {
+            return TRUE;
+        }
+        if (factory->CreateDevice(instance->instance, &device, NULL) < 0) {
+            return TRUE;
+        }
+        i32 port;
+        for (port = 4; port < 10; ++port) {
+            if (devices[port].kind == PC_INPUT_DEVICE_NONE) {
+                if (PcInputSelectedPort == -1) {
+                    PcInputSelectedPort = port;
+                }
+                PC_DI_CAPS caps;
+                caps.size = sizeof(caps);
+                devices[port].capabilities_valid = device->GetCapabilities(&caps) == 0;
+                devices[port].button_count = (i8)caps.buttons;
+                devices[port].pov_count = (u8)caps.povs;
+                devices[port].axis_count = (u8)caps.axes;
+                devices[port].device = device;
+                devices[port].deadzone = 32;
+                devices[port].kind = PC_INPUT_DEVICE_DIRECTINPUT;
+                devices[port].config_dirty = 1;
+                devices[port].product = instance->product;
+                i32 length = (i32)strlen(instance->product_name);
+                if (length > 63) {
+                    length = 63;
+                }
+                memset(devices[port].name, 0, 63);
+                PCByteCopy(devices[port].name, instance->product_name, length);
+                if (NuStrIStr((char *)instance->product_name, "Saitek") != NULL &&
+                    (NuStrIStr((char *)instance->product_name, "P2600") != NULL ||
+                     NuStrIStr((char *)instance->product_name, "P2900") != NULL)) {
+                    devices[port].button_count -= 2;
+                }
+                device->SetDataFormat(&c_dfDIJoystick2);
+                device->SetCooperativeLevel(PCInputInstance, 9);
+                device->Acquire();
+                ConfigureJoystickRanges(device);
+                state->BindPreferredConfig(7, port);
+                ++nu_keyboard_owner.device_count;
+                break;
+            }
+        }
+        return TRUE;
+    }
+    if (factory->CreateDevice(GUID_SysKeyboard, &nu_keyboard_owner.device, NULL) != 0) {
+        return TRUE;
+    }
+    PcKeyboardCapabilities.size = sizeof(PcKeyboardCapabilities);
+    nu_keyboard_owner.device->SetCooperativeLevel(PCInputInstance, 22);
+    nu_keyboard_owner.device->SetDataFormat(&c_dfDIKeyboard);
+    nu_keyboard_owner.device->Acquire();
+    nu_keyboard_owner.device->GetCapabilities(&PcKeyboardCapabilities);
+    state->InitKeyboardProfiles();
+    devices[10].device = nu_keyboard_owner.device;
+    devices[10].button_count = (i16)PcKeyboardCapabilities.buttons;
+    devices[12].device = nu_keyboard_owner.device;
+    devices[12].button_count = (i16)PcKeyboardCapabilities.buttons;
+    devices[11].device = nu_keyboard_owner.device;
+    devices[11].button_count = (i16)PcKeyboardCapabilities.buttons;
+    devices[13].device = nu_keyboard_owner.device;
+    devices[13].button_count = (i16)PcKeyboardCapabilities.buttons;
+    nu_keyboard_owner.key_count = 256;
+    return TRUE;
+}
+
+void NuKeyboardOwner::RescanDevices() {
+    PC_INPUT_DEVICE *devices = nu_input_state->devices;
+    PC_INPUT_RUNTIME *runtime = nu_input_state;
+    device_count = 0;
+    PcXInputDeviceCount = 0;
+    for (i32 port = 0; port < 4; ++port) {
+        PC_XINPUT_CAPABILITIES caps;
+        PC_INPUT_DEVICE *record = &devices[port];
+        if (XInputGetCapabilities(port, 1, (XINPUT_CAPABILITIES *)&caps) == 0) {
+            record->capabilities_valid = 1;
+            runtime->InitXInputCaps(&caps, record);
+            record->config_dirty = 1;
+            ++device_count;
+        } else {
+            record->kind = PC_INPUT_DEVICE_NONE;
+            record->capabilities_valid = 0;
+            record->device = NULL;
+        }
+    }
+    for (i32 port = 4; port < 10; ++port) {
+        PC_INPUT_DEVICE *record = &devices[port];
+        if (record->device != NULL) {
+            record->device->Unacquire();
+            if (record->device != NULL) {
+                record->device->Release();
+                record->device = NULL;
+            }
+        }
+        record->kind = PC_INPUT_DEVICE_NONE;
+        record->capabilities_valid = 0;
+    }
+    if (nu_keyboard_owner.device != NULL) {
+        nu_keyboard_owner.device->Unacquire();
+        if (nu_keyboard_owner.device != NULL) {
+            nu_keyboard_owner.device->Release();
+            nu_keyboard_owner.device = NULL;
+        }
+        for (i32 port = 10; port < 14; ++port) {
+            devices[port].device = NULL;
+            devices[port].kind = PC_INPUT_DEVICE_NONE;
+            devices[port].capabilities_valid = 0;
+        }
+    }
+    device_count = 0;
+    PcXInputDeviceCount = 0;
+    factory->EnumDevices(3, InputEnumDevices, NULL, 1);
+    factory->EnumDevices(2, InputEnumDevices, NULL, 1);
+    factory->EnumDevices(4, InputEnumDevices, NULL, 1);
 }
 
 i32 PC_INPUT_RUNTIME::KeyboardPortFor(i32 port, i32 index) {
@@ -3889,856 +4703,7 @@ void PC_INPUT_RUNTIME::AssignBinding(i32 action, i32 port, i32 kind, i32 value, 
     }
 }
 
-extern "C" i32 PcInput_ScanForAnyInput(u32 excluded, u8 kinds, i32 *kind, i32 *value, i32 skip_active) {
-    PC_INPUT_RUNTIME *runtime = nu_input_state;
-    runtime->action_mask = (u32)-1;
-    i32 selected_kind = 0;
-    i32 selected_value;
-    i32 port;
-    for (port = 0; port < 14; ++port) {
-        if ((skip_active && runtime->mouse.port_activity[port]) || (excluded & (1u << port))) {
-            continue;
-        }
-        if ((u32)(port - 10) <= 3) {
-            if ((kinds & 16) && runtime->staged_capture[port].kind[0]) {
-                selected_kind = runtime->staged_capture[port].kind[0];
-                selected_value = runtime->staged_capture[port].value[0];
-                break;
-            }
-            if ((kinds & 8) && runtime->staged_capture[port].kind[1]) {
-                selected_kind = runtime->staged_capture[port].kind[1];
-                selected_value = runtime->staged_capture[port].value[1];
-                break;
-            }
-            if ((kinds & 4) && runtime->staged_capture[port].kind[2]) {
-                selected_kind = runtime->staged_capture[port].kind[2];
-                selected_value = runtime->staged_capture[port].value[2];
-                break;
-            }
-        } else {
-            if ((kinds & 2) && runtime->staged_capture[port].kind[0]) {
-                selected_kind = runtime->staged_capture[port].kind[0];
-                selected_value = runtime->staged_capture[port].value[0];
-                break;
-            }
-            if ((kinds & 1) && runtime->staged_capture[port].kind[2]) {
-                selected_kind = runtime->staged_capture[port].kind[2];
-                selected_value = runtime->staged_capture[port].value[2];
-                break;
-            }
-        }
-    }
-    if (selected_kind) {
-        if (kind != NULL) {
-            *kind = selected_kind;
-        }
-        if (value != NULL) {
-            *value = selected_value;
-        }
-        return port;
-    }
-    return -1;
-}
-
-extern "C" void PcInputAssignBinding(i32 action, i32 port, i32 kind, i32 value, i32 unused, i32 auxiliary, i32 bank, u32 excluded) {
-    nu_input_state->AssignBinding(action, port, kind, value, unused, auxiliary, bank, excluded);
-}
-
-extern "C" void PcInputAssignButtonBinding(i32 button, i32 port, i32 kind, i32 value, i32 unused, i32 auxiliary, i32 bank, u32 excluded) {
-    PC_INPUT_RUNTIME *runtime = nu_input_state;
-    i32 command_button;
-    for (i32 action = 0; action < 32; ++action) {
-        runtime->GetCommand(action, NULL, NULL, &command_button, NULL);
-        if (command_button == button) {
-            runtime->AssignBinding(action, port, kind, value, unused, auxiliary, bank, excluded);
-            return;
-        }
-    }
-}
-
-extern "C" void PcInputAssignAxisBinding(i32 axis, i32 active, i32 port, i32 kind, i32 value, i32 unused, i32 auxiliary, i32 bank,
-                                         u32 excluded) {
-    PC_INPUT_RUNTIME *runtime = nu_input_state;
-    i32 command_active;
-    i32 command_axis;
-    for (i32 action = 0; action < 32; ++action) {
-        runtime->GetCommand(action, &command_active, &command_axis, NULL, NULL);
-        if (command_axis == axis && command_active == active) {
-            runtime->AssignBinding(action, port, kind, value, unused, auxiliary, bank, excluded);
-            return;
-        }
-    }
-}
-
-extern "C" void NuKeyboardRead(void) {
-    nu_input_state->PollKeyboard();
-}
-
 // Uncompiled PC reconstruction draft. Append to input_runtime.cpp only after shared contract review.
-extern "C" i32 NuPadGetDeadzoneByPortPS(i32 port) {
-    if ((u32)(port - 10) <= 3) {
-        return 0;
-    }
-    return nu_input_state->devices[port].deadzone;
-}
-
-extern "C" i32 PcInputAlternateDeadzone(i32 port) {
-    if ((u32)(port - 10) > 3) {
-        return 0;
-    }
-    return nu_input_state->devices[port].alternate_deadzone;
-}
-
-extern "C" void PcInputSetDeadzone(i32 port, i32 value) {
-    PC_INPUT_DEVICE *device = &nu_input_state->devices[port];
-    if ((u32)(port - 10) > 3) {
-        device->deadzone = value;
-    } else {
-        device->deadzone = 0;
-    }
-}
-
-extern "C" void PcInputSetAlternateDeadzone(i32 port, i32 value) {
-    PC_INPUT_DEVICE *device = &nu_input_state->devices[port];
-    if ((u32)(port - 10) <= 3) {
-        device->alternate_deadzone = value;
-    } else {
-        device->alternate_deadzone = 0;
-    }
-}
-
-extern "C" void NuPadSetMotorsPS(i32 port, i32 motor0, i32 motor1) {
-    PC_INPUT_DEVICE *device = &nu_input_state->devices[port];
-    if (port >= 0 && port < 4) {
-        XINPUT_VIBRATION vibration;
-        vibration.wLeftMotorSpeed = device->left_trigger * motor1 / 256;
-        if (motor0 != 0) {
-            motor0 = 1;
-        }
-        vibration.wRightMotorSpeed = device->right_trigger * motor0;
-        XInputSetState(port, &vibration);
-    }
-}
-
-extern "C" i32 PcInputPlayerOnPadPort(i32 player) {
-    i32 port = NuPadGetPort(player);
-    return port >= 0 && port <= 3;
-}
-
-extern "C" i32 NuPadButtonName(i32 player, i32 button, char *destination, i32, i32, i32 use_callback, i32 alternate_labels,
-                               char *delimiters) {
-    PC_INPUT_RUNTIME *manager = nu_input_state;
-    i32 port = NuPadGetPort(player);
-    return manager->ButtonName(port, button, destination, 0, 0, use_callback, alternate_labels, delimiters);
-}
-
-extern "C" void PcInputClearOtherBankConflicts(i32 bank, i32 bank_count) {
-    nu_input_state->ClearOtherBankConflicts(bank, bank_count);
-}
-
-extern "C" i32 PcInput_RemapVirtualKeyboard(i32 port, i32 player) {
-    if (port < 10) {
-        return port;
-    }
-    if (port >= 14) {
-        return port;
-    }
-    if (player != nu_input_state->captured_port) {
-        ++port;
-    }
-    if (player >= 0) {
-        port += player * 2;
-    }
-    return port;
-}
-
-void PcInput_EnableKeyboards(const i16 *keys, i32 count) {
-    NuKeyboardActionState *state;
-    i32 i;
-    i32 recognized;
-
-    state = (NuKeyboardActionState *)nu_input_state;
-    recognized = 0;
-    for (i = 0; i < count; ++i) {
-        i32 key;
-        key = keys[i];
-        if ((u32)(key - 10) <= 3) {
-            recognized = 1;
-            state->records[key].active = 1;
-        }
-    }
-    if (!recognized) {
-        i32 key = NUKEYBOARDACTION_PRIMARY;
-        if (state->fallback_action != 0) {
-            key = NUKEYBOARDACTION_SECONDARY;
-        }
-        state->records[key].active = 1;
-    }
-}
-
-extern "C" void PcInputEndFrame(void) {
-    nu_input_state->EndFrame();
-}
-
-extern "C" u8 PcInput_SafeGetMapping(i32 port, i32 key, i32 auxiliary_index) {
-    return nu_input_state->SelectConfiguration(port, key, auxiliary_index);
-}
-
-extern "C" u8 PcInput_MappingIsGood(i32 port, i32 player_index) {
-    return nu_input_state->InstallDropInConfiguration(port, player_index);
-}
-
-extern "C" i32 PcInputBindingAvailable(i32 bank, i32 bank_count, i32 kind, i32 value) {
-    return nu_input_state->BindingAvailable(bank, bank_count, kind, value);
-}
-
-extern "C" i32 PcInputResolveAuxiliaryConflicts(i32 bank, i32 bank_count) {
-    return nu_input_state->ResolveAuxiliaryConflicts(bank, bank_count);
-}
-
-extern "C" i32 PcInputBindingButtonName(i32 action, i32 port, char *destination, i32 auxiliary, i32 bank, i32 a, i32 b, char *c) {
-    return nu_input_state->ButtonName(action, port, destination, auxiliary, bank, a, b, c);
-}
-
-void PC_INPUT_RUNTIME::InitializeDefaultRecords() {
-    ResetInputRecords();
-    AddInputRecord(1, 0, -1, 0);
-    AddInputRecord(2, 0, -1, 0);
-    AddInputRecord(1, 1, -1, 0);
-    AddInputRecord(2, 1, -1, 0);
-    AddInputRecord(1, 2, -1, 0);
-    AddInputRecord(2, 2, -1, 0);
-    AddInputRecord(1, 3, -1, 0);
-    AddInputRecord(2, 3, -1, 0);
-    AddInputRecord(3, -1, 12, 0);
-    AddInputRecord(3, -1, 13, 0);
-    AddInputRecord(3, -1, 14, 0);
-    AddInputRecord(3, -1, 15, 0);
-    AddInputRecord(3, -1, 4, 0);
-    AddInputRecord(3, -1, 5, 0);
-    AddInputRecord(3, -1, 6, 0);
-    AddInputRecord(3, -1, 7, 0);
-    AddInputRecord(2, 4, 2, 0);
-    AddInputRecord(2, 5, 0, 0);
-    AddInputRecord(2, 6, 3, 0);
-    AddInputRecord(2, 7, 1, 0);
-    AddInputRecord(3, -1, 9, 0);
-    AddInputRecord(3, -1, 10, 0);
-    AddInputRecord(3, -1, 8, 0);
-    AddInputRecord(3, -1, 11, 0);
-}
-
-i32 PC_INPUT_RUNTIME::HasConfig(i32 port, u8 mask) {
-    return FindConfig(mask, port, 0) != NULL;
-}
-
-u8 PcInputWriteTextProfiles = 0;
-
-void PC_INPUT_RUNTIME::WriteConfiguration(PC_INPUT_CONFIG *records, i32 count, const char *directory) {
-    char path[1024];
-    i32 i;
-    NuStrCpy(path, directory);
-    NuStrCat(path, "Mappings.dat");
-    FILE *file = PcOpenPlatformFile(path, "", 0, "wb");
-    if (file != NULL) {
-        i = 0x4d415056;
-        fwrite(&i, 4, 1, file);
-        i = 19;
-        fwrite(&i, 4, 1, file);
-        fwrite(records, count * sizeof(*records), 1, file);
-        fclose(file);
-    }
-    for (i = 0; i < count; ++i) {
-        if (records[i].name[0] && PcInputWriteTextProfiles) {
-            WriteConfigText(directory, &records[i]);
-        }
-    }
-}
-
-void PC_INPUT_RUNTIME::SaveConfiguration() {
-    char directory[1024];
-    /* Retail passes only the folder; the two missing %s read the company and product arguments that
-       PcGetUserFolder left on the stack (cdecl cleanup is deferred). */
-    sprintf(directory, "%s\\%s\\%s\\", PcGetUserFolder(PcCompanyName, PcProductName));
-    WriteConfiguration(primary, 64, directory);
-}
-
-void PC_INPUT_RUNTIME::BindPreferredConfig(i32 mask, i32 port) {
-    PC_INPUT_CONFIG *config = FindConfig((u8)mask, port, preferred_key);
-    if (!config) {
-        config = FindConfig((u8)mask, port, -1);
-    }
-    if (config) {
-        InstallConfig(config, port, config->key, 0, 0);
-    }
-}
-
-void PC_INPUT_RUNTIME::InitKeyboardProfiles() {
-    PC_INPUT_CONFIG *config;
-    NuStrCpy(devices[10].name, "KeyboardMouse1");
-    devices[10].kind = PC_INPUT_DEVICE_KEYBOARD_MOUSE1;
-    devices[10].product.Data1 = 1;
-    devices[10].config_dirty = 1;
-    devices[10].capabilities_valid = 1;
-    devices[10].button_count = 255;
-    config = FindConfig(3, 10, preferred_key);
-    if (!config) {
-        config = FindConfig(3, 10, -1);
-    }
-    if (config) {
-        InstallConfig(config, 10, config->key, 0, 0);
-    }
-    devices[11].device = nu_keyboard_owner.device;
-    NuStrCpy(devices[11].name, "Keyboard1");
-    devices[11].kind = PC_INPUT_DEVICE_KEYBOARD1;
-    devices[11].product.Data1 = 3;
-    devices[11].config_dirty = 1;
-    devices[11].capabilities_valid = 1;
-    devices[11].button_count = 255;
-    config = FindConfig(3, 11, preferred_key);
-    if (!config) {
-        config = FindConfig(3, 11, -1);
-    }
-    if (config) {
-        InstallConfig(config, 11, config->key, 0, 0);
-    }
-    NuStrCpy(devices[12].name, "KeyboardMouse2");
-    devices[12].kind = PC_INPUT_DEVICE_KEYBOARD_MOUSE2;
-    devices[12].product.Data1 = 2;
-    devices[12].config_dirty = 1;
-    devices[12].capabilities_valid = 1;
-    devices[12].button_count = 255;
-    config = FindConfig(3, 12, preferred_key);
-    if (!config) {
-        config = FindConfig(3, 12, -1);
-    }
-    if (config) {
-        InstallConfig(config, 12, config->key, 0, 0);
-    }
-    devices[13].device = nu_keyboard_owner.device;
-    NuStrCpy(devices[13].name, "Keyboard2");
-    devices[13].kind = PC_INPUT_DEVICE_KEYBOARD2;
-    devices[13].product.Data1 = 4;
-    devices[13].config_dirty = 1;
-    devices[13].capabilities_valid = 1;
-    devices[13].button_count = 255;
-    config = FindConfig(3, 13, preferred_key);
-    if (!config) {
-        config = FindConfig(3, 13, -1);
-    }
-    if (config) {
-        InstallConfig(config, 13, config->key, 0, 0);
-    }
-}
-
-i32 PC_INPUT_RUNTIME::ButtonNameDefault(i32 device, i32 button, char *destination, i32 custom, i32 custom_index) {
-    return ButtonName(device, button, destination, custom, custom_index, 1, 1, "()");
-}
-
-static i32 PcXInputDeviceCount; // XInput pads found by the current device enumeration
-PC_DI_CAPS PcKeyboardCapabilities = {0};
-static i32 PcInputSelectedPort = -1;
-
-extern "C" BOOL __stdcall InputEnumDevices(const PC_DI_INSTANCE *instance, void *unused) {
-    PC_INPUT_RUNTIME *state = nu_input_state;
-    PC_INPUT_DEVICE *devices = state->devices;
-    NuKeyboardDevice *device;
-    if (IsXInputProduct(&instance->product)) {
-        PcInputSelectedPort = PcXInputDeviceCount;
-        i32 port = PcInputSelectedPort;
-        devices[port].product = instance->product;
-        i32 length = (i32)strlen(instance->product_name);
-        if (length > 63) {
-            length = 63;
-        }
-        memset(devices[port].name, 0, 63);
-        PCByteCopy(devices[port].name, instance->product_name, length);
-        devices[port].kind = PC_INPUT_DEVICE_XINPUT;
-        devices[port].capabilities_valid = 0;
-        devices[port].deadzone = 64;
-        PC_XINPUT_CAPABILITIES capabilities;
-        if (XInputGetCapabilities(port, 1, (XINPUT_CAPABILITIES *)&capabilities) == 0) {
-            state->InitXInputCaps(&capabilities, &devices[port]);
-            if (devices[port].button_count == 10 && devices[port].axis_count == 5 && devices[port].pov_count == 1) {
-                devices[port].product.Data1 = 0x028e045e;
-            }
-        }
-        PC_INPUT_CONFIG *config = state->FindConfig(7, port, state->preferred_key);
-        if (!config) {
-            config = state->FindConfig(7, port, -1);
-        }
-        if (config) {
-            state->InstallConfig(config, port, config->key, 0, 0);
-        }
-        ++PcXInputDeviceCount;
-        return TRUE;
-    }
-    u32 type = (u8)instance->device_type;
-    PC_DI_FACTORY *factory = nu_keyboard_owner.GetFactory();
-    if (type != 19) {
-        if (type - 20 > 1) {
-            return TRUE;
-        }
-        if (factory->CreateDevice(instance->instance, &device, NULL) < 0) {
-            return TRUE;
-        }
-        i32 port;
-        for (port = 4; port < 10; ++port) {
-            if (devices[port].kind == PC_INPUT_DEVICE_NONE) {
-                if (PcInputSelectedPort == -1) {
-                    PcInputSelectedPort = port;
-                }
-                PC_DI_CAPS caps;
-                caps.size = sizeof(caps);
-                devices[port].capabilities_valid = device->GetCapabilities(&caps) == 0;
-                devices[port].button_count = (i8)caps.buttons;
-                devices[port].pov_count = (u8)caps.povs;
-                devices[port].axis_count = (u8)caps.axes;
-                devices[port].device = device;
-                devices[port].deadzone = 32;
-                devices[port].kind = PC_INPUT_DEVICE_DIRECTINPUT;
-                devices[port].config_dirty = 1;
-                devices[port].product = instance->product;
-                i32 length = (i32)strlen(instance->product_name);
-                if (length > 63) {
-                    length = 63;
-                }
-                memset(devices[port].name, 0, 63);
-                PCByteCopy(devices[port].name, instance->product_name, length);
-                if (NuStrIStr((char *)instance->product_name, "Saitek") != NULL &&
-                    (NuStrIStr((char *)instance->product_name, "P2600") != NULL ||
-                     NuStrIStr((char *)instance->product_name, "P2900") != NULL)) {
-                    devices[port].button_count -= 2;
-                }
-                device->SetDataFormat(&c_dfDIJoystick2);
-                device->SetCooperativeLevel(PCInputInstance, 9);
-                device->Acquire();
-                ConfigureJoystickRanges(device);
-                state->BindPreferredConfig(7, port);
-                ++nu_keyboard_owner.device_count;
-                break;
-            }
-        }
-        return TRUE;
-    }
-    if (factory->CreateDevice(GUID_SysKeyboard, &nu_keyboard_owner.device, NULL) != 0) {
-        return TRUE;
-    }
-    PcKeyboardCapabilities.size = sizeof(PcKeyboardCapabilities);
-    nu_keyboard_owner.device->SetCooperativeLevel(PCInputInstance, 22);
-    nu_keyboard_owner.device->SetDataFormat(&c_dfDIKeyboard);
-    nu_keyboard_owner.device->Acquire();
-    nu_keyboard_owner.device->GetCapabilities(&PcKeyboardCapabilities);
-    state->InitKeyboardProfiles();
-    devices[10].device = nu_keyboard_owner.device;
-    devices[10].button_count = (i16)PcKeyboardCapabilities.buttons;
-    devices[12].device = nu_keyboard_owner.device;
-    devices[12].button_count = (i16)PcKeyboardCapabilities.buttons;
-    devices[11].device = nu_keyboard_owner.device;
-    devices[11].button_count = (i16)PcKeyboardCapabilities.buttons;
-    devices[13].device = nu_keyboard_owner.device;
-    devices[13].button_count = (i16)PcKeyboardCapabilities.buttons;
-    nu_keyboard_owner.key_count = 256;
-    return TRUE;
-}
-
-void NuKeyboardOwner::RescanDevices() {
-    PC_INPUT_DEVICE *devices = nu_input_state->devices;
-    PC_INPUT_RUNTIME *runtime = nu_input_state;
-    device_count = 0;
-    PcXInputDeviceCount = 0;
-    for (i32 port = 0; port < 4; ++port) {
-        PC_XINPUT_CAPABILITIES caps;
-        PC_INPUT_DEVICE *record = &devices[port];
-        if (XInputGetCapabilities(port, 1, (XINPUT_CAPABILITIES *)&caps) == 0) {
-            record->capabilities_valid = 1;
-            runtime->InitXInputCaps(&caps, record);
-            record->config_dirty = 1;
-            ++device_count;
-        } else {
-            record->kind = PC_INPUT_DEVICE_NONE;
-            record->capabilities_valid = 0;
-            record->device = NULL;
-        }
-    }
-    for (i32 port = 4; port < 10; ++port) {
-        PC_INPUT_DEVICE *record = &devices[port];
-        if (record->device != NULL) {
-            record->device->Unacquire();
-            if (record->device != NULL) {
-                record->device->Release();
-                record->device = NULL;
-            }
-        }
-        record->kind = PC_INPUT_DEVICE_NONE;
-        record->capabilities_valid = 0;
-    }
-    if (nu_keyboard_owner.device != NULL) {
-        nu_keyboard_owner.device->Unacquire();
-        if (nu_keyboard_owner.device != NULL) {
-            nu_keyboard_owner.device->Release();
-            nu_keyboard_owner.device = NULL;
-        }
-        for (i32 port = 10; port < 14; ++port) {
-            devices[port].device = NULL;
-            devices[port].kind = PC_INPUT_DEVICE_NONE;
-            devices[port].capabilities_valid = 0;
-        }
-    }
-    device_count = 0;
-    PcXInputDeviceCount = 0;
-    factory->EnumDevices(3, InputEnumDevices, NULL, 1);
-    factory->EnumDevices(2, InputEnumDevices, NULL, 1);
-    factory->EnumDevices(4, InputEnumDevices, NULL, 1);
-}
-
-extern "C" void PcInputSavePlayerConfig(i32 player) {
-    PC_INPUT_RUNTIME *state = nu_input_state;
-    PC_INPUT_CONFIG config;
-    i32 port = NuPadGetPort(player);
-    state->ExportConfig(port, &config, 0, 0, 0);
-    state->PromoteConfig(state->primary, 64, &config);
-    state->SaveConfiguration();
-}
-
 extern "C" {
     char TextInputActionLabelBuffer[128] = {0};
-}
-
-extern "C" char *TextInputActionLabel(i32 device, i32 action, i32 custom, i32 custom_index) {
-    nu_input_state->ButtonName(device, action, TextInputActionLabelBuffer, custom, custom_index, 1, 1, "()");
-    return TextInputActionLabelBuffer;
-}
-
-extern "C" i32 PcInput_GetCtrlInputString(i32 device, i32 button, char *destination) {
-    PC_INPUT_RUNTIME *manager = nu_input_state;
-    if (device < 0) {
-        device = 0;
-    }
-    i32 linked_device = NuPadGetPort(device);
-    if (button >= 0) {
-        return manager->ButtonName(linked_device, button, destination, 0, 0, 1, 1, "()");
-    }
-    *destination = 0;
-    return 0;
-}
-
-extern "C" void PcInputLoadPlayerConfigs(i32 player) {
-    PC_INPUT_RUNTIME *runtime = nu_input_state;
-    PC_INPUT_CONFIG config;
-    for (i32 port = 0; port < 14; ++port) {
-        i32 owner = NuPadGetPlayer(port);
-        if (runtime->devices[port].kind != PC_INPUT_DEVICE_NONE && (owner == -1 || owner == player)) {
-            PC_INPUT_CONFIG *found = runtime->FindConfig(3, port, player);
-            if (found == NULL) {
-                found = runtime->FindConfig(3, port, -1);
-                if (found == NULL) {
-                    continue;
-                }
-                runtime->InstallConfig(found, port, player, 1, player);
-                runtime->ExportConfig(port, &config, 1, player, player);
-                runtime->PromoteConfig(runtime->primary, 64, &config);
-                runtime->SaveConfiguration();
-                runtime->InstallConfig(&config, port, player, 0, -1);
-            }
-            NuPadMapPlayerToPort(player, port);
-            NuPadSetValid(port, 1);
-            return;
-        }
-    }
-}
-
-extern "C" void PcInputSaveConfiguration() {
-    nu_input_state->SaveConfiguration();
-}
-
-PC_INPUT_RUNTIME::PC_INPUT_RUNTIME() {
-    memset(devices, 0, sizeof(devices));
-    memset(primary, 0, sizeof(primary));
-    memset(secondary, 0, sizeof(secondary));
-    memset(&mouse, 0, offsetof(PC_INPUT_MOUSE_RUNTIME, clear_end));
-    keyboard_state = NULL;
-    memset(&raw_sample, 0, sizeof(raw_sample));
-    i32 cleared = 0;
-    do {
-        reinterpret_cast<u8 *>(auxiliary_bindings)[cleared] = 0;
-    } while (++cleared < (i32)sizeof(auxiliary_bindings));
-    for (i32 i = 0; i < 32; ++i) {
-        commands[i].active = 0;
-        commands[i].button = -1;
-        commands[i].axis = -1;
-        commands[i].value = 0;
-    }
-    shutdown_state = 0;
-    InitConfiguration();
-    pending_binding = -1;
-    first_mouse = 1;
-    action_mask = 0;
-    completed_mask = 0;
-    for (i32 i = 0; i < 14; ++i) {
-        mouse.port_activity[i] = 0;
-        captures[i].kind[2] = 0;
-        captures[i].kind[0] = 0;
-        captures[i].kind[1] = 0;
-        staged_capture[i].kind[2] = 0;
-        staged_capture[i].kind[0] = 0;
-        staged_capture[i].kind[1] = 0;
-    }
-    captured_port = -1;
-    keyboard_ui_override = 0;
-    preferred_key = 0;
-    mouse.custom_bindings_active = 0;
-    suppress_key_1 = 0;
-    blocked_keys[0] = '\xff';
-    ClearResetPairs();
-    ramp_seconds = 0.1f;
-    axis_threshold = 0x1fff;
-    motion_threshold = 32;
-    read_mask = 0;
-    keyboard_polled = 0;
-    mouse_polled = 0;
-    mouse_ui_override = 0;
-    InitializeDefaultRecords();
-    if (PcInputStateInitializedCallback) {
-        PcInputStateInitializedCallback(this);
-    }
-    InitKeyboardProfiles();
-    switch (NuLanguageGet()) {
-        case NULANGUAGE_ENGLISH:
-            TextInputKeyNames = TextInputKeyNameTable;
-            TextInputDefaultLabels = &TextInputLabelsEnglish;
-            TextInputAlternateLabels = &TextInputLabelsEnglish;
-            break;
-        case NULANGUAGE_JAPANESE:
-            TextInputKeyNames = TextInputKeyNamesJapanese;
-            TextInputDefaultLabels = &TextInputLabelsJapanese;
-            TextInputAlternateLabels = &TextInputLabelsJapanese;
-            break;
-        case NULANGUAGE_FRENCH:
-            TextInputKeyNames = TextInputKeyNamesFrench;
-            TextInputDefaultLabels = &TextInputLabelsFrench;
-            TextInputAlternateLabels = &TextInputLabelsFrench;
-            break;
-        case NULANGUAGE_ITALIAN:
-            TextInputKeyNames = TextInputKeyNamesItalian;
-            TextInputDefaultLabels = &TextInputLabelsItalian;
-            TextInputAlternateLabels = &TextInputLabelsItalian;
-            break;
-        case NULANGUAGE_GERMAN:
-            TextInputKeyNames = TextInputKeyNamesGerman;
-            TextInputDefaultLabels = &TextInputLabelsGerman;
-            TextInputAlternateLabels = &TextInputLabelsGerman;
-            break;
-        case NULANGUAGE_SPANISH:
-            TextInputKeyNames = TextInputKeyNamesSpanish;
-            TextInputDefaultLabels = &TextInputLabelsSpanish;
-            TextInputAlternateLabels = &TextInputLabelsSpanish;
-            break;
-        case NULANGUAGE_DANISH:
-            TextInputKeyNames = TextInputKeyNamesDanish;
-            TextInputDefaultLabels = &TextInputLabelsDanish;
-            TextInputAlternateLabels = &TextInputLabelsDanish;
-            break;
-        case NULANGUAGE_RUSSIAN:
-            TextInputKeyNames = TextInputKeyNamesRussian;
-            TextInputDefaultLabels = &TextInputLabelsRussian;
-            TextInputAlternateLabels = &TextInputLabelsRussian;
-            break;
-        case NULANGUAGE_POLISH:
-            TextInputKeyNames = TextInputKeyNamesPolish;
-            TextInputDefaultLabels = &TextInputLabelsPolish;
-            TextInputAlternateLabels = &TextInputLabelsPolish;
-            break;
-        case NULANGUAGE_CZECH:
-            TextInputKeyNames = TextInputKeyNamesCzech;
-            TextInputDefaultLabels = &TextInputLabelsCzech;
-            TextInputAlternateLabels = &TextInputLabelsCzech;
-            break;
-        case NULANGUAGE_DUTCH:
-            TextInputKeyNames = TextInputKeyNamesDutch;
-            TextInputDefaultLabels = &TextInputLabelsDutch;
-            TextInputAlternateLabels = &TextInputLabelsDutch;
-            break;
-        case NULANGUAGE_PORTUGUESE:
-            TextInputKeyNames = TextInputKeyNamesPortuguese;
-            TextInputDefaultLabels = &TextInputLabelsPortuguese;
-            TextInputAlternateLabels = &TextInputLabelsPortuguese;
-            break;
-        case NULANGUAGE_BRAZILIAN_PORTUGUESE:
-            TextInputKeyNames = TextInputKeyNamesBrazilianPortuguese;
-            TextInputDefaultLabels = &TextInputLabelsPortuguese;
-            TextInputAlternateLabels = &TextInputLabelsPortuguese;
-            break;
-        case NULANGUAGE_NORWEGIAN:
-            TextInputKeyNames = TextInputKeyNamesNorwegian;
-            TextInputDefaultLabels = &TextInputLabelsNorwegian;
-            TextInputAlternateLabels = &TextInputLabelsNorwegian;
-            break;
-        case NULANGUAGE_SWEDISH:
-            TextInputKeyNames = TextInputKeyNamesSwedish;
-            TextInputDefaultLabels = &TextInputLabelsSwedish;
-            TextInputAlternateLabels = &TextInputLabelsSwedish;
-            break;
-        case NULANGUAGE_FINNISH:
-            TextInputKeyNames = TextInputKeyNamesFinnish;
-            TextInputDefaultLabels = &TextInputLabelsFinnish;
-            TextInputAlternateLabels = &TextInputLabelsFinnish;
-            break;
-        case NULANGUAGE_US_ENGLISH:
-            TextInputKeyNames = TextInputKeyNamesDefault;
-            TextInputDefaultLabels = &TextInputLabelsEnglish;
-            TextInputAlternateLabels = &TextInputLabelsEnglish;
-            break;
-        default:
-            TextInputKeyNames = TextInputKeyNamesDefault;
-            TextInputDefaultLabels = &TextInputLabelsEnglish;
-            TextInputAlternateLabels = &TextInputLabelsEnglish;
-            break;
-    }
-}
-
-void PC_INPUT_RUNTIME::AutoConfigurePads(i32 count) {
-    i32 device = 0;
-    for (i32 pad = 0; pad < count; ++pad) {
-        i32 linked = NuPadGetPort(pad);
-        for (; device < 14; ++device) {
-            if (devices[device].kind != PC_INPUT_DEVICE_NONE && (device < 10 || device > 13 || devices[device].action_keys_active)) {
-                if (device != linked) {
-                    NuPadMapPlayerToPort(pad, device);
-                    NuPadSetValid(device, 1);
-                    PC_INPUT_CONFIG *config = FindConfig(7, device, preferred_key);
-                    if (!config) {
-                        config = FindConfig(7, device, -1);
-                    }
-                    if (config) {
-                        InstallConfig(config, device, config->key, 0, 0);
-                    }
-                }
-                ++device;
-                break;
-            }
-        }
-    }
-}
-
-i32 PC_INPUT_RUNTIME::ReadSample(i32 port, u8 *lx, u8 *ly, u8 *rx, u8 *ry, u8 *l1, u8 *l2, u8 *r1, u8 *r2, u32 *buttons, u8 *unknown,
-                                 i32 *flags) {
-    i32 valid = 0;
-    if (PcInput_PortIsKeyboard(port) && !devices[port].action_keys_active) {
-        return 0;
-    }
-    if (!keyboard_polled) {
-        if (nu_keyboard_owner.rescan_count > 0) {
-            nu_keyboard_owner.rescan_timer = (f32)((f64)nu_keyboard_owner.rescan_timer - NuTimeGetFrameTime());
-            if (nu_keyboard_owner.rescan_timer <= 0.0f) {
-                nu_keyboard_owner.rescan_timer += nu_keyboard_owner.rescan_interval;
-                --nu_keyboard_owner.rescan_count;
-                nu_keyboard_owner.RescanDevices();
-            }
-        }
-        if (!keyboard_polled) {
-            keyboard_polled = 1;
-            keyboard_state = nu_keyboard_owner.PollKeyboard();
-        }
-    }
-    UpdateMouse();
-    PC_INPUT_SAMPLE *sample = &devices[port].sample;
-    if (!(read_mask & (1u << port))) {
-        read_mask |= 1u << port;
-        valid = SampleDevice(port, &raw_sample);
-        if ((action_mask & (1u << port)) && valid) {
-            CaptureBinding(port);
-        }
-        TranslateBindings(port, sample, valid, &raw_sample, &mouse, &keyboard_state);
-        if ((port == 10 || port == 12) && !keyboard_ui_override) {
-            ApplyMouseAxis(sample);
-        }
-        if (keyboard_ui_override && valid) {
-            if (PcInput_PortIsKeyboard(port)) {
-                sample->buttons = 0;
-            }
-            i32 linked = NuPadGetPort(PcInput_GetCtrlStringPlayer());
-            if (port == linked || (linked == -1 && PcInput_PortIsKeyboard(port))) {
-                sample->buttons = CombineUiButtons(port, sample->buttons);
-            }
-        }
-    }
-    *buttons = sample->buttons;
-    if (!(nu_keyboard_device_flags & 4) && SoundVoiceEnabledGate) {
-        *lx = sample->analog[0];
-        *ly = sample->analog[1];
-        *rx = sample->analog[2];
-        *ry = sample->analog[3];
-        *l1 = sample->analog[4];
-        *l2 = sample->analog[5];
-        *r1 = sample->analog[6];
-        *r2 = sample->analog[7];
-    } else {
-        *lx = ANALOG_CENTER;
-        *ly = ANALOG_CENTER;
-        *rx = ANALOG_CENTER;
-        *ry = ANALOG_CENTER;
-        *l1 = 0;
-        *l2 = 0;
-        *r1 = 0;
-        *r2 = 0;
-        *buttons = 0;
-    }
-    *unknown = 0;
-    *flags = 0;
-    return valid;
-}
-
-void NuKeyboardOwner::Setup(HWND window, HINSTANCE instance) {
-    DirectInput8Create(instance, 0x800, IID_IDirectInput8A, (void **)&factory, NULL);
-    factory->CreateDevice(GUID_SysMouse, &mouse, NULL);
-    PC_DI_CAPS capabilities;
-    capabilities.size = sizeof(capabilities);
-    mouse->GetCapabilities(&capabilities);
-    if (capabilities.flags & 1) {
-        mouse_axes = capabilities.axes;
-        mouse_buttons = capabilities.buttons;
-        mouse->SetCooperativeLevel(window, 5);
-        mouse->SetDataFormat(&c_dfDIMouse2);
-        PC_DI_PROPERTY property;
-        property.header.header_size = 16;
-        property.header.size = 20;
-        property.header.how = 0;
-        property.header.object = 0;
-        property.data = 0;
-        mouse->SetProperty(*(const GUID *)2, &property.header);
-        property.header.size = 20;
-        property.header.header_size = 16;
-        property.header.object = 0;
-        property.header.how = 0;
-        property.data = 16;
-        mouse->SetProperty(*(const GUID *)1, &property.header);
-        mouse->Acquire();
-    } else {
-        mouse_axes = 0;
-        mouse_buttons = 0;
-    }
-    nu_input_state = new PC_INPUT_RUNTIME;
-    PcInput_EnableKeyboards(NULL, 0);
-    device_count = 0;
-    PcXInputDeviceCount = 0;
-    factory->EnumDevices(3, InputEnumDevices, NULL, 1);
-    factory->EnumDevices(2, InputEnumDevices, NULL, 1);
-    factory->EnumDevices(4, InputEnumDevices, NULL, 1);
-    nu_keyboard_owner.rescan_interval = 0.2f;
-    nu_keyboard_owner.rescan_timer = 0.2f;
-    PcInputSelectedPort = -1;
-    nu_keyboard_owner.rescan_count = 3;
-}
-
-extern "C" i32 NuPadReadOutputs(i32 port, u8 *lx, u8 *ly, u8 *rx, u8 *ry, u8 *l1, u8 *l2, u8 *r1, u8 *r2, u32 *buttons, u8 *unknown,
-                                i32 *flags) {
-    if (nu_input_state != NULL) {
-        return nu_input_state->ReadSample(port, lx, ly, rx, ry, l1, l2, r1, r2, buttons, unknown, flags);
-    }
-    return 0;
-}
-
-extern "C" void NuPadAutoConfigure(i32 count) {
-    nu_input_state->AutoConfigurePads(count);
 }

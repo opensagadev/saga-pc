@@ -31,6 +31,16 @@
 #include "legoapi/menus/screens/gamestatus_lsw.h"
 #include "nu2api/nucore/nuvuvec.h"
 
+extern "C" void fun_005a0440(void) {
+}
+
+/* Empty on PC. GameAnimSet_AddObject passes it the name of a special whose animation has no frames. */
+void GameAnimMissingAnimDiagnostic(char *name, ...) {
+    i32 length;
+    i32 *out = &length;
+    *out = 0;
+}
+
 SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 

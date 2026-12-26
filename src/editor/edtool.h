@@ -5,35 +5,6 @@
 #include "editor/edclass.h"
 
 #ifdef __cplusplus
-/* Transform gizmo of the class editor. */
-class EdManipulator { // size 0x80
-  public:
-    EdManipulator();
-    virtual i32 Process(EdInputContext &input, ClassObjectList &objects);
-    virtual void Render(ClassObjectList &objects);
-
-    i32 selected_attribute; // 0x10
-    i32 attribute_selected; // 0x14
-    i32 selected_axis;      // 0x18
-    VuVec first_axis;       // 0x20
-    VuVec second_axis;      // 0x30
-    VuVec last_point;       // 0x40
-    VuVec delta;            // 0x50
-    VuVec cursor;           // 0x60
-    i32 start_angle;        // 0x70
-    i32 last_angle;         // 0x74
-    i32 angle_delta;        // 0x78
-
-    static f32 Scale;
-    static i32 AxisColour[8];
-
-    void GetAxisLocators(VuVec &origin, VuVec *points, VuMtx *matrix);
-    void DrawAxis(VuVec &origin, VuMtx *matrix);
-    void DrawRotator(VuVec &origin);
-    i32 SelectAxis(EdInputContext &input, VuVec &origin, VuVec &first, VuVec &second, VuMtx *matrix);
-    i32 SelectRotator(EdInputContext &input, VuVec &center, VuVec &plane);
-};
-
 class EdTool : public CSListLink<EdTool> { // size 0xc
   public:
     EdTool() {
@@ -57,20 +28,18 @@ class EdTool : public CSListLink<EdTool> { // size 0xc
     }
 };
 
-/* ClassEditor's tools, in registration order. */
-class EdToolList : public CSList<EdTool> { // size 0xc
-  public:
-    EdToolList();
+/* The objects the registry has defunct, oldest first. */
+struct EdDefunctList : public CSList<EdDefunctListEntry> { // size 0xc
+    void ReviveAll(i32 flags);
 };
 
-struct ClassObjectList : public CSList<ClassObjectListEntry> { // size 0xc
+/* ClassEditor's tools, in registration order. */
+class EdToolList : public CSList<EdTool> {}; // size 0xc
 
-    ClassObjectList();
-    i32 GetAveragePosition(struct VuVec &average);
-    i32 GetAveragePosition(struct VuVec &average, f32 &radius);
-    i32 IsInList(ClassObject object);
-    i32 IsInList(void *object, EdRef *reference);
-    i32 IsInList(struct EdClass *object_class);
+struct EdDefunctListEntry : public CSListLink<EdDefunctListEntry> { // size 0x10
+    EdDefunctListEntry();
+    EdClass *object_class; // 0x8
+    void *object;          // 0xc
 };
 
 /* An editor object together with its class and the member it was picked by. */
@@ -131,5 +100,13 @@ struct ClassObjectListEntry : public CSListLink<ClassObjectListEntry> { // size 
     }
 
     ClassObjectListEntry();
+};
+
+struct ClassObjectList : public CSList<ClassObjectListEntry> { // size 0xc
+    i32 GetAveragePosition(struct VuVec &average);
+    i32 GetAveragePosition(struct VuVec &average, f32 &radius);
+    i32 IsInList(ClassObject object);
+    i32 IsInList(void *object, EdRef *reference);
+    i32 IsInList(struct EdClass *object_class);
 };
 #endif

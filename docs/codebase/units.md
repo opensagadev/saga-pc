@@ -103,7 +103,9 @@ times: a function that refers to a function of the same unit (a call, also one t
 which is not written yet waits for the next walk, and within one walk the source order holds. Virtual calls
 do not count. So a unit reproduces the original's order when its functions stand in retail address order within
 each walk (`gizflow.cpp` came out completely in order this way). A reference that closes a circle of functions does not
-make anything wait. Class members follow the same rule from another place:
+make anything wait. Of two functions that refer to each other,
+the last function in the source that refers to only one of them decides which is written first: `AIFormationFollow` stands behind
+`AIMoveInstruction` this way. Class members follow the same rule from another place:
 
 - A member defined in its class stands where the class stands, and is written only when something refers to it.
   An original function among the class members that nobody calls was therefore defined outside.
@@ -111,21 +113,52 @@ make anything wait. Class members follow the same rule from another place:
   the vtable, usually the constructor. When the class has no written destructor, the deleting one waits for the
   next walk; `NetInputStream`'s and `NetOutputStream`'s do.
 - A constructor or destructor the compiler makes itself, and its helpers for arrays of objects, follow the first
-  function that needs them. When the original has a trivial constructor, the destructor, a virtual member and the
+  function that needs them, and that function then waits for the next walk. So a trivial list constructor of
+  the original marks the place of the constructor that builds the list (`EdDefunctList` for `EdRegistry`).
+  When the original has a trivial constructor, the destructor, a virtual member and the
   deleting destructor one after the other, the class had both written out in its body, even if empty: `FadeWipe`
   and its siblings in `screen.cpp`.
 - Members of class templates stand behind the first walk, in the order the templates are first instantiated;
-  function templates follow them. So an ordinary function that stands among them in the original was a template
+  function templates follow them. A function that refers to either one waits for them. So an ordinary function that stands among them in the original was a template
   too (`NuObjectPool`, whose `new` and `Free` replace five hand-written pools).
+- The functions of a precompiled header stand behind the first walk and in front of the other ones, templates between:
+  the shader units take `NuError` and the `VuVec` helpers from `nu2api/nu3d/shaderpch.h`, which the `Makefile` precompiles for
+  them. How soon in the unit that place comes depends on how many inline functions the header and the unit hold.
+- Within one instantiated class the members keep their declaration order, and only the members that something uses
+  are written. Instantiations often have equal code that no call tells apart, so check a name against its place: an
+  impossible sequence (`InsertAfter` before the constructor of the same list) means the names are swapped. The
+  editor's `CSList` and `CSListLink` members gave the order of the list classes in the headers this way.
+
+- A member of a class template that another file-level function uses first, such as `operator new`, no longer stands with the
+  members that one of the template's own functions uses. `EdValueControl` showed this way that `EdIntControl` and
+  `EdFloatControl` have an `operator new` of their own.
+- The array constructor helper (`??_H`) stands where the front end first needs it, even when that is an inline constructor that
+  nothing calls. `OccluderQuad` in `nuocclusion.h` stands for such a class: `pcbatman.cpp` and `Transporter.cpp` show it.
+- The helpers of a header stand where the unit includes it. `nu3d_pc_includes.cpp` was put together from several source files,
+  so two of its includes are in the middle of the file.
 
 A function whose place contradicts its calls was written differently. When it stands in an earlier walk than a
 function it calls, it has the code of that function written out (`NuTimeBarSlotLastValue`). When it stands in a
-later walk although it calls nothing, it calls a helper that VC8 inlined (`NuStrIStr`).
+later walk although it calls nothing, it calls a helper that VC8 inlined (`NuStrIStr`). VC8 also writes such a helper on its own,
+so do not invent one: look for a function with the same code further down in the retail unit.
+`PC_POST_SHADOW_VECTOR::VectorLength` calls `NuVec::LengthSquared` this way, which also shows its base class.
+Before you look for a cause, check that the address is a function at all: the last `ret 8` of a constructor in
+`shader_parser.cpp` was once mapped as an empty function of its own.
+
+The walks give the original source order back: cut the retail order where a walk ends and the classes start over,
+then merge the pieces class by class. A function of a later walk belongs in front of a function it waits
+for. In `edlevelall.cpp` five walks merged into one run of whole classes this way, and the few functions that then came
+out too early named the calls that were missing: `ReadStream` calls `EditorSettings::Serialise`, and
+`SplineKnot::Smooth` calls `DropPoint`, which calls `EdTerrRay`.
 
 So a block of small members at the front of a unit gives the order of its class definitions: `edlevelall.cpp`
 includes one header per group of classes for that reason. The copies of the
 header helpers open a unit in the order of their headers: the small float and angle helpers, `NuFdiv`, then the
-matrix helpers, then `VuVecSet`, which is why units write `SAGA_DEFINE_VUVEC_SET()` after their own copies of the others.
+matrix helpers, then `VuVecSet`. `nu2api/numath/nuinline.h` holds them in that order, starting with the reporting
+functions `NuError`, `NuWarning` and `NuDebugMsg`. Those are empty in the release build, so a call to one leaves
+nothing in the code, not even its text, except that VC8 writes the empty function at the front of the unit.
+`NuError(__FUNCTION__)` marks a place where the original reported something and the text is lost. A unit without the header
+writes `SAGA_DEFINE_VUVEC_SET()` after its own copies of the others.
 
 **A helper the original does not have.** A small function that our object emits and the original's code does not
 contain was a macro or was written out there, since `/Gy /OPT:NOREF` keeps every compiled function (`StatusLerp`
@@ -133,15 +166,17 @@ in `gamestatus.cpp` was one). Such a function also moves all code after it. `con
 that are left, next to the definitions the compiler makes itself.
 
 **Link order.** The original was linked from the game's own objects, then a static library per engine module
-(`nucore`, `gameapi`, `legoapi`, `numath`, `nu3d`, network, `edtools`, `gamelib`, `nusound`, editor, `nuwin`),
-the runtime, and the shader library. Our build does the same: `tools/linkorder.py`
+(`nucore`, the cutscenes, `gameapi`, `legoapi`, `numath`, `nu3d`, network, `edtools`, `gamelib`, `nusound`, editor, `nuwin`),
+the runtime, the stack allocator, the shader library, and `nurain.c`. Our build does the same: `tools/linkorder.py`
 prints the objects for the program and the members of each library (`LIBRARIES`), and the Makefile searches the
 libraries behind the system libraries, in Visual Studio's order. The linker takes a member when something first
 needs it, so inside a library the order follows from which unit mentions a symbol first. A unit that is out of
-order there usually has a function, a global or a reference that belongs to another unit: `glutils` moved
-when a global was defined in the wrong file, and `BinkGetRealtime` stood last in its import table until the file
+order there usually has a function, a global or a reference that belongs to another unit: `glutils.c` of the
+PlayStation 2 version is part of `nuwind.c` here, because nothing asks for it early enough, and `BinkGetRealtime` stood last in its import table until the file
 around it was split at its second `VuVecSet` copy. The import tables follow the same rule and are equal to the original's.
-The shader compiler's library is searched last, so its code stands behind the runtime library's. Objects without
+The stack allocator, shader library and `nurain.c` are the first of the libraries, but nothing asks for them until the others
+are in. The linker takes them on its second round, so their code and the system libraries' import stubs stand behind the
+runtime. Objects without
 code of their own in the original are linked with the program. `linkorder.py` also measures the result, the layout match
 ([status.md](../mapping/status.md#what-the-readme-numbers-measure)). `match.py` scores the least similar copy of a COMDAT that
 several objects emit, so a unit whose discarded copy differs can read as a loss although the linked code is
@@ -162,8 +197,7 @@ Open:
 
 - The split compilands (`--progress --verbose` lists them). Moves that lost an exact function and wait: `ResetPlayer` (needs
   `Player_StartPos` in view), `LoadPartFile` (after the `parts` split), `StreakBezierPointPrivate` (the
-  pulses/streaks boundary), `memorymanager.cpp` into
-  `supportall`, the register-ABI statics of `VertexDeclarations`, and C++ pieces of C compilands (the FMV texture functions into `nurain.c`).
+  pulses/streaks boundary), the register-ABI statics of `VertexDeclarations`, and C++ pieces of C compilands (the FMV texture functions into `nurain.c`).
 - Undetermined compilands: the network library (0x60dee0-0x617c10), the shader compiler and parser
   (0x7493e0, 0x74bae0), nusound3 PC (0x698fe0-0x69a180), input and options (0x6d3070, 0x6dafa0-0x6dbab0),
   0x401810, 0x458470, 0x4200c0 and 0x491b90.

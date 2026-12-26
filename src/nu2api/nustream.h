@@ -13,14 +13,10 @@ extern "C" {
     void NuDisplayListLightmapPacket(void *);
     void NuDisplayListLegacyLightmap(void *);
     void NuDisplayListLegacyLightmapOffset(void *);
-    void NuDisplayListTransform(void *);
-    void NuDisplayListTransformTranspose(void *);
-    void NuDisplayListFaceOnTransform(void *);
+    void NuDisplayListShadowTransformTranspose(void *);
     void NuDisplayListPacketAd(void *);
     void NuDisplayListUpdateLightmap(void);
     void NuDisplayListDrawFaceOn(void *);
-    void NuDisplayListShadowTransform(void *data);
-    void NuDisplayListShadowTransformTranspose(void *data);
 #ifdef __cplusplus
 }
 #endif

@@ -109,8 +109,8 @@ struct FLOWBOXGIZMODATA {     // size 0xc
 #ifdef __cplusplus
 extern "C" {
 #endif
-    void GizFlowLoadDiagnostic(char *);
-    void GizFlowMissingName(char *, i32);
+    void GizFlowLoadDiagnostic(char *path, ...);
+    void GizFlowMissingName(char *name, i32 value, ...);
 #ifdef __cplusplus
 }
 #endif

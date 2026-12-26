@@ -40,6 +40,12 @@ extern "C" {
     void edGraInitTerrainSwapProtection(void);
 
     void edgraClumpsReset(void);
+    void edgraInit(void);
+    void edgraRender(void);
+    i32 edgraBufferUsage(void);
+    void edgraSetMemoryBuffer(VARIPTR *start, VARIPTR *end);
+    void edgraSetThinning(i32 clumps, i32 elements);
+    i32 edgraFileSave(char *path);
 #ifdef __cplusplus
 }
 #endif

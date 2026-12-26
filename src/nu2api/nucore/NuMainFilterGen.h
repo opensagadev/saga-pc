@@ -20,7 +20,11 @@ class NuMainFilterGen : public NuPostFilter { // size 0x128
     virtual void destroyTextureResources();
     virtual void render();
     virtual void reset();
-    virtual bool isEnabled();
+
+    virtual bool isEnabled() {
+        return active_filter_count != 0;
+    }
+
     void preprocessBlurTextures(GRAPHICS_RENDER_TEXTURE *color, GRAPHICS_RENDER_TEXTURE *normal);
     void preprocessDofMotionBlur(GRAPHICS_RENDER_TEXTURE *depth);
     void SetFilterEnabled(i32 filter, bool enable);

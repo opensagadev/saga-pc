@@ -1,6 +1,7 @@
 #pragma once
 
 #include "nu2api/nu3d/ShaderManager.h"
+#include "nu2api/nu3d/ShaderObjectKey.h"
 #include "nu2api/nu3d/nushader.h"
 #include "nu2api/nuwin32/d3dCalls.h"
 
@@ -41,6 +42,13 @@ static i32 PCShaderObjectGetMarkerHLSLPc(const NuShaderObject *shader) {
     return NuShaderObjectBaseGetMarker(shader);
 }
 
+/* Empty on PC, like the layers above them: nothing is needed to begin with a shader or to leave it. */
+static void PCShaderObjectBeginHLSLPc(NuShaderObject *shader) {
+}
+
+static void PCShaderObjectEndHLSLPc(NuShaderObject *shader) {
+}
+
 static void PCShaderObjectIncRefCountHLSLPc(NuShaderObject *shader) {
     NuShaderObjectBaseIncRefCount(shader);
 }
@@ -62,8 +70,13 @@ static bool NuShaderObjectHasMarker(const NuShaderObject *shader) {
 }
 
 static void NuShaderObjectBindShaders(NuShaderObject *shader) {
+    PCShaderObjectBeginHLSLPc(shader);
     PCDeviceSetVertexShader(shader->vertex_shader);
     PCDeviceSetPixelShader(shader->pixel_shader);
+}
+
+static void NuShaderObjectUnbindShaders(NuShaderObject *shader) {
+    PCShaderObjectEndHLSLPc(shader);
 }
 
 static void NuShaderObjectSetMaterial(NuShaderObject *shader, struct numtl_s *material) {
@@ -102,8 +115,20 @@ inline bool NuShaderObject::HasMarker() const {
     return NuShaderObjectHasMarker(this);
 }
 
+inline void NuShaderObject::BindShaders() {
+    NuShaderObjectBindShaders(this);
+}
+
+inline void NuShaderObject::UnbindShaders() {
+    NuShaderObjectUnbindShaders(this);
+}
+
 inline void NuShaderObject::IncRefCount() {
     NuShaderObjectIncRefCount(this);
+}
+
+inline void NuShaderObject::DecRefCount() {
+    NuShaderObjectDecRefCount(this);
 }
 
 inline i32 NuShaderObject::GetRefCount() const {
@@ -112,28 +137,6 @@ inline i32 NuShaderObject::GetRefCount() const {
 
 inline u32 *NuShaderObject::GetKeyAddress() {
     return NuShaderObjectGetKeyAddress(this);
-}
-
-/* Takes the next slot without users after the last one given out, else the first one before it. */
-template <class T> NuShaderObject *ShaderManagerTemplate<T>::AllocateSlot(i32 *index) {
-    i32 i;
-    for (i = last_allocated + 1; i < 400; ++i) {
-        if (slots[i].GetRefCount() <= 0) {
-            last_allocated = i;
-            slots[i].ShaderUnInit();
-            *index = i;
-            return &slots[i];
-        }
-    }
-    for (i = 0; i < last_allocated; ++i) {
-        if (slots[i].GetRefCount() <= 0) {
-            last_allocated = i;
-            slots[i].ShaderUnInit();
-            *index = i;
-            return &slots[i];
-        }
-    }
-    return NULL;
 }
 
 #endif

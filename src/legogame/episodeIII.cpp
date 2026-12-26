@@ -1,3 +1,4 @@
+#include "nu2api/numath/nuinline.h"
 #include <stdio.h>
 #include <string.h>
 #include "gameapi/ai/aisys/aiscript_types.h"
@@ -14,6 +15,7 @@
 #include "legoapi/characters/motion/move.h"
 #include "legoapi/core/input/gamepads.h"
 #include "legoapi/core/input/timer.h"
+#include "legoapi/gizmo/base/GizBlowupObjectInterface.h"
 #include "legoapi/gizmo/base/gizmessage.h"
 #include "legoapi/gizmo/base/gizmo.h"
 #include "legoapi/gizmo/object/gizmoblowups.h"
@@ -34,7 +36,6 @@
 #include "legoapi/render/fx.h"
 #include "legoapi/render/fx/parts.h"
 #include "legoapi/render/light/surfaces.h"
-#include "nu2api/nucore/vuvecset.h"
 #include "legoapi/world/areas.h"
 #include "legoapi/world/level.h"
 #include "legoapi/world/levels.h"

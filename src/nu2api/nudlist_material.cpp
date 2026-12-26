@@ -34,8 +34,6 @@
 #include <math.h>
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_SET()
-
 // NuShaderProgramMakeCurrent and the per-stage sampler binds, inlined here.
 extern "C" {
     f32 PostBlurDirectOutputBias = 0;

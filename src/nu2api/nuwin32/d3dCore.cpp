@@ -64,15 +64,6 @@ struct PC_GRAPHICS_SCREEN_VERTEX { // size 0x10
     f32 v;                         // 0xc
 };
 
-/* Two uncalled copies of the SDK's NuFabs (nufloat.h). */
-extern "C" f32 PCNativeDebugFabs(f32 value) {
-    return fabs((f64)value);
-}
-
-extern "C" f32 PCNativeDebugNuFabs(f32 value) {
-    return fabs((f64)value);
-}
-
 extern "C" void D3dCoreNuError(void) {
 }
 
@@ -449,6 +440,9 @@ void PC_DEVICE_BACKEND::ReleaseDefaultPoolResources() {
 HRESULT PC_DEVICE_BACKEND::EndScene() {
     PC_D3D9_DEVICE *view = device;
     return view->EndScene();
+}
+
+void PC_DEVICE_BACKEND::PostEffectBarrier() {
 }
 
 void PC_DEVICE_BACKEND::SetDepthStencilSurface(PC_EFFECT_SURFACE *target) {
@@ -1067,6 +1061,10 @@ void PC_DEVICE_BACKEND::CopyCurrentSurface(GRAPHICS_RENDER_TEXTURE *texture) {
 
 extern "C" {
     void (*PCGraphicsDeviceLostCallback)(GRAPHICS_PRESENT_PARAMETERS *) = NULL;
+}
+
+PC_DEVICE_BACKEND::~PC_DEVICE_BACKEND() {
+    Shutdown();
 }
 
 void PC_DEVICE_BACKEND::CreateOrResetDevice(i32 reposition_window) {

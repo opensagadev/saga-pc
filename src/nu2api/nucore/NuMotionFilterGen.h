@@ -10,7 +10,6 @@
 class NuMotionFilterGen : public NuPostFilter { // size 0xa0
   public:
     NuMotionFilterGen();
-    virtual ~NuMotionFilterGen();
     virtual void render();
     void setEnabled(bool enable);
     void SetMotion(const NUMTX *previous, const NUMTX *current, f32 scale, f32 maximum, f32 falloff);

@@ -1,3 +1,4 @@
+#include "nu2api/numath/nuinline.h"
 #include "globals.h"
 #include "legoapi/items/collect/bolts.h"
 #include "legoapi/render/core/gameliball.h"
@@ -17,17 +18,9 @@
 #include <stdarg.h>
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static NuMusic *the_music_player = 0;
-
-extern "C" void PCStereoUnknownToken(...) {
-}
-
-/* Empty diagnostic hook; called with the track name when a name lookup fails. */
-extern "C" void PCMusicTrackNotFound(...) {
-}
 
 f32 NuMusic::GetDuck() {
     if (this != NULL) {
@@ -375,7 +368,7 @@ i32 NuMusic::GetTrackHandle(u32 class_mask, const char *name) {
                     return ((album - albums) << 11) | index;
                 }
             }
-            PCMusicTrackNotFound(name);
+            NuWarning("%s", name);
         } else {
             index = ClassToIX(class_mask);
             if (index == -1 || album->tracks[index] == NULL) {
@@ -392,7 +385,7 @@ i32 NuMusic::GetTrackHandle(u32 class_mask, const char *name) {
                 return (album_count << 11) | extra;
             }
         }
-        PCMusicTrackNotFound(name);
+        NuWarning("%s", name);
     }
     return -1;
 }
@@ -450,16 +443,16 @@ i32 NuMusic::GetStatus(u32 class_mask, i32 *per_class_status) {
 }
 
 void NuMusic::GlobalParseErrorFn(NUFPAR *parser) {
-    PCStereoUnknownToken(parser->word_buffer_ptr, parser->line_number, parser->file_name);
+    NuError("%s %d %s", parser->word_buffer_ptr, parser->line_number, parser->file_name);
 }
 
 void NuMusic::TrackParseErrorFn(NUFPAR *parser) {
-    PCStereoUnknownToken(parser->word_buffer_ptr, parser->line_number, parser->file_name);
+    NuError("%s %d %s", parser->word_buffer_ptr, parser->line_number, parser->file_name);
 }
 
 void NuMusic::xIndex(NUFPAR *parser) {
     if (index_count >= 2048) {
-        PCStereoUnknownToken();
+        NuError(__FUNCTION__);
     }
     indexes[index_count] = NuFParGetFloatRDP(parser);
     current_track->entry_count++;
@@ -686,7 +679,7 @@ i32 NuMusic::SetAlbum(i32 handle) {
 
 i32 NuMusic::Initialise(const char *file, char *language_, VARIPTR *cursor, VARIPTR end) {
     if (the_music_player != NULL) {
-        PCStereoUnknownToken();
+        NuError(__FUNCTION__);
     }
     language = language_;
     the_music_player = this;
@@ -950,7 +943,7 @@ extern "C" i32 NuSound3PlayStereoV(i32 token, ...) {
                 packet.option9_mode = 0;
                 break;
             default:
-                PCStereoUnknownToken();
+                NuError(__FUNCTION__);
                 break;
         }
         token = va_arg(arguments, i32);
@@ -1429,7 +1422,7 @@ void NuMusic::ParseTrack(u32 category, NUFPAR *parser) {
     char path[256];
 
     if (extra_track_count >= 2048) {
-        PCStereoUnknownToken();
+        NuError(__FUNCTION__);
     }
     current_track = &extra_tracks[extra_track_count++];
     if (current_album != NULL) {
@@ -1477,7 +1470,7 @@ void NuMusic::xsStrict(NUFPAR *p, void *ctx) {
 
 void NuMusic::xAlbum(NUFPAR *parser) {
     if (album_count > 512) {
-        PCStereoUnknownToken();
+        NuError(__FUNCTION__);
     }
     current_album = &albums[album_count++];
     current_album->tracks_source = &extra_tracks[extra_track_count];

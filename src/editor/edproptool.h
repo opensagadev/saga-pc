@@ -14,15 +14,11 @@ class EdClassObjectNameControl : public EdStringControl { // size 0x1c
         return theMemoryManager.AllocPool(size, 1);
     }
 
-    EdClassObjectNameControl() {
-    }
+    EdClassObjectNameControl();
 
-    static void operator delete(void *memory) {
-        theMemoryManager.FreePool(memory, sizeof(EdClassObjectNameControl));
-    }
+    static void operator delete(void *memory);
 
-    virtual ~EdClassObjectNameControl() {
-    }
+    virtual ~EdClassObjectNameControl();
 
     virtual void AddMenuItem(eduimenu_s *menu, EdRef *reference, void *object);
     virtual void Process(EdInputContext &input);
@@ -66,8 +62,6 @@ class PropertyMenu : public CSListLink<PropertyMenu> { // size 0x78
 
 class PropertyMenuList : public CSList<PropertyMenu> {
   public:
-    PropertyMenuList();
-
     /* Keeps the list ordered by PropertyMenu::order. */
     void InsertSorted(PropertyMenu *menu);
 };
@@ -83,21 +77,7 @@ struct PropertyMenuMetrics {
  * floating menu per object, thePropertyTool. */
 class PropertyTool : public EdTool { // size 0x4c
   public:
-    PropertyTool() {
-        show_type_names = 1;
-        menu_attr.background = 0x80000000;
-        menu_attr.text = 0x80ff0000;
-        menu_attr.highlight = 0x80804040;
-        menu_attr.disabled = 0x80404040;
-        selected_attr.background = 0x80000000;
-        selected_attr.text = 0x80ff0000;
-        selected_attr.highlight = 0x80406080;
-        selected_attr.disabled = 0x80404040;
-        unselected_attr.background = 0x80000000;
-        unselected_attr.text = 0x80ff0000;
-        unselected_attr.highlight = 0x80707080;
-        unselected_attr.disabled = 0x80808080;
-    }
+    PropertyTool();
 
     virtual ~PropertyTool() {
     }
@@ -144,6 +124,22 @@ class PropertyTool : public EdTool { // size 0x4c
     void SetDefaultActiveMenu(PropertyMenu *menu);
     void ToggleActiveMenu();
 };
+
+inline PropertyMenu::~PropertyMenu() {
+    Destroy();
+}
+
+inline void PropertyMenuList::InsertSorted(PropertyMenu *menu) {
+    PropertyMenu *position = first;
+    while (position != NULL && menu->order >= position->order) {
+        position = position->Next();
+    }
+    if (position != NULL) {
+        InsertBefore(menu, position);
+    } else {
+        InsertAfter(menu, NULL);
+    }
+}
 
 /* The class editor's default tool: picks, creates and deletes objects
  * under the cursor ray. */

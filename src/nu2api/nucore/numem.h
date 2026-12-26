@@ -13,14 +13,12 @@ extern "C" {
 
     /* Release remainder of a debug print: callers pass nothing, a name or a format with values. */
     NUREPORT NuFileError();
-    void NuFileRetry(void);
+    void NuFileRetry();
     void *NuScratchAlloc32(i32);
     void NuScratchRelease(void);
     void NuMemSet128(void *, u32, i32);
     void NuAllocBadPointer();
     void NuAllocReport(const void *message, ...);
-    void NuDatFileMissing(char *filepath);
-    void NuRDPIVariableError(char *name);
 #ifdef __cplusplus
 }
 #endif

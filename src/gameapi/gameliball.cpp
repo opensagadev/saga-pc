@@ -105,6 +105,12 @@
 #include "nu2api/numath/nuang.h"
 #include "nu2api/nucore/nuvuvec.h"
 
+extern "C" void fun_0064fd90(void) {
+}
+
+extern "C" void fun_0064fda0(void) {
+}
+
 /* The unit's report function. Its print is compiled out of the shipped build; what is left stores through a pointer to its own
  * local, which emits nothing but keeps every call. */
 extern "C" void TerrainDiagnosticNoOpPC(const void *context, ...) {
@@ -125,6 +131,41 @@ extern "C" {
             return 0.0f;
         }
         return numerator / denominator;
+    }
+
+    extern "C" i32 DebrisNuASin(f32 sin) {
+        f32 abs;
+        f32 sqrt;
+        f32 clamped;
+        f32 range_sign;
+        f32 value_sign;
+        f32 octant;
+
+        union {
+            f32 value;
+            u32 bits;
+        } magnitude;
+
+        magnitude.value = sin;
+        magnitude.bits &= 0x7fffffff;
+        abs = magnitude.value;
+        sqrt = NuFsqrt(1.0f - sin * sin);
+
+        clamped = MIN(sqrt, abs);
+
+        range_sign = MAX(MIN((abs - 0.70710677f) * 3.40282e+38f, 1.0f), -1.0f);
+
+        value_sign = MIN(sin * 3.40282e+38f, 1.0f);
+        value_sign = MAX(value_sign, -1.0f);
+
+        octant = range_sign * value_sign + value_sign;
+
+        return ((f64)(NEG_3_OVER_40 * POW2(range_sign * value_sign * clamped) * POW3(range_sign * value_sign * clamped)) +
+                (octant * 0.785398f + (-1.0f * (range_sign * value_sign * clamped)) +
+                 (f64)(NEG_1_OVER_6 * (range_sign * value_sign * clamped) * POW2(range_sign * value_sign * clamped))) +
+                (f64)(NEG_5_OVER_112 * POW3(range_sign * value_sign * clamped) * POW4(range_sign * value_sign * clamped)) +
+                (f64)(NEG_35_OVER_1152 * POW4(range_sign * value_sign * clamped) * POW5(range_sign * value_sign * clamped))) *
+               10430.4f;
     }
 }
 
@@ -323,12 +364,8 @@ extern "C" {
     void edbriEnter(void);
     void edbriInit(void);
     void edbriRender(void);
-    void edgraInit(void);
-    void edgraRender(void);
     void edppApply(void);
-    void edppClose(void);
     void edppEnter(void);
-    void edppInit(void);
     i32 edppProc(f32 delta_time, FRAME_PAD *pad);
     void edppRender(void);
     static void fnAudioAudio(NUFPAR *parser);
@@ -6801,10 +6838,6 @@ extern "C" {
         edgra_sscale_menu->y = parent->y + 40;
     }
 
-    static __inline void edgraSliderSetValue(edui_slider_s *slider, f32 value) {
-        slider->value = value;
-        slider->normalized_value = (value - slider->minimum) / slider->range;
-    }
     static struct edui_slider_s *globalfadeoutitem = 0;
 
     void edgracbSetGlobalFadeIn(eduimenu_s *unused0, eduiitem_s *item, u32 unused2) {
@@ -6812,7 +6845,8 @@ extern "C" {
         if (((edui_slider_s *)(item))->value > edgra_global_fadeout) {
             edui_slider_s *slider = globalfadeoutitem;
             edgra_global_fadeout = ((edui_slider_s *)(item))->value;
-            edgraSliderSetValue(slider, ((edui_slider_s *)(item))->value);
+            slider->value = ((edui_slider_s *)(item))->value;
+            slider->normalized_value = (slider->value - slider->minimum) / slider->range;
         }
     }
     static struct edui_slider_s *globalfadeinitem = 0;
@@ -6822,7 +6856,8 @@ extern "C" {
         if (((edui_slider_s *)(item))->value < edgra_global_fadein) {
             edui_slider_s *slider = globalfadeinitem;
             edgra_global_fadein = ((edui_slider_s *)(item))->value;
-            edgraSliderSetValue(slider, ((edui_slider_s *)(item))->value);
+            slider->value = ((edui_slider_s *)(item))->value;
+            slider->normalized_value = (slider->value - slider->minimum) / slider->range;
         }
     }
     struct eduimenu_s *edgra_globals_menu = 0;
@@ -7097,12 +7132,6 @@ extern "C" {
     NUVEC edpp_copy_source_vec = {0};
     f32 edpp_copy_size = 0.2f;
 
-    static __inline f32 edppFabs(f32 value) {
-        u32 bits = *(u32 *)&value & 0x7fffffff;
-        f32 result = *(f32 *)&bits;
-        return result;
-    }
-
     EDPP_PARTICLE edpp_ptls[512] = {0};
     i32 edpp_copy_source[8] = {0};
 
@@ -7115,7 +7144,7 @@ extern "C" {
                 continue;
             }
             NuVecSub(&delta, &edpp_cam_pos, &edpp_ptls[index].position);
-            if (edppFabs(delta.x) <= edpp_copy_size && edppFabs(delta.y) <= edpp_copy_size && edppFabs(delta.z) <= edpp_copy_size) {
+            if (DebrisFabs(delta.x) <= edpp_copy_size && DebrisFabs(delta.y) <= edpp_copy_size && DebrisFabs(delta.z) <= edpp_copy_size) {
                 edpp_copy_source[edpp_copy_source_count++] = index;
                 if (edpp_copy_source_count == 8) {
                     break;
@@ -7728,7 +7757,8 @@ extern "C" {
                     continue;
                 }
                 NuVecSub(&delta, &edpp_cam_pos, &edpp_ptls[index].position);
-                if (edppFabs(delta.x) <= edpp_copy_size && edppFabs(delta.y) <= edpp_copy_size && edppFabs(delta.z) <= edpp_copy_size) {
+                if (DebrisFabs(delta.x) <= edpp_copy_size && DebrisFabs(delta.y) <= edpp_copy_size &&
+                    DebrisFabs(delta.z) <= edpp_copy_size) {
                     ++edpp_copy_enclosed;
                     edbitsDrawDiagonalCross(edpp_ptls[index].position.x, edpp_ptls[index].position.y, edpp_ptls[index].position.z, 0.05f,
                                             0xffffffff, edpp_mtl);
@@ -8647,10 +8677,6 @@ extern "C" {
         effect->thinning = ((edui_slider_s *)item)->value;
     }
 
-    static __inline void edppDebrisSetDetailLevels(i32 handle, i32 detail_levels) {
-        debkeydata[handle].orientation_flags = (u8)detail_levels;
-    }
-
     void edptlcbSetDetail(eduimenu_s *unused0, eduiitem_s *item, u32 unused2) {
         i32 instance_id;
         if (edpp_nearest == 0) {
@@ -8668,7 +8694,7 @@ extern "C" {
         if (instance_id == EDPP_SHELVED) {
             return;
         }
-        edppDebrisSetDetailLevels(instance_id, edpp_ptls[edpp_nearest].detail_levels);
+        DebrisSetDetailLevels(instance_id, edpp_ptls[edpp_nearest].detail_levels);
     }
     struct eduimenu_s *edptl_detail_menu = 0;
 
@@ -21247,13 +21273,6 @@ extern "C" {
         NuTexUnReserve();
     }
 
-    /* Float fabs by clearing the sign bit. */
-    static f32 EdAnimFabs(f32 value) {
-        f32 result;
-        *(u32 *)&result = *(u32 *)&value & 0x7fffffff;
-        return result;
-    }
-
     i32 EdAnimLocalFrameCount = 0;
     i32 edanim_sound_mode = 0;
 
@@ -21382,7 +21401,7 @@ extern "C" {
                                 play = AnimParams[index].sound_ids[sound_index];
                             }
                             if ((animation->flags & 0x10) != 0 && animation->ltime <= AnimParams[index].sound_values[sound_index] &&
-                                AnimParams[index].sound_values[sound_index] < EdAnimFabs(AnimParams[index].previous_time)) {
+                                AnimParams[index].sound_values[sound_index] < DebrisFabs(AnimParams[index].previous_time)) {
                                 play = AnimParams[index].sound_ids[sound_index];
                             }
                         }
@@ -22723,11 +22742,6 @@ extern "C" {
         edgra_clumpdist_menu->y = parent->y + 40;
     }
 
-    static __inline void edgrassSliderSetValue(edui_slider_s *slider, f32 value) {
-        slider->value = value;
-        slider->normalized_value = (value - slider->minimum) / slider->range;
-    }
-
     static void edgracbSetClumpFadeIn(eduimenu_s *unused0, eduiitem_s *item, u32 unused2) {
         edui_slider_s *slider = (edui_slider_s *)item;
         if (edgra_nearest != -1) {
@@ -22735,7 +22749,8 @@ extern "C" {
             if (slider->value > GrassClumps[edgra_nearest].far_distance) {
                 edui_slider_s *other = fadeoutitem;
                 GrassClumps[edgra_nearest].far_distance = slider->value;
-                edgrassSliderSetValue(other, slider->value);
+                other->value = slider->value;
+                other->normalized_value = (other->value - other->minimum) / other->range;
             }
         }
         edgraInitAllClumps();
@@ -22748,7 +22763,8 @@ extern "C" {
             if (slider->value < GrassClumps[edgra_nearest].near_distance) {
                 edui_slider_s *other = fadeinitem;
                 GrassClumps[edgra_nearest].near_distance = slider->value;
-                edgrassSliderSetValue(other, slider->value);
+                other->value = slider->value;
+                other->normalized_value = (other->value - other->minimum) / other->range;
             }
         }
         edgraInitAllClumps();
@@ -23109,26 +23125,6 @@ extern "C" {
 
     NUGSCN *EdppPageScenes[8] = {0};
 
-    static __inline void edppDebrisSetGroupID(i32 handle, i16 group) {
-        if (handle != -1) {
-            debkeydata[handle].render_group = group;
-        }
-    }
-
-    static __inline void edppDebrisSetPriority(i32 handle, u16 priority, u8 automatic) {
-        if (handle != -1) {
-            debkeydata[handle].timed_flags = automatic;
-            if (automatic == 0) {
-                debkeydata[handle].render_priority = priority;
-            }
-        }
-    }
-
-    static __inline void edppDebrisClearRoomID(i32 handle) {
-        debkeydata[handle].portal_room = -1;
-        debkeydata[handle].gscene = NULL;
-    }
-
     i32 edppPtlCreate(NUVEC *position, i32 effect_index) {
         i32 index = 0;
         u8 particle_type;
@@ -23181,10 +23177,10 @@ extern "C" {
                                         edpp_ptls[index].reflection_bounce);
             DebrisSetFacing(edpp_ptls[index].instance_id, edpp_ptls[index].facing_mode, edpp_ptls[index].facing_rotation_x,
                             edpp_ptls[index].facing_rotation_y);
-            edppDebrisSetGroupID(edpp_ptls[index].instance_id, edpp_ptls[index].render_group);
-            edppDebrisSetPriority(edpp_ptls[index].instance_id, edpp_ptls[index].render_priority, edpp_ptls[index].dynamic_priority);
-            edppDebrisClearRoomID(edpp_ptls[index].instance_id);
-            edppDebrisSetDetailLevels(edpp_ptls[index].instance_id, edpp_ptls[index].detail_levels);
+            DebrisSetGroupID(edpp_ptls[index].instance_id, edpp_ptls[index].render_group);
+            DebrisSetPriority(edpp_ptls[index].instance_id, edpp_ptls[index].render_priority, edpp_ptls[index].dynamic_priority);
+            DebrisSetRoomID(edpp_ptls[index].instance_id, NULL);
+            DebrisSetDetailLevels(edpp_ptls[index].instance_id, edpp_ptls[index].detail_levels);
             ++edpp_instances_used;
             edpp_page_used[edbits_particle_level_page] = 1;
             edpp_page_on[edbits_particle_level_page] = 1;
@@ -23235,26 +23231,17 @@ extern "C" {
                                         edpp_ptls[index].reflection_bounce);
             DebrisSetFacing(edpp_ptls[index].instance_id, edpp_ptls[index].facing_mode, edpp_ptls[index].facing_rotation_x,
                             edpp_ptls[index].facing_rotation_y);
-            edppDebrisSetGroupID(edpp_ptls[index].instance_id, edpp_ptls[index].render_group);
+            DebrisSetGroupID(edpp_ptls[index].instance_id, edpp_ptls[index].render_group);
             DebrisSetRoomID(edpp_ptls[index].instance_id, EdppPageScenes[edpp_ptls[index].page]);
-            edppDebrisSetDetailLevels(edpp_ptls[index].instance_id, edpp_ptls[index].detail_levels);
+            DebrisSetDetailLevels(edpp_ptls[index].instance_id, edpp_ptls[index].detail_levels);
             ++edpp_instances_used;
             return index;
         }
         return -1;
     }
 
-    static __inline void edppDebrisEmitterPos(i32 handle, f32 x, f32 y, f32 z) {
-        if (handle != -1) {
-            debkeydata[handle].position.x = x;
-            debkeydata[handle].position.y = y;
-            debkeydata[handle].position.z = z;
-            debkeydata[handle].orientation_dirty = 0.0f;
-        }
-    }
-
     i32 edppPtlPlace(i32 index, NUVEC *position) {
-        edppDebrisEmitterPos(edpp_ptls[index].instance_id, position->x, position->y, position->z);
+        DebrisEmitterPos(edpp_ptls[index].instance_id, position->x, position->y, position->z);
         DebrisOrientation(edpp_ptls[index].instance_id, edpp_rotz, edpp_roty);
         DebrisEmitterOrientation(edpp_ptls[index].instance_id, edpp_emitrotz, edpp_emitroty, edpp_emitrotx);
         DebrisReflectionOrientation(edpp_ptls[index].instance_id, edpp_refrotz, edpp_refroty, edpp_ptls[index].reflection_offset,
@@ -23504,12 +23491,6 @@ extern "C" {
 
     static i32 edptl_count = 0;
 
-    static __inline void edppDebrisStatusNormal(i32 *handle) {
-        if (*handle != -1) {
-            debkeydata[*handle].status = 1;
-        }
-    }
-
     i32 edppProc(f32 delta_time, FRAME_PAD *pad) {
         edptl_count += 5;
         if (edpp_active_menu != NULL) {
@@ -23519,7 +23500,7 @@ extern "C" {
         edppDoInput(pad);
         edppDetermineNearest(1.0f);
         if (edpp_nearest != -1) {
-            edppDebrisStatusNormal(&edpp_ptls[edpp_nearest].instance_id);
+            DebrisStatusNormal(&edpp_ptls[edpp_nearest].instance_id);
         }
         return (pad->digital_buttons_pressed >> 11) & 1;
     }
@@ -23847,20 +23828,6 @@ extern "C" {
         edptl_instancesettings_menu->y = parent->y + 40;
     }
 
-    static __inline void edppLoadDebrisSetTrigger(i32 handle, i32 first, i32 second, f32 variable) {
-        if (handle != -1) {
-            debkeydata[handle].trigger_first = first;
-            debkeydata[handle].trigger_second = second;
-            debkeydata[handle].switch_variable = variable;
-        }
-    }
-
-    static __inline void edppLoadDebrisSetGroupID(i32 handle, i16 group) {
-        if (handle != -1) {
-            debkeydata[handle].render_group = group;
-        }
-    }
-
     void cbPtlSelTextureType(eduimenu_s *menu, eduiitem_s *item, u32 unused2) {
         struct eduimenu_s *parent = NULL;
         if (edpp_nearest != -1 && edpp_ptls[edpp_nearest].instance_id != -1) {
@@ -23908,14 +23875,14 @@ extern "C" {
                         DebrisEmitterOrientation(edpp_ptls[index].instance_id, edpp_ptls[index].emitter_rotation_z,
                                                  edpp_ptls[index].emitter_rotation_y, edpp_ptls[index].emitter_rotation_x);
                         DebrisStartOffsetEx(&debkeydata[edpp_ptls[index].instance_id], edpp_ptls[index].start_offset);
-                        edppLoadDebrisSetTrigger(edpp_ptls[index].instance_id, edpp_ptls[index].switch_type, edpp_ptls[index].switch_id,
-                                                 edpp_ptls[index].switch_variable);
+                        DebrisSetTrigger(edpp_ptls[index].instance_id, edpp_ptls[index].switch_type, edpp_ptls[index].switch_id,
+                                         edpp_ptls[index].switch_variable);
                         DebrisReflectionOrientation(edpp_ptls[index].instance_id, edpp_ptls[index].reflection_rotation_z,
                                                     edpp_ptls[index].reflection_rotation_y, edpp_ptls[index].reflection_offset,
                                                     edpp_ptls[index].reflection_bounce);
                         DebrisSetFacing(edpp_ptls[index].instance_id, edpp_ptls[index].facing_mode, edpp_ptls[index].facing_rotation_x,
                                         edpp_ptls[index].facing_rotation_y);
-                        edppLoadDebrisSetGroupID(edpp_ptls[index].instance_id, edpp_ptls[index].render_group);
+                        DebrisSetGroupID(edpp_ptls[index].instance_id, edpp_ptls[index].render_group);
                         DebrisSetRoomID(edpp_ptls[index].instance_id, EdppPageScenes[edpp_ptls[index].page]);
                     } else {
                         edpp_ptls[index].instance_id = EDPP_SHELVED;
@@ -24258,23 +24225,6 @@ extern "C" {
         return -1;
     }
 
-    static __inline void edppDebrisSetTrigger(i32 handle, i32 first, i32 second, f32 variable) {
-        if (handle != -1) {
-            debkeydata[handle].trigger_first = first;
-            debkeydata[handle].trigger_second = second;
-            debkeydata[handle].switch_variable = variable;
-        }
-    }
-
-    static __inline void edppDebrisReflectionOrientation(i32 handle, i16 x, i16 y, f32 plane, f32 scale) {
-        if (handle != -1) {
-            debkeydata[handle].reflection_x = x;
-            debkeydata[handle].reflection_y = y;
-            debkeydata[handle].collision_plane = plane;
-            debkeydata[handle].reflection_scale = scale;
-        }
-    }
-
     void edppRestartAllEffectsInLevel(void) {
         i32 index;
         for (index = 0; index < 512; ++index) {
@@ -24291,14 +24241,14 @@ extern "C" {
                 DebrisEmitterOrientation(edpp_ptls[index].instance_id, edpp_ptls[index].emitter_rotation_z,
                                          edpp_ptls[index].emitter_rotation_y, edpp_ptls[index].emitter_rotation_x);
                 DebrisStartOffsetEx(&debkeydata[edpp_ptls[index].instance_id], edpp_ptls[index].start_offset);
-                edppDebrisSetTrigger(edpp_ptls[index].instance_id, edpp_ptls[index].switch_type, edpp_ptls[index].switch_id,
-                                     edpp_ptls[index].switch_variable);
-                edppDebrisReflectionOrientation(edpp_ptls[index].instance_id, edpp_ptls[index].reflection_rotation_z,
-                                                edpp_ptls[index].reflection_rotation_y, edpp_ptls[index].reflection_offset,
-                                                edpp_ptls[index].reflection_bounce);
+                DebrisSetTrigger(edpp_ptls[index].instance_id, edpp_ptls[index].switch_type, edpp_ptls[index].switch_id,
+                                 edpp_ptls[index].switch_variable);
+                DebrisReflectionOrientation(edpp_ptls[index].instance_id, edpp_ptls[index].reflection_rotation_z,
+                                            edpp_ptls[index].reflection_rotation_y, edpp_ptls[index].reflection_offset,
+                                            edpp_ptls[index].reflection_bounce);
                 DebrisSetFacing(edpp_ptls[index].instance_id, edpp_ptls[index].facing_mode, edpp_ptls[index].facing_rotation_x,
                                 edpp_ptls[index].facing_rotation_y);
-                edppDebrisSetGroupID(edpp_ptls[index].instance_id, edpp_ptls[index].render_group);
+                DebrisSetGroupID(edpp_ptls[index].instance_id, edpp_ptls[index].render_group);
                 DebrisSetRoomID(edpp_ptls[index].instance_id, EdppPageScenes[edpp_ptls[index].page]);
             } else {
                 edpp_ptls[index].instance_id = EDPP_SHELVED;

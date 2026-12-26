@@ -1,9 +1,10 @@
 #include "gamelib/util/CRC16.h"
 #include "nu2api/nu3d/ShaderManager.h"
+#include "nu2api/nu3d/ShaderMaterialFilter.h"
 #include "nu2api/nu3d/ShaderObjectKey.h"
 #include "nu2api/nu3d/nu3d_includes.h"
 #include "nu2api/nuwin32/d3dCore.h"
-#include "gamelib/util/gamelib_util_types.h"
+#include "gamelib/util/VirtualStackAllocator.h"
 #include "nu2api/PCInput.h"
 #include "nu2api/ShaderManagerHLSL.h"
 #include "nu2api/nu3d/nushader.h"
@@ -15,28 +16,51 @@
 #include "nu2api/nuwin32/d3dCalls.h"
 #include "nu2api/nuwin32/pcapi.h"
 #include <string.h>
-#include <new>
 #include "nu2api/nucore/nuvuvec.h"
 
-extern "C" u8 NuShaderKeyHash[16];
-
-i32 PC_SHADER_MATERIAL_FILTER::HasShadowSetLayer(i32 layer) const {
-    if (layer == 0) {
-        return descriptor->shadow_set & 1;
+bool PC_SHADER_MATERIAL_FILTER::HasLayer(i32 which) const {
+    if (variant != 0) {
+        return UnfilteredHasLayer(which) && HasShadowSetLayer(which);
     }
-    return 0;
+    return UnfilteredHasLayer(which);
 }
 
-i32 PC_SHADER_MATERIAL_FILTER::IsBaseVariant() const {
-    return variant == 0;
-}
-
-u8 PC_SHADER_MATERIAL_FILTER::HasPrelightFx() const {
-    return variant != 0 ? 0 : (descriptor->layer_flags & PC_SHADER_LAYER_PRELIGHT_FX) != 0;
-}
-
-u8 PC_SHADER_MATERIAL_FILTER::HasGlowOutput() const {
-    return variant != 0 ? 0 : descriptor->layer.glow;
+u32 PC_SHADER_MATERIAL_FILTER::GetVertexFlags() const {
+    u32 result = 0;
+    if (HasVertexRaw()) {
+        result |= 1;
+    }
+    if (HasVertexSkin()) {
+        result |= 2;
+    }
+    if (HasTexCoordSets(1)) {
+        result |= 4;
+    }
+    if (HasTexCoordSets(2)) {
+        result |= 8;
+    }
+    if (HasTexCoordSets(3)) {
+        result |= 0x10;
+    }
+    if (HasVertexSkinAlt()) {
+        result |= 0x40;
+    }
+    if (HasVertexGroup()) {
+        result |= 0x80;
+    }
+    if (HasWaterCoefAmplitude()) {
+        result |= 0x100;
+    }
+    if (HasVertexPlant()) {
+        result |= 0x400;
+    }
+    if (HasPrelightFx()) {
+        result |= 0x800;
+    }
+    if (HasLayerVertexFlag8(0)) {
+        result |= 0x1000;
+    }
+    return result;
 }
 
 void PC_SHADER_MATERIAL_FILTER::Initialize(const NUSHADERMTLDESC *desc, const NUMTL *mtl, i32 input_flags, i32 input_parameter) {
@@ -56,8 +80,8 @@ void PC_SHADER_MATERIAL_FILTER::Initialize(const NUSHADERMTLDESC *desc, const NU
         first_path = 0;
         second_path = 0;
     }
-    layer_count = variant == 0;
-    if (first_path != 0 || (variant == 0 ? (desc->layer_flags & PC_SHADER_LAYER_GLOW) != 0 : 0)) {
+    layer_count = IsBaseVariant();
+    if (first_path != 0 || HasGlowOutput()) {
         ++layer_count;
     }
     if (second_path != 0) {
@@ -103,157 +127,3 @@ bool PC_SHADER_MATERIAL_FILTER::HasDiffuse(i32 which) const {
 
 SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
-
-bool PC_SHADER_MATERIAL_FILTER::HasLayer(i32 which) const {
-    if (variant != 0) {
-        /* HasShadowSetLayer(which), expanded in place */
-        return UnfilteredHasLayer(which) && (which == 0 ? descriptor->shadow_set & 1 : 0);
-    }
-    return UnfilteredHasLayer(which);
-}
-
-u32 PC_SHADER_MATERIAL_FILTER::GetVertexFlags() const {
-    u32 result = 0;
-    if (HasVertexRaw()) {
-        result |= 1;
-    }
-    if (HasVertexSkin()) {
-        result |= 2;
-    }
-    if (HasTexCoordSets(1)) {
-        result |= 4;
-    }
-    if (HasTexCoordSets(2)) {
-        result |= 8;
-    }
-    if (HasTexCoordSets(3)) {
-        result |= 0x10;
-    }
-    if (HasVertexSkinAlt()) {
-        result |= 0x40;
-    }
-    if (HasVertexGroup()) {
-        result |= 0x80;
-    }
-    if (HasWaterCoefAmplitude()) {
-        result |= 0x100;
-    }
-    if (HasVertexPlant()) {
-        result |= 0x400;
-    }
-    if (HasPrelightFx()) {
-        result |= 0x800;
-    }
-    if (HasLayerVertexFlag8(0)) {
-        result |= 0x1000;
-    }
-    return result;
-}
-
-const NUSHADERMTLDESC *PC_SHADER_MATERIAL_FILTER::GetDescriptor() const {
-    return descriptor;
-}
-
-bool PC_SHADER_MATERIAL_FILTER::HasBaseLayer() const {
-    return true;
-}
-
-bool PC_SHADER_MATERIAL_FILTER::HasBaseLighting() const {
-    return true;
-}
-
-i32 PC_SHADER_MATERIAL_FILTER::HasFirstPath() const {
-    return first_path != 0;
-}
-
-i32 PC_SHADER_MATERIAL_FILTER::HasDeferredPath() const {
-    return deferred_path != 0;
-}
-
-i32 PC_SHADER_MATERIAL_FILTER::HasFlag31With23() const {
-    return variant == 0 && (descriptor->flags & 0x80000000) != 0 && (descriptor->flags & 0x800000) != 0;
-}
-
-i32 PC_SHADER_MATERIAL_FILTER::HasFlag31Without23() const {
-    return variant == 0 && (descriptor->flags & 0x80000000) != 0 && (descriptor->flags & 0x800000) == 0;
-}
-
-i32 PC_SHADER_MATERIAL_FILTER::HasSecondPath() const {
-    return second_path != 0;
-}
-
-bool PC_SHADER_MATERIAL_FILTER::HasExtraTexture() const {
-    return descriptor->extra_texture > 0;
-}
-
-bool PC_SHADER_MATERIAL_FILTER::HasEnvironmentTexture() const {
-    return descriptor->environment_texture > 0;
-}
-
-PC_SHADER_LAYER_WORD PC_SHADER_MATERIAL_FILTER::GetLayerWord() const {
-    PC_SHADER_LAYER_WORD layers;
-    if (variant != 0) {
-        memset(&layers, 0, sizeof(layers));
-        layers.flags |= PC_SHADER_LAYER_VARIANT;
-    } else {
-        memcpy(&layers, &descriptor->layer_flags, sizeof(layers));
-        layers.flags &= ~(PC_SHADER_LAYER_LAYER1 | PC_SHADER_LAYER_LAYER2 | PC_SHADER_LAYER_LAYER3);
-    }
-    return layers;
-}
-
-PC_SHADER_KEY_LAYERS::PC_SHADER_KEY_LAYERS(PC_SHADER_LAYER_WORD layers) {
-    bytes[0] = layers.flags;
-    bytes[1] = layers.flags >> 8;
-    bytes[2] = layers.flags >> 16;
-    bytes[3] = layers.flags >> 24;
-    bytes[4] = layers.flags;
-    bytes[5] = layers.flags >> 8;
-    bytes[6] = layers.flags >> 16;
-    bytes[7] = layers.flags >> 24;
-}
-
-PC_SHADER_KEY_VERTEX::PC_SHADER_KEY_VERTEX(i32 vertex_flags) {
-    bytes[0] = vertex_flags;
-    bytes[1] = vertex_flags >> 8;
-    bytes[2] = vertex_flags >> 16;
-    bytes[3] = vertex_flags >> 24;
-}
-
-PC_SHADER_KEY_BYTES::PC_SHADER_KEY_BYTES() {
-    memset(this, 0, sizeof(*this));
-}
-
-/* The key of a program described by its layer word alone. No caller. */
-extern "C" void NuShaderObjectKeyGenerate4(u32 *key, PC_SHADER_LAYER_WORD layers) {
-    PC_SHADER_KEY_BLOCK block;
-    memset(&block, 0, sizeof(block));
-    block.bytes[0x14] = 1;
-    block.words.program_hash[0] = ShaderProgramHashPC[0];
-    block.words.program_hash[1] = ShaderProgramHashPC[1];
-    const u8 *bytes = reinterpret_cast<const u8 *>(&layers);
-    block.bytes[4] = bytes[0];
-    block.bytes[5] = bytes[1];
-    block.bytes[6] = bytes[2];
-    block.bytes[7] = bytes[3];
-    block.bytes[8] = bytes[0];
-    block.bytes[9] = bytes[1];
-    block.bytes[0xa] = bytes[2];
-    block.bytes[0xb] = bytes[3];
-    *key = (i16)CRC16::hashInverse(block.bytes, 104) << 16;
-    *key |= (u16)CRC16::hash(block.bytes, 104);
-}
-
-extern "C" {
-    u8 NuShaderKeyHash[16] = {0};
-}
-
-/* Installs the 16-byte hash of the uber shader source that every key mixes in. */
-extern "C" void NuShaderObjectKeySetUberShaderHash(const u8 *hash) {
-    if (hash == NULL) {
-        hash = NuShaderKeyHash;
-    }
-    for (i32 i = 0; i < 16; i++) {
-        reinterpret_cast<u8 *>(ShaderProgramHashPC)[i] = hash[i];
-    }
-}

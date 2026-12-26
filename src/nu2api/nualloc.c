@@ -2,6 +2,7 @@
 #include "nu2api/huffdecode.h"
 #include "nu2api/nu3d/nu3d_includes.h"
 #include "nu2api/nualloc.h"
+#include "nu2api/nualloc_record.h"
 #include "nu2api/nucore/numem.h"
 #include <stdlib.h>
 #include <string.h>
@@ -12,15 +13,6 @@ static u32 NuAllocRecordSerial = 0;
 NUALLOC_ARENA *NuAllocArena = 0;
 void *NuAllocManager = 0;
 void *NuAllocPeakEnd0 = 0;
-
-struct nualloc_record_s {              // size 0x20
-    struct nualloc_record_s *next;     // 0x00
-    struct nualloc_record_s *previous; // 0x04
-    i32 source_line;                   // 0x08
-    u32 serial;                        // 0x0c
-    u32 requested_size;                // 0x10
-    u32 header_metadata[3];            // 0x14
-};
 
 typedef struct nualloc_tail_s { // size 0xc
     u32 metadata[3];            // 0x0
@@ -43,10 +35,6 @@ extern NUALLOC_RECORD *NuAllocRecordHead;
 
 /* The PC copies these three dwords before the returned storage and after it. */
 extern u32 NuAllocHeaderMetadata[4];
-
-/* Diagnostic hooks compiled out to a bare return; defined in nudebug.c. */
-
-/* PC manager prefix and block header touched by the allocator. */
 
 static NUALLOC_ARENA NuAllocArenaStorage;
 NUALLOC_RECORD *NuAllocRecordHead = 0;
@@ -312,16 +300,16 @@ void NuAllocDumpRecords(i32 min_size) {
     NuAllocReport((const void *)NuAllocTrackedBytes);
 }
 
-/* Releases every tracked record straight to the CRT. */
-void NuAllocFreeRecords(void) {
-    NUALLOC_RECORD *record = NuAllocRecordHead;
-    NUALLOC_RECORD *next;
+/* The allocator's two reports; the bad pointer report is called without its format. Their prints are compiled out
+ * of the shipped build; what is left stores through a pointer to its own local, which emits nothing but keeps every
+ * call. */
+void NuAllocBadPointer(const char *format) {
+    i32 length;
+    i32 *out = &length;
+    *out = 0;
+}
 
-    while (record != NULL) {
-        next = record->next;
-        free(record);
-        record = next;
-    }
+void fun_004eedb0(void) {
 }
 
 void NuAllocReport(const void *message, ...) {
@@ -421,12 +409,3 @@ void NuFreeUntracked(void *memory) {
 
 u32 NuAllocHeaderMetadata[4] = {0x424d454d, 0x45484b4c, 0x52454441};
 u32 NuAllocTailMetadata[4] = {0x424d454d, 0x41544b4c, 0x31304c49};
-
-/* The allocator's two reports; the bad pointer report is called without its format. Their prints are compiled out
- * of the shipped build; what is left stores through a pointer to its own local, which emits nothing but keeps every
- * call. */
-void NuAllocBadPointer(const char *format) {
-    i32 length;
-    i32 *out = &length;
-    *out = 0;
-}

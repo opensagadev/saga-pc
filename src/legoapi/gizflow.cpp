@@ -18,6 +18,19 @@
 extern "C" void fun_0059d750() {
 }
 
+/* Empty on PC: its print is compiled out. */
+void GizFlowLoadDiagnostic(char *path, ...) {
+    i32 length;
+    i32 *out = &length;
+    *out = 0;
+}
+
+void GizFlowMissingName(char *name, i32 value, ...) {
+    i32 length;
+    i32 *out = &length;
+    *out = 0;
+}
+
 SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 

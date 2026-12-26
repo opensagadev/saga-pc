@@ -561,24 +561,6 @@ enum { GIZBUILDIT_STATE_ROTATING_WOBBLE = 1 };
 struct ThingLevelData;
 struct ThingRemoveData;
 #endif
-#ifdef __cplusplus
-
-/* Buffered append-only log file embedded in TTNetwork at +0x20. */
-class NetLogFile { // size 0x2114
-  public:
-    NetLogFile();
-    ~NetLogFile();
-    i32 Flush();
-
-    i32 state;          // 0x0000
-    char name[0x100];   // 0x0004
-    i32 mode;           // 0x0104
-    u32 unknown_108[2]; // 0x0108
-    i32 count;          // 0x0110
-    u8 buffer[0x2000];  // 0x0114
-};
-#endif
-
 /* gamecamera_s.mode: the camera GameCam_Update picks (LEGOCAMMODE_DOORCUT and LEGOCAMMODE_OBSTACLE are set to 4 and 2
  * at start-up); the spline modes use the level splines mission_cam, char_cam and point_cam. */
 #define GAMECAM_MODE_NONE (-1) /* none chosen yet: the next update picks one */
@@ -854,7 +836,6 @@ struct OccluderSet { // size 0xa0
 
 struct OcclusionManager { // size 0x170
     OcclusionManager();
-    ~OcclusionManager();
     void Init(u32, VARIPTR *, VARIPTR);
     bool initialized;              // 0x000
     bool enabled;                  // 0x001
@@ -1073,11 +1054,8 @@ struct FADEINFO_s {              // size 0x2c
 
 class FadeSystem : public FADEINFO_s { // size 0x2c
   public:
-    FadeSystem() {
-    }
-
-    ~FadeSystem() {
-    }
+    FadeSystem();
+    ~FadeSystem();
 
     void SetFadeStarted(i32 started) {
         fade_started = started;
@@ -1110,6 +1088,11 @@ class FadeSystem : public FADEINFO_s { // size 0x2c
     i32 SetFade(FADETYPE const &type, u32 frames);
     i32 AddFade(FadeBase *fade);
 };
+
+extern "C" {
+    void MiniCut_SetFramesToWait(i32 frames);
+    void MiniCut_PlayWipeSfx(void);
+}
 
 #endif
 

@@ -235,9 +235,7 @@ struct ShaderCompilerBufferAllocator { // size 0x10
 
     char *GetData();
 
-    void Clear() {
-        length = 0;
-    }
+    void Clear();
 
     void SetLength(i32 new_length);
 };
@@ -247,9 +245,7 @@ struct ShaderCompilerBufferAllocator { // size 0x10
 
 struct ShaderLexicalReader { // size 0x1
 
-    ShaderLexicalReader() {
-        ShaderLexicalClassesInit();
-    }
+    ShaderLexicalReader();
 
     bool IsDigitChar(char c);
     bool Next(ShaderCompilerBufferAllocator *input, i32 *cursor, struct ShaderLexicalSlice *slice);

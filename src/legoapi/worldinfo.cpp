@@ -1,4 +1,5 @@
 #include <new>
+#include "nu2api/numath/nuinline.h"
 #include "batman.h"
 #include "decomp.h"
 #include "gameapi/edbits.h"
@@ -57,12 +58,8 @@
 #include "nu2api/nuwin32/d3dApiCalls.h"
 #include <stdio.h>
 #include <string.h>
-#include "nu2api/nucore/nuvuvec.h"
+#include "nu2api/nucore/NuDynamicLight.h"
 
-extern "C" void WorldinfoNuError(void) {
-}
-
-SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* World info, with GizmoSysClearLevelProgress (gizmo.c) before it and SetAreaPickupGravity
@@ -70,17 +67,6 @@ SAGA_DEFINE_VUVEC_CONSTANTS()
    conversions. */
 
 extern "C" {
-
-    void PC_SPECIAL_SHADOW_LIGHT::SetEnabled(i32 enabled) {
-        if (enabled != 0 && this->enabled == 0) {
-            i32 index;
-            for (index = 0; index < render_set_count; ++index) {
-                render_sets[index].shadow_lists[0].mtl_last = render_sets[index].shadow_lists[0].first;
-                render_sets[index].shadow_lists[1].mtl_last = render_sets[index].shadow_lists[1].first;
-            }
-        }
-        this->enabled = enabled;
-    }
 
     void WorldInfo_InitOnce(void) {
         memset(WorldInfo, 0, sizeof(WorldInfo));
@@ -296,6 +282,7 @@ extern "C" {
         }
         parser = NuFParCreateMem("portaldoors", config, 0xffff);
         if (parser == NULL) {
+            NuError(__FUNCTION__);
             return;
         }
         world->giz_buffer.addr = (world->giz_buffer.addr + 3U) & ~3U;

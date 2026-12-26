@@ -20,8 +20,6 @@
 #include "nu2api/nuwin32/pcapi.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_SET()
-
 extern "C" PC_EFFECT_SURFACE *PcSurfaceRegistry[256];
 
 /* Header-inline: the swap loop's local target expands the destructor. */

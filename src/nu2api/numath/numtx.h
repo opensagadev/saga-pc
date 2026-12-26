@@ -6,8 +6,13 @@
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/numath/nuvec4.h"
 
-struct NUANGVEC;
 struct nuquat_s;
+
+typedef struct NUANGVEC { // size 0xc
+    NUANG x;              // 0x0
+    NUANG y;              // 0x4
+    NUANG z;              // 0x8
+} NUANGVEC;
 
 typedef struct numtx_s { // size 0x40
 

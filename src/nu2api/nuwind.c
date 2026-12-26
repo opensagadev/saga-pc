@@ -1,7 +1,12 @@
 #include "gamelib/nuwind/nuwind.h"
+#include "nu2api/nu3d/glutils.h"
 #include "nu2api/nu3d/nu3d_includes.h"
 #include "nu2api/nu3d/nucamera.h"
 #include "nu2api/nu3d/nuhspecial.h"
+#include "nu2api/nu3d/numtl.h"
+#include "nu2api/nu3d/nutex.h"
+#include "nu2api/nualloc.h"
+#include "nu2api/nudynamiclight_gen.h"
 #include "nu2api/numath/nufloat.h"
 #include "nu2api/numath/numtx.h"
 #include "nu2api/numath/nutrig.h"
@@ -10,18 +15,6 @@
 i32 NuWindMaxMatsPC = 0;
 i32 NuWindMaxGroupsPC = 0;
 PC_NUWINDGROUP *NuWindGroup = 0;
-
-void NuWindSetup(VARIPTR *buffer, VARIPTR end, i32 matrix_count, i32 group_count) {
-    NuWindMaxMatsPC = matrix_count;
-    NuWindMaxGroupsPC = group_count;
-    buffer->addr = (buffer->addr + 15) & ~15u;
-    NuWindGroup = buffer->void_ptr;
-    buffer->addr += group_count * sizeof(PC_NUWINDGROUP);
-}
-
-i32 fun_00546fc0(void) {
-    return 0;
-}
 
 i32 NuWindWave = 0;
 i32 NuWindDir = 0;
@@ -350,4 +343,45 @@ void NuWindDraw(void) {
             }
         }
     }
+}
+
+void NuWindSetup(VARIPTR *buffer, VARIPTR end, i32 matrix_count, i32 group_count) {
+    NuWindMaxMatsPC = matrix_count;
+    NuWindMaxGroupsPC = group_count;
+    buffer->addr = (buffer->addr + 15) & ~15u;
+    NuWindGroup = buffer->void_ptr;
+    buffer->addr += group_count * sizeof(PC_NUWINDGROUP);
+}
+
+i32 fun_00546fc0(void) {
+    return 0;
+}
+
+/* glutils.c of the PlayStation 2 version. It has no object of its own here: nothing outside the drawing libraries refers
+ * to it, and still it stands in front of listman.c. */
+i32 PS2_VCNTR_X = 320;
+i32 PS2_VCNTR_Y = 240;
+
+NUMTL *CreateAlphaBlendTexture(VARIPTR *buffer, VARIPTR buffer_end, char *name, i32 disable_depth_write, i32 alpha_mode, i32 sort_priority,
+                               i32 depth_mode) {
+    i32 texture_id = NuTexRead(name, buffer, buffer_end);
+    NUMTL *material;
+    buffer->addr = (buffer->addr + 15) & ~15u;
+    material = NuMtlCreate3D(1);
+    material->diffuse.x = 1.0f;
+    material->diffuse.y = 1.0f;
+    material->diffuse.z = 1.0f;
+    material->opacity = 0.999f;
+    material->attribs.cull_mode = NUMTL_CULL_NONE;
+    material->attribs.z_mode = (u32)depth_mode & 3;
+    material->attribs.lighting = NUMTL_LIGHTING_NONE;
+    material->attribs.alpha_mode = (u32)alpha_mode & 15;
+
+    if (disable_depth_write != 0) {
+        material->attribs.disable_depth_write = 1;
+    }
+    material->texture_id = (i16)texture_id;
+    material->sort_priority = (i16)sort_priority;
+    NuMtlUpdate(material);
+    return material;
 }

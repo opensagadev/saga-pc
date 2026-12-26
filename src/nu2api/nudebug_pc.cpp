@@ -11,6 +11,16 @@
 #include "nu2api/nucore/nuvuvec.h"
 #include "nu2api/nuwin32/d3dx9math.h"
 
+extern "C" void fun_006dff30(void) {
+}
+
+/* Empty hook that receives each runtime error report (PCNativeErrorPrint). */
+extern "C" void PCNativeErrorHook(char *text, ...) {
+    i32 length;
+    i32 *out = &length;
+    *out = 0;
+}
+
 SAGA_DEFINE_VUVEC_SET()
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
@@ -246,4 +256,13 @@ void PC_NATIVE_DEBUG_STATE::Initialize() {
             NuFileWriteString(log_file, "-- Log Started --\n\n");
         }
     }
+}
+
+/* Two uncalled copies of the SDK's NuFabs (nufloat.h). */
+extern "C" f32 PCNativeDebugFabs(f32 value) {
+    return fabs((f64)value);
+}
+
+extern "C" f32 PCNativeDebugNuFabs(f32 value) {
+    return fabs((f64)value);
 }

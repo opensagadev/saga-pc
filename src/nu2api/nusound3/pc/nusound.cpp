@@ -1,3 +1,4 @@
+#include "nu2api/numath/nuinline.h"
 #include "decomp.h"
 #include "gameapi/edtools/edui.h"
 #include "globals.h"
@@ -59,21 +60,6 @@ extern "C" {
     i32 PCSoundUpdatedLoopCount = 0;
 }
 
-extern "C" void PCSoundAlreadyPlayingHook(...) {
-}
-
-extern "C" void fun_00696aa0(void) {
-}
-
-/* The sound error report; callers pass a path, an index, an HRESULT or nothing. Its print is compiled out of the shipped build; what is
- * left stores through a pointer to its own local, which emits nothing but keeps every call. */
-extern "C" void PCSoundFailure(...) {
-    i32 length;
-    i32 *out = &length;
-    *out = 0;
-}
-
-SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" {
@@ -191,6 +177,7 @@ void SoundVoiceManagerPC::Init(i32 unused, u8 option5_value, u8 option6_value) {
     option5 = option5_value;
     option6 = option6_value;
     if (FAILED(DirectSoundCreate8(NULL, &factory, NULL))) {
+        NuWarning(__FUNCTION__);
         return;
     }
     factory->SetCooperativeLevel(PCInputInstance, 2);
@@ -261,7 +248,7 @@ i32 SoundVoiceManagerPC::LoadWavSample(const char *name, i32 index) {
         return -1;
     }
     if (index > PCSoundSampleLimit) {
-        PCSoundAlreadyPlayingHook();
+        NuError(__FUNCTION__);
     }
     if (factory == NULL) {
         samples[index].failed_byte = 1;
@@ -281,29 +268,29 @@ i32 SoundVoiceManagerPC::LoadWavSample(const char *name, i32 index) {
         descriptor.bytes = reader.GetSize();
         descriptor.format = &format;
         if (descriptor.bytes > 0x0fffffff) {
-            PCSoundAlreadyPlayingHook(path, 0x0fffffff);
+            NuError("%s %d", path, 0x0fffffff);
         }
         if (descriptor.bytes < 4) {
-            PCSoundAlreadyPlayingHook(path, 4);
+            NuError("%s %d", path, 4);
         }
         samples[index].frequency = format.nSamplesPerSec;
         HRESULT result = factory->CreateSoundBuffer(&descriptor, &samples[index].buffer, NULL);
         if (result < 0) {
-            PCSoundFailure(path);
+            NuDebugMsg("%s", path);
             reader.Close();
             samples[index].failed_byte = 1;
             return 0;
         }
         result = samples[index].buffer->Lock(0, descriptor.bytes, &data[0], &data_bytes[0], &data[1], &data_bytes[1], 0);
         if (result < 0) {
-            PCSoundFailure(path);
+            NuDebugMsg("%s", path);
             reader.Close();
             samples[index].failed_byte = 1;
             return 0;
         }
         result = reader.Read(data[0], data_bytes[0], &read_bytes);
         if (result < 0 || read_bytes != descriptor.bytes) {
-            PCSoundFailure(path);
+            NuDebugMsg("%s", path);
             samples[index].failed_byte = 1;
         }
         samples[index].buffer->Unlock(data[0], data_bytes[0], data[1], data_bytes[1]);
@@ -323,7 +310,7 @@ void SoundVoiceManagerPC::LoadSample(const char *name, i32 index) {
     if (NuStrICmp(".wav", PCSampleFilenameExtension) == 0) {
         LoadWavSample(name, index);
     } else {
-        PCSoundAlreadyPlayingHook(PCSampleFilenameExtension);
+        NuError("%s", PCSampleFilenameExtension);
     }
 }
 
@@ -348,6 +335,91 @@ u8 SoundVoiceManagerPC::IsSampleFailed(i32 sample_index) {
         return samples[sample_index].failed_byte;
     }
     return 0;
+}
+
+void SoundVoiceManagerPC::Release(void) {
+    i32 i;
+    NuSound3ShutdownStreams();
+    for (i = 0; i < 64; i++) {
+        if (voices[i].voice != NULL) {
+            voices[i].voice->Release();
+            voices[i].voice = NULL;
+        }
+    }
+    for (i = 0; i < PCSoundSampleLimit; i++) {
+        if (samples[i].buffer != NULL) {
+            samples[i].buffer->Release();
+            samples[i].buffer = NULL;
+        }
+    }
+    if (PCSoundCommitTarget != NULL) {
+        PCSoundCommitTarget->Release();
+        PCSoundCommitTarget = NULL;
+    }
+    if (primary_buffer != NULL) {
+        primary_buffer->Release();
+        primary_buffer = NULL;
+    }
+    if (factory != NULL) {
+        factory->Release();
+        factory = NULL;
+    }
+}
+
+void SoundVoiceManagerPC::StopAllVoices(void) {
+    i32 voice_id;
+
+    for (voice_id = 0; voice_id < 64; ++voice_id) {
+        StopVoice(voice_id);
+    }
+}
+
+void SoundVoiceManagerPC::UpdateVoices(void) {
+    i32 voice_id;
+    DWORD status;
+
+    PCSoundLoopVoiceCount = 0;
+    PCSoundOneShotVoiceCount = 0;
+    PCSoundUpdateClock = (i32)(timeGetTime() & 0x7fffffff);
+
+    for (voice_id = 32; voice_id < 64; ++voice_id) {
+        if (voices[voice_id].voice != NULL) {
+            ++PCSoundLoopVoiceCount;
+            voices[voice_id].voice->GetStatus(&status);
+            if (voices[voice_id].sound_key != 0 && (status & 4) != 0) {
+                i32 elapsed = (i32)((u32)PCSoundUpdateClock - (u32)voices[voice_id].start_clock);
+                if (elapsed < 0) {
+                    elapsed = (i32)((u32)elapsed - 0x80000000u);
+                }
+                if (elapsed > voices[voice_id].hold_time) {
+                    voices[voice_id].hold_expired = 1;
+                } else {
+                    voices[voice_id].hold_expired = 0;
+                }
+                if (voices[voice_id].hold_expired != 0) {
+                    LONG volume = 0;
+                    voices[voice_id].voice->GetVolume(&volume);
+                    volume += (i32)(nuapi.frame_time * -3500.0);
+                    if (volume < -7000) {
+                        StopVoice(voice_id);
+                    } else {
+                        PCSoundSetRawVolume(voices[voice_id].voice, volume);
+                    }
+                }
+                voices[voice_id].fading = 0;
+            }
+        }
+    }
+
+    for (voice_id = 0; voice_id < 32; ++voice_id) {
+        if (voices[voice_id].voice != NULL) {
+            ++PCSoundOneShotVoiceCount;
+            voices[voice_id].voice->GetStatus(&status);
+            if ((status & 1) == 0) {
+                StopVoice(voice_id);
+            }
+        }
+    }
 }
 
 void SoundVoiceManagerPC::ClearSamples(void) {
@@ -410,7 +482,7 @@ i32 SoundVoiceManagerPC::AllocateVoice(i32 sample_id, i32 bank) {
                 ++active_count;
                 return voice_id;
             }
-            PCSoundFailure();
+            NuDebugMsg(__FUNCTION__);
             return -1;
         }
     }
@@ -441,7 +513,7 @@ void SoundVoiceManagerPC::SetVoice(i32 voice_id, bool spatial, f32 volume, i32 p
     }
     result = voice->SetVolume(volume_level);
     if (result < 0) {
-        PCSoundFailure(result);
+        NuDebugMsg("%d", result);
     }
 
     SoundVoiceSlotPC *slot = &voices[voice_id];
@@ -454,7 +526,7 @@ void SoundVoiceManagerPC::SetVoice(i32 voice_id, bool spatial, f32 volume, i32 p
     if ((status & 1) == 0) {
         voices[voice_id].voice->Play(0, 0, voices[voice_id].is_spatial);
     } else {
-        PCSoundAlreadyPlayingHook();
+        NuError(__FUNCTION__);
     }
 }
 
@@ -576,7 +648,7 @@ void SoundVoiceManagerPC::SetVolumeTableIndex(i32 voice_id, i32 volume_index) {
 
     result = voice->SetVolume(volume_level);
     if (result < 0) {
-        PCSoundFailure(result);
+        NuDebugMsg("%d", result);
     }
 }
 
@@ -627,7 +699,7 @@ void NuSound3SetSampleTable(SFX_FILE_INFO *info, VARIPTR *cursor, VARIPTR end) {
     PCStereoSampleMetadata = info;
     for (SoundSampleCount = 0; info[SoundSampleCount].index != -1; ++SoundSampleCount) {
         if (SoundSampleCount >= PCSoundSampleLimit) {
-            PCSoundFailure();
+            NuDebugMsg(__FUNCTION__);
             break;
         }
     }
@@ -687,7 +759,7 @@ extern "C" {
                         name = PCStereoSampleMetadata[i].filename;
                         SoundVoiceManager.LoadSample(name, i);
                         if (SoundVoiceManager.IsSampleFailed(i)) {
-                            PCSoundFailure(i);
+                            NuDebugMsg("%d", i);
                         }
                     } else if (PCStereoSampleMetadata[i].index >= 0x1000) {
                         SoundVoiceManager.UnloadSample(i);
@@ -706,7 +778,7 @@ extern "C" {
         config->cursor->addr = (config->cursor->addr + 3) & ~3u;
         config->cursor->addr += config->sample_capacity * sizeof(SoundSamplePC);
         if (config->cursor->addr > config->end.addr) {
-            PCSoundAlreadyPlayingHook();
+            NuError(__FUNCTION__);
         }
         memset(SoundVoiceManager.samples, 0, config->sample_capacity * sizeof(SoundSamplePC));
         PCSoundSampleLimit = config->sample_capacity;
@@ -720,14 +792,14 @@ extern "C" {
         if (PCSoundMixEvent != NULL) {
             PCSoundSampleWorkerHandle = CreateThread(NULL, 0, PCSoundSampleWorker, NULL, CREATE_SUSPENDED, NULL);
             if (PCSoundSampleWorkerHandle == NULL) {
-                PCSoundFailure();
+                NuDebugMsg(__FUNCTION__);
                 DeleteObject(PCSoundMixEvent);
                 PCSoundMixEvent = NULL;
             }
             SetThreadPriority(PCSoundSampleWorkerHandle, THREAD_PRIORITY_LOWEST);
             ResumeThread(PCSoundSampleWorkerHandle);
         } else {
-            PCSoundFailure();
+            NuDebugMsg(__FUNCTION__);
         }
         NuSound3Initialized = 1;
         return 1;
@@ -999,11 +1071,11 @@ extern "C" void PCStereoStartPacket(PC_STEREO_PLAY_PACKET *packet) {
 extern "C" {
 
     void fun_006985e0(void) {
-        PCSoundAlreadyPlayingHook();
+        NuError(__FUNCTION__);
     }
 
     void fun_006985f0(void) {
-        PCSoundAlreadyPlayingHook();
+        NuError(__FUNCTION__);
     }
 }
 
@@ -1014,7 +1086,7 @@ extern "C" i32 fun_00698600(void) {
 extern "C" {
 
     i32 fun_00698610(void) {
-        PCSoundAlreadyPlayingHook();
+        NuError(__FUNCTION__);
         return 0;
     }
 
@@ -1080,7 +1152,7 @@ void NuSound3SetRequestTable(u16 *request_bits, i32 short_count) {
     SAGA_SOUND_SETTER_BEGIN();
     if (PCSoundMixSampleCount != short_count) {
         if (PCSoundMixDestination != NULL) {
-            PCSoundAlreadyPlayingHook();
+            NuError(__FUNCTION__);
         }
         PCSoundMixDestination = (u16 *)NuAlloc(short_count * 2, ".\\pc\\nusound.cpp", 0x8c4);
         memset(PCSoundMixDestination, 0, short_count * 2);
@@ -1102,11 +1174,11 @@ extern "C" void NuSound3FlushLoops(void) {
 extern "C" {
 
     void fun_006987b0(void) {
-        PCSoundAlreadyPlayingHook();
+        NuError(__FUNCTION__);
     }
 
     void fun_006987c0(void) {
-        PCSoundAlreadyPlayingHook();
+        NuError(__FUNCTION__);
     }
 
     void fun_006987d0(void) {
@@ -1116,7 +1188,7 @@ extern "C" {
     }
 
     void fun_006987f0(void) {
-        PCSoundAlreadyPlayingHook();
+        NuError(__FUNCTION__);
     }
 
     void fun_00698800(void) {
@@ -1129,11 +1201,11 @@ extern "C" {
     }
 
     void fun_00698830(void) {
-        PCSoundAlreadyPlayingHook();
+        NuError(__FUNCTION__);
     }
 
     void fun_00698840(void) {
-        PCSoundAlreadyPlayingHook();
+        NuError(__FUNCTION__);
     }
 
     void fun_00698850(void) {
@@ -1158,16 +1230,16 @@ extern "C" {
     }
 
     void fun_006988c0(void) {
-        PCSoundAlreadyPlayingHook();
+        NuError(__FUNCTION__);
     }
 
     i32 fun_006988d0(void) {
-        PCSoundAlreadyPlayingHook();
+        NuError(__FUNCTION__);
         return 0;
     }
 
     i32 fun_006988e0(void) {
-        PCSoundAlreadyPlayingHook();
+        NuError(__FUNCTION__);
         return 0;
     }
 
@@ -1288,104 +1360,6 @@ extern "C" i32 fun_00698b40(void) {
 
 extern "C" i32 fun_00698b50(void) {
     return 0;
-}
-
-void SoundVoiceManagerPC::Release(void) {
-    i32 i;
-    NuSound3ShutdownStreams();
-    for (i = 0; i < 64; i++) {
-        if (voices[i].voice != NULL) {
-            voices[i].voice->Release();
-            voices[i].voice = NULL;
-        }
-    }
-    for (i = 0; i < PCSoundSampleLimit; i++) {
-        if (samples[i].buffer != NULL) {
-            samples[i].buffer->Release();
-            samples[i].buffer = NULL;
-        }
-    }
-    if (PCSoundCommitTarget != NULL) {
-        PCSoundCommitTarget->Release();
-        PCSoundCommitTarget = NULL;
-    }
-    if (primary_buffer != NULL) {
-        primary_buffer->Release();
-        primary_buffer = NULL;
-    }
-    if (factory != NULL) {
-        factory->Release();
-        factory = NULL;
-    }
-}
-
-void SoundVoiceManagerPC::StopAllVoices(void) {
-    SoundVoiceSlotPC *slot = voices;
-    i32 count = 64;
-
-    do {
-        if (slot->voice != NULL) {
-            if (slot->aux != NULL) {
-                slot->aux->Release();
-            }
-            slot->voice->Stop();
-            slot->voice->Release();
-            slot->voice = NULL;
-            slot->aux = NULL;
-            --active_count;
-        }
-        memset(slot, 0, sizeof(*slot));
-        ++slot;
-        --count;
-    } while (count != 0);
-}
-
-void SoundVoiceManagerPC::UpdateVoices(void) {
-    i32 voice_id;
-    DWORD status;
-
-    PCSoundLoopVoiceCount = 0;
-    PCSoundOneShotVoiceCount = 0;
-    PCSoundUpdateClock = (i32)(timeGetTime() & 0x7fffffff);
-
-    for (voice_id = 32; voice_id < 64; ++voice_id) {
-        if (voices[voice_id].voice != NULL) {
-            ++PCSoundLoopVoiceCount;
-            voices[voice_id].voice->GetStatus(&status);
-            if (voices[voice_id].sound_key != 0 && (status & 4) != 0) {
-                i32 elapsed = (i32)((u32)PCSoundUpdateClock - (u32)voices[voice_id].start_clock);
-                if (elapsed < 0) {
-                    elapsed = (i32)((u32)elapsed - 0x80000000u);
-                }
-                if (elapsed > voices[voice_id].hold_time) {
-                    voices[voice_id].hold_expired = 1;
-                } else {
-                    voices[voice_id].hold_expired = 0;
-                }
-                if (voices[voice_id].hold_expired != 0) {
-                    LONG volume = 0;
-                    voices[voice_id].voice->GetVolume(&volume);
-                    volume += (i32)(nuapi.frame_time * -3500.0);
-                    if (volume < -7000) {
-                        StopVoice(voice_id);
-                    } else {
-                        PCSoundSetRawVolume(voices[voice_id].voice, volume);
-                    }
-                }
-                voices[voice_id].fading = 0;
-            }
-        }
-    }
-
-    for (voice_id = 0; voice_id < 32; ++voice_id) {
-        if (voices[voice_id].voice != NULL) {
-            ++PCSoundOneShotVoiceCount;
-            voices[voice_id].voice->GetStatus(&status);
-            if ((status & 1) == 0) {
-                StopVoice(voice_id);
-            }
-        }
-    }
 }
 
 extern "C" void PCSoundMixCopy(i32 signal) {

@@ -68,7 +68,6 @@ typedef struct custom_accessory_resource_s {        // size 0x20
 #ifdef __cplusplus
 extern "C" {
 #endif
-    void Customiser_Dump(void);
     void Customiser_DumpAccessories(void *customiser);
     void Customiser_RestoreModelTextureIDs(void *customiser);
     extern i32 customiser_quit;
@@ -107,8 +106,11 @@ extern "C" {
     void Customiser_LoadAll(struct customiser_config_s *, struct WORLDINFO_s *);
     void Customiser_TransformToPanel(struct customiser_config_s *);
     i32 Customiser_NextPieceLeft(struct customiser_config_s *, i32, i32, i32, i32);
-    void CustomiserLoadTrace(char *path);
+#ifdef __cplusplus
+    void CustomiserLoadTrace(...);
+#endif
     i32 Customiser_GetIcon(CUSTOMISER_CONFIG *customiser, const GAME_CUSTOMISER_START *save, i32 unused);
+    void Customiser_SetNameAndIcon(CUSTOMISER_CONFIG *customiser, i32 index);
     i32 Customiser_NextPieceRight(CUSTOMISER_CONFIG *customiser, i32 index, i32 count, i32 unused, i32 category);
     void CustomiserDrawAccessories(CUSTOMISER_CONFIG *, struct gameobject_s *, NUMTX *);
 #ifdef __cplusplus

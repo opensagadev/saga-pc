@@ -1,5 +1,5 @@
 #include <new>
-#include "nu2api/nucore/vuvecset.h"
+#include "nu2api/numath/nuinline.h"
 #include "batman.h"
 #include "gameapi/edtools/edgra.h"
 #include "gameapi/edtools/edui.h"

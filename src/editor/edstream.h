@@ -41,7 +41,10 @@ class EdStream { // size 0x20
     }
 
     EdStream(MemoryBuffer *buffer);
-    i32 GetMode();
+
+    i32 GetMode() {
+        return mode;
+    }
 
     i32 GetVersion() {
         return version;
@@ -70,9 +73,6 @@ class EdInputStream : public EdStream {
         mode = 1;
     }
 
-    virtual ~EdInputStream() {
-    }
-
     virtual i32 SerialiseString(char *text, i32 count);
     virtual i32 SerialiseString(char **text);
     virtual i32 SerialiseString(char **text, i32 count);
@@ -83,9 +83,6 @@ class EdOutputStream : public EdStream {
   public:
     EdOutputStream() {
         mode = 2;
-    }
-
-    virtual ~EdOutputStream() {
     }
 
     virtual i32 SerialiseString(char *text, i32 count);

@@ -1,4 +1,7 @@
 #include <new>
+#include "nu2api/numath/nuinline.h"
+#include "nu2api/nuwin32/pcapi.h"
+#include "nu2api/nuwin32/d3dCore.h"
 #include "batman.h"
 #include "decomp.h"
 #include "gameapi/edtools/edui.h"
@@ -56,8 +59,6 @@
 #include "nu2api/numath/numtx.h"
 #include "nu2api/numath/nutrig.h"
 #include "nu2api/numath/nuvec.h"
-#include "nu2api/nuwin32/d3dCore.h"
-#include "nu2api/nuwin32/pcapi.h"
 #include "legoapi/gizmos/transport/grapples.h"
 #include "legoapi/menus/screens/customise.h"
 #include "nu2api/nucore/nuvuvec.h"
@@ -87,24 +88,6 @@ extern "C" {
                       f32 *overlap_blend, f32 *position_seek, f32 *angle_seek, f32 *camera_shake, f32 *separation_scale);
 }
 
-/* The SDK's inline NuFabs (nufloat.h): a masked copy of the float bits. */
-static f32 CameraFabs(f32 f) {
-    f32 rv;
-
-    *(i32 *)&rv = *(i32 *)&f & 0x7fffffff;
-    return rv;
-}
-
-/* Signed difference of two 16-bit angles, in -0x8000..0x7fff. */
-static i32 CameraVuAngleDifference(i32 from, i32 to) {
-    i32 difference = (from - to) & 0xffff;
-    if (difference >= 0x8000) {
-        difference -= 0x10000;
-    }
-    return difference;
-}
-
-SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static void PlayerCamPos(GAMEOBJECT *object, NUVEC *position, NUVEC *reference) {
@@ -143,9 +126,9 @@ static void PlayerCamPos(GAMEOBJECT *object, NUVEC *position, NUVEC *reference) 
         NuVecSub(&direction, start, end);
         NuVecSub(&focus, start, &object->position);
         scale = 1.0f / NuVecMagVU0(&direction);
-        direction.x = CameraFabs(end->x - start->x) * scale;
-        direction.y = CameraFabs(end->y - start->y) * scale;
-        direction.z = CameraFabs(end->z - start->z) * scale;
+        direction.x = NuFabs(end->x - start->x) * scale;
+        direction.y = NuFabs(end->y - start->y) * scale;
+        direction.z = NuFabs(end->z - start->z) * scale;
         position->x = start->x - direction.x * focus.x;
         position->y = start->y - direction.y * focus.y;
         position->z = start->z - direction.z * focus.z;
@@ -547,47 +530,47 @@ void MoveGameCamera(GAMECAMERA *camera) {
     target = v000;
     selected_pad = camera->mode == GAMECAM_MODE_VIEWCAM ? ViewCam.gamepad : &GamePadStorage[0];
     left_y = ((f32)(((i32)(selected_pad->bound_pad->analog_left_y)))) - 127.5f;
-    if (CameraFabs(left_y) < 34.0f) {
+    if (NuFabs(left_y) < 34.0f) {
         left_y = 0.0f;
     }
     left_y /= 127.5f;
     left_x = ((f32)(((i32)(selected_pad->bound_pad->analog_left_x)))) - 127.5f;
-    if (CameraFabs(left_x) < 34.0f) {
+    if (NuFabs(left_x) < 34.0f) {
         left_x = 0.0f;
     }
     left_x /= 127.5f;
     right_y = ((f32)(((i32)(selected_pad->bound_pad->analog_right_y)))) - 127.5f;
-    if (CameraFabs(right_y) < 34.0f) {
+    if (NuFabs(right_y) < 34.0f) {
         right_y = 0.0f;
     }
     right_y /= 127.5f;
     right_x = ((f32)(((i32)(selected_pad->bound_pad->analog_right_x)))) - 127.5f;
-    if (CameraFabs(right_x) < 34.0f) {
+    if (NuFabs(right_x) < 34.0f) {
         right_x = 0.0f;
     }
     right_x /= 127.5f;
     // MATCH-EXCEPTION: the original has about twenty more expansions of an inline helper with its locals in this
     // function, in code that compiles to nothing; what they were is unknown
-    f32 unknown_0 = CameraFabs(left_y);
-    f32 unknown_1 = CameraFabs(left_y);
-    f32 unknown_2 = CameraFabs(left_y);
-    f32 unknown_3 = CameraFabs(left_y);
-    f32 unknown_4 = CameraFabs(left_y);
-    f32 unknown_5 = CameraFabs(left_y);
-    f32 unknown_6 = CameraFabs(left_y);
-    f32 unknown_7 = CameraFabs(left_y);
-    f32 unknown_8 = CameraFabs(left_y);
-    f32 unknown_9 = CameraFabs(left_y);
-    f32 unknown_10 = CameraFabs(left_y);
-    f32 unknown_11 = CameraFabs(left_y);
-    f32 unknown_12 = CameraFabs(left_y);
-    f32 unknown_13 = CameraFabs(left_y);
-    f32 unknown_14 = CameraFabs(left_y);
-    f32 unknown_15 = CameraFabs(left_y);
-    f32 unknown_16 = CameraFabs(left_y);
-    f32 unknown_17 = CameraFabs(left_y);
-    f32 unknown_18 = CameraFabs(left_y);
-    f32 unknown_19 = CameraFabs(left_y);
+    f32 unknown_0 = NuFabs(left_y);
+    f32 unknown_1 = NuFabs(left_y);
+    f32 unknown_2 = NuFabs(left_y);
+    f32 unknown_3 = NuFabs(left_y);
+    f32 unknown_4 = NuFabs(left_y);
+    f32 unknown_5 = NuFabs(left_y);
+    f32 unknown_6 = NuFabs(left_y);
+    f32 unknown_7 = NuFabs(left_y);
+    f32 unknown_8 = NuFabs(left_y);
+    f32 unknown_9 = NuFabs(left_y);
+    f32 unknown_10 = NuFabs(left_y);
+    f32 unknown_11 = NuFabs(left_y);
+    f32 unknown_12 = NuFabs(left_y);
+    f32 unknown_13 = NuFabs(left_y);
+    f32 unknown_14 = NuFabs(left_y);
+    f32 unknown_15 = NuFabs(left_y);
+    f32 unknown_16 = NuFabs(left_y);
+    f32 unknown_17 = NuFabs(left_y);
+    f32 unknown_18 = NuFabs(left_y);
+    f32 unknown_19 = NuFabs(left_y);
     switch (camera->mode) {
         case GAMECAM_MODE_SOCKS: {
             // Case 1 prefix. Original 0x111314..0x1129bf and its child branches.
@@ -987,7 +970,7 @@ void MoveGameCamera(GAMECAMERA *camera) {
         case GAMECAM_MODE_VIEWCAM: {
             f32 speed;
             f32 distance;
-            distance = CameraFabs(ViewCam.distance);
+            distance = NuFabs(ViewCam.distance);
             speed = testmovef * distance * FRAMETIME;
             if (ViewCam.gamepad != NULL) {
                 offset.x = (left_x * 127.5f) * speed;
@@ -1243,7 +1226,7 @@ void MoveGameCamera(GAMECAMERA *camera) {
         if (pitch_override != -1) {
             camera->pitch = pitch_override;
         } else {
-            if (CameraVuAngleDifference(camera->pitch, pitch) < 0) {
+            if (NuAngDifference(camera->pitch, pitch) < 0) {
                 CamStopBlend += FRAMETIME;
                 if (CamStopBlend > 1.0f) {
                     CamStopBlend = 1.0f;

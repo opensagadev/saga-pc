@@ -156,16 +156,16 @@ struct PC_SHADER_MATERIAL_FILTER {
     i32 layer_count;
     i32 parameter;
 
-    PC_SHADER_MATERIAL_FILTER() {
-    }
-
     bool IsVariant() const;
 
     i32 GetLayerCount() const;
 
     PC_SHADER_MATERIAL_FILTER(const NUSHADERMTLDESC *descriptor, i32 flags, i32 parameter);
 
-    PC_SHADER_MATERIAL_FILTER(const NUSHADERMTLDESC *desc, const NUMTL *material, i32 flags, i32 variant);
+    PC_SHADER_MATERIAL_FILTER(const NUSHADERMTLDESC *desc, const NUMTL *material, i32 flags, i32 variant) {
+        Initialize(desc, material, flags, variant);
+    }
+
     void Initialize(const NUSHADERMTLDESC *, const NUMTL *, i32, i32);
     bool UnfilteredHasLayer(i32) const;
     bool HasDiffuse(i32) const;
@@ -213,8 +213,8 @@ struct PC_SHADER_MATERIAL_FILTER {
     u8 HasNormalLayer0() const;
     u8 HasLayerFlag14() const;
     u8 HasLayerFlag13() const;
-    i32 HasFlag31With23() const;
-    i32 HasFlag31Without23() const;
+    bool HasFlag31With23() const;
+    bool HasFlag31Without23() const;
     i32 HasSecondPath() const;
     bool HasExtraTexture() const;
     bool HasEnvironmentTexture() const;
@@ -230,70 +230,7 @@ struct PC_SHADER_MATERIAL_FILTER {
     u8 HasVertexPlant() const;
     u8 HasPrelightFx() const;
     u8 HasGlowOutput() const;
-
-    // Inline forms of the layer and type predicates (the shader key generator inlines these; the out-of-line ones
-    // above reread the descriptor the same way).
-    __forceinline bool IsPlainType() const {
-        return variant == 0 && (descriptor->flags & 0x80000000) && (descriptor->flags & 0x800000) == 0;
-    }
-
-    __forceinline bool IsAlternateType() const {
-        return variant == 0 && (descriptor->flags & 0x80000000) && (descriptor->flags & 0x800000) != 0;
-    }
 };
-
-inline u8 PC_SHADER_MATERIAL_FILTER::HasVertexRaw() const {
-    return descriptor->vertex_descriptor.has_no_transform;
-}
-
-inline u8 PC_SHADER_MATERIAL_FILTER::HasVertexGroup() const {
-    return descriptor->vertex_descriptor.unknown_2_8;
-}
-
-inline u8 PC_SHADER_MATERIAL_FILTER::HasWaterCoefAmplitude() const {
-    return descriptor->vertex_descriptor.has_water_amplitude;
-}
-
-inline bool PC_SHADER_MATERIAL_FILTER::HasShadowSet() const {
-    return descriptor->shadow_set != 0;
-}
-
-inline u8 PC_SHADER_MATERIAL_FILTER::HasVertexPlant() const {
-    return descriptor->vertex_descriptor.has_plant;
-}
-
-inline u8 PC_SHADER_MATERIAL_FILTER::HasTexCoordSets(i32 count) const {
-    return variant != 0 && !HasShadowSet() ? 0 : (i32)descriptor->vertex_descriptor.tex_coord_sets >= count;
-}
-
-inline u8 PC_SHADER_MATERIAL_FILTER::HasLayerFlag14() const {
-    return variant != 0 ? 0 : descriptor->layer.vtf_normal_map;
-}
-
-inline u8 PC_SHADER_MATERIAL_FILTER::HasLayerFlag13() const {
-    return variant != 0 ? 0 : descriptor->layer.vertex_displacement;
-}
-
-inline bool PC_SHADER_MATERIAL_FILTER::HasVertexSkin() const {
-    return (descriptor->vertex_descriptor.unknown_2_1 || descriptor->vertex_descriptor.unknown_2_2) &&
-           !descriptor->vertex_descriptor.unknown_2_64;
-}
-
-inline bool PC_SHADER_MATERIAL_FILTER::HasVertexSkinAlt() const {
-    return (descriptor->vertex_descriptor.unknown_2_1 || descriptor->vertex_descriptor.unknown_2_2) &&
-           descriptor->vertex_descriptor.unknown_2_64;
-}
-
-inline bool PC_SHADER_MATERIAL_FILTER::HasLayerVertexFlag8(i32 layer) const {
-    if ((variant != 0 && descriptor->shadow_set == 0) || layer != 0) {
-        return false;
-    }
-    return descriptor->vertex_descriptor.has_diffuse ? true : false;
-}
-
-inline const NUMTL *PC_SHADER_MATERIAL_FILTER::GetMaterial() const {
-    return material;
-}
 
 #endif
 typedef struct PC_SHADER_MATERIAL_FILTER PC_SHADER_MATERIAL_FILTER;
@@ -324,7 +261,6 @@ struct IDirect3DPixelShader9 {
 #ifdef __cplusplus
 extern "C" {
 #endif
-    void NuShaderObjectKeyGenerate3(u32 *, const struct PC_SHADER_MATERIAL_FILTER *, i32);
     void NuShaderObjectKeyGenerate4(u32 *, struct PC_SHADER_LAYER_WORD);
 #ifdef __cplusplus
 }
@@ -353,6 +289,7 @@ class NuShaderObject { // size 0x4d8
     void ShaderUnInit();
     bool HasMarker() const;
     void BindShaders();
+    void UnbindShaders();
     void IncRefCount();
     void DecRefCount();
     i32 GetRefCount() const;
@@ -362,30 +299,6 @@ class NuShaderObject { // size 0x4d8
     i32 GetMarker();
 };
 
-template <class T> class ShaderManagerTemplate {
-  public:
-    ShaderManagerTemplate();
-    virtual ~ShaderManagerTemplate();
-    virtual bool CreateShader(const struct PC_SHADER_MATERIAL_FILTER *, bool, NuShaderObject *, i32);
-    virtual void AdaptDescriptor(const NUSHADERMTLDESC *, const NUMTL *);
-    T slots[400];
-    i32 last_allocated;
-    NuShaderObject *bound_slot;
-    NuShaderObject *AllocateSlot(i32 *index);
-    NuShaderObject *Retrieve(const NUSHADERMTLDESC *, const NUMTL *, i32, i32, bool);
-    void ReleaseShader(T *slot);
-    void DestroyShaders();
-    void SetCurrentShader(T *slot);
-    T *GetCurrentShader();
-    T *GetShader(u32 index);
-    void BindShader(T *slot);
-    static void SetShininessFactor(f32 shininess);
-    static f32 GetShininessFactor();
-    T *FindShader(const u32 *key);
-    void LoadCompiledShaders(char *, VARIPTR *, VARIPTR);
-};
-
-/* With T = NuShaderObject (0x4d8 bytes): slots at 0x4, last_allocated at 0x79184, bound_slot at 0x79188, size 0x7918c. */
 #else
 /* NuShaderObject as C sees it: the members of the class without its constructor and methods. */
 struct NuShaderObject {                           // size 0x4d8

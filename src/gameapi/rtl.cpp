@@ -1,4 +1,6 @@
+#include "nu2api/numath/nuvumath.h"
 #include "editor/edcontrols.h"
+#include "editor/edgameref.h"
 #include "editor/edlevelall.h"
 #include "gameapi/edpart.h"
 #include "gameapi/edtools/edanim_internal.h"
@@ -38,7 +40,6 @@
 #include <string.h>
 #include "nu2api/nucore/nuvuvec.h"
 
-static void RtlLightSetIdentity(NUMTX *matrix);
 extern "C" RTL_LIGHT *rtlAlloc(void);
 
 extern "C" void edrtlcbCancelMenu(eduimenu_s *menu, eduimenu_s *parent);
@@ -56,7 +57,6 @@ extern "C" void cbDOFFStop(eduimenu_s *menu, eduiitem_s *item, u32 buttons);
 extern "C" void cbPasteFog(eduimenu_s *menu, eduiitem_s *item, u32 buttons);
 extern "C" void cbPasteIntoFog(eduimenu_s *menu, eduiitem_s *item, u32 buttons);
 
-extern "C" void RtlUiCreateFailed(...);
 extern "C" void cbAssocID(eduimenu_s *menu, eduiitem_s *item, u32 buttons);
 extern "C" void cbExcludeID(eduimenu_s *menu, eduiitem_s *item, u32 buttons);
 extern "C" void cbUserID(eduimenu_s *menu, eduiitem_s *item, u32 buttons);
@@ -73,7 +73,6 @@ extern "C" void cbScaleAllMultipliersUp(eduimenu_s *menu, eduiitem_s *item, u32 
 extern "C" void cbScaleAllMultipliersDown(eduimenu_s *menu, eduiitem_s *item, u32 buttons);
 extern "C" void cbLoad(eduimenu_s *menu, eduiitem_s *item, u32 buttons);
 
-static void RtlHelperSetIdentity(NUMTX *matrix);
 extern "C" RTL_FOG_MIGRATION *fogAlloc(void);
 extern "C" void RefreshUI(void);
 extern "C" void rtlCbHighTime(struct eduimenu_s *menu, struct eduiitem_s *item, u32 buttons);
@@ -122,37 +121,21 @@ extern "C" void edrtlDrawBurnouts(void);
 
 class RTLHelper : public EdClassInterface { // size 0xc
   public:
-    RTLHelper();
-
-    virtual void Flush() {
-        set = NULL;
+    RTLHelper() : set(NULL) {
     }
 
+    virtual void Flush();
     virtual i32 GetNumObjects();
     virtual void *GetNextObject(void *object);
     virtual void *CreateObject(void *data, i32 guid, i32 flags);
-
-    virtual void DestroyObject(void *object, i32) {
-        rtlFree(static_cast<RTL_LIGHT *>(object));
-    }
-
+    virtual void DestroyObject(void *object, i32);
     virtual void Process(void *object, EdInputContext &input);
     virtual void Render(void *object, i32 selected);
     virtual void EnterEditor();
     virtual void PreLoadInitialisation(MemoryBuffer *, MemoryBuffer *);
-
-    virtual void PostLoadInitialisation(MemoryBuffer *, MemoryBuffer *) {
-        curr_set = NULL;
-    }
-
-    virtual void PreSaveInitialisation() {
-        curr_set = set;
-    }
-
-    virtual void PostSaveInitialisation() {
-        curr_set = NULL;
-    }
-
+    virtual void PostLoadInitialisation(MemoryBuffer *, MemoryBuffer *);
+    virtual void PreSaveInitialisation();
+    virtual void PostSaveInitialisation();
     virtual void AddMenuItems(eduimenu_s *menu);
     RTL_SET *GetIndexedSet();
     void Initialise();
@@ -163,53 +146,155 @@ class RTLHelper : public EdClassInterface { // size 0xc
 /* EdClassInterface for the fog volumes of the current light set. */
 class FogHelper : public EdClassInterface { // size 0x8
   public:
-    FogHelper();
-
-    virtual void Flush() {
+    FogHelper() {
     }
 
+    virtual void Flush();
     virtual i32 GetNumObjects();
     virtual void *GetNextObject(void *object);
     virtual void *CreateObject(void *data, i32 guid, i32 flags);
-
-    virtual void DestroyObject(void *object, i32) {
-        fogFree(static_cast<RTL_FOG_MIGRATION *>(object));
-    }
-
+    virtual void DestroyObject(void *object, i32);
     virtual void Render(void *object, i32 selected);
     void Initialise();
 };
 
-/* Editor member references into a light. member_offset carries a pseudo id
- * (0x80000002 up) instead of a byte offset. */
-class EdRefRTL : public EdRef {
-  public:
-    static void *operator new(size_t size);
-
-    EdRefRTL(char *type_name, char *member_name, i32 offset, i32 member_size, i32 member_attributes, EdControl *member_control);
-
-    virtual void GetMemberData(void *object, i32 requested_type, void *data, i32 data_size) const;
-    virtual void SetMemberData(void *object, i32 requested_type, void *data, i32 data_size, i16 *) const;
-};
-
-/* Editor member references into a fog zone; colours are edited as 0..1
- * vectors, alphas and the low-quality density as 0..1 against 128. */
-class EdRefFog : public EdRef {
-  public:
-    static void *operator new(size_t size);
-
-    EdRefFog(char *type_name, char *member_name, i32 offset, i32 member_size, i32 member_attributes, EdControl *member_control);
-
-    virtual void GetMemberData(void *object, i32 requested_type, void *data, i32 data_size) const;
-    virtual void SetMemberData(void *object, i32 requested_type, void *data, i32 data_size, i16 *) const;
-};
-
-inline void *EdRefRTL::operator new(size_t size) {
-    return theMemoryManager.AllocPool(size, 1);
+void EdRefRTL::GetMemberData(void *object, i32 requested_type, void *data, i32) const {
+    RTL_LIGHT *light = static_cast<RTL_LIGHT *>(object);
+    CheckType(requested_type);
+    switch (member_offset) {
+        case EDREF_LIGHT_NAME:
+            sprintf(static_cast<char *>(data), "Light%d", light - curr_set->lights);
+            break;
+        case EDREF_LIGHT_POS_ROT: {
+            VuMtx *matrix = static_cast<VuMtx *>(data);
+            NuMtxSetIdentityInline(matrix);
+            matrix->GetRow(3).xyz = light->position;
+            NuMtxAlignZ(&matrix->matrix, &light->direction);
+            break;
+        }
+        case EDREF_LIGHT_TYPE:
+            *static_cast<i32 *>(data) = light->type;
+            break;
+        case 0x80000005:
+            *static_cast<i32 *>(data) = light->disabled;
+            break;
+        case EDREF_LIGHT_CAST_SHADOWS:
+            *static_cast<i32 *>(data) = light->cast_shadow;
+            break;
+        case EDREF_LIGHT_SPECULAR:
+            *static_cast<i32 *>(data) = light->has_specular;
+            break;
+        case EDREF_LIGHT_INNER:
+            *static_cast<f32 *>(data) = light->inner_radius;
+            break;
+        case EDREF_LIGHT_OUTER:
+            *static_cast<f32 *>(data) = light->outer_radius;
+            break;
+        case EDREF_LIGHT_ASSOCIATE_IDS:
+            *static_cast<i32 *>(data) = static_cast<u16>(light->association_mask);
+            break;
+        case EDREF_LIGHT_EXCLUDE_IDS:
+            *static_cast<i32 *>(data) = static_cast<u16>(light->exclusion_mask);
+            break;
+        case EDREF_LIGHT_USER_ID:
+            *static_cast<i32 *>(data) = light->user_id;
+            break;
+        case EDREF_LIGHT_GROUP_ID:
+            *static_cast<i32 *>(data) = light->group_id;
+            break;
+        case EDREF_LIGHT_MODIFIER_ID:
+            *static_cast<i32 *>(data) = light->modifier;
+            break;
+    }
 }
 
-inline void *EdRefFog::operator new(size_t size) {
-    return theMemoryManager.AllocPool(size, 1);
+/* Screen-space distance below which a radius ring can be grabbed. */
+static f32 rtl_helper_grab_distance = 0.5f;
+
+RTLHelper theRTLHelper;
+
+FogHelper theFogHelper;
+
+/* Light types offered by the "Type" row. */
+static EdEnumControl::Item rtl_helper_type_items[] = {
+    {"AMBIENT", 1},    {"POINT", 2},     {"POINTFLICKER", 3}, {"DIRECTIONAL", 4}, {"CAMDIR", 5},
+    {"POINTBLEND", 6}, {"ANTILIGHT", 7}, {"JONFLICKER", 8},   {NULL, 0},
+};
+
+extern "C" {
+    f32 rtl_helper_radius = 0.25f;
+}
+
+/* Registers the "Light" class: its name, LED file, type, colours, flicker
+ * timing, transform, radii, id masks and flags. */
+void RTLHelper::Initialise() {
+    EdClass *object_class = theRegistry.RegisterClass("Light", this, EDCLASS_RENDER_ALL | EDREF_ATTR_NOT_IN_STATE);
+    object_class->AddType(new EdRefRTL("String", "Name", EDREF_LIGHT_NAME, 0x40, 0x10000002, new EdStringControl));
+    object_class->AddType(new EdRef("Short", "LEDFile", 0x80, 0, EDREF_ATTR_NOT_IN_FILE | EDREF_ATTR_LED_FILE, NULL, 0));
+    object_class->AddType(new EdRefRTL("Int", "Type", EDREF_LIGHT_TYPE, 0, 0, new EdEnumControl(rtl_helper_type_items)));
+    object_class->AddType(new EdRef("Colour3", "Hi Col", 0x24, 0, 0, new EdColourControl, 0));
+    object_class->AddType(new EdRef("Colour3", "Lo Col", 0x30, 0, 0, new EdColourControl, 0));
+    object_class->AddType(new EdRef("Float", "Multiplier", 0x6c, 0, 0, new EdFloatControl(0.1f, 127.0f), 0));
+    object_class->AddType(new EdRef("Float", "High Time", 0x44, 0, 0, new EdFloatControl, 0));
+    object_class->AddType(new EdRef("Float", "High Rand", 0x48, 0, 0, new EdFloatControl, 0));
+    object_class->AddType(new EdRef("Float", "Low Time", 0x4c, 0, 0, new EdFloatControl, 0));
+    object_class->AddType(new EdRef("Float", "Low Rand", 0x50, 0, 0, new EdFloatControl, 0));
+    object_class->AddType(new EdRefRTL("VuMtx", "Pos/Rot", EDREF_LIGHT_POS_ROT, 0, 0x18, new EdMatrixControl));
+    object_class->AddType(new EdRefRTL("Float", "Inner", EDREF_LIGHT_INNER, 0, 0, new EdFloatControl));
+    object_class->AddType(new EdRefRTL("Float", "Outer", EDREF_LIGHT_OUTER, 0, 0, new EdFloatControl));
+    object_class->AddType(
+        new EdRefRTL("Int", "Associate IDs", EDREF_LIGHT_ASSOCIATE_IDS, 0, 0, new EdBitControl(0xffff, EdEnumControl::YesNoItems)));
+    object_class->AddType(
+        new EdRefRTL("Int", "Exclude IDs", EDREF_LIGHT_EXCLUDE_IDS, 0, 0, new EdBitControl(0xffff, EdEnumControl::YesNoItems)));
+    object_class->AddType(new EdRefRTL("Int", "User ID", EDREF_LIGHT_USER_ID, 0, 0, new EdIntControl(0, 16)));
+    object_class->AddType(new EdRefRTL("Int", "Group ID", EDREF_LIGHT_GROUP_ID, 0, 0, new EdIntControl(0, 255)));
+    object_class->AddType(new EdRefRTL("Int", "Modifier Id", EDREF_LIGHT_MODIFIER_ID, 0, 0, new EdIntControl(0, 32)));
+    object_class->AddType(
+        new EdRefRTL("Int", "Cast Shadows", EDREF_LIGHT_CAST_SHADOWS, 0, 0, new EdEnumControl(EdEnumControl::YesNoItems)));
+    object_class->AddType(new EdRefRTL("Int", "Specular", EDREF_LIGHT_SPECULAR, 0, 0, new EdEnumControl(EdEnumControl::YesNoItems)));
+}
+
+/* A new light: the first free slot of the current set with the editor's
+ * default radii, colours and direction, tagged with the current LED file. */
+void *RTLHelper::CreateObject(void *, i32, i32) {
+    RTL_LIGHT *light = rtlAlloc();
+    if (light != NULL) {
+        rtl_locked = NULL;
+        light->position = APIObjectZeroMomentumPC;
+        light->inner_radius = min_r;
+        light->outer_radius = def_fr;
+        light->colour.x = 1.0f;
+        light->colour.y = 1.0f;
+        light->colour.z = 1.0f;
+        light->secondary_colour.x = 0.5f;
+        light->secondary_colour.y = 0.5f;
+        light->secondary_colour.z = 0.5f;
+        light->type = RTL_LIGHT_POINT;
+        light->flags &= static_cast<u8>(~RTL_LIGHT_FLAG_DISABLED);
+        light->association_mask = 0;
+        light->exclusion_mask = 0;
+        light->parameters[0] = 0.1f;
+        light->parameters[1] = 0.1f;
+        light->parameters[2] = 0.1f;
+        light->parameters[3] = 0.1f;
+        light->phase_timer = 0.0f;
+        light->pitch = 0;
+        light->yaw = 0;
+        light->direction = RtlUnitDirectionZPc;
+        light->blend_period = 0.0f;
+        NuVecRotateX(&light->direction, &light->direction, light->pitch);
+        NuVecRotateY(&light->direction, &light->direction, light->yaw);
+        light->next_index = -1;
+        light->previous_index = -1;
+        light->modifier = 0;
+        light->chain_lights = curr_set->lights;
+        light->led_file = Placeable::CurrentLedFile;
+    }
+    return light;
+}
+
+void RTLHelper::DestroyObject(void *object, i32) {
+    rtlFree(static_cast<RTL_LIGHT *>(object));
 }
 
 void RTLHelper::Render(void *object, i32) {
@@ -223,7 +308,7 @@ void RTLHelper::Render(void *object, i32) {
     VuVec centre;
     VuVec half;
     f32 scale;
-    __declspec(align(16)) NUMTX matrix;
+    VuMtx matrix;
 
     edrtlDrawLightEx(light - curr_set->lights, rtl_helper_radius_mode);
     position.xyz = light->position;
@@ -232,8 +317,8 @@ void RTLHelper::Render(void *object, i32) {
     direction.x *= scale;
     direction.y *= scale;
     direction.z *= scale;
-    RtlHelperSetIdentity(&matrix);
-    NuMtxAlignZ(&matrix, &direction.xyz);
+    NuMtxSetIdentityInline(&matrix.matrix);
+    NuMtxAlignZ(&matrix.matrix, &direction.xyz);
     EdDrawBegin(0);
     half.x = direction.x * -0.5;
     half.y = direction.y * -0.5;
@@ -241,19 +326,13 @@ void RTLHelper::Render(void *object, i32) {
     centre.x = position.x + half.x;
     centre.y = position.y + half.y;
     centre.z = position.z + half.z;
-    matrix.m30 = centre.x;
-    matrix.m31 = centre.y;
-    matrix.m32 = centre.z;
-    matrix.m33 = 1.0f;
-    EdDrawPolyCylinder(&matrix, rtl_helper_radius, rtl_helper_radius, rtl_helper_radius, 4, colour, 1, 0);
+    matrix.SetTranslation(centre);
+    EdDrawPolyCylinder(&matrix.matrix, rtl_helper_radius, rtl_helper_radius, rtl_helper_radius, 4, colour, 1, 0);
     centre.x = position.x + direction.x;
     centre.y = position.y + direction.y;
     centre.z = position.z + direction.z;
-    matrix.m30 = centre.x;
-    matrix.m31 = centre.y;
-    matrix.m32 = centre.z;
-    matrix.m33 = 1.0f;
-    EdDrawPolyCylinder(&matrix, rtl_helper_radius * 0.75, rtl_helper_radius, rtl_helper_radius * 2.0f, 4, dark_colour, 0, 0);
+    matrix.SetTranslation(centre);
+    EdDrawPolyCylinder(&matrix.matrix, rtl_helper_radius * 0.75, rtl_helper_radius, rtl_helper_radius * 2.0f, 4, dark_colour, 0, 0);
     EdDrawEnd();
 }
 
@@ -338,97 +417,8 @@ void *FogHelper::CreateObject(void *, i32, i32) {
     return fog;
 }
 
-inline EdRefFog::EdRefFog(char *type_name, char *member_name, i32 offset, i32 member_size, i32 member_attributes, EdControl *member_control)
-    : EdRef(type_name, member_name, offset, member_size, member_attributes, member_control, 0) {
-}
-
-void EdRefFog::GetMemberData(void *object, i32 requested_type, void *data, i32) const {
-    RTL_FOG_MIGRATION *fog = static_cast<RTL_FOG_MIGRATION *>(object);
-    CheckType(requested_type);
-    switch (member_offset) {
-        case EDREF_FOG_NAME:
-            sprintf(static_cast<char *>(data), "Fog%d", fog - curr_set->fog);
-            break;
-        case EDREF_FOG_FOG_COLOUR: {
-            NUVEC *colour = static_cast<NUVEC *>(data);
-            u8 *bytes = fog->colour_bytes;
-            f32 channel;
-            channel = bytes[0];
-            colour->x = channel * (1.0f / 255.0f);
-            channel = bytes[1];
-            colour->y = channel * (1.0f / 255.0f);
-            channel = bytes[2];
-            colour->z = channel * (1.0f / 255.0f);
-            break;
-        }
-        case EDREF_FOG_FOG_ALPHA:
-            *static_cast<f32 *>(data) = fog->colour_bytes[3] * (1.0f / 128.0f);
-            break;
-        case EDREF_FOG_HAZE_COLOUR: {
-            NUVEC *colour = static_cast<NUVEC *>(data);
-            u8 *bytes = fog->low_quality_colour_bytes;
-            f32 channel;
-            channel = bytes[0];
-            colour->x = channel * (1.0f / 255.0f);
-            channel = bytes[1];
-            colour->y = channel * (1.0f / 255.0f);
-            channel = bytes[2];
-            colour->z = channel * (1.0f / 255.0f);
-            break;
-        }
-        case EDREF_FOG_HAZE_DENSITY:
-            *static_cast<f32 *>(data) = fog->low_quality_colour_bytes[3] * (1.0f / 128.0f);
-            break;
-        case EDREF_FOG_BLUR_DENSITY:
-            *static_cast<f32 *>(data) = fog->low_quality_density * (1.0f / 128.0f);
-            break;
-        case EDREF_FOG_DOF_F_STOP:
-            *static_cast<f32 *>(data) = fog->depth_of_field_fstop * 0.1f;
-            break;
-        case EDREF_FOG_POSITION:
-            *static_cast<NUVEC *>(data) = fog->position;
-            break;
-    }
-}
-
-void EdRefFog::SetMemberData(void *object, i32 requested_type, void *data, i32, i16 *) const {
-    RTL_FOG_MIGRATION *fog = static_cast<RTL_FOG_MIGRATION *>(object);
-    CheckType(requested_type);
-    switch (member_offset) {
-        case EDREF_FOG_FOG_COLOUR: {
-            NUVEC *colour = static_cast<NUVEC *>(data);
-            fog->colour = (fog->colour & 0xff000000) |
-                          (((static_cast<u32>(colour->z * 255.0f) & 0xff) << 8 | (static_cast<u32>(colour->y * 255.0f) & 0xff)) << 8) |
-                          (static_cast<u32>(colour->x * 255.0f) & 0xff);
-            break;
-        }
-        case EDREF_FOG_FOG_ALPHA:
-            fog->colour_bytes[3] = 0;
-            fog->colour |= static_cast<u32>(*static_cast<f32 *>(data) * 128.0f) << 24;
-            break;
-        case EDREF_FOG_HAZE_COLOUR: {
-            NUVEC *colour = static_cast<NUVEC *>(data);
-            fog->low_quality_colour =
-                (fog->low_quality_colour & 0xff000000) |
-                (((static_cast<u32>(colour->z * 255.0f) & 0xff) << 8 | (static_cast<u32>(colour->y * 255.0f) & 0xff)) << 8) |
-                (static_cast<u32>(colour->x * 255.0f) & 0xff);
-
-            break;
-        }
-        case EDREF_FOG_HAZE_DENSITY:
-            fog->low_quality_colour_bytes[3] = 0;
-            fog->low_quality_colour |= static_cast<u32>(*static_cast<f32 *>(data) * 128.0f) << 24;
-            break;
-        case EDREF_FOG_BLUR_DENSITY:
-            fog->low_quality_density = static_cast<i32>(*static_cast<f32 *>(data) * 128.0f);
-            break;
-        case EDREF_FOG_DOF_F_STOP:
-            fog->depth_of_field_fstop = static_cast<u8>(*static_cast<f32 *>(data) * 10.0f);
-            break;
-        case EDREF_FOG_POSITION:
-            fog->position = *static_cast<NUVEC *>(data);
-            break;
-    }
+void FogHelper::DestroyObject(void *object, i32) {
+    fogFree(static_cast<RTL_FOG_MIGRATION *>(object));
 }
 
 static i32 maxundo = 0;
@@ -695,7 +685,7 @@ extern "C" void InitUI(void) {
     CreateColourPicker();
     associd_menu = eduiMenuCreate(100, 70, 180, 300, 0, (void *)&cbCancelSubMenu, "Assoc ID");
     if (associd_menu == NULL) {
-        RtlUiCreateFailed();
+        NuError(__FUNCTION__);
     }
     for (i = 0; i < 16; ++i) {
         created = eduiItemToggleCreate(i, colours, 0, (i + 1), cbAssocID, camdir_id_names[i]);
@@ -704,7 +694,7 @@ extern "C" void InitUI(void) {
     eduiMenuFitWidth(associd_menu, 5);
     excludeid_menu = eduiMenuCreate(100, 70, 180, 300, 0, (void *)&cbCancelSubMenu, "Exclude ID");
     if (excludeid_menu == NULL) {
-        RtlUiCreateFailed();
+        NuError(__FUNCTION__);
     }
     for (i = 0; i < 16; ++i) {
         created = eduiItemToggleCreate(i, colours, 0, (i + 1), cbExcludeID, camdir_id_names[i]);
@@ -713,7 +703,7 @@ extern "C" void InitUI(void) {
     eduiMenuFitWidth(excludeid_menu, 5);
     userid_menu = eduiMenuCreate(100, 70, 180, 300, 0, (void *)&cbCancelSubMenu, "User ID");
     if (userid_menu == NULL) {
-        RtlUiCreateFailed();
+        NuError(__FUNCTION__);
     }
     for (i = 0; i < 16; ++i) {
         created = eduiItemCheckCreate(i, colours, 0, 1, cbUserID, userid_names[i]);
@@ -721,7 +711,7 @@ extern "C" void InitUI(void) {
     }
     type_menu = eduiMenuCreate(100, 70, 180, 300, 0, (void *)&cbCancelSubMenu, "Light Type");
     if (type_menu == NULL) {
-        RtlUiCreateFailed();
+        NuError(__FUNCTION__);
     }
     created = eduiItemCheckCreate(RTL_LIGHT_POINT, colours, 0, 2, cbLightType, "Point");
     point_item = eduiMenuAddItem(type_menu, created);
@@ -742,7 +732,7 @@ extern "C" void InitUI(void) {
     eduiMenuFitWidth(type_menu, 5);
     modifier_menu = eduiMenuCreate(100, 70, 180, 300, 0, (void *)&cbCancelSubMenu, "Modifiers");
     if (modifier_menu == NULL) {
-        RtlUiCreateFailed();
+        NuError(__FUNCTION__);
     }
     for (i = 0; i < modifier_cnt; ++i) {
         created = eduiItemCheckCreate(i, colours, 0, 2, cbModifierType, modifier_names[i]);
@@ -751,7 +741,7 @@ extern "C" void InitUI(void) {
     eduiMenuFitWidth(modifier_menu, 5);
     modifier_adj_menu = eduiMenuCreate(100, 70, 180, 300, 0, (void *)&cbCancelSubMenu, "Adjust Modifiers");
     if (modifier_adj_menu == NULL) {
-        RtlUiCreateFailed();
+        NuError(__FUNCTION__);
     }
     for (i = 0; i < modifier_cnt; ++i) {
         created = eduiItemSliderCreate(i, colours, 0, (void *)&cbModifierAdjust, 0.0f, 1.0f, 1.0f, modifier_names[i]);
@@ -761,7 +751,7 @@ extern "C" void InitUI(void) {
     eduiMenuFitWidth(modifier_adj_menu, 5);
     flicker_menu = eduiMenuCreate(100, 70, 180, 300, 0, (void *)&cbCancelSubMenu, "Flicker Light Options");
     if (flicker_menu == NULL) {
-        RtlUiCreateFailed();
+        NuError(__FUNCTION__);
     }
     created = eduiItemSelCreate(0, colours, 0, 1, (void *)cbLowColour, "Low Colour...");
     eduiMenuAddItem(flicker_menu, created);
@@ -776,7 +766,7 @@ extern "C" void InitUI(void) {
     eduiMenuFitWidth(flicker_menu, 5);
     jonflicker_menu = eduiMenuCreate(100, 70, 180, 300, 0, (void *)&cbCancelSubMenu, "Flicker Light Options");
     if (jonflicker_menu == NULL) {
-        RtlUiCreateFailed();
+        NuError(__FUNCTION__);
     }
     created = eduiItemSelCreate(0, colours, 0, 1, (void *)cbLowColour, "Low Colour...");
     eduiMenuAddItem(jonflicker_menu, created);
@@ -789,7 +779,7 @@ extern "C" void InitUI(void) {
     eduiMenuFitWidth(jonflicker_menu, 5);
     prop_menu = eduiMenuCreate(100, 70, 180, 300, 0, (void *)cbCancelLightProperties, "Light Properties");
     if (prop_menu == NULL) {
-        RtlUiCreateFailed();
+        NuError(__FUNCTION__);
     }
     created = eduiItemSelCreate((u32)type_menu, colours, 0, 1, (void *)&cbTriggerSubMenu, "Type...");
     eduiMenuAddItem(prop_menu, created);
@@ -818,7 +808,7 @@ extern "C" void InitUI(void) {
     eduiMenuFitWidth(prop_menu, 5);
     hide_menu = eduiMenuCreate(100, 70, 180, 300, 0, (void *)&cbCancelSubMenu, "Hide Lights");
     if (hide_menu == NULL) {
-        RtlUiCreateFailed();
+        NuError(__FUNCTION__);
     }
     created = eduiItemToggleCreate(RTL_LIGHT_POINT, colours, 0, 1, cbHideType, "Point");
     hide_point_item = eduiMenuAddItem(hide_menu, created);
@@ -837,7 +827,7 @@ extern "C" void InitUI(void) {
     eduiMenuFitWidth(hide_menu, 5);
     delete_menu = eduiMenuCreate(100, 70, 180, 300, 0, (void *)edrtlcbCancelDeleteMenu, "Delete Light?");
     if (delete_menu == NULL) {
-        RtlUiCreateFailed();
+        NuError(__FUNCTION__);
     }
     created = eduiItemSelCreate(0, colours, 0, 1, (void *)cbDeleteYes, "Yes");
     eduiMenuAddItem(delete_menu, created);
@@ -846,7 +836,7 @@ extern "C" void InitUI(void) {
     eduiMenuFitWidth(delete_menu, 5);
     global_confirm_menu = eduiMenuCreate(100, 70, 180, 300, 0, (void *)edrtlcbCancelDeleteMenu, "Global Change Applied");
     if (global_confirm_menu == NULL) {
-        RtlUiCreateFailed();
+        NuError(__FUNCTION__);
     }
     created = eduiItemSelCreate(0, colours, 0, 1, (void *)&cbCancelSubMenuFromItem, "Okay");
     eduiMenuAddItem(global_confirm_menu, created);
@@ -854,7 +844,7 @@ extern "C" void InitUI(void) {
     global_menu = eduiMenuCreate(100, 70, 180, 300, 0, (void *)&cbCancelSubMenu, "Global Adjustments");
     // The original tests prop_menu here (copy of the check above), not the menu just created.
     if (prop_menu == NULL) {
-        RtlUiCreateFailed();
+        NuError(__FUNCTION__);
     }
     created = eduiItemSliderCreate(0, colours, 0, 0, 2.0f, 8.0f, 2.0f, "Scale Amount");
     global_scale_item = eduiMenuAddItem(global_menu, created);
@@ -867,7 +857,7 @@ extern "C" void InitUI(void) {
     eduiMenuFitWidth(global_menu, 5);
     load_confirm_menu = eduiMenuCreate(100, 70, 180, 300, 0, (void *)&cbCancelSubMenu, "Load lights?");
     if (load_confirm_menu == NULL) {
-        RtlUiCreateFailed();
+        NuError(__FUNCTION__);
     }
     created = eduiItemSelCreate(0, colours, 0, 1, (void *)cbLoad, "Yes");
     eduiMenuAddItem(load_confirm_menu, created);
@@ -876,7 +866,7 @@ extern "C" void InitUI(void) {
     eduiMenuFitWidth(delete_menu, 5);
     main_menu = eduiMenuCreate(100, 70, 180, 300, 0, (void *)edrtlcbCancelMenu, "Light Editor Options");
     if (main_menu == NULL) {
-        RtlUiCreateFailed();
+        NuError(__FUNCTION__);
     }
     created = eduiItemSelCreate((u32)prop_menu, colours, 0, 1, (void *)cbLightProperties, "Light Properties...");
     prop_item = eduiMenuAddItem(main_menu, created);
@@ -916,7 +906,7 @@ extern "C" void InitUI(void) {
     eduiMenuFitWidth(main_menu, 5);
     fog_menu = eduiMenuCreate(100, 70, 180, 300, 0, (void *)&cbCancelSubMenu, "Fog Settings");
     if (fog_menu == NULL) {
-        RtlUiCreateFailed();
+        NuError(__FUNCTION__);
     }
     created = eduiItemSelCreate(0, colours, 0, 1, (void *)cbFogColour, "Fog Colour...");
     fogcol_item = eduiMenuAddItem(fog_menu, created);
@@ -962,7 +952,7 @@ extern "C" void InitUI(void) {
     eduiMenuFitWidth(fog_menu, 5);
     fog_main_menu = eduiMenuCreate(100, 70, 180, 300, 0, (void *)edrtlcbCancelMenu, "Fog Editor Options");
     if (main_menu == NULL) {
-        RtlUiCreateFailed();
+        NuError(__FUNCTION__);
     }
     created = eduiItemSelCreate((u32)fog_menu, colours, 0, 1, (void *)&cbTriggerSubMenu, "Fog Settings...");
     fog_item = eduiMenuAddItem(fog_main_menu, created);
@@ -1350,95 +1340,6 @@ extern "C" {
     }
 }
 
-RTLHelper::RTLHelper() : set(NULL) {
-}
-
-FogHelper::FogHelper() {
-}
-
-inline EdRefRTL::EdRefRTL(char *type_name, char *member_name, i32 offset, i32 member_size, i32 member_attributes, EdControl *member_control)
-    : EdRef(type_name, member_name, offset, member_size, member_attributes, member_control, 0) {
-}
-
-void EdRefRTL::SetMemberData(void *object, i32 requested_type, void *data, i32, i16 *) const {
-    RTL_LIGHT *light = static_cast<RTL_LIGHT *>(object);
-    f32 radius;
-    CheckType(requested_type);
-    switch (member_offset) {
-        case EDREF_LIGHT_POS_ROT: {
-            NUMTX *matrix = static_cast<NUMTX *>(data);
-            light->position = matrix->translation;
-            light->direction = *reinterpret_cast<NUVEC *>(&matrix->m20);
-            break;
-        }
-        case EDREF_LIGHT_TYPE:
-            light->type = *static_cast<u8 *>(data);
-            break;
-        case 0x80000005:
-            light->disabled = *static_cast<u8 *>(data);
-            break;
-        case EDREF_LIGHT_CAST_SHADOWS:
-            light->cast_shadow = *static_cast<u8 *>(data);
-            break;
-        case EDREF_LIGHT_SPECULAR:
-            light->has_specular = *static_cast<u8 *>(data);
-            break;
-        case EDREF_LIGHT_INNER:
-            if (*static_cast<f32 *>(data) < static_cast<f64>(0.1f)) {
-                *static_cast<f32 *>(data) = 0.1f;
-            }
-            radius = *static_cast<f32 *>(data);
-            light->inner_radius = radius;
-            if (light->outer_radius < radius) {
-                light->outer_radius = radius;
-            }
-            break;
-        case EDREF_LIGHT_OUTER:
-            if (*static_cast<f32 *>(data) < static_cast<f64>(0.1f)) {
-                *static_cast<f32 *>(data) = 0.1f;
-            }
-            radius = *static_cast<f32 *>(data);
-            light->outer_radius = radius;
-            if (light->inner_radius > radius) {
-                light->inner_radius = radius;
-            }
-            break;
-        case EDREF_LIGHT_ASSOCIATE_IDS:
-            light->association_mask = *static_cast<i16 *>(data);
-            light->exclusion_mask &= ~light->association_mask;
-            break;
-        case EDREF_LIGHT_EXCLUDE_IDS:
-            light->exclusion_mask = *static_cast<i16 *>(data);
-            light->association_mask &= ~light->exclusion_mask;
-            break;
-        case EDREF_LIGHT_USER_ID:
-            light->user_id = *static_cast<u16 *>(data);
-            break;
-        case EDREF_LIGHT_GROUP_ID:
-            light->group_id = *static_cast<u8 *>(data);
-            break;
-        case EDREF_LIGHT_MODIFIER_ID:
-            light->modifier = *static_cast<i8 *>(data);
-            break;
-    }
-}
-
-extern "C" {
-    /* Endian swap of a loaded light file and the report of a debug menu that could not be made. Both
-     * are compiled out on PC, like bgProcDataOversize; the callers know they preserve all registers. */
-    void rtlSwapSetEndianess(...) {
-        i32 length;
-        i32 *out = &length;
-        *out = 0;
-    }
-
-    void RtlUiCreateFailed(...) {
-        i32 length;
-        i32 *out = &length;
-        *out = 0;
-    }
-}
-
 /* The real-time light unit, one C++ compiland: the light sets, fog volumes and burnouts with their
  * editor, and the EdClassInterface glue for lights (RTLHelper) and fog (FogHelper). The C entry
  * points keep C linkage. */
@@ -1520,23 +1421,6 @@ template <class T> void EdValueControl<T>::AddMenuItem(eduimenu_s *menu, EdRef *
         control->item = eduiItemPropCreate((u32)control, &EdLevelAttr, EdControl::cbSelected, cbChanged, cbButton, 2, member->name, text);
         eduiMenuAddItem(menu, control->item);
     }
-}
-
-/* Screen-space distance below which a radius ring can be grabbed. */
-static f32 rtl_helper_grab_distance = 0.5f;
-
-RTLHelper theRTLHelper;
-
-FogHelper theFogHelper;
-
-/* Light types offered by the "Type" row. */
-static EdEnumControl::Item rtl_helper_type_items[] = {
-    {"AMBIENT", 1},    {"POINT", 2},     {"POINTFLICKER", 3}, {"DIRECTIONAL", 4}, {"CAMDIR", 5},
-    {"POINTBLEND", 6}, {"ANTILIGHT", 7}, {"JONFLICKER", 8},   {NULL, 0},
-};
-
-extern "C" {
-    f32 rtl_helper_radius = 0.25f;
 }
 
 extern "C" {
@@ -1670,137 +1554,77 @@ extern "C" {
     i32 RTL_EditorActive = 0;
 }
 
-extern "C" {
-
-    void RtlNuError(void) {
-    }
-
-    /* Absolute value by clearing the float's sign bit; an out-of-line copy is kept as well. */
-    static __inline f32 RtlFabs(f32 value) {
-        u32 bits = *(u32 *)&value & 0x7fffffff;
-        return *(f32 *)&bits;
-    }
-
-    /* nu2 helper; VC8 inlines it here and also keeps an out-of-line copy. The shared pointer it
-       leaves keeps ambient in EBX. */
-    static __inline void NuVecClear(NUVEC *v) {
-        v->x = v->y = v->z = 0.0f;
-    }
-
-    static void RtlDirectionState(NUVEC *d0, NUVEC *c0, NUVEC *d1, NUVEC *c1, NUVEC *d2, NUVEC *c2) {
-        PCGlobalLightingState.direction[0] = *d0;
-        PCGlobalLightingState.direction[1] = *d1;
-        PCGlobalLightingState.direction[2] = *d2;
-        PCGlobalLightingState.intensity[0] = *c0;
-        PCGlobalLightingState.intensity[1] = *c1;
-        PCGlobalLightingState.intensity[2] = *c2;
-        NuRndrSetDirectionalLightsPS(d0, c0, d1, c1, d2, c2);
-    }
-
-    /* The ambient and specular halves of the same render-state helpers; inlined into rtlSetLights and
-       rtlSetSpecularLight, with out-of-line copies kept as well. */
-    static i32 RtlAmbientState(NUVEC *colour) {
-        PCGlobalLightingState.ambient = *colour;
-        return NuRndrSetAmbientLightPS(colour);
-    }
-
-    static void RtlSpecularState(const NUVEC *direction, const NUVEC4 *intensity) {
-        if (direction != NULL) {
-            PCGlobalLightingState.specular_direction = *direction;
-            PCGlobalLightingState.specular_direction_missing = 0;
-        } else {
-            PCGlobalLightingState.specular_direction_missing = 1;
-        }
-        if (intensity != NULL) {
-            PCGlobalLightingState.specular_intensity = *intensity;
-            PCGlobalLightingState.specular_intensity_present = 1;
-        } else {
-            PCGlobalLightingState.specular_intensity_present = 0;
-        }
-        NuRndrSetSpecularLightPS(direction, intensity);
-    }
-}
-
-/* The engine's VuVec helpers (the same header edlevelall.cpp uses). VC8 inlines them here and keeps
- * out-of-line copies; the Rtl names keep them apart from edlevelall's. */
-static inline void RtlVuVecCopy(VuVec &destination, const VuVec &source) {
-    destination.x = source.x;
-    destination.y = source.y;
-    destination.z = source.z;
-    destination.w = source.w;
-}
-
-SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
-static inline void RtlVuVecAdd(VuVec &sum, const VuVec &a, const VuVec &b) {
-    sum.x = a.x + b.x;
-    sum.y = a.y + b.y;
-    sum.z = a.z + b.z;
+inline EdRefRTL::EdRefRTL(char *type_name, char *member_name, i32 offset, i32 member_size, i32 member_attributes, EdControl *member_control)
+    : EdRef(type_name, member_name, offset, member_size, member_attributes, member_control, 0) {
 }
 
-static inline void RtlVuVecSub(VuVec &difference, const VuVec &a, const VuVec &b) {
-    difference.x = a.x - b.x;
-    difference.y = a.y - b.y;
-    difference.z = a.z - b.z;
+void EdRefRTL::SetMemberData(void *object, i32 requested_type, void *data, i32, i16 *) const {
+    RTL_LIGHT *light = static_cast<RTL_LIGHT *>(object);
+    f32 radius;
+    CheckType(requested_type);
+    switch (member_offset) {
+        case EDREF_LIGHT_POS_ROT: {
+            VuMtx *matrix = static_cast<VuMtx *>(data);
+            light->position = matrix->GetRow(3).xyz;
+            light->direction = matrix->GetRow(2).xyz;
+            break;
+        }
+        case EDREF_LIGHT_TYPE:
+            light->type = *static_cast<u8 *>(data);
+            break;
+        case 0x80000005:
+            light->disabled = *static_cast<u8 *>(data);
+            break;
+        case EDREF_LIGHT_CAST_SHADOWS:
+            light->cast_shadow = *static_cast<u8 *>(data);
+            break;
+        case EDREF_LIGHT_SPECULAR:
+            light->has_specular = *static_cast<u8 *>(data);
+            break;
+        case EDREF_LIGHT_INNER:
+            if (*static_cast<f32 *>(data) < static_cast<f64>(0.1f)) {
+                *static_cast<f32 *>(data) = 0.1f;
+            }
+            radius = *static_cast<f32 *>(data);
+            light->inner_radius = radius;
+            if (light->outer_radius < radius) {
+                light->outer_radius = radius;
+            }
+            break;
+        case EDREF_LIGHT_OUTER:
+            if (*static_cast<f32 *>(data) < static_cast<f64>(0.1f)) {
+                *static_cast<f32 *>(data) = 0.1f;
+            }
+            radius = *static_cast<f32 *>(data);
+            light->outer_radius = radius;
+            if (light->inner_radius > radius) {
+                light->inner_radius = radius;
+            }
+            break;
+        case EDREF_LIGHT_ASSOCIATE_IDS:
+            light->association_mask = *static_cast<i16 *>(data);
+            light->exclusion_mask &= ~light->association_mask;
+            break;
+        case EDREF_LIGHT_EXCLUDE_IDS:
+            light->exclusion_mask = *static_cast<i16 *>(data);
+            light->association_mask &= ~light->exclusion_mask;
+            break;
+        case EDREF_LIGHT_USER_ID:
+            light->user_id = *static_cast<u16 *>(data);
+            break;
+        case EDREF_LIGHT_GROUP_ID:
+            light->group_id = *static_cast<u8 *>(data);
+            break;
+        case EDREF_LIGHT_MODIFIER_ID:
+            light->modifier = *static_cast<i8 *>(data);
+            break;
+    }
 }
 
-static inline void RtlVuVecScale(VuVec &product, const VuVec &a, f32 scale) {
-    product.x = a.x * scale;
-    product.y = a.y * scale;
-    product.z = a.z * scale;
-}
-
-/* Unit-length copy of a direction, as a point (w = 1). */
-static inline void RtlVuVecNormalise(VuVec &destination, VuVec &source) {
-    NuVecNorm(&destination.xyz, &source.xyz);
-    destination.w = 1.0f;
-}
-
-static inline f32 RtlVuVecLengthSq(const VuVec &v) {
-    return v.x * v.x + v.y * v.y + v.z * v.z;
-}
-
-static inline f32 RtlVuVecLength(const VuVec &v) {
-    f32 length_squared = RtlVuVecLengthSq(v);
-    return NuFsqrt(length_squared);
-}
-
-static void RtlHelperCopyMtx(NUMTX *dst, const NUMTX *src) {
-    dst->m00 = src->m00;
-    dst->m01 = src->m01;
-    dst->m02 = src->m02;
-    dst->m03 = src->m03;
-    dst->m10 = src->m10;
-    dst->m11 = src->m11;
-    dst->m12 = src->m12;
-    dst->m13 = src->m13;
-    dst->m20 = src->m20;
-    dst->m21 = src->m21;
-    dst->m22 = src->m22;
-    dst->m23 = src->m23;
-    dst->m30 = src->m30;
-    dst->m31 = src->m31;
-    dst->m32 = src->m32;
-    dst->m33 = src->m33;
-}
-
-static void RtlVecMtxTransform(NUVEC *result, const NUVEC *v, const NUMTX *matrix) {
-    NuVecMtxTransform(result, v, matrix);
-}
-
-/* Sets the translation row; the row is a point, so w is forced to 1. */
-static void fun_00634150(VuMtx &matrix, const VuVec &translation) {
-    RtlVuVecCopy(matrix.GetRow(3), translation);
-    matrix.GetRow(3).w = 1.0f;
-}
-
-f32 VuVec::Length() {
-    return RtlVuVecLength(*this);
-}
-
-void VuMtx::SetTranslation(const VuVec &translation) {
-    fun_00634150(*this, translation);
+void RTLHelper::Flush() {
+    set = NULL;
 }
 
 i32 RTLHelper::GetNumObjects() {
@@ -1851,21 +1675,21 @@ void RTLHelper::Process(void *object, EdInputContext &input) {
         plane.w = -(plane.x * position.x + plane.y * position.y + plane.z * position.z);
         if (LineToPlaneIntersecion(input.ray_start, input.ray_direction, plane, &intersection)) {
             __declspec(align(16)) VuVec difference;
-            RtlVuVecSub(difference, intersection, position);
-            RtlVuVecCopy(delta, difference);
+            NuVecSubInline(difference.xyz, intersection.xyz, position.xyz);
+            NuVec4Copy(&delta, &difference);
             if (input.GetPress(25) != 0.0f || input.GetHold(25) == 0.0f) {
-                RtlVuVecCopy(direction, difference);
-                RtlVuVecNormalise(direction, direction);
+                NuVec4Copy(&direction, &difference);
+                NuVec4NormaliseXYZ(direction, direction);
                 VuVec inner_offset;
                 VuVec inner_sum;
                 VuVec outer_offset;
                 VuVec outer_sum;
-                RtlVuVecScale(inner_offset, direction, light->inner_radius);
-                RtlVuVecAdd(inner_sum, position, inner_offset);
-                RtlVuVecCopy(inner_point, inner_sum);
-                RtlVuVecScale(outer_offset, direction, light->outer_radius);
-                RtlVuVecAdd(outer_sum, position, outer_offset);
-                RtlVuVecCopy(outer_point, outer_sum);
+                NuVecScaleInline(inner_offset.xyz, direction.xyz, light->inner_radius);
+                NuVecAddInline(inner_sum.xyz, position.xyz, inner_offset.xyz);
+                NuVec4Copy(&inner_point, &inner_sum);
+                NuVecScaleInline(outer_offset.xyz, direction.xyz, light->outer_radius);
+                NuVecAddInline(outer_sum.xyz, position.xyz, outer_offset.xyz);
+                NuVec4Copy(&outer_point, &outer_sum);
                 NuCameraTransformScreenClip(&screen_cursor.xyz, &intersection.xyz, 1, NULL);
                 NuCameraTransformScreenClip(&screen_inner.xyz, &inner_point.xyz, 1, NULL);
                 NuCameraTransformScreenClip(&screen_outer.xyz, &outer_point.xyz, 1, NULL);
@@ -1874,10 +1698,10 @@ void RTLHelper::Process(void *object, EdInputContext &input) {
                 screen_cursor.z = 0.0f;
                 VuVec to_inner;
                 VuVec to_outer;
-                RtlVuVecSub(to_inner, screen_cursor, screen_inner);
-                f32 inner_distance = RtlVuVecLengthSq(to_inner);
-                RtlVuVecSub(to_outer, screen_cursor, screen_outer);
-                f32 outer_distance = RtlVuVecLengthSq(to_outer);
+                NuVecSubInline(to_inner.xyz, screen_cursor.xyz, screen_inner.xyz);
+                f32 inner_distance = VuVecLengthSq(to_inner);
+                NuVecSubInline(to_outer.xyz, screen_cursor.xyz, screen_outer.xyz);
+                f32 outer_distance = VuVecLengthSq(to_outer);
                 f32 nearest_distance;
                 i32 nearest_mode;
                 if (inner_distance < outer_distance) {
@@ -1961,122 +1785,112 @@ void RTLHelper::PreLoadInitialisation(MemoryBuffer *, MemoryBuffer *) {
     curr_set = set;
 }
 
-void EdRefRTL::GetMemberData(void *object, i32 requested_type, void *data, i32) const {
-    RTL_LIGHT *light = static_cast<RTL_LIGHT *>(object);
+void RTLHelper::PostLoadInitialisation(MemoryBuffer *, MemoryBuffer *) {
+    curr_set = NULL;
+}
+
+void RTLHelper::PreSaveInitialisation() {
+    curr_set = set;
+}
+
+void RTLHelper::PostSaveInitialisation() {
+    curr_set = NULL;
+}
+
+inline EdRefFog::EdRefFog(char *type_name, char *member_name, i32 offset, i32 member_size, i32 member_attributes, EdControl *member_control)
+    : EdRef(type_name, member_name, offset, member_size, member_attributes, member_control, 0) {
+}
+
+void EdRefFog::GetMemberData(void *object, i32 requested_type, void *data, i32) const {
+    RTL_FOG_MIGRATION *fog = static_cast<RTL_FOG_MIGRATION *>(object);
     CheckType(requested_type);
     switch (member_offset) {
-        case EDREF_LIGHT_NAME:
-            sprintf(static_cast<char *>(data), "Light%d", light - curr_set->lights);
+        case EDREF_FOG_NAME:
+            sprintf(static_cast<char *>(data), "Fog%d", fog - curr_set->fog);
             break;
-        case EDREF_LIGHT_POS_ROT: {
-            NUMTX *matrix = static_cast<NUMTX *>(data);
-            RtlLightSetIdentity(matrix);
-            matrix->translation = light->position;
-            NuMtxAlignZ(matrix, &light->direction);
+        case EDREF_FOG_FOG_COLOUR: {
+            NUVEC *colour = static_cast<NUVEC *>(data);
+            u8 *bytes = fog->colour_bytes;
+            f32 channel;
+            channel = bytes[0];
+            colour->x = channel * (1.0f / 255.0f);
+            channel = bytes[1];
+            colour->y = channel * (1.0f / 255.0f);
+            channel = bytes[2];
+            colour->z = channel * (1.0f / 255.0f);
             break;
         }
-        case EDREF_LIGHT_TYPE:
-            *static_cast<i32 *>(data) = light->type;
+        case EDREF_FOG_FOG_ALPHA:
+            *static_cast<f32 *>(data) = fog->colour_bytes[3] * (1.0f / 128.0f);
             break;
-        case 0x80000005:
-            *static_cast<i32 *>(data) = light->disabled;
+        case EDREF_FOG_HAZE_COLOUR: {
+            NUVEC *colour = static_cast<NUVEC *>(data);
+            u8 *bytes = fog->low_quality_colour_bytes;
+            f32 channel;
+            channel = bytes[0];
+            colour->x = channel * (1.0f / 255.0f);
+            channel = bytes[1];
+            colour->y = channel * (1.0f / 255.0f);
+            channel = bytes[2];
+            colour->z = channel * (1.0f / 255.0f);
             break;
-        case EDREF_LIGHT_CAST_SHADOWS:
-            *static_cast<i32 *>(data) = light->cast_shadow;
+        }
+        case EDREF_FOG_HAZE_DENSITY:
+            *static_cast<f32 *>(data) = fog->low_quality_colour_bytes[3] * (1.0f / 128.0f);
             break;
-        case EDREF_LIGHT_SPECULAR:
-            *static_cast<i32 *>(data) = light->has_specular;
+        case EDREF_FOG_BLUR_DENSITY:
+            *static_cast<f32 *>(data) = fog->low_quality_density * (1.0f / 128.0f);
             break;
-        case EDREF_LIGHT_INNER:
-            *static_cast<f32 *>(data) = light->inner_radius;
+        case EDREF_FOG_DOF_F_STOP:
+            *static_cast<f32 *>(data) = fog->depth_of_field_fstop * 0.1f;
             break;
-        case EDREF_LIGHT_OUTER:
-            *static_cast<f32 *>(data) = light->outer_radius;
-            break;
-        case EDREF_LIGHT_ASSOCIATE_IDS:
-            *static_cast<i32 *>(data) = static_cast<u16>(light->association_mask);
-            break;
-        case EDREF_LIGHT_EXCLUDE_IDS:
-            *static_cast<i32 *>(data) = static_cast<u16>(light->exclusion_mask);
-            break;
-        case EDREF_LIGHT_USER_ID:
-            *static_cast<i32 *>(data) = light->user_id;
-            break;
-        case EDREF_LIGHT_GROUP_ID:
-            *static_cast<i32 *>(data) = light->group_id;
-            break;
-        case EDREF_LIGHT_MODIFIER_ID:
-            *static_cast<i32 *>(data) = light->modifier;
+        case EDREF_FOG_POSITION:
+            *static_cast<NUVEC *>(data) = fog->position;
             break;
     }
 }
 
-/* Registers the "Light" class: its name, LED file, type, colours, flicker
- * timing, transform, radii, id masks and flags. */
-void RTLHelper::Initialise() {
-    EdClass *object_class = theRegistry.RegisterClass("Light", this, EDCLASS_RENDER_ALL | EDREF_ATTR_NOT_IN_STATE);
-    object_class->AddType(new EdRefRTL("String", "Name", EDREF_LIGHT_NAME, 0x40, 0x10000002, new EdStringControl));
-    object_class->AddType(new EdRef("Short", "LEDFile", 0x80, 0, EDREF_ATTR_NOT_IN_FILE | EDREF_ATTR_LED_FILE, NULL, 0));
-    object_class->AddType(new EdRefRTL("Int", "Type", EDREF_LIGHT_TYPE, 0, 0, new EdEnumControl(rtl_helper_type_items)));
-    object_class->AddType(new EdRef("Colour3", "Hi Col", 0x24, 0, 0, new EdColourControl, 0));
-    object_class->AddType(new EdRef("Colour3", "Lo Col", 0x30, 0, 0, new EdColourControl, 0));
-    object_class->AddType(new EdRef("Float", "Multiplier", 0x6c, 0, 0, new EdFloatControl(0.1f, 127.0f), 0));
-    object_class->AddType(new EdRef("Float", "High Time", 0x44, 0, 0, new EdFloatControl, 0));
-    object_class->AddType(new EdRef("Float", "High Rand", 0x48, 0, 0, new EdFloatControl, 0));
-    object_class->AddType(new EdRef("Float", "Low Time", 0x4c, 0, 0, new EdFloatControl, 0));
-    object_class->AddType(new EdRef("Float", "Low Rand", 0x50, 0, 0, new EdFloatControl, 0));
-    object_class->AddType(new EdRefRTL("VuMtx", "Pos/Rot", EDREF_LIGHT_POS_ROT, 0, 0x18, new EdMatrixControl));
-    object_class->AddType(new EdRefRTL("Float", "Inner", EDREF_LIGHT_INNER, 0, 0, new EdFloatControl));
-    object_class->AddType(new EdRefRTL("Float", "Outer", EDREF_LIGHT_OUTER, 0, 0, new EdFloatControl));
-    object_class->AddType(
-        new EdRefRTL("Int", "Associate IDs", EDREF_LIGHT_ASSOCIATE_IDS, 0, 0, new EdBitControl(0xffff, EdEnumControl::YesNoItems)));
-    object_class->AddType(
-        new EdRefRTL("Int", "Exclude IDs", EDREF_LIGHT_EXCLUDE_IDS, 0, 0, new EdBitControl(0xffff, EdEnumControl::YesNoItems)));
-    object_class->AddType(new EdRefRTL("Int", "User ID", EDREF_LIGHT_USER_ID, 0, 0, new EdIntControl(0, 16)));
-    object_class->AddType(new EdRefRTL("Int", "Group ID", EDREF_LIGHT_GROUP_ID, 0, 0, new EdIntControl(0, 255)));
-    object_class->AddType(new EdRefRTL("Int", "Modifier Id", EDREF_LIGHT_MODIFIER_ID, 0, 0, new EdIntControl(0, 32)));
-    object_class->AddType(
-        new EdRefRTL("Int", "Cast Shadows", EDREF_LIGHT_CAST_SHADOWS, 0, 0, new EdEnumControl(EdEnumControl::YesNoItems)));
-    object_class->AddType(new EdRefRTL("Int", "Specular", EDREF_LIGHT_SPECULAR, 0, 0, new EdEnumControl(EdEnumControl::YesNoItems)));
+void EdRefFog::SetMemberData(void *object, i32 requested_type, void *data, i32, i16 *) const {
+    RTL_FOG_MIGRATION *fog = static_cast<RTL_FOG_MIGRATION *>(object);
+    CheckType(requested_type);
+    switch (member_offset) {
+        case EDREF_FOG_FOG_COLOUR: {
+            NUVEC *colour = static_cast<NUVEC *>(data);
+            fog->colour = (fog->colour & 0xff000000) |
+                          (((static_cast<u32>(colour->z * 255.0f) & 0xff) << 8 | (static_cast<u32>(colour->y * 255.0f) & 0xff)) << 8) |
+                          (static_cast<u32>(colour->x * 255.0f) & 0xff);
+            break;
+        }
+        case EDREF_FOG_FOG_ALPHA:
+            fog->colour_bytes[3] = 0;
+            fog->colour |= static_cast<u32>(*static_cast<f32 *>(data) * 128.0f) << 24;
+            break;
+        case EDREF_FOG_HAZE_COLOUR: {
+            NUVEC *colour = static_cast<NUVEC *>(data);
+            fog->low_quality_colour =
+                (fog->low_quality_colour & 0xff000000) |
+                (((static_cast<u32>(colour->z * 255.0f) & 0xff) << 8 | (static_cast<u32>(colour->y * 255.0f) & 0xff)) << 8) |
+                (static_cast<u32>(colour->x * 255.0f) & 0xff);
+
+            break;
+        }
+        case EDREF_FOG_HAZE_DENSITY:
+            fog->low_quality_colour_bytes[3] = 0;
+            fog->low_quality_colour |= static_cast<u32>(*static_cast<f32 *>(data) * 128.0f) << 24;
+            break;
+        case EDREF_FOG_BLUR_DENSITY:
+            fog->low_quality_density = static_cast<i32>(*static_cast<f32 *>(data) * 128.0f);
+            break;
+        case EDREF_FOG_DOF_F_STOP:
+            fog->depth_of_field_fstop = static_cast<u8>(*static_cast<f32 *>(data) * 10.0f);
+            break;
+        case EDREF_FOG_POSITION:
+            fog->position = *static_cast<NUVEC *>(data);
+            break;
+    }
 }
 
-/* A new light: the first free slot of the current set with the editor's
- * default radii, colours and direction, tagged with the current LED file. */
-void *RTLHelper::CreateObject(void *, i32, i32) {
-    RTL_LIGHT *light = rtlAlloc();
-    if (light != NULL) {
-        rtl_locked = NULL;
-        light->position = APIObjectZeroMomentumPC;
-        light->inner_radius = min_r;
-        light->outer_radius = def_fr;
-        light->colour.x = 1.0f;
-        light->colour.y = 1.0f;
-        light->colour.z = 1.0f;
-        light->secondary_colour.x = 0.5f;
-        light->secondary_colour.y = 0.5f;
-        light->secondary_colour.z = 0.5f;
-        light->type = RTL_LIGHT_POINT;
-        light->flags &= static_cast<u8>(~RTL_LIGHT_FLAG_DISABLED);
-        light->association_mask = 0;
-        light->exclusion_mask = 0;
-        light->parameters[0] = 0.1f;
-        light->parameters[1] = 0.1f;
-        light->parameters[2] = 0.1f;
-        light->parameters[3] = 0.1f;
-        light->phase_timer = 0.0f;
-        light->pitch = 0;
-        light->yaw = 0;
-        light->direction = RtlUnitDirectionZPc;
-        light->blend_period = 0.0f;
-        NuVecRotateX(&light->direction, &light->direction, light->pitch);
-        NuVecRotateY(&light->direction, &light->direction, light->yaw);
-        light->next_index = -1;
-        light->previous_index = -1;
-        light->modifier = 0;
-        light->chain_lights = curr_set->lights;
-        light->led_file = Placeable::CurrentLedFile;
-    }
-    return light;
+void FogHelper::Flush() {
 }
 
 i32 FogHelper::GetNumObjects() {
@@ -2517,11 +2331,11 @@ extern "C" {
         NuFileLoadBuffer(path, buffer->void_ptr, buffer_end.addr - buffer->addr);
         switch (set->header) {
             case 1:
-                rtlSwapSetEndianess(path);
+                NuError("%s", path);
                 break;
             case 2:
                 set->legacy_fog[0].radius = 10.0f;
-                NuVecClear(&set->legacy_fog[0].position);
+                NuVecZero(&set->legacy_fog[0].position);
                 set->legacy_fog[0].type = 1;
                 for (i = 1; i < 32; ++i) {
                     set->legacy_fog[i].type = 0;
@@ -2666,14 +2480,14 @@ extern "C" {
     }
 
     void rtlSetLights(RTL_DATA *data) {
-        RtlDirectionState(&data->direction[0], &data->intensity_vectors[0], &data->direction[1], &data->intensity_vectors[1],
-                          &data->direction[2], &data->intensity_vectors[2]);
-        RtlAmbientState(&data->ambient);
+        NuSetDirectionalLights(&data->direction[0], &data->intensity_vectors[0], &data->direction[1], &data->intensity_vectors[1],
+                               &data->direction[2], &data->intensity_vectors[2]);
+        NuSetAmbientLight(&data->ambient);
     }
 
     void rtlSetSpecularLight(RTL_DATA *data) {
         if (data->specular_value > 0.0f) {
-            RtlSpecularState(&data->specular_direction, NULL);
+            NuSetSpecularLight(&data->specular_direction, NULL);
         }
     }
 
@@ -2743,7 +2557,7 @@ extern "C" {
             NuVecScale(&lighting_data->intensity_vectors[1], &lighting_data->intensity_vectors[1], scale);
             NuVecScale(&lighting_data->intensity_vectors[2], &lighting_data->intensity_vectors[2], scale);
         }
-        NuVecClear(&lighting_data->ambient);
+        NuVecZero(&lighting_data->ambient);
         for (slot = 0; slot < 3; ++slot) {
             if (lighting_data->ambient_lights[slot] != NULL) {
                 strength = ApplyAntilights(lighting_data->ambient_lights[slot], lighting_data,
@@ -3085,7 +2899,7 @@ extern "C" {
         if (light->chain_lights != NULL && light->next_index != -1) {
             light->colour = zero;
             light->secondary_colour = zero;
-            NuVecClear(&light->direction);
+            NuVecZero(&light->direction);
             source = &light->chain_lights[light->next_index];
             for (;;) {
                 f32 scale = modifiers[source->modifier];
@@ -3295,7 +3109,7 @@ extern "C" {
         buffer->addr = (buffer->addr + 3) & ~3;
         buffer->addr += maxundo * sizeof(NUVEC);
         if (buffer->addr > end.addr) {
-            RtlUiCreateFailed();
+            NuError(__FUNCTION__);
         }
     }
 
@@ -3308,6 +3122,7 @@ extern "C" {
                 }
             }
         }
+        NuWarning(__FUNCTION__);
         return NULL;
     }
 
@@ -4665,7 +4480,7 @@ extern "C" {
             previous_yaw = (i16)(peay);
             previous_pitch = (i16)(peax);
             edcamGetPosAng(&burn_editor_position, &peax, &peay);
-            distance = RtlFabs(edcamGetDist());
+            distance = NuFabs(edcamGetDist());
             move_scale = 1.0f > camscale_factor * distance ? 1.0f : camscale_factor * distance;
 
             if (menu_cancelled && pad->digital_buttons) {
@@ -4924,7 +4739,7 @@ extern "C" {
         } else {
             edcamMoveEx(pad, delta_time);
             edcamGetPosAng(&burn_editor_position, &peax, &peay);
-            distance = RtlFabs(edcamGetDist());
+            distance = NuFabs(edcamGetDist());
             camera_step = 1.0f > camscale_factor * distance ? 1.0f : camscale_factor * distance;
 
             if (menu_cancelled && pad->digital_buttons) {
@@ -5153,8 +4968,8 @@ extern "C" {
                 matrix_copy = *transform;
                 transform = &matrix_copy;
             }
-            RtlVecMtxTransform(&first, &first, transform);
-            RtlVecMtxTransform(&second, &second, transform);
+            NuVecMtxTransformInline(&first, &first, transform);
+            NuVecMtxTransformInline(&second, &second, transform);
         }
         NuRndrLine3dDbg(first.x, first.y, first.z, second.x, second.y, second.z, vertices[0].colour);
     }
@@ -5571,15 +5386,6 @@ extern "C" {
         rtltimer1 += (u16)(i32)(rtltimer1adv * frame_time);
         NuTimeBarSlotReset(0, 6);
     }
-}
-
-static void RtlHelperSetIdentity(NUMTX *matrix) {
-    RtlHelperCopyMtx(matrix, &ANI3_EVAL_IDENTITY_MATRIX);
-}
-
-/* The light editor reference's own copy of the identity helper. */
-static void RtlLightSetIdentity(NUMTX *matrix) {
-    RtlHelperCopyMtx(matrix, &ANI3_EVAL_IDENTITY_MATRIX);
 }
 
 extern "C" {

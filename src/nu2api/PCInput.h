@@ -520,15 +520,6 @@ struct PC_INPUT_RUNTIME {          // size 0x68b4
     void ServicePendingCapture();
     void AdvanceCaptureRecords();
 
-    void EndFrame() {
-        ServicePendingCapture();
-        AdvanceCaptureRecords();
-        read_mask = 0;
-        keyboard_polled = 0;
-        mouse_polled = 0;
-        capture_available = 0;
-    }
-
     i32 ReadSample(i32 port, u8 *, u8 *, u8 *, u8 *, u8 *, u8 *, u8 *, u8 *, u32 *, u8 *, i32 *);
     i32 SampleDevice(i32 port, PC_INPUT_RAW_SAMPLE *sample);
     i32 UpdateMouse();
@@ -599,7 +590,6 @@ struct PC_INPUT_RUNTIME {          // size 0x68b4
 // Add public declarations in C++ context (PC_INPUT_CONFIG type is C++ only).
 typedef i32 (*PC_INPUT_COMMAND_FILTER)(i32, i32);
 extern "C" i32 dat_00824fb8;
-extern "C" u8 PcInput_MappingIsGood(i32 port, i32 player_index);
 extern "C" void PcInputCopyBindings(i32 port, i32 to_auxiliary, i32 bank);
 extern "C" void PcInputResetMouseMotion();
 extern "C" char *PcInputDeviceName(i32 port);
@@ -703,7 +693,6 @@ extern "C" {
     extern volatile u8 PcKeyQueueModifiers[256];
     extern volatile u8 PcPressedScanCodes[256];
 
-    void InitPadDescriptors(const u16 *, const u16 *, const u16 *, const u16 *, const i8 *);
     extern i8 PcInputActionOrder[20];
 #ifdef __cplusplus
 }
