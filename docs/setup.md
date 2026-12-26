@@ -11,7 +11,7 @@ sudo apt-get update
 sudo apt-get install --no-install-recommends \
     ca-certificates git make python3 clang-format-18 clang-tidy-18 llvm-18 7zip
 python3 -m pip install capstone==5.0.9   # match, per-function tools, tests
-python3 -m pip install libclang==18.1.1  # the scans of make check-core
+python3 -m pip install libclang==18.1.1  # the scans of make check-core, permute2
 sudo apt-get install --no-install-recommends gdb  # tools/decomp.py c2trace only
 make setup                              # pinned compilers, wibo, runtime update, PDB helpers, DirectX SDK libraries, objdiff-cli
 make check
@@ -45,8 +45,8 @@ each by default (`SAGA_CLANG_JOBS` or `--jobs` changes it).
 
 ## Original executable
 
-Put your own `LEGOStarWarsSaga.exe` at `res/orig/LEGOStarWarsSaga.exe` (`res/` is
-ignored by Git and yours to create; a symlink works); the tools read it from there (`config/project.json`). The supported
+Put your own `LEGOStarWarsSaga.exe` at `res/orig/LEGOStarWarsSaga.exe` (a symlink works;
+[res/README.md](../res/README.md) lists all game files and their hashes); the tools read it from there (`config/project.json`). The supported
 file is 5,111,808 bytes with SHA-256
 `239f6c09b73e5764ced7469f158b621ff34c9984b5b0a850fe77248add259113`.
 Never commit original game files, assets, compiler binaries, SDK files or

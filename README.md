@@ -41,7 +41,7 @@ and is adapted to the PC build.
 make setup                                   # pinned compilers, SDK libraries and objdiff (no game files needed)
 make                                         # build the matching executable
 mkdir -p res/orig
-cp /path/to/LEGOStarWarsSaga.exe res/orig/   # your copy of the original executable, for comparing
+cp /path/to/LEGOStarWarsSaga.exe res/orig/   # your copy of the original executable (res/README.md)
 make diff FUNC=NuRand                        # compare one function
 make proof                                   # build, comparison, scans and tests in one verdict
 ```
@@ -55,9 +55,9 @@ game behavior; build-kind differences are strictly diagnostics only. See
 
 ## Contributing
 
-Work on a branch and open a pull request. Read the [source rules](docs/source-rules.md) before your first change
-and the [workflow](docs/workflow.md) for how a change is proven; CI runs the [checks](docs/ci-checks.md).
-All pages are listed in [docs/README.md](docs/README.md). AI agents start at [AGENTS.md](AGENTS.md).
+Read the [rules for a contribution](docs/workflow.md#rules-for-a-contribution) and the
+[source rules](docs/source-rules.md) before your first change. They also apply to AI agents.
+All other pages are listed in [docs/README.md](docs/README.md).
 
 ## License
 

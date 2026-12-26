@@ -8,7 +8,7 @@ description: "How to make a saga-pc function match the original: find why its co
 The goal is source that plausibly is the original and that VC8 compiles to identical code. A match reached
 any other way has no value here, so an honest "not exact, and here is why" is a good result.
 
-[AGENTS.md](../../../AGENTS.md) (commits, proof, clutter) and
+[docs/workflow.md](../../../docs/workflow.md#rules-for-a-contribution) (commits, proof, clutter) and
 [docs/source-rules.md](../../../docs/source-rules.md) (allowed and banned source) apply throughout. Read both
 first if they are not in your context. Run every command from the repository root.
 
@@ -55,7 +55,7 @@ The compiler pages are in `tools/decomp-tools/notes/` and are long. Search them,
 [idioms.md](https://github.com/opensagadev/decomp-tools/blob/main/notes/idioms.md), for the symptom and read that section;
 [their README.md](https://github.com/opensagadev/decomp-tools/blob/main/notes/README.md) maps each diff class to its section.
 
-Do not search over random source variants. That finds spellings that steer the compiler, not the original.
+Never run `permute2.py`, `idiomfix.py` or your own search over source variants. They find spellings that steer the compiler, not the original.
 
 ## Work fast without false readings
 
@@ -77,5 +77,5 @@ A rule that will help on other functions goes into [idioms.md](https://github.co
 of its symptom, with the function it was measured on. Those pages are in
 [decomp-tools](https://github.com/opensagadev/decomp-tools): change them there in a pull request.
 
-Then prove and commit as [AGENTS.md](../../../AGENTS.md) says. Report the functions gained and lost by name, and
+Then prove and commit as [docs/workflow.md](../../../docs/workflow.md#rules-for-a-contribution) says. Report the functions gained and lost by name, and
 anything skipped or failed.

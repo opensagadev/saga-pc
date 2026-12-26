@@ -3,6 +3,7 @@
 
     python3 tools/matching/fingerprint.py ResetPlayer DrawPanel   # C name, linker name or 0xVA
     python3 tools/matching/fingerprint.py --summary               # functions and bytes per group
+    python3 tools/matching/fingerprint.py --next --group A -n 5   # the largest functions that differ
 
 The objdiff percent can fall when one of several defects is fixed, because registers shift. These
 facts do not shift, so they say better what is still wrong:
@@ -286,12 +287,31 @@ def summary(rows):
     return result
 
 
+def queue(rows, group=None, min_size=0):
+    """The differing functions by size, largest first."""
+    found = [row for row in rows if row.get("status") == "different" and "structure" in row
+             and (group is None or row["structure"]["group"] == group)
+             and (row["target_size"] or 0) >= min_size]
+    return sorted(found, key=lambda row: (-(row["target_size"] or 0), row["address"]))
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("functions", nargs="*", help="C name, linker name or original VA (0x...)")
     parser.add_argument("--summary", action="store_true", help="functions and bytes per group in matching.json")
+    parser.add_argument("--next", action="store_true", help="the largest functions that differ in matching.json")
+    parser.add_argument("--group", choices=list(GROUPS), help="with --next: only this group")
+    parser.add_argument("--min-size", type=int, default=0, help="with --next: at least this many retail bytes")
+    parser.add_argument("-n", type=int, default=10, dest="count", help="with --next: how many (default 10)")
     parser.add_argument("--report", type=Path, default=ROOT / "matching.json")
     args = parser.parse_args(argv)
+    if args.next:
+        for row in queue(json.loads(args.report.read_text())["functions"], args.group, args.min_size)[:args.count]:
+            percent = row.get("objdiff_percent")
+            print(f"{row['address']} {row['name']} size {row['target_size']} group {row['structure']['group']} "
+                  f"distance {row['structure']['distance']}"
+                  + (f" objdiff {percent:.2f}%" if percent is not None else ""))
+        return 0
     if args.summary:
         rows = json.loads(args.report.read_text())["functions"]
         counts = summary(rows)
@@ -302,7 +322,7 @@ def main(argv=None):
             print(f"{group} {counts[group][0]:6} functions {counts[group][1]:9} bytes")
         print(f"  {sum(c for c, _ in counts.values()):6} functions {sum(b for _, b in counts.values()):9} bytes")
     if not args.functions and not args.summary:
-        parser.error("name a function or pass --summary")
+        parser.error("name a function or pass --summary or --next")
     from tools.lib import load_symbols
     name = namer(load_symbols()) if args.functions else None
     for function in args.functions:

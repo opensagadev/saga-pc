@@ -5,7 +5,9 @@ their options in their opening docstring and with `--help`; `linkorder.py`, `pru
 `debug_identity.py` and the libraries have no `--help`. Tests are in `tools/tests/` (`make test`); not every tool has one.
 
 Tools that need the retail executable read `res/orig/LEGOStarWarsSaga.exe`
-([setup.md](setup.md#original-executable)).
+([setup.md](setup.md#original-executable)). Tools marked *reference* need the maintainers' private material in
+`build/reference/` ([reference-symbols.md](mapping/reference-symbols.md)); outside contributors cannot run them
+fully.
 
 ## tools/: build, checks and the matching pipeline
 
@@ -47,7 +49,7 @@ Change a shared tool or a compiler note there, then commit the new version here.
 - `c2trace registers|slots|operands FUNCTION`: the compiler's own register, stack slot and operand order decisions
   for one function of our build; needs gdb.
 
-`report/matching_diff.py` is the
+`mutate.py` and `rewrite.py` there are libraries of `permute2.py` and `idiomfix.py`. `report/matching_diff.py` is the
 Markdown report of the changes between two `matching.json` files, which CI posts on pull requests. `source/` there
 also has the caches: `lintcache.py` (passes of `make lint`) and `unitcache.py` (the libclang scans, in
 `SAGA_CACHE_DIR`, default `build/cache`).
@@ -78,17 +80,35 @@ They run the same way, `python3 tools/decomp.py SCAN`. What they allow in this r
 
 ## tools/matching/: per-function matching aids
 
-How to read a difference is in [the compiler notes](compiler/README.md). Neither changes `src/`.
+How to read a difference is in [the compiler notes](compiler/README.md). None of these changes `src/` unless
+stated.
 
+- `permute2.py`: random search over source mutations of one function; writes patches to `build/permute2/` for review. Not for agents.
+- `reduced.py`: a library of `permute2.py`.
+- `idiomfix.py`: applies one idiom's rewrite to every tagged function and keeps improvements. Changes `src/`. Not for agents.
+- `callset.py`: functions that call a different set of functions than retail.
 - `fingerprint.py`: what registers and order cannot change (calls, branches, accesses, frame); groups A to D.
+  `--next` lists the largest functions that differ.
+- `refscan.py`: functions whose retail and rebuilt code read different data, constants or strings.
+- `loopform.py`: functions whose counted loops end in a different form on the two sides; needs a current link.
+- `altbuild.py`: compiles one unit with other compiler flags and compares each function.
 - `unitscore.py`: scores the functions of a few objects before and after a move, in seconds.
 
-## tools/mapping/: symbol map and layout
+## tools/mapping/: symbol map, layout and porting
 
+`--android` points at a checkout of the [Android decompilation](https://github.com/opensagadev/saga).
+
+- `codemap.py`: names or bounds unmapped functions with one evidence class per row; `sibling` class is *reference*.
 - `libmatch.py`: identifies statically linked runtime and DirectX SDK functions; rerun after mapping changes.
-- `layoutscan.py`: derives the original compiland layout of `.text` ([units.md](codebase/units.md)). To regenerate the
-  table it needs the maintainers' private symbol dump of a sibling game in `build/reference/`.
+- `datasizes.py`: fills blank data sizes in the map from the compiled declarations; `--write`.
+- `layoutscan.py`: derives the original compiland layout of `.text` ([units.md](codebase/units.md)). *Reference*.
 - `langscan.py`: language (C or C++) of each compiland from the Rich header and common symbols.
+- `refsyms.py`: compares our functions and structs with a sibling game's symbol dump. *Reference*.
+- `sibling.py`: shows a function as the sibling build compiled it, next to retail and ours. *Reference*.
+- `sibscan.py`: ranks non-exact functions by differences the sibling build suggests. *Reference*.
+- `port.py`: drafts a PC port of an Android function; `--insert` places it in `src/`.
+- `globals.py`: declares, maps and defines the globals a ported unit uses (writes `src/globals.h` and the unit).
+- `typexfer.py`: parsing helpers for `port.py` and `globals.py`; its command line stops with a message.
 
 ## tools/imports/
 

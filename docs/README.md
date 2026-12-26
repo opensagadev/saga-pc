@@ -1,7 +1,7 @@
 # Documentation
 
-[The README](../README.md) is the entry point; AI agents also follow
-[AGENTS.md](../AGENTS.md) and, for matching,
+[The README](../README.md) is the entry point. The rules for a contribution, by people and AI agents alike, are in
+[workflow.md](workflow.md#rules-for-a-contribution); for matching there is also
 [the matching skill](../.claude/skills/saga-pc-decomp/SKILL.md). [source-rules.md](source-rules.md) owns the
 rules for how source is written.
 
@@ -51,3 +51,5 @@ Read these before matching work. They are shared with other games built with the
 - [mapping/status.md](mapping/status.md): what the README numbers count, and how the uncovered bytes are
   classified.
 - [mapping/symbols.md](mapping/symbols.md): the format and naming rules of `config/symbols.csv`.
+- [mapping/reference-symbols.md](mapping/reference-symbols.md): the private sibling references in
+  `build/reference/` and the tools that read them.

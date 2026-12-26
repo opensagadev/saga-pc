@@ -1,6 +1,7 @@
 build/
 /lib/
-/res/
+/res/*
+!/res/README.md
 __pycache__/
 *.pyc
 *.obj

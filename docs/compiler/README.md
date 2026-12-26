@@ -5,12 +5,23 @@ How Visual C++ 2005 chooses registers, order, stack slots and blocks, and the me
 
 ## Working method: additions
 
+`python3 tools/matching/callset.py <function>` shows calls that only one side makes: a helper
+inlined on one side ([Inlining](https://github.com/opensagadev/decomp-tools/blob/main/notes/inlining.md#inlining)), a callee in another unit ([Registers that survive a call, and the empty hooks](https://github.com/opensagadev/decomp-tools/blob/main/notes/calls-and-hooks.md), I33, I67), a stub.
+`python3 tools/matching/refscan.py <unit>` shows data, literals and conversion constants that
+only one side reads (I64).
+
 If the natural spellings of a spot do not match, try a local: a parameter copied to a local, a
 field or pointer read into a local just before its use, or a second pointer to the same global.
 What is allowed and what is banned is in [the source rules](../source-rules.md).
 
-After a header change, a unit move or a removed `noinline` mark, run a full match and compare per-function percent
-(`tools/matching/unitscore.py`), not only the exact count.
+Agents do not run the two search tools below.
+`python3 tools/matching/permute2.py <function>` tries random rewrites
+(`mutate.py` of the shared tools) and writes a patch to `build/permute2/` for review. Nearly all its exact
+finds rely on a temporary local (the x87 key of [x87 code](https://github.com/opensagadev/decomp-tools/blob/main/notes/x87.md)): give it a real name and keep the
+smallest form. A find that needs an `--unnatural` probe uses a banned form
+([source rules](../source-rules.md)) and is not applied. `tools/matching/idiomfix.py` applies one idiom's
+rewrite to every tagged function. After a header change, a unit move or a removed `noinline` mark, run
+a full match and compare per-function percent (`tools/matching/unitscore.py`), not only the exact count.
 
 Pitfalls that look like code differences: a wrong size in `config/symbols.csv`; a call to the wrong one
 of two byte-identical helper copies (retail has one matrix copy per unit, for example); a second

@@ -108,5 +108,20 @@ class FingerprintTests(unittest.TestCase):
         self.assertEqual(fingerprint.summary(rows), {"A": [2, 15], "B": [0, 0], "C": [0, 0], "D": [0, 0]})
 
 
+def row(address, name, status="different", size=100, group="A"):
+    found = {"address": address, "name": name, "status": status, "target_size": size}
+    if status == "different":
+        found.update({"structure": {"group": group, "distance": 1}, "objdiff_percent": 90.0})
+    return found
+
+
+class QueueTests(unittest.TestCase):
+    def test_the_largest_differing_functions_of_a_group_come_first(self):
+        rows = [row("0x1", "Small", size=50), row("0x2", "Big", size=500),
+                row("0x3", "OtherGroup", size=800, group="B"), row("0x4", "Exact", "exact", size=1000)]
+        self.assertEqual([r["name"] for r in fingerprint.queue(rows, "A")], ["Big", "Small"])
+        self.assertEqual([r["name"] for r in fingerprint.queue(rows, min_size=100)], ["OtherGroup", "Big"])
+
+
 if __name__ == "__main__":
     unittest.main()

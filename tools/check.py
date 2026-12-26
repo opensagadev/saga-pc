@@ -462,7 +462,7 @@ def prepare_editor():
             alias = mirror / name / spelling
             alias.parent.mkdir(parents=True, exist_ok=True)
             alias.symlink_to(os.path.relpath(original, alias.parent))
-    # Both editor extensions use the physical aliases: IntelliSense does not
+    # Editors use the physical aliases: VS Code's IntelliSense does not
     # support Clang's VFS, and clang-tidy needs --vfsoverlay as a tool argument,
     # which the standalone extension cannot obtain from a compilation database.
     replacements = {str(directory): str(mirror / name)
@@ -685,7 +685,7 @@ def main():
     mode.add_argument("--format", action="store_true", help="Check C/C++ source and header formatting")
     mode.add_argument("--format-fix", action="store_true", help="Format src/ in place (make format)")
     mode.add_argument("--tidy", action="store_true", help="Analyze C/C++ using the original Windows x86 SDK")
-    mode.add_argument("--editor", action="store_true", help="Prepare VS Code headers and clang-tidy compilation database")
+    mode.add_argument("--editor", action="store_true", help="Prepare SDK headers and compile_commands.json for an editor in build/editor/")
     parser.add_argument("--jobs", type=int, default=None, help="Parallel clang-tidy workers (default 4, SAGA_CLANG_JOBS)")
     parser.add_argument("--matching-only", action="store_true",
                         help="With --tidy: skip the second analysis of game units with SAGA_DEBUG")
@@ -729,7 +729,8 @@ def main():
     forbidden = {".exe", ".dll", ".obj", ".o", ".pdb", ".lib", ".zip", ".7z", ".dat", ".obb", ".apk"}
     for name in filter(None, files):
         path = Path(name)
-        if path.parts[0] in {"build", "lib", "res"} or path.suffix.lower() in forbidden:
+        if (path.parts[0] in {"build", "lib"} or path.suffix.lower() in forbidden
+                or (path.parts[0] == "res" and name != "res/README.md")):
             raise ValueError(f"Generated/proprietary input would enter Git: {name}")
         full = ROOT / path
         if full.is_file():
