@@ -70,10 +70,6 @@ def differing(address, name, distance, percent, hints=()):
             "structure": {"group": "A", "distance": distance}, "hints": list(hints)}
 
 
-def open_csv(*rows):
-    return "address,name,tried,lead\n" + "".join(f"{a},{n},{t},{l}\n" for a, n, t, l in rows)
-
-
 class StructureVerdictTests(unittest.TestCase):
     def verdict(self, before, after):
         with contextlib.redirect_stdout(io.StringIO()) as out:
@@ -105,64 +101,18 @@ class StructureVerdictTests(unittest.TestCase):
         self.assertIn("structure 0 closer, 0 worse", text)
 
 
-class RecordVerdictTests(unittest.TestCase):
-    def verdict(self, before, after, head, now):
-        with contextlib.redirect_stdout(io.StringIO()) as out:
-            return proof.record_verdict(before, after, proof.parse_open(head), proof.parse_open(now)), out.getvalue()
-
-    def test_a_changed_function_needs_new_text(self):
-        before = {"functions": [differing("0x1", "F", 3, 90.0), differing("0x2", "G", 1, 50.0)]}
-        after = {"functions": [differing("0x1", "F", 3, 91.0), differing("0x2", "G", 1, 50.0)]}
-        head = open_csv(("0x1", "F", "", ""), ("0x2", "G", "", ""))
-        (missing, text), out = self.verdict(before, after, head, head)
-        self.assertEqual(missing, 1)
-        self.assertEqual(text, "1 changed, 1 without record")
-        self.assertIn("record missing: F 0x1 changed; update config/functions-open.csv", out)
-        now = open_csv(("0x1", "F", "swapped the loads: 90.0 -> 91.0%", ""), ("0x2", "G", "", ""))
-        (missing, _), out = self.verdict(before, after, head, now)
-        self.assertEqual((missing, out), (0, ""))
-
-    def test_a_small_percent_drift_with_the_same_structure_needs_no_text(self):
-        before = {"functions": [differing("0x1", "F", 3, 90.0)]}
-        after = {"functions": [differing("0x1", "F", 3, 90.04)]}
-        head = open_csv(("0x1", "F", "", ""))
-        (missing, text), _ = self.verdict(before, after, head, head)
-        self.assertEqual((missing, text), (0, "0 changed, 0 without record"))
-
-    def test_structure_counts_as_a_change_and_hints_alone_do_not(self):
-        before = {"functions": [differing("0x1", "F", 3, 90.0, ["a"]), differing("0x2", "G", 3, 90.0)]}
-        after = {"functions": [differing("0x1", "F", 3, 90.0, ["b"]), differing("0x2", "G", 2, 90.0)]}
-        (missing, _), _ = self.verdict(before, after, "", open_csv(("0x1", "F", "", ""), ("0x2", "G", "", "")))
-        self.assertEqual(missing, 1)
-
-    def test_many_changes_at_once_need_no_record(self):
-        count = proof.RECORD_LIMIT + 1
-        before = {"functions": [differing(f"0x{i:x}", f"F{i}", 3, 90.0) for i in range(count)]}
-        after = {"functions": [differing(f"0x{i:x}", f"F{i}", 3, 91.0) for i in range(count)]}
-        (missing, text), out = self.verdict(before, after, "", "")
-        self.assertEqual(missing, 0)
-        self.assertIn(f"record: {count} differing functions changed at once", out)
-        (missing, _), _ = self.verdict({"functions": before["functions"][:-1]},
-                                       {"functions": after["functions"][:-1]}, "", "")
-        self.assertEqual(missing, proof.RECORD_LIMIT)
-
-
 class ProofVerdictTests(unittest.TestCase):
     """main() with the build and the checks stubbed: the verdict decides the exit code."""
 
-    def run_main(self, *flags, before=None, after=None, head_open="", open_now=None):
+    def run_main(self, *flags, before=None, after=None):
         before = before or report([("0x1", "Fragile"), ("0x2", "Solid")])
         after = after or report([("0x2", "Solid")])
 
         def git(command, **kwargs):
-            shown = head_open if command[-1] == "HEAD:config/functions-open.csv" else json.dumps(before)
-            return mock.Mock(stdout=shown, returncode=0)
+            return mock.Mock(stdout=json.dumps(before), returncode=0)
         with tempfile.TemporaryDirectory() as temp:
             matching = Path(temp) / "matching.json"
             matching.write_text(json.dumps(after))
-            if open_now is not None:
-                (Path(temp) / "config").mkdir()
-                (Path(temp) / "config/functions-open.csv").write_text(open_now)
             with mock.patch.object(proof, "ROOT", Path(temp)), \
                     mock.patch.object(proof, "fragile_names", return_value={"Fragile"}), \
                     mock.patch.object(proof, "run", return_value=0), \
@@ -192,11 +142,9 @@ class ProofVerdictTests(unittest.TestCase):
         self.assertIn("1 fragile lost, allowed", out)
 
     def structure(self, *flags):
-        """F's distance rose from 2 to 4; its row has new text."""
+        """F's distance rose from 2 to 4."""
         return self.run_main(*flags, before={"functions": [differing("0x1", "F", 2, 95.0)], "data": []},
-                             after={"functions": [differing("0x1", "F", 4, 97.0)], "data": []},
-                             head_open=open_csv(("0x1", "F", "", "")),
-                             open_now=open_csv(("0x1", "F", "inlined the helper: distance 2 -> 4", "")))
+                             after={"functions": [differing("0x1", "F", 4, 97.0)], "data": []})
 
     def test_rising_distance_fails_without_the_flag(self):
         code, out, recorded = self.structure()
@@ -211,27 +159,6 @@ class ProofVerdictTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertTrue(recorded)
         self.assertIn("1 worse; objdiff percent 1 up, 0 down, allowed", out)
-        self.assertIn("proof: PASS", out)
-
-    def record(self, *flags, now="tried nothing new"):
-        """F's percent fell and its distance with it; config/functions-open.csv has `now` as its tried text."""
-        return self.run_main(*flags, before={"functions": [differing("0x1", "F", 4, 95.0)], "data": []},
-                             after={"functions": [differing("0x1", "F", 3, 90.0)], "data": []},
-                             head_open=open_csv(("0x1", "F", "tried nothing new", "")),
-                             open_now=open_csv(("0x1", "F", now, "")))
-
-    def test_a_changed_row_without_new_text_fails_also_with_the_flags(self):
-        for flags in ((), ("--allow-structure", "--allow-fragile")):
-            code, out, recorded = self.record(*flags)
-            self.assertEqual(code, 1)
-            self.assertFalse(recorded)
-            self.assertIn("record missing: F 0x1 changed; update config/functions-open.csv", out)
-            self.assertIn("proof: FAIL", out)
-
-    def test_a_falling_percent_with_new_text_passes(self):
-        code, out, recorded = self.record(now="tried nothing new; split the loop: distance 4 -> 3, 95 -> 90%")
-        self.assertEqual(code, 0)
-        self.assertIn("structure 1 closer, 0 worse; objdiff percent 0 up, 1 down", out)
         self.assertIn("proof: PASS", out)
 
 

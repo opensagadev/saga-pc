@@ -5,6 +5,19 @@ How Visual C++ 2005 chooses registers, order, stack slots and blocks, and the me
 
 ## Working method: additions
 
+`make proof` names each lost function. If your change did not touch it, first check whether an unrelated declaration
+shifted it ([symbol-ids.md](https://github.com/opensagadev/decomp-tools/blob/main/notes/symbol-ids.md)).
+
+Fix in this order, because each kind of difference disturbs the ones after it: calls; branches and returns; field and
+global access counts; frame and saved registers; registers and instruction order. `tools/matching/fingerprint.py NAME`
+prints the first four and a structural distance. Keep a change when that distance falls and no exact function is lost,
+even when the objdiff percent falls; revert a change that did not help. After about ten compiles without a lower
+distance, stop and write in the pull request what you tried.
+
+To iterate quickly, run `python3 tools/matching/unitscore.py snapshot before.json UNIT` on a freshly built object,
+change the source, `make build/obj/<unit>.obj`, take a second snapshot and `compare` them. Run `make proof` once, for
+the finished change.
+
 `python3 tools/matching/callset.py <function>` shows calls that only one side makes: a helper
 inlined on one side ([Inlining](https://github.com/opensagadev/decomp-tools/blob/main/notes/inlining.md#inlining)), a callee in another unit ([Registers that survive a call, and the empty hooks](https://github.com/opensagadev/decomp-tools/blob/main/notes/calls-and-hooks.md), I33, I67), a stub.
 `python3 tools/matching/refscan.py <unit>` shows data, literals and conversion constants that

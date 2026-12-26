@@ -133,7 +133,7 @@ def project():
 def retail(target):
     path = ROOT / target["exe"]
     if not path.is_file():
-        raise ValueError(f"Place your own retail executable at {path}; see CONTRIBUTING.md")
+        raise ValueError(f"Place your own retail executable at {path}; see docs/setup.md")
     pe = PE(path)
     if digest(pe.data) != target["sha256"]:
         raise ValueError("Retail executable SHA-256 differs from the configured target")

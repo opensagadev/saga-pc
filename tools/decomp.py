@@ -43,7 +43,6 @@ class SagaPc(project.Game):
                     r"|UNIMPLEMENTED)\b")
     own_names = ("saga_static_assert_", "SAGA_JOIN")
     other_platforms = r"(?i:android)|\biOS\b|IOS_|OpenGL|\bGLES\d*\b"
-    worklists = {"config/sibling-names.csv": "our_name"}
     budgets = {f"msvcwarn-{kind}": ("config/warning-budget.json", kind) for kind in ("Matching", "Debug")}
     pages = {"oddscan": "docs/codebase/cleanup.md", "castscan": "docs/codebase/casts.md",
              "declscan": "docs/codebase/declarations.md"}

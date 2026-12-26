@@ -14,7 +14,7 @@ fully.
 The Makefile, CI and `make proof` call most of these.
 
 - `setup.py`: downloads and verifies the pinned compilers, wibo, runtime update, SDK libraries and objdiff. `make setup`.
-- `dependencies.py`: fetches the pinned Ogg/Vorbis sources ([DEPENDENCIES.md](../DEPENDENCIES.md)). `make dependencies`.
+- `dependencies.py`: fetches the pinned Ogg/Vorbis sources ([setup.md](setup.md#ogg-and-vorbis)). `make dependencies`.
 - `cc.py`: runs the VC8 compiler and linker under wibo (a link with a PDB and the resource compiler under Wine) and
   builds the libraries. Called by `make`.
 - `resources.py`: takes the icon and the Games Explorer files from your executable and finishes the resource section of the
@@ -88,9 +88,7 @@ stated.
 - `idiomfix.py`: applies one idiom's rewrite to every tagged function and keeps improvements. Changes `src/`. Not for agents.
 - `callset.py`: functions that call a different set of functions than retail.
 - `fingerprint.py`: what registers and order cannot change (calls, branches, accesses, frame); groups A to D.
-  `NAME` also prints the function's row of `config/functions-open.csv`; `--next` lists the work queue.
-- `config/functions-open.csv`: one row per differing function, `address,name,tried,lead`. `match.py --update`
-  adds and removes rows; agents write `tried` and `lead` ([the matching skill](../.claude/skills/saga-pc-decomp/SKILL.md)), at most 600 characters each.
+  `--next` lists the largest functions that differ.
 - `refscan.py`: functions whose retail and rebuilt code read different data, constants or strings.
 - `loopform.py`: functions whose counted loops end in a different form on the two sides; needs a current link.
 - `altbuild.py`: compiles one unit with other compiler flags and compares each function.
