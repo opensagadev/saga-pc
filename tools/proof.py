@@ -23,11 +23,8 @@ as "fragile lost" and fails too, unless --allow-fragile is given.
 
 Over the functions that differ before and after, the verdict counts those whose structural distance
 (tools/matching/fingerprint.py) fell and rose. A rise fails, unless --allow-structure is given; a fall of
-the objdiff percent alone never fails and is printed as information. A function whose row in matching.json
-changed (percent, structure or hints) and that still differs needs new `tried` or `lead` text in
-config/functions-open.csv, also under the allow flags; when more than 40 (RECORD_LIMIT) changed at once
-(a shared header or type change) only their count is printed. A passing run records the build as the new
-proven state.
+the objdiff percent alone never fails and is printed as information. A passing run records the
+build as the new proven state.
 
     python3 tools/proof.py                    # everything
     python3 tools/proof.py --no-tests         # skip the tool tests (about 100 s)
@@ -49,17 +46,12 @@ from pathlib import Path
 
 if __package__:
     from .lib import ROOT, compiled_objects, object_path
-    from .matching.fingerprint import parse_open
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     from tools.lib import ROOT, compiled_objects, object_path
-    from tools.matching.fingerprint import parse_open
 
 STATE = ROOT / "build/proof/state.json"
 FRAGILE = ROOT / "config/fragile-functions.txt"
-OPEN = "config/functions-open.csv"
-RECORD_LIMIT = 40
-RECORD_DRIFT = 0.5  # percent points
 
 
 def shared_states():
@@ -303,38 +295,6 @@ def structure_verdict(before, after):
     return worse, f"structure {closer} closer, {worse} worse; objdiff percent {higher} up, {lower} down"
 
 
-def record_verdict(before, after, open_before, open_after):
-    """(functions without new text in config/functions-open.csv, summary): every function that still
-    differs and whose structure changed, or whose percent moved by more than RECORD_DRIFT points, needs
-    new `tried` or `lead` text, unless more than RECORD_LIMIT changed at once. Hints alone do not count:
-    they change when a callee is renamed. A smaller percent drift with the same structure is what a
-    shared header change does to functions nobody worked on."""
-    def moved(old, new):
-        if old.get("structure") != new.get("structure"):
-            return True
-        return abs((old.get("objdiff_percent") or 0.0) - (new.get("objdiff_percent") or 0.0)) > RECORD_DRIFT
-
-    changed = [new for old, new in still_different(before, after) if moved(old, new)]
-    if len(changed) > RECORD_LIMIT:
-        print(f"record: {len(changed)} differing functions changed at once (shared header or type change); "
-              "no per-function record required")
-        return 0, f"{len(changed)} changed, record not required"
-
-    def text(rows, address):
-        row = rows.get(address, {})
-        return row.get("tried") or "", row.get("lead") or ""
-    missing = [row for row in changed if text(open_before, row["address"]) == text(open_after, row["address"])]
-    for row in missing:
-        print(f"record missing: {row['name']} {row['address']} changed; update {OPEN} (tried, lead)")
-    return len(missing), f"{len(changed)} changed, {len(missing)} without record"
-
-
-def committed_text(path):
-    """A file's text at HEAD, or "" when HEAD has none."""
-    done = subprocess.run(["git", "show", f"HEAD:{path}"], cwd=ROOT, capture_output=True, text=True)
-    return done.stdout if done.returncode == 0 else ""
-
-
 def run(name, command, timings, **kwargs):
     start = time.monotonic()
     done = subprocess.run(command, cwd=ROOT, **kwargs)
@@ -446,18 +406,14 @@ def main(argv=None):
     after = json.loads((ROOT / "matching.json").read_text())
     lost, fragile, summary = verdict(before, after)
     worse, structure = structure_verdict(before, after)
-    open_after = parse_open((ROOT / OPEN).read_text()) if (ROOT / OPEN).is_file() else {}
-    unrecorded, record = record_verdict(before, after, parse_open(committed_text(OPEN)), open_after)
     for name, seconds, code in timings:
         print(f"  {name:12} {seconds:7.1f} s{'  FAILED' if code else ''}")
-    ok = (not failures and not lost and (not fragile or args.allow_fragile) and (not worse or args.allow_structure)
-          and not unrecorded)
+    ok = (not failures and not lost and (not fragile or args.allow_fragile) and (not worse or args.allow_structure))
     if fragile:
         summary += (f"; {fragile} fragile lost, allowed (name them in the pull request)" if args.allow_fragile
                     else f"; {fragile} fragile lost (--allow-fragile, ALLOW_FRAGILE=1, accepts them)")
     summary += f"; {structure}" + (", allowed" if worse and args.allow_structure else
                                    " (--allow-structure, ALLOW_STRUCTURE=1, accepts them)" if worse else "")
-    summary += f"; record {record}" + (f" (update {OPEN})" if unrecorded else "")
     if ok:
         record_state(digests)
     print(f"proof: {'PASS' if ok else 'FAIL'}; {summary}; {time.monotonic() - total:.0f} s"

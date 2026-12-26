@@ -20,7 +20,7 @@ make -j"$(nproc)" build check-objects
 
 `make setup` downloads every pinned input and verifies its SHA-256, and it
 materializes the adapted Ogg/Vorbis sources in the ignored `lib/ogg-vorbis/`
-([DEPENDENCIES.md](../DEPENDENCIES.md) has their provenance and the offline cache).
+([where they come from](#ogg-and-vorbis)).
 `python3 tools/setup.py --compiler-only` installs only the compilers and wibo;
 `--archive` and `--runtime-package` take files you already have.
 
@@ -45,8 +45,8 @@ each by default (`SAGA_CLANG_JOBS` or `--jobs` changes it).
 
 ## Original executable
 
-Put your own `LEGOStarWarsSaga.exe` at `res/orig/LEGOStarWarsSaga.exe` (a symlink
-works); the tools read it from there (`config/project.json`). The supported
+Put your own `LEGOStarWarsSaga.exe` at `res/orig/LEGOStarWarsSaga.exe` (a symlink works;
+[res/README.md](../res/README.md) lists all game files and their hashes); the tools read it from there (`config/project.json`). The supported
 file is 5,111,808 bytes with SHA-256
 `239f6c09b73e5764ced7469f158b621ff34c9984b5b0a850fe77248add259113`.
 Never commit original game files, assets, compiler binaries, SDK files or
@@ -89,7 +89,32 @@ src/debug/       Debug-only diagnostics
 src/externals/   the native Bink ABI declarations
 src/resources/   resource script and manifest
 src/MechInputTouch/  the packet types of the per-frame thing processing
-lib/ogg-vorbis/  fetched adapted Ogg/Vorbis sources (DEPENDENCIES.md)
+lib/ogg-vorbis/  fetched adapted Ogg/Vorbis sources (below)
 tools/           build, checks and matching (docs/tools.md)
 build/           objects, executables, objdiff reports, pinned tools (ignored)
 ```
+
+## Ogg and Vorbis
+
+The Ogg and Vorbis sources are not tracked here. `tools/dependencies.py` (`make dependencies`, and part of
+`make setup` and `make build`) downloads one pinned archive and writes the 48 files that `config/ogg-vorbis.json`
+lists to `lib/ogg-vorbis/`, each checked against its hash. The archive is a commit of this project's own history: an
+adapted copy, not a pristine upstream release. The Vorbis banner and revisions place it in the
+[1.2.0](https://downloads.xiph.org/releases/vorbis/libvorbis-1.2.0.tar.gz) era; the exact Ogg release is not known.
+COPYING and the source attributions are included.
+
+`config/ogg-vorbis.patch` replaces three header stubs with the libogg and libvorbis declarations they stood for and
+points three sources at them. It must apply exactly. `archive_files` in the JSON file holds the hashes before the patch,
+`files` those after it.
+
+The archive is cached in `lib/.cache/`, so later builds need no network. Without a network:
+
+```sh
+python3 tools/dependencies.py --archive /path/to/snapshot.tar.gz   # use a file you already have
+python3 tools/dependencies.py --offline                            # use only the cache, or fail
+```
+
+To repair a damaged cache, delete that file and run it again. `make clean` keeps the sources and the cache.
+
+The Vorbis units are compiled with the RTM compiler and, except `vorbisfile.c`, with `/GS-`; the two Ogg units use the
+game's compiler and flags. Only this way are all their functions exact.
