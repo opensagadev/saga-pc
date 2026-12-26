@@ -117,7 +117,7 @@ make anything wait. Class members follow the same rule from another place:
   deleting destructor one after the other, the class had both written out in its body, even if empty: `FadeWipe`
   and its siblings in `screen.cpp`.
 - Members of class templates stand behind the first walk, in the order the templates are first instantiated;
-  function templates follow them. So an ordinary function that stands among them in the original was a template
+  function templates follow them. A function that refers to either one waits for them. So an ordinary function that stands among them in the original was a template
   too (`NuObjectPool`, whose `new` and `Free` replace five hand-written pools).
 - Within one instantiated class the members keep their declaration order, and only the members that something uses
   are written. Instantiations often have equal code that no call tells apart, so check a name against its place: an
@@ -126,7 +126,9 @@ make anything wait. Class members follow the same rule from another place:
 
 A function whose place contradicts its calls was written differently. When it stands in an earlier walk than a
 function it calls, it has the code of that function written out (`NuTimeBarSlotLastValue`). When it stands in a
-later walk although it calls nothing, it calls a helper that VC8 inlined (`NuStrIStr`).
+later walk although it calls nothing, it calls a helper that VC8 inlined (`NuStrIStr`). VC8 also writes such a helper on its own,
+so do not invent one: look for a function with the same code further down in the retail unit.
+`PC_POST_SHADOW_VECTOR::VectorLength` calls `NuVec::LengthSquared` this way, which also shows its base class.
 
 The walks give the original source order back: cut the retail order where a walk ends and the classes start over,
 then merge the pieces class by class. A function of a later walk belongs in front of a function it waits
