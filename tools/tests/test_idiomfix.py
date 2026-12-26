@@ -4,6 +4,8 @@ import re
 import unittest
 from unittest.mock import patch
 
+from tools.lib import ROOT
+
 try:
     HAS_LIBCLANG = importlib.util.find_spec("clang.cindex") is not None
 except ModuleNotFoundError:
@@ -14,13 +16,13 @@ except ModuleNotFoundError:
 class RuleTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        from tools.matching import idiomfix, rewrite
-        cls.fix, cls.rewrite = idiomfix, rewrite
-        cls.index = rewrite.ci.Index.create()
+        from tools.matching import idiomfix
+        cls.fix, cls.rewrite = idiomfix, idiomfix._rewrite()
+        cls.index = cls.rewrite.ci.Index.create()
 
     def texts(self, rule, text):
         rewrite = self.rewrite
-        name = str(rewrite.ROOT / "src/idiomfix_fixture.c")
+        name = str(ROOT / "src/idiomfix_fixture.c")
 
         def parse(text, unit):
             tu = self.index.parse(name, args=["-target", "i686-pc-windows-msvc", "-std=c89"],
@@ -150,6 +152,10 @@ class RuleTests(unittest.TestCase):
         self.assertIn("return c + a * b;", texts[0])
         texts = self.texts(self.fix.rule_float_commute, "float f(float a, float b, float c) { return a + b + c; }")
         self.assertIn("return c + (a + b);", texts[0])
+
+    def test_a_function_without_a_score_is_left_alone(self):
+        row = {"units": ["src/idiomfix_fixture.c"], "symbol": "_f", "name": "f"}
+        self.assertEqual(self.fix.fix_function(row, "I1", [], False, {}), {})
 
 
 if __name__ == "__main__":

@@ -26,13 +26,11 @@ The Makefile, CI and `make proof` call most of these.
 - `check.py`: project checks without the retail executable; `--objects`, `--format`, `--tidy`. `make check-core`.
 - `msvcwarn.py`: counts the distinct MSVC warnings of a build. `make check-warnings`.
 - `match.py`: compares every mapped symbol with retail and writes `matching.json` and the badges. `make match`, `make diff`.
-- `matching_diff.py`: Markdown report of the changes between two `matching.json` files; CI posts it on pull requests.
+- `decomp.py`: runs the shared tools on this repository ([below](#toolsdecomp-tools-tools-shared-with-other-games)).
 - `proof.py`: build, object identity, match, scans and tests in one verdict line. `make proof`.
 - `sse_align.py`: fails when a global that an aligned SSE instruction touches is not 16-aligned. Run by `make proof`.
 - `smoke.py`: starts the Debug build under Wine and checks it reaches the title screen. `make proof` with `--smoke`.
 - `crash_symbols.py`: resolves Debug fault addresses offline ([build-kinds.md](build-kinds.md#debugging-crashes)).
-- `diffclass.py`: classifies why a function differs; run alone it prints the live counts per class.
-- `idiomscan.py`: tags differing spots with the signatures of [the idiom catalogue](compiler/idioms.md); `--list`.
 - `datadiff.py`: classifies each data difference slot by slot ([data.md](codebase/data.md)).
 - `unmapped.py`: classifies every byte the symbol map does not cover ([status.md](mapping/status.md)).
 - `unitmap.py`: rewrites `config/units.csv` when run without flags; `--progress` shows compilands in their target file.
@@ -40,6 +38,20 @@ The Makefile, CI and `make proof` call most of these.
 Libraries: `lib.py` (configuration, symbol inventory), `binary.py` (PE and COFF reading, exact comparison),
 `candidate_only.py`, `data_members.py`, `lintcache.py` (pass cache of `make lint`) and `unitcache.py` (cache of
 the libclang scans in `SAGA_CACHE_DIR`, default `build/cache`).
+
+## tools/decomp-tools/: tools shared with other games
+
+A submodule, [decomp-tools](https://github.com/opensagadev/decomp-tools), pinned to one version. `make setup` fetches it.
+Change a shared tool or a compiler note there, then commit the new version here. `python3 tools/decomp.py TOOL` runs:
+
+- `whyline FUNCTION`: each spot where a function differs, with the source lines behind it. Start here.
+- `diffclass [FUNCTION ...]`: classifies why a function differs; without a name, every function that differs, with counts.
+- `idiomscan [FUNCTION ...]`: tags differing spots with the signatures of [the idiom catalogue](https://github.com/opensagadev/decomp-tools/blob/main/notes/idioms.md).
+- `c2trace registers|slots|operands FUNCTION`: the compiler's own register, stack slot and operand order decisions
+  for one function of our build; needs gdb.
+
+`mutate.py` and `rewrite.py` there are libraries of `permute2.py` and `idiomfix.py`. `report/matching_diff.py` is the
+Markdown report of the changes between two `matching.json` files, which CI posts on pull requests.
 
 ## tools/scan/: source scans
 
@@ -69,11 +81,8 @@ Each edits `src/`. Run `make format` afterwards and prove the change with `make 
 How to read a difference is in [the compiler notes](compiler/README.md). None of these changes `src/` unless
 stated.
 
-- `whyline.py`: each spot where a function differs, with the source lines behind it. Start here.
-- `c2trace.py`: the compiler's own register, stack slot and operand order decisions for one function of our
-  build (`registers`, `slots`, `operands`; `slots --retail` sets retail's frame beside ours); needs gdb.
 - `permute2.py`: random search over source mutations of one function; writes patches to `build/permute2/` for review. Not for agents.
-- `mutate.py`, `reduced.py`, `rewrite.py`: libraries of `permute2.py` and `idiomfix.py`.
+- `reduced.py`: a library of `permute2.py`.
 - `idiomfix.py`: applies one idiom's rewrite to every tagged function and keeps improvements. Changes `src/`. Not for agents.
 - `callset.py`: functions that call a different set of functions than retail.
 - `fingerprint.py`: what registers and order cannot change (calls, branches, accesses, frame); groups A to D.

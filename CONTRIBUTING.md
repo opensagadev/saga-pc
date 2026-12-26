@@ -39,6 +39,6 @@ look like. Read it before your first change.
 ## Where to read next
 
 [docs/README.md](docs/README.md) lists every document by topic:
-[the compiler notes](docs/compiler/README.md) before matching work,
+[the compiler notes](https://github.com/opensagadev/decomp-tools/blob/main/notes/README.md) before matching work,
 [the codebase rules](docs/codebase/README.md) before cleanup work, and
 [the tools](docs/tools.md). AI agents start at [AGENTS.md](AGENTS.md).

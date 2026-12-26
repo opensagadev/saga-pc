@@ -182,6 +182,7 @@ $(OBJ_DIR)/vendored/%.obj: lib/ogg-vorbis/%.c $(DEPENDENCY_FILES) config/ogg-vor
 	$(PYTHON) tools/cc.py --depfile $(@:.obj=.d) --name-stamps $(NAME_STAMPS) $(if $(TOOLCHAIN),--toolchain $(TOOLCHAIN) )$< $@ $(CPPFLAGS) $(CXXFLAGS)
 
 setup: dependencies
+	git submodule update --init
 	$(PYTHON) tools/setup.py
 	$(PYTHON) tools/check.py --editor
 

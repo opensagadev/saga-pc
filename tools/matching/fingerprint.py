@@ -39,7 +39,7 @@ The structural distance adds the calls, field and global accesses that one side 
 other (each counted once per occurrence), |branch delta| + |return delta|, 1 when the frame size differs
 and the saved registers only one side pushes. It is 0 for group D and for exact functions.
 
-The command line compiles the unit again like whyline.py, so it reports the working tree. `--summary`
+The command line compiles the unit again like whyline, so it reports the working tree. `--summary`
 reads the "structure" fields that tools/match.py records in matching.json.
 """
 import argparse
@@ -52,12 +52,12 @@ from pathlib import Path
 import sys
 
 if __package__:
-    from .. import diffclass
-    from . import whyline
+    from ..decomp import project, whyline
+    from ..lib import source_name
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-    from tools import diffclass
-    from tools.matching import whyline
+    from tools.decomp import project, whyline
+    from tools.lib import source_name
 
 ROOT = Path(__file__).resolve().parents[2]
 OPEN = ROOT / "config/functions-open.csv"
@@ -91,7 +91,7 @@ def namer(records):
         address = record["address"]
         if address is None:
             continue
-        name = whyline.display_name(record["symbol"].lstrip("@")) or record["symbol"]
+        name = source_name(record["symbol"].lstrip("@")) or record["symbol"]
         if address not in exact:
             exact[address] = name
             if record["size"]:
@@ -389,8 +389,6 @@ def main(argv=None):
                   + (f" objdiff {percent:.2f}%" if percent is not None else ""))
             print_record(current.get(row["address"]))
         return 0
-    if not diffclass.available():
-        parser.error("capstone is required (pip install capstone)")
     if args.summary:
         rows = json.loads(args.report.read_text())["functions"]
         counts = summary(rows)
@@ -407,15 +405,16 @@ def main(argv=None):
     current = read_open(args.open)
     for function in args.functions:
         try:
-            record, unit, original, base, _ = whyline.current_bytes(function)
-        except ValueError as error:
+            found = project.one_function(function)
+            original, base, _ = project.game.bytes(found, whyline.compile_listing(found.unit)[0])
+        except LookupError as error:
             parser.error(str(error))
-        label = f"{whyline.display_name(record['symbol'])} 0x{record['address']:08x} size {record['size']}"
+        label = f"{found.name} 0x{found.address:08x} size {len(original)}"
         if original == base:
             print(f"{label}: exact")
             continue
-        print_report(label, compare(original, base, record["address"], name))
-        print_record(current.get(f"0x{record['address']:08x}"))
+        print_report(label, compare(original, base, found.address, name))
+        print_record(current.get(f"0x{found.address:08x}"))
     return 0
 
 

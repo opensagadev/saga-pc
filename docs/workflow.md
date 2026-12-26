@@ -12,12 +12,12 @@ The rules for the source you write are in [source-rules.md](source-rules.md).
 3. Compare: `python3 tools/matching/fingerprint.py NuRand` (C name, linker
    name or address) prints the structural differences, the hints and the
    function's `tried` and `lead` from `config/functions-open.csv`;
-   `python3 tools/matching/whyline.py NuRand` the source lines behind each
+   `python3 tools/decomp.py whyline NuRand` the source lines behind each
    difference; `make -j"$(nproc)" diff FUNC=NuRand` the objdiff view.
    `fingerprint.py --next` picks the next function. The loop and the order of
    fixes are in [the matching skill](../.claude/skills/saga-pc-decomp/SKILL.md); the technique is in
-   [docs/compiler/README.md](compiler/README.md) and
-   [docs/compiler/idioms.md](compiler/idioms.md).
+   [the compiler notes](https://github.com/opensagadev/decomp-tools/blob/main/notes/README.md) and
+   [the idiom catalogue](https://github.com/opensagadev/decomp-tools/blob/main/notes/idioms.md).
 4. Write what you tried and your lead into the function's row of
    `config/functions-open.csv`. Run `make proof` and commit `matching.json`,
    `config/functions-open.csv`, the README badges and `docs/badges/` with your
@@ -42,7 +42,7 @@ proof: PASS; functions 13513->13513 (+0 -0); data 15111->15111 (+0 -0); file dat
 
 The counts compare the new `matching.json` with the committed one. Losses are
 listed by address and fail; why an unrelated edit can lose a few functions is in
-[symbol-ids.md](compiler/symbol-ids.md). A lost function of
+[symbol-ids.md](https://github.com/opensagadev/decomp-tools/blob/main/notes/symbol-ids.md). A lost function of
 `config/fragile-functions.txt` fails unless `make proof ALLOW_FRAGILE=1`.
 Over the functions that differ before and after, the verdict counts those whose
 structural distance fell and rose, and the objdiff percent changes as
@@ -63,13 +63,13 @@ commit the `matching.json` that `make match` or `make proof` wrote
 (`tools/match.py --update`), and
 [.github/workflows/matching-diff.yml](../.github/workflows/matching-diff.yml)
 compares it with the `matching.json` at the pull request's merge base. It runs
-`tools/matching_diff.py` and posts the result as one comment on the pull
+`tools/decomp-tools/report/matching_diff.py` and posts the result as one comment on the pull
 request, updated on every push: exact functions, exact and fuzzy match
 percentages before and after, the counts of functions that became exact, lost
 exact, improved or regressed, and a table of the changed functions by address
 (grouped by unit when there are many). A pull request that does not commit an
 updated `matching.json` shows no change. Run the same report locally with
-`python3 tools/matching_diff.py OLD.json NEW.json`.
+`python3 tools/decomp-tools/report/matching_diff.py OLD.json NEW.json`.
 
 ## What the numbers measure
 
@@ -79,7 +79,7 @@ original `.text` (unimplemented code counts as zero); the exact badge counts
 the bytes of byte-identical functions plus the alignment padding that follows an
 exact function, and the row under it counts game functions, once per address
 ([what each number counts](mapping/status.md#what-the-readme-numbers-measure)). Non-exact functions also get a `diff_class`, `diff_hunks` and
-`idioms` (with capstone; [docs/tools.md](tools.md) explains them). A data
+`idioms` ([docs/tools.md](tools.md) explains them). A data
 row is only `exact` or `different`; `tools/datadiff.py` says why
 ([docs/codebase/data.md](codebase/data.md)). The mapping badges and every
 byte they do not cover are explained in

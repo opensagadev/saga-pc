@@ -67,7 +67,7 @@ Only a value that stands in `.data`, or between one unit's own globals, was a va
 - The key names and input labels of every language are in
   nu2api/input_key_names.inc, which only nu2api/PCInput.cpp includes: they belong
   to that unit (the empty string literal under I86 in
-  [idioms](../compiler/idioms.md) proves it).
+  [idioms](https://github.com/opensagadev/decomp-tools/blob/main/notes/idioms.md) proves it).
 
 A table goes after the definitions in its unit that its initialiser names, and
 the unit includes the module headers those names come from. A definition that

@@ -10,14 +10,16 @@ import subprocess
 import sys
 
 if __package__:
-    from . import diffclass, idiomscan, linkorder
+    from . import linkorder
+    from .decomp import diffclass, idiomscan
     from .matching import fingerprint
     from .binary import COFF, _COFFAnalysis, _PreparedBindings, compare_data, relocate_function, write_function
     from .lib import (ROOT, DefinitionIndex, bindings_for, compiled_objects, dependency_files, covered_bytes,
                       digest, external_symbols, load_code_groups, prepare_code_group_objects, library_objects, load_json, load_symbols, mapping_progress, number, object_path, project, retail, section_mapping_progress, sha256)
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-    from tools import diffclass, idiomscan, linkorder
+    from tools import linkorder
+    from tools.decomp import diffclass, idiomscan
     from tools.matching import fingerprint
     from tools.binary import COFF, _COFFAnalysis, _PreparedBindings, compare_data, relocate_function, write_function
     from tools.lib import (ROOT, DefinitionIndex, bindings_for, compiled_objects, dependency_files, covered_bytes,
@@ -871,7 +873,7 @@ def main():
     # comparison objects on disk: whoever rewrites them must store the cache (stored_comparisons); the
     # format number retires caches written before --function runs did that.
     cache_path = OUT / "comparison-cache.json"
-    cache_key = f"2|{cli_pin.get('version')}|{cli_pin.get('sha256')}|{diffclass.available()}"
+    cache_key = f"2|{cli_pin.get('version')}|{cli_pin.get('sha256')}"
     cache = {}
     if cache_path.is_file():
         stored = json.loads(cache_path.read_text())
@@ -997,14 +999,14 @@ def main():
                     write_function(base_path, symbol, va, base)
                 if hit is None:
                     hit = {"stem": stem}
-                    if original != base and diffclass.available():
-                        # Optional (capstone): why the copy differs.
-                        hit.update(diffclass.describe(original, base, va))
-                        hit["idioms"] = idiomscan.signatures(original, base, va)
+                    if original != base:
+                        both = [diffclass.disassemble(code, va) for code in (original, base)]
+                        hit.update(diffclass.describe(*both))
+                        hit["idioms"] = idiomscan.signatures(*map(diffclass.plain, both))
                 fresh[key] = hit
                 if original != base and copy == 0:
                     row.update({k: v for k, v in hit.items() if k != "stem"})
-                if original != base and copy == 0 and diffclass.available():
+                if original != base and copy == 0:
                     # Not cached: the hints carry symbol names, which change without the bytes.
                     row.update(fingerprint.fields(original, base, va, name_of))
             row["objects"].append(result)

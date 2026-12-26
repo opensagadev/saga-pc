@@ -6,7 +6,7 @@
 extern "C" {
 #endif
     /* What a report function hands back. The shipped bodies are empty and no caller reads it, but a structure
-     * result is what makes VC8 keep the calls (docs/compiler/calls-and-hooks.md). */
+     * result is what makes VC8 keep the calls (tools/decomp-tools/notes/calls-and-hooks.md). */
     typedef struct nureport_s {
         i32 code;
     } NUREPORT;

@@ -2312,7 +2312,7 @@ extern "C" f32 Condition_GotOpponentLOS(AISYS *system, AISCRIPTPROCESS *process,
     if (packet != NULL && packet->owner != NULL && packet->owner->objptr != NULL) {
         object = packet->owner->objptr;
         /* object_id is below 64 for every live object; __allshl yields 0 otherwise. The test stands in
-         * both arms (docs/compiler/control-flow.md, statements written in both arms). */
+         * both arms (tools/decomp-tools/notes/control-flow.md, statements written in both arms). */
         if (object->player.character_context == CHARACTER_CONTEXT_FORCE_PUSH) {
             opponent = object->player.force_target;
             if (opponent != NULL && (WORLD->object_sys->line_of_sight[packet->owner->object_id] & ((u64)1 << opponent->object_id)) != 0) {
