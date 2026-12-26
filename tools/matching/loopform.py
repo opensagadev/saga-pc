@@ -28,7 +28,7 @@ sys.path.insert(0, str(ROOT))
 
 from capstone import CS_ARCH_X86, CS_MODE_32, Cs  # noqa: E402
 
-from tools.binary import PE  # noqa: E402
+from compare.binary import PE  # noqa: E402
 from tools.lib import load_json  # noqa: E402
 
 REG = r"e(?:[abcd]x|si|di|bp)"

@@ -397,7 +397,7 @@ NUMBERED = re.compile(r"^\$(SG|LN|L|T)\d+")
 
 def fingerprint(obj, symbol):
     """Code bytes and relocations of one function, compiler-numbered labels normalised."""
-    from tools.binary import COFF
+    from compare.binary import COFF
     obj = obj if isinstance(obj, COFF) else COFF(obj)
     region = obj.extract_function(symbol)
     relocations = [(r["offset"], r["type"], NUMBERED.sub(r"$\1#", r["symbol"]))
@@ -435,7 +435,7 @@ def main():
         setup = time.time() - started
         full_obj = object_path(unit)
         names = {}
-        from tools.binary import COFF
+        from compare.binary import COFF
 
         for r in rows:
             try:

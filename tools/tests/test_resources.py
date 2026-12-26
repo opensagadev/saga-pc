@@ -5,8 +5,8 @@ import unittest
 from pathlib import Path
 
 from tools import resources
-from tools.binary import PE
-from tools.tests.test_binary import pe_bytes
+from compare.binary import PE
+from tools.tests.fixtures import pe_bytes
 
 RVA = 0x1000
 

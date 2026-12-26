@@ -1,31 +1,26 @@
 """Shared project configuration, symbol inventory and file verification helpers."""
-import sys
+import bisect
 import csv
 import hashlib
 import json
 import os
 import re
 import struct
+import sys
 from pathlib import Path
 
-if __package__:
-    from .binary import COFF, PE, _COFFAnalysis, validate_code_group_descriptor
-else:
-    from binary import COFF, PE, _COFFAnalysis, validate_code_group_descriptor
-
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.append(str(ROOT / "tools/decomp-tools"))
+from compare.binary import COFF, PE, ObjectAnalysis, validate_code_group_descriptor  # noqa: E402
+from compare.coverage import covered_bytes, number  # noqa: E402
+
 TOOLCHAIN = "tools/decomp-tools/vc8/toolchain.json"
 # Clang's builtin headers (stdint.h etc.) for libclang parses of the Android sources.
 CLANG_INCLUDE = str(next((p for pattern in ("/usr/lib/llvm-18/lib/clang/18/include", "/usr/lib/clang/*/include",
                                             "/usr/lib/llvm-*/lib/clang/*/include")
                           for p in sorted(Path("/").glob(pattern.lstrip("/")), reverse=True)),
                          "/usr/lib/llvm-18/lib/clang/18/include"))
-sys.path.append(str(ROOT / "tools/decomp-tools"))
 FIELDS = ("address", "symbol", "size", "ctype")
-
-
-def number(value):
-    return int(value, 0) if isinstance(value, str) else int(value)
 
 
 def load_json(path):
@@ -290,11 +285,11 @@ def assembler_extents(obj):
     extends over the whole section, as the linker places it; the catch labels
     stay interior entry points without an extent of their own.
     """
-    for number, section in enumerate(obj.sections, 1):
+    for index, section in enumerate(obj.sections, 1):
         if not section["characteristics"] & 0x20 or not section["raw_size"] or not section["raw_offset"]:
             continue
         labels = [s for s in obj.symbols
-                  if s["section"] == number and s["name"] and s["storage_class"] in (2, 3)
+                  if s["section"] == index and s["name"] and s["storage_class"] in (2, 3)
                   and (s["type"] & 0x20 or s["storage_class"] == 2)]
         if not labels or any(s["aux"] for s in labels):
             continue
@@ -309,7 +304,7 @@ def assembler_extents(obj):
             continue
         procedures = [s for s in labels if s["type"] & 0x20]
         first = min(s["value"] for s in labels)
-        lead = [s for s in obj.symbols if s["section"] == number and s["storage_class"] == 3
+        lead = [s for s in obj.symbols if s["section"] == index and s["storage_class"] == 3
                 and s.get("local_name") == "$$000000" and s["value"] == 0]
         if first > 0 and lead:
             # Code before the first procedure (strchr.asm's `found_bx` exit, 87tran.asm's
@@ -441,7 +436,7 @@ def prepare_code_group_objects(objects, groups, records):
         validate_code_group_descriptor(group)
     configured_units = {group["unit"] for group in groups}
     for unit, obj in objects.items():
-        if isinstance(obj, _COFFAnalysis) and obj._groups and unit not in configured_units:
+        if isinstance(obj, ObjectAnalysis) and obj._groups and unit not in configured_units:
             raise ValueError("Group-enabled analysis requires an explicit current source-owner descriptor")
     if not groups:
         return objects
@@ -468,7 +463,7 @@ def prepare_code_group_objects(objects, groups, records):
                 raise ValueError("Internal EH point requires one genuine blank-extent mapping")
             members.add(key)
         by_unit.setdefault(unit, []).append(group)
-    return {unit: _COFFAnalysis(obj, by_unit[unit], unit) if unit in by_unit else obj
+    return {unit: ObjectAnalysis(obj, by_unit[unit], unit) if unit in by_unit else obj
             for unit, obj in objects.items()}
 
 
@@ -556,15 +551,6 @@ def external_symbols(pe, records, objects, definition_index=None):
     return result
 
 
-def covered_bytes(ranges):
-    """Count aliased/overlapping intervals only once."""
-    total, end = 0, 0
-    for start, size in sorted(ranges):
-        new_end = start + size
-        total += max(0, new_end - max(start, end))
-        end = max(end, new_end)
-    return total
-
 LITERAL_NAME = re.compile(r"\?\?_C@_([01])(?:([0-9])|([A-P]+)@)([A-P]{0,8})@")
 
 
@@ -591,6 +577,30 @@ def derived_size(symbol):
         return literal[1]
     match = re.fullmatch(r"__real@([0-9a-f]{8}|[0-9a-f]{16})|__xmm@([0-9a-f]{32})", symbol)
     return len(match.group(1) or match.group(2)) // 2 if match else None
+
+
+def address_namer(records):
+    """name(address): the first symbol at the address, `symbol+0xN` inside a sized one, else the address."""
+    exact, starts, spans = {}, [], []
+    for record in records:
+        address = record["address"]
+        if address is None:
+            continue
+        name = source_name(record["symbol"].lstrip("@")) or record["symbol"]
+        if address not in exact:
+            exact[address] = name
+            if record["size"]:
+                starts.append(address)
+                spans.append((address, record["size"], name))
+
+    def name(address):
+        if address in exact:
+            return exact[address]
+        index = bisect.bisect_right(starts, address) - 1
+        if index >= 0 and address < spans[index][0] + spans[index][1]:
+            return f"{spans[index][2]}+0x{address - spans[index][0]:x}"
+        return f"0x{address:08x}"
+    return name
 
 
 def map_errors(records, target):

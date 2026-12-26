@@ -9,7 +9,7 @@ import re
 from pathlib import Path
 
 from tools.lib import ROOT, bindings_for
-from tools.binary import _address, _extent, _mapped_code_label
+from compare.binary import checked_address, checked_extent, mapped_code_label
 
 
 class Allowlist:
@@ -55,8 +55,8 @@ class Allowlist:
             return []
         # Validate every remaining relocation, without inventing addresses or
         # producing comparison bytes for the explicitly unmapped constants.
-        _extent(va, definition["size"])
-        bindings = {name: _address(address) for name, address in bindings.items()}
+        checked_extent(va, definition["size"])
+        bindings = {name: checked_address(address) for name, address in bindings.items()}
         allowed = {(r["offset"], r["symbol_index"]) for r in references}
         touched = set()
         for relocation in definition["relocations"]:
@@ -69,13 +69,13 @@ class Allowlist:
             if (offset, relocation["symbol_index"]) in allowed:
                 continue
             if ref["name"] in bindings:
-                _address(bindings[ref["name"]])
+                checked_address(bindings[ref["name"]])
             elif ref["section"] == definition["symbol"]["section"]:
-                _address(va + ref["value"] - definition["offset"])
+                checked_address(va + ref["value"] - definition["offset"])
             elif ref["section"] == -1:
-                _address(ref["value"])
+                checked_address(ref["value"])
             else:
-                _mapped_code_label(obj, ref, bindings)
+                mapped_code_label(obj, ref, bindings)
         return references
 
 

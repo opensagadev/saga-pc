@@ -32,15 +32,14 @@ import clang.cindex as ci
 
 if __package__:
     from . import typexfer
-    from ..binary import COFF
     from ..cc import environment, windows
     from ..lib import CLANG_INCLUDE, ROOT, bindings_for, load_symbols, project, retail
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
     from tools.mapping import typexfer
-    from tools.binary import COFF
     from tools.cc import environment, windows
     from tools.lib import CLANG_INCLUDE, ROOT, bindings_for, load_symbols, project, retail
+from compare.binary import COFF  # noqa: E402
 
 K = ci.CursorKind
 T = ci.TypeKind

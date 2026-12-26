@@ -28,14 +28,13 @@ import struct
 import sys
 
 if __package__:
-    from ..binary import COFF, BinaryError, relocate_function
     from ..lib import (ROOT, archive_members, archive_path, bindings_for, compiled_objects, library_entries,
                       library_member_path, load_symbols, prepare_member, project, retail)
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-    from tools.binary import COFF, BinaryError, relocate_function
     from tools.lib import (ROOT, archive_members, archive_path, bindings_for, compiled_objects, library_entries,
                            library_member_path, load_symbols, prepare_member, project, retail)
+from compare.binary import COFF, BinaryError, relocate_function  # noqa: E402
 
 ARCHIVES = ("libcmt.lib", "libcpmt.lib", "dxsdk/DxErr9.lib")
 MAX_HITS = 32  # masked occurrences kept per function for object-order placement

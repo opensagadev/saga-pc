@@ -12,7 +12,7 @@ from unittest.mock import patch
 
 from tools import cc, check
 from tools.tests.fixtures import write_toolchain
-from tools.binary import COFF
+from compare.binary import COFF
 from tools.lib import ROOT
 from vc8.setup import tree_digest
 

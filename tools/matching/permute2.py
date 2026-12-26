@@ -39,17 +39,16 @@ import time
 
 if __package__:
     from . import reduced
-    from ..binary import COFF, BinaryError, relocate_function, write_function
     from ..check import analysis_configuration, analysis_language
     from ..decomp import diffclass, idiomscan
     from ..lib import ROOT, bindings_for, load_symbols, project, retail
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
     from tools.matching import reduced
-    from tools.binary import COFF, BinaryError, relocate_function, write_function
     from tools.check import analysis_configuration, analysis_language
     from tools.decomp import diffclass, idiomscan
     from tools.lib import ROOT, bindings_for, load_symbols, project, retail
+from compare.binary import COFF, BinaryError, relocate_function, write_function  # noqa: E402
 from vc8 import mutate  # tools/decomp.py puts it on the path
 
 OUT = ROOT / "build/permute2"

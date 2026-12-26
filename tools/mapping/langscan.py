@@ -110,7 +110,7 @@ def communal_refs(exe, rows):
     The code is scanned for absolute operands inside each communal's extent
     (the EXE has no relocations; a 4-byte match inside a mapped function is
     an operand)."""
-    from tools.binary import PE
+    from compare.binary import PE
     pe = PE(exe)
     text = next(sec for sec in pe.sections if sec["name"] == ".text")
     base = pe.image_base + text["virtual_address"]

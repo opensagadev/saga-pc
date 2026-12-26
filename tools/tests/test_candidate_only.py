@@ -11,7 +11,7 @@ from unittest.mock import patch
 
 from tools import candidate_only, check, match
 from tools.tests.fixtures import write_toolchain
-from tools.binary import COFF, relocate_function
+from compare.binary import COFF, relocate_function
 
 UNIT = 'src/fixture.c'
 NAME = '__real@3f800000'

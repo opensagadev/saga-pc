@@ -12,7 +12,7 @@ from unittest.mock import patch
 from tools import lib
 from tools.lib import bindings_for, covered_bytes, definitions_for, load_symbols
 from tools.tests.fixtures import write_toolchain
-from test_binary import BASE, coff_bytes, pe_bytes, pe_import_bytes
+from tools.tests.fixtures import BASE, coff_bytes, pe_bytes, pe_import_bytes
 
 
 FIELDS = ("address", "symbol", "size", "ctype")
@@ -599,7 +599,7 @@ class AssemblerExtentTests(unittest.TestCase):
         self.addCleanup(temporary.cleanup)
         path = Path(temporary.name) / "member.obj"
         path.write_bytes(assembler_coff(code, labels))
-        from tools.binary import COFF
+        from compare.binary import COFF
         return lib.prepare_member(COFF(path), "libtest.lib", 7)
 
     def test_procedures_and_public_labels_extend_to_the_next_one(self):
@@ -639,7 +639,7 @@ class AssemblerExtentTests(unittest.TestCase):
     def test_catch_blocks_stay_inside_their_function(self):
         code = bytes(range(1, 13))
         obj = self.load(code, [("_f", 0, 0x20, 2), ("__catch$_f$0", 8, 0x20, 3)])
-        from tools.binary import BinaryError
+        from compare.binary import BinaryError
         # The function owns its whole section, catch blocks included; they get no extent.
         self.assertEqual(obj.extract_function("_f")["bytes"], code)
         with self.assertRaisesRegex(BinaryError, "TotalSize"):

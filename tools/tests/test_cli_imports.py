@@ -28,12 +28,11 @@ class CLIImports(unittest.TestCase):
                 self.probe(f'''
 import runpy,sys
 from pathlib import Path
-from tools.tests.test_binary import coff_bytes,object_data
+from tools.tests.fixtures import coff_bytes,object_data
 Path('build/obj/one.obj').write_bytes(coff_bytes(b'\\xc3'))
 ns=runpy.run_path('tools/{entry}.py',run_name='standalone_import_probe')
 objects=ns['compiled_objects']()
-from tools.binary import relocate_function
-from tools.binary import COFF,relocate_data
+from compare.binary import COFF,relocate_data,relocate_function
 from tools.lib import COFF as LibraryCOFF
 assert isinstance(objects['src/one.c'],COFF)
 assert LibraryCOFF is COFF
@@ -45,11 +44,10 @@ assert 'binary' not in sys.modules and 'lib' not in sys.modules
     def test_package_check_and_match_share_COFF_class(self):
         self.probe('''
 from pathlib import Path
-from tools.tests.test_binary import coff_bytes
+from tools.tests.fixtures import coff_bytes
 Path('build/obj/one.obj').write_bytes(coff_bytes(b'\\xc3'))
 from tools import check,match
-from tools.binary import COFF
-from tools.binary import relocate_function
+from compare.binary import COFF,relocate_function
 for module in (check,match):
  obj=module.compiled_objects()['src/one.c']
  assert isinstance(obj,COFF)
@@ -61,7 +59,7 @@ import runpy,sys,tempfile
 from pathlib import Path
 from unittest.mock import patch
 from types import SimpleNamespace
-from tools.tests.test_binary import coff_bytes
+from tools.tests.fixtures import coff_bytes
 ns=runpy.run_path('tools/cc.py',run_name='standalone_import_probe')
 fn=ns['main'];globals=fn.__globals__
 with tempfile.TemporaryDirectory() as temp:
@@ -82,9 +80,9 @@ with tempfile.TemporaryDirectory() as temp:
 import runpy,sys,json
 from pathlib import Path
 from unittest.mock import patch
-from tools.binary import COFF,PE
 from tools.lib import bindings_for
-from tools.tests.test_binary import object_data,image
+from compare.binary import COFF,PE
+from tools.tests.fixtures import object_data,image
 from tools.tests.test_data_members import contract,TARGET
 TARGET=dict(TARGET,sha256='0'*64)
 from tools import data_members

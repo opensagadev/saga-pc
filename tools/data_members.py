@@ -9,11 +9,10 @@ import struct
 from pathlib import Path
 
 if __package__:
-    from .binary import COFF, relocate_data
     from .lib import ROOT, TOOLCHAIN, definitions_for, digest, number, sha256
 else:
-    from binary import COFF, relocate_data
     from lib import ROOT, TOOLCHAIN, definitions_for, digest, number, sha256
+from compare.binary import COFF, relocate_data  # noqa: E402
 
 
 def load_members(path):

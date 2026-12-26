@@ -1,7 +1,9 @@
 """What several test files put into a project folder of their own."""
 import json
 
-from tools.lib import TOOLCHAIN
+from tools.lib import TOOLCHAIN  # puts tools/decomp-tools on the path
+from compare.samples import (BASE, coff_bytes, image, object_code_labels, object_common, object_data,  # noqa: F401
+                             pe_bytes, pe_import_bytes)
 
 
 def write_toolchain(root, compiler=None, runtime=None, **parts):

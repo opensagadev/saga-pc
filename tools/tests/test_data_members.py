@@ -13,11 +13,11 @@ from unittest.mock import patch
 
 from tools import data_members as members, match
 from tools.tests.fixtures import write_toolchain
-from tools.binary import BinaryError, COFF, PE
+from compare.binary import BinaryError, COFF, PE
 from tools.check import check_objects
 from tools.tests.test_check import rename
 from tools.lib import bindings_for, covered_bytes, digest, mapping_progress, sha256
-from tools.tests.test_binary import image, object_data
+from tools.tests.fixtures import image, object_data
 
 VA = 0x401000
 TARGET = {"image_base": "0x400000", "image_size": "0x10000",

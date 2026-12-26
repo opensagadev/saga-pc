@@ -460,7 +460,7 @@ FILE_PATH = re.compile(rb"(?:[a-z]:\\|\.\\)[\x20-\x7e]*?\.(?:c|cpp)\x00", re.I)
 
 def retail_files(exe, functions):
     """Function VA -> __FILE__ paths referenced from it (absolute or .\\ relative)."""
-    from tools.binary import PE
+    from compare.binary import PE
     pe = PE(exe)
     text = next(s for s in pe.sections if s["name"] == ".text")
     data = pe.data[text["raw_offset"]:text["raw_offset"] + text["raw_size"]]
@@ -501,7 +501,7 @@ def retail_cxx(exe, functions):
                 callee or the caller matches exactly
     Each value is a set of (kind, detail) pairs.
     """
-    from tools.binary import PE
+    from compare.binary import PE
     pe = PE(exe)
     by_va = {f["va"]: f for f in functions}
     handlers = {f["va"] for f in functions if "CxxFrameHandler" in f["symbol"]}
