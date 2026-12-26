@@ -14,7 +14,7 @@ from unittest.mock import patch
 import urllib.error
 import zipfile
 
-from tools import setup
+from tools import cc, setup
 from tools.lib import ROOT, load_symbols, tree_digest
 from tools.binary import COFF, PE
 from tools.scan.standalone import all_headers_source
@@ -227,19 +227,19 @@ class SetupTests(unittest.TestCase):
         self.objdiff.write_bytes(b"previous binary")
         with patch.object(setup, "download", side_effect=lambda url, dest: dest.write_bytes(b"bad")):
             with self.assertRaisesRegex(ValueError, "objdiff-cli SHA-256 mismatch"):
-                setup.install_objdiff()
+                setup.install_program("objdiff", "objdiff-cli")
         self.assertEqual(self.objdiff.read_bytes(), b"previous binary")
         self.assertEqual(list(self.objdiff.parent.iterdir()), [self.objdiff])
 
     def test_verified_objdiff_is_executable_and_warm_cache_needs_no_network(self):
         with patch.object(setup, "download",
                           side_effect=lambda url, dest: dest.write_bytes(self.objdiff_data)):
-            setup.install_objdiff()
+            setup.install_program("objdiff", "objdiff-cli")
         self.assertEqual(self.objdiff.read_bytes(), self.objdiff_data)
         self.assertEqual(self.objdiff.stat().st_mode & 0o777, 0o755)
         self.objdiff.chmod(0o644)
         with patch.object(setup, "download") as download:
-            setup.install_objdiff()
+            setup.install_program("objdiff", "objdiff-cli")
         download.assert_not_called()
         self.assertEqual(self.objdiff.stat().st_mode & 0o777, 0o755)
 
@@ -340,6 +340,7 @@ class SetupTests(unittest.TestCase):
         with patch("sys.argv", ["setup.py", "--compiler-only"]), \
                 patch.object(setup.platform, "system", return_value="Linux"), \
                 patch.object(setup.platform, "machine", return_value="x86_64"), \
+                patch.object(setup, "install_program"), \
                 patch.object(setup, "install_compiler") as install:
             setup.main()
         self.assertEqual([call.args for call in install.call_args_list],
@@ -349,10 +350,10 @@ class SetupTests(unittest.TestCase):
         with patch("sys.argv", ["setup.py", "--compiler-only", "--archive", str(self.archive)]), \
                 patch.object(setup.platform, "system", return_value="Linux"), \
                 patch.object(setup.platform, "machine", return_value="x86_64"), \
-                patch.object(setup, "install_objdiff") as objdiff, \
+                patch.object(setup, "install_program") as program, \
                 patch.object(setup, "install_dxsdk") as dxsdk:
             setup.main()
-        objdiff.assert_not_called()
+        program.assert_called_once_with("wibo", "wibo")  # the compilers do not run without it
         dxsdk.assert_not_called()
         self.assertTrue(self.compiler.is_file())
 
@@ -453,6 +454,7 @@ class SetupTests(unittest.TestCase):
                 patch.object(setup.platform, "system", return_value="Linux"), \
                 patch.object(setup.platform, "machine", return_value="x86_64"), \
                 patch.object(setup, "install_compiler"), \
+                patch.object(setup, "install_program"), \
                 patch.object(setup, "install_runtime") as runtime:
             setup.main()
         runtime.assert_not_called()
@@ -461,8 +463,8 @@ class SetupTests(unittest.TestCase):
 
 class CompilerHeadersTests(unittest.TestCase):
     def setUp(self):
-        if not (ROOT / "build/tools/msvc8/bin/cl.exe").is_file() or not shutil.which("wine"):
-            message = "Pinned compiler and Wine are needed for SDK smoke tests; run make setup"
+        if not (ROOT / "build/tools/msvc8/bin/cl.exe").is_file():
+            message = "The pinned compiler is needed for SDK smoke tests; run make setup"
             if os.environ.get("CI"):
                 self.fail(message)
             self.skipTest(message)
@@ -557,10 +559,8 @@ class CompilerHeadersTests(unittest.TestCase):
             pe = PE(output)
             self.assertTrue(pe.imports())
             self.assertEqual(pe.coff_symbol_count, 0)
-            run_env = dict(os.environ, WINEPREFIX=str(ROOT / "build/tools/wine"),
-                           WINEDEBUG="-all", WINEDLLOVERRIDES="winemenubuilder.exe=d")
-            result = subprocess.run([shutil.which("wine"), str(output)], env=run_env,
-                                    capture_output=True, text=True, timeout=60)
+            _, wibo, run_env = cc.environment()
+            result = subprocess.run([wibo, str(output)], env=run_env, capture_output=True, text=True, timeout=60)
             self.assertEqual(result.returncode, 37, result.stdout + result.stderr)
             self.assertIn("saga-pc source-only executable", result.stdout)
             result = self.link(output, objects, ("/not-a-real-linker-option",))
@@ -568,6 +568,7 @@ class CompilerHeadersTests(unittest.TestCase):
             self.assertIn("LNK4044", result.stdout + result.stderr)
             self.assertFalse(output.exists(), "Ignored options must remove the produced executable")
 
+    @unittest.skipUnless(shutil.which("wine"), "wibo cannot write a PDB")
     def test_z7_debug_link_produces_adjacent_pdb_with_rsds_identity(self):
         with tempfile.TemporaryDirectory(prefix="saga-pc-pdb-test-") as temp:
             directory = Path(temp)

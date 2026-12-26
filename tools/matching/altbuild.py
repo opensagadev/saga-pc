@@ -72,7 +72,7 @@ def main():
     pe = retail(target)
     bindings = bindings_for(records)
     extents = {r["symbol"]: (r["address"], r["size"]) for r in records if r["address"] is not None and r["size"]}
-    compiler, wine, env = environment()
+    compiler, wibo, env = environment()
     unit = Path(args.unit)
     source = ROOT / unit
     if not object_path(unit.as_posix()).is_file():
@@ -92,7 +92,7 @@ def main():
         includes = ["/I" + windows(path) for path in (
             ROOT / "src", ROOT / "lib/ogg-vorbis/vorbis", (ROOT / unit).parent,
             compiler.parent / "include", compiler.parent / "PlatformSDK/Include")]
-        result = subprocess.run([wine, str(compiler / "cl.exe"), *flags, *includes, "/Fo" + windows(output),
+        result = subprocess.run([wibo, str(compiler / "cl.exe"), *flags, *includes, "/Fo" + windows(output),
                                  windows(source)], cwd=ROOT, env=env, capture_output=True, text=True,
                                 errors="replace")
         if result.returncode or not output.is_file():

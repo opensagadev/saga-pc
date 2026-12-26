@@ -1,4 +1,4 @@
-"""Read and print the compiler traces of c2trace.py from captured events (no Wine, no gdb)."""
+"""Read and print the compiler traces of c2trace.py from captured events (no compiler, no gdb)."""
 import hashlib
 import io
 import json
@@ -358,17 +358,6 @@ class OperandTests(unittest.TestCase):
 
 
 class SetupTests(unittest.TestCase):
-    def test_wine_loader_must_be_a_32_bit_elf(self):
-        with tempfile.TemporaryDirectory() as directory:
-            script, loader = Path(directory, "wine"), Path(directory, "wine32")
-            script.write_text("#!/bin/sh\n")
-            loader.write_bytes(b"\x7fELF\x01rest")
-            with mock.patch.object(c2trace, "WINE_LOADERS", (str(loader),)):
-                self.assertEqual(c2trace.wine_loader(str(script)), str(loader))
-            with mock.patch.object(c2trace, "WINE_LOADERS", ()):
-                with self.assertRaisesRegex(c2trace.TraceError, "no 32-bit Wine loader"):
-                    c2trace.wine_loader(str(script))
-
     def test_scratch_copy_is_patched_only_from_the_pinned_dll(self):
         with tempfile.TemporaryDirectory() as directory:
             compiler, out = Path(directory, "bin"), Path(directory, "c2trace")

@@ -9,7 +9,7 @@ make BUILD_KIND=Debug run  # run the Debug executable
 ```
 
 Both compile the same source with `/O2 /Gy /GS /MT` and the same link
-settings. Debug adds `/Z7`, `/DEBUG`, a PDB, a map, the console subsystem and
+settings. Debug adds `/Z7`, `/DEBUG`, a PDB (with Wine installed), a map, the console subsystem and
 `SAGA_DEBUG`; it does not define `DEBUG` or `_DEBUG` or select a debug CRT.
 `match`, `diff` and `check-objects` use Matching objects only. `make link`
 links with `/FORCE:UNRESOLVED` while the decompilation is incomplete (every

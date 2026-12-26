@@ -192,22 +192,23 @@ def install_runtime(package=None):
     print(f'Installed {pin["name"]} {pin["version"]} in {dest}')
 
 
-def install_objdiff():
-    pin = load_json(ROOT / "config/tools.json")["objdiff"]
-    dest = ROOT / "build/tools/bin/objdiff-cli"
+def install_program(tool, name):
+    """Install the pinned single-file Linux program `tool` of config/tools.json as build/tools/bin/<name>."""
+    pin = load_json(ROOT / "config/tools.json")[tool]
+    dest = ROOT / "build/tools/bin" / name
     if dest.is_file() and sha256(dest) == pin["sha256"]:
         dest.chmod(0o755)
-        print(f'objdiff-cli {pin["version"]}: verified, already installed')
+        print(f'{name} {pin["version"]}: verified, already installed')
         return
     dest.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix="objdiff-", dir=dest.parent) as temp:
-        binary = Path(temp) / "objdiff-cli"
+    with tempfile.TemporaryDirectory(prefix=tool + "-", dir=dest.parent) as temp:
+        binary = Path(temp) / name
         download(pin["url"], binary)
         if sha256(binary) != pin["sha256"]:
-            raise ValueError("objdiff-cli SHA-256 mismatch; refusing installation")
+            raise ValueError(f"{name} SHA-256 mismatch; refusing installation")
         binary.chmod(0o755)
         binary.replace(dest)
-    print(f'Installed objdiff-cli {pin["version"]} in {dest}')
+    print(f'Installed {name} {pin["version"]} in {dest}')
 
 
 def install_dxsdk():
@@ -257,9 +258,10 @@ def main():
         # Secondary compilers (e.g. the one that built a prebuilt third-party library).
         for name in load_json(ROOT / "config/toolchain.json").get("secondary", {}):
             install_compiler(None, name)
+        install_program("wibo", "wibo")  # runs the compilers
         if not args.compiler_only:
             install_runtime(args.runtime_package)
-            install_objdiff()
+            install_program("objdiff", "objdiff-cli")
             install_dxsdk()
     except (OSError, ValueError, KeyError, zipfile.BadZipFile, urllib.error.URLError, subprocess.SubprocessError) as error:
         raise SystemExit(f"Setup failed: {error}") from error

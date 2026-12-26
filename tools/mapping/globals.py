@@ -94,10 +94,10 @@ def function_extent(pe, start, limit):
 
 
 def compile_unit(unit, output):
-    compiler, wine, env = environment()
+    compiler, wibo, env = environment()
     includes = ["/I" + windows(ROOT / "src"), "/I" + windows(ROOT / "lib/ogg-vorbis/vorbis"), "/I" + windows(compiler.parent / "include"),
                 "/I" + windows(compiler.parent / "PlatformSDK/Include")]
-    result = subprocess.run([wine, str(compiler / "cl.exe"), *CFLAGS, *includes, "/Fo" + windows(output),
+    result = subprocess.run([wibo, str(compiler / "cl.exe"), *CFLAGS, *includes, "/Fo" + windows(output),
                              windows(ROOT / unit)], cwd=ROOT, env=env, capture_output=True, text=True,
                             errors="replace")
     return result.returncode == 0, result.stdout + result.stderr
