@@ -147,6 +147,28 @@ u8 PC_SHADER_MATERIAL_FILTER::HasSelector1() const {
     return descriptor->selector.wind_only;
 }
 
+static void FormatFloat(char *out, f32 value) {
+    sprintf(out, "%f", value);
+}
+
+static void FormatFloat2(char *out, const f32 *value) {
+    sprintf(out, "float2(%f, %f)", value[0], value[1]);
+}
+
+static void FormatFloat4(char *out, f32 x, f32 y, f32 z, f32 w) {
+    sprintf(out, "float4(%f, %f, %f, %f)", x, y, z, w);
+}
+
+static void FormatColour(i32 colour, char *out) {
+    sprintf(out, "float4(%f, %f, %f, %f)", (f32)(colour & 0xff) / 255.0f, (f32)((colour >> 8) & 0xff) / 255.0f,
+            (f32)((colour >> 16) & 0xff) / 255.0f, (f32)((colour >> 24) & 0xff) / 255.0f);
+}
+
+ShaderBuilderGen::ShaderBuilderGen(VirtualStackAllocator &parent, i32 mode)
+    : build_flags(0), parsed_source(NULL), dictionary(parent, mode), source_buffer(parent, 0x2d000), parser_memory(parent, 0x32000) {
+    save_directory[0] = 0;
+}
+
 void *ShaderCompilerBase::ParseSource(const char *source, i32 length, ShaderCompilerBufferAllocator *buffer, i32 prefix,
                                       VirtualStackAllocator *memory) {
     i32 source_length = length < 0 ? (i32)strlen(source) : length;
@@ -199,23 +221,6 @@ void ShaderCompilerBase::Generate(PC_SHADER_MATERIAL_FILTER *filter, ShaderCompi
     }
 }
 
-static void FormatFloat(char *out, f32 value) {
-    sprintf(out, "%f", value);
-}
-
-static void FormatFloat2(char *out, const f32 *value) {
-    sprintf(out, "float2(%f, %f)", value[0], value[1]);
-}
-
-static void FormatFloat4(char *out, f32 x, f32 y, f32 z, f32 w) {
-    sprintf(out, "float4(%f, %f, %f, %f)", x, y, z, w);
-}
-
-static void FormatColour(i32 colour, char *out) {
-    sprintf(out, "float4(%f, %f, %f, %f)", (f32)(colour & 0xff) / 255.0f, (f32)((colour >> 8) & 0xff) / 255.0f,
-            (f32)((colour >> 16) & 0xff) / 255.0f, (f32)((colour >> 24) & 0xff) / 255.0f);
-}
-
 /* Writes data to "<save directory>\<name><suffix>"; no caller. */
 void ShaderCompilerBase::SaveFile(const char *suffix, const char *name, const void *data, i32 size) {
     char path[0x100];
@@ -226,11 +231,6 @@ void ShaderCompilerBase::SaveFile(const char *suffix, const char *name, const vo
         NuFileWrite(file, data, size);
         NuFileClose(file);
     }
-}
-
-ShaderBuilderGen::ShaderBuilderGen(VirtualStackAllocator &parent, i32 mode)
-    : build_flags(0), parsed_source(NULL), dictionary(parent, mode), source_buffer(parent, 0x2d000), parser_memory(parent, 0x32000) {
-    save_directory[0] = 0;
 }
 
 /* Copies the next ';'-separated entry of list from *position into entry. */

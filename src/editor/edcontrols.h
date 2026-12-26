@@ -91,10 +91,7 @@ template <class T> class EdValueControl : public EdControl {
         theMemoryManager.FreePool(memory, sizeof(EdValueControl));
     }
 
-    EdValueControl() : minimum(0), maximum(0) {
-    }
-
-    EdValueControl(T minimum, T maximum) : minimum(minimum), maximum(maximum) {
+    EdValueControl(T minimum = 0, T maximum = 0) : minimum(minimum), maximum(maximum) {
     }
 
     virtual void AddMenuItem(eduimenu_s *menu, EdRef *member, void *target);

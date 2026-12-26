@@ -705,7 +705,7 @@ void NetworkObjectManager::ReceiveStatusMessage(NETMESSAGE &message, const V2Pee
     NOSContext received_context;
     i32 accepted;
     message.Read32(accepted);
-    message.Read(&received_context, sizeof(received_context));
+    message.Read(&received_context, 1, sizeof(received_context));
     i32 matching = accepted && received_context == context;
     for (i32 i = 0; i < 8; i++) {
         if (peer_push[i].peer != NULL && peer_push[i].peer == &peer) {
@@ -885,7 +885,7 @@ void NetworkObjectManager::Start(const NOSContext &new_context) {
         PCByteCopy(&context, &new_context, sizeof(context));
         NETMESSAGE message(0x20);
         message.Write8(NETOBJ_MSG_START);
-        message.Write(&context, sizeof(context));
+        message.Write(&context, 1, sizeof(context));
         theTTNetwork.BroadcastEx(message, 3);
     }
 }
@@ -1948,7 +1948,7 @@ void NetworkObjectManager::SendAdoptedMessage(i16 id) {
 
 void NetworkObjectManager::ReceiveStartMessage(NETMESSAGE &message, const V2Peer &peer) {
     NOSContext received_context;
-    message.Read(&received_context, sizeof(received_context));
+    message.Read(&received_context, 1, sizeof(received_context));
     if (!active) {
         return;
     }
@@ -1965,7 +1965,7 @@ void NetworkObjectManager::ReceiveStartMessage(NETMESSAGE &message, const V2Peer
             NETMESSAGE reply(0x20);
             reply.Write8(NETOBJ_MSG_STATUS);
             reply.Write32(accepted);
-            reply.Write(&context, sizeof(context));
+            reply.Write(&context, 1, sizeof(context));
             theTTNetwork.SendEx(reply, 3, (V2Peer *)&peer, 0, 0);
             return;
         }
@@ -1998,7 +1998,7 @@ void NetworkObjectManager::PeerJoined(const V2Peer &peer) {
     if (active) {
         NETMESSAGE message(0x20);
         message.Write8(NETOBJ_MSG_START);
-        message.Write(&context, sizeof(context));
+        message.Write(&context, 1, sizeof(context));
         theTTNetwork.SendEx(message, 3, (V2Peer *)&peer, 0, 0);
     }
     for (i32 i = 0; i < 8; i++) {

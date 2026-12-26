@@ -246,6 +246,16 @@ inline u8 PC_SHADER_MATERIAL_FILTER::HasVertexRaw() const {
     return descriptor->vertex_descriptor.has_no_transform;
 }
 
+inline bool PC_SHADER_MATERIAL_FILTER::HasVertexSkin() const {
+    return (descriptor->vertex_descriptor.unknown_2_1 || descriptor->vertex_descriptor.unknown_2_2) &&
+           !descriptor->vertex_descriptor.unknown_2_64;
+}
+
+inline bool PC_SHADER_MATERIAL_FILTER::HasVertexSkinAlt() const {
+    return (descriptor->vertex_descriptor.unknown_2_1 || descriptor->vertex_descriptor.unknown_2_2) &&
+           descriptor->vertex_descriptor.unknown_2_64;
+}
+
 inline u8 PC_SHADER_MATERIAL_FILTER::HasVertexGroup() const {
     return descriptor->vertex_descriptor.unknown_2_8;
 }
@@ -272,16 +282,6 @@ inline u8 PC_SHADER_MATERIAL_FILTER::HasLayerFlag14() const {
 
 inline u8 PC_SHADER_MATERIAL_FILTER::HasLayerFlag13() const {
     return variant != 0 ? 0 : descriptor->layer.vertex_displacement;
-}
-
-inline bool PC_SHADER_MATERIAL_FILTER::HasVertexSkin() const {
-    return (descriptor->vertex_descriptor.unknown_2_1 || descriptor->vertex_descriptor.unknown_2_2) &&
-           !descriptor->vertex_descriptor.unknown_2_64;
-}
-
-inline bool PC_SHADER_MATERIAL_FILTER::HasVertexSkinAlt() const {
-    return (descriptor->vertex_descriptor.unknown_2_1 || descriptor->vertex_descriptor.unknown_2_2) &&
-           descriptor->vertex_descriptor.unknown_2_64;
 }
 
 inline bool PC_SHADER_MATERIAL_FILTER::HasLayerVertexFlag8(i32 layer) const {

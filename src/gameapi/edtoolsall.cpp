@@ -2264,14 +2264,6 @@ extern "C" {
     }
 }
 
-/* Float fabs by clearing the sign bit. */
-static f32 EduiFabs(f32 f) {
-    f32 rv;
-
-    *(i32 *)&rv = *(i32 *)&f & 0x7fffffff;
-    return rv;
-}
-
 extern "C" i32 eduicbRenderGraph(eduimenu_s *unused_menu, eduiitem_s *item, i32 x, i32 y, i32 width, i32 selected) {
     edui_graph_s *picker = (edui_graph_s *)item;
     f32 cursor_x = picker->cursor_x;
@@ -2365,7 +2357,7 @@ extern "C" i32 eduicbRenderGraph(eduimenu_s *unused_menu, eduiitem_s *item, i32 
         EduiRndrLine2di(px << 4, (py << 3) - 80, px << 4, (py << 3) + 80, 0x80505050, uimtls[0]);
         f32 dx = picker->cursor_x - picker->graph->x[index];
         f32 dy = picker->cursor_y - picker->graph->y[index];
-        f32 distance = EduiFabs(dx) + EduiFabs(dy);
+        f32 distance = EdcamFabs(dx) + EdcamFabs(dy);
         if (distance < closest && distance < 0.05f) {
             picker->selected_point = index;
             closest = distance;

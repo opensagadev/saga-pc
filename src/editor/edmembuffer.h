@@ -60,19 +60,6 @@ struct MemoryBuffer { // size 0x10
         return remaining;
     }
 
-    void *Allocate(u32 size) {
-        void *allocation = NULL;
-        if (size < end->addr - position->addr) {
-            position->addr = (position->addr + 15) & ~15;
-            allocation = position->void_ptr;
-            position->addr += size;
-            memset(allocation, 0, size);
-            used += size;
-            remaining -= size;
-        }
-        return allocation;
-    }
-
     void Set(VARIPTR *begin, VARIPTR *finish) {
         position = begin;
         end = finish;
@@ -80,7 +67,7 @@ struct MemoryBuffer { // size 0x10
         remaining = end->addr - position->addr;
     }
 
-    void *Allocate(u32 size, u32 alignment, i32 clear) {
+    void *Allocate(u32 size, u32 alignment = 16, i32 clear = 1) {
         void *allocation = NULL;
         if (size < end->addr - position->addr) {
             position->addr = (position->addr + alignment - 1) & ~(alignment - 1);

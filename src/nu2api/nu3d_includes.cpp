@@ -1620,13 +1620,6 @@ inline void VirtualStackAllocator::Reset() {
     cursor = base;
 }
 
-// Writes the texture coordinates of the current primitive vertex.
-static void NuRndrPrimUV(f32 u, f32 v) {
-    NULGTVERTEX *uv_vertex = NuPrimStreamBufferPointer->vertex_ptr;
-    uv_vertex->u = u;
-    uv_vertex->v = v;
-}
-
 extern "C" i32 PCDeviceGetVertexProcessing(void) {
     return PCDeviceHardwareVertexProcessingPC;
 }
@@ -19439,12 +19432,12 @@ extern "C" i32 NuRndrLine2d(NULINEVERTEX2D *vertices, NUMTL *material) {
     NuRndrPrimSetColourLocal(vertices[0].colour);
     v = vertices[0].v;
     u = vertices[0].u;
-    NuRndrPrimUV(u, v);
+    NuPrimSetUV(u, v);
     NuPrim2DAddXYZ(vertices[0].x, vertices[0].y, 0.0f);
     NuRndrPrimSetColourLocal(vertices[1].colour);
     v = vertices[1].v;
     u = vertices[1].u;
-    NuRndrPrimUV(u, v);
+    NuPrimSetUV(u, v);
     NuPrim2DAddXYZ(vertices[1].x, vertices[1].y, 0.0f);
     NuPrim2DEnd();
     return 1;
@@ -19452,10 +19445,10 @@ extern "C" i32 NuRndrLine2d(NULINEVERTEX2D *vertices, NUMTL *material) {
 
 extern "C" void NuRndrRect(f32 x, f32 y, f32 z, f32 width, f32 height, f32 u0, f32 v0, f32 u1, f32 v1, i32 colour, NUMTL *material) {
     NuPrim2DBegin(16, 7, material);
-    NuRndrPrimUV(u0, v0);
+    NuPrimSetUV(u0, v0);
     NuRndrPrimSetColourLocal(colour);
     NuPrim2DAddXYZ(x, y, z);
-    NuRndrPrimUV(u1, v1);
+    NuPrimSetUV(u1, v1);
     NuRndrPrimSetColourLocal(colour);
     NuPrim2DAddXYZ(x + width, y + height, z);
     NuPrim2DEnd();
@@ -19505,10 +19498,10 @@ void NuRndrRect2di(i32 x, i32 y, i32 width, i32 height, i32 colour, NUMTL *mater
 
 void NuRndrRectUV2dNoScale(f32 x, f32 y, f32 z, f32 width, f32 height, f32 u0, f32 v0, f32 u1, f32 v1, i32 colour, NUMTL *material) {
     NuPrim2DBegin(16, 7, material);
-    NuRndrPrimUV(u0, v0);
+    NuPrimSetUV(u0, v0);
     NuRndrPrimSetColourLocal(colour);
     NuPrim2DAddXYZ(x, y, 0.0f);
-    NuRndrPrimUV(u1, v1);
+    NuPrimSetUV(u1, v1);
     NuRndrPrimSetColourLocal(colour);
     NuPrim2DAddXYZ(x + width, y + height, 0.0f);
     NuPrim2DEnd();
@@ -19689,14 +19682,14 @@ i32 NuRndrLine3d(NURND_VERTEX3D *vertices, NUMTL *material, NUMTX *matrix) {
 extern "C" void NuRndr3dLine(f32 x0, f32 y0, f32 z0, f32 x1, f32 y1, f32 z1, i32 colour) {
     NuPrim3DBegin(14, 5, NULL, &NuMtxSetIdentityTemplate);
     NuRndrPrimSetColourLocal(colour);
-    NuRndrPrimUV(0.0f, 0.0f);
+    NuPrimSetUV(0.0f, 0.0f);
     NuPrimStreamBufferPointer->vertex_ptr->x = x0;
     NuPrimStreamBufferPointer->vertex_ptr->y = y0;
     NuPrimStreamBufferPointer->vertex_ptr->z = z0;
     NuPrimStreamBufferPointer->addr += sizeof(NULGTVERTEX);
     ++NuPrimVertexCount;
     NuRndrPrimSetColourLocal(colour);
-    NuRndrPrimUV(1.0f, 1.0f);
+    NuPrimSetUV(1.0f, 1.0f);
     NuPrimStreamBufferPointer->vertex_ptr->x = x1;
     NuPrimStreamBufferPointer->vertex_ptr->y = y1;
     NuPrimStreamBufferPointer->vertex_ptr->z = z1;
@@ -22602,7 +22595,7 @@ void DrawAlphaImage(i32 rows, i32 cols, NUMTL *material, i32 use_pixel_offsets, 
                 }
                 NuRndrPrimSetColourLocal(((u32)NuPrim2DAddCLR(0, 255, brightness) << 24) | 0x808080);
             }
-            NuRndrPrimUV((f32)row * inv_row + pixelOffsetX, ((f32)col * inv_col + pixelOffsetY) * 0.9f);
+            NuPrimSetUV((f32)row * inv_row + pixelOffsetX, ((f32)col * inv_col + pixelOffsetY) * 0.9f);
             NuPrim2DAddXYZ(x0, y0, 0.0f);
 
             direction.x = (1.0f + x1) - 1.0f;
@@ -22642,7 +22635,7 @@ void DrawAlphaImage(i32 rows, i32 cols, NUMTL *material, i32 use_pixel_offsets, 
             }
             cacheValues[col] = (u8)MIN(255.0f, MAX(0.0f, brightness));
             NuRndrPrimSetColourLocal(((u32)cacheValues[col] << 24) | 0x808080);
-            NuRndrPrimUV((f32)(row + 1) * inv_row + pixelOffsetX, ((f32)col * inv_col + pixelOffsetY) * 0.9f);
+            NuPrimSetUV((f32)(row + 1) * inv_row + pixelOffsetX, ((f32)col * inv_col + pixelOffsetY) * 0.9f);
             NuPrim2DAddXYZ(x1, y0, 0.0f);
         }
         NuPrim2DEnd();

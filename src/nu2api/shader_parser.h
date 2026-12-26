@@ -174,19 +174,5 @@ class ShaderCompilerParser { // size 0x45c
 
 i32 ShaderConditionPrecedence(const char *token);
 
-extern "C" inline bool ShaderLineIsDirective(ShaderCompilerBufferAllocator *line, i32 *position) {
-    for (i32 i = 0; i < line->length; ++i) {
-        u8 c = line->data[i];
-        if (c != ' ' && c != '\t') {
-            if (c == '#') {
-                *position = i;
-                return true;
-            }
-            break;
-        }
-    }
-    return false;
-}
-
 #endif
 #endif

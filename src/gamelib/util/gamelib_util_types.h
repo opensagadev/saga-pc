@@ -831,7 +831,11 @@ class TTNetwork : public NetTransporter, public BaseThing { // size 0x110f4
     virtual void SendEx(NETMESSAGE message, u8 channel, V2Peer *peer, i32 arg0, i32 arg1);
     virtual void Broadcast(NETMESSAGE message, u8 channel);
     virtual void BroadcastEx(NETMESSAGE message, u8 channel);
-    virtual char const *GetName();
+
+    virtual char const *GetName() {
+        return "Network";
+    }
+
     i32 PeerRequest(const V2Peer &peer);
     void PeerJoined(const V2Peer &peer);
     void PeerLeft(const V2Peer &peer, i32 reason);

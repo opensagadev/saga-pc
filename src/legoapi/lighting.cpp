@@ -59,6 +59,12 @@ extern "C" {
         PCGlobalLightingState.intensity[2] = *colour2;
         NuRndrSetDirectionalLightsPS(direction0, colour0, direction1, colour1, direction2, colour2);
     }
+
+    /* The ambient colour both in the PC lighting state and in the pixel shader constants. */
+    static i32 LightingSetAmbientLight(NUVEC *ambient) {
+        PCGlobalLightingState.ambient = *ambient;
+        return NuRndrSetAmbientLightPS(ambient);
+    }
 }
 
 SAGA_DEFINE_VUVEC_SET()
@@ -81,14 +87,6 @@ VuVec &VuVec::SetPoint(const NUVEC &v) {
     z = new_z;
     w = 1.0f;
     return *this;
-}
-
-extern "C" {
-    /* The ambient colour both in the PC lighting state and in the pixel shader constants. */
-    static i32 LightingSetAmbientLight(NUVEC *ambient) {
-        PCGlobalLightingState.ambient = *ambient;
-        return NuRndrSetAmbientLightPS(ambient);
-    }
 }
 
 extern "C" {

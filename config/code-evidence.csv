@@ -2434,7 +2434,7 @@ address,size,symbol,evidence,proposed,compiland,signals,port
 0x007415f0,28,?NushadermanagerGenVuVecMake@@YA?AUVuVec@@MMMM@Z,copy,,nu2api/nushadermanager_gen.cpp,bytes equal ?VuVecMake@@YA?AUVuVec@@MMMM@Z,
 0x00741860,6,_NuShaderManagerGenGetHardwareVertexProcessing,extent,,nu2api/nushadermanager_gen.cpp,unreferenced,
 0x00741870,41,?PCVertexElementFill@@YAXPAUPC_VERTEX_ELEMENT@@GGEEEE@Z,extent,,nu2api/nushadermanager_gen.cpp,unreferenced,
-0x007418a0,3,??0PC_SHADER_MATERIAL_FILTER@@QAE@XZ,extent,,nu2api/nushadermanager_gen.cpp,"unreferenced; the only empty constructor (mov eax, ecx; ret) in the compiland that emits this inline default constructor",
+0x007418a0,3,??0PC_VERTEX_DECL_ENTRY@@QAE@XZ,extent,,nu2api/VertexDeclarations.cpp,"unreferenced; the only empty constructor (mov eax, ecx; ret) in the compiland, right in front of the class's other constructor",
 0x007418b0,22,??0PC_VERTEX_DECL_ENTRY@@QAE@ABIABQAUPC_TEXTURE_RESOURCE@@@Z,extent,,nu2api/nushadermanager_gen.cpp,unreferenced,
 0x007418d0,15,??MPC_VERTEX_DECL_ENTRY@@QBE_NABU0@@Z,extent,,nu2api/nushadermanager_gen.cpp,unreferenced,
 0x007418e0,15,??OPC_VERTEX_DECL_ENTRY@@QBE_NABU0@@Z,extent,,nu2api/nushadermanager_gen.cpp,unreferenced,

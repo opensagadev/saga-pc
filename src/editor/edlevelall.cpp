@@ -60,7 +60,6 @@ void cbEdLevelSave(eduimenu_s *parent, eduiitem_s *item, u32);
 f32 BezierLineLength(VuVec &start, VuVec &first_control, VuVec &end, VuVec &second_control);
 i32 BezierLinePos(VuVec &result, VuVec &start, VuVec &first_control, VuVec &end, VuVec &second_control, f32 distance);
 void DrawBezierLine(VuVec &start, VuVec &start_control, VuVec &end, VuVec &end_control, NUMTL *material, i32 colour);
-static inline void AddKnotVector(VuVec &vector, const VuVec &delta);
 
 #undef RegisterClass
 #undef GetClassName
@@ -8100,11 +8099,17 @@ void EdRefKnot::SetMemberData(void *object, i32 requested_type, void *data, i32 
             moved.z += delta.z;
             knot->position.w = 1.0f;
             if (!theClassEditor.IsSelectedObject(knot, theKnotHelper.in_tangent_ref)) {
-                AddKnotVector(knot->in_tangent, delta);
+                VuVec &in_tangent = knot->in_tangent;
+                in_tangent.x += delta.x;
+                in_tangent.y += delta.y;
+                in_tangent.z += delta.z;
                 theClassEditor.SnapPoint(knot->in_tangent);
             }
             if (!theClassEditor.IsSelectedObject(knot, theKnotHelper.out_tangent_ref)) {
-                AddKnotVector(knot->out_tangent, delta);
+                VuVec &out_tangent = knot->out_tangent;
+                out_tangent.x += delta.x;
+                out_tangent.y += delta.y;
+                out_tangent.z += delta.z;
                 theClassEditor.SnapPoint(knot->out_tangent);
             }
             if (theSplineHelper.auto_generate_points && knot->spline != NULL) {
@@ -9053,8 +9058,3 @@ extern "C" i32 dat_02973af8[3] = {0};
 
 /* Finds a member by name, descending into class-typed members when
  * recursive. */
-static inline void AddKnotVector(VuVec &vector, const VuVec &delta) {
-    vector.x += delta.x;
-    vector.y += delta.y;
-    vector.z += delta.z;
-}

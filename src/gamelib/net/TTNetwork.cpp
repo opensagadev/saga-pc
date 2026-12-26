@@ -56,6 +56,16 @@ void TTNetwork::Shutdown() {
     }
 }
 
+TTNetwork::TTNetwork() : state(0) {
+    display_x = 0.3f;
+    display_y = -0.3f;
+    has_my_host_address = 0;
+    connect_attempts = 0;
+    display_page = 0;
+    display_width = 0.5f;
+    display_height = 0.3f;
+}
+
 TTNetwork::~TTNetwork() {
 }
 
@@ -108,20 +118,6 @@ void TTNetwork::Display(ThingRenderData *data) {
 
 NetLogFile::~NetLogFile() {
     Flush();
-}
-
-TTNetwork::TTNetwork() : state(0) {
-    display_x = 0.3f;
-    display_y = -0.3f;
-    has_my_host_address = 0;
-    connect_attempts = 0;
-    display_page = 0;
-    display_width = 0.5f;
-    display_height = 0.3f;
-}
-
-char const *TTNetwork::GetName() {
-    return "Network";
 }
 
 inline NetTransporterInterface::~NetTransporterInterface() {
