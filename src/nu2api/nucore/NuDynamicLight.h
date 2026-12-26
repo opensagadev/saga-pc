@@ -20,6 +20,9 @@ typedef struct NuDynamicLight NuDynamicLight;
 
 #ifdef __cplusplus
 
+inline VuVec::VuVec() {
+}
+
 inline void VuVec::SetXYZW(f32 new_x, f32 new_y, f32 new_z, f32 new_w) {
     x = new_x;
     y = new_y;

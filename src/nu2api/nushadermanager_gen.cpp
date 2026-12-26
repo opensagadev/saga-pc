@@ -1,12 +1,13 @@
-#include <new>
+#include "nu2api/nu3d/shaderpch.h"
 #include <string.h>
+#include <new.h>
 #include "nu2api/nuwin32/pcapi.h"
 #include "nu2api/nuwin32/d3dCore.h"
 #include "nu2api/numath/numtx.h"
 #include "nu2api/nu3d/shaderSemantics.h"
 #include "nu2api/nu3d/nushader.h"
 #include "nu2api/nu3d/ShaderObjectKey.h"
-#include "gamelib/util/gamelib_util_types.h"
+#include "gamelib/util/VirtualStackAllocator.h"
 #include "gamelib/util/CRC16.h"
 /* Shader manager front end: the slot table template, Retrieve and the
  * NuShaderManager C entry points. The material filter view and
@@ -20,7 +21,6 @@
 #include "nu2api/nu3d/nushaderobject.h"
 #include "nu2api/nuwin32/d3dCalls.h"
 #include "nu2api/nu3d/nushaderobject_access.h"
-#include "nu2api/nucore/nuvuvec.h"
 
 extern "C" f32 PCShaderShininessFactorStorage;
 
@@ -73,9 +73,6 @@ extern "C" void NuShaderManagerSetShaderSaveFolder(const char *folder) {
 extern "C" {
     f32 PCShaderShininessFactorStorage = 1.0f;
 }
-
-SAGA_DEFINE_VUVEC_SET()
-SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" void NuShaderManagerDestroy(void) {
     PCShaderSlots->DestroyShaders();

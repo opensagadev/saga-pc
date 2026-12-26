@@ -1,6 +1,7 @@
+#include "nu2api/nu3d/shaderpch.h"
 #include "gamelib/util/CRC16.h"
 #include "nu2api/ShaderManagerHLSL.h"
-#include "gamelib/util/gamelib_util_types.h"
+#include "gamelib/util/VirtualStackAllocator.h"
 #include "nu2api/PCInput.h"
 #include "nu2api/nu3d/ShaderManager.h"
 #include "nu2api/nu3d/ShaderObjectKey.h"
@@ -15,8 +16,7 @@
 #include "nu2api/nuwin32/d3dCore.h"
 #include "nu2api/nuwin32/pcapi.h"
 #include <string.h>
-#include <new>
-#include "nu2api/nucore/nuvuvec.h"
+#include <new.h>
 
 // for the header: NuShaderObject::stage_flags is a bitfield (each path bit is stored with xor/and/xor).
 struct NuShaderObjectPaths {
@@ -7404,12 +7404,6 @@ bool ShaderManagerHLSL::CreateShader(const PC_SHADER_MATERIAL_FILTER *filter, bo
     return true;
 }
 
-extern "C" void ShaderManagerHLSLNuError(void) {
-}
-
-SAGA_DEFINE_VUVEC_SET()
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 /* Builds (or rebuilds in place) the shader object for a precompiled key. */
 void ShaderManagerHLSL::BuildPrecompiledShader(PC_SHADER_LAYER_WORD layers, const char *vertex_text, i32 vertex_length,
                                                const char *pixel_text, i32 pixel_length) {
@@ -7451,8 +7445,8 @@ void ShaderManagerHLSL::SetUniformValues(i32 semantic, const f32 *values) {
         if (uniform->binding_scope != 0 || PCShaderCurrentObject() == NULL) {
             if (uniform->value_count <= 4) {
                 memcpy(uniform->values, values, uniform->value_count * 16);
-            } else {
-                PCShaderCurrentObject();
+            } else if (PCShaderCurrentObject() != NULL) {
+                NuError(__FUNCTION__);
             }
         }
         if ((uniform->binding_scope == 0 || uniform->binding_scope == 2) && PCShaderCurrentObject() != NULL) {
@@ -7491,8 +7485,8 @@ void ShaderManagerHLSL::setElementfv(i32 semantic, i32 element, const f32 *value
         if (uniform->binding_scope != 0 || PCShaderCurrentObject() == NULL) {
             if (uniform->value_count <= 4) {
                 memcpy(uniform->values, values, uniform->value_count * 16);
-            } else {
-                PCShaderCurrentObject();
+            } else if (PCShaderCurrentObject() != NULL) {
+                NuError(__FUNCTION__);
             }
         }
         if ((uniform->binding_scope == 0 || uniform->binding_scope == 2) && PCShaderCurrentObject() != NULL) {
@@ -7531,8 +7525,8 @@ void ShaderManagerHLSL::setElementsfv(i32 semantic, i32 first_element, i32 count
         if (uniform->binding_scope != 0 || PCShaderCurrentObject() == NULL) {
             if (uniform->value_count <= 4) {
                 memcpy(uniform->values, values, uniform->value_count * 16);
-            } else {
-                PCShaderCurrentObject();
+            } else if (PCShaderCurrentObject() != NULL) {
+                NuError(__FUNCTION__);
             }
         }
         if ((uniform->binding_scope == 0 || uniform->binding_scope == 2) && PCShaderCurrentObject() != NULL) {
@@ -7583,8 +7577,8 @@ void ShaderManagerHLSL::setElementsfv_transpose(i32 semantic, i32 first_element,
         if (uniform->binding_scope != 0 || PCShaderCurrentObject() == NULL) {
             if (uniform->value_count <= 4) {
                 memcpy(uniform->values, values, uniform->value_count * 16);
-            } else {
-                PCShaderCurrentObject();
+            } else if (PCShaderCurrentObject() != NULL) {
+                NuError(__FUNCTION__);
             }
         }
         if ((uniform->binding_scope == 0 || uniform->binding_scope == 2) && PCShaderCurrentObject() != NULL) {

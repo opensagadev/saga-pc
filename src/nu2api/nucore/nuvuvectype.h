@@ -12,8 +12,7 @@ static void VuVecSet(VuVec *output, f32 x, f32 y, f32 z, f32 w); // nuvuvec.h
 #ifdef __cplusplus
 struct __declspec(align(16)) VuVec : NUVEC4 { // size 0x10
 
-    VuVec() {
-    }
+    VuVec();
 
     VuVec(f32 x, f32 y, f32 z, f32 w);
 
@@ -37,6 +36,7 @@ struct __declspec(align(16)) VuVec : NUVEC4 { // size 0x10
     void SetUnitY();
     void SetUnitZ();
     f32 &operator[](i32 index);
+    f32 operator[](i32 index) const;
     VuVec DividedBy(f32 value) const;
     f32 DotPc(const VuVec &other) const;
     VuVec &operator*=(f32 scale);

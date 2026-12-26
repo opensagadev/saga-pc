@@ -119,6 +119,9 @@ make anything wait. Class members follow the same rule from another place:
 - Members of class templates stand behind the first walk, in the order the templates are first instantiated;
   function templates follow them. A function that refers to either one waits for them. So an ordinary function that stands among them in the original was a template
   too (`NuObjectPool`, whose `new` and `Free` replace five hand-written pools).
+- The functions of a precompiled header stand behind the first walk and in front of the other ones, templates between:
+  the shader units take `NuError` and the `VuVec` helpers from `nu2api/nu3d/shaderpch.h`, which the `Makefile` precompiles for
+  them. How soon in the unit that place comes depends on how many inline functions the header and the unit hold.
 - Within one instantiated class the members keep their declaration order, and only the members that something uses
   are written. Instantiations often have equal code that no call tells apart, so check a name against its place: an
   impossible sequence (`InsertAfter` before the constructor of the same list) means the names are swapped. The
@@ -152,14 +155,14 @@ that are left, next to the definitions the compiler makes itself.
 
 **Link order.** The original was linked from the game's own objects, then a static library per engine module
 (`nucore`, `gameapi`, `legoapi`, `numath`, `nu3d`, network, `edtools`, `gamelib`, `nusound`, editor, `nuwin`),
-the runtime, and the shader library. Our build does the same: `tools/linkorder.py`
+the runtime, the stack allocator, the shader library, and `nurain.c`. Our build does the same: `tools/linkorder.py`
 prints the objects for the program and the members of each library (`LIBRARIES`), and the Makefile searches the
 libraries behind the system libraries, in Visual Studio's order. The linker takes a member when something first
 needs it, so inside a library the order follows from which unit mentions a symbol first. A unit that is out of
 order there usually has a function, a global or a reference that belongs to another unit: `glutils` moved
 when a global was defined in the wrong file, and `BinkGetRealtime` stood last in its import table until the file
 around it was split at its second `VuVecSet` copy. The import tables follow the same rule and are equal to the original's.
-The shader compiler's library is searched last, so its code stands behind the runtime library's. Objects without
+The last three are searched behind the runtime library, so their code stands behind it. Objects without
 code of their own in the original are linked with the program. `linkorder.py` also measures the result, the layout match
 ([status.md](../mapping/status.md#what-the-readme-numbers-measure)). `match.py` scores the least similar copy of a COMDAT that
 several objects emit, so a unit whose discarded copy differs can read as a loss although the linked code is

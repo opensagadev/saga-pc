@@ -2,22 +2,12 @@
  "description": "Compiler-generated definitions with no original PC address (STL/CRT helpers, private SDK scalars). They may stay unmapped and earn no credit.",
  "entries": [
   {
-   "unit": "src/nu2api/nushadermanager_gen.cpp",
-   "symbol": "__bad_alloc_Message",
-   "kind": "data"
-  },
-  {
    "unit": "src/nu2api/nu3d_includes.cpp",
    "symbol": "__bad_alloc_Message",
    "kind": "data"
   },
   {
    "unit": "src/nu2api/posteffect_shader_pc.cpp",
-   "symbol": "__bad_alloc_Message",
-   "kind": "data"
-  },
-  {
-   "unit": "src/nu2api/shader_dictionary.cpp",
    "symbol": "__bad_alloc_Message",
    "kind": "data"
   },
@@ -30,21 +20,6 @@
    "unit": "src/nu2api/shader_dictionary.cpp",
    "symbol": "?ShaderAddDefinition@@YAXPAUShaderCompilerDictionary@@PBD1H@Z",
    "kind": "function"
-  },
-  {
-   "unit": "src/nu2api/ShaderObjectKey.cpp",
-   "symbol": "__bad_alloc_Message",
-   "kind": "data"
-  },
-  {
-   "unit": "src/nu2api/ShaderManagerHLSL.cpp",
-   "symbol": "__bad_alloc_Message",
-   "kind": "data"
-  },
-  {
-   "unit": "src/nu2api/ShaderObjectKey_pc.cpp",
-   "symbol": "__bad_alloc_Message",
-   "kind": "data"
   },
   {
    "unit": "src/nu2api/nu3d_pc_includes.cpp",

@@ -48,7 +48,6 @@
 #include "nu2api/nu3d/nutex.h"
 #include "nu2api/nu3d/nuvertexformat.h"
 #include "nu2api/nu3d/nuvport.h"
-#include "nu2api/nu3d/nuwater.h"
 #include "nu2api/nu3d_pc_includes.h"
 #include "nu2api/nuanimation_gen.h"
 #include "nu2api/nucamera_dlist.h"
@@ -92,7 +91,6 @@
 #include "nu2api/nuwin32/d3dCore.h"
 #include "nu2api/nuwin32/pcapi.h"
 #include "nu2api/nuwin32/nu2api_windows.h"
-#include "nu2api/nucore/nucore_includes.h"
 #include "nu2api/pc_fmv_native.h"
 #include <float.h>
 #include "legoapi/legoapi_types.h"

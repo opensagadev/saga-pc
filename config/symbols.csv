@@ -15724,7 +15724,7 @@ address,symbol,size,ctype
 0x7454b0,_NuShaderManagerGetHardwareVertexProcessing,6,
 0x7454c0,?AdaptDescriptor@ShaderManagerHLSL@@UAEXPBUnushadermtldesc_s@@PBUnumtl_s@@@Z,835,"void __thiscall ShaderManagerHLSL::AdaptDescriptor(const NUSHADERMTLDESC *, const NUMTL *)"
 0x745810,?CreateShader@ShaderManagerHLSL@@UAE_NPBUPC_SHADER_MATERIAL_FILTER@@_NPAVNuShaderObject@@H@Z,265,
-0x745920,_ShaderManagerHLSLNuError,1,
+0x745920,nu2api/ShaderManagerHLSL.cpp:?NuError@@YAXPBDZZ,1,
 0x745930,nu2api/ShaderManagerHLSL.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x745950,??_EHLSLShaderBuilder@@UAEPAXI@Z,,COFF weak alias to same scalar deleting destructor; zero new byte credit
 0x745950,??_GHLSLShaderBuilder@@UAEPAXI@Z,74,
@@ -15843,7 +15843,7 @@ address,symbol,size,ctype
 0x00748f00,?SaveFile@ShaderBuilderGen@@QAEXPBD0PBXH@Z,134,
 0x00748f90,?ShaderNextDirectory@@YA_NPBDPAHPAD@Z,91,
 0x00748ff0,?ShaderParameterDefault@@YGXPBUnushadermtldesc_s@@HPADH@Z,1000,
-0x007493e0,?ShaderBuilderTrace@@YAXZZ,1,
+0x007493e0,nu2api/shader_compiler.cpp:?NuError@@YAXPBDZZ,1,
 0x7493f0,nu2api/shader_compiler.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x00749410,?LacksVariantAndLayerFlag12@PC_SHADER_MATERIAL_FILTER@@QBE_NXZ,47,
 0x749440,?LoadSource@ShaderBuilderGen@@QAE_NPBDH@Z,58,"bool __thiscall (const char *,i32)"
@@ -15918,7 +15918,7 @@ address,symbol,size,ctype
 0x0074ba70,??$_Iter_cat@PAPAUShaderParserInclude@@@std@@YA?AUrandom_access_iterator_tag@0@ABQAPAUShaderParserInclude@@@Z,5,
 0x0074ba80,??$_Fill_n@PAPAUShaderParserInclude@@IPAU1@@std@@YAXPAPAUShaderParserInclude@@IABQAU1@U_Range_checked_iterator_tag@0@@Z,33,
 0x0074bab0,??$_Uninit_copy@PAPAUShaderParserInclude@@PAPAU1@V?$allocator@PAUShaderParserInclude@@@std@@@std@@YAPAPAUShaderParserInclude@@PAPAU1@00AAV?$allocator@PAUShaderParserInclude@@@0@U_Scalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z,46,
-0x74bae0,_ShaderParserNuError,1,
+0x74bae0,nu2api/shader_parser.cpp:?NuError@@YAXPBDZZ,1,
 0x74baf0,nu2api/shader_parser.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x0074bb10,??1ShaderParserInclude@@AAE@XZ,33,
 0x74bb40,?LoadSourceLines@ShaderCompilerParser@@QAEXPAUShaderCompilerBufferAllocator@@H@Z,299,"void __thiscall (ShaderCompilerBufferAllocator *, i32)"

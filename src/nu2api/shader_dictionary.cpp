@@ -1,5 +1,6 @@
+#include "nu2api/nu3d/shaderpch.h"
 #include "gamelib/util/CRC16.h"
-#include "gamelib/util/gamelib_util_types.h"
+#include "gamelib/util/VirtualStackAllocator.h"
 #include "legoapi/items/collect/bolts.h"
 #include "nu2api/PCInput.h"
 #include "nu2api/nu3d/ShaderManager.h"
@@ -7,8 +8,6 @@
 #include "nu2api/nucore/nustring.h"
 #include "nu2api/shader_parser.h"
 #include <stdio.h>
-#include <new>
-#include "nu2api/nucore/nuvuvec.h"
 
 static __forceinline void ShaderAddDefinition(ShaderCompilerDictionary *dictionary, const char *name, const char *value, i32 emit);
 
@@ -386,6 +385,99 @@ bool ShaderCompilerDictionary::EvaluateCondition(ShaderConditionNode *node, i32 
 // inline it there.
 __declspec(noinline) void ShaderCompilerDictionary::AddDefinition(const char *name, const char *value, i32 emit) {
     ShaderAddDefinition(this, name, value, emit);
+}
+
+const char *ShaderCompilerDictionary::RenderASTName(ShaderSourceNode *node) {
+    register_buffer.length = 0;
+    switch ((i32)node->flags) {
+        case 0x1004:
+            register_buffer.AppendText("USE_");
+            register_buffer << node->name;
+            break;
+        case 0x2002:
+            register_buffer.AppendText("USE_");
+            register_buffer.AppendText(node->name);
+            break;
+        case 0x2010:
+            register_buffer.AppendText("USE_attribute_");
+            register_buffer.AppendText(node->name);
+            break;
+        case 0x3008:
+            register_buffer.AppendText("USE_");
+            register_buffer.AppendText(node->name);
+            break;
+        case 0x1020:
+        case 0x2020:
+        case 0x3020:
+        case 0x5020:
+        case 0x6020:
+        case 0x7020:
+            register_buffer.AppendText("USE_uniform_");
+            register_buffer.AppendText(node->name);
+            break;
+    }
+    return register_buffer.TerminatedText();
+}
+
+void ShaderCompilerDictionary::RemoveProgram(const char *name) {
+    i32 i;
+    for (i = 0; i < program_count; ++i) {
+        if (strcmp(programs[i]->name, name) == 0) {
+            break;
+        }
+    }
+    if (i < program_count - 1) {
+        programs[i] = programs[program_count - 1];
+    }
+    program_count--;
+}
+
+ShaderMacroDefinition *ShaderCompilerDictionary::FindDefinition(const char *name) {
+    i32 count = program_count;
+    for (i32 i = 0; i < count; ++i) {
+        if (strcmp(programs[i]->name, name) == 0) {
+            return programs[i];
+        }
+    }
+    return NULL;
+}
+
+void ShaderCompilerDictionary::AddASTDefinition(ShaderSourceNode *node) {
+    i32 i;
+    for (i = 0; i < definition_count; ++i) {
+        if (ShaderCompilerTypeComponents[definitions[i]->type] < ShaderCompilerTypeComponents[node->type]) {
+            for (i32 j = definition_count; j > i; --j) {
+                definitions[j] = definitions[j - 1];
+            }
+            definitions[i] = node;
+            ++definition_count;
+            return;
+        }
+    }
+    definitions[definition_count] = node;
+    ++definition_count;
+}
+
+ShaderSourceNode *ShaderCompilerDictionary::FindASTExact(const char *name, u32 flags) {
+    i32 count = definition_count;
+    for (i32 i = 0; i < count; ++i) {
+        ShaderSourceNode *node = definitions[i];
+        if (node->flags == flags && strcmp(node->name, name) == 0) {
+            return node;
+        }
+    }
+    return NULL;
+}
+
+ShaderSourceNode *ShaderCompilerDictionary::FindASTUniform(const char *name) {
+    i32 count = definition_count;
+    for (i32 i = 0; i < count; ++i) {
+        ShaderSourceNode *node = definitions[i];
+        if (fun_00746530(node->flags) && strcmp(node->name, name) == 0) {
+            return node;
+        }
+    }
+    return NULL;
 }
 
 void ShaderCompilerDictionary::EmitProgram(ShaderCompilerBufferAllocator *output) {
@@ -786,99 +878,3 @@ void ShaderCompilerDictionary::Expand(void *input, ShaderCompilerBufferAllocator
     }
     active_output = saved_output;
 }
-
-const char *ShaderCompilerDictionary::RenderASTName(ShaderSourceNode *node) {
-    register_buffer.length = 0;
-    switch ((i32)node->flags) {
-        case 0x1004:
-            register_buffer.AppendText("USE_");
-            register_buffer << node->name;
-            break;
-        case 0x2002:
-            register_buffer.AppendText("USE_");
-            register_buffer.AppendText(node->name);
-            break;
-        case 0x2010:
-            register_buffer.AppendText("USE_attribute_");
-            register_buffer.AppendText(node->name);
-            break;
-        case 0x3008:
-            register_buffer.AppendText("USE_");
-            register_buffer.AppendText(node->name);
-            break;
-        case 0x1020:
-        case 0x2020:
-        case 0x3020:
-        case 0x5020:
-        case 0x6020:
-        case 0x7020:
-            register_buffer.AppendText("USE_uniform_");
-            register_buffer.AppendText(node->name);
-            break;
-    }
-    return register_buffer.TerminatedText();
-}
-
-void ShaderCompilerDictionary::RemoveProgram(const char *name) {
-    i32 i;
-    for (i = 0; i < program_count; ++i) {
-        if (strcmp(programs[i]->name, name) == 0) {
-            break;
-        }
-    }
-    if (i < program_count - 1) {
-        programs[i] = programs[program_count - 1];
-    }
-    program_count--;
-}
-
-ShaderMacroDefinition *ShaderCompilerDictionary::FindDefinition(const char *name) {
-    i32 count = program_count;
-    for (i32 i = 0; i < count; ++i) {
-        if (strcmp(programs[i]->name, name) == 0) {
-            return programs[i];
-        }
-    }
-    return NULL;
-}
-
-void ShaderCompilerDictionary::AddASTDefinition(ShaderSourceNode *node) {
-    i32 i;
-    for (i = 0; i < definition_count; ++i) {
-        if (ShaderCompilerTypeComponents[definitions[i]->type] < ShaderCompilerTypeComponents[node->type]) {
-            for (i32 j = definition_count; j > i; --j) {
-                definitions[j] = definitions[j - 1];
-            }
-            definitions[i] = node;
-            ++definition_count;
-            return;
-        }
-    }
-    definitions[definition_count] = node;
-    ++definition_count;
-}
-
-ShaderSourceNode *ShaderCompilerDictionary::FindASTExact(const char *name, u32 flags) {
-    i32 count = definition_count;
-    for (i32 i = 0; i < count; ++i) {
-        ShaderSourceNode *node = definitions[i];
-        if (node->flags == flags && strcmp(node->name, name) == 0) {
-            return node;
-        }
-    }
-    return NULL;
-}
-
-ShaderSourceNode *ShaderCompilerDictionary::FindASTUniform(const char *name) {
-    i32 count = definition_count;
-    for (i32 i = 0; i < count; ++i) {
-        ShaderSourceNode *node = definitions[i];
-        if (fun_00746530(node->flags) && strcmp(node->name, name) == 0) {
-            return node;
-        }
-    }
-    return NULL;
-}
-
-SAGA_DEFINE_VUVEC_SET()
-SAGA_DEFINE_VUVEC_CONSTANTS()

@@ -4,6 +4,7 @@
 
 #include "gamelib/util/CRC16.h"
 #include "nu2api/nu3d/ShaderManager.h"
+#include "nu2api/nu3d/ShaderManagerTemplate.h"
 #include "nu2api/nu3d/ShaderObjectKey.h"
 
 #ifdef __cplusplus

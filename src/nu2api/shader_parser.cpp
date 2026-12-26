@@ -1,13 +1,12 @@
+#include "nu2api/nu3d/shaderpch.h"
 #define SAGA_SHADER_PARSER_TYPES
 #include "gamelib/util/CRC16.h"
-#include "gamelib/util/gamelib_util_types.h"
+#include "gamelib/util/VirtualStackAllocator.h"
 #include "nu2api/nufile/nufile.h"
 #include "nu2api/shader_parser.h"
 #include <string.h>
-#include <new>
 #include <stdio.h>
 #include <stdlib.h>
-#include "nu2api/nucore/nuvuvec.h"
 
 inline ShaderParserInclude::~ShaderParserInclude() {
     SafeDeleteArray(name);
@@ -903,12 +902,7 @@ inline bool ShaderCompilerParser::NextIncludeDirectory(const char *paths, i32 *c
     return true;
 }
 
-/* #pragma nu2_debug: accepted, but does nothing in this build. */
+/* #pragma nu2_debug: prints the rest of the line, which the shipped build leaves out. */
 inline void ShaderCompilerParser::ParseDebug(ShaderCompilerBufferAllocator *input, i32 *cursor) {
+    NuError(__FUNCTION__);
 }
-
-extern "C" void ShaderParserNuError(void) {
-}
-
-SAGA_DEFINE_VUVEC_SET()
-SAGA_DEFINE_VUVEC_CONSTANTS()

@@ -281,6 +281,8 @@ nu2api/bgproc_pc.h
 nu2api/cutscene_include.h
 nu2api/huffdecode.h
 nu2api/nu3d/ShaderManager.h
+nu2api/nu3d/ShaderManagerTemplate.h
+nu2api/nu3d/ShaderMaterialFilter.h
 nu2api/nu3d/ShaderObjectKey.h
 nu2api/nu3d/glutils.h
 nu2api/nu3d/nu2api_nu3d_types.h

@@ -587,7 +587,7 @@ extern "C" void SetShadowLight(void) {
     NUVEC secondary_eye;
     NUVEC direction;
     NUVEC camera_position;
-    __declspec(align(16)) NUVEC4 view_direction;
+    VuVec view_direction;
     NUCAMERA *camera;
     f32 secondary_strength;
     if (CutStopInfo != NULL) {

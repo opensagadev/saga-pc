@@ -198,9 +198,11 @@ def check_headers():
         "window.h", "ogg/ogg.h", "ogg/os_types.h", "vorbis/codec.h",
         "vorbis/vorbisenc.h", "vorbis/vorbisfile.h",
     }
-    # Private headers are limited to the reviewed native FMV and exact Debug support owners.
+    # Private headers are limited to the reviewed native FMV and exact Debug support owners, and the precompiled
+    # header of the shader units, whose functions nuinline.h defines too.
     allowed = {"src/externals.h", "src/debug/diagnostics.h", "src/debug/skin_trace.h",
                "src/debug/support.h",
+               "src/nu2api/nu3d/shaderpch.h",
                "src/nu2api/pc_fmv_native.h"} | {
         "lib/ogg-vorbis/vorbis/" + name for name in vorbis_headers} | split_headers()
     if headers - allowed:

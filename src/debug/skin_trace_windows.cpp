@@ -1,6 +1,7 @@
 /* Debug-only adapter. Compile alongside src/debug/log.c; never link into Matching. */
 #include "decomp.h"
 #include "nu2api/nu3d/ShaderManager.h"
+#include "nu2api/nu3d/ShaderManagerTemplate.h"
 #include "nu2api/nu3d/nushader.h"
 #include "nu2api/nu3d/nushaderobject.h"
 #include "nu2api/nu3d/shaderSemantics.h"

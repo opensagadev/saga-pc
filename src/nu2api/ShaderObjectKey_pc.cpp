@@ -1,9 +1,10 @@
 #include "gamelib/util/CRC16.h"
 #include "nu2api/nu3d/ShaderManager.h"
+#include "nu2api/nu3d/ShaderMaterialFilter.h"
 #include "nu2api/nu3d/ShaderObjectKey.h"
 #include "nu2api/nu3d/nu3d_includes.h"
 #include "nu2api/nuwin32/d3dCore.h"
-#include "gamelib/util/gamelib_util_types.h"
+#include "gamelib/util/VirtualStackAllocator.h"
 #include "nu2api/PCInput.h"
 #include "nu2api/ShaderManagerHLSL.h"
 #include "nu2api/nu3d/nushader.h"
@@ -15,7 +16,6 @@
 #include "nu2api/nuwin32/d3dCalls.h"
 #include "nu2api/nuwin32/pcapi.h"
 #include <string.h>
-#include <new>
 #include "legoapi/items/collect/bolts.h"
 #include "nu2api/nufile/nufile.h"
 #include "nu2api/shader_parser.h"
