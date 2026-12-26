@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Run the matching compiler/linker or build x86 import libraries; Make owns dependencies."""
 import argparse
+import fcntl
 import os
 from pathlib import Path
 import re
@@ -10,11 +11,11 @@ import sys
 import tempfile
 
 if __package__:
-    from .lib import ROOT, changed_files, changed_trees, runtime_libraries, toolchain_pin
+    from .lib import ROOT, changed_files, changed_trees, load_json, runtime_libraries, toolchain_pin
     from .msvcwarn import sidecar as warning_record, write_sidecar
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-    from tools.lib import ROOT, changed_files, changed_trees, runtime_libraries, toolchain_pin
+    from tools.lib import ROOT, changed_files, changed_trees, load_json, runtime_libraries, toolchain_pin
     from tools.msvcwarn import sidecar as warning_record, write_sidecar
 
 
@@ -110,7 +111,8 @@ def unresolved_symbols(log):
 
 
 def environment(toolchain=None):
-    """Verify the toolchain and isolate both compiler and linker from host options.
+    """(compiler folder, wibo, environment): verify the toolchain and isolate the compiler and the linker from
+    host options. wibo runs them; a program that needs more of Windows runs in Wine (wine_environment).
 
     `toolchain` names a secondary compiler from config/toolchain.json; None is the primary one.
     """
@@ -125,17 +127,42 @@ def environment(toolchain=None):
     if changed:
         raise ValueError(f"Missing or changed compiler headers/libraries: {', '.join(changed)}; "
                          "run make setup")
-    wine = shutil.which("wine")
-    if wine is None:
-        raise ValueError("Wine is required; see the prerequisites in CONTRIBUTING.md")
-    prefix = ROOT / "build/tools/wine"
-    prefix.mkdir(parents=True, exist_ok=True)
-    env = dict(os.environ, WINEPREFIX=str(prefix), WINEDEBUG="-all",
-               WINEDLLOVERRIDES="winemenubuilder.exe=d")
+    programs = ROOT / "build/tools/bin"
+    if changed_files(programs, {"wibo": load_json(ROOT / "config/tools.json")["wibo"]["sha256"]}):
+        raise ValueError("Missing or changed wibo; run make setup")
+    return compiler, str(programs / "wibo"), without_host_options(os.environ)
+
+
+def without_host_options(environ):
+    env = dict(environ)
     # Host-specific compiler options and SDK paths must not affect matching.
     for key in ("CL", "_CL_", "LINK", "_LINK_", "INCLUDE", "LIB", "LIBPATH"):
         env.pop(key, None)
-    return compiler, wine, env
+    return env
+
+
+def wine_environment():
+    """(wine, environment) with the project's own Wine prefix, which is created on first use."""
+    wine = shutil.which("wine")
+    if wine is None:
+        raise ValueError("Wine is required here; see docs/setup.md")
+    prefix = ROOT / "build/tools/wine"
+    prefix.mkdir(parents=True, exist_ok=True)
+    env = dict(without_host_options(os.environ), WINEPREFIX=str(prefix), WINEDEBUG="-all",
+               WINEDLLOVERRIDES="winemenubuilder.exe=d")
+    with (prefix / ".lock").open("w") as lock:  # processes that start together must not all create it
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if not (prefix / ".ready").is_file():
+            subprocess.run([wine, "wineboot", "-i"], env=env, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                           stderr=subprocess.DEVNULL, check=True, timeout=300)
+            (prefix / ".ready").touch()
+    return wine, env
+
+
+def debug_linker():
+    """(wine, environment) for a link that writes a PDB, or None without Wine. wibo crashes there: mspdb80.dll
+    hands the PDB to the mspdbsrv.exe server, which wibo cannot reach."""
+    return wine_environment() if shutil.which("wine") else None
 
 
 def import_library_command(dlltool, source, output, decorated_exports=False):
@@ -159,8 +186,12 @@ def run_tool(command, env, timeout=180):
         return result, stdout.read() + stderr.read()
 
 
+def without_debug(arguments):
+    return [argument for argument in arguments if not argument.upper().startswith(("/DEBUG", "/PDB:", "/PDBALTPATH:"))]
+
+
 def run_linker(command, env):
-    """Keep long Wine links below CreateProcessW's 32,767 UTF-16-unit limit."""
+    """Keep long links below CreateProcessW's 32,767 UTF-16-unit limit."""
     native = subprocess.list2cmdline([windows(Path(command[1])), *command[2:]])
     if len(native.encode("utf-16-le")) // 2 + 1 <= 32767:
         return run_tool(command, env)
@@ -186,7 +217,7 @@ def main():
                         help="With --link: link while functions are still unported (/FORCE:UNRESOLVED); "
                              "unresolved symbols are reported, not fatal")
     parser.add_argument("--optional-pdb", action="store_true",
-                        help="Relink without /DEBUG and /PDB when this installation cannot write a PDB (LNK1101)")
+                        help="Link without /DEBUG and /PDB when this Wine cannot write a PDB (LNK1101)")
     mode.add_argument("--library", action="store_true", help="Collect compiled objects in a static library")
     mode.add_argument("--resources", action="store_true", help="Compile a resource script")
     mode.add_argument("--implib", action="store_true", help="Build an import library from a module definition")
@@ -260,13 +291,15 @@ def main():
             command = import_library_command(dlltool, source, output, args.decorated_exports)
             env = dict(os.environ)
         else:
-            compiler, wine, env = environment(args.toolchain)
+            compiler, runner, env = environment(args.toolchain)
+        if args.resources:
+            runner, env = wine_environment()  # wibo 1.3.0 has no CharNextW, which rc.exe calls
         if args.link or args.library:
             for path in objects:
                 if not path.is_file() or path.suffix.lower() not in ((".obj", ".res") if args.link else (".obj",)):
                     raise ValueError(f"Link input must be a compiled .obj file: {path}")
         if args.library:
-            command = [wine, str(compiler / "link.exe"), "/lib", "/nologo", "/out:" + windows(output),
+            command = [runner, str(compiler / "link.exe"), "/lib", "/nologo", "/out:" + windows(output),
                        *(windows(path) for path in objects)]
         elif args.link:
             if any(flag.upper().startswith(("/FORCE", "-FORCE")) for flag in flags):
@@ -276,9 +309,15 @@ def main():
             flags = [windows(Path(flag)) if flag.lower().endswith(".lib") and Path(flag).is_file()
                      else flag for flag in flags]
             flags = [linker_output_path(flag) for flag in flags]
+            if any(flag.upper() == "/DEBUG" for flag in flags):
+                if linker := debug_linker():
+                    runner, env = linker
+                else:
+                    print("Wine is not installed: linking without a PDB", flush=True)
+                    flags = without_debug(flags)
             # The pinned runtime update's libcmt.lib/libcpmt.lib come before the package's copies.
             runtime = runtime_libraries(ROOT)
-            command = [wine, str(compiler / "link.exe"), *flags,
+            command = [runner, str(compiler / "link.exe"), *flags,
                        *(["/LIBPATH:" + windows(runtime)] if runtime else []),
                        "/LIBPATH:" + windows(compiler.parent / "lib"),
                        "/LIBPATH:" + windows(compiler.parent / "PlatformSDK/Lib"),
@@ -289,8 +328,8 @@ def main():
             if source == ROOT / "src/debug/log.c":
                 from tools.debug_identity import build_identity
                 flags = [*flags, '/DSAGA_BUILD_ID="' + build_identity(ROOT) + '"']
-            command = [wine, str(compiler / "rc.exe"), *flags, "/fo" + windows(output), windows(source)] if args.resources \
-                else [wine, str(compiler / "cl.exe"), *flags, *(["/showIncludes"] if args.depfile else []),
+            command = [runner, str(compiler / "rc.exe"), *flags, "/fo" + windows(output), windows(source)] if args.resources \
+                else [runner, str(compiler / "cl.exe"), *flags, *(["/showIncludes"] if args.depfile else []),
                        "/Fo" + windows(output), windows(source)]
         output.parent.mkdir(parents=True, exist_ok=True)
         output.unlink(missing_ok=True)
@@ -303,7 +342,7 @@ def main():
         if args.link and args.optional_pdb and re.search(r"\bLNK1101\b", log):
             # Symbols are a convenience for the Matching executable; the code does not depend on them.
             print("warning: this installation cannot write a PDB (LNK1101); linking without /DEBUG", flush=True)
-            command = [part for part in command if not part.upper().startswith(("/DEBUG", "/PDB:", "/PDBALTPATH:"))]
+            command = without_debug(command)
             output.unlink(missing_ok=True)
             result, log = run_linker(command, env)
         if args.link:

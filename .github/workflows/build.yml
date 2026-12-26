@@ -50,7 +50,6 @@ jobs:
             -o Acquire::https::Timeout=30
             -o Acquire::Retries=3
           )
-          sudo dpkg --add-architecture i386
           # Offline from the cache first. On a miss, or when an image update no
           # longer fits the cached lists, fetch from the runner's default mirror
           # and mark the cache for saving (also when the download is cut short,
@@ -118,7 +117,6 @@ jobs:
           name: saga-pc-debug
           path: |
             build/LEGOStarWarsSaga_debug.exe
-            build/LEGOStarWarsSaga_debug.pdb
             build/Debug/LEGOStarWarsSaga_debug.map
             build/saga_debug_capture.exe
           if-no-files-found: error

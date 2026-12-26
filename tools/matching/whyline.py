@@ -106,19 +106,19 @@ def sections_without_debug(obj):
 
 
 def listing_command(compiler, unit, obj, listing):
-    """The cl.exe arguments (without Wine) that compile `unit` like the build, plus a /FAsc listing."""
+    """The cl.exe arguments (without wibo) that compile `unit` like the build, plus a /FAsc listing."""
     return [str(compiler / "cl.exe"), *FLAGS, *("/I" + windows(ROOT / i) for i in INCLUDES),
             "/FAsc", "/Fa" + windows(listing), "/Fo" + windows(obj), windows(ROOT / unit)]
 
 
 def compile_listing(unit):
     """Compile `unit` with /FAsc; return (object path, listing path)."""
-    compiler, wine, env = environment()
+    compiler, wibo, env = environment()
     OUT.mkdir(parents=True, exist_ok=True)
     stem = OUT / Path(unit).stem
     obj, listing = stem.with_suffix(".obj"), stem.with_suffix(".cod")
     obj.unlink(missing_ok=True)
-    command = [wine, *listing_command(compiler, unit, obj, listing)]
+    command = [wibo, *listing_command(compiler, unit, obj, listing)]
     result = subprocess.run(command, cwd=ROOT, env=env, capture_output=True, text=True, errors="replace")
     if result.returncode or not obj.is_file():
         raise SystemExit("Compilation failed:\n" + (result.stdout + result.stderr)[-3000:])

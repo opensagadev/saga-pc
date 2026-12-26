@@ -95,11 +95,12 @@ map_flag = /MAP:$(patsubst %.exe,%.map,$(1))
 endif
 # Each executable gets its own adjacent PDB, including link-strict.
 pdb_flag = /PDB:$(patsubst %.exe,%.pdb,$(1))
-# The icon and the Games Explorer files come from the original executable, so without it the game has no resources.
+# The icon and the Games Explorer files come from the original executable, so without it the game has no resources,
+# and neither has it without Wine, in which the resource compiler runs.
 # SAMPLE_RESOURCES=1 puts blank files of the same sizes in their place.
 ORIGINAL_EXE := $(wildcard res/orig/LEGOStarWarsSaga.exe)
 SAMPLE_RESOURCES ?=
-RESOURCES := $(if $(SAMPLE_RESOURCES),build/resources/placeholder/saga.res,$(if $(ORIGINAL_EXE),build/resources/original/saga.res))
+RESOURCES := $(if $(SAMPLE_RESOURCES),build/resources/placeholder/saga.res,$(if $(and $(ORIGINAL_EXE),$(shell command -v wine)),build/resources/original/saga.res))
 # The original's static libraries (tools/linkorder.py). The shader compiler's comes behind all others.
 MODULE_LIBS := $(patsubst %,build/lib/$(BUILD_KIND)/%.lib,$(shell $(PYTHON) tools/linkorder.py --libraries))
 SHADER_LIB := build/lib/$(BUILD_KIND)/shader.lib
@@ -138,14 +139,14 @@ link-strict: $(DEBUG_STRICT_CAPTURE_HELPER) $(OBJECTS) $(DIAGNOSTIC_OBJECTS) $(R
 # Debug support contains diagnostics only and never enters Matching objects.
 # Recompile this small Debug-only object so its identity tracks source edits and commits.
 .PHONY: debug-identity
-build/Debug/log.obj: src/debug/log.c src/debug/diagnostics.h src/debug/support.h config/toolchain.json Makefile tools/cc.py tools/debug_identity.py debug-identity | build/tools/wine/.ready
+build/Debug/log.obj: src/debug/log.c src/debug/diagnostics.h src/debug/support.h config/toolchain.json Makefile tools/cc.py tools/debug_identity.py debug-identity
 	$(PYTHON) tools/cc.py $< $@ $(CPPFLAGS) $(CXXFLAGS)
 
 RESOURCE_FLAGS = /i $(@D) /i build/tools/msvc8/include /i build/tools/msvc8/PlatformSDK/Include
-build/resources/original/saga.res: $(ORIGINAL_EXE) src/resources/saga.rc tools/resources.py tools/cc.py config/toolchain.json Makefile | build/tools/wine/.ready
+build/resources/original/saga.res: $(ORIGINAL_EXE) src/resources/saga.rc tools/resources.py tools/cc.py config/toolchain.json Makefile
 	$(PYTHON) tools/resources.py --extract $(ORIGINAL_EXE) $(@D)
 	$(PYTHON) tools/cc.py --resources $@ src/resources/saga.rc $(RESOURCE_FLAGS)
-build/resources/placeholder/saga.res: src/resources/saga.rc tools/resources.py tools/cc.py config/toolchain.json Makefile | build/tools/wine/.ready
+build/resources/placeholder/saga.res: src/resources/saga.rc tools/resources.py tools/cc.py config/toolchain.json Makefile
 	$(PYTHON) tools/resources.py --placeholder $(@D)
 	$(PYTHON) tools/cc.py --resources $@ src/resources/saga.rc $(RESOURCE_FLAGS)
 
@@ -165,17 +166,11 @@ DEPFILES := $(wildcard $(OBJECTS:.obj=.d))
 -include $(DEPFILES)
 $(filter-out $(DEPFILES:.d=.obj),$(OBJECTS)): $(PROJECT_HEADERS)
 
-$(OBJ_DIR)/%.obj: src/%.cpp config/toolchain.json Makefile tools/cc.py tools/lib.py | build/tools/wine/.ready
+$(OBJ_DIR)/%.obj: src/%.cpp config/toolchain.json Makefile tools/cc.py tools/lib.py
 	$(PYTHON) tools/cc.py --depfile $(@:.obj=.d) --name-stamps $(NAME_STAMPS) $< $@ $(CPPFLAGS) $(CXXFLAGS)
 
-$(OBJ_DIR)/%.obj: src/%.c config/toolchain.json Makefile tools/cc.py tools/lib.py | build/tools/wine/.ready
+$(OBJ_DIR)/%.obj: src/%.c config/toolchain.json Makefile tools/cc.py tools/lib.py
 	$(PYTHON) tools/cc.py --depfile $(@:.obj=.d) --name-stamps $(NAME_STAMPS) $< $@ $(CPPFLAGS) $(CXXFLAGS)
-
-# Serialize first-time Wine setup, then compile distinct objects concurrently.
-build/tools/wine/.ready:
-	mkdir -p build/tools
-	WINEPREFIX="$(CURDIR)/build/tools/wine" WINEDEBUG=-all WINEDLLOVERRIDES="winemenubuilder.exe=d" wineboot -i
-	touch $@
 
 dependencies:
 	$(PYTHON) tools/dependencies.py
@@ -183,7 +178,7 @@ dependencies:
 $(DEPENDENCY_FILES): | dependencies
 	@test -f $@
 
-$(OBJ_DIR)/vendored/%.obj: lib/ogg-vorbis/%.c $(DEPENDENCY_FILES) config/ogg-vorbis.json tools/dependencies.py config/toolchain.json Makefile tools/cc.py tools/lib.py | build/tools/wine/.ready
+$(OBJ_DIR)/vendored/%.obj: lib/ogg-vorbis/%.c $(DEPENDENCY_FILES) config/ogg-vorbis.json tools/dependencies.py config/toolchain.json Makefile tools/cc.py tools/lib.py
 	$(PYTHON) tools/cc.py --depfile $(@:.obj=.d) --name-stamps $(NAME_STAMPS) $(if $(TOOLCHAIN),--toolchain $(TOOLCHAIN) )$< $@ $(CPPFLAGS) $(CXXFLAGS)
 
 setup: dependencies
@@ -261,21 +256,21 @@ clean:
 	rm -f build/saga_debug_capture.exe build/saga_debug_capture.pdb build/Debug/saga_debug_capture.exe build/Debug/saga_debug_capture.pdb build/Debug/stream_capture.obj build/Debug/log_copier.obj
 	rm -f build/Debug/log.obj build/Debug/sound_monitor.obj build/Debug/crash_diagnostics.obj build/Debug/skin_trace.obj build/Debug/skin_trace_windows.obj build/Debug/LEGOStarWarsSaga_debug.pdb build/Debug/LEGOStarWarsSaga_debug.map
 
-build/Debug/skin_trace.obj: src/debug/skin_trace.cpp src/debug/skin_trace.h src/debug/diagnostics.h config/toolchain.json Makefile tools/cc.py tools/lib.py | build/tools/wine/.ready
+build/Debug/skin_trace.obj: src/debug/skin_trace.cpp src/debug/skin_trace.h src/debug/diagnostics.h config/toolchain.json Makefile tools/cc.py tools/lib.py
 	$(PYTHON) tools/cc.py $< $@ $(CPPFLAGS) $(CXXFLAGS)
 
-build/Debug/skin_trace_windows.obj: src/debug/skin_trace_windows.cpp src/debug/skin_trace.h $(PROJECT_HEADERS) config/toolchain.json Makefile tools/cc.py tools/lib.py | build/tools/wine/.ready
+build/Debug/skin_trace_windows.obj: src/debug/skin_trace_windows.cpp src/debug/skin_trace.h $(PROJECT_HEADERS) config/toolchain.json Makefile tools/cc.py tools/lib.py
 	$(PYTHON) tools/cc.py $< $@ $(CPPFLAGS) $(CXXFLAGS)
 
-build/Debug/crash_diagnostics.obj: src/debug/crash_diagnostics.cpp src/debug/diagnostics.h src/debug/support.h config/toolchain.json Makefile tools/cc.py tools/lib.py | build/tools/wine/.ready
+build/Debug/crash_diagnostics.obj: src/debug/crash_diagnostics.cpp src/debug/diagnostics.h src/debug/support.h config/toolchain.json Makefile tools/cc.py tools/lib.py
 	$(PYTHON) tools/cc.py $< $@ $(CPPFLAGS) $(CXXFLAGS)
 
 ifeq ($(BUILD_KIND),Debug)
 # The copier is a separate process: its main never enters the game executable.
-build/Debug/stream_capture.obj: src/debug/stream_capture.c src/debug/diagnostics.h src/debug/support.h config/toolchain.json Makefile tools/cc.py tools/lib.py | build/tools/wine/.ready
+build/Debug/stream_capture.obj: src/debug/stream_capture.c src/debug/diagnostics.h src/debug/support.h config/toolchain.json Makefile tools/cc.py tools/lib.py
 	$(PYTHON) tools/cc.py $< $@ $(CPPFLAGS) $(CXXFLAGS)
 
-build/Debug/log_copier.obj: src/debug/log_copier.c config/toolchain.json Makefile tools/cc.py tools/lib.py | build/tools/wine/.ready
+build/Debug/log_copier.obj: src/debug/log_copier.c config/toolchain.json Makefile tools/cc.py tools/lib.py
 	$(PYTHON) tools/cc.py $< $@ $(CPPFLAGS) $(CXXFLAGS)
 
 build/saga_debug_capture.exe: build/Debug/log_copier.obj config/toolchain.json Makefile tools/cc.py
@@ -284,8 +279,8 @@ build/saga_debug_capture.exe: build/Debug/log_copier.obj config/toolchain.json M
 # Strict Debug lives in a second directory and resolves the same adjacent leaf.
 build/Debug/saga_debug_capture.exe: build/saga_debug_capture.exe
 	cp $< $@
-	cp build/saga_debug_capture.pdb build/Debug/saga_debug_capture.pdb
+	test ! -f build/saga_debug_capture.pdb || cp build/saga_debug_capture.pdb build/Debug/saga_debug_capture.pdb
 endif
 
-build/Debug/sound_monitor.obj: src/debug/sound_monitor.c src/debug/diagnostics.h src/debug/support.h config/toolchain.json Makefile tools/cc.py tools/lib.py | build/tools/wine/.ready
+build/Debug/sound_monitor.obj: src/debug/sound_monitor.c src/debug/diagnostics.h src/debug/support.h config/toolchain.json Makefile tools/cc.py tools/lib.py
 	$(PYTHON) tools/cc.py $< $@ $(CPPFLAGS) $(CXXFLAGS)

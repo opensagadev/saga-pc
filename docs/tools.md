@@ -13,9 +13,10 @@ fully.
 
 The Makefile, CI and `make proof` call most of these.
 
-- `setup.py`: downloads and verifies the pinned compilers, runtime update, SDK libraries and objdiff. `make setup`.
+- `setup.py`: downloads and verifies the pinned compilers, wibo, runtime update, SDK libraries and objdiff. `make setup`.
 - `dependencies.py`: fetches the pinned Ogg/Vorbis sources ([DEPENDENCIES.md](../DEPENDENCIES.md)). `make dependencies`.
-- `cc.py`: runs the VC8 compiler, linker and resource compiler under Wine and builds the libraries. Called by `make`.
+- `cc.py`: runs the VC8 compiler and linker under wibo (a link with a PDB and the resource compiler under Wine) and
+  builds the libraries. Called by `make`.
 - `resources.py`: takes the icon and the Games Explorer files from your executable and finishes the resource section of the
   linked one as the original's build did. Called by `make`.
 - `linkorder.py`: prints the objects in retail link order (`config/units.csv`), called by `make`, and measures how much of the
