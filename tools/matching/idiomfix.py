@@ -3,18 +3,18 @@
 
     python3 tools/matching/idiomfix.py I17                       # every function tagged I17
     python3 tools/matching/idiomfix.py I20 --only NuStrToL       # one function
-    python3 tools/matching/idiomfix.py I3 --report scan.json     # tags from `idiomscan.py --scan --save`
+    python3 tools/matching/idiomfix.py I3 --report other.json    # another matching.json
 
 Candidates are the functions whose `idioms` (matching.json, written by
-`match.py --update`, or a saved `idiomscan.py --scan`) contain the idiom. For
+`match.py --update`) contain the idiom. For
 each one the idiom's rewrite rules (located with libclang, like
-tools/matching/rewrite.py) are applied one at a time to the current source. The unit is
+rewrite.py of tools/decomp-tools) are applied one at a time to the current source. The unit is
 reformatted with clang-format and compiled; a rewrite is kept only when the
 function scores higher and no other function of the unit scores lower.
 After a kept rewrite the rules run again on the new text, so nested guards
 unwind one level per round.
 
-Rules per idiom (docs/compiler/idioms.md):
+Rules per idiom (tools/decomp-tools/notes/idioms.md):
 
   I3   mirror an `==`/`!=` whose left operand would not become a constant
        (only on source lines behind the function's I3 spots)
@@ -51,6 +51,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from tools.lib import source_name  # noqa: E402
 from tools.matching import unitscore  # noqa: E402
 
 LOG = ROOT / "build/tools-local/idiomfix.log"
@@ -69,7 +70,8 @@ def _interrupted(number, frame):
 # --- libclang helpers -----------------------------------------------------------------------------
 
 def _rewrite():
-    from tools.matching import rewrite
+    from tools import decomp  # noqa: F401  (puts vc8 on the path)
+    from vc8 import rewrite
     return rewrite
 
 
@@ -803,25 +805,23 @@ def score(unit, symbols=None):
 
 def spot_lines(unit, row, idiom):
     """Source lines (of `unit`) behind the spots tagged `idiom`."""
-    from tools import diffclass, idiomscan
-    from tools.matching import whyline
+    from tools.decomp import diffclass, idiomscan, whyline
     from tools.binary import COFF, relocate_function
     from tools.lib import bindings_for, load_symbols, project, retail
-    obj, listing = whyline.compile_listing(unit)
+    obj, listing = whyline.compile_listing(ROOT / unit)
     va, size, symbol = int(row["address"], 16), row["target_size"], row["symbol"]
     base, _ = relocate_function(COFF(obj), symbol, va, bindings_for(load_symbols()))
     original = retail(project()["target"]).read_va(va, size)
     target, ours = diffclass.disassemble(original, va), diffclass.disassemble(base, va)
-    offsets = whyline.disassemble(base, va)
     entries = whyline.parse_listing(listing.read_text(errors="replace"), symbol)
     lines = set()
-    for (tag, i1, i2, j1, j2), tags in idiomscan.spot_tags(target, ours):
+    for (tag, i1, i2, j1, j2), tags in idiomscan.spot_tags(diffclass.plain(target), diffclass.plain(ours)):
         if idiom not in tags:
             continue
         for j in range(j1, max(j2, j1 + 1)):
-            if j >= len(offsets):
+            if j >= len(ours):
                 continue
-            name, found = whyline.lines_at(entries, offsets[j][0])
+            name, found = whyline.lines_at(entries, ours[j].offset)
             if name is None or Path(re.sub(r"^[a-zA-Z]:", "", name.replace("\\", "/"))).name == Path(unit).name:
                 lines.update(found)
     return lines
@@ -839,7 +839,7 @@ def fix_function(row, idiom, rules, by_lines, baseline, max_rounds=4):
     rw = _rewrite()
     unit, symbol = row["units"][0], row["symbol"]
     path = ROOT / unit
-    name = rw.function_name(symbol)
+    name = source_name(symbol)
     start = baseline.get(symbol, {}).get("percent")
     if start is None:
         return baseline

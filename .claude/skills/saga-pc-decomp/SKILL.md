@@ -34,7 +34,7 @@ check: rows that blamed "register choice" have turned out to be a wrong branch t
 
 ## Find the cause, then fix it
 
-1. `python3 tools/matching/whyline.py NAME` gives the source lines behind each difference. Work on the first
+1. `python3 tools/decomp.py whyline NAME` gives the source lines behind each difference. Work on the first
    one; later ones are often the same shift carried forward. It does not show a difference that is only a
    jump target, so compare the bytes when it lists nothing.
 2. Fix in this order, because each kind of difference disturbs the ones after it: calls; branches and
@@ -52,13 +52,13 @@ retail and our build give each variable, find the first place where they part, a
 
 | What differs | Command | Rules |
 |---|---|---|
-| registers | `python3 tools/matching/c2trace.py registers UNIT NAME` (`--compare A B`) | [registers.md](../../../docs/compiler/registers.md) |
-| stack slots | `python3 tools/matching/c2trace.py slots UNIT NAME` (`--retail`) | [stack-frames.md](../../../docs/compiler/stack-frames.md) |
-| float or operand order | `python3 tools/matching/c2trace.py operands UNIT NAME` | [x87.md](../../../docs/compiler/x87.md) |
+| registers | `python3 tools/decomp.py c2trace registers NAME` (`--compare A B`) | [registers.md](https://github.com/opensagadev/decomp-tools/blob/main/notes/registers.md) |
+| stack slots | `python3 tools/decomp.py c2trace slots NAME` (`--retail`) | [stack-frames.md](https://github.com/opensagadev/decomp-tools/blob/main/notes/stack-frames.md) |
+| float or operand order | `python3 tools/decomp.py c2trace operands NAME` | [x87.md](https://github.com/opensagadev/decomp-tools/blob/main/notes/x87.md) |
 
-The compiler pages are long. Search them, and [idioms.md](../../../docs/compiler/idioms.md), for the symptom
-and read that section; [docs/compiler/README.md](../../../docs/compiler/README.md) maps each diff class to its
-section.
+The compiler pages are in `tools/decomp-tools/notes/` and are long. Search them, and
+[idioms.md](https://github.com/opensagadev/decomp-tools/blob/main/notes/idioms.md), for the symptom and read that section;
+[their README.md](https://github.com/opensagadev/decomp-tools/blob/main/notes/README.md) maps each diff class to its section.
 
 Never run `permute2.py`, `idiomfix.py` or your own search over source variants. They find spellings that
 steer the compiler, not the original.
@@ -92,8 +92,9 @@ Update the function's row in `config/functions-open.csv`, also when nothing help
 with its result as distance or percent, `lead` the best next idea. At most 600 characters per cell; no dates,
 round numbers or container paths. An exact function loses its row by itself.
 
-A rule that will help on other functions goes into [idioms.md](../../../docs/compiler/idioms.md) or the page
-of its symptom in the same commit, with the function it was measured on.
+A rule that will help on other functions goes into [idioms.md](https://github.com/opensagadev/decomp-tools/blob/main/notes/idioms.md) or the page
+of its symptom, with the function it was measured on. Those pages are in
+[decomp-tools](https://github.com/opensagadev/decomp-tools): change them there in a pull request.
 
 Then prove and commit as [AGENTS.md](../../../AGENTS.md) says. Report the exact count before and after from
 the proof's verdict line, the functions gained and lost by name, and anything skipped or failed.

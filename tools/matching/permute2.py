@@ -5,7 +5,7 @@
     python3 tools/matching/permute2.py --functions A B C --workers 4       # several, 4 at a time
     python3 tools/matching/permute2.py --batch 100 --workers 4             # the near-exact queue
 
-Candidates are random stacks of 1-3 mutations from tools/matching/mutate.py applied to the
+Candidates are random stacks of 1-3 mutations from mutate.py of tools/decomp-tools applied to the
 current source of the function. Each candidate is compiled as a reduced unit
 (tools/matching/reduced.py: header prefix from a precompiled header, other function bodies
 removed) when that reproduces the full-unit code of the unchanged function,
@@ -38,18 +38,19 @@ import sys
 import time
 
 if __package__:
-    from .. import diffclass
-    from . import mutate, reduced
+    from . import reduced
     from ..binary import COFF, BinaryError, relocate_function, write_function
     from ..check import analysis_configuration, analysis_language
+    from ..decomp import diffclass, idiomscan
     from ..lib import ROOT, bindings_for, load_symbols, project, retail
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-    from tools import diffclass
-    from tools.matching import mutate, reduced
+    from tools.matching import reduced
     from tools.binary import COFF, BinaryError, relocate_function, write_function
     from tools.check import analysis_configuration, analysis_language
+    from tools.decomp import diffclass, idiomscan
     from tools.lib import ROOT, bindings_for, load_symbols, project, retail
+from vc8 import mutate  # tools/decomp.py puts it on the path
 
 OUT = ROOT / "build/permute2"
 WEIGHTS = ([1, 2, 3], [0.6, 0.3, 0.1])
@@ -74,7 +75,7 @@ class Target:
         self.va, self.size = rows[0]["address"], rows[0]["size"]
         self.bindings = bindings_for(records)
         self.target = retail(project()["target"]).read_va(self.va, self.size)
-        self.target_ins = diffclass.disassemble(self.target, self.va)
+        self.target_ins = diffclass.plain(diffclass.disassemble(self.target, self.va))
         self.target_norm = diffclass.normalize(self.target_ins, True, True)
         self.target_text = [f"{m} {o}" for m, o in self.target_ins]
         self.work = Path(work)
@@ -169,7 +170,7 @@ class Target:
     def measure(self, code):
         if code == self.target:
             return (100.0, True, 0, 100.0)
-        ours = diffclass.disassemble(code, self.va)
+        ours = diffclass.plain(diffclass.disassemble(code, self.va))
         hunks = 0
         matcher = difflib.SequenceMatcher(None, self.target_norm, diffclass.normalize(ours, True, True),
                                           autojunk=False)
@@ -501,11 +502,15 @@ def _cpu():
     return times.user + times.system + times.children_user + times.children_system
 
 
+def near_exact(row):
+    return row.get("status") == "different" and "diff_class" in row and (
+        row["diff_class"] != "structural" or (row.get("diff_hunks") or 99) <= 3)
+
+
 def queue_rows(count, minimum, maximum, tiers):
-    from tools.idiomscan import near_exact, tier
     report = json.loads((ROOT / "matching.json").read_text())
     rows = [r for r in report["functions"] if near_exact(r) and len(r.get("units") or []) == 1
-            and minimum <= (r["target_size"] or 0) <= maximum and tier(r.get("idioms") or []) in tiers]
+            and minimum <= (r["target_size"] or 0) <= maximum and idiomscan.tier(r.get("idioms") or []) in tiers]
     rows.sort(key=lambda r: (-r["objdiff_percent"], r["target_size"]))
     return rows[:count] if count else rows
 

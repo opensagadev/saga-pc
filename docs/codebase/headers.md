@@ -49,4 +49,4 @@ moving a single-user type or prototype into a widely included header changed unr
   exact-set check.
 
 A header change that adds or removes a declaration or an opened file can move a few unrelated functions;
-[symbol-ids.md](../compiler/symbol-ids.md) explains why.
+[symbol-ids.md](https://github.com/opensagadev/decomp-tools/blob/main/notes/symbol-ids.md) explains why.

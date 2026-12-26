@@ -6,7 +6,6 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from tools import diffclass
 from tools.matching import fingerprint
 
 VA = 0x401000
@@ -41,7 +40,6 @@ RECORDS = [{"address": 0x402000, "symbol": "_DrawGameMessages", "size": 16},
            {"address": 0x800000, "symbol": "_g_state", "size": 16}, {"address": None, "symbol": "_x", "size": None}]
 
 
-@unittest.skipUnless(diffclass.available(), "capstone is not installed")
 class FingerprintTests(unittest.TestCase):
     def compare(self, retail, ours):
         result = fingerprint.compare(retail, ours, VA, fingerprint.namer(RECORDS))

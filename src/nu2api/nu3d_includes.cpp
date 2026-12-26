@@ -3767,7 +3767,7 @@ extern "C" void PostShadowComputeCapsule(const VuVec *direction, const VuVec *co
 }
 
 /* point arrives in ECX and end in EDX; start and the radii are on the stack. Only two of EAX, ECX and EDX carry
- * arguments of a static function, taken from the last parameter backwards (docs/compiler/registers.md). */
+ * arguments of a static function, taken from the last parameter backwards (tools/decomp-tools/notes/registers.md). */
 static i32 ShadowSegmentClip(const NUVEC *start, const NUVEC *end, const NUVEC *point, f32 radius0, f32 radius1) {
     __declspec(align(16)) VuVec segment;
     VuVec delta;

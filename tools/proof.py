@@ -18,7 +18,7 @@ Steps, each timed:
 
 The verdict compares matching.json with the committed one (HEAD): exact functions and data
 gained and lost by address, and the reproduced-data bytes. Any loss fails. A lost function listed in
-config/fragile-functions.txt (it reacts to the unit's symbol count, docs/compiler/symbol-ids.md) is printed
+config/fragile-functions.txt (it reacts to the unit's symbol count, tools/decomp-tools/notes/symbol-ids.md) is printed
 as "fragile lost" and fails too, unless --allow-fragile is given.
 
 Over the functions that differ before and after, the verdict counts those whose structural distance

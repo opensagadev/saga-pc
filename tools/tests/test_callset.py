@@ -2,13 +2,11 @@
 import collections
 import unittest
 
-from tools import diffclass
 from tools.matching import callset
 
 VA = 0x401000
 
 
-@unittest.skipUnless(diffclass.available(), "capstone is not installed")
 class CallTargetTests(unittest.TestCase):
     def test_calls_imports_and_tail_calls_are_collected(self):
         code = (b"\xe8\xfb\x0f\x00\x00"            # call 0x402000

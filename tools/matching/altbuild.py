@@ -21,13 +21,13 @@ import sys
 import tempfile
 
 if __package__:
-    from .. import diffclass
+    from ..decomp import diffclass
     from ..binary import COFF, BinaryError, relocate_function
     from ..cc import environment, windows
     from ..lib import ROOT, bindings_for, load_symbols, localize_unit_statics, number, object_path, project, retail
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-    from tools import diffclass
+    from tools.decomp import diffclass
     from tools.binary import COFF, BinaryError, relocate_function
     from tools.cc import environment, windows
     from tools.lib import ROOT, bindings_for, load_symbols, localize_unit_statics, number, object_path, project, retail
@@ -49,8 +49,8 @@ def split_flags(arguments):
 def similarity(target, base, va):
     if target == base:
         return 1.0
-    left = diffclass.normalize(diffclass.disassemble(target, va))
-    right = diffclass.normalize(diffclass.disassemble(base, va))
+    left = diffclass.normalize(diffclass.plain(diffclass.disassemble(target, va)))
+    right = diffclass.normalize(diffclass.plain(diffclass.disassemble(base, va)))
     return difflib.SequenceMatcher(None, left, right, autojunk=False).ratio()
 
 
@@ -59,8 +59,6 @@ def main():
     parser.add_argument("unit", help="Source file, e.g. src/nu2api/CRC16.cpp")
     parser.add_argument("--cxx", action="store_true", help="Compile a C unit through a C++ wrapper")
     args, extra = parser.parse_known_args()
-    if not diffclass.available():
-        parser.error("capstone is required (pip install capstone)")
     add, drop = split_flags(extra)
     unknown = [flag for flag in drop if flag not in BASE_FLAGS]
     if unknown:

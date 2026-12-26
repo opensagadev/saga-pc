@@ -56,7 +56,7 @@ What VC8 does:
   become enum-typed without a codegen change; narrower fields keep their width
   (`u8 state; /* enum GAME_STATE */`), and a `u32` field turned into an enum changes unsigned comparisons.
 - A bitfield is not codegen-neutral. VC8 narrows read-modify-writes to the byte that holds the bit, stores
-  a multi-bit field with `xor r, [m]; and r, mask; xor [m], r` (I26 in [the idiom catalogue](../compiler/idioms.md)), and
+  a multi-bit field with `xor r, [m]; and r, mask; xor [m], r` (I26 in [the idiom catalogue](https://github.com/opensagadev/decomp-tools/blob/main/notes/idioms.md)), and
   sign-extends a signed bitfield with `shl`/`sar`. These are the signatures of retail bitfields.
 
 Rules:

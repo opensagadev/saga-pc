@@ -4,7 +4,7 @@ name: Matching report
 # one at its merge base with main. CI has no original executable, so the report compares the files the
 # contributor produced with tools/match.py --update rather than building anything.
 #
-# pull_request_target runs this file and tools/matching_diff.py as they are on the base branch, with a
+# pull_request_target runs this file and the pinned tools/decomp-tools as they are on the base branch, with a
 # token that may comment on pull requests from forks. Never check out or run code from the pull request
 # here: its matching.json is only read from Git as data.
 on:
@@ -13,7 +13,7 @@ on:
     types: [opened, reopened, synchronize]
     paths:
       - matching.json
-      - tools/matching_diff.py
+      - tools/decomp-tools
       - .github/workflows/matching-diff.yml
 
 permissions:
@@ -35,6 +35,7 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.base.sha }}
           fetch-depth: 1
+          submodules: true
 
       - name: Read both matching reports
         # The base is the merge base, so commits on main that the pull request does not have yet are
@@ -44,7 +45,7 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
-          git fetch --no-tags --filter=blob:none --unshallow origin "$BASE_SHA" "pull/$PR_NUMBER/head"
+          git fetch --no-tags --no-recurse-submodules --filter=blob:none --unshallow origin "$BASE_SHA" "pull/$PR_NUMBER/head"
           merge_base=$(git merge-base "$BASE_SHA" "$HEAD_SHA")
           echo "MERGE_BASE=$merge_base" >> "$GITHUB_ENV"
           git show "$merge_base:matching.json" > "$RUNNER_TEMP/matching-base.json"
@@ -54,7 +55,7 @@ jobs:
         env:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          python3 tools/matching_diff.py \
+          python3 tools/decomp-tools/report/matching_diff.py \
             --old-label "${MERGE_BASE:0:7}" --new-label "${HEAD_SHA:0:7}" \
             "$RUNNER_TEMP/matching-base.json" "$RUNNER_TEMP/matching-head.json" \
             > "$RUNNER_TEMP/matching-report.md"
@@ -67,7 +68,7 @@ jobs:
         with:
           script: |
             const fs = require("fs");
-            const marker = "<!-- saga-pc-matching-report -->";
+            const marker = "matching-report -->"; // comments from before the shared script say "saga-pc-matching-report"
             const body = fs.readFileSync(process.env.REPORT_PATH, "utf8");
             const {owner, repo} = context.repo;
             const issue_number = context.issue.number;

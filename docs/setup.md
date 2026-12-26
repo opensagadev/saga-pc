@@ -10,9 +10,9 @@ Ubuntu 24.04:
 sudo apt-get update
 sudo apt-get install --no-install-recommends \
     ca-certificates git make python3 clang-format-18 clang-tidy-18 llvm-18 7zip
-python3 -m pip install capstone==5.0.9   # diff classes in matching.json, discovery tools, tests
+python3 -m pip install capstone==5.0.9   # match, per-function tools, tests
 python3 -m pip install libclang==18.1.1  # the scans of make check-core, permute2
-sudo apt-get install --no-install-recommends gdb  # tools/matching/c2trace.py only
+sudo apt-get install --no-install-recommends gdb  # tools/decomp.py c2trace only
 make setup                              # pinned compilers, wibo, runtime update, PDB helpers, DirectX SDK libraries, objdiff-cli
 make check
 make -j"$(nproc)" build check-objects
