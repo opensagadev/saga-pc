@@ -22,7 +22,5 @@ struct VirtualStackAllocator { // size 0x10
     void Reset();
 };
 
-inline void *operator new(u32 size, VirtualStackAllocator &allocator) {
-    return allocator.Alloc(size);
-}
+void *operator new(u32 size, VirtualStackAllocator &allocator);
 #endif

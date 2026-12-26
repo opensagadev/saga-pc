@@ -171,7 +171,6 @@ void NuShaderObjectUnInit(NuShaderObject *shader) {
 extern "C" void NushaderobjectNuError(void) {
 }
 
-SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 void PC_SHADER_PARAMETER_LOCAL::SetScalar(f32 value) {

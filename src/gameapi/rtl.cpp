@@ -37,8 +37,8 @@
 #include <stdio.h>
 #include <string.h>
 #include "nu2api/nucore/nuvuvec.h"
+#include "nu2api/numath/nuvumath.h"
 
-static void RtlLightSetIdentity(NUMTX *matrix);
 extern "C" RTL_LIGHT *rtlAlloc(void);
 
 extern "C" void edrtlcbCancelMenu(eduimenu_s *menu, eduimenu_s *parent);
@@ -73,7 +73,6 @@ extern "C" void cbScaleAllMultipliersUp(eduimenu_s *menu, eduiitem_s *item, u32 
 extern "C" void cbScaleAllMultipliersDown(eduimenu_s *menu, eduiitem_s *item, u32 buttons);
 extern "C" void cbLoad(eduimenu_s *menu, eduiitem_s *item, u32 buttons);
 
-static void RtlHelperSetIdentity(NUMTX *matrix);
 extern "C" RTL_FOG_MIGRATION *fogAlloc(void);
 extern "C" void RefreshUI(void);
 extern "C" void rtlCbHighTime(struct eduimenu_s *menu, struct eduiitem_s *item, u32 buttons);
@@ -200,7 +199,7 @@ void EdRefRTL::GetMemberData(void *object, i32 requested_type, void *data, i32) 
             break;
         case EDREF_LIGHT_POS_ROT: {
             NUMTX *matrix = static_cast<NUMTX *>(data);
-            RtlLightSetIdentity(matrix);
+            NuMtxSetIdentityInline(static_cast<VuMtx *>(data));
             matrix->translation = light->position;
             NuMtxAlignZ(matrix, &light->direction);
             break;
@@ -341,7 +340,7 @@ void RTLHelper::Render(void *object, i32) {
     VuVec centre;
     VuVec half;
     f32 scale;
-    __declspec(align(16)) NUMTX matrix;
+    VuMtx matrix;
 
     edrtlDrawLightEx(light - curr_set->lights, rtl_helper_radius_mode);
     position.xyz = light->position;
@@ -350,8 +349,8 @@ void RTLHelper::Render(void *object, i32) {
     direction.x *= scale;
     direction.y *= scale;
     direction.z *= scale;
-    RtlHelperSetIdentity(&matrix);
-    NuMtxAlignZ(&matrix, &direction.xyz);
+    NuMtxSetIdentityInline(&matrix.matrix);
+    NuMtxAlignZ(&matrix.matrix, &direction.xyz);
     EdDrawBegin(0);
     half.x = direction.x * -0.5;
     half.y = direction.y * -0.5;
@@ -359,19 +358,13 @@ void RTLHelper::Render(void *object, i32) {
     centre.x = position.x + half.x;
     centre.y = position.y + half.y;
     centre.z = position.z + half.z;
-    matrix.m30 = centre.x;
-    matrix.m31 = centre.y;
-    matrix.m32 = centre.z;
-    matrix.m33 = 1.0f;
-    EdDrawPolyCylinder(&matrix, rtl_helper_radius, rtl_helper_radius, rtl_helper_radius, 4, colour, 1, 0);
+    matrix.SetTranslation(centre);
+    EdDrawPolyCylinder(&matrix.matrix, rtl_helper_radius, rtl_helper_radius, rtl_helper_radius, 4, colour, 1, 0);
     centre.x = position.x + direction.x;
     centre.y = position.y + direction.y;
     centre.z = position.z + direction.z;
-    matrix.m30 = centre.x;
-    matrix.m31 = centre.y;
-    matrix.m32 = centre.z;
-    matrix.m33 = 1.0f;
-    EdDrawPolyCylinder(&matrix, rtl_helper_radius * 0.75, rtl_helper_radius, rtl_helper_radius * 2.0f, 4, dark_colour, 0, 0);
+    matrix.SetTranslation(centre);
+    EdDrawPolyCylinder(&matrix.matrix, rtl_helper_radius * 0.75, rtl_helper_radius, rtl_helper_radius * 2.0f, 4, dark_colour, 0, 0);
     EdDrawEnd();
 }
 
@@ -1613,134 +1606,9 @@ extern "C" {
 
     void RtlNuError(void) {
     }
-
-    /* Absolute value by clearing the float's sign bit; an out-of-line copy is kept as well. */
-    static __inline f32 RtlFabs(f32 value) {
-        u32 bits = *(u32 *)&value & 0x7fffffff;
-        return *(f32 *)&bits;
-    }
-
-    /* nu2 helper; VC8 inlines it here and also keeps an out-of-line copy. The shared pointer it
-       leaves keeps ambient in EBX. */
-    static __inline void NuVecClear(NUVEC *v) {
-        v->x = v->y = v->z = 0.0f;
-    }
-
-    static void RtlDirectionState(NUVEC *d0, NUVEC *c0, NUVEC *d1, NUVEC *c1, NUVEC *d2, NUVEC *c2) {
-        PCGlobalLightingState.direction[0] = *d0;
-        PCGlobalLightingState.direction[1] = *d1;
-        PCGlobalLightingState.direction[2] = *d2;
-        PCGlobalLightingState.intensity[0] = *c0;
-        PCGlobalLightingState.intensity[1] = *c1;
-        PCGlobalLightingState.intensity[2] = *c2;
-        NuRndrSetDirectionalLightsPS(d0, c0, d1, c1, d2, c2);
-    }
-
-    /* The ambient and specular halves of the same render-state helpers; inlined into rtlSetLights and
-       rtlSetSpecularLight, with out-of-line copies kept as well. */
-    static i32 RtlAmbientState(NUVEC *colour) {
-        PCGlobalLightingState.ambient = *colour;
-        return NuRndrSetAmbientLightPS(colour);
-    }
-
-    static void RtlSpecularState(const NUVEC *direction, const NUVEC4 *intensity) {
-        if (direction != NULL) {
-            PCGlobalLightingState.specular_direction = *direction;
-            PCGlobalLightingState.specular_direction_missing = 0;
-        } else {
-            PCGlobalLightingState.specular_direction_missing = 1;
-        }
-        if (intensity != NULL) {
-            PCGlobalLightingState.specular_intensity = *intensity;
-            PCGlobalLightingState.specular_intensity_present = 1;
-        } else {
-            PCGlobalLightingState.specular_intensity_present = 0;
-        }
-        NuRndrSetSpecularLightPS(direction, intensity);
-    }
 }
 
-/* The engine's VuVec helpers (the same header edlevelall.cpp uses). VC8 inlines them here and keeps
- * out-of-line copies; the Rtl names keep them apart from edlevelall's. */
-static inline void RtlVuVecCopy(VuVec &destination, const VuVec &source) {
-    destination.x = source.x;
-    destination.y = source.y;
-    destination.z = source.z;
-    destination.w = source.w;
-}
-
-SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
-
-static inline void RtlVuVecAdd(VuVec &sum, const VuVec &a, const VuVec &b) {
-    sum.x = a.x + b.x;
-    sum.y = a.y + b.y;
-    sum.z = a.z + b.z;
-}
-
-static inline void RtlVuVecSub(VuVec &difference, const VuVec &a, const VuVec &b) {
-    difference.x = a.x - b.x;
-    difference.y = a.y - b.y;
-    difference.z = a.z - b.z;
-}
-
-static inline void RtlVuVecScale(VuVec &product, const VuVec &a, f32 scale) {
-    product.x = a.x * scale;
-    product.y = a.y * scale;
-    product.z = a.z * scale;
-}
-
-/* Unit-length copy of a direction, as a point (w = 1). */
-static inline void RtlVuVecNormalise(VuVec &destination, VuVec &source) {
-    NuVecNorm(&destination.xyz, &source.xyz);
-    destination.w = 1.0f;
-}
-
-static inline f32 RtlVuVecLengthSq(const VuVec &v) {
-    return v.x * v.x + v.y * v.y + v.z * v.z;
-}
-
-static inline f32 RtlVuVecLength(const VuVec &v) {
-    f32 length_squared = RtlVuVecLengthSq(v);
-    return NuFsqrt(length_squared);
-}
-
-static void RtlHelperCopyMtx(NUMTX *dst, const NUMTX *src) {
-    dst->m00 = src->m00;
-    dst->m01 = src->m01;
-    dst->m02 = src->m02;
-    dst->m03 = src->m03;
-    dst->m10 = src->m10;
-    dst->m11 = src->m11;
-    dst->m12 = src->m12;
-    dst->m13 = src->m13;
-    dst->m20 = src->m20;
-    dst->m21 = src->m21;
-    dst->m22 = src->m22;
-    dst->m23 = src->m23;
-    dst->m30 = src->m30;
-    dst->m31 = src->m31;
-    dst->m32 = src->m32;
-    dst->m33 = src->m33;
-}
-
-static void RtlVecMtxTransform(NUVEC *result, const NUVEC *v, const NUMTX *matrix) {
-    NuVecMtxTransform(result, v, matrix);
-}
-
-/* Sets the translation row; the row is a point, so w is forced to 1. */
-static void fun_00634150(VuMtx &matrix, const VuVec &translation) {
-    RtlVuVecCopy(matrix.GetRow(3), translation);
-    matrix.GetRow(3).w = 1.0f;
-}
-
-f32 VuVec::Length() {
-    return RtlVuVecLength(*this);
-}
-
-void VuMtx::SetTranslation(const VuVec &translation) {
-    fun_00634150(*this, translation);
-}
 
 inline EdRefRTL::EdRefRTL(char *type_name, char *member_name, i32 offset, i32 member_size, i32 member_attributes, EdControl *member_control)
     : EdRef(type_name, member_name, offset, member_size, member_attributes, member_control, 0) {
@@ -1861,21 +1729,21 @@ void RTLHelper::Process(void *object, EdInputContext &input) {
         plane.w = -(plane.x * position.x + plane.y * position.y + plane.z * position.z);
         if (LineToPlaneIntersecion(input.ray_start, input.ray_direction, plane, &intersection)) {
             __declspec(align(16)) VuVec difference;
-            RtlVuVecSub(difference, intersection, position);
-            RtlVuVecCopy(delta, difference);
+            NuVecSubInline(difference.xyz, intersection.xyz, position.xyz);
+            NuVec4Copy(&delta, &difference);
             if (input.GetPress(25) != 0.0f || input.GetHold(25) == 0.0f) {
-                RtlVuVecCopy(direction, difference);
-                RtlVuVecNormalise(direction, direction);
+                NuVec4Copy(&direction, &difference);
+                NuVec4NormaliseXYZ(direction, direction);
                 VuVec inner_offset;
                 VuVec inner_sum;
                 VuVec outer_offset;
                 VuVec outer_sum;
-                RtlVuVecScale(inner_offset, direction, light->inner_radius);
-                RtlVuVecAdd(inner_sum, position, inner_offset);
-                RtlVuVecCopy(inner_point, inner_sum);
-                RtlVuVecScale(outer_offset, direction, light->outer_radius);
-                RtlVuVecAdd(outer_sum, position, outer_offset);
-                RtlVuVecCopy(outer_point, outer_sum);
+                NuVecScaleInline(inner_offset.xyz, direction.xyz, light->inner_radius);
+                NuVecAddInline(inner_sum.xyz, position.xyz, inner_offset.xyz);
+                NuVec4Copy(&inner_point, &inner_sum);
+                NuVecScaleInline(outer_offset.xyz, direction.xyz, light->outer_radius);
+                NuVecAddInline(outer_sum.xyz, position.xyz, outer_offset.xyz);
+                NuVec4Copy(&outer_point, &outer_sum);
                 NuCameraTransformScreenClip(&screen_cursor.xyz, &intersection.xyz, 1, NULL);
                 NuCameraTransformScreenClip(&screen_inner.xyz, &inner_point.xyz, 1, NULL);
                 NuCameraTransformScreenClip(&screen_outer.xyz, &outer_point.xyz, 1, NULL);
@@ -1884,10 +1752,10 @@ void RTLHelper::Process(void *object, EdInputContext &input) {
                 screen_cursor.z = 0.0f;
                 VuVec to_inner;
                 VuVec to_outer;
-                RtlVuVecSub(to_inner, screen_cursor, screen_inner);
-                f32 inner_distance = RtlVuVecLengthSq(to_inner);
-                RtlVuVecSub(to_outer, screen_cursor, screen_outer);
-                f32 outer_distance = RtlVuVecLengthSq(to_outer);
+                NuVecSubInline(to_inner.xyz, screen_cursor.xyz, screen_inner.xyz);
+                f32 inner_distance = VuVecLengthSq(to_inner);
+                NuVecSubInline(to_outer.xyz, screen_cursor.xyz, screen_outer.xyz);
+                f32 outer_distance = VuVecLengthSq(to_outer);
                 f32 nearest_distance;
                 i32 nearest_mode;
                 if (inner_distance < outer_distance) {
@@ -2521,7 +2389,7 @@ extern "C" {
                 break;
             case 2:
                 set->legacy_fog[0].radius = 10.0f;
-                NuVecClear(&set->legacy_fog[0].position);
+                NuVecZero(&set->legacy_fog[0].position);
                 set->legacy_fog[0].type = 1;
                 for (i = 1; i < 32; ++i) {
                     set->legacy_fog[i].type = 0;
@@ -2666,14 +2534,14 @@ extern "C" {
     }
 
     void rtlSetLights(RTL_DATA *data) {
-        RtlDirectionState(&data->direction[0], &data->intensity_vectors[0], &data->direction[1], &data->intensity_vectors[1],
-                          &data->direction[2], &data->intensity_vectors[2]);
-        RtlAmbientState(&data->ambient);
+        NuSetDirectionalLights(&data->direction[0], &data->intensity_vectors[0], &data->direction[1], &data->intensity_vectors[1],
+                               &data->direction[2], &data->intensity_vectors[2]);
+        NuSetAmbientLight(&data->ambient);
     }
 
     void rtlSetSpecularLight(RTL_DATA *data) {
         if (data->specular_value > 0.0f) {
-            RtlSpecularState(&data->specular_direction, NULL);
+            NuSetSpecularLight(&data->specular_direction, NULL);
         }
     }
 
@@ -2743,7 +2611,7 @@ extern "C" {
             NuVecScale(&lighting_data->intensity_vectors[1], &lighting_data->intensity_vectors[1], scale);
             NuVecScale(&lighting_data->intensity_vectors[2], &lighting_data->intensity_vectors[2], scale);
         }
-        NuVecClear(&lighting_data->ambient);
+        NuVecZero(&lighting_data->ambient);
         for (slot = 0; slot < 3; ++slot) {
             if (lighting_data->ambient_lights[slot] != NULL) {
                 strength = ApplyAntilights(lighting_data->ambient_lights[slot], lighting_data,
@@ -3085,7 +2953,7 @@ extern "C" {
         if (light->chain_lights != NULL && light->next_index != -1) {
             light->colour = zero;
             light->secondary_colour = zero;
-            NuVecClear(&light->direction);
+            NuVecZero(&light->direction);
             source = &light->chain_lights[light->next_index];
             for (;;) {
                 f32 scale = modifiers[source->modifier];
@@ -4665,7 +4533,7 @@ extern "C" {
             previous_yaw = (i16)(peay);
             previous_pitch = (i16)(peax);
             edcamGetPosAng(&burn_editor_position, &peax, &peay);
-            distance = RtlFabs(edcamGetDist());
+            distance = NuFabs(edcamGetDist());
             move_scale = 1.0f > camscale_factor * distance ? 1.0f : camscale_factor * distance;
 
             if (menu_cancelled && pad->digital_buttons) {
@@ -4924,7 +4792,7 @@ extern "C" {
         } else {
             edcamMoveEx(pad, delta_time);
             edcamGetPosAng(&burn_editor_position, &peax, &peay);
-            distance = RtlFabs(edcamGetDist());
+            distance = NuFabs(edcamGetDist());
             camera_step = 1.0f > camscale_factor * distance ? 1.0f : camscale_factor * distance;
 
             if (menu_cancelled && pad->digital_buttons) {
@@ -5153,8 +5021,8 @@ extern "C" {
                 matrix_copy = *transform;
                 transform = &matrix_copy;
             }
-            RtlVecMtxTransform(&first, &first, transform);
-            RtlVecMtxTransform(&second, &second, transform);
+            NuVecMtxTransformInline(&first, &first, transform);
+            NuVecMtxTransformInline(&second, &second, transform);
         }
         NuRndrLine3dDbg(first.x, first.y, first.z, second.x, second.y, second.z, vertices[0].colour);
     }
@@ -5571,15 +5439,6 @@ extern "C" {
         rtltimer1 += (u16)(i32)(rtltimer1adv * frame_time);
         NuTimeBarSlotReset(0, 6);
     }
-}
-
-static void RtlHelperSetIdentity(NUMTX *matrix) {
-    RtlHelperCopyMtx(matrix, &ANI3_EVAL_IDENTITY_MATRIX);
-}
-
-/* The light editor reference's own copy of the identity helper. */
-static void RtlLightSetIdentity(NUMTX *matrix) {
-    RtlHelperCopyMtx(matrix, &ANI3_EVAL_IDENTITY_MATRIX);
 }
 
 extern "C" {

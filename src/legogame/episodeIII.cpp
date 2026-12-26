@@ -1,3 +1,4 @@
+#include "nu2api/numath/nuinline.h"
 #include <stdio.h>
 #include <string.h>
 #include "gameapi/ai/aisys/aiscript_types.h"
@@ -34,7 +35,6 @@
 #include "legoapi/render/fx.h"
 #include "legoapi/render/fx/parts.h"
 #include "legoapi/render/light/surfaces.h"
-#include "nu2api/numath/nuinline.h"
 #include "legoapi/world/areas.h"
 #include "legoapi/world/level.h"
 #include "legoapi/world/levels.h"

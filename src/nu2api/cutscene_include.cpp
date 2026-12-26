@@ -229,7 +229,6 @@ extern "C" {
     }
 }
 
-SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" {

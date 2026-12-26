@@ -97,11 +97,6 @@
    "kind": "function"
   },
   {
-   "unit": "src/nu2api/nu3d_includes.cpp",
-   "symbol": "?VuVecSet@@YAXPAUVuVec@@MMMM@Z",
-   "kind": "function"
-  },
-  {
    "unit": "src/nu2api/nustream.cpp",
    "symbol": "?DecompValuesUsed@@YAXPBXZZ",
    "kind": "function"

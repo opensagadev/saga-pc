@@ -347,7 +347,6 @@ extern "C" {
 
     typedef struct NU_POST_BLOOM_PARAMETERS NU_POST_BLOOM_PARAMETERS;
 
-    i16 RenderPostASin(f32);
     void DrawAlphaGrid(i32, i32, NU_POST_BLOOM_PARAMETERS *);
 
     void NuTexAnimSetSignals(u32 signals);
@@ -1433,12 +1432,6 @@ extern "C" {
     void NuRndrScreenGrabTileInit(SCREENGRAB_TILE_PARAMS *params, i32 tiles, f32 b, f32 a, f32 c);
     void NuRndrScreenGrabTileDeInit(SCREENGRAB_TILE_PARAMS *params);
     i32 NuRndrSetViewMtx(NUMTX *view_projection, NUMTX *viewport_clip, NUMTX *scissor_clip);
-    /* An empty hook the callers pass their arguments to; C callers see it unprototyped. */
-#ifdef __cplusplus
-    void PCSpecialEmptyHandler(...);
-#else
-void PCSpecialEmptyHandler();
-#endif
 #ifdef __cplusplus
 }
 #endif

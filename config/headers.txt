@@ -286,6 +286,7 @@ nu2api/nu3d/nu2api_nu3d_types.h
 nu2api/nu3d/nu3d_includes.h
 nu2api/nu3d/nubridge.h
 nu2api/nu3d/nucamera.h
+nu2api/nu3d/nuchecksum.h
 nu2api/nu3d/nudlist.h
 nu2api/nu3d/nudlist_platform.h
 nu2api/nu3d/nugeom.h
@@ -405,10 +406,12 @@ nu2api/numath/numaths.h
 nu2api/numath/numtx.h
 nu2api/numath/nuplane.h
 nu2api/numath/nuquat.h
+nu2api/numath/nuquatinline.h
 nu2api/numath/nurand.h
 nu2api/numath/nutrig.h
 nu2api/numath/nuvec.h
 nu2api/numath/nuvec4.h
+nu2api/numath/nuvumath.h
 nu2api/numotionaccumfilter_gen.h
 nu2api/numusic/numusic.h
 nu2api/numusic/sfx.h

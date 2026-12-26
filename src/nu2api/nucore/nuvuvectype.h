@@ -17,9 +17,6 @@ struct __declspec(align(16)) VuVec : NUVEC4 { // size 0x10
 
     VuVec(f32 x, f32 y, f32 z, f32 w);
 
-    /* The vector part, for the functions that take three floats. */
-    NUVEC *GetXYZ();
-
     VuVec(const VuVec *v);
 
     VuVec(const NUVEC4 &v);
@@ -39,7 +36,7 @@ struct __declspec(align(16)) VuVec : NUVEC4 { // size 0x10
     void SetUnitX();
     void SetUnitY();
     void SetUnitZ();
-    f32 &Component(i32 index);
+    f32 &operator[](i32 index);
     VuVec DividedBy(f32 value) const;
     f32 DotPc(const VuVec &other) const;
     VuVec &operator*=(f32 scale);

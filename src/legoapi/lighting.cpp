@@ -34,6 +34,7 @@
 #include "nu2api/nuanimation_gen.h"
 #include "nu2api/nucore/NuDynamicLight.h"
 #include "nu2api/numath/nufloat.h"
+#include "nu2api/numath/nuinline.h"
 #include "nu2api/numath/numtx.h"
 #include "nu2api/numath/nutrig.h"
 #include "nu2api/numath/nuvec.h"
@@ -44,50 +45,7 @@
 #include <stdio.h>
 #include "nu2api/nucore/nuvuvec.h"
 
-extern "C" {
-
-    void fun_005950e0() {
-    }
-
-    static void ZeroLightSetupPrivate(NUVEC *direction0, NUVEC *colour0, NUVEC *direction1, NUVEC *colour1, NUVEC *direction2,
-                                      NUVEC *colour2) {
-        PCGlobalLightingState.direction[0] = *direction0;
-        PCGlobalLightingState.direction[1] = *direction1;
-        PCGlobalLightingState.direction[2] = *direction2;
-        PCGlobalLightingState.intensity[0] = *colour0;
-        PCGlobalLightingState.intensity[1] = *colour1;
-        PCGlobalLightingState.intensity[2] = *colour2;
-        NuRndrSetDirectionalLightsPS(direction0, colour0, direction1, colour1, direction2, colour2);
-    }
-
-    /* The ambient colour both in the PC lighting state and in the pixel shader constants. */
-    static i32 LightingSetAmbientLight(NUVEC *ambient) {
-        PCGlobalLightingState.ambient = *ambient;
-        return NuRndrSetAmbientLightPS(ambient);
-    }
-}
-
-SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
-
-inline NUVEC *VuVec::GetXYZ() {
-    return &xyz;
-}
-
-void VuVec::NormaliseXYZ() {
-    NuVecNorm(GetXYZ(), GetXYZ());
-    w = 1.0f;
-}
-
-VuVec &VuVec::SetPoint(const NUVEC &v) {
-    f32 new_y = v.y;
-    f32 new_z = v.z;
-    x = v.x;
-    y = new_y;
-    z = new_z;
-    w = 1.0f;
-    return *this;
-}
 
 extern "C" {
     /* PC_SPECIAL_SHADOW_LIGHT::SetEnabled, inlined here. */
@@ -153,6 +111,9 @@ void PC_SPECIAL_SHADOW_LIGHT::SetParameterf(i32 parameter, f32 value) {
         case 20:
             parameter_20 = value;
             break;
+        default:
+            NuError(__FUNCTION__);
+            break;
     }
 }
 
@@ -169,8 +130,8 @@ extern "C" {
 
     void SetLights(NUVEC *colour0, NUVEC *direction0, NUVEC *colour1, NUVEC *direction1, NUVEC *colour2, NUVEC *direction2,
                    NUVEC *ambient) {
-        ZeroLightSetupPrivate(direction0, colour0, direction1, colour1, direction2, colour2);
-        LightingSetAmbientLight(ambient);
+        NuSetDirectionalLights(direction0, colour0, direction1, colour1, direction2, colour2);
+        NuSetAmbientLight(ambient);
     }
 
     void SetLights_RTLDATA(RTL_DATA *data, f32 scale) {
@@ -240,9 +201,9 @@ extern "C" {
             selected_colours = PanelLightingColours;
             selected_ambient = &PanelLightingAmbient;
         }
-        ZeroLightSetupPrivate(&PanelLightingDirections[0], &selected_colours[0], &PanelLightingDirections[1], &selected_colours[1],
-                              &PanelLightingDirections[2], &selected_colours[2]);
-        LightingSetAmbientLight(selected_ambient);
+        NuSetDirectionalLights(&PanelLightingDirections[0], &selected_colours[0], &PanelLightingDirections[1], &selected_colours[1],
+                               &PanelLightingDirections[2], &selected_colours[2]);
+        NuSetAmbientLight(selected_ambient);
     }
 
     void ResetLights(NUVEC *position, RTL_DATA *packet, void *set) {
@@ -269,8 +230,8 @@ extern "C" {
 
     void SetZeroLights(void) {
         NUVEC black = {0, 0, 0};
-        ZeroLightSetupPrivate(&LightingUnitDirection, &black, &LightingUnitDirection, &black, &LightingUnitDirection, &black);
-        LightingSetAmbientLight(&APIObjectZeroMomentumPC);
+        NuSetDirectionalLights(&LightingUnitDirection, &black, &LightingUnitDirection, &black, &LightingUnitDirection, &black);
+        NuSetAmbientLight(&APIObjectZeroMomentumPC);
     }
 
     void FindAndSetLights(NUVEC *position, f32 scale, void *set) {

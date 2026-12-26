@@ -16,6 +16,8 @@ struct eduimenu_s;
 extern "C" {
 #endif
     void edppStartPage(i32);
+    void edppInit(void);
+    void edppClose(void);
     extern i32 debinf_count;
     void edanimUpdateObjects(f32 elapsed);
 

@@ -364,12 +364,8 @@ extern "C" {
     void edbriEnter(void);
     void edbriInit(void);
     void edbriRender(void);
-    void edgraInit(void);
-    void edgraRender(void);
     void edppApply(void);
-    void edppClose(void);
     void edppEnter(void);
-    void edppInit(void);
     i32 edppProc(f32 delta_time, FRAME_PAD *pad);
     void edppRender(void);
     static void fnAudioAudio(NUFPAR *parser);

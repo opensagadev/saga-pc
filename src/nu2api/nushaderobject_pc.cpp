@@ -36,7 +36,6 @@ template <class T> static void SafeRelease(T *&object) {
 extern "C" void NushaderobjectbaseNuError(void) {
 }
 
-SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 void PC_SHADER_PARAMETER_LOCAL::SetClassValues(i32 first_element, i32 count, const f32 *values) {

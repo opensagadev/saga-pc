@@ -2,6 +2,7 @@
 
 #include "nu2api/nucore/common.h"
 
+#include "nu2api/numath/nuinline.h"
 #include "nu2api/nucore/nuvuvectype.h"
 #include "nu2api/nu3d/nu3d_includes.h"
 #include "nu2api/numath/numtx.h"
@@ -21,8 +22,9 @@ struct __declspec(align(16)) VuMtx { // size 0x40
 
     NUMTX matrix; // 0x00
 #ifdef __cplusplus
-    VuMtx() {
-    }
+    VuMtx();
+
+    NUMTX *GetMtx();
 
     VuMtx(const NUMTX *other);
 
@@ -40,7 +42,7 @@ struct __declspec(align(16)) VuMtx { // size 0x40
     VuVec &operator[](i32 row);
 
     VuMtx operator*(const VuMtx &other) const;
-    VuVec fun_005c1eb0(i32 column) const;
+    VuVec GetColumn(i32 column) const;
     void SetScale(const VuVec &scale);
 #endif
 };
@@ -54,22 +56,27 @@ inline void VuVec::SetXYZW(f32 new_x, f32 new_y, f32 new_z, f32 new_w) {
     w = new_w;
 }
 
-static void MtxLookAtD3D(NUMTX *view, NUVEC *eye, NUVEC *target, NUVEC *up) {
-    NuMtxLookAtD3D(view, eye, target, up);
+inline void VuVec::NormaliseXYZ() {
+    NuVec4NormaliseXYZ(*this, *this);
+    w = 1.0f;
 }
 
-/* Unit-length copy of a direction, as a point (w = 1). */
-static void Vec4NormaliseXYZ(NUVEC4 &destination, NUVEC4 &source) {
-    NuVecNorm(&destination.xyz, &source.xyz);
-    destination.w = 1.0f;
+inline VuVec &VuVec::SetPoint(const NUVEC &v) {
+    f32 new_y = v.y;
+    f32 new_z = v.z;
+    x = v.x;
+    y = new_y;
+    z = new_z;
+    w = 1.0f;
+    return *this;
 }
 
 inline void PC_SPECIAL_SHADOW_LIGHT::LookAt(NUVEC *eye, NUVEC *target, NUVEC *up) {
     light_direction4.SetXYZW(target->x - eye->x, target->y - eye->y, target->z - eye->z, 0.0f);
-    Vec4NormaliseXYZ(light_direction4, light_direction4);
-    light_position.SetXYZW(eye->x, eye->y, eye->z, 1.0f);
+    light_direction4.NormaliseXYZ();
+    light_position.SetPoint(*eye);
     light_position.w = 1.0f;
-    MtxLookAtD3D(&view, eye, target, up);
+    NuMtxLookAtD3DInline(&view, eye, target, up);
 }
 
 struct NuDynamicLight { // size 0x710

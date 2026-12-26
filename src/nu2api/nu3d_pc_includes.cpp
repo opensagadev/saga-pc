@@ -113,7 +113,9 @@
 #include <vector>
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_SET()
+extern "C" f32 PCSqrtf(f32 value) {
+    return (f32)sqrt((f64)value);
+}
 
 extern "C" {
     inline D3DXVECTOR3::D3DXVECTOR3() {

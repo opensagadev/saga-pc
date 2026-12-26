@@ -1,11 +1,15 @@
 #pragma once
 
+#include "nu2api/nu3d/nu3d_includes.h"
+#include "nu2api/nu3d/nurndr.h"
 #include "nu2api/nucore/nuvuvec.h"
 #include "nu2api/numath/nuang.h"
 #include "nu2api/numath/nufloat.h"
 #include "nu2api/numath/numath_includes.h"
 #include "nu2api/numath/numtx.h"
 #include "nu2api/numath/nutrig.h"
+#include "nu2api/numath/nuvec.h"
+#include "nu2api/numath/nuvec4.h"
 
 /* The inline helpers of the SDK headers. Each compiland keeps its own copy of the ones it uses, in this order and in
  * front of the functions of the other headers, so a unit includes this header first. */
@@ -20,6 +24,18 @@ static void NuWarning(const char *format, ...) {
 }
 
 static void NuDebugMsg(const char *format, ...) {
+}
+
+static inline void NuMtxLookAtD3DInline(NUMTX *view, NUVEC *eye, NUVEC *target, NUVEC *up) {
+    NuMtxLookAtD3D(view, eye, target, up);
+}
+
+static inline void NuMtxGetPerspectiveInline(NUMTX *matrix, f32 *fov, f32 *aspect, f32 *near_z, f32 *far_z) {
+    NuMtxGetPerspectiveD3D(matrix, fov, aspect, near_z, far_z);
+}
+
+static inline i32 NuRndrIsScreenGrabbing(void) {
+    return NuRndrDoingScreenGrab;
 }
 
 static inline f32 NuFabs(f32 f) {
@@ -86,6 +102,60 @@ static inline void NuMtxSetRotationXYInline(NUMTX *matrix, NUANG x, NUANG y) {
     NuMtxSetRotationXYVU0(matrix, &angles);
 }
 
+static inline void NuVecZero(NUVEC *v) {
+    v->x = v->y = v->z = 0.0f;
+}
+
+/* Mirrors a matrix through the z plane on both sides (the legacy animation curves are left-handed). */
+static inline void NuMtxFlipZ(NUMTX *matrix) {
+    matrix->m02 = -matrix->m02;
+    matrix->m12 = -matrix->m12;
+    matrix->m20 = -matrix->m20;
+    matrix->m21 = -matrix->m21;
+    matrix->m23 = -matrix->m23;
+    matrix->m32 = -matrix->m32;
+}
+
+/* The light setters keep the PC lighting state and the pixel shader constants in step. */
+static inline void NuSetDirectionalLights(NUVEC *direction0, NUVEC *colour0, NUVEC *direction1, NUVEC *colour1, NUVEC *direction2,
+                                          NUVEC *colour2) {
+    PCGlobalLightingState.direction[0] = *direction0;
+    PCGlobalLightingState.direction[1] = *direction1;
+    PCGlobalLightingState.direction[2] = *direction2;
+    PCGlobalLightingState.intensity[0] = *colour0;
+    PCGlobalLightingState.intensity[1] = *colour1;
+    PCGlobalLightingState.intensity[2] = *colour2;
+    NuRndrSetDirectionalLightsPS(direction0, colour0, direction1, colour1, direction2, colour2);
+}
+
+static inline i32 NuSetAmbientLight(NUVEC *ambient) {
+    PCGlobalLightingState.ambient = *ambient;
+    return NuRndrSetAmbientLightPS(ambient);
+}
+
+static inline void NuSetSpecularLight(const NUVEC *direction, const NUVEC4 *intensity) {
+    if (direction != NULL) {
+        PCGlobalLightingState.specular_direction = *direction;
+        PCGlobalLightingState.specular_direction_missing = 0;
+    } else {
+        PCGlobalLightingState.specular_direction_missing = 1;
+    }
+    if (intensity != NULL) {
+        PCGlobalLightingState.specular_intensity = *intensity;
+        PCGlobalLightingState.specular_intensity_present = 1;
+    } else {
+        PCGlobalLightingState.specular_intensity_present = 0;
+    }
+    NuRndrSetSpecularLightPS(direction, intensity);
+}
+
+static inline void NuVec4Abs(NUVEC4 *destination, NUVEC4 *source) {
+    NU_FABS_STORE(destination->x, source->x);
+    NU_FABS_STORE(destination->y, source->y);
+    NU_FABS_STORE(destination->z, source->z);
+    NU_FABS_STORE(destination->w, source->w);
+}
+
 static inline void NuVec4Copy(NUVEC4 *destination, const NUVEC4 *source) {
     destination->x = source->x;
     destination->y = source->y;
@@ -94,6 +164,47 @@ static inline void NuVec4Copy(NUVEC4 *destination, const NUVEC4 *source) {
 }
 
 SAGA_DEFINE_VUVEC_SET()
+
+static inline void NuVec4SetOrigin(NUVEC4 &origin) {
+    origin.x = 0.0f;
+    origin.y = 0.0f;
+    origin.z = 0.0f;
+    origin.w = 1.0f;
+}
+
+static inline void NuVecAddInline(NUVEC &sum, const NUVEC &a, const NUVEC &b) {
+    sum.x = a.x + b.x;
+    sum.y = a.y + b.y;
+    sum.z = a.z + b.z;
+}
+
+static inline void NuVecSubInline(NUVEC &difference, const NUVEC &a, const NUVEC &b) {
+    difference.x = a.x - b.x;
+    difference.y = a.y - b.y;
+    difference.z = a.z - b.z;
+}
+
+static inline void NuVecScaleInline(NUVEC &product, const NUVEC &v, f32 scale) {
+    product.x = v.x * scale;
+    product.y = v.y * scale;
+    product.z = v.z * scale;
+}
+
+static inline void NuVecNegInline(NUVEC *destination, const NUVEC *source) {
+    destination->x = -source->x;
+    destination->y = -source->y;
+    destination->z = -source->z;
+}
+
+/* Unit-length copy of a direction, as a point (w = 1). */
+static inline void NuVec4NormaliseXYZ(NUVEC4 &destination, NUVEC4 &source) {
+    NuVecNorm(&destination.xyz, &source.xyz);
+    destination.w = 1.0f;
+}
+
+static inline void NuVec4CrossXYZ(NUVEC *dst, const NUVEC4 &a, const NUVEC4 &b) {
+    NuVecCross(dst, &a.xyz, &b.xyz);
+}
 
 static inline void NuMtxCopyInline(NUMTX *destination, const NUMTX *source) {
     NuVec4Copy(&destination->rows[0], &source->rows[0]);
@@ -129,21 +240,6 @@ static inline void NuMtxSetRotationYInline(NUMTX *matrix, NUANG angle) {
     matrix->m21 = 0.0f;
     matrix->m22 = cosine;
     matrix->m23 = 0.0f;
-    NuVec4Copy(&matrix->rows[3], &ANI3_EVAL_IDENTITY_MATRIX.rows[3]);
-}
-
-static inline void NuMtxSetRotationZInline(NUMTX *matrix, NUANG angle) {
-    f32 cosine = NuTrigTable[((angle + 0x4000) >> 1) & 0x7fff];
-    f32 sine = NuTrigTable[(angle >> 1) & 0x7fff];
-    matrix->m00 = cosine;
-    matrix->m01 = sine;
-    matrix->m02 = 0.0f;
-    matrix->m03 = 0.0f;
-    matrix->m10 = -sine;
-    matrix->m11 = cosine;
-    matrix->m12 = 0.0f;
-    matrix->m13 = 0.0f;
-    NuVec4Copy(&matrix->rows[2], &ANI3_EVAL_IDENTITY_MATRIX.rows[2]);
     NuVec4Copy(&matrix->rows[3], &ANI3_EVAL_IDENTITY_MATRIX.rows[3]);
 }
 

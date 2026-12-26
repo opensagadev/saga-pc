@@ -12,7 +12,6 @@ struct PC_FRAMEBUFFER;
 class NuMotionAccumFilterGen : public NuPostFilter { // size 0x28
   public:
     NuMotionAccumFilterGen();
-    virtual ~NuMotionAccumFilterGen();
     void setEnabled(bool enable);
     void SetAccumulation(i32 frames, f32 blend, f32 mode);
     f32 GetTiming(i32 *last_frame);

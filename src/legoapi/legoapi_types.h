@@ -854,7 +854,6 @@ struct OccluderSet { // size 0xa0
 
 struct OcclusionManager { // size 0x170
     OcclusionManager();
-    ~OcclusionManager();
     void Init(u32, VARIPTR *, VARIPTR);
     bool initialized;              // 0x000
     bool enabled;                  // 0x001

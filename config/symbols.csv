@@ -1438,7 +1438,7 @@ address,symbol,size,ctype
 0x471650,_Grabber_Update,4380,void __cdecl (WORLDINFO *)
 0x472770,_HatmachineNuError,1,
 0x472780,_HatmachineFabs,18,
-0x4727a0,?NuFdiv@@YAMMM@Z,54,
+0x4727a0,legogame/hatmachine.cpp:?NuFdiv@@YAMMM@Z,54,
 0x4727e0,legogame/hatmachine.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x472800,_Hat_GetAbsTargetPos,111,"void __cdecl(HATMACHINE *, NUVEC *)"
 0x472870,_HatMachineSetModelSpecial,23,
@@ -2205,9 +2205,9 @@ address,symbol,size,ctype
 0x4c0d00,?ShopMtxSetRotateXYZ@@YAXPAUnumtx_s@@HHH@Z,36,
 0x4c0d30,legogame/shop.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x4c0d50,?ShopMtxCopy@@YAXPAUnumtx_s@@PBU1@@Z,95,
-0x4c0db0,?NuMtxRotateXInline@@YAXPAUnumtx_s@@H@Z,217,
-0x4c0e90,?NuMtxRotateYInline@@YAXPAUnumtx_s@@H@Z,219,
-0x4c0f70,?NuMtxRotateZInline@@YAXPAUnumtx_s@@H@Z,215,
+0x4c0db0,legogame/shop.cpp:?NuMtxRotateXInline@@YAXPAUnumtx_s@@H@Z,217,
+0x4c0e90,legogame/shop.cpp:?NuMtxRotateYInline@@YAXPAUnumtx_s@@H@Z,219,
+0x4c0f70,legogame/shop.cpp:?NuMtxRotateZInline@@YAXPAUnumtx_s@@H@Z,215,
 0x4c1050,?Shop_CharacterUnlocked@@YAHH@Z,39,i32 __cdecl(i32)
 0x4c1080,?Shop_GetInput@@YAXPAUSHOP_INPUT@@@Z,314,void __cdecl(SHOP_INPUT *)
 0x4c11c0,_LoadShelfSplines,464,
@@ -5783,7 +5783,7 @@ address,symbol,size,ctype
 0x57f6a0,?BoltsMtxSetRotationXY@@YAXPAUnumtx_s@@HH@Z,28,
 0x57f6c0,?BoltsVuVecCopy@@YAXPAUNUVEC4@@PBU1@@Z,23,
 0x57f6e0,legoapi/bolts.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
-0x57f700,_NuMtxSetRotationYInline,162,"static void(NUMTX *, NUANG)"
+0x57f700,legoapi/bolts.cpp:_NuMtxSetRotationYInline,162,"static void(NUMTX *, NUANG)"
 0x57f7b0,_BoltDrawRotateXPrivate,217,"NUMTX *(NUMTX *, i32) [private native EAX matrix; ECX angle; returns EAX]"
 0x57f890,_BoltDrawRotateZPrivate,215,"NUMTX *(NUMTX *, i32) [private native EAX matrix; ECX angle; returns EAX]"
 0x57f970,_Bolts_Reset,45,
@@ -6242,13 +6242,13 @@ address,symbol,size,ctype
 0x594b20,_CollectAllCharacters,71,
 0x594b70,_Collection_GetIDList,185,"i32 __cdecl(COLLECTION_BUILD*,u32,u32,i16*,i32*,i32*,i32)"
 0x00594c30,_Collection_Draw,1198,"void(COLLECTION_BUILD *,f32,f32,f32,APICHARACTERMODELLIST *,f32,i32)"
-0x5950e0,_fun_005950e0,1,
-0x5950f0,legoapi/lighting.cpp:?MtxLookAtD3D@@YAXPAUnumtx_s@@PAUnuvec_s@@11@Z,21,
-0x595110,_ZeroLightSetupPrivate,183,
-0x5951d0,_LightingSetAmbientLight,36,
+0x5950e0,legoapi/lighting.cpp:?NuError@@YAXPBDZZ,1,
+0x5950f0,legoapi/lighting.cpp:?NuMtxLookAtD3DInline@@YAXPAUnumtx_s@@PAUnuvec_s@@11@Z,21,
+0x595110,legoapi/lighting.cpp:?NuSetDirectionalLights@@YAXPAUnuvec_s@@00000@Z,183,
+0x5951d0,legoapi/lighting.cpp:?NuSetAmbientLight@@YAHPAUnuvec_s@@@Z,36,
 0x595200,legoapi/lighting.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
-0x595220,legoapi/lighting.cpp:?Vec4NormaliseXYZ@@YAXAAUNUVEC4@@0@Z,18,
-0x595240,?GetXYZ@VuVec@@QAEPAUnuvec_s@@XZ,3,
+0x595220,legoapi/lighting.cpp:?NuVec4NormaliseXYZ@@YAXAAUNUVEC4@@0@Z,18,
+0x595240,??0VuVec@@QAE@XZ,3,
 0x595250,?SetXYZW@VuVec@@QAEXMMMM@Z,30,
 0x595270,?NormaliseXYZ@VuVec@@QAEXXZ,22,
 0x595290,?SetPoint@VuVec@@QAEAAU1@ABUnuvec_s@@@Z,46,
@@ -7187,46 +7187,46 @@ address,symbol,size,ctype
 0x5c1260,_NuVec4MtxTransformHVU0,5,
 0x5c1270,_NuExpf,18,
 0x5c1290,_NuExpf2,18,
-0x5c12b0,?Nu3dIncludesChecksumEqual@@YAHPBE0@Z,36,
-0x005c12e0,_AnimationDiagnosticNoOp,1,
-0x005c12f0,_PCAnimationLoadFailureNoOp,1,void __cdecl (char *)
-0x005c1300,_PCSpecialEmptyHandler,1,"void __cdecl (const char *, ...)"
-0x5c1310,nu2api/nu3d_includes.cpp:?MtxLookAtD3D@@YAXPAUnumtx_s@@PAUnuvec_s@@11@Z,21,
-0x5c1330,?Nu3dIncludesMtxGetPerspective@@YAXPAUnumtx_s@@PAM111@Z,26,
-0x5c1350,_NuRndrIsScreenGrabbing,6,
-0x5c1360,?Nu3dIncludesFabs@@YAMM@Z,18,
+0x5c12b0,?NuChecksumEqual@@YAHPBE0@Z,36,
+0x005c12e0,nu2api/nu3d_includes.cpp:?NuError@@YAXPBDZZ,1,
+0x005c12f0,nu2api/nu3d_includes.cpp:?NuWarning@@YAXPBDZZ,1,void __cdecl (char *)
+0x005c1300,nu2api/nu3d_includes.cpp:?NuDebugMsg@@YAXPBDZZ,1,"void __cdecl (const char *, ...)"
+0x5c1310,nu2api/nu3d_includes.cpp:?NuMtxLookAtD3DInline@@YAXPAUnumtx_s@@PAUnuvec_s@@11@Z,21,
+0x5c1330,nu2api/nu3d_includes.cpp:?NuMtxGetPerspectiveInline@@YAXPAUnumtx_s@@PAM111@Z,26,
+0x5c1350,?NuRndrIsScreenGrabbing@@YAHXZ,6,
+0x5c1360,nu2api/nu3d_includes.cpp:?NuFabs@@YAMM@Z,18,
 0x5c1380,nu2api/nu3d_includes.cpp:?NuFdiv@@YAMMM@Z,54,"f32 __cdecl(f32,f32)"
-0x5c13c0,_RenderPostASin,320,i16 __cdecl(f32)
-0x5c1500,?Nu3dIncludesACos@@YAFM@Z,27,
-0x5c1520,?Nu3dIncludesVecZero@@YAXPAUnuvec_s@@@Z,11,
-0x5c1530,?Nu3dIncludesMtxFlipZ@@YAXPAUnumtx_s@@@Z,49,
-0x5c1570,_fun_005c1570,129,"void __cdecl(NUVEC *,NUVEC4 *)"
-0x5c1600,_VisibilityAbsoluteFour,90,
-0x5c1660,?Nu3dIncludesVuVecCopy@@YAXAAUVuVec@@ABU1@@Z,23,
-0x5c1680,?OccluderVertexSet@@YAXPAUNUVEC4@@MMMM@Z,28,"void private (NUVEC4 *vertex EAX, f32 x, f32 y, f32 z, f32 w)"
-0x5c16a0,?Nu3dIncludesVec4SetOrigin@@YAXAAUNUVEC4@@@Z,16,
-0x5c16b0,?Nu3dIncludesVecAdd@@YAXAAUnuvec_s@@ABU1@1@Z,29,
-0x5c16d0,?Nu3dIncludesVecSub@@YAXAAUnuvec_s@@ABU1@1@Z,29,
-0x5c16f0,?Nu3dIncludesVecScale@@YAXAAUnuvec_s@@ABU1@M@Z,29,
-0x5c1710,?Nu3dIncludesVecNeg@@YAXPAUnuvec_s@@PBU1@@Z,23,"void __cdecl(NUVEC *,const NUVEC *)"
-0x5c1730,nu2api/nu3d_includes.cpp:?Vec4NormaliseXYZ@@YAXAAUNUVEC4@@0@Z,18,
-0x5c1750,?OccluderCross@@YAXPAUnuvec_s@@ABUNUVEC4@@1@Z,16,"void private (NUVEC *dst stack, const NUVEC4 &a ECX, const NUVEC4 &b EAX); out-of-line copy of the inline cross-product helper, no callers"
-0x5c1760,?AnimQuatNegate@@YAXPAT__m128@@@Z,25,void __cdecl(__m128 *)
-0x5c1780,?AnimQuatDot@@YAMPBT__m128@@0@Z,53,"f32 __cdecl(const __m128 *,const __m128 *)"
-0x5c17c0,?AnimQuatAlign@@YAXPBT__m128@@PAT1@@Z,71,"void __cdecl(const __m128 *,__m128 *)"
-0x5c1810,?AnimQuatLerp@@YAXPAT__m128@@PBT1@1M@Z,40,"void __cdecl(__m128 *,const __m128 *,const __m128 *,f32)"
-0x5c1840,?AnimQuatNormalise@@YAXPAT__m128@@PBT1@@Z,51,"void __cdecl(__m128 *,const __m128 *)"
+0x5c13c0,nu2api/nu3d_includes.cpp:?NuASinInline@@YAFM@Z,320,i16 __cdecl(f32)
+0x5c1500,nu2api/nu3d_includes.cpp:?NuACosInline@@YAFM@Z,27,
+0x5c1520,nu2api/nu3d_includes.cpp:?NuVecZero@@YAXPAUnuvec_s@@@Z,11,
+0x5c1530,nu2api/nu3d_includes.cpp:?NuMtxFlipZ@@YAXPAUnumtx_s@@@Z,49,
+0x5c1570,nu2api/nu3d_includes.cpp:?NuSetSpecularLight@@YAXPBUnuvec_s@@PBUNUVEC4@@@Z,129,"void __cdecl(NUVEC *,NUVEC4 *)"
+0x5c1600,nu2api/nu3d_includes.cpp:?NuVec4Abs@@YAXPAUNUVEC4@@0@Z,90,
+0x5c1660,nu2api/nu3d_includes.cpp:?NuVec4Copy@@YAXPAUNUVEC4@@PBU1@@Z,23,
+0x5c1680,nu2api/nu3d_includes.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void private (NUVEC4 *vertex EAX, f32 x, f32 y, f32 z, f32 w)"
+0x5c16a0,nu2api/nu3d_includes.cpp:?NuVec4SetOrigin@@YAXAAUNUVEC4@@@Z,16,
+0x5c16b0,nu2api/nu3d_includes.cpp:?NuVecAddInline@@YAXAAUnuvec_s@@ABU1@1@Z,29,
+0x5c16d0,nu2api/nu3d_includes.cpp:?NuVecSubInline@@YAXAAUnuvec_s@@ABU1@1@Z,29,
+0x5c16f0,nu2api/nu3d_includes.cpp:?NuVecScaleInline@@YAXAAUnuvec_s@@ABU1@M@Z,29,
+0x5c1710,nu2api/nu3d_includes.cpp:?NuVecNegInline@@YAXPAUnuvec_s@@PBU1@@Z,23,"void __cdecl(NUVEC *,const NUVEC *)"
+0x5c1730,nu2api/nu3d_includes.cpp:?NuVec4NormaliseXYZ@@YAXAAUNUVEC4@@0@Z,18,
+0x5c1750,nu2api/nu3d_includes.cpp:?NuVec4CrossXYZ@@YAXPAUnuvec_s@@ABUNUVEC4@@1@Z,16,"void private (NUVEC *dst stack, const NUVEC4 &a ECX, const NUVEC4 &b EAX); out-of-line copy of the inline cross-product helper, no callers"
+0x5c1760,nu2api/nu3d_includes.cpp:?AnimQuatNegate@@YAXPAT__m128@@@Z,25,void __cdecl(__m128 *)
+0x5c1780,nu2api/nu3d_includes.cpp:?AnimQuatDot@@YAMPBT__m128@@0@Z,53,"f32 __cdecl(const __m128 *,const __m128 *)"
+0x5c17c0,nu2api/nu3d_includes.cpp:?AnimQuatAlign@@YAXPBT__m128@@PAT1@@Z,71,"void __cdecl(const __m128 *,__m128 *)"
+0x5c1810,nu2api/nu3d_includes.cpp:?AnimQuatLerp@@YAXPAT__m128@@PBT1@1M@Z,40,"void __cdecl(__m128 *,const __m128 *,const __m128 *,f32)"
+0x5c1840,nu2api/nu3d_includes.cpp:?AnimQuatNormalise@@YAXPAT__m128@@PBT1@@Z,51,"void __cdecl(__m128 *,const __m128 *)"
 0x5c1880,_NuQuatMulAligned,118,"void private (NUQUAT *out stack, const NUQUAT *parent ECX, const NUQUAT *rotation EDX; caller cleanup)"
-0x5c1900,?Nu3dIncludesVuVecDot@@YAMABUVuVec@@0@Z,29,
-0x5c1920,?Nu3dIncludesVuVecLengthSq@@YAMABUVuVec@@@Z,33,
-0x5c1950,_NuVec4AbsPrivate,90,"void private (NUVEC4 *out, const NUVEC4 *in); native source EAX, destination ECX"
-0x5c19b0,?Nu3dIncludesVecMin@@YAXPAUnuvec_s@@PBU1@1@Z,16,
-0x5c19c0,?Nu3dIncludesVecMax@@YAXPAUnuvec_s@@PBU1@1@Z,16,
-0x5c19d0,_NuAnimMtxCopyPrivate,95,
-0x5c1a30,_PostShadowMtxCopy,95,"void __cdecl(NUMTX *,const NUMTX *)"
-0x5c1a90,?Nu3dIncludesVecMtxTransform@@YAXPAUnuvec_s@@PBU1@PBUnumtx_s@@@Z,16,
-0x5c1aa0,_VisibilityTransformFour,111,
-0x5c1b10,?Nu3dIncludesVecMtxRotate@@YAXPAUnuvec_s@@PBU1@PBUnumtx_s@@@Z,91,
+0x5c1900,nu2api/nu3d_includes.cpp:?VuVecDot@@YAMABUVuVec@@0@Z,29,
+0x5c1920,nu2api/nu3d_includes.cpp:?VuVecLengthSq@@YAMABUVuVec@@@Z,33,
+0x5c1950,nu2api/nu3d_includes.cpp:?NuVec4AbsEach@@YAXPAUNUVEC4@@PBU1@@Z,90,"void private (NUVEC4 *out, const NUVEC4 *in); native source EAX, destination ECX"
+0x5c19b0,nu2api/nu3d_includes.cpp:?NuVecMinInline@@YAXPAUnuvec_s@@PBU1@1@Z,16,
+0x5c19c0,nu2api/nu3d_includes.cpp:?NuVecMaxInline@@YAXPAUnuvec_s@@PBU1@1@Z,16,
+0x5c19d0,nu2api/nu3d_includes.cpp:?NuMtxCopyElements@@YAXPAUnumtx_s@@PBU1@@Z,95,
+0x5c1a30,nu2api/nu3d_includes.cpp:?NuMtxCopyRef@@YAXAAUnumtx_s@@ABU1@@Z,95,"void __cdecl(NUMTX *,const NUMTX *)"
+0x5c1a90,nu2api/nu3d_includes.cpp:?NuVecMtxTransformInline@@YAXPAUnuvec_s@@PBU1@PBUnumtx_s@@@Z,16,
+0x5c1aa0,nu2api/nu3d_includes.cpp:?NuVec4MtxTransformInline@@YAXPAUNUVEC4@@PBUnuvec_s@@PBUnumtx_s@@@Z,111,
+0x5c1b10,nu2api/nu3d_includes.cpp:?NuVecMtxRotateInline@@YAXPAUnuvec_s@@PBU1@PBUnumtx_s@@@Z,91,
 0x5c1b70,??0VuVec@@QAE@PBU0@@Z,31,
 0x5c1b90,??0VuVec@@QAE@ABUNUVEC4@@@Z,31,
 0x5c1bb0,?SetPoint@VuVec@@QAEAAU1@PBUnuvec_s@@@Z,46,
@@ -7244,23 +7244,22 @@ address,symbol,size,ctype
 0x5c1df0,??ZVuVec@@QAEAAU0@ABU0@@Z,33,"VuVec &__thiscall VuVec::operator-=(const VuVec &other)"
 0x5c1e20,??HVuVec@@QBE?AU0@ABU0@@Z,42,"VuVec __thiscall VuVec::operator+(const VuVec &other) const"
 0x5c1e50,??GVuVec@@QBE?AU0@ABU0@@Z,42,"VuVec __thiscall VuVec::operator-(const VuVec &other) const"
-0x5c1e80,??0VuVec@@QAE@XZ,3,
-0x5c1e90,??0VuMtx@@QAE@XZ,3,
+0x5c1e80,??0VuMtx@@QAE@XZ,3,
+0x5c1e90,?GetMtx@VuMtx@@QAEPAUnumtx_s@@XZ,3,
 0x5c1ea0,?Set@VuMtx@@QAEAAU1@PBUnumtx_s@@@Z,14,
-0x5c1eb0,?fun_005c1eb0@VuMtx@@QBE?AUVuVec@@H@Z,35,
+0x5c1eb0,?GetColumn@VuMtx@@QBE?AUVuVec@@H@Z,35,
 0x5c1ee0,??4VuMtx@@QAEAAU0@ABUnumtx_s@@@Z,14,
 0x5c1ef0,??0VuMtx@@QAE@ABUnumtx_s@@@Z,22,
 0x5c1f10,?Transform@VuVec@@QBEXPAU1@PBUnumtx_s@@@Z,22,
 0x5c1f30,??D@YA?AUVuVec@@MABU0@@Z,43,
-0x5c1f60,_fun_005c1f60,1,
-0x5c1f70,?NuRndrPrimSetColourLocal@@YAXH@Z,108,ICF-folded with NuRndrPrimSetColourPrivate (nurndr copy of the same static)
-0x5c1f70,_NuRndrPrimSetColourPrivate,108,
-0x5c1fe0,_NuPrimSetUV,22,
-0x005c2000,?NuRndrPrimPosition@@YAXMMM@Z,51,"void __cdecl(f32,f32,f32)"
-0x5c2040,?Nu3dIncludesPushCoordinateSystem@@YAXH@Z,15,
-0x5c2050,_NuPrimPopCoordinateSystem3,28,
+0x5c1f60,nu2api/nu3d_includes.cpp:?NuPrimCheckVertex@@YAXXZ,1,
+0x5c1f70,nu2api/nu3d_includes.cpp:?NuPrimSetColour@@YAXH@Z,108,
+0x5c1fe0,nu2api/nu3d_includes.cpp:?NuPrimSetVertexUV@@YAXMM@Z,22,
+0x005c2000,nu2api/nu3d_includes.cpp:?NuPrimAddVertexXYZ@@YAXMMM@Z,51,"void __cdecl(f32,f32,f32)"
+0x5c2040,nu2api/nu3d_includes.cpp:?NuPrimPushCoordinateSystem@@YAXH@Z,15,
+0x5c2050,nu2api/nu3d_includes.cpp:?NuPrimPopCoordinateSystem@@YAXXZ,28,
 0x5c2070,??0PC_POST_DATA_PORT_ENTRY@@QAE@XZ,10,
-0x5c2080,_fun_005c2080,1,
+0x5c2080,??1PC_POST_DATA_PORT_ENTRY@@QAE@XZ,1,
 0x5c2090,?NameEquals@PC_POST_DATA_PORT_ENTRY@@QAE_NPBD@Z,27,
 0x5c20b0,?AssignPort@PC_POST_DATA_PORT_ENTRY@@QAEXPBDPAX@Z,46,
 0x5c20e0,?PortReleaseReference@PC_POST_DATA_PORT_ENTRY@@QAEXXZ,5,
@@ -7270,7 +7269,7 @@ address,symbol,size,ctype
 0x5c2120,?ReleaseEntry@PC_POST_DATA_PORT_MANAGER@@QAEPAUPC_POST_DATA_PORT_ENTRY@@H@Z,18,
 0x5c2140,?SetEntryData@PC_POST_DATA_PORT_MANAGER@@QAEXHPAX@Z,17,
 0x5c2160,?GetEntryData@PC_POST_DATA_PORT_MANAGER@@QAEPAXH@Z,13,
-0x5c2170,?Nu3dIncludesSamplerTupleEqual@@YAHPBHPBI@Z,23,
+0x5c2170,?PostSamplerStateEqual@@YAHPBHPBI@Z,23,
 0x5c2190,?GetTargetTexture@PC_DEVICE_BACKEND@@QAEPAUGRAPHICS_RENDER_TEXTURE@@G@Z,15,
 0x5c21a0,??0PC_POST_BUFFER_PROXY@@QAE@XZ,24,
 0x5c21c0,?SetProxy@PC_POST_BUFFER_PROXY@@QAEXPAUGRAPHICS_RENDER_TEXTURE@@HEE@Z,30,
@@ -7417,7 +7416,7 @@ address,symbol,size,ctype
 0x5c52c0,?SetOccluderScreenThreshold@OcclusionManager@@QAEXM@Z,13,
 0x5c52d0,?GetCurrentSet@OcclusionManager@@QAEPAUOccluderSet@@XZ,7,
 0x5c52e0,?SetEnabled@OcclusionManager@@QAEX_N@Z,10,
-0x5c52f0,??1OcclusionManager@@QAE@XZ,1,
+0x5c52f0,?EndFrame@OcclusionManager@@QAEXXZ,1,
 0x5c5300,??0OccluderSet@@QAE@XZ,16,
 0x5c5310,??1OccluderSet@@QAE@XZ,1,
 0x5c5320,?Clear@OccluderSet@@QAEXXZ,9,
@@ -7503,7 +7502,7 @@ address,symbol,size,ctype
 0x5c79f0,_PostShadowComputeClippingPlanes,1451,"void __cdecl(const NUMTX *,bool,NUVEC4 *,NUVEC4 *,NUVEC4 *,NUVEC4 *,NUVEC4 *,NUVEC4 *)"
 0x5c7fa0,?PostShadowMakePlanePrivate@@YAXPBUNUVEC4@@00PAU1@@Z,135,
 0x5c8030,_PostShadowComputeFrustumCube,558,"void __cdecl(const NUCAMERA *,NUVEC4 *,NUVEC4 *)"
-0x5c8260,?PostShadowMakePlaneFromNormal@@YAXPBUNUVEC4@@PBUnuvec_s@@PAU1@@Z,91,"void __cdecl(const NUVEC4 *,const NUVEC *,NUVEC4 *)"
+0x5c8260,?PostShadowMakePlaneFromNormal@@YAXPBUNUVEC4@@PBUnuvec_s@@PAUVuVec@@@Z,91,"void __cdecl(const NUVEC4 *,const NUVEC *,NUVEC4 *)"
 0x5c82c0,_PostShadowComputePlanes,626,"i32 __cdecl(const NUVEC4 *,const NUVEC4 *,NUVEC4 *)"
 0x5c8540,_PostShadowComputeCapsule,713,"void __cdecl(const NUVEC4 *,const NUVEC4 *,NUVEC4 *,NUVEC4 *,f32 *)"
 0x5c8810,?ShadowSegmentClip@@YAHPBUnuvec_s@@00MM@Z,417,"i32 private(const NUVEC *, const NUVEC *, const NUVEC *, f32, f32)"
@@ -8134,7 +8133,7 @@ address,symbol,size,ctype
 0x5e5a20,??0?$NuObjectPool@UPC_SPECIAL_SHADOW_LIGHT@@$07@@QAE@XZ,17,
 0x5e5a40,??0?$NuObjectPool@Unurndrlibstate_s@@$07@@QAE@XZ,17,
 0x5e5a60,??0?$NuObjectPool@Unudisplaylistitem_s@@$07@@QAE@XZ,17,
-0x5e5a80,??$PostShadowCopyVectors@UVuVec@@@@YAXPAUVuVec@@PBU0@H@Z,200,
+0x5e5a80,?Copy@?$PostShadowVectors@UVuVec@@@@SAXPAUVuVec@@PBU2@H@Z,200,
 0x5e5b50,?IsValid@?$PC_POST_DATA_PORT@PAUPC_FRAMEBUFFER@@@@QAE_NXZ,8,
 0x5e5b60,?IsValid@?$PC_POST_DATA_PORT@PAUPC_POST_BUFFER_PROXY@@@@QAE_NXZ,8,
 0x5e5b70,?SetOccupied@?$NuObjectPool@UPC_SPECIAL_SHADOW_LIGHT@@$07@@QAEXH_N@Z,44,
@@ -8143,7 +8142,7 @@ address,symbol,size,ctype
 0x5e5be0,?SetOccupied@?$NuObjectPool@Unurndrlibstate_s@@$07@@QAEXH_N@Z,44,
 0x5e5c10,?IsOccupied@?$NuObjectPool@Unudisplaylistitem_s@@$07@@QAEHH@Z,30,
 0x5e5c30,?SetOccupied@?$NuObjectPool@Unudisplaylistitem_s@@$07@@QAEXH_N@Z,44,
-0x5e5c60,??$NuAnimMtxSetIdentityPrivate@Unumtx_s@@@@YAXPAUnumtx_s@@@Z,10,
+0x5e5c60,nu2api/nu3d_includes.cpp:??$NuMtxSetIdentityInline@Unumtx_s@@@@YAXPAUnumtx_s@@@Z,10,
 0x5e5c70,??0NuMainFilterGen@@QAE@XZ,97,native ctor fullvptr/field proof
 0x5e5ce0,?isEnabled@NuMainFilterGen@@UAE_NXZ,12,native exactVT binding; unimplemented extent unclaimed
 0x5e5cf0,??1NuMainFilterGen@@UAE@XZ,7,
@@ -8184,7 +8183,7 @@ address,symbol,size,ctype
 0x5e7070,?render@NuMotionAccumFilterGen@@UAEXXZ,1146,native exactVT binding
 0x5e74f0,?render@NuSpeedBlurFilterGen@@UAEXXZ,627,native exactVT binding
 0x5e7770,??0OcclusionManager@@QAE@XZ,83,
-0x5e77d0,?EndFrame@OcclusionManager@@QAEXXZ,1,void __thiscall (void)
+0x5e77d0,??1OcclusionManager@@QAE@XZ,1,void __thiscall (void)
 0x5e77e0,?BeginFrame@OcclusionManager@@QAEXXZ,58,void __thiscall (void)
 0x5e7820,?OnCameraSet@OcclusionManager@@QAEXXZ,22,void __thiscall (void)
 0x5e7840,?AddOccluder@OcclusionManager@@QAEXPBUnuvec_s@@000@Z,653,"void __thiscall (const NUVEC *, const NUVEC *, const NUVEC *, const NUVEC *)"
@@ -10203,22 +10202,22 @@ address,symbol,size,ctype
 0x633df0,_rtlSwapSetEndianess,1,void __cdecl rtlSwapSetEndianess(void *)
 0x633df0,_RtlUiCreateFailed,1,void __cdecl(void)
 0x633e00,_RtlNuError,1,
-0x633e10,_RtlFabs,18,static f32 __cdecl(f32)
-0x633e30,_NuVecClear,11,void __cdecl(NUVEC *)
-0x633e40,_RtlDirectionState,183,
-0x633f00,_RtlAmbientState,36,static void (NUVEC *)
-0x633f30,_RtlSpecularState,129,"static void (const NUVEC *, const NUVEC4 *)"
-0x633fc0,?RtlVuVecCopy@@YAXAAUVuVec@@ABU1@@Z,23,"static void (VuVec &, const VuVec &)"
+0x633e10,gameapi/rtl.cpp:?NuFabs@@YAMM@Z,18,static f32 __cdecl(f32)
+0x633e30,gameapi/rtl.cpp:?NuVecZero@@YAXPAUnuvec_s@@@Z,11,void __cdecl(NUVEC *)
+0x633e40,gameapi/rtl.cpp:?NuSetDirectionalLights@@YAXPAUnuvec_s@@00000@Z,183,
+0x633f00,gameapi/rtl.cpp:?NuSetAmbientLight@@YAHPAUnuvec_s@@@Z,36,static void (NUVEC *)
+0x633f30,gameapi/rtl.cpp:?NuSetSpecularLight@@YAXPBUnuvec_s@@PBUNUVEC4@@@Z,129,"static void (const NUVEC *, const NUVEC4 *)"
+0x633fc0,gameapi/rtl.cpp:?NuVec4Copy@@YAXPAUNUVEC4@@PBU1@@Z,23,"static void (VuVec &, const VuVec &)"
 0x633fe0,gameapi/rtl.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
-0x634000,?RtlVuVecAdd@@YAXAAUVuVec@@ABU1@1@Z,29,"static void (VuVec &, const VuVec &, const VuVec &)"
-0x634020,?RtlVuVecSub@@YAXAAUVuVec@@ABU1@1@Z,29,"static void (VuVec &, const VuVec &, const VuVec &)"
-0x634040,?RtlVuVecScale@@YAXAAUVuVec@@ABU1@M@Z,29,"static void (VuVec &, const VuVec &, f32)"
-0x634060,?RtlVuVecNormalise@@YAXAAUVuVec@@0@Z,18,"static void (VuVec &, VuVec &)"
-0x634080,?RtlVuVecLengthSq@@YAMABUVuVec@@@Z,33,static f32 (const VuVec &)
-0x6340b0,?RtlVuVecLength@@YAMABUVuVec@@@Z,46,static f32 (const VuVec &)
-0x6340e0,?RtlHelperCopyMtx@@YAXPAUnumtx_s@@PBU1@@Z,95,
-0x634140,?RtlVecMtxTransform@@YAXPAUnuvec_s@@PBU1@PBUnumtx_s@@@Z,16,
-0x634150,?fun_00634150@@YAXAAUVuMtx@@ABUVuVec@@@Z,29,"static void (VuMtx &, const VuVec &); native translation-row helper"
+0x634000,gameapi/rtl.cpp:?NuVecAddInline@@YAXAAUnuvec_s@@ABU1@1@Z,29,"static void (VuVec &, const VuVec &, const VuVec &)"
+0x634020,gameapi/rtl.cpp:?NuVecSubInline@@YAXAAUnuvec_s@@ABU1@1@Z,29,"static void (VuVec &, const VuVec &, const VuVec &)"
+0x634040,gameapi/rtl.cpp:?NuVecScaleInline@@YAXAAUnuvec_s@@ABU1@M@Z,29,"static void (VuVec &, const VuVec &, f32)"
+0x634060,gameapi/rtl.cpp:?NuVec4NormaliseXYZ@@YAXAAUNUVEC4@@0@Z,18,"static void (VuVec &, VuVec &)"
+0x634080,gameapi/rtl.cpp:?VuVecLengthSq@@YAMABUVuVec@@@Z,33,static f32 (const VuVec &)
+0x6340b0,gameapi/rtl.cpp:?VuVecLength@@YAMABUVuVec@@@Z,46,static f32 (const VuVec &)
+0x6340e0,gameapi/rtl.cpp:?NuMtxCopyElements@@YAXPAUnumtx_s@@PBU1@@Z,95,
+0x634140,gameapi/rtl.cpp:?NuVecMtxTransformInline@@YAXPAUnuvec_s@@PBU1@PBUnumtx_s@@@Z,16,
+0x634150,gameapi/rtl.cpp:?VuMtxSetTranslation@@YAXAAUVuMtx@@ABUVuVec@@@Z,29,"static void (VuMtx &, const VuVec &); native translation-row helper"
 0x634170,?Length@VuVec@@QAEMXZ,46,
 0x6341a0,?SetTranslation@VuMtx@@QAEXABUVuVec@@@Z,35,
 0x6341d0,?GetRow@VuMtx@@QAEAAUVuVec@@H@Z,12,
@@ -10482,8 +10481,8 @@ address,symbol,size,ctype
 0x63de50,?SetVal@?$EdValueControl@M@@QAEXPAM@Z,34,
 0x63de80,?GetSensitivity@?$EdValueControl@H@@SAMPAUeduiitem_s@@@Z,43,
 0x63deb0,?GetSensitivity@?$EdValueControl@M@@SAMPAUeduiitem_s@@@Z,59,
-0x63def0,?RtlHelperSetIdentity@@YAXPAUnumtx_s@@@Z,10,
-0x63df00,?RtlLightSetIdentity@@YAXPAUnumtx_s@@@Z,10,void __cdecl(NUMTX *)
+0x63def0,gameapi/rtl.cpp:??$NuMtxSetIdentityInline@UVuMtx@@@@YAXPAUVuMtx@@@Z,10,
+0x63df00,gameapi/rtl.cpp:??$NuMtxSetIdentityInline@Unumtx_s@@@@YAXPAUnumtx_s@@@Z,10,void __cdecl(NUMTX *)
 0x63df10,??0EdIntControl@@QAE@HH@Z,41,
 0x63df40,??3EdIntControl@@SAXPAX@Z,18,
 0x63df60,??1EdIntControl@@UAE@XZ,7,
@@ -12316,33 +12315,33 @@ address,symbol,size,ctype
 0x6b7820,_vorbis_lpc_to_lsp,1044,"int vorbis_lpc_to_lsp(float *lpc,float *lsp,int m);"
 0x6b7c40,?EdTrace@@YAXZZ,1,
 0x6b7c50,?EdMessage@@YAXPBDZZ,1,
-0x6b7c60,?VuFabs@@YAMM@Z,18,
-0x6b7c80,?VuAngleDifference@@YAHHH@Z,22,
-0x6b7ca0,?VuVecCopy@@YAXAAUVuVec@@ABU1@@Z,23,
+0x6b7c60,editor/edlevelall.cpp:?NuFabs@@YAMM@Z,18,
+0x6b7c80,editor/edlevelall.cpp:?NuAngDifference@@YAHHH@Z,22,
+0x6b7ca0,editor/edlevelall.cpp:?NuVec4Copy@@YAXPAUNUVEC4@@PBU1@@Z,23,
 0x6b7cc0,editor/edlevelall.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
-0x6b7ce0,?VuVecSetOrigin@@YAXAAUVuVec@@@Z,16,
-0x6b7cf0,?VuVecAdd@@YAXAAUVuVec@@ABU1@1@Z,29,
-0x6b7d10,?VuVecSub@@YAXAAUVuVec@@ABU1@1@Z,29,
-0x6b7d30,?VuVecScale@@YAXAAUVuVec@@ABU1@M@Z,29,
-0x6b7d50,?VuVecNormalise@@YAXAAUVuVec@@0@Z,18,
-0x6b7d70,?VuVecDot@@YAMABUVuVec@@0@Z,29,
-0x6b7d90,?VuVecLengthSq@@YAMABUVuVec@@@Z,33,
-0x6b7dc0,?VuVecLength@@YAMABUVuVec@@@Z,46,
-0x6b7df0,?VuMtxCopy@@YAXAAUVuMtx@@ABU1@@Z,95,
-0x6b7e50,?VuVecMtxTransform@@YAXAAUVuVec@@0PAUnumtx_s@@@Z,16,"void __cdecl(VuVec &,VuVec &,NUMTX *)"
-0x6b7e60,?VuMtxRotateVec@@YAXAAUVuVec@@ABU1@ABUVuMtx@@@Z,91,
-0x6b7ec0,?VuMtxInvRotateVec@@YAXAAUVuMtx@@AAUVuVec@@1@Z,16,
-0x6b7ed0,?VuMtxSetScale@@YAXAAUVuMtx@@ABUVuVec@@@Z,81,
-0x6b7f30,?VuMtxSetTranslation@@YAXAAUVuMtx@@ABUVuVec@@@Z,29,
-0x6b7f50,?VuMtxMul@@YAXABUVuMtx@@0AAU1@@Z,444,
-0x6b8110,?VuMtxRotateX@@YAXAAUVuMtx@@H@Z,217,
-0x6b81f0,?VuMtxRotateY@@YAXAAUVuMtx@@H@Z,219,
-0x6b82d0,?VuMtxRotateZ@@YAXAAUVuMtx@@H@Z,215,
+0x6b7ce0,editor/edlevelall.cpp:?NuVec4SetOrigin@@YAXAAUNUVEC4@@@Z,16,
+0x6b7cf0,editor/edlevelall.cpp:?NuVecAddInline@@YAXAAUnuvec_s@@ABU1@1@Z,29,
+0x6b7d10,editor/edlevelall.cpp:?NuVecSubInline@@YAXAAUnuvec_s@@ABU1@1@Z,29,
+0x6b7d30,editor/edlevelall.cpp:?NuVecScaleInline@@YAXAAUnuvec_s@@ABU1@M@Z,29,
+0x6b7d50,editor/edlevelall.cpp:?NuVec4NormaliseXYZ@@YAXAAUNUVEC4@@0@Z,18,
+0x6b7d70,editor/edlevelall.cpp:?VuVecDot@@YAMABUVuVec@@0@Z,29,
+0x6b7d90,editor/edlevelall.cpp:?VuVecLengthSq@@YAMABUVuVec@@@Z,33,
+0x6b7dc0,editor/edlevelall.cpp:?VuVecLength@@YAMABUVuVec@@@Z,46,
+0x6b7df0,editor/edlevelall.cpp:?NuMtxCopyElements@@YAXPAUnumtx_s@@PBU1@@Z,95,
+0x6b7e50,editor/edlevelall.cpp:?NuVecMtxTransformInline@@YAXPAUnuvec_s@@PBU1@PBUnumtx_s@@@Z,16,"void __cdecl(VuVec &,VuVec &,NUMTX *)"
+0x6b7e60,editor/edlevelall.cpp:?VuMtxRotateVec@@YAXAAUVuVec@@ABU1@ABUVuMtx@@@Z,91,
+0x6b7ec0,editor/edlevelall.cpp:?VuMtxInvRotateVec@@YAXAAUVuMtx@@AAUVuVec@@1@Z,16,
+0x6b7ed0,editor/edlevelall.cpp:?VuMtxSetScale@@YAXAAUVuMtx@@ABUVuVec@@@Z,81,
+0x6b7f30,editor/edlevelall.cpp:?VuMtxSetTranslation@@YAXAAUVuMtx@@ABUVuVec@@@Z,29,
+0x6b7f50,editor/edlevelall.cpp:?VuMtxMul@@YAXABUVuMtx@@0AAU1@@Z,444,
+0x6b8110,editor/edlevelall.cpp:?VuMtxRotateX@@YAXAAUVuMtx@@H@Z,217,
+0x6b81f0,editor/edlevelall.cpp:?VuMtxRotateY@@YAXAAUVuMtx@@H@Z,219,
+0x6b82d0,editor/edlevelall.cpp:?VuMtxRotateZ@@YAXAAUVuMtx@@H@Z,215,
 0x6b83b0,?SetOrigin@VuVec@@QAEXXZ,16,
 0x6b83c0,?SetUnitX@VuVec@@QAEXXZ,16,
 0x6b83d0,?SetUnitY@VuVec@@QAEXXZ,16,
 0x6b83e0,?SetUnitZ@VuVec@@QAEXXZ,16,
-0x6b83f0,?Component@VuVec@@QAEAAMH@Z,10,
+0x6b83f0,??AVuVec@@QAEAAMH@Z,10,
 0x6b8400,?DividedBy@VuVec@@QBE?AU1@M@Z,57,
 0x6b8440,?DotPc@VuVec@@QBEMABU1@@Z,35,
 0x6b8470,?SetScale@VuMtx@@QAEXABUVuVec@@@Z,91,
@@ -12837,7 +12836,7 @@ address,symbol,size,ctype
 0x6c1d50,??$Drag@VEdMatrixControl@@@EdControl@@SAXPAUeduiitem_s@@@Z,173,
 0x6c1e00,??$Serialise@H@EdStream@@QAEHAAH@Z,19,
 0x6c1e20,??$Serialise@D@EdStream@@QAEHAAD@Z,19,
-0x6c1e40,??$VuMtxSetIdentity@UVuMtx@@@@YAXAAUVuMtx@@@Z,10,
+0x6c1e40,editor/edlevelall.cpp:??$NuMtxSetIdentityInline@UVuMtx@@@@YAXPAUVuMtx@@@Z,10,
 0x6c1e50,??0EdInputStream@@QAE@PAUMemoryBuffer@@0@Z,40,
 0x6c1e80,??0EdFileInputStream@@QAE@PAUMemoryBuffer@@0@Z,68,
 0x6c1ed0,??_EEdFileInputStream@@UAEPAXI@Z,,COFF weak alias of ??_GEdFileInputStream@@UAEPAXI@Z; no independent body
@@ -13561,7 +13560,7 @@ address,symbol,size,ctype
 0x6dbb30,_NuInitHardware,2930,"i32 __cdecl(VARIPTR*,VARIPTR*,i32,...)"
 0x6dc6b0,_NuKeyboardDevicePresent,12,
 0x6dc6c0,nu2api/nuwin32/windows.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
-0x6dc6e0,?NuPrimPushCoordinateSystem@@YAXH@Z,15,
+0x6dc6e0,nu2api/nuwin32/windows.cpp:?NuPrimPushCoordinateSystem@@YAXH@Z,15,
 0x6dc6f0,_NuPrimPopCoordinateSystem,28,
 0x6dc710,?GetClientWidth@PC_WINDOW_OPTIONS@@QAEHXZ,7,
 0x6dc720,?GetClientHeight@PC_WINDOW_OPTIONS@@QAEHXZ,7,

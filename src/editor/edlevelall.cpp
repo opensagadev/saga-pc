@@ -1,3 +1,4 @@
+#include "editor/edvubase.h"
 #include "MechInputTouch/MechInputTouch_types.h"
 #include "gameapi/edtools/EdObjectNotifier.h"
 #include "gameapi/edtools/edcam.h"
@@ -44,6 +45,7 @@
 
 /* In the order in which the compiled classes follow each other. */
 #include "editor/edcommon.h"
+#include "nu2api/numath/nuvumath.h"
 #include "editor/edvumath.h"
 #include "editor/edmembuffer.h"
 #include "editor/edstream.h"
@@ -2057,10 +2059,6 @@ f32 EdInputContext::GetRepeat(i32 input) {
     return 0.0f;
 }
 
-template <class T> static void VuMtxSetIdentity(T &matrix) {
-    VuMtxCopy(matrix, *(const VuMtx *)&ANI3_EVAL_IDENTITY_MATRIX);
-}
-
 /* Samples the camera, the cursor ray and every logical input for this frame.
  * While a property text field is being edited every input is released. */
 void EdInputContext::Update(NUCAMERA *camera, FRAME_PAD *new_pad, f32 elapsed, bool) {
@@ -2305,15 +2303,15 @@ void EdVectorControl::cbChanged(eduimenu_s *, eduiitem_s *item, u32) {
     control->GetVal(vector);
     if (item == control->components[0]) {
         value = NuAToF(reinterpret_cast<edui_prop_s *>(item)->property_text);
-        vector.x = value;
+        vector[0] = value;
     }
     if (item == control->components[1]) {
         value = NuAToF(reinterpret_cast<edui_prop_s *>(item)->property_text);
-        vector.y = value;
+        vector[1] = value;
     }
     if (item == control->components[2]) {
         value = NuAToF(reinterpret_cast<edui_prop_s *>(item)->property_text);
-        vector.z = value;
+        vector[2] = value;
     }
     vector.w = 1.0f;
     control->SetVal(vector);
@@ -2326,11 +2324,11 @@ void EdVectorControl::Refresh() {
     VuVec vector;
     GetVal(vector);
     char value[128];
-    NuSPrintf(value, "%.2f", vector.x);
+    NuSPrintf(value, "%.2f", vector[0]);
     eduiItemPropSetText(reinterpret_cast<edui_prop_s *>(components[0]), value);
-    NuSPrintf(value, "%.2f", vector.y);
+    NuSPrintf(value, "%.2f", vector[1]);
     eduiItemPropSetText(reinterpret_cast<edui_prop_s *>(components[1]), value);
-    NuSPrintf(value, "%.2f", vector.z);
+    NuSPrintf(value, "%.2f", vector[2]);
     eduiItemPropSetText(reinterpret_cast<edui_prop_s *>(components[2]), value);
 }
 
@@ -2362,15 +2360,15 @@ void EdVectorControl::AddMenuItem(eduimenu_s *menu, EdRef *member, void *target)
     control->item = eduiItemExpanderCreate((u32)control, &EdLevelAttr, cbSelected, member->name);
     eduiMenuAddItem(menu, control->item);
     char value[128];
-    NuSPrintf(value, "%.2f", vector.x);
+    NuSPrintf(value, "%.2f", vector[0]);
     control->components[0] = eduiItemPropCreate((u32)control, &EdLevelAttr, cbSelected, cbChanged, cbButton, 2, "tx", value);
     control->components[0]->colour_index = 1;
     eduiItemExpanderAddChild(control->item, control->components[0]);
-    NuSPrintf(value, "%.2f", vector.y);
+    NuSPrintf(value, "%.2f", vector[1]);
     control->components[1] = eduiItemPropCreate((u32)control, &EdLevelAttr, cbSelected, cbChanged, cbButton, 2, "ty", value);
     control->components[1]->colour_index = 2;
     eduiItemExpanderAddChild(control->item, control->components[1]);
-    NuSPrintf(value, "%.2f", vector.z);
+    NuSPrintf(value, "%.2f", vector[2]);
     control->components[2] = eduiItemPropCreate((u32)control, &EdLevelAttr, cbSelected, cbChanged, cbButton, 2, "tz", value);
     control->components[2]->colour_index = 3;
     eduiItemExpanderAddChild(control->item, control->components[2]);
@@ -2480,7 +2478,7 @@ void EdMatrixControl::cbChanged(eduimenu_s *, eduiitem_s *item, u32) {
     if (control->components[3] != NULL || control->components[4] != NULL || control->components[5] != NULL ||
         control->components[6] != NULL || control->components[7] != NULL || control->components[8] != NULL) {
         VuMtx rebuilt;
-        VuMtxSetIdentity(rebuilt);
+        NuMtxSetIdentityInline(&rebuilt);
         if (control->components[6] != NULL && control->components[7] != NULL && control->components[8] != NULL) {
             VuVec scale;
             scale.x = NuAToF(reinterpret_cast<edui_prop_s *>(control->components[6])->property_text);
@@ -3227,7 +3225,7 @@ void EdDrawLineArrow(NUMTX *transform, f32 size, i32 colour) {
     point.w = 0.0f;
     points[3] = point;
     for (i = 0; i < 4; i++) {
-        VuVecMtxTransform(points[i], points[i], transform);
+        NuVecMtxTransformInline(&points[i].xyz, &points[i].xyz, transform);
     }
     EdDrawLineSegment(&points[0].xyz, &points[1].xyz, colour);
     EdDrawLineSegment(&points[1].xyz, &points[2].xyz, colour);
@@ -3285,7 +3283,7 @@ void EdDrawLineCube(NUMTX *transform, f32 size, i32 colour) {
     point.w = 0.0f;
     points[8] = point;
     for (i = 0; i < 9; i++) {
-        VuVecMtxTransform(points[i], points[i], transform);
+        NuVecMtxTransformInline(&points[i].xyz, &points[i].xyz, transform);
     }
     EdDrawLineSegment(&points[0].xyz, &points[1].xyz, colour);
     EdDrawLineSegment(&points[1].xyz, &points[2].xyz, colour);
@@ -3378,10 +3376,10 @@ void EdDrawPolySector(NUVEC *center, f32 radius, i32 axis, i32 first_angle, i32 
     }
     step = 0x10000 / segments;
     if (first_angle < last_angle) {
-        remaining = VuAngleDifference(last_angle, first_angle);
+        remaining = NuAngDifference(last_angle, first_angle);
         angle = first_angle;
     } else {
-        remaining = VuAngleDifference(first_angle, last_angle);
+        remaining = NuAngDifference(first_angle, last_angle);
         angle = last_angle;
     }
     if (remaining <= 0) {
@@ -3400,26 +3398,26 @@ void EdDrawPolySector(NUVEC *center, f32 radius, i32 axis, i32 first_angle, i32 
         switch (axis) {
             case 1:
                 first.SetUnitZ();
-                VuVecScale(first, first, -radius);
+                NuVecScaleInline(first.xyz, first.xyz, -radius);
                 NuVecRotateY(&first.xyz, &first.xyz, -angle);
                 second.SetUnitZ();
-                VuVecScale(second, second, -radius);
+                NuVecScaleInline(second.xyz, second.xyz, -radius);
                 NuVecRotateY(&second.xyz, &second.xyz, -next_angle);
                 break;
             case 2:
                 first.SetUnitY();
-                VuVecScale(first, first, radius);
+                NuVecScaleInline(first.xyz, first.xyz, radius);
                 NuVecRotateZ(&first.xyz, &first.xyz, -angle);
                 second.SetUnitY();
-                VuVecScale(second, second, radius);
+                NuVecScaleInline(second.xyz, second.xyz, radius);
                 NuVecRotateZ(&second.xyz, &second.xyz, -next_angle);
                 break;
             case 0:
                 first.SetUnitZ();
-                VuVecScale(first, first, radius);
+                NuVecScaleInline(first.xyz, first.xyz, radius);
                 NuVecRotateX(&first.xyz, &first.xyz, -angle);
                 second.SetUnitZ();
-                VuVecScale(second, second, radius);
+                NuVecScaleInline(second.xyz, second.xyz, radius);
                 NuVecRotateX(&second.xyz, &second.xyz, -next_angle);
                 break;
         }
@@ -4578,8 +4576,8 @@ i32 EdManipulator::SelectAxis(EdInputContext &input, VuVec &origin, VuVec &first
     if (matrix != NULL) {
         VuMtxRotateVec(first, first, *matrix);
         VuMtxRotateVec(second, second, *matrix);
-        VuVecNormalise(first, first);
-        VuVecNormalise(second, second);
+        NuVec4NormaliseXYZ(first, first);
+        NuVec4NormaliseXYZ(second, second);
     }
     if (input.GetPress(3) != 0.0f) {
         selected_axis = nearest;
@@ -4594,8 +4592,8 @@ i32 EdManipulator::SelectAxis(EdInputContext &input, VuVec &origin, VuVec &first
         return nearest;
     }
     selected_axis = 0;
-    VuVecSetOrigin(first_axis);
-    VuVecSetOrigin(second_axis);
+    NuVec4SetOrigin(first_axis);
+    NuVec4SetOrigin(second_axis);
     return nearest;
 }
 
@@ -4610,7 +4608,7 @@ void EdManipulator::DrawAxis(VuVec &origin, VuMtx *matrix) {
     EdDrawLineSphere(&points[1].xyz, ManipulatorHandleRadius * Scale, 1.0f, attribute_selected ? AxisColour[1] : 0xff808080);
     EdDrawLineSphere(&points[2].xyz, ManipulatorHandleRadius * Scale, 1.0f, attribute_selected ? AxisColour[2] : 0xff808080);
     EdDrawLineSphere(&points[3].xyz, ManipulatorHandleRadius * Scale, 1.0f, attribute_selected ? AxisColour[3] : 0xff808080);
-    VuMtxSetIdentity(box);
+    NuMtxSetIdentityInline(&box);
     VuMtxSetTranslation(box, points[4]);
     EdDrawLineCube(&box.matrix, ManipulatorBoxSize * Scale, attribute_selected ? AxisColour[4] : 0xff808080);
     VuMtxSetTranslation(box, points[5]);
@@ -4677,7 +4675,7 @@ i32 EdManipulator::SelectRotator(EdInputContext &input, VuVec &center, VuVec &pl
                     angle = NuAtan2DA(difference.x, difference.y);
                     break;
             }
-            angle_delta = VuAngleDifference(last_angle, angle);
+            angle_delta = NuAngDifference(last_angle, angle);
             last_angle = angle;
             return axis;
         }
@@ -4735,8 +4733,8 @@ i32 EdManipulator::SelectRotator(EdInputContext &input, VuVec &center, VuVec &pl
         return axis;
     }
     selected_axis = 0;
-    VuVecSetOrigin(first_axis);
-    VuVecSetOrigin(second_axis);
+    NuVec4SetOrigin(first_axis);
+    NuVec4SetOrigin(second_axis);
     start_angle = 0;
     last_angle = 0;
     angle_delta = 0;
@@ -4898,7 +4896,7 @@ i32 EdManMove::Process(EdInputContext &input, ClassObjectList &objects) {
         for (ClassObjectListEntry *entry = objects.First(); entry != NULL; entry = entry->Next()) {
             ClassObject *object = &entry->item;
             i32 moved;
-            VuVecSetOrigin(position);
+            NuVec4SetOrigin(position);
             object->GetAttributeData(8, EdType_VuVec, &position, 0);
             moved = 0;
             switch (axis) {
@@ -4982,7 +4980,7 @@ i32 EdManRotate::RotateItem(EdInputContext &, ClassObjectList &objects, i32 angl
     for (; entry != NULL; entry = entry->Next()) {
         ClassObject *object = &entry->item;
         VuMtx matrix;
-        VuMtxSetIdentity(matrix);
+        NuMtxSetIdentityInline(&matrix);
         if (!object->GetAttributeData(0x10, EdType_VuMtx, &matrix, 0)) {
             continue;
         }
@@ -5085,12 +5083,12 @@ i32 EdManScale::Process(EdInputContext &input, ClassObjectList &objects) {
                 case 3: {
                     VuMtxRotateVec(scale, first, transform);
                     length = VuVecLength(scale) * Scale;
-                    movement = delta.DotPc(first);
+                    movement = first.DotPc(delta);
                     if (movement == 0.0f) {
                         continue;
                     }
                     VuMtxInvRotateVec(transform, first, first);
-                    VuVecNormalise(first, first);
+                    NuVec4NormaliseXYZ(first, first);
                     length = (movement + length) / length;
                     movement = length - 1.0f;
                     scale = first * movement + VuVec(1.0f, 1.0f, 1.0f, 1.0f);
@@ -5106,12 +5104,12 @@ i32 EdManScale::Process(EdInputContext &input, ClassObjectList &objects) {
                 case 6: {
                     VuMtxRotateVec(scale, first, transform);
                     length = VuVecLength(scale) * Scale;
-                    movement = delta.DotPc(second) + delta.DotPc(first);
+                    movement = first.DotPc(delta) + second.DotPc(delta);
                     if (movement == 0.0f) {
                         continue;
                     }
                     VuMtxInvRotateVec(transform, first, first);
-                    VuVecNormalise(first, first);
+                    NuVec4NormaliseXYZ(first, first);
                     length = (movement + length) / length;
                     movement = length - 1.0f;
                     scale = first * movement + second * movement + VuVec(1.0f, 1.0f, 1.0f, 1.0f);
@@ -7180,8 +7178,8 @@ Placeable *SceneObject::Clone(i32 attributes) const {
 SceneInstance::SceneInstance() {
     scene_id = (i16)theSceneObjectHelper.GetObjectTypeId();
     editor_owned = 1;
-    VuMtxSetIdentity(initial_transform);
-    VuMtxSetIdentity(current_transform);
+    NuMtxSetIdentityInline(&initial_transform);
+    NuMtxSetIdentityInline(&current_transform);
     visibility = 1;
 }
 
@@ -7210,7 +7208,7 @@ const VuMtx *SceneInstance::GetInitialTransform() const {
 }
 
 void SceneInstance::SetInitialTransform(const VuMtx *matrix) {
-    VuMtxCopy(initial_transform, *matrix);
+    NuMtxCopyElements(&initial_transform.matrix, &matrix->matrix);
 }
 
 const VuMtx *SceneInstance::GetCurrentTransform() const {
@@ -7218,7 +7216,7 @@ const VuMtx *SceneInstance::GetCurrentTransform() const {
 }
 
 void SceneInstance::SetCurrentTransform(const VuMtx *matrix) {
-    VuMtxCopy(current_transform, *matrix);
+    NuMtxCopyElements(&current_transform.matrix, &matrix->matrix);
 }
 
 const VuVec *SceneInstance::GetInitialPosition() const {
@@ -7633,12 +7631,12 @@ f32 BezierLineLength(VuVec &start, VuVec &first_control, VuVec &end, VuVec &seco
 /* Length of the segment from its start to parameter t. */
 f32 BezierLineLength(VuVec &start, VuVec &first_control, VuVec &end, VuVec &second_control, f32 t) {
     VuVec points[6];
-    VuVecCopy(points[0], first_control * t + second_control * (1.0f - t));
-    VuVecCopy(points[1], start * t + first_control * (1.0f - t));
-    VuVecCopy(points[2], second_control * t + end * (1.0f - t));
-    VuVecCopy(points[3], points[1] * t + points[0] * (1.0f - t));
-    VuVecCopy(points[4], points[0] * t + points[2] * (1.0f - t));
-    VuVecCopy(points[5], points[3] * t + points[4] * (1.0f - t));
+    points[0] = first_control * t + second_control * (1.0f - t);
+    points[1] = start * t + first_control * (1.0f - t);
+    points[2] = second_control * t + end * (1.0f - t);
+    points[3] = points[1] * t + points[0] * (1.0f - t);
+    points[4] = points[0] * t + points[2] * (1.0f - t);
+    points[5] = points[3] * t + points[4] * (1.0f - t);
     return BezierLineLength(start, points[1], points[5], points[3]);
 }
 
@@ -7648,12 +7646,12 @@ i32 BezierLinePos(VuVec &result, VuVec &start, VuVec &first_control, VuVec &end,
     f32 step = 0.25f;
     VuVec points[6];
     for (i32 count = 0; count < 256; count++) {
-        VuVecCopy(points[0], first_control * t + second_control * (1.0f - t));
-        VuVecCopy(points[1], start * t + first_control * (1.0f - t));
-        VuVecCopy(points[2], second_control * t + end * (1.0f - t));
-        VuVecCopy(points[3], points[1] * t + points[0] * (1.0f - t));
-        VuVecCopy(points[4], points[0] * t + points[2] * (1.0f - t));
-        VuVecCopy(points[5], points[3] * t + points[4] * (1.0f - t));
+        points[0] = first_control * t + second_control * (1.0f - t);
+        points[1] = start * t + first_control * (1.0f - t);
+        points[2] = second_control * t + end * (1.0f - t);
+        points[3] = points[1] * t + points[0] * (1.0f - t);
+        points[4] = points[0] * t + points[2] * (1.0f - t);
+        points[5] = points[3] * t + points[4] * (1.0f - t);
         points[5].w = 1.0f;
         f32 length = BezierLineLength(start, points[1], points[5], points[3]);
         f32 difference = distance - length;
@@ -8875,7 +8873,7 @@ i32 LineToSphereIntersection(VuVec &origin, VuVec &direction, VuVec &center, f32
     c -= 2.0 * VuVecDot(center, start);
     c -= radius * radius;
     f32 discriminant = b * b - 4.0 * a * c;
-    if (VuFabs(a) < 1.1920929e-7f || discriminant < 0.0f) {
+    if (NuFabs(a) < 1.1920929e-7f || discriminant < 0.0f) {
         return 0;
     }
     f32 far_t = (-b + NuFsqrt(discriminant)) / (2.0 * a);

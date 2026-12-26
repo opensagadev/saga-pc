@@ -31,6 +31,10 @@ template <class T, i32 COUNT> class NuObjectPool {
         return index >= 0 && index < COUNT;
     }
 
+    i32 IsOccupied(i32 index) {
+        return (occupied[index >> 3] >> (index & 7)) & 1;
+    }
+
     void SetOccupied(i32 index, bool used) {
         i32 bit = index & 7;
         if (used) {
@@ -38,10 +42,6 @@ template <class T, i32 COUNT> class NuObjectPool {
         } else {
             occupied[index >> 3] &= ~(1 << bit);
         }
-    }
-
-    i32 IsOccupied(i32 index) {
-        return (occupied[index >> 3] >> (index & 7)) & 1;
     }
 
     void Free(T *object) {
