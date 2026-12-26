@@ -14,11 +14,13 @@ else:
     from binary import COFF, PE, _COFFAnalysis, validate_code_group_descriptor
 
 ROOT = Path(__file__).resolve().parents[1]
+TOOLCHAIN = "tools/decomp-tools/vc8/toolchain.json"
 # Clang's builtin headers (stdint.h etc.) for libclang parses of the Android sources.
 CLANG_INCLUDE = str(next((p for pattern in ("/usr/lib/llvm-18/lib/clang/18/include", "/usr/lib/clang/*/include",
                                             "/usr/lib/llvm-*/lib/clang/*/include")
                           for p in sorted(Path("/").glob(pattern.lstrip("/")), reverse=True)),
                          "/usr/lib/llvm-18/lib/clang/18/include"))
+sys.path.append(str(ROOT / "tools/decomp-tools"))
 FIELDS = ("address", "symbol", "size", "ctype")
 
 
@@ -30,32 +32,22 @@ def load_json(path):
     return json.loads(Path(path).read_text())
 
 
-def toolchain_pin(root, name=None):
-    """The primary compiler pin, or a named secondary one, and its install directory.
-
-    Secondary compilers only compile the units that need them; linking always uses the primary.
-    """
-    pin = load_json(Path(root) / "config/toolchain.json")
-    if name is None:
-        return pin, Path(root) / "build/tools/msvc8"
-    secondary = pin.get("secondary", {})
-    if name not in secondary or not name.isascii() or not name.isalnum():
-        raise ValueError(f"Unknown toolchain: {name}; known: {', '.join(sorted(secondary)) or 'none'}")
-    return secondary[name], Path(root) / "build/tools" / ("msvc8-" + name)
+def toolchain_pins(root):
+    """{part: its pinned files}, of the toolchain that `make setup` installs in build/tools."""
+    return load_json(Path(root) / TOOLCHAIN)
 
 
 RUNTIME_DIRECTORY = "build/tools/msvc8-runtime/lib"
 
 
 def runtime_pin(root):
-    """The pinned static runtime update ("runtime" in config/toolchain.json) and its library directory.
+    """The pinned static runtime update (msvc8-runtime of the toolchain) and its library directory.
 
     The retail executable links a later security update's libcmt.lib/libcpmt.lib than the
     compiler package ships; these replace the package's copies for linking and identification.
     Returns (None, None) when no update is pinned.
     """
-    path = Path(root) / "config/toolchain.json"
-    pin = load_json(path).get("runtime") if path.is_file() else None
+    pin = toolchain_pins(root).get("msvc8-runtime") if (Path(root) / TOOLCHAIN).is_file() else None
     return (pin, Path(root) / RUNTIME_DIRECTORY) if pin else (None, None)
 
 
@@ -72,8 +64,9 @@ def runtime_libraries(root):
             print(f"warning: pinned runtime update is not installed ({RUNTIME_DIRECTORY}); "
                   "using the compiler package's libcmt/libcpmt. Run make setup.", file=sys.stderr)
         return None
-    changed = [name for name, item in pin["files"].items()
-               if not (directory / name).is_file() or cached_sha256(directory / name) != item["sha256"]]
+    changed = [Path(name).name for name, item in pin["files"].items()
+               if not (directory.parent / name).is_file()
+               or cached_sha256(directory.parent / name) != item["sha256"]]
     if changed:
         raise ValueError(f"Missing or changed runtime libraries: {', '.join(changed)}; run make setup")
     return directory
@@ -99,31 +92,6 @@ def cached_sha256(path):
     if key not in _DIGESTS:
         _DIGESTS[key] = sha256(path)
     return _DIGESTS[key]
-
-
-def changed_files(directory, checksums):
-    return [name for name, expected in checksums.items()
-            if not (directory / name).is_file() or sha256(directory / name) != expected]
-
-
-def tree_digest(directory):
-    """Hash every regular file's relative path and contents, including unexpected files."""
-    directory = Path(directory)
-    if not directory.is_dir() or directory.is_symlink():
-        return None
-    result = hashlib.sha256()
-    for path in sorted(directory.rglob("*")):
-        if path.is_symlink():
-            return None
-        if path.is_file():
-            result.update(path.relative_to(directory).as_posix().encode() + b"\0"
-                          + sha256(path).encode() + b"\n")
-    return result.hexdigest()
-
-
-def changed_trees(directory, checksums):
-    return [name for name, expected in checksums.items()
-            if tree_digest(directory / name) != expected]
 
 
 def project():
@@ -256,7 +224,7 @@ def archive_path(archive):
         path = DXSDK_LIBRARIES / archive.removeprefix("dxsdk/")
     elif archive.startswith("platformsdk/"):
         path = ROOT / "build/tools/msvc8/PlatformSDK/Lib" / archive.removeprefix("platformsdk/")
-    elif pin and archive in pin["files"] and runtime_libraries(ROOT) is not None:
+    elif pin and "lib/" + archive in pin["files"] and runtime_libraries(ROOT) is not None:
         path = runtime / archive
     else:
         path = ROOT / "build/tools/msvc8/lib" / archive

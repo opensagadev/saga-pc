@@ -82,7 +82,7 @@ jobs:
             build/tools/msvc8-runtime
             build/tools/dxsdk
             build/tools/bin
-          key: matching-tools-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('config/toolchain.json', 'config/tools.json') }}
+          key: matching-tools-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tools/decomp-tools/vc8/toolchain.json', 'tools/decomp-tools/vc8/setup.py') }}
       - name: Cache pinned adapted Ogg and Vorbis
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
@@ -91,7 +91,7 @@ jobs:
       - name: Materialize pinned Ogg and Vorbis
         run: python3 tools/dependencies.py
       - name: Download or verify pinned tools
-        run: python3 tools/setup.py
+        run: python3 tools/decomp-tools/vc8/setup.py build/tools msvc8 msvc8-rtm msvc8-runtime dxsdk wibo objdiff
       - name: Cache scan facts
         # unitcache in decomp-tools: declscan, castscan, layoutcheck, standalone and oddscan keep each unit's facts
         # with the files its parse read; a restored older cache still covers the units whose inputs did not change.
@@ -172,7 +172,7 @@ jobs:
             build/tools/msvc8-runtime
             build/tools/dxsdk
             build/tools/bin
-          key: matching-tools-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('config/toolchain.json', 'config/tools.json') }}
+          key: matching-tools-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tools/decomp-tools/vc8/toolchain.json', 'tools/decomp-tools/vc8/setup.py') }}
       - name: Restore pinned adapted Ogg and Vorbis
         uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
@@ -181,7 +181,7 @@ jobs:
       - name: Materialize Ogg and Vorbis, verify or download the pinned SDK headers
         run: |
           python3 tools/dependencies.py
-          python3 tools/setup.py --compiler-only
+          python3 tools/decomp-tools/vc8/setup.py build/tools msvc8 msvc8-rtm wibo
       - name: Cache clang-tidy passes
         # Saved under this commit; the newest earlier cache of this share is the starting point.
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
