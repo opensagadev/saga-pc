@@ -4,7 +4,6 @@
 
 #include "editor/edbaseeditor.h"
 #include "editor/edcontrols.h"
-#include "editor/edsplineblock.h"
 #include "nu2api/nu3d/numtl.h"
 #include "nu2api/nucore/NuDynamicLight.h"
 
@@ -34,24 +33,6 @@ class PlaceableInterface : public EdClassInterface { // size 0xc
     i32 scene_id; // 0x8
 };
 
-/* Property control for a sound effect name: the button lists every sound
- * effect, and picking one plays it and stores its name. */
-class EdSfxNameControl : public EdStringControl { // size 0x10
-  public:
-    static void *operator new(size_t size) {
-        return theMemoryManager.AllocPool(size, 1);
-    }
-
-    static void operator delete(void *memory);
-
-    EdSfxNameControl();
-    virtual ~EdSfxNameControl();
-    virtual void AddMenuItem(eduimenu_s *menu, EdRef *reference, void *object);
-    static void cbChanged(eduimenu_s *, eduiitem_s *, u32);
-    static void cbButton(eduimenu_s *menu, eduiitem_s *item, u32);
-    static void cbSelectSfx(eduimenu_s *menu, eduiitem_s *item, u32);
-};
-
 /* A string member naming a placeable: the button lists every placeable,
  * and holding the pick input over an editor object names that object. */
 class PlaceableNameControl : public EdStringControl { // size 0x14
@@ -71,6 +52,24 @@ class PlaceableNameControl : public EdStringControl { // size 0x14
     static void cbSelectObject(eduimenu_s *, eduiitem_s *item, u32);
 
     i32 reserved_10; // 0x10
+};
+
+/* A block of generated spline points. */
+class SplinePointBlock : public CSListLink<SplinePointBlock> { // size 0x18
+  public:
+    static void *operator new(size_t size) {
+        return theMemoryManager.AllocPool(size, 1);
+    }
+
+    static void operator delete(void *memory);
+    SplinePointBlock();
+    SplinePointBlock(i32 requested_capacity);
+    void Draw();
+
+    virtual ~SplinePointBlock();
+    i32 capacity;    // 0x0c
+    i32 point_count; // 0x10
+    VuVec *points;   // 0x14
 };
 
 struct SplinePointList : public CSList<SplinePointBlock> {
@@ -113,6 +112,11 @@ struct SplineKnotList : public CSList<SplineKnot> {
     ~SplineKnotList();
 
     i32 GetPoint(i32 index, VuVec &point);
+};
+
+/* The splines of the level, in creation order. */
+struct SplineObjectList : public CSList<SplineObject> {
+    SplineObjectList();
 };
 
 /* A named editor spline; the knot list is followed by its generated points. */
@@ -165,11 +169,6 @@ class SplineObject : public CSListLink<SplineObject> { // size 0x58
     void ReverseKnots();
     void SmoothKnots();
     SplineObject *Clone();
-};
-
-/* The splines of the level, in creation order. */
-struct SplineObjectList : public CSList<SplineObject> {
-    SplineObjectList();
 };
 
 /* The spline object class, theSplineHelper. */
@@ -239,6 +238,11 @@ class KnotHelper : public EdClassInterface { // size 0x14
 
 struct MemBufferAllocator {};
 
+/* The registered editor subsystems, in registration order. */
+struct EdSubSystemList : public CSList<EdSubSystem> {
+    EdSubSystemList();
+};
+
 /* Editor subsystem; storage is owned by the level editor buffer, so the
  * deleting destructor never frees. */
 class EdSubSystem : public MemBufferAllocator, public CSListLink<EdSubSystem> { // size 0xc
@@ -263,11 +267,6 @@ class EdSubSystem : public MemBufferAllocator, public CSListLink<EdSubSystem> { 
 
     virtual void SubRender() {
     }
-};
-
-/* The registered editor subsystems, in registration order. */
-struct EdSubSystemList : public CSList<EdSubSystem> {
-    EdSubSystemList();
 };
 
 /* A special object of a loaded scene, edited through its handle. */
@@ -319,6 +318,11 @@ class SceneObject : public SpecialObject { // size 0x2c
     i32 hidden;       // 0x28
 };
 
+/* The scene instances the editor owns, in creation order. */
+struct SceneInstanceList : public CSList<SceneInstance> {
+    SceneInstanceList();
+};
+
 /* Editor-created copy of a scene object with its own transforms. */
 class SceneInstance : public SceneObject, public CSListLink<SceneInstance> { // size 0xd0
   public:
@@ -345,11 +349,6 @@ class SceneInstance : public SceneObject, public CSListLink<SceneInstance> { // 
     VuMtx initial_transform; // 0x40
     VuMtx current_transform; // 0x80
     i32 visibility;          // 0xc0
-};
-
-/* The scene instances the editor owns, in creation order. */
-struct SceneInstanceList : public CSList<SceneInstance> {
-    SceneInstanceList();
 };
 
 /* Editor class for the specials of the loaded scenes plus the instances the

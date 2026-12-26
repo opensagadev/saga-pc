@@ -69,6 +69,10 @@
 /* EdStream.flags. */
 #define EDSTREAM_STATE 0x400000 /* a state stream (SaveState, LoadState), not a .led file */
 
+/* A class's members, in declaration order. */
+struct EdRefList : public CSList<EdRef> { // size 0xc
+};
+
 class EdRef : public CSListLink<EdRef> { // size 0x28
   public:
     static void *operator new(size_t size) {
@@ -154,10 +158,6 @@ struct EdType {                                 // size 0xc
     void (*serialise)(EdStream &, void *, i32); // 0x8
 
     void Serialise(EdStream &stream);
-};
-
-/* A class's members, in declaration order. */
-struct EdRefList : public CSList<EdRef> { // size 0xc
 };
 
 /* A registered editor class: its member list and object interface. */

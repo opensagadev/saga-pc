@@ -244,6 +244,24 @@ class EdStringControl : public EdControl { // size 0x10
     static void cbPress(eduimenu_s *menu, eduiitem_s *item, u32);
 };
 
+/* Property control for a sound effect name: the button lists every sound
+ * effect, and picking one plays it and stores its name. */
+class EdSfxNameControl : public EdStringControl { // size 0x10
+  public:
+    static void *operator new(size_t size) {
+        return theMemoryManager.AllocPool(size, 1);
+    }
+
+    static void operator delete(void *memory);
+
+    EdSfxNameControl();
+    virtual ~EdSfxNameControl();
+    virtual void AddMenuItem(eduimenu_s *menu, EdRef *reference, void *object);
+    static void cbChanged(eduimenu_s *, eduiitem_s *, u32);
+    static void cbButton(eduimenu_s *menu, eduiitem_s *item, u32);
+    static void cbSelectSfx(eduimenu_s *menu, eduiitem_s *item, u32);
+};
+
 /* Numeric property row clamped to [minimum, maximum]; the button drags the
  * value with the cursor or the analogue sticks. */
 /* Layout with T = f32 or i32: value_type at 0x10, format at 0x14, minimum at 0x18, maximum at 0x1c, size 0x20. */

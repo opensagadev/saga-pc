@@ -86,6 +86,7 @@ class EdFileInputStream;
 struct MemoryBuffer;
 
 void EdTrace(...);
+class BaseEditor;
 struct EdDefunctListEntry;
 extern i32 EdType_Char;
 extern i32 EdType_Short;
@@ -100,6 +101,9 @@ extern i32 EdType_NuHSpecial;
 
 struct EdManipulator;
 class SplineObject;
+class SplinePointBlock;
+class SceneInstance;
+class EdSubSystem;
 extern f32 SplineMinStep;
 #endif
 

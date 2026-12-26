@@ -57,20 +57,23 @@ class EdTool : public CSListLink<EdTool> { // size 0xc
     }
 };
 
+/* The objects the registry has defunct, oldest first. */
+struct EdDefunctList : public CSList<EdDefunctListEntry> { // size 0xc
+
+    EdDefunctList();
+    void ReviveAll(i32 flags);
+};
+
 /* ClassEditor's tools, in registration order. */
 class EdToolList : public CSList<EdTool> { // size 0xc
   public:
     EdToolList();
 };
 
-struct ClassObjectList : public CSList<ClassObjectListEntry> { // size 0xc
-
-    ClassObjectList();
-    i32 GetAveragePosition(struct VuVec &average);
-    i32 GetAveragePosition(struct VuVec &average, f32 &radius);
-    i32 IsInList(ClassObject object);
-    i32 IsInList(void *object, EdRef *reference);
-    i32 IsInList(struct EdClass *object_class);
+struct EdDefunctListEntry : public CSListLink<EdDefunctListEntry> { // size 0x10
+    EdDefunctListEntry();
+    EdClass *object_class; // 0x8
+    void *object;          // 0xc
 };
 
 /* An editor object together with its class and the member it was picked by. */
@@ -131,5 +134,15 @@ struct ClassObjectListEntry : public CSListLink<ClassObjectListEntry> { // size 
     }
 
     ClassObjectListEntry();
+};
+
+struct ClassObjectList : public CSList<ClassObjectListEntry> { // size 0xc
+
+    ClassObjectList();
+    i32 GetAveragePosition(struct VuVec &average);
+    i32 GetAveragePosition(struct VuVec &average, f32 &radius);
+    i32 IsInList(ClassObject object);
+    i32 IsInList(void *object, EdRef *reference);
+    i32 IsInList(struct EdClass *object_class);
 };
 #endif

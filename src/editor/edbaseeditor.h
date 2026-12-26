@@ -5,6 +5,12 @@
 #include "editor/edtool.h"
 
 #ifdef __cplusplus
+/* LevelEditor's editors, in registration order. */
+class BaseEditorList : public CSList<BaseEditor> { // size 0xc
+  public:
+    BaseEditorList();
+};
+
 class BaseEditor : public CSListLink<BaseEditor> { // size 0x10
   public:
     BaseEditor() {
@@ -61,12 +67,6 @@ class BaseEditor : public CSListLink<BaseEditor> { // size 0x10
     i32 id; // 0xc
     static i32 blockStart[8];
     static i32 blockDepth;
-};
-
-/* LevelEditor's editors, in registration order. */
-class BaseEditorList : public CSList<BaseEditor> { // size 0xc
-  public:
-    BaseEditorList();
 };
 
 /* The class/object editor, theClassEditor. */

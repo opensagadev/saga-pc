@@ -50,7 +50,6 @@
 #include "editor/edfilestream.h"
 #include "editor/edclass.h"
 #include "editor/edcontrols.h"
-#include "editor/edsplineblock.h"
 #include "editor/edtool.h"
 #include "editor/edproptool.h"
 #include "editor/edbaseeditor.h"
@@ -80,15 +79,13 @@ void SerialiseString(EdStream &stream, void *data, i32 count);
 void SerialiseColour3(EdStream &stream, void *data, i32);
 void SerialiseNuHSpecial(EdStream &stream, void *data, i32);
 void cbEdLevelDestroyOnSelect(eduimenu_s *menu, eduiitem_s *, u32);
+void cbEdLevelEditorSelect(eduimenu_s *menu, eduiitem_s *item, u32);
 i32 edGetPadDisabled();
 void eduiSetPinnedMenu(eduimenu_s *menu);
 i32 EdTerrRay(VuVec &start, VuVec &direction);
 eduimenu_s *GetMenuActiveChild(eduimenu_s *menu);
 f32 LineToPointDistance(VuVec &origin, VuVec &direction, VuVec &point, VuVec *closest);
 i32 LineToSphereIntersection(VuVec &origin, VuVec &direction, VuVec &center, f32 radius, VuVec *far_intersection, VuVec *near_intersection);
-
-/* The original keeps standalone copies of the stack and list members no caller uses. */
-template i32 CSList<EdRef>::Count();
 
 /* The move, rotate and scale gizmos; each edits a different attribute. */
 class EdManMove : public EdManipulator {
@@ -758,7 +755,7 @@ inline ClassEditor::ClassEditor() {
 }
 
 EdTool *ClassEditor::GetFirstTool() {
-    return tools.First();
+    return tools.first;
 }
 
 f32 &ClassEditor::SnapDistance() {
@@ -2121,6 +2118,60 @@ void LevelEditor::RegisterEditor(BaseEditor &editor) {
     editors.InsertAfter(&editor, NULL);
 }
 
+void LevelEditor::ClearLevel(i32 index) {
+    scenes[index].active = 0;
+    scenes[index].scene = NULL;
+    for (BaseEditor *editor = editors.First(); editor != NULL; editor = editor->Next()) {
+        editor->ClearLevel(index);
+    }
+}
+
+void LevelEditor::Flush() {
+    for (BaseEditor *editor = editors.First(); editor != NULL; editor = editor->Next()) {
+        editor->Flush();
+    }
+    reset_pending = 0;
+    memset(scenes, 0, sizeof(scenes));
+}
+
+/* Lists every registered editor in a submenu next to the selected item. */
+void LevelEditor::CreateEditorList(eduimenu_s *parent, eduiitem_s *item) {
+    eduimenu_s *menu =
+        eduiMenuCreate(item->x + parent->width, item->y, 180, 250, reinterpret_cast<VUFNT *>(EdLevelFnt), cbEdLevelDestroy, "Editor List");
+    if (menu == NULL) {
+        return;
+    }
+    for (BaseEditor *editor = editors.First(); editor != NULL; editor = editor->Next()) {
+        eduiMenuAddItem(menu,
+                        eduiItemSelCreate((u32)editor, &EdLevelAttr, 0, 0, cbEdLevelEditorSelect, const_cast<char *>(editor->GetName())));
+    }
+    eduiMenuFitWidth(menu, 5);
+    eduiMenuFitOnScreen(menu, 1);
+    eduiMenuAttach(parent, menu);
+}
+
+/* Gives the editor menus the focus and enters every registered editor. */
+void LevelEditor::Enter() {
+    edLevelActiveMenu = NULL;
+    eduiSetUsingMenuFocus(1);
+    editors_entered = 1;
+    active = 1;
+    for (BaseEditor *editor = editors.First(); editor != NULL; editor = editor->Next()) {
+        editor->Enter();
+    }
+}
+
+void LevelEditor::Exit() {
+    active = 0;
+    eduiSetUsingMenuFocus(0);
+    if (editors_entered) {
+        for (BaseEditor *editor = editors.First(); editor != NULL; editor = editor->Next()) {
+            editor->Exit();
+        }
+        editors_entered = 0;
+    }
+}
+
 void EdDrawLineCircleY(VuVec *centre, f32 radius, i32 colour, i32 segments) {
     VuVec &origin = *centre;
     VuVec base;
@@ -2875,7 +2926,7 @@ void PropertyTool::SetMenuControl(eduimenu_s *menu, EdControl *control) {
 }
 
 void PropertyTool::AddPropertyMenuItems(eduimenu_s *menu, EdClass *ed_class, void *object, eduiitem_s *parent) {
-    for (EdRef *member = ed_class->members.First(); member != NULL; member = member->Next()) {
+    for (EdRef *member = ed_class->members.first; member != NULL; member = member->next) {
         if (member->attributes & EDREF_ATTR_CLASS) {
             eduiitem_s *expander = eduiItemExpanderCreate(0, &EdLevelAttr, NULL, member->name);
             if (parent != NULL) {
@@ -2883,8 +2934,7 @@ void PropertyTool::AddPropertyMenuItems(eduimenu_s *menu, EdClass *ed_class, voi
             } else {
                 eduiMenuAddItem(menu, expander);
             }
-            i32 class_id = member->type_id;
-            EdClass *member_class = class_id >= 0 && class_id < theRegistry.class_count ? &theRegistry.classes[class_id] : NULL;
+            EdClass *member_class = theRegistry.GetClass(member->type_id);
             void *member_object = member->GetMemberObject(object);
             AddPropertyMenuItems(menu, member_class, member_object, expander);
         } else if (member->control != NULL) {
@@ -3226,7 +3276,7 @@ inline EdDefunctListEntry::EdDefunctListEntry() {
 
 /* Revives every defunct object, oldest first, and empties the list. */
 void EdDefunctList::ReviveAll(i32 flags) {
-    for (EdDefunctListEntry *entry = first; entry != NULL; entry = first) {
+    for (EdDefunctListEntry *entry = First(); entry != NULL; entry = First()) {
         entry->object_class->object_interface->ReviveObject(entry->object);
         if (!(flags & 2)) {
             theRegistry.NotifyReviveObject(entry->object, entry->object_class, flags);
@@ -3250,7 +3300,7 @@ void EdClass::SerialiseObject(EdStream &stream, void *object) {
     }
     if (object != NULL) {
         u8 data[256];
-        for (EdRef *member = members.First(); member != NULL; member = member->Next()) {
+        for (EdRef *member = members.first; member != NULL; member = member->next) {
             if (!EdStreamIncludesMember(stream, member, NULL)) {
                 continue;
             }
@@ -3289,7 +3339,7 @@ i32 EdClass::SerialiseObjectHeader(EdStream &stream, void *object) {
 /* Copies every plain member from source to destination, recursing into
  * embedded objects. */
 void EdClass::CopyObject(void *destination, void *source) {
-    for (EdRef *member = members.First(); member != NULL; member = member->Next()) {
+    for (EdRef *member = members.first; member != NULL; member = member->next) {
         if (member->attributes & 0x1800000) {
             continue;
         }
@@ -3322,7 +3372,7 @@ i32 EdClass::GetStreamClasses(EdStream &stream, i32 *stream_classes, i32 &count,
         stream_classes[count] = theRegistry.GetClassId(this);
         count++;
     }
-    for (EdRef *member = members.First(); member != NULL; member = member->Next()) {
+    for (EdRef *member = members.first; member != NULL; member = member->next) {
         if (!(member->attributes & EDREF_ATTR_CLASS)) {
             continue;
         }
@@ -3337,7 +3387,7 @@ i32 EdClass::GetStreamClasses(EdStream &stream, i32 *stream_classes, i32 &count,
 
 /* Kept out of line: SerialiseObject calls it. */
 EdRef *EdClass::FindTypeRef(char *member_name, i32 recursive) {
-    for (EdRef *member = members.First(); member != NULL; member = member->Next()) {
+    for (EdRef *member = members.first; member != NULL; member = member->next) {
         if (member->attributes & EDREF_ATTR_CLASS) {
             if (recursive) {
                 EdRef *reference = theRegistry.GetClass(member->type_id)->FindTypeRef(member_name, 1);
@@ -3357,7 +3407,7 @@ EdRef *EdClass::FindTypeRef(char *member_name, i32 recursive) {
 /* First member carrying one of the attribute bits, searching embedded
  * classes when recursive. */
 EdRef *EdClass::FindTypeRef(i32 attributes, i32 recursive) {
-    for (EdRef *member = members.First(); member != NULL; member = member->Next()) {
+    for (EdRef *member = members.first; member != NULL; member = member->next) {
         if (member->attributes & EDREF_ATTR_CLASS) {
             if (recursive) {
                 EdRef *reference = theRegistry.GetClass(member->type_id)->FindTypeRef(attributes, 1);
@@ -3376,18 +3426,11 @@ EdRef *EdClass::FindTypeRef(i32 attributes, i32 recursive) {
  * class-typed members when recursive. */
 i32 EdClass::FindMember(EdMember *result, void *object, i32 attributes, i32 recursive) {
     EdRef *member;
-    for (member = members.First(); member != NULL; member = member->Next()) {
+    for (member = members.first; member != NULL; member = member->next) {
         if (member->attributes & EDREF_ATTR_CLASS) {
             if (recursive) {
-                EdClass *member_class;
-                void *member_object;
-                i32 id = member->type_id;
-                if (id >= 0 && id < theRegistry.class_count) {
-                    member_class = &theRegistry.classes[id];
-                } else {
-                    member_class = NULL;
-                }
-                member_object = member->GetMemberObject(object);
+                EdClass *member_class = theRegistry.GetClass(member->type_id);
+                void *member_object = member->GetMemberObject(object);
                 if (member_class->FindMember(result, member_object, attributes, 1)) {
                     return 1;
                 }
@@ -5722,7 +5765,7 @@ void LevelEditor::Initalise(variptr_u &buffer, variptr_u &buffer_end, i32 from_f
         editor_buffer_end = buffer;
     }
     RegisterEditor(theClassEditor);
-    for (BaseEditor *editor = editors.first; editor != NULL; editor = editor->next) {
+    for (BaseEditor *editor = editors.First(); editor != NULL; editor = editor->Next()) {
         editor->Initialise(buffer, buffer_end, from_front);
     }
     active_editor = &theClassEditor;
@@ -5783,7 +5826,7 @@ i32 LevelEditor::ReadStream(EdFileInputStream &stream) {
         stream.Serialise(count);
         for (i32 index = 0; index < count; index++) {
             char const *name = stream.BeginBlock(NULL);
-            for (BaseEditor *editor = editors.first; editor != NULL; editor = editor->next) {
+            for (BaseEditor *editor = editors.First(); editor != NULL; editor = editor->Next()) {
                 if (NuStrICmp(editor->GetName(), name) == 0) {
                     editor->Serialise(stream);
                     break;
@@ -5809,9 +5852,9 @@ i32 LevelEditor::WriteStream(EdFileOutputStream &stream) {
     stream.Serialise(settings.snap_terrain);
     stream.EndBlock();
     stream.BeginBlock("Editors");
-    count = editors.count;
+    count = editors.Count();
     stream.Serialise(count);
-    for (editor = editors.first; editor != NULL; editor = editor->next) {
+    for (editor = editors.First(); editor != NULL; editor = editor->Next()) {
         stream.BeginBlock(editor->GetName());
         editor->Serialise(stream);
         stream.EndBlock();
@@ -5908,14 +5951,6 @@ i32 EdManipulator::Process(EdInputContext &input, ClassObjectList &objects) {
     return 0;
 }
 
-void LevelEditor::ClearLevel(i32 index) {
-    scenes[index].active = 0;
-    scenes[index].scene = NULL;
-    for (BaseEditor *editor = editors.first; editor != NULL; editor = editor->next) {
-        editor->ClearLevel(index);
-    }
-}
-
 void EdManipulator::Render(ClassObjectList &objects) {
     for (ClassObjectListEntry *entry = objects.First(); entry != NULL; entry = entry->Next()) {
         ClassObject &object = entry->item;
@@ -6000,52 +6035,6 @@ void EdManMove::Render(ClassObjectList &objects) {
     }
     if (objects.GetAveragePosition(position)) {
         DrawAxis(position, NULL);
-    }
-}
-
-void LevelEditor::Flush() {
-    for (BaseEditor *editor = editors.first; editor != NULL; editor = editor->next) {
-        editor->Flush();
-    }
-    reset_pending = 0;
-    memset(scenes, 0, sizeof(scenes));
-}
-
-/* Lists every registered editor in a submenu next to the selected item. */
-void LevelEditor::CreateEditorList(eduimenu_s *parent, eduiitem_s *item) {
-    eduimenu_s *menu =
-        eduiMenuCreate(item->x + parent->width, item->y, 180, 250, reinterpret_cast<VUFNT *>(EdLevelFnt), cbEdLevelDestroy, "Editor List");
-    if (menu == NULL) {
-        return;
-    }
-    for (BaseEditor *editor = editors.first; editor != NULL; editor = editor->next) {
-        eduiMenuAddItem(menu,
-                        eduiItemSelCreate((u32)editor, &EdLevelAttr, 0, 0, cbEdLevelEditorSelect, const_cast<char *>(editor->GetName())));
-    }
-    eduiMenuFitWidth(menu, 5);
-    eduiMenuFitOnScreen(menu, 1);
-    eduiMenuAttach(parent, menu);
-}
-
-/* Gives the editor menus the focus and enters every registered editor. */
-void LevelEditor::Enter() {
-    edLevelActiveMenu = NULL;
-    eduiSetUsingMenuFocus(1);
-    editors_entered = 1;
-    active = 1;
-    for (BaseEditor *editor = editors.first; editor != NULL; editor = editor->next) {
-        editor->Enter();
-    }
-}
-
-void LevelEditor::Exit() {
-    active = 0;
-    eduiSetUsingMenuFocus(0);
-    if (editors_entered) {
-        for (BaseEditor *editor = editors.first; editor != NULL; editor = editor->next) {
-            editor->Exit();
-        }
-        editors_entered = 0;
     }
 }
 
@@ -7750,14 +7739,14 @@ void EdClass::Serialise(EdStream &stream, i32 *class_mapping) {
     }
     if (stream.mode == 2) {
         count = 0;
-        for (EdRef *member = members.First(); member != NULL; member = member->Next()) {
+        for (EdRef *member = members.first; member != NULL; member = member->next) {
             if (!EdStreamIncludesMember(stream, member, class_mapping)) {
                 continue;
             }
             count++;
         }
         stream.Serialise(count);
-        for (EdRef *member = members.First(); member != NULL; member = member->Next()) {
+        for (EdRef *member = members.first; member != NULL; member = member->next) {
             if (!EdStreamIncludesMember(stream, member, class_mapping)) {
                 continue;
             }
@@ -7795,7 +7784,7 @@ void EdClass::SerialiseObject(EdStream &stream, void *object, EdClass *schema, E
     }
     if (object != NULL) {
         u8 data[256];
-        for (EdRef *source = schema->members.First(); source != NULL; source = source->Next()) {
+        for (EdRef *source = schema->members.first; source != NULL; source = source->next) {
             EdRef *member = FindTypeRef(source->name, 0);
             if (member != NULL) {
                 if (stream.mode != 1) {
