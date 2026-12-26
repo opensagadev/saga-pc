@@ -61,7 +61,6 @@
 #include "nu2api/nu3d/nurndr.h"
 #include "nu2api/nu3d/nutex.h"
 #include "nu2api/nuanimation_gen.h"
-#include "nu2api/nucore/NuMotionAccumFilter.h"
 #include "nu2api/nucore/bgproc.h"
 #include "nu2api/nucore/nuapi.h"
 #include "nu2api/nucore/nuhgobj.h"

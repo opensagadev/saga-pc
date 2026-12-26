@@ -10,17 +10,23 @@ struct PC_FRAMEBUFFER;
 /* Extend/replace existing C++ accessed-field classes; private proposal only. */
 class NuPostFilterGen { // size 0xc
   public:
-    NuPostFilterGen() : enabled(false), input_fbo(NULL) {
-    }
+    NuPostFilterGen();
 
     virtual ~NuPostFilterGen() {
     }
 
     virtual void initResources();
     virtual void destroyResources();
-    virtual void initTextureResources(i32, i32);
-    virtual void destroyTextureResources();
-    virtual void render();
+
+    virtual void initTextureResources(i32, i32) {
+    }
+
+    virtual void destroyTextureResources() {
+    }
+
+    virtual void render() {
+    }
+
     virtual void reset();
     virtual void resetAll();
     virtual bool isEnabled();

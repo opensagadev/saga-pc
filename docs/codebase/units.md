@@ -115,7 +115,8 @@ make anything wait. Class members follow the same rule from another place:
   deleting destructor one after the other, the class had both written out in its body, even if empty: `FadeWipe`
   and its siblings in `screen.cpp`.
 - Members of class templates stand behind the first walk, in the order the templates are first instantiated;
-  function templates follow them.
+  function templates follow them. So an ordinary function that stands among them in the original was a template
+  too (`NuObjectPool`, whose `new` and `Free` replace five hand-written pools).
 
 A function whose place contradicts its calls was written differently. When it stands in an earlier walk than a
 function it calls, it has the code of that function written out (`NuTimeBarSlotLastValue`). When it stands in a

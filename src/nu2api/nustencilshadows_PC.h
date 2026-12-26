@@ -560,23 +560,6 @@ extern "C" {
         i32 texture_id;                                 // 0x2c
     } FRAME_NATIVE_TEXTURE;
 
-    typedef struct FRAME_NATIVE_TEXTURE_POOL { // size 0x308
-        FRAME_NATIVE_TEXTURE records[16];      // 0x000
-        i8 occupied[2];                        // 0x300
-        u8 unknown_302[2];                     // 0x302
-        i32 cursor;                            // 0x304
-#ifdef __cplusplus
-        FRAME_NATIVE_TEXTURE *Allocate();
-        FRAME_NATIVE_TEXTURE *GetRecord(i32 index);
-        FRAME_NATIVE_TEXTURE_POOL *ResetTextures();
-        i32 ContainsRecord(FRAME_NATIVE_TEXTURE *record);
-        void SetTextureOccupied(i32 index, bool set);
-        i32 IsTextureOccupied(i32 index);
-        void ReleaseRecord(FRAME_NATIVE_TEXTURE *record);
-#endif
-    } FRAME_NATIVE_TEXTURE_POOL;
-
-    extern FRAME_NATIVE_TEXTURE_POOL FrameNativeTexturePool;
     extern PC_BOOT_FRAMEBUFFERS PcBootFramebuffers;
 #ifdef __cplusplus
 }

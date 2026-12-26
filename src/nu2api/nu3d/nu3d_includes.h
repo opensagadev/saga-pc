@@ -740,6 +740,7 @@ extern "C" {
     extern NUMTX NuVpIdentityMatrix;
     extern NUMTX NuCameraScissorProjectionScratch;
     i32 NuSpecialDrawAt(nuhspecial_s *, NUMTX *);
+    i32 NuSpecialDrawAtAlpha(nuhspecial_s *, NUMTX *, f32);
     void NuSpecialBurstDrawAt(nuhspecial_s *special, u32 count, NUMTX *matrices, i32 clip);
     void NuSpecialSetDrawMtx(nuhspecial_s *special, NUMTX *matrix);
     extern NUMTX VisibilityPrimaryPlaneMatrix;

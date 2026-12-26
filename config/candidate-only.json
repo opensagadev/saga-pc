@@ -22,36 +22,6 @@
    "kind": "data"
   },
   {
-   "unit": "src/nu2api/nu3d_pc_includes.cpp",
-   "symbol": "??$_Destroy@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@YAXPAUPOST_VERTEX_SHADER_CACHE_ENTRY@@@Z",
-   "kind": "function"
-  },
-  {
-   "unit": "src/nu2api/nu3d_pc_includes.cpp",
-   "symbol": "??$_Destroy@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@YAXPAUPOST_PIXEL_SHADER_CACHE_ENTRY@@@Z",
-   "kind": "function"
-  },
-  {
-   "unit": "src/nu2api/nu3d_pc_includes.cpp",
-   "symbol": "??$_Destroy_range@UPOST_VERTEX_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@YAXPAUPOST_VERTEX_SHADER_CACHE_ENTRY@@0AAV?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@0@U_Nonscalar_ptr_iterator_tag@0@@Z",
-   "kind": "function"
-  },
-  {
-   "unit": "src/nu2api/nu3d_pc_includes.cpp",
-   "symbol": "??$_Destroy_range@UPOST_PIXEL_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@std@@YAXPAUPOST_PIXEL_SHADER_CACHE_ENTRY@@0AAV?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@0@U_Nonscalar_ptr_iterator_tag@0@@Z",
-   "kind": "function"
-  },
-  {
-   "unit": "src/nu2api/nu3d_pc_includes.cpp",
-   "symbol": "??$_Destroy_range@UPOST_VERTEX_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@YAXPAUPOST_VERTEX_SHADER_CACHE_ENTRY@@0AAV?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@0@@Z",
-   "kind": "function"
-  },
-  {
-   "unit": "src/nu2api/nu3d_pc_includes.cpp",
-   "symbol": "??$_Destroy_range@UPOST_PIXEL_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@std@@YAXPAUPOST_PIXEL_SHADER_CACHE_ENTRY@@0AAV?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@0@@Z",
-   "kind": "function"
-  },
-  {
    "unit": "src/gameapi/gameliball.cpp",
    "symbol": "_edppDebrisClearRoomID",
    "kind": "function"

@@ -38,7 +38,6 @@
 #include "nu2api/nu3d/nuhspecial.h"
 #include "nu2api/nu3d/nuspline.h"
 #include "nu2api/nuanimation_gen.h"
-#include "nu2api/nucore/NuMotionAccumFilter.h"
 #include "nu2api/nucore/nustring.h"
 #include "nu2api/numath/nufloat.h"
 #include "nu2api/numath/numath_includes.h"

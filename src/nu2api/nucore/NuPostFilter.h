@@ -6,6 +6,12 @@
 
 #ifdef __cplusplus
 
-class NuPostFilter : public NuPostFilterGen {}; // size 0xc
+class NuPostFilter : public NuPostFilterGen { // size 0xc
+  public:
+    NuPostFilter();
+
+    virtual ~NuPostFilter() {
+    }
+};
 
 #endif

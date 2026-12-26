@@ -10,7 +10,6 @@
 #include <string.h>
 #include <stdio.h>
 #include "legoapi/ai/game/starwars_gameai.h"
-#include "batman.h"
 #include "decomp.h"
 #include "editor/edcommon.h"
 #include "gameapi/edtools/edui.h"
@@ -62,6 +61,7 @@
 #include "nu2api/nucore/NuMainFilterGen.h"
 #include "nu2api/nucore/NuMotionAccumFilter.h"
 #include "nu2api/nucore/NuMotionAccumFilterGen.h"
+#include "nu2api/nucore/NuObjectPool.h"
 #include "nu2api/nucore/NuPostFilterGen.h"
 #include "nu2api/nucore/NuSpeedBlurFilter.h"
 #include "nu2api/nucore/NuSpeedBlurFilterGen.h"
@@ -806,16 +806,6 @@ struct POST_PIXEL_SHADER_CACHE_ENTRY { // size 0x8
 
     IDirect3DPixelShader9 *shader; // 0x0
     const DWORD *tokens;           // 0x4
-};
-
-struct POST_SHADER_PROGRAM_POOL {     // size 0x40c
-    POST_SHADER_PROGRAM programs[64]; // 0x000
-    u8 occupied[8];                   // 0x400
-    i32 cursor;                       // 0x408
-    POST_SHADER_PROGRAM *Allocate(void);
-    POST_SHADER_PROGRAM_POOL *ResetPrograms();
-    i32 IsProgramOccupied(i32 index);
-    void SetProgramOccupied(i32 index, bool set);
 };
 
 extern "C" {
@@ -8128,14 +8118,6 @@ extern "C" {
         }
         return NULL;
     }
-
-    i32 fun_00604c90(void) {
-        return 16;
-    }
-}
-
-inline FRAME_NATIVE_TEXTURE *FRAME_NATIVE_TEXTURE_POOL::GetRecord(i32 index) {
-    return &records[index];
 }
 
 inline POST_VERTEX_SHADER_CACHE_ENTRY::POST_VERTEX_SHADER_CACHE_ENTRY(const DWORD *new_tokens, IDirect3DVertexShader9 *new_shader)
@@ -8164,57 +8146,6 @@ inline POST_PIXEL_SHADER_CACHE_ENTRY &POST_PIXEL_SHADER_CACHE_ENTRY::operator=(c
     shader = other.shader;
     tokens = other.tokens;
     return *this;
-}
-
-FRAME_NATIVE_TEXTURE_POOL *FRAME_NATIVE_TEXTURE_POOL::ResetTextures() {
-    memset(occupied, 0, sizeof(occupied));
-    cursor = 0;
-    return this;
-}
-
-i32 FRAME_NATIVE_TEXTURE_POOL::ContainsRecord(FRAME_NATIVE_TEXTURE *record) {
-    i32 index = record - records;
-    return index >= 0 && index < 16;
-}
-
-POST_SHADER_PROGRAM_POOL *POST_SHADER_PROGRAM_POOL::ResetPrograms() {
-    memset(occupied, 0, sizeof(occupied));
-    cursor = 0;
-    return this;
-}
-
-void FRAME_NATIVE_TEXTURE_POOL::SetTextureOccupied(i32 index, bool set) {
-    i32 bit = index & 7;
-
-    if (set) {
-        occupied[index >> 3] |= 1 << bit;
-    } else {
-        occupied[index >> 3] &= ~(1 << bit);
-    }
-}
-
-i32 FRAME_NATIVE_TEXTURE_POOL::IsTextureOccupied(i32 index) {
-    return occupied[index >> 3] >> (index & 7) & 1;
-}
-
-i32 POST_SHADER_PROGRAM_POOL::IsProgramOccupied(i32 index) {
-    return (i8)occupied[index >> 3] >> (index & 7) & 1;
-}
-
-void POST_SHADER_PROGRAM_POOL::SetProgramOccupied(i32 index, bool set) {
-    i32 bit = index & 7;
-
-    if (set) {
-        occupied[index >> 3] |= 1 << bit;
-    } else {
-        occupied[index >> 3] &= ~(1 << bit);
-    }
-}
-
-extern "C" void fun_00605510(void) {
-}
-
-extern "C" void fun_00605540(void) {
 }
 
 extern "C" {
@@ -8275,12 +8206,12 @@ extern "C" {
         return texture;
     }
 
-    FRAME_NATIVE_TEXTURE_POOL FrameNativeTexturePool = {0};
+    static NuObjectPool<FRAME_NATIVE_TEXTURE, 16> FrameNativeTexturePool;
 
     /* Returns the render texture behind a frame-copy texture id, or NULL for other textures. */
     GRAPHICS_RENDER_TEXTURE *PCGraphicsFrameRenderTexture(i32 texture_id) {
         FRAME_NATIVE_TEXTURE *texture = (FRAME_NATIVE_TEXTURE *)NuTextureGetDimensions(texture_id);
-        if (!FrameNativeTexturePool.ContainsRecord(texture)) {
+        if (!FrameNativeTexturePool.Contains(texture)) {
             return NULL;
         }
         return texture->render_texture;
@@ -9854,59 +9785,12 @@ extern "C" {
     }
 }
 
-void FRAME_NATIVE_TEXTURE_POOL::ReleaseRecord(FRAME_NATIVE_TEXTURE *record) {
-    i32 index = record - records;
-    occupied[index >> 3] &= ~(1 << (index & 7));
-    cursor = index;
-}
-
-extern "C" {
-
-    FRAME_NATIVE_TEXTURE *FRAME_NATIVE_TEXTURE_POOL::Allocate() {
-        i32 index;
-        for (index = cursor; index < 16; ++index) {
-            if (((occupied[index >> 3] >> (index & 7)) & 1) == 0) {
-                occupied[index >> 3] |= (u8)(1u << (index & 7));
-                cursor = (index + 1) % 16;
-                return GetRecord(index);
-            }
-        }
-        for (index = 0; index < cursor; ++index) {
-            if (((occupied[index >> 3] >> (index & 7)) & 1) == 0) {
-                occupied[index >> 3] |= (u8)(1u << (index & 7));
-                cursor = (index + 1) % 16;
-                return GetRecord(index);
-            }
-        }
-        return NULL;
-    }
-}
-
-POST_SHADER_PROGRAM *POST_SHADER_PROGRAM_POOL::Allocate(void) {
-    i32 index = cursor;
-    for (; index < 64; ++index) {
-        if (((i8)occupied[index >> 3] >> (index & 7) & 1) == 0) {
-            goto found;
-        }
-    }
-    for (index = 0; index < cursor; ++index) {
-        if (((i8)occupied[index >> 3] >> (index & 7) & 1) == 0) {
-            goto found;
-        }
-    }
-    return NULL;
-found:
-    occupied[index >> 3] |= (u8)(1 << (index & 7));
-    cursor = (index + 1) % 64;
-    return &programs[index];
-}
-
 extern "C" {
 
     void PCGraphicsClearFrameTextures(void) {
         PC_EFFECT_SURFACE surface;
-        for (i32 i = 0; i < 16; ++i) {
-            FRAME_NATIVE_TEXTURE *record = FrameNativeTexturePool.GetRecord(i);
+        for (i32 i = 0; i < FrameNativeTexturePool.GetSize(); ++i) {
+            FRAME_NATIVE_TEXTURE *record = FrameNativeTexturePool.Get(i);
             if (record->texture_id != 0 && record->render_texture != NULL) {
                 record->dimensions.resource = record->render_texture->resource;
                 surface.Attach(record->render_texture, 0, false);
@@ -9920,11 +9804,8 @@ extern "C" {
     void FrameNativeTextureRelease(void *, i32 texture_id) {
         FRAME_NATIVE_TEXTURE *texture = (FRAME_NATIVE_TEXTURE *)NuTextureGetDimensions(texture_id);
         if (texture != NULL) {
-            i32 index;
             NuTexDestroyId(texture_id);
-            index = texture - FrameNativeTexturePool.records;
-            FrameNativeTexturePool.occupied[index >> 3] &= ~(1 << (index & 7));
-            FrameNativeTexturePool.cursor = index;
+            FrameNativeTexturePool.Free(texture);
         }
     }
 
@@ -10470,30 +10351,14 @@ extern "C" {
     }
 }
 
-extern "C" FRAME_NATIVE_TEXTURE *FrameNativeTexturePoolAllocate(void *, FRAME_NATIVE_TEXTURE_POOL *pool) {
-    return pool->Allocate();
-}
-
-extern "C" POST_SHADER_PROGRAM *PostShaderProgramPoolAllocate(void *, POST_SHADER_PROGRAM_POOL *pool) {
-    return pool->Allocate();
-}
-
-extern "C" void fun_0060c0c0(void) {
-}
-
-extern "C" void fun_0060c110(void) {
-}
-
 extern "C" {
 
     i32 NuTexRegisterRenderTarget(GRAPHICS_RENDER_TEXTURE *target) {
-        FRAME_NATIVE_TEXTURE *texture = FrameNativeTexturePool.Allocate();
+        FRAME_NATIVE_TEXTURE *texture = new (FrameNativeTexturePool) FRAME_NATIVE_TEXTURE;
         texture->render_texture = target;
         texture->texture_id = NuTexRegisterDimensions(&texture->dimensions);
         if (texture->texture_id == 0) {
-            i32 index = (i32)((u32)texture - (u32)&FrameNativeTexturePool.records[0]) / 0x30;
-            FrameNativeTexturePool.occupied[index >> 3] &= (u8) ~(1u << (index & 7));
-            FrameNativeTexturePool.cursor = index;
+            FrameNativeTexturePool.Free(texture);
             return 0;
         }
         texture->dimensions.width = target->width;
@@ -10630,7 +10495,7 @@ extern "C" {
 
 extern "C" {
 
-    POST_SHADER_PROGRAM_POOL PostShaderProgramPool = {0};
+    static NuObjectPool<POST_SHADER_PROGRAM, 64> PostShaderProgramPool;
     std::vector<POST_VERTEX_SHADER_CACHE_ENTRY> PostVertexShaderCache;
     std::vector<POST_PIXEL_SHADER_CACHE_ENTRY> PostPixelShaderCache;
 }
@@ -10661,18 +10526,12 @@ extern "C" POST_SHADER_PROGRAM *PostShaderProgramCreate(i32 mode, const DWORD *v
         PostPixelShaderCache.push_back(pixel);
     }
     if (vertex.shader != NULL && pixel.shader != NULL) {
-        POST_SHADER_PROGRAM *program = PostShaderProgramPool.Allocate();
+        POST_SHADER_PROGRAM *program = new (PostShaderProgramPool) POST_SHADER_PROGRAM;
         program->vertex_shader = vertex.shader;
         program->pixel_shader = pixel.shader;
         return program;
     }
     return NULL;
-}
-
-extern "C" void fun_0060c970(void) {
-}
-
-extern "C" void fun_0060c9c0(void) {
 }
 
 extern "C" void PostFilterInitPrograms(i32 width, i32 height) {

@@ -11,6 +11,8 @@ struct PC_FRAMEBUFFER;
 
 class NuCopyFilter : public NuPostFilter { // size 0x14
   public:
+    NuCopyFilter();
+    virtual ~NuCopyFilter();
     virtual void initResources();
     virtual void destroyResources();
     virtual void reset();

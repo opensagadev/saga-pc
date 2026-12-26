@@ -343,6 +343,7 @@ nu2api/nucore/NuMotionAccumFilterGen.h
 nu2api/nucore/NuMotionFilter.h
 nu2api/nucore/NuMotionFilterGen.h
 nu2api/nucore/NuNetEmu.h
+nu2api/nucore/NuObjectPool.h
 nu2api/nucore/NuPostFilter.h
 nu2api/nucore/NuPostFilterGen.h
 nu2api/nucore/NuSpeedBlurFilter.h

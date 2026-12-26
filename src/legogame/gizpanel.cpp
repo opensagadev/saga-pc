@@ -37,7 +37,7 @@
 #include "legogame/gamestatus.h"
 #include "legogame/startup.h"
 #include "nu2api/nu3d/nu3d_includes.h"
-#include "nu2api/nucore/NuMotionAccumFilter.h"
+#include "nu2api/nu3d/nuhspecial.h"
 #include "nu2api/nucore/nustring.h"
 #include "nu2api/numath/nufloat.h"
 #include "nu2api/numath/numtx.h"

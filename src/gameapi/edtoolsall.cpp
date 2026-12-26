@@ -9,7 +9,6 @@
 #include "legoapi/core/config/fileselect.h"
 #include "legoapi/items/collect/bolts.h"
 #include "legoapi/legoapi_types.h"
-#include "legoapi/lib/hub.h"
 #include "legoapi/render/light/lighting.h"
 #include "nu2api/nu3d/nu3d_includes.h"
 #include "nu2api/nu3d/nucamera.h"

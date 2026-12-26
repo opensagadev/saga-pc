@@ -19,11 +19,11 @@
 
 **The executable as a whole**
 
-- *Layout match*: **95.32%** of all functions are followed by the same function, at the same distance, as in the original. At 100% all code stands where the original has it
+- *Layout match*: **95.41%** of all functions are followed by the same function, at the same distance, as in the original. At 100% all code stands where the original has it
 
 **Identified in the executable**
 
-- Code: **100.00%** (99.78% by size under real names, 440 small functions still `fun_XXXXXXXX`)
+- Code: **100.00%** (99.78% by size under real names, 433 small functions still `fun_XXXXXXXX`)
 - Data in the file: **99.99%** (99.99% byte for byte)
 - Zero-filled storage: **99.99%**
 

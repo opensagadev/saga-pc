@@ -8,6 +8,8 @@
 
 class NuMotionFilter : public NuMotionFilterGen { // size 0xa0
   public:
+    NuMotionFilter();
+    virtual ~NuMotionFilter();
 };
 
 #endif

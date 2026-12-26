@@ -12,6 +12,8 @@ struct NU_POST_SPEED_PARAMETERS;
 
 class NuSpeedBlurFilterGen : public NuPostFilter { // size 0x20
   public:
+    NuSpeedBlurFilterGen();
+    virtual ~NuSpeedBlurFilterGen();
     void setEnabled(bool enable);
     void setParameters(const NU_POST_SPEED_PARAMETERS *parameters);
     void computeSpeedBlur(NUVEC4 *);

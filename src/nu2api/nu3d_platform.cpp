@@ -57,7 +57,6 @@
 #include "nu2api/nucore/NuDeferredFilterGen.h"
 #include "nu2api/nucore/NuMainFilter.h"
 #include "nu2api/nucore/NuMainFilterGen.h"
-#include "nu2api/nucore/NuMotionAccumFilter.h"
 #include "nu2api/nucore/NuMotionAccumFilterGen.h"
 #include "nu2api/nucore/NuPostFilterGen.h"
 #include "nu2api/nucore/NuSpeedBlurFilter.h"

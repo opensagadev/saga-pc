@@ -56,7 +56,6 @@
 #include "nu2api/nucore/NuDynamicLight.h"
 #include "nu2api/nucore/NuMainFilter.h"
 #include "nu2api/nucore/NuMainFilterGen.h"
-#include "nu2api/nucore/NuMotionAccumFilter.h"
 #include "nu2api/nucore/NuMotionAccumFilterGen.h"
 #include "nu2api/nucore/NuMotionFilter.h"
 #include "nu2api/nucore/NuMotionFilterGen.h"

@@ -43,7 +43,6 @@
 #include "nu2api/nu3d/nugscn.h"
 #include "nu2api/nu3d/nuhspecial.h"
 #include "nu2api/nuanimation_gen.h"
-#include "nu2api/nucore/NuMotionAccumFilter.h"
 #include "nu2api/nucore/nuanim3.h"
 #include "nu2api/nucore/nuanimdata.h"
 #include "nu2api/nucore/nugcutscene.h"
