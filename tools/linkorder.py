@@ -17,7 +17,8 @@ library, and `--libraries` the library names. The linker takes a member when som
 a library its order comes from the references in the code, not from this list.
 
 `layout_match` measures the result: how much of the linked executable's code
-stands in the original's order (tools/match.py reports it).
+stands in the original's order. `executable_match` compares the whole file with
+the original, byte for byte (tools/match.py reports both).
 """
 import argparse
 import collections
@@ -25,6 +26,7 @@ import csv
 import functools
 import json
 import re
+import struct
 import sys
 from pathlib import Path
 
@@ -141,13 +143,36 @@ def layout_match(functions, linker_map):
     return kept, len(order) - 1
 
 
-def layout_progress(functions, linker_map=ROOT / "build/LEGOStarWarsSaga.map"):
-    """The `layout_match` numbers for matching.json."""
-    if not linker_map.is_file():
-        raise ValueError(f"Missing {linker_map.name}; run make build")
+def executable_match(original, linked):
+    """How many bytes of two executables are the same at the same place in the file, as (same, total). The larger
+    file gives the total, so a byte that only one of them has counts as different.
+
+    The time of the build and the checksum, which depends on it, are left out: they change with every link.
+    """
+    header = struct.unpack_from("<I", linked, 0x3c)[0]
+    built = linked[header + 8:header + 12]
+    left_out = {header + 0x58, *(place for place in range(0, len(linked) - 3, 4) if linked[place:place + 4] == built)}
+    places = {place + index for place in left_out for index in range(4)}
+    same = sum(map(int.__eq__, original, linked))
+    same -= sum(original[place] == linked[place] for place in places if place < len(original))
+    return same, max(len(original), len(linked)) - len(places)
+
+
+def layout_progress(functions, original, linked=ROOT / "build/LEGOStarWarsSaga.exe"):
+    """The `layout_match` and `executable_match` numbers for matching.json, from the linked executable and its map.
+    `original` is the content of the original executable."""
+    linker_map = linked.with_suffix(".map")
+    for path in (linked, linker_map):
+        if not path.is_file():
+            raise ValueError(f"Missing {path.name}; run make build")
     kept, total = layout_match(functions, linker_map.read_text(errors="replace"))
-    return {"layout_functions": total, "layout_matched_functions": kept,
-            "layout_match_percent": 100 * kept / total if total else 0.0}
+    numbers = {"layout_functions": total, "layout_matched_functions": kept,
+               "layout_match_percent": 100 * kept / total if total else 0.0}
+    image = linked.read_bytes()
+    if b".rsrc" in image[:0x400]:  # Without Wine there are no resources, and the number would say more about the computer.
+        same, size = executable_match(original, image)
+        numbers.update(executable_bytes=size, executable_matched_bytes=same, executable_match_percent=100 * same / size)
+    return numbers
 
 
 def main(argv=None):

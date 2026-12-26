@@ -58,6 +58,20 @@ class ProgressTests(unittest.TestCase):
         self.assertEqual(kept(ours[0], ("_b", 0x501010, "two.obj"), ("_s", 0x501020, "one.obj"), ours[3]), (0, 3))
         self.assertEqual(kept(ours[0], *ours[2:]), (1, 3))
 
+    def test_executable_match_counts_bytes_at_the_same_place(self):
+        def image(stamp, body):
+            header = bytearray(0x100)
+            struct.pack_into("<I", header, 0x3c, 0x80)
+            struct.pack_into("<I", header, 0x88, stamp)
+            struct.pack_into("<I", header, 0xd8, stamp + 1)  # The checksum depends on the time of the build.
+            return bytes(header) + body
+        original = image(0x11111111, b"abcdefgh")
+        # The build time and the checksum do not count, also not a second copy of the time.
+        self.assertEqual(linkorder.executable_match(original, image(0x22222222, b"abcdefgh")), (0x100, 0x100))
+        self.assertEqual(linkorder.executable_match(image(0x11111111, b"abcd" + b"\x11" * 4),
+                                                    image(0x22222222, b"abcd" + b"\x22" * 4)), (0xfc, 0xfc))
+        self.assertEqual(linkorder.executable_match(original, image(0x22222222, b"abXdefg")), (0xfe, 0x100))
+
     def test_vendored_objects_link_where_the_report_places_them(self):
         with tempfile.TemporaryDirectory() as temp:
             units, report = Path(temp) / "units.csv", Path(temp) / "matching.json"
@@ -99,26 +113,27 @@ class ProgressTests(unittest.TestCase):
             path.write_text("before\n" + marker + " " + build_badge + "\n\n" + mapping_marker + "\nafter\n")
             stats = {"fuzzy_coverage_percent": 1.29352, "matching_percent": 0.012733,
                      "mapping_code_percent": 24.9999, "mapping_file_backed_data_percent": 25,
-                     "mapping_zero_fill_data_percent": 75, "layout_match_percent": 91.9399}
+                     "mapping_zero_fill_data_percent": 75, "executable_match_percent": 91.9399}
             match.update_badge(stats)
             updated = path.read_text()
             self.assertTrue(updated.startswith("before\n"))
             self.assertTrue(updated.endswith("\nafter\n"))
             self.assertIn("<!-- matching-badge -->\n" + badge_img("fuzzy-code-match", "1.294%", "fuzzy match") + " "
                           + badge_img("exact", "0.013%", "exact match") + " "
-                          + badge_img("layout", "91.940%", "layout match")
+                          + badge_img("executable", "91.940%", "whole exe match")
                           + "<!-- /matching-badge --> " + build_badge, updated)
             self.assertNotIn("img.shields.io/badge/", updated)
             names = sorted(path.name for path in (Path(temp) / "docs/badges").iterdir())
-            self.assertEqual(names, ["exact.svg", "fuzzy-code-match.svg", "layout.svg"])
+            self.assertEqual(names, ["exact.svg", "executable.svg", "fuzzy-code-match.svg"])
             # The details are folded; their numbers are cut off after two decimals, never rounded up.
             self.assertIn("<!-- mapping-badge -->\n<details>\n<summary>What the numbers mean, and more detail"
                           "</summary>\n\n**The badges**\n\n- *Fuzzy match*: ", updated)
             self.assertIn("\n- *Exact match*: the share of all code, by size, in byte-identical functions. One "
                           "differing instruction makes a whole function not exact.\n"
-                          "- *Layout match*: the share of all functions, by count, that are followed by the same "
-                          "function, at the same distance, as in the original. At 100% all code stands where the "
-                          "original has it.\n\n"
+                          "- *Whole exe match*: the share of the whole executable file that is the same as the original, "
+                          "byte for byte at the same place. An address inside the code counts as different until the code "
+                          "or data it points to stands where the original has it. Only the time of the build is left "
+                          "out.\n\n"
                           "**Identified in the executable**\n\n- Code: **24.99%**\n"
                           "- Data in the file: **25.00%**\n- Zero-filled storage: **75.00%**\n\n"
                           "How each number is counted, and every byte not yet covered: "
@@ -141,7 +156,7 @@ class ProgressTests(unittest.TestCase):
                 with self.subTest(value=value):
                     match.update_badge({"fuzzy_coverage_percent": value, "matching_percent": value,
                                         "mapping_code_percent": value, "mapping_file_backed_data_percent": value,
-                                        "mapping_zero_fill_data_percent": value, "layout_match_percent": value})
+                                        "mapping_zero_fill_data_percent": value, "executable_match_percent": value})
                     color = badges.color(value)
                     for svg in (Path(temp) / "docs/badges").glob("*.svg"):
                         self.assertIn(f'fill="#{color}"', svg.read_text())
