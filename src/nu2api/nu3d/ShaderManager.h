@@ -156,16 +156,16 @@ struct PC_SHADER_MATERIAL_FILTER {
     i32 layer_count;
     i32 parameter;
 
-    PC_SHADER_MATERIAL_FILTER() {
-    }
-
     bool IsVariant() const;
 
     i32 GetLayerCount() const;
 
     PC_SHADER_MATERIAL_FILTER(const NUSHADERMTLDESC *descriptor, i32 flags, i32 parameter);
 
-    PC_SHADER_MATERIAL_FILTER(const NUSHADERMTLDESC *desc, const NUMTL *material, i32 flags, i32 variant);
+    PC_SHADER_MATERIAL_FILTER(const NUSHADERMTLDESC *desc, const NUMTL *material, i32 flags, i32 variant) {
+        Initialize(desc, material, flags, variant);
+    }
+
     void Initialize(const NUSHADERMTLDESC *, const NUMTL *, i32, i32);
     bool UnfilteredHasLayer(i32) const;
     bool HasDiffuse(i32) const;
@@ -324,7 +324,6 @@ struct IDirect3DPixelShader9 {
 #ifdef __cplusplus
 extern "C" {
 #endif
-    void NuShaderObjectKeyGenerate3(u32 *, const struct PC_SHADER_MATERIAL_FILTER *, i32);
     void NuShaderObjectKeyGenerate4(u32 *, struct PC_SHADER_LAYER_WORD);
 #ifdef __cplusplus
 }
@@ -353,6 +352,7 @@ class NuShaderObject { // size 0x4d8
     void ShaderUnInit();
     bool HasMarker() const;
     void BindShaders();
+    void UnbindShaders();
     void IncRefCount();
     void DecRefCount();
     i32 GetRefCount() const;
@@ -381,7 +381,7 @@ template <class T> class ShaderManagerTemplate {
     void BindShader(T *slot);
     static void SetShininessFactor(f32 shininess);
     static f32 GetShininessFactor();
-    T *FindShader(const u32 *key);
+    T *FindShader(const struct ShaderObjectKey &key);
     void LoadCompiledShaders(char *, VARIPTR *, VARIPTR);
 };
 

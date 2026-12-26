@@ -78,9 +78,6 @@ inline void V2SessionManager::SendInvitation(char *name) {
 inline void V2SessionManager::ViewInvitations() {
 }
 
-extern "C" void V2SessionManagerNuError() {
-}
-
 void V2SessionManager::SetHostGameData(const i32 *data, i32 count) {
     i32 i;
     if (count >= 8) {

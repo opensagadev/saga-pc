@@ -58,6 +58,13 @@ static f32 UtilitiesFabs(f32 value);
 extern "C" void fun_0054f960() {
 }
 
+/* Empty on PC: its print is compiled out. */
+extern "C" void NuTexAnimScriptMissing(char *path, ...) {
+    i32 length;
+    i32 *out = &length;
+    *out = 0;
+}
+
 static __inline f32 UtilitiesFabs(f32 value) {
     u32 bits = *(u32 *)&value & 0x7fffffff;
     return *(f32 *)&bits;

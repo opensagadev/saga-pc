@@ -75,6 +75,7 @@ SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 i32 PARTPAGE_GENERAL = -1;
+char **PDebNameList = NULL;
 static i32 PartVectorSpreadDegrees = 30;
 
 void InitPartTable(char **names) {
@@ -139,6 +140,20 @@ i32 FindPartDebris(PARTDEBRISSYS *system, char *name) {
         }
     }
     return -1;
+}
+
+void LoadPartFile(WORLDINFO *world) {
+    char path[256];
+    world->page_part = -1;
+    edpartSetParticlePage(world->page_pp);
+    if ((world->current_level->flags & (LEVEL_INTRO | LEVEL_MIDTRO | LEVEL_OUTRO)) == 0) {
+        sprintf(path, "%s.par", world->config_file);
+        if (NuFileExists(path) > 0) {
+            world->page_part = edpartLoadPage(path, 1, world->current_gscn);
+        }
+        world->part_debris_sys =
+            InitPartDebris(&world->giz_buffer, &world->buffer_end, 64, part_debris_count, PDebNameList, world->page_part);
+    }
 }
 
 void Parts_Start(WORLDINFO *world) {
@@ -358,8 +373,3 @@ PART *Part_FindFromHSpecial(nuhspecial_s *special) {
 }
 
 /* The SDK NuFabs; this unit keeps its own out-of-line copy. */
-extern "C" void fun_0064fd90(void) {
-}
-
-extern "C" void fun_0064fda0(void) {
-}

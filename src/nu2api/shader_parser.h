@@ -1,5 +1,6 @@
 #pragma once
 
+#include "gamelib/util/CRC16.h"
 #include "nu2api/nucore/common.h"
 
 struct ShaderConditionNode;
@@ -68,6 +69,12 @@ struct ShaderParserEmit : ShaderParserNode { // size 0xc
 };
 
 class ShaderCompilerParser;
+extern char ShaderLexicalClasses[256];
+
+inline bool ShaderLexicalReader::IsDigitChar(char c) {
+    return (ShaderLexicalClasses[(u8)c] & SHADER_CHAR_DIGIT) != 0;
+}
+
 #ifdef SAGA_SHADER_PARSER_TYPES
 #include <vector>
 

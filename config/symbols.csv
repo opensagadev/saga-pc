@@ -2915,10 +2915,8 @@ address,symbol,size,ctype
 0x4ef720,_NuMemBufAlloc,65,
 0x4ef770,_NuMemFreeBuffer,24,
 0x004ef790,_NuFileError,1,void __cdecl (void)
-0x004ef790,_NuRDPIVariableError,1,void __cdecl (char *)
 0x4ef7a0,_fun_004ef7a0,1,
 0x004ef7b0,_NuFileRetry,1,void __cdecl (void)
-0x004ef7b0,_NuDatFileMissing,1,void __cdecl (char *)
 0x4ef7c0,_fun_004ef7c0,1,
 0x4ef7d0,_NuAllocManagerSetUsed,21,"void __cdecl(NUALLOC_MANAGER_BLOCK *,i32)"
 0x4ef7f0,_NuAllocManagerIsUsed,6,
@@ -6207,7 +6205,6 @@ address,symbol,size,ctype
 0x5912e0,_GizBuildIts_LateUpdate,3683,"void __cdecl(void *,void *,f32)"
 0x592150,_GizBuildIts_RegisterGizmo,298,ADDGIZMOTYPE * __cdecl(i32)
 0x592280,_BuildIt_MoveCode,825,
-0x5925c0,_Customiser_Dump,1,void __cdecl(void)
 0x5925c0,_CustomiserLoadTrace,1,void __cdecl (char *)
 0x5925d0,legoapi/customiser.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x5925f0,?Customiser_ResourceAvailable@@YAHPAUcustomiser_config_s@@HH@Z,101,
@@ -15511,15 +15508,15 @@ address,symbol,size,ctype
 0x741140,nu2api/nushadermanager_gen.cpp:?NuShaderObjectBaseGetRefCount@@YAHPBVNuShaderObject@@@Z,4,
 0x741150,nu2api/nushadermanager_gen.cpp:?NuShaderObjectBaseGetKeyAddress@@YAPAIPAVNuShaderObject@@@Z,4,
 0x741160,nu2api/nushadermanager_gen.cpp:?PCShaderObjectHasMarkerHLSLPc@@YA_NPBVNuShaderObject@@@Z,8,
-0x741170,_fun_00741170,1,
-0x741180,_fun_00741180,1,
+0x741170,nu2api/nushadermanager_gen.cpp:?PCShaderObjectBeginHLSLPc@@YAXPAVNuShaderObject@@@Z,1,
+0x741180,nu2api/nushadermanager_gen.cpp:?PCShaderObjectEndHLSLPc@@YAXPAVNuShaderObject@@@Z,1,
 0x741190,nu2api/nushadermanager_gen.cpp:?PCShaderObjectIncRefCountHLSLPc@@YAXPAVNuShaderObject@@@Z,5,
 0x7411a0,nu2api/nushadermanager_gen.cpp:?PCShaderObjectDecRefCountHLSLPc@@YAXPAVNuShaderObject@@@Z,5,
 0x7411b0,nu2api/nushadermanager_gen.cpp:?PCShaderObjectGetRefCountHLSLPc@@YAHPBVNuShaderObject@@@Z,4,
 0x7411c0,nu2api/nushadermanager_gen.cpp:?PCShaderObjectGetKeyAddressHLSLPc@@YAPAIPAVNuShaderObject@@@Z,4,
 0x7411d0,nu2api/nushadermanager_gen.cpp:?NuShaderObjectHasMarker@@YA_NPBVNuShaderObject@@@Z,8,
 0x7411e0,?NuShaderObjectBindShaders@@YAXPAVNuShaderObject@@@Z,28,
-0x741200,_fun_00741200,1,
+0x741200,nu2api/nushadermanager_gen.cpp:?NuShaderObjectUnbindShaders@@YAXPAVNuShaderObject@@@Z,1,
 0x741210,nu2api/nushadermanager_gen.cpp:?NuShaderObjectIncRefCount@@YAXPAVNuShaderObject@@@Z,5,
 0x741220,nu2api/nushadermanager_gen.cpp:?NuShaderObjectDecRefCount@@YAXPAVNuShaderObject@@@Z,5,
 0x741230,nu2api/nushadermanager_gen.cpp:?NuShaderObjectGetKeyAddress@@YAPAIPAVNuShaderObject@@@Z,4,
@@ -15527,7 +15524,7 @@ address,symbol,size,ctype
 0x741250,?ShaderUnInit@NuShaderObject@@QAEXXZ,8,
 0x741260,?HasMarker@NuShaderObject@@QBE_NXZ,8,
 0x741270,?BindShaders@NuShaderObject@@QAEXXZ,32,
-0x741290,_fun_00741290,1,
+0x741290,?UnbindShaders@NuShaderObject@@QAEXXZ,1,
 0x7412a0,?IncRefCount@NuShaderObject@@QAEXXZ,5,
 0x7412b0,?DecRefCount@NuShaderObject@@QAEXXZ,5,
 0x7412c0,?GetRefCount@NuShaderObject@@QBEHXZ,4,
@@ -15549,7 +15546,7 @@ address,symbol,size,ctype
 0x007414d0,?BindShader@?$ShaderManagerTemplate@VNuShaderObject@@@@QAEXPAVNuShaderObject@@@Z,54,
 0x00741510,?SetShininessFactor@?$ShaderManagerTemplate@VNuShaderObject@@@@SAXM@Z,11,
 0x00741520,?GetShininessFactor@?$ShaderManagerTemplate@VNuShaderObject@@@@SAMXZ,7,
-0x00741530,?FindShader@?$ShaderManagerTemplate@VNuShaderObject@@@@QAEPAVNuShaderObject@@PBI@Z,56,
+0x00741530,?FindShader@?$ShaderManagerTemplate@VNuShaderObject@@@@QAEPAVNuShaderObject@@ABUShaderObjectKey@@@Z,56,
 0x741570,?AllocateSlot@?$ShaderManagerTemplate@VNuShaderObject@@@@QAEPAVNuShaderObject@@PAH@Z,128,PC_SHADER_OBJECT_FULL_VIEW* __thiscall ShaderManagerTemplate<NuShaderObject>::AllocateSlot(i32*)
 0x7415f0,nu2api/nushadermanager_gen.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x00741610,_NuShaderManagerDestroy,50,

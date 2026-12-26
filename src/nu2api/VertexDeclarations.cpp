@@ -6,6 +6,10 @@
 #include "nu2api/nuwin32/d3dCore.h"
 #include "nu2api/nucore/nuvuvec.h"
 
+extern "C" i32 NuShaderManagerGenGetHardwareVertexProcessing(void) {
+    return PCDeviceHardwareVertexProcessingPC;
+}
+
 static void PCVertexElementFill(PC_VERTEX_ELEMENT *element, u16 stream, u16 offset, u8 type, u8 method, u8 usage, u8 usage_index) {
     element->stream = stream;
     element->offset = offset;

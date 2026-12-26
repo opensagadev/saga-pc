@@ -21,6 +21,21 @@
 template <> ShaderManagerTemplate<NuShaderObject>::ShaderManagerTemplate();
 template <> ShaderManagerTemplate<NuShaderObject>::~ShaderManagerTemplate();
 
+inline NuShaderObject::NuShaderObject() {
+    PCShaderObjectCreateHLSLPc(this);
+}
+
+inline NuShaderObject::~NuShaderObject() {
+    PCShaderObjectDestroyHLSLPc(this);
+}
+
+inline i32 NuShaderObject::GetMarker() {
+    return NuShaderObjectGetMarker(this);
+}
+
+extern "C" void ShaderManagerHLSLNuError(void) {
+}
+
 SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
@@ -58,35 +73,6 @@ ShaderManagerHLSL::ShaderManagerHLSL(VirtualStackAllocator &allocator) : vertex_
     compiler->dictionary.AddRegisterBlock("skinMatrix", 8);
     compiler->dictionary.AddRegisterBlock("blendShapes", 8);
     compiler->SetForceMode(PcIntelShaderFallback != 0);
-}
-
-inline NuShaderObject::NuShaderObject() {
-    PCShaderObjectCreateHLSLPc(this);
-}
-
-inline NuShaderObject::~NuShaderObject() {
-    PCShaderObjectDestroyHLSLPc(this);
-}
-
-inline i32 NuShaderObject::GetMarker() {
-    return NuShaderObjectGetMarker(this);
-}
-
-CRC16::CRC16() {
-    for (i32 i = 0; i < 256; ++i) {
-        i32 value = 0;
-        u32 input = i << 8;
-        for (i32 bit = 0; bit < 8; ++bit) {
-            if ((value ^ input) & 0x8000) {
-                value = (value << 1) ^ 0x1021;
-            } else {
-                value <<= 1;
-            }
-            input <<= 1;
-            value &= 0xffff;
-        }
-        CRC16TablePC[i] = value;
-    }
 }
 
 void ShaderManagerHLSL::SetUniformValues(i32 semantic, const f32 *values) {

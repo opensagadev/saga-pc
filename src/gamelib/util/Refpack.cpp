@@ -4,6 +4,9 @@
 #include "legoapi/items/collect/bolts.h"
 #include "nu2api/nucore/nuvuvec.h"
 
+extern "C" void V2SessionManagerNuError() {
+}
+
 SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 

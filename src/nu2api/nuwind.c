@@ -11,18 +11,6 @@ i32 NuWindMaxMatsPC = 0;
 i32 NuWindMaxGroupsPC = 0;
 PC_NUWINDGROUP *NuWindGroup = 0;
 
-void NuWindSetup(VARIPTR *buffer, VARIPTR end, i32 matrix_count, i32 group_count) {
-    NuWindMaxMatsPC = matrix_count;
-    NuWindMaxGroupsPC = group_count;
-    buffer->addr = (buffer->addr + 15) & ~15u;
-    NuWindGroup = buffer->void_ptr;
-    buffer->addr += group_count * sizeof(PC_NUWINDGROUP);
-}
-
-i32 fun_00546fc0(void) {
-    return 0;
-}
-
 i32 NuWindWave = 0;
 i32 NuWindDir = 0;
 i32 NuWindDir2 = 0;
@@ -350,4 +338,16 @@ void NuWindDraw(void) {
             }
         }
     }
+}
+
+void NuWindSetup(VARIPTR *buffer, VARIPTR end, i32 matrix_count, i32 group_count) {
+    NuWindMaxMatsPC = matrix_count;
+    NuWindMaxGroupsPC = group_count;
+    buffer->addr = (buffer->addr + 15) & ~15u;
+    NuWindGroup = buffer->void_ptr;
+    buffer->addr += group_count * sizeof(PC_NUWINDGROUP);
+}
+
+i32 fun_00546fc0(void) {
+    return 0;
 }

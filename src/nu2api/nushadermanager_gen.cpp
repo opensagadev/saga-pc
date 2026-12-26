@@ -32,25 +32,13 @@ extern "C" {
     static ShaderManagerHLSL *PCShaderSlots = 0;
 }
 
-extern "C" i32 NuShaderManagerGenGetHardwareVertexProcessing(void) {
-    return PCDeviceHardwareVertexProcessingPC;
-}
-
-inline void NuShaderObject::BindShaders() {
-    NuShaderObjectBindShaders(this);
-}
-
-inline void NuShaderObject::DecRefCount() {
-    NuShaderObjectDecRefCount(this);
-}
-
 extern "C" void NuShaderManagerInit(VARIPTR *arena, VARIPTR arena_end) {
     VirtualStackAllocator allocator;
     allocator.setExternalMemoryPool(arena->void_ptr, arena_end.addr - arena->addr);
     void *memory = allocator.cursor;
     allocator.cursor += sizeof(ShaderManagerHLSL);
     PCShaderSlots = new (memory) ShaderManagerHLSL(allocator);
-    arena->addr += allocator.cursor - allocator.base;
+    arena->addr += allocator.GetUsed2();
 }
 
 extern "C" void NuShaderManagerBuildPrecompiledShader(PC_SHADER_LAYER_WORD layers, const char *vertex_text, i32 vertex_length,
@@ -94,9 +82,6 @@ extern "C" NuShaderObject *NuShaderManagerRetrieveShaderVariant(const NUSHADERMT
     return PCShaderSlots->Retrieve(desc, material, variant, 0, false);
 }
 
-SAGA_DEFINE_VUVEC_SET()
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 template <> void ShaderManagerTemplate<NuShaderObject>::LoadCompiledShaders(char *, VARIPTR *, VARIPTR) {
 }
 
@@ -133,6 +118,9 @@ template <> void ShaderManagerTemplate<NuShaderObject>::BindShader(NuShaderObjec
     if (bound_slot == slot) {
         return;
     }
+    if (bound_slot != NULL) {
+        bound_slot->UnbindShaders();
+    }
     bound_slot = slot;
     if (slot != NULL) {
         slot->BindShaders();
@@ -151,14 +139,17 @@ template <> f32 ShaderManagerTemplate<NuShaderObject>::GetShininessFactor() {
     return PCShaderShininessFactorStorage;
 }
 
-template <> NuShaderObject *ShaderManagerTemplate<NuShaderObject>::FindShader(const u32 *key) {
+template <> NuShaderObject *ShaderManagerTemplate<NuShaderObject>::FindShader(const ShaderObjectKey &key) {
     for (i32 i = 0; i < 400; ++i) {
-        if (*key == *slots[i].GetKeyAddress()) {
+        if (key == *reinterpret_cast<const ShaderObjectKey *>(slots[i].GetKeyAddress())) {
             return &slots[i];
         }
     }
     return NULL;
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" void NuShaderManagerDestroy(void) {
     PCShaderSlots->DestroyShaders();
@@ -214,24 +205,15 @@ extern "C" f32 NuShaderManagerGetShininessFactor(void) {
 template <>
 NuShaderObject *ShaderManagerTemplate<NuShaderObject>::Retrieve(const NUSHADERMTLDESC *desc, const NUMTL *material, i32 variant, i32 flags,
                                                                 bool pixel_stage) {
-    PC_SHADER_MATERIAL_FILTER filter;
-    u32 key;
-    NuShaderObject *shader;
-    i32 index;
     AdaptDescriptor(desc, material);
-    filter.Initialize(desc, material, variant, flags);
-    key = 0;
-    NuShaderObjectKeyGenerate3(&key, &filter, pixel_stage != 0);
-    for (i32 i = 0; i < 400; ++i) {
-        if (key == *slots[i].GetKeyAddress()) {
-            shader = &slots[i];
-            if (shader != NULL) {
-                shader->IncRefCount();
-                return shader;
-            }
-            break;
-        }
+    PC_SHADER_MATERIAL_FILTER filter(desc, material, variant, flags);
+    ShaderObjectKey key(filter, pixel_stage);
+    NuShaderObject *shader = FindShader(key);
+    if (shader != NULL) {
+        shader->IncRefCount();
+        return shader;
     }
+    i32 index;
     shader = AllocateSlot(&index);
     if (CreateShader(&filter, pixel_stage, shader, index)) {
         shader->IncRefCount();

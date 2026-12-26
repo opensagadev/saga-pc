@@ -38,6 +38,13 @@
 #include <stdio.h>
 #include "nu2api/nucore/nuvuvec.h"
 
+/* Empty on PC: its print is compiled out. */
+void CustomiserLoadTrace(...) {
+    i32 length;
+    i32 *out = &length;
+    *out = 0;
+}
+
 SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
@@ -681,7 +688,7 @@ CUSTOMISER_CONFIG *Customiser_Configure(char *filename, VARIPTR *buffer, VARIPTR
         return NULL;
     }
     if (Game_Customiser != NULL) {
-        Customiser_Dump();
+        CustomiserLoadTrace();
         return NULL;
     }
     parser = NuFParCreate(filename);

@@ -115,21 +115,6 @@
    "unit": "src/nu2api/nu3d_pc_includes.cpp",
    "symbol": "_PcGeometryBasisTrace",
    "kind": "function"
-  },
-  {
-   "unit": "src/nu2api/nushadermanager_gen.cpp",
-   "symbol": "??0PC_SHADER_MATERIAL_FILTER@@QAE@XZ",
-   "kind": "function"
-  },
-  {
-   "unit": "src/nu2api/ShaderObjectKey_pc.cpp",
-   "symbol": "??0PC_SHADER_MATERIAL_FILTER@@QAE@XZ",
-   "kind": "function"
-  },
-  {
-   "unit": "src/nu2api/shader_compiler.cpp",
-   "symbol": "??0PC_SHADER_MATERIAL_FILTER@@QAE@XZ",
-   "kind": "function"
   }
  ]
 }

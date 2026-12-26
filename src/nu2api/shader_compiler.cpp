@@ -22,9 +22,6 @@ inline u8 PC_SHADER_MATERIAL_FILTER::HasSpecular() const {
     return variant != 0 ? 0 : descriptor->specular_map_tid > parameter;
 }
 
-extern "C" void ShaderManagerHLSLNuError(void) {
-}
-
 inline void ShaderCompilerBufferAllocator::SetLength(i32 new_length) {
     if (capacity < new_length) {
         Resize(new_length);
@@ -744,8 +741,7 @@ i32 ShaderCompilerBase::CompileEffect(const char *source, i32 length, void *outp
 }
 
 void ShaderCompilerHLSLPc::Prepare(const NUSHADERMTLDESC *descriptor, ShaderCompilerDictionary *dictionary) {
-    PC_SHADER_MATERIAL_FILTER filter;
-    filter.Initialize(descriptor, NULL, 0, 0);
+    PC_SHADER_MATERIAL_FILTER filter(descriptor, NULL, 0, 0);
     Configure(&filter, dictionary);
 }
 

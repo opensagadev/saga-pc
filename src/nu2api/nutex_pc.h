@@ -8,7 +8,6 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-    void NuWaterClear(void);
     i32 NuTexPixelBits(i32 type);
     i32 NuTexImageSize(i32 type, i32 width, i32 height);
     i32 NuTexImageSizeMips(i32 type, i32 width, i32 height, i32 mips);

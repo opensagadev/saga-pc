@@ -327,6 +327,7 @@ nu2api/nu3d/nuwater.h
 nu2api/nu3d/shaderSemantics.h
 nu2api/nu3d_pc_includes.h
 nu2api/nualloc.h
+nu2api/nualloc_record.h
 nu2api/nuanimation_gen.h
 nu2api/nubridge.h
 nu2api/nucamera_dlist.h

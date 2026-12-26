@@ -132,6 +132,19 @@ static void SockParTurnOff(NUFPAR *parser, void *context);
 static void SockParYLimits(NUFPAR *parser, void *context);
 static void SockTerrainCamInActive(NUFPAR *parser, void *context);
 
+/* Both are empty on PC: their print is compiled out. */
+void SockSysMissingSockEndDiagnostic(char *file_name, ...) {
+    i32 length;
+    i32 *out = &length;
+    *out = 0;
+}
+
+void SockSysMissingCameraDiagnostic(char *name, ...) {
+    i32 length;
+    i32 *out = &length;
+    *out = 0;
+}
+
 /* The SDK's inline NuFabs (nufloat.h): a masked copy of the float bits. */
 static f32 SockFabs(f32 f) {
     f32 rv;

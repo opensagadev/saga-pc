@@ -15,65 +15,7 @@
 #include "nu2api/numath/nuvec4.h"
 #include <stdio.h>
 
-/* NuFabs: copies the value with the sign bit cleared into a new float. */
-static __inline f32 NuBridgeFabs(f32 value) {
-    u32 bits = *(u32 *)&value & 0x7fffffff;
-    f32 result = *(f32 *)&bits;
-    return result;
-}
-
-/* Builds a scaled frame for each rope segment; the PC build has the draw calls compiled out. */
-void NuBridgeDrawRopeSegment(NUMTL *material, NUVEC *points, i32 count, i32 colour) {
-    i32 i;
-    NUVEC *next;
-    NUVEC side;
-    NUVEC up;
-    NUVEC edge;
-    NUVEC corner;
-    NUVEC direction;
-
-    next = points + 1;
-    for (i = 0; i < count; ++i, ++points, ++next) {
-        if (i == count - 1) {
-            continue;
-        }
-        direction.x = next->x - points->x;
-        direction.y = next->y - points->y;
-        direction.z = next->z - points->z;
-        NuVecNorm(&direction, &direction);
-        if (direction.x != direction.z) {
-            side.x = -direction.z;
-            side.y = direction.y;
-            side.z = direction.x;
-        } else {
-            side.x = -direction.y;
-            side.y = direction.x;
-            side.z = direction.z;
-        }
-        NuVecCross(&up, &direction, &side);
-        NuVecNorm(&up, &up);
-        edge.x = side.x + (up.x - side.x) * 0.5f;
-        edge.y = side.y + (up.y - side.y) * 0.5f;
-        edge.z = side.z + (up.z - side.z) * 0.5f;
-        NuVecNorm(&edge, &edge);
-        corner.x = up.x + (-side.x - up.x) * 0.5f;
-        corner.y = up.y + (-side.y - up.y) * 0.5f;
-        corner.z = up.z + (-side.z - up.z) * 0.5f;
-        NuVecNorm(&corner, &corner);
-        side.x *= 0.08f;
-        side.y *= 0.08f;
-        side.z *= 0.08f;
-        up.x *= 0.08f;
-        up.y *= 0.08f;
-        up.z *= 0.08f;
-        edge.x *= 0.08f;
-        edge.y *= 0.08f;
-        edge.z *= 0.08f;
-        corner.x *= 0.08f;
-        corner.y *= 0.08f;
-        corner.z *= 0.08f;
-    }
-}
+void NuBridgeDrawRopeSegment(NUMTL *material, NUVEC *points, i32 count, i32 colour);
 
 void NuBrdigeDrawRope(NUMTL *material, NUVEC *first, NUVEC *second, i32 count, i32 *boundaries, i32 colour) {
     i32 i;
@@ -162,7 +104,155 @@ void NuBridgeDraw(NUMTL *material) {
     }
 }
 
-void fun_00545530(void) {
+void fun_00543ed0(void) {
+}
+
+void NubridgeNuError(void) {
+}
+
+/* NuFabs: copies the value with the sign bit cleared into a new float. */
+static __inline f32 NuBridgeFabs(f32 value) {
+    u32 bits = *(u32 *)&value & 0x7fffffff;
+    f32 result = *(f32 *)&bits;
+    return result;
+}
+
+i32 NuBridgeAlloc(void) {
+    i32 index;
+    NUBRIDGE *bridge = Bridges;
+    for (index = 0; index < 8; ++index, ++bridge) {
+        if (!bridge->active) {
+            return index;
+        }
+    }
+    return -1;
+}
+
+void NuBridgeInit(void) {
+    void *saved_terrain = TerrainGetCur();
+    NUBRIDGE *bridge = Bridges;
+    i32 i;
+    i32 j;
+    for (i = 0; i < 8; ++i, ++bridge) {
+        if (bridge->active) {
+            TerrainSetCur(bridge->terrain);
+            for (j = 0; j < bridge->platform_count; ++j) {
+                if (NuSpecialExistsFn(&bridge->special)) {
+                    DeletePlatinst(bridge->platforms[j]);
+                }
+            }
+            bridge->active = 0;
+        }
+    }
+    TerrainSetCur(saved_terrain);
+}
+
+void NuBridgeRemove(i32 index) {
+    void *saved_terrain;
+    NUBRIDGE *bridge;
+    i32 j;
+    if ((u32)index > 7) {
+        return;
+    }
+    saved_terrain = TerrainGetCur();
+    bridge = &Bridges[index];
+    if (bridge->active) {
+        TerrainSetCur(bridge->terrain);
+        for (j = 0; j < bridge->platform_count; ++j) {
+            if (NuSpecialExistsFn(&bridge->special)) {
+                DeletePlatinst(bridge->platforms[j]);
+            }
+        }
+        bridge->active = 0;
+    }
+    TerrainSetCur(saved_terrain);
+}
+
+void NuBridgeOn(i32 enabled) {
+    NuBridgeProc = enabled;
+}
+
+i32 NuBridgeCreate(NUGSCN *scene, nuhspecial_s *first, nuhspecial_s *second, NUVEC *start, NUVEC *end, f32 width, i16 rotation,
+                   f32 spring_strength, f32 damping, f32 gravity, f32 load_multiplier, i32 count, f32 unknown_b04, f32 unknown_b08,
+                   i32 unknown_ae7, u32 colour) {
+    i32 index;
+    i32 i;
+    NUBRIDGE *bridge;
+    NUVEC delta;
+    NUVEC side;
+    f32 inverse_length;
+
+    if (count > 24) {
+        printf("to many sections/n");
+    }
+
+    NuBridgeOn(1);
+    index = NuBridgeAlloc();
+    if (index != -1) {
+        bridge = &Bridges[index];
+        bridge->special = *first;
+        bridge->second_special = *second;
+        bridge->scene = scene;
+        bridge->active = 1;
+        bridge->idle_frames = 0;
+        bridge->terrain = TerrainGetCur();
+        bridge->platform_count = (i8)count;
+        bridge->spring_strength = spring_strength;
+        bridge->damping = damping;
+        bridge->width = width;
+        bridge->gravity = gravity;
+        bridge->load_multiplier = load_multiplier;
+        bridge->half_width = unknown_b04;
+        bridge->height_offset = unknown_b08;
+        bridge->special_spacing = (u8)unknown_ae7;
+        bridge->colour = colour;
+
+        bridge->centre.x = (end->x + start->x) * 0.5f;
+        bridge->centre.y = (end->y + start->y) * 0.5f;
+        bridge->centre.z = (end->z + start->z) * 0.5f;
+        delta.x = end->x - start->x;
+        delta.y = end->y - start->y;
+        delta.z = end->z - start->z;
+        bridge->cull_radius_squared =
+            (delta.x * 0.5f) * (delta.x * 0.5f) + (delta.y * 0.5f) * (delta.y * 0.5f) + (delta.z * 0.5f) * (delta.z * 0.5f) + 1.0f;
+        bridge->in_range = 0;
+
+        inverse_length = 1.0f / NuFsqrt(delta.x * delta.x + delta.z * delta.z);
+        side.x = -delta.z * inverse_length;
+        side.y = 0.0f;
+        side.z = delta.x * inverse_length;
+        bridge->rotation_y = rotation;
+
+        /* The loop is intentionally not clamped to the 24-element arrays. */
+        for (i = 0; i < count; ++i) {
+            if (NuSpecialExistsFn(&bridge->special)) {
+                bridge->platforms[i] = (i16)NewPlatInst(&bridge->platform_matrices[i], NuSpecialGetInstanceix(&bridge->special));
+            } else {
+                bridge->platforms[i] = -1;
+            }
+
+            NuMtxSetIdentity(&bridge->platform_matrices[i]);
+            NuMtxPreRotateY(&bridge->platform_matrices[i], bridge->rotation_y);
+            bridge->platform_matrices[i].m30 = delta.x * i / (count - 1) + start->x;
+            bridge->platform_matrices[i].m31 = delta.y * i / (count - 1) + start->y;
+            bridge->platform_matrices[i].m32 = delta.z * i / (count - 1) + start->z;
+            bridge->edge_positions[i][0].x = delta.x * i / (count - 1) + start->x - side.x * width * 0.5f;
+            bridge->edge_positions[i][0].y = delta.y * i / (count - 1) + start->y;
+            bridge->edge_positions[i][0].z = delta.z * i / (count - 1) + start->z - side.z * width * 0.5f;
+            bridge->edge_positions[i][1].x = delta.x * i / (count - 1) + start->x + side.x * width * 0.5f;
+            bridge->edge_positions[i][1].y = delta.y * i / (count - 1) + start->y;
+            bridge->edge_positions[i][1].z = delta.z * i / (count - 1) + start->z + side.z * width * 0.5f;
+            bridge->edge_motion[i][0].x = 0.0f;
+            bridge->edge_motion[i][0].y = 0.0f;
+            bridge->edge_motion[i][0].z = 0.0f;
+            bridge->edge_motion[i][1].x = 0.0f;
+            bridge->edge_motion[i][1].y = 0.0f;
+            bridge->edge_motion[i][1].z = 0.0f;
+            bridge->contact_frames = 0;
+        }
+    }
+
+    return index;
 }
 
 void NuBridgeUpdate(NUVEC *position) {
@@ -446,146 +536,55 @@ void NuBridgeUpdate(NUVEC *position) {
     }
 }
 
-void fun_00543ed0(void) {
-}
-
-void NubridgeNuError(void) {
-}
-
-i32 NuBridgeAlloc(void) {
-    i32 index;
-    NUBRIDGE *bridge = Bridges;
-    for (index = 0; index < 8; ++index, ++bridge) {
-        if (!bridge->active) {
-            return index;
-        }
-    }
-    return -1;
-}
-
-void NuBridgeInit(void) {
-    void *saved_terrain = TerrainGetCur();
-    NUBRIDGE *bridge = Bridges;
+/* Builds a scaled frame for each rope segment; the PC build has the draw calls compiled out. */
+void NuBridgeDrawRopeSegment(NUMTL *material, NUVEC *points, i32 count, i32 colour) {
     i32 i;
-    i32 j;
-    for (i = 0; i < 8; ++i, ++bridge) {
-        if (bridge->active) {
-            TerrainSetCur(bridge->terrain);
-            for (j = 0; j < bridge->platform_count; ++j) {
-                if (NuSpecialExistsFn(&bridge->special)) {
-                    DeletePlatinst(bridge->platforms[j]);
-                }
-            }
-            bridge->active = 0;
-        }
-    }
-    TerrainSetCur(saved_terrain);
-}
-
-void NuBridgeRemove(i32 index) {
-    void *saved_terrain;
-    NUBRIDGE *bridge;
-    i32 j;
-    if ((u32)index > 7) {
-        return;
-    }
-    saved_terrain = TerrainGetCur();
-    bridge = &Bridges[index];
-    if (bridge->active) {
-        TerrainSetCur(bridge->terrain);
-        for (j = 0; j < bridge->platform_count; ++j) {
-            if (NuSpecialExistsFn(&bridge->special)) {
-                DeletePlatinst(bridge->platforms[j]);
-            }
-        }
-        bridge->active = 0;
-    }
-    TerrainSetCur(saved_terrain);
-}
-
-void NuBridgeOn(i32 enabled) {
-    NuBridgeProc = enabled;
-}
-
-i32 NuBridgeCreate(NUGSCN *scene, nuhspecial_s *first, nuhspecial_s *second, NUVEC *start, NUVEC *end, f32 width, i16 rotation,
-                   f32 spring_strength, f32 damping, f32 gravity, f32 load_multiplier, i32 count, f32 unknown_b04, f32 unknown_b08,
-                   i32 unknown_ae7, u32 colour) {
-    i32 index;
-    i32 i;
-    NUBRIDGE *bridge;
-    NUVEC delta;
+    NUVEC *next;
     NUVEC side;
-    f32 inverse_length;
+    NUVEC up;
+    NUVEC edge;
+    NUVEC corner;
+    NUVEC direction;
 
-    if (count > 24) {
-        printf("to many sections/n");
-    }
-
-    NuBridgeOn(1);
-    index = NuBridgeAlloc();
-    if (index != -1) {
-        bridge = &Bridges[index];
-        bridge->special = *first;
-        bridge->second_special = *second;
-        bridge->scene = scene;
-        bridge->active = 1;
-        bridge->idle_frames = 0;
-        bridge->terrain = TerrainGetCur();
-        bridge->platform_count = (i8)count;
-        bridge->spring_strength = spring_strength;
-        bridge->damping = damping;
-        bridge->width = width;
-        bridge->gravity = gravity;
-        bridge->load_multiplier = load_multiplier;
-        bridge->half_width = unknown_b04;
-        bridge->height_offset = unknown_b08;
-        bridge->special_spacing = (u8)unknown_ae7;
-        bridge->colour = colour;
-
-        bridge->centre.x = (end->x + start->x) * 0.5f;
-        bridge->centre.y = (end->y + start->y) * 0.5f;
-        bridge->centre.z = (end->z + start->z) * 0.5f;
-        delta.x = end->x - start->x;
-        delta.y = end->y - start->y;
-        delta.z = end->z - start->z;
-        bridge->cull_radius_squared =
-            (delta.x * 0.5f) * (delta.x * 0.5f) + (delta.y * 0.5f) * (delta.y * 0.5f) + (delta.z * 0.5f) * (delta.z * 0.5f) + 1.0f;
-        bridge->in_range = 0;
-
-        inverse_length = 1.0f / NuFsqrt(delta.x * delta.x + delta.z * delta.z);
-        side.x = -delta.z * inverse_length;
-        side.y = 0.0f;
-        side.z = delta.x * inverse_length;
-        bridge->rotation_y = rotation;
-
-        /* The loop is intentionally not clamped to the 24-element arrays. */
-        for (i = 0; i < count; ++i) {
-            if (NuSpecialExistsFn(&bridge->special)) {
-                bridge->platforms[i] = (i16)NewPlatInst(&bridge->platform_matrices[i], NuSpecialGetInstanceix(&bridge->special));
-            } else {
-                bridge->platforms[i] = -1;
-            }
-
-            NuMtxSetIdentity(&bridge->platform_matrices[i]);
-            NuMtxPreRotateY(&bridge->platform_matrices[i], bridge->rotation_y);
-            bridge->platform_matrices[i].m30 = delta.x * i / (count - 1) + start->x;
-            bridge->platform_matrices[i].m31 = delta.y * i / (count - 1) + start->y;
-            bridge->platform_matrices[i].m32 = delta.z * i / (count - 1) + start->z;
-            bridge->edge_positions[i][0].x = delta.x * i / (count - 1) + start->x - side.x * width * 0.5f;
-            bridge->edge_positions[i][0].y = delta.y * i / (count - 1) + start->y;
-            bridge->edge_positions[i][0].z = delta.z * i / (count - 1) + start->z - side.z * width * 0.5f;
-            bridge->edge_positions[i][1].x = delta.x * i / (count - 1) + start->x + side.x * width * 0.5f;
-            bridge->edge_positions[i][1].y = delta.y * i / (count - 1) + start->y;
-            bridge->edge_positions[i][1].z = delta.z * i / (count - 1) + start->z + side.z * width * 0.5f;
-            bridge->edge_motion[i][0].x = 0.0f;
-            bridge->edge_motion[i][0].y = 0.0f;
-            bridge->edge_motion[i][0].z = 0.0f;
-            bridge->edge_motion[i][1].x = 0.0f;
-            bridge->edge_motion[i][1].y = 0.0f;
-            bridge->edge_motion[i][1].z = 0.0f;
-            bridge->contact_frames = 0;
+    next = points + 1;
+    for (i = 0; i < count; ++i, ++points, ++next) {
+        if (i == count - 1) {
+            continue;
         }
+        direction.x = next->x - points->x;
+        direction.y = next->y - points->y;
+        direction.z = next->z - points->z;
+        NuVecNorm(&direction, &direction);
+        if (direction.x != direction.z) {
+            side.x = -direction.z;
+            side.y = direction.y;
+            side.z = direction.x;
+        } else {
+            side.x = -direction.y;
+            side.y = direction.x;
+            side.z = direction.z;
+        }
+        NuVecCross(&up, &direction, &side);
+        NuVecNorm(&up, &up);
+        edge.x = side.x + (up.x - side.x) * 0.5f;
+        edge.y = side.y + (up.y - side.y) * 0.5f;
+        edge.z = side.z + (up.z - side.z) * 0.5f;
+        NuVecNorm(&edge, &edge);
+        corner.x = up.x + (-side.x - up.x) * 0.5f;
+        corner.y = up.y + (-side.y - up.y) * 0.5f;
+        corner.z = up.z + (-side.z - up.z) * 0.5f;
+        NuVecNorm(&corner, &corner);
+        side.x *= 0.08f;
+        side.y *= 0.08f;
+        side.z *= 0.08f;
+        up.x *= 0.08f;
+        up.y *= 0.08f;
+        up.z *= 0.08f;
+        edge.x *= 0.08f;
+        edge.y *= 0.08f;
+        edge.z *= 0.08f;
+        corner.x *= 0.08f;
+        corner.y *= 0.08f;
+        corner.z *= 0.08f;
     }
-
-    return index;
 }

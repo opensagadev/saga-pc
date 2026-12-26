@@ -7365,8 +7365,7 @@ extern "C" void NuShaderObjectKeyGenerate3(u32 *key, const PC_SHADER_MATERIAL_FI
 /* Builds the filter view for a descriptor and generates its key. No caller. */
 extern "C" void NuShaderObjectKeyGenerate(u32 *key, const NUSHADERMTLDESC *desc, const NUMTL *material, i32 flags, i32 variant,
                                           i32 pixel_stage) {
-    PC_SHADER_MATERIAL_FILTER filter;
-    filter.Initialize(desc, material, flags, variant);
+    PC_SHADER_MATERIAL_FILTER filter(desc, material, flags, variant);
     NuShaderObjectKeyGenerate3(key, &filter, pixel_stage);
 }
 
@@ -7429,8 +7428,7 @@ i32 ShaderCompilerBase::GetDictionaryProfile() {
 }
 
 void ShaderCompilerBase::Prepare(const NUSHADERMTLDESC *descriptor, ShaderCompilerDictionary *dictionary) {
-    PC_SHADER_MATERIAL_FILTER filter;
-    filter.Initialize(descriptor, NULL, 0, 0);
+    PC_SHADER_MATERIAL_FILTER filter(descriptor, 0, 0);
     Configure(&filter, dictionary);
 }
 

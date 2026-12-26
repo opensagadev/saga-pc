@@ -30,13 +30,6 @@ extern "C" {
     HRESULT PCDeviceLastResult = 0;
 }
 
-void PC_DEVICE_BACKEND::PostEffectBarrier() {
-}
-
-PC_DEVICE_BACKEND::~PC_DEVICE_BACKEND() {
-    Shutdown();
-}
-
 SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 

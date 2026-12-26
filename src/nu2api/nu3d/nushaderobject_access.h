@@ -41,6 +41,13 @@ static i32 PCShaderObjectGetMarkerHLSLPc(const NuShaderObject *shader) {
     return NuShaderObjectBaseGetMarker(shader);
 }
 
+/* Empty on PC, like the layers above them: nothing is needed to begin with a shader or to leave it. */
+static void PCShaderObjectBeginHLSLPc(NuShaderObject *shader) {
+}
+
+static void PCShaderObjectEndHLSLPc(NuShaderObject *shader) {
+}
+
 static void PCShaderObjectIncRefCountHLSLPc(NuShaderObject *shader) {
     NuShaderObjectBaseIncRefCount(shader);
 }
@@ -62,8 +69,13 @@ static bool NuShaderObjectHasMarker(const NuShaderObject *shader) {
 }
 
 static void NuShaderObjectBindShaders(NuShaderObject *shader) {
+    PCShaderObjectBeginHLSLPc(shader);
     PCDeviceSetVertexShader(shader->vertex_shader);
     PCDeviceSetPixelShader(shader->pixel_shader);
+}
+
+static void NuShaderObjectUnbindShaders(NuShaderObject *shader) {
+    PCShaderObjectEndHLSLPc(shader);
 }
 
 static void NuShaderObjectSetMaterial(NuShaderObject *shader, struct numtl_s *material) {
@@ -102,8 +114,20 @@ inline bool NuShaderObject::HasMarker() const {
     return NuShaderObjectHasMarker(this);
 }
 
+inline void NuShaderObject::BindShaders() {
+    NuShaderObjectBindShaders(this);
+}
+
+inline void NuShaderObject::UnbindShaders() {
+    NuShaderObjectUnbindShaders(this);
+}
+
 inline void NuShaderObject::IncRefCount() {
     NuShaderObjectIncRefCount(this);
+}
+
+inline void NuShaderObject::DecRefCount() {
+    NuShaderObjectDecRefCount(this);
 }
 
 inline i32 NuShaderObject::GetRefCount() const {

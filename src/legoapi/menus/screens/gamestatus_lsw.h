@@ -83,7 +83,7 @@ extern "C" {
     void DrawFadeScreenWipe(void);
     void DrawPauseScreenWipe(void);
     void DrawStillScreen(i32 clear);
-    void GameAnimMissingAnimDiagnostic(char *name);
+    void GameAnimMissingAnimDiagnostic(char *name, ...);
     void GameFog_Reset(void);
     void GizmoNameDiagnostic(char *name, ...);
     void DrawPauseFade(void);

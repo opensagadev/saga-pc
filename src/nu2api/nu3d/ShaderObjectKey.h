@@ -5,6 +5,7 @@
 #include "gamelib/util/CRC16.h"
 #include "gamelib/util/VirtualStackAllocator.h"
 #include "nu2api/nu3d/numtl.h"
+#include "nu2api/nu3d/ShaderManager.h"
 
 struct PC_SHADER_MATERIAL_FILTER;
 
@@ -12,6 +13,7 @@ struct PC_SHADER_MATERIAL_FILTER;
 extern "C" {
 #endif
     extern u32 ShaderProgramHashPC[4];
+    void NuShaderObjectKeyGenerate3(u32 *, const struct PC_SHADER_MATERIAL_FILTER *, i32);
 #ifdef __cplusplus
 }
 #endif
@@ -61,12 +63,23 @@ static bool KeysEqual(const u32 *a, const u32 *b) {
 
 /* A shader program key. */
 struct ShaderObjectKey {
-    ShaderObjectKey(const PC_SHADER_MATERIAL_FILTER &filter, bool pixel_stage);
+    ShaderObjectKey(const PC_SHADER_MATERIAL_FILTER &filter, bool pixel_stage) {
+        ClearKey(&key);
+        NuShaderObjectKeyGenerate3(&key, &filter, pixel_stage != 0);
+    }
+
     ShaderObjectKey(PC_SHADER_LAYER_WORD layers);
-    bool operator==(const ShaderObjectKey &other) const;
+
+    bool operator==(const ShaderObjectKey &other) const {
+        return KeysEqual(&key, &other.key);
+    }
 
     u32 key;
 };
+
+inline i32 VirtualStackAllocator::GetUsed2() const {
+    return cursor - base;
+}
 
 class ShaderBuilderGen { // size 0xbd0
   public:

@@ -15,6 +15,7 @@
 #include "nu2api/nu3d/nutimebar_plain.h"
 #include "nu2api/nu3d/nuwater.h"
 #include "nu2api/nualloc.h"
+#include "nu2api/nualloc_record.h"
 #include "nu2api/nucore/implode.h"
 #include "nu2api/nucore/nuapi.h"
 #include "nu2api/nucore/nucore_includes.h"
@@ -217,6 +218,18 @@ static f32 CalcRamp(f32 ramp);
 static void decode(u32 size, unsigned char *buf);
 static void ImplodeReadOffsetLengthsPrivate(i32 table_size, i32 bit_count, i32 zero_value);
 static void ImplodeReadLiteralLengthsPrivate();
+
+/* Releases every tracked record straight to the CRT. */
+void NuAllocFreeRecords(void) {
+    NUALLOC_RECORD *record = NuAllocRecordHead;
+    NUALLOC_RECORD *next;
+
+    while (record != NULL) {
+        next = record->next;
+        free(record);
+        record = next;
+    }
+}
 
 void PCByteCopy(void *destination, const void *source, u32 count) {
     u8 *dst = destination;
@@ -899,7 +912,7 @@ NUFILE NuDatFileOpen(NUDATHDR *hdr, char *filepath, i32 mode) {
                 NuFileRetry();
             }
         } else {
-            NuDatFileMissing(filepath);
+            NuFileRetry(filepath);
         }
     }
 
@@ -3066,7 +3079,7 @@ void *NuFilePakLoadKey(char *filepath, VARIPTR *buffer, VARIPTR end, i32 alignme
             break;
         default:
             // MATCH-EXCEPTION: the original passes the unknown pak type to the folded no-op diagnostic.
-            ((void (*)(i32))NuFileRetry)(header->type);
+            NuFileRetry(header->type);
             fpk_err = 4;
             return NULL;
     }
@@ -7187,11 +7200,11 @@ i32 NuPPLoadBuffer(NUFILE file, void *buf, i32 buf_size) {
             NuFileRetry();
             loaded = NuFileRead(file, source, header.packed_size - 4);
             if (loaded < 0) {
-                ((void (*)(i32))NuFileRetry)(loaded);
+                NuFileRetry(loaded);
             }
         } while (loaded < 0);
         NuPPUnpack(source - 4, buf);
-        ((void (*)(u32, u32, i32))NuFileRetry)(header.packed_size, header.unpacked_size, 0);
+        NuFileRetry(header.packed_size, header.unpacked_size, 0);
         size = header.unpacked_size;
     } else {
         size = (i32)NuFileOpenSize(file);
@@ -8805,6 +8818,14 @@ i32 value1;
 {} // NOLINT(clang-diagnostic-return-type): the shipped body returns nothing
 
 void fun_004ef7a0(void) {
+}
+
+/* The file layer's retry report, whose print is compiled out too. Its callers do not rely on the registers that it
+ * keeps, which is what VC8 does for an inline function. */
+__inline void NuFileRetry(const char *format, i32 value) {
+    i32 length;
+    i32 *out = &length;
+    *out = 0;
 }
 
 void fun_004ef7c0(void) {

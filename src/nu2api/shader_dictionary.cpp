@@ -5,11 +5,33 @@
 #include "nu2api/nu3d/ShaderManager.h"
 #include "nu2api/nu3d/nushader.h"
 #include "nu2api/nucore/nustring.h"
+#include "nu2api/shader_parser.h"
 #include <stdio.h>
 #include <new>
 #include "nu2api/nucore/nuvuvec.h"
 
 static __forceinline void ShaderAddDefinition(ShaderCompilerDictionary *dictionary, const char *name, const char *value, i32 emit);
+
+extern "C" i32 ShaderBufferReserve(i32 count, ShaderCompilerBufferAllocator *buffer) {
+    i32 offset = buffer->length;
+    buffer->length = offset + count;
+    return offset;
+}
+
+void ShaderCompilerBufferAllocator::AppendChar(char value) {
+    if (length + 1 > capacity) {
+        Resize((3 * (length + 1)) / 2);
+    }
+    data[length] = value;
+    ++length;
+}
+
+char *ShaderCompilerBufferAllocator::TerminatedText() {
+    if (length > 0 && data[length - 1] != 0) {
+        AppendChar(0);
+    }
+    return data;
+}
 
 ShaderCompilerBufferAllocator &ShaderCompilerBufferAllocator::operator<<(const char *source) {
     AppendText(source);
@@ -231,6 +253,18 @@ void ShaderCompilerDictionary::AppendConditionText(ShaderConditionNode *node, ch
     if (node->right != NULL) {
         AppendConditionText(node->right, text);
     }
+}
+
+bool ShaderCompilerDictionary::IsNumericToken(const char *text) {
+    if (!lexer.IsDigitChar(*text)) {
+        return false;
+    }
+    while (*++text != 0) {
+        if (!lexer.IsDigitChar(*text)) {
+            return false;
+        }
+    }
+    return true;
 }
 
 const char *ShaderRegisterComponents(i32 first, i32 count) {

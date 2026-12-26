@@ -507,10 +507,3 @@ extern "C" void PcCaptureScreenshot(u32 width, u32 height) {
     PcFreeApiCallBuffer();
     PcApiCallBufferCount = PCDeviceBackend.CaptureScreenshot(width, height, &PcApiCallBuffer);
 }
-
-extern "C" void fun_006dff30(void) {
-}
-
-/* Empty hook that receives each runtime error report (PCNativeErrorPrint). */
-extern "C" void PCNativeErrorHook(char *text) {
-}
