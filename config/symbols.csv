@@ -7347,11 +7347,11 @@ address,symbol,size,ctype
 0x5c3140,?setParameters@NuSpeedBlurFilterGen@@QAEXPBUNU_POST_SPEED_PARAMETERS@@@Z,10,
 0x5c3150,??0NuMotionFilter@@QAE@XZ,39,native ctor fullvptr/field proof
 0x5c3180,??0NuCopyFilter@@QAE@XZ,17,native ctor fullvptr/field proof
-0x5c31a0,??1NuMotionFilter@@UAE@XZ,7,
-0x5c31b0,??1NuCopyFilter@@UAE@XZ,7,
-0x5c31c0,??1NuMotionAccumFilterGen@@UAE@XZ,7,
-0x5c31d0,??1NuSpeedBlurFilterGen@@UAE@XZ,7,
-0x5c31e0,??1NuDeferredFilterGen@@UAE@XZ,7,
+0x5c31a0,??1NuMotionAccumFilterGen@@UAE@XZ,7,
+0x5c31b0,??1NuSpeedBlurFilterGen@@UAE@XZ,7,
+0x5c31c0,??1NuDeferredFilterGen@@UAE@XZ,7,
+0x5c31d0,??1NuMotionFilter@@UAE@XZ,7,
+0x5c31e0,??1NuCopyFilter@@UAE@XZ,7,
 0x5c31f0,_NuPostEffectReset,13,void __cdecl(void)
 0x5c3200,_NuPostEffectEnd,177,
 0x5c32c0,_NuPostEffectIsInitialised,16,i32 __cdecl(u32)
@@ -15952,8 +15952,7 @@ address,symbol,size,ctype
 0x74c5e0,?ParseExpression@ShaderCompilerParser@@QAEPAUShaderConditionNode@@PAUShaderCompilerBufferAllocator@@PAH@Z,705,"ShaderConditionNode *__thiscall ShaderCompilerParser::ParseExpression(ShaderCompilerBufferAllocator *, i32 *)"
 0x74c8b0,??E?$_Vector_iterator@PAUShaderParserInclude@@V?$allocator@PAUShaderParserInclude@@@std@@@std@@QAE?AV01@H@Z,53,
 0x74c8f0,??0?$_Vector_iterator@PAUShaderParserInclude@@V?$allocator@PAUShaderParserInclude@@@std@@@std@@QAE@PAPAUShaderParserInclude@@PBU_Container_base@1@@Z,51,
-0x0074c920,?_Destroy@?$vector@PAUShaderParserInclude@@V?$allocator@PAUShaderParserInclude@@@std@@@std@@IAEXPAPAUShaderParserInclude@@0@Z,3,
-0x74c930,?ParseDebug@ShaderCompilerParser@@QAEXPAUShaderCompilerBufferAllocator@@PAH@Z,3,
+0x74c930,?_Destroy@?$vector@PAUShaderParserInclude@@V?$allocator@PAUShaderParserInclude@@@std@@@std@@IAEXPAPAUShaderParserInclude@@0@Z,3,
 0x0074c940,??H?$_Vector_iterator@PAUShaderParserInclude@@V?$allocator@PAUShaderParserInclude@@@std@@@std@@QBE?AV01@H@Z,52,
 0x0074c980,??$unchecked_copy@PAPAUShaderParserInclude@@PAPAU1@@stdext@@YAPAPAUShaderParserInclude@@PAPAU1@00@Z,50,
 0x74c9c0,??$fill@PAPAUShaderParserInclude@@PAU1@@std@@YAXPAPAUShaderParserInclude@@0ABQAU1@@Z,30,

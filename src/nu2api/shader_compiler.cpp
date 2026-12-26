@@ -715,6 +715,9 @@ i32 ShaderCompilerBase::CompileEffect(const char *source, i32 length, void *outp
     ID3DXEffectCompiler *compiler;
     i32 size;
     D3DXCreateBuffer(0x80, &effect);
+    if (0) { // An error report that is switched off: the function stands behind the ones that the unit takes from its header.
+        NuError(__FUNCTION__);
+    }
     D3DXCreateEffectCompiler(source, length, NULL, NULL, 0, &compiler, NULL);
     compiler->CompileEffect(0, &effect, NULL);
     size = effect->GetBufferSize();

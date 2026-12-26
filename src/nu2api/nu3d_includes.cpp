@@ -2980,10 +2980,6 @@ void OcclusionManager::RenderZPass() const {
 
 extern "C" i32 dat_00806b80 = 1;
 
-extern "C" void fun_005f5a00(void) {
-    dat_00974020 = 1;
-}
-
 i32 gRenderOccluders = 0;
 
 void OcclusionManager::RenderStats() const {
@@ -23654,3 +23650,12 @@ extern "C" {
 /* nudlist_material */
 
 // NuShaderProgramMakeCurrent and the per-stage sampler binds, inlined here.
+
+/* No caller. Its place in the original shows that it mentions one of the last functions of this file, in a part that the
+ * shipped build leaves out. Which function that is is a guess. */
+extern "C" void fun_005f5a00(void) {
+    if (0) {
+        NuDisplaySceneRndr(NULL);
+    }
+    dat_00974020 = 1;
+}

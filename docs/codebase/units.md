@@ -103,7 +103,9 @@ times: a function that refers to a function of the same unit (a call, also one t
 which is not written yet waits for the next walk, and within one walk the source order holds. Virtual calls
 do not count. So a unit reproduces the original's order when its functions stand in retail address order within
 each walk (`gizflow.cpp` came out completely in order this way). A reference that closes a circle of functions does not
-make anything wait. Class members follow the same rule from another place:
+make anything wait. Of two functions that refer to each other,
+the last function in the source that refers to only one of them decides which is written first: `AIFormationFollow` stands behind
+`AIMoveInstruction` this way. Class members follow the same rule from another place:
 
 - A member defined in its class stands where the class stands, and is written only when something refers to it.
   An original function among the class members that nobody calls was therefore defined outside.
@@ -140,6 +142,8 @@ function it calls, it has the code of that function written out (`NuTimeBarSlotL
 later walk although it calls nothing, it calls a helper that VC8 inlined (`NuStrIStr`). VC8 also writes such a helper on its own,
 so do not invent one: look for a function with the same code further down in the retail unit.
 `PC_POST_SHADOW_VECTOR::VectorLength` calls `NuVec::LengthSquared` this way, which also shows its base class.
+Before you look for a cause, check that the address is a function at all: the last `ret 8` of a constructor in
+`shader_parser.cpp` was once mapped as an empty function of its own.
 
 The walks give the original source order back: cut the retail order where a walk ends and the classes start over,
 then merge the pieces class by class. A function of a later walk belongs in front of a function it waits

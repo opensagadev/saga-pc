@@ -111,7 +111,7 @@ void ShaderCompilerParser::ParseDeclaration(ShaderCompilerBufferAllocator *input
                     state = SHADER_PARSE_SHOW_DEFINE_VALUE;
                 } else {
                     if (token.Equals("nu2_debug")) {
-                        ParseDebug(input, cursor);
+                        NuError(__FUNCTION__); // What it reported is unknown: the shipped build leaves the call out.
                     }
                     state = SHADER_PARSE_DONE;
                 }
@@ -900,9 +900,4 @@ inline bool ShaderCompilerParser::NextIncludeDirectory(const char *paths, i32 *c
         ++*cursor;
     }
     return true;
-}
-
-/* #pragma nu2_debug: prints the rest of the line, which the shipped build leaves out. */
-inline void ShaderCompilerParser::ParseDebug(ShaderCompilerBufferAllocator *input, i32 *cursor) {
-    NuError(__FUNCTION__);
 }
