@@ -21,10 +21,8 @@ import re
 import sys
 from pathlib import Path
 
-try:
-    from .binary import PE
-except ImportError:
-    from binary import PE
+sys.path.append(str(Path(__file__).resolve().parent / "decomp-tools"))
+from compare.binary import PE  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 

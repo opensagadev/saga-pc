@@ -233,7 +233,7 @@ def annotate(instructions, name_at, read):
 
 class Ours:
     def __init__(self):
-        from tools.binary import COFF, relocate_function
+        from compare.binary import COFF, relocate_function
         from tools.lib import DefinitionIndex, bindings_for, compiled_objects, load_symbols, object_path, project, retail
         self.records = [r for r in load_symbols() if r["address"]]
         self.by_address = {}

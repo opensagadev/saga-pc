@@ -15,10 +15,10 @@ from unittest.mock import patch
 from tools import check as check_module, match as match_module
 from tools.decomp import lintcache
 from tools.tests.fixtures import write_toolchain
-from tools.binary import COFF, PE
+from compare.binary import COFF, PE
 from tools.check import check_objects, map_errors
 from vc8.setup import tree_digest
-from tools.tests.test_binary import coff_bytes, image, object_code_labels, object_common, object_data
+from tools.tests.fixtures import coff_bytes, image, object_code_labels, object_common, object_data
 
 
 TEXT = 0x401000

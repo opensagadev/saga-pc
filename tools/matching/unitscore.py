@@ -43,7 +43,7 @@ def snapshot(units, out_path, symbols=None, out_dir=None, quiet=False):
     `out_dir` replaces build/unitscore for the objdiff scratch files, so that two
     scorings can run at the same time.
     """
-    from tools.binary import COFF, relocate_function, write_function
+    from compare.binary import COFF, relocate_function, write_function
     from tools.lib import (DefinitionIndex, bindings_for, digest, load_code_groups, load_symbols,
                            localize_unit_statics, number, object_path, prepare_code_group_objects,
                            project, retail)

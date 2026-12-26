@@ -806,7 +806,7 @@ def score(unit, symbols=None):
 def spot_lines(unit, row, idiom):
     """Source lines (of `unit`) behind the spots tagged `idiom`."""
     from tools.decomp import diffclass, idiomscan, whyline
-    from tools.binary import COFF, relocate_function
+    from compare.binary import COFF, relocate_function
     from tools.lib import bindings_for, load_symbols, project, retail
     obj, listing = whyline.compile_listing(ROOT / unit)
     va, size, symbol = int(row["address"], 16), row["target_size"], row["symbol"]

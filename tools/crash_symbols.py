@@ -4,11 +4,10 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import sys
 
-try:
-    from .binary import PE
-except ImportError:
-    from binary import PE
+sys.path.append(str(Path(__file__).resolve().parent / "decomp-tools"))
+from compare.binary import PE  # noqa: E402
 
 
 IDENTITY = rb"(?<![a-z0-9])(?:[0-9a-f]{12}|unknown)-[0-9a-f]{12}(?![a-z0-9])"

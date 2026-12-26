@@ -14,8 +14,8 @@ import unittest
 from unittest.mock import patch
 
 from tools import lib
-from tools.binary import (
-    BinaryError, COFF, _COFFAnalysis, _mapped_code_label, _relocate,
+from compare.binary import (
+    BinaryError, COFF, ObjectAnalysis, mapped_code_label, _relocate,
     relocate_data, relocate_function, validate_code_group_descriptor,
 )
 from tools.check import check_objects
@@ -124,7 +124,7 @@ class CompleteCodeGroupTests(unittest.TestCase):
         self.obj = COFF(path)
 
     def analysis(self, obj=None, groups=None, unit=UNIT):
-        return _COFFAnalysis(self.obj if obj is None else obj,
+        return ObjectAnalysis(self.obj if obj is None else obj,
                              self.groups if groups is None else groups, unit)
 
     def symbol(self, obj, name):
@@ -167,7 +167,7 @@ class CompleteCodeGroupTests(unittest.TestCase):
         self.assertEqual(len(result["code_components"]), 2)
         groups[0]["components"][1]["catch_record"] = "_r0"
         with self.assertRaisesRegex(BinaryError, "duplicate catch records"):
-            _COFFAnalysis(obj, groups, UNIT)
+            ObjectAnalysis(obj, groups, UNIT)
         data, groups, _ = synthetic_fixture(catches=2)
         obj = COFF(path)
         position = obj.sections[4]["relocation_offset"] + 10
@@ -175,7 +175,7 @@ class CompleteCodeGroupTests(unittest.TestCase):
         struct.pack_into("<I", altered, position + 4, self.symbol(obj, "_r0")["index"])
         obj.data = bytes(altered)
         with self.assertRaisesRegex(BinaryError, "cover every component"):
-            _COFFAnalysis(obj, groups, UNIT)
+            ObjectAnalysis(obj, groups, UNIT)
 
     def test_point_never_has_standalone_extent(self):
         for symbol in ("_p0", "_c0"):
@@ -200,10 +200,10 @@ class CompleteCodeGroupTests(unittest.TestCase):
 
     def test_local_label_has_only_complete_parent_owner(self):
         label = self.symbol(self.obj, "$LN0")
-        self.assertEqual(_mapped_code_label(self.analysis(), label,
+        self.assertEqual(mapped_code_label(self.analysis(), label,
                                            lib.bindings_for(self.rows)), 0x401009)
         with self.assertRaises(BinaryError):
-            _mapped_code_label(self.obj, label, lib.bindings_for(self.rows))
+            mapped_code_label(self.obj, label, lib.bindings_for(self.rows))
 
     def test_exact_owner_and_unique_descriptor_required(self):
         for unit in (None, "src/other.cpp"):

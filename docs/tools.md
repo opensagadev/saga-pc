@@ -34,8 +34,8 @@ The Makefile, CI and `make proof` call most of these.
 - `unmapped.py`: classifies every byte the symbol map does not cover ([status.md](mapping/status.md)).
 - `unitmap.py`: rewrites `config/units.csv` when run without flags; `--progress` shows compilands in their target file.
 
-Libraries: `lib.py` (configuration, symbol inventory), `binary.py` (PE and COFF reading, exact comparison),
-`candidate_only.py` and `data_members.py`.
+Libraries: `lib.py` (configuration, symbol inventory), `candidate_only.py` and `data_members.py`. Reading PE and
+COFF files, the exact comparison and the coverage counts come from `tools/decomp-tools/compare/`.
 
 ## tools/decomp-tools/: tools shared with other games
 
@@ -44,6 +44,8 @@ Change a shared tool or a compiler note there, then commit the new version here.
 
 - `whyline FUNCTION`: each spot where a function differs, with the source lines behind it. Start here.
 - `diffclass [FUNCTION ...]`: classifies why a function differs; without a name, every function that differs, with counts.
+- `fingerprint [FUNCTION ...]`: what registers and order cannot change (calls, branches, accesses, frame); groups A
+  to D. Without a name, every function that differs, with counts.
 - `idiomscan [FUNCTION ...]`: tags differing spots with the signatures of [the idiom catalogue](https://github.com/opensagadev/decomp-tools/blob/main/notes/idioms.md).
 - `c2trace registers|slots|operands FUNCTION`: the compiler's own register, stack slot and operand order decisions
   for one function of our build; needs gdb.
@@ -87,8 +89,6 @@ stated.
 - `reduced.py`: a library of `permute2.py`.
 - `idiomfix.py`: applies one idiom's rewrite to every tagged function and keeps improvements. Changes `src/`. Not for agents.
 - `callset.py`: functions that call a different set of functions than retail.
-- `fingerprint.py`: what registers and order cannot change (calls, branches, accesses, frame); groups A to D.
-  `--next` lists the largest functions that differ.
 - `refscan.py`: functions whose retail and rebuilt code read different data, constants or strings.
 - `loopform.py`: functions whose counted loops end in a different form on the two sides; needs a current link.
 - `altbuild.py`: compiles one unit with other compiler flags and compares each function.

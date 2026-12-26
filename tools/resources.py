@@ -20,11 +20,8 @@ import sys
 import zlib
 from pathlib import Path
 
-if __package__:
-    from .binary import PE, BinaryError
-else:
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-    from tools.binary import PE, BinaryError
+sys.path.append(str(Path(__file__).resolve().parent / "decomp-tools"))
+from compare.binary import PE, BinaryError  # noqa: E402
 
 ICON, GROUP_ICON, MANIFEST = 3, 14, 24
 NEUTRAL, AMERICAN = 0x400, 0x409

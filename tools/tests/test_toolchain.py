@@ -10,7 +10,7 @@ import unittest
 
 from tools import cc
 from tools.lib import ROOT, load_symbols
-from tools.binary import COFF, PE
+from compare.binary import COFF, PE
 from tools.decomp import standalone
 
 

@@ -97,7 +97,7 @@ TEXT = (0x401000, 0x751000)  # retail .text; the import table starts at its end
 
 def scan(rows, only=None):
     """[{name, symbol, size, percent, unit, missing, extra}] for differing rows whose call sets differ."""
-    from tools.binary import relocate_function
+    from compare.binary import relocate_function
     from tools.lib import DefinitionIndex, bindings_for, compiled_objects, load_symbols, project, retail
     records = load_symbols()
     bindings = bindings_for(records)
