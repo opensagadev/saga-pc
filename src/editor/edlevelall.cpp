@@ -5076,7 +5076,7 @@ i32 EdManScale::Process(EdInputContext &input, ClassObjectList &objects) {
                     scaling.SetScale(scale);
                     scaling[3].w = 1.0f;
                     position = translation;
-                    transform = scaling * transform;
+                    transform = (scaling * transform).matrix;
                     translation = position;
                     break;
                 }
@@ -5097,7 +5097,7 @@ i32 EdManScale::Process(EdInputContext &input, ClassObjectList &objects) {
                     scaling.SetScale(scale);
                     scaling[3].w = 1.0f;
                     position = translation;
-                    transform = scaling * transform;
+                    transform = (scaling * transform).matrix;
                     translation = position;
                     break;
                 }
@@ -5111,7 +5111,7 @@ i32 EdManScale::Process(EdInputContext &input, ClassObjectList &objects) {
                     scaling.SetScale(scale);
                     scaling[3].w = 1.0f;
                     position = translation;
-                    transform = scaling * transform;
+                    transform = (scaling * transform).matrix;
                     translation = position;
                     break;
                 }

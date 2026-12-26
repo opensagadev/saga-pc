@@ -5606,8 +5606,7 @@ address,symbol,size,ctype
 0x578810,_NetPlay_Pack8x4,36,
 0x578840,_NetPlay_Unpack16x2,24,
 0x578860,_NetPlay_Unpack8x4,47,
-0x578890,_LevelsConfigDiagnostic,1,void __cdecl (char *)
-0x578890,_LevelObjectsArenaDiagnostic,1,void __cdecl (i32)
+0x578890,_LevelsConfigDiagnostic,1,void __cdecl (...)
 0x5788a0,_fun_005788a0,1,
 0x5788b0,legoapi/levels.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x005788d0,_Level_RegisterGameConfigKeywords,20,"void __cdecl (NUFPCOMJMP *, NUFPCOMJMP *)"
@@ -10251,9 +10250,9 @@ address,symbol,size,ctype
 0x6343c0,??1EdControl@@UAE@XZ,7,
 0x6343d0,??_EEdControl@@UAEPAXI@Z,,COFF weak alias of ??_GEdControl@@UAEPAXI@Z; no independent body
 0x6343d0,??_GEdControl@@UAEPAXI@Z,35,native scalar-deleting dtor exactVTidentity
-0x634400,??2EdStringControl@@SAPAXI@Z,18,
+0x634400,??2EdIntControl@@SAPAXI@Z,18,
 0x634420,??1?$EdValueControl@H@@UAE@XZ,7,
-0x634430,??2EdColourControl@@SAPAXI@Z,18,
+0x634430,??2EdFloatControl@@SAPAXI@Z,18,
 0x634450,??1?$EdValueControl@M@@UAE@XZ,7,
 0x634460,??2EdVectorControl@@SAPAXI@Z,18,
 0x634480,??2EdMatrixControl@@SAPAXI@Z,18,
@@ -10265,8 +10264,8 @@ address,symbol,size,ctype
 0x634530,??0EdBitControl@@QAE@IPAUItem@EdEnumControl@@@Z,25,
 0x634550,??3EdBitControl@@SAXPAX@Z,18,
 0x634570,??1EdBitControl@@UAE@XZ,7,
-0x634580,??2EdRefRTL@@SAPAXI@Z,18,
-0x6345a0,??2EdRefFog@@SAPAXI@Z,18,
+0x634580,??2EdStringControl@@SAPAXI@Z,18,
+0x6345a0,??2EdColourControl@@SAPAXI@Z,18,
 0x6345c0,??0ClassObject@@QAE@PAUEdClass@@PAX@Z,25,
 0x6345e0,??0RTLHelper@@QAE@XZ,17,
 0x634600,??1RTLHelper@@UAE@XZ,7,
@@ -13861,7 +13860,7 @@ address,symbol,size,ctype
 0x6e4230,?RestoreSavedMode@PC_DEVICE_BACKEND@@QAEXXZ,146,
 0x6e42d0,?InitializeAdapter@PC_DEVICE_BACKEND@@QAEXXZ,476,void __thiscall PC_DEVICE_BACKEND::InitializeAdapter(void)
 0x6e44b0,?Invalidate@PC_DEVICE_STATE_CACHE@@QAEXXZ,128,void __thiscall(void)
-0x6e4530,nu2api/pc_device.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
+0x6e4530,nu2api/nuwin32/d3dCalls.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x6e4550,?GetRequestedViewport@PC_DEVICE_BACKEND@@QAEPAUPC_VIEWPORT@@XZ,7,
 0x6e4560,_PCDeviceGetHardwareVertexProcessing,6,
 0x6e4570,_PCDeviceGetDevice,6,PC_D3D9_DEVICE* __cdecl(void)
@@ -14031,7 +14030,7 @@ address,symbol,size,ctype
 0x6e6630,_CpuGetHas3dnow,30,
 0x6e6650,_CpuGetHasSse,30,
 0x6e6670,_CpuGetHasSse2,30,
-0x6e6690,nu2api/nuwin32/d3dCalls.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
+0x6e6690,nu2api/nuwin32/pcgpu.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x6e66b0,_PCGraphicsPrepareVendor,100,i32 __cdecl(void)
 0x6e6720,_PCGraphicsGetSelectedGpu,20,
 0x6e6734,??0invalid_argument@std@@QAE@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@@Z,24,
@@ -41323,12 +41322,12 @@ address,symbol,size,ctype
 0x828308,_dat_00828308,20,f32[5]
 0x82831c,_dat_0082831c,4,i32
 0x828320,_dat_00828320,8,f32[2]
-0x828330,nu2api/pc_device.cpp:_VuVec_X,16,const VuVec
-0x828340,nu2api/pc_device.cpp:_VuVec_Y,16,const VuVec
-0x828350,nu2api/pc_device.cpp:_VuVec_Z,16,const VuVec
-0x828360,nu2api/pc_device.cpp:_VuVec_Up,16,const VuVec
-0x828370,nu2api/pc_device.cpp:_VuVec_Down,16,const VuVec
-0x828380,nu2api/pc_device.cpp:_VuVec_Zero,16,const VuVec
+0x828330,nu2api/nuwin32/d3dCalls.cpp:_VuVec_X,16,const VuVec
+0x828340,nu2api/nuwin32/d3dCalls.cpp:_VuVec_Y,16,const VuVec
+0x828350,nu2api/nuwin32/d3dCalls.cpp:_VuVec_Z,16,const VuVec
+0x828360,nu2api/nuwin32/d3dCalls.cpp:_VuVec_Up,16,const VuVec
+0x828370,nu2api/nuwin32/d3dCalls.cpp:_VuVec_Down,16,const VuVec
+0x828380,nu2api/nuwin32/d3dCalls.cpp:_VuVec_Zero,16,const VuVec
 0x828390,_CpuVendorAmd,16,CPU_VENDOR_WORDS
 0x8283a0,_CpuVendorCyrix,16,CPU_VENDOR_WORDS
 0x8283b0,_CpuVendorName,16,CPU_VENDOR_WORDS
@@ -41337,12 +41336,12 @@ address,symbol,size,ctype
 0x8283e0,_PCGraphicsQueriedGpu,8,PC_GRAPHICS_QUERIED_GPU
 0x8283e8,_PCGraphicsGpuRecords,4288,PC_GRAPHICS_GPU_RECORD[268]
 0x8294a8,_PCGraphicsGpuFallback,16,PC_GRAPHICS_GPU_RECORD
-0x8294c0,nu2api/nuwin32/d3dCalls.cpp:_VuVec_X,16,const VuVec
-0x8294d0,nu2api/nuwin32/d3dCalls.cpp:_VuVec_Y,16,const VuVec
-0x8294e0,nu2api/nuwin32/d3dCalls.cpp:_VuVec_Z,16,const VuVec
-0x8294f0,nu2api/nuwin32/d3dCalls.cpp:_VuVec_Up,16,const VuVec
-0x829500,nu2api/nuwin32/d3dCalls.cpp:_VuVec_Down,16,const VuVec
-0x829510,nu2api/nuwin32/d3dCalls.cpp:_VuVec_Zero,16,const VuVec
+0x8294c0,nu2api/nuwin32/pcgpu.cpp:_VuVec_X,16,const VuVec
+0x8294d0,nu2api/nuwin32/pcgpu.cpp:_VuVec_Y,16,const VuVec
+0x8294e0,nu2api/nuwin32/pcgpu.cpp:_VuVec_Z,16,const VuVec
+0x8294f0,nu2api/nuwin32/pcgpu.cpp:_VuVec_Up,16,const VuVec
+0x829500,nu2api/nuwin32/pcgpu.cpp:_VuVec_Down,16,const VuVec
+0x829510,nu2api/nuwin32/pcgpu.cpp:_VuVec_Zero,16,const VuVec
 0x829520,libcpmt#00017:__bad_alloc_Message,4,const char *
 0x00829524,??_R0?AVinvalid_argument@std@@@8,35,
 0x00829548,??_R0?AVout_of_range@std@@@8,31,

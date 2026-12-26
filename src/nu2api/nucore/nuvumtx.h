@@ -19,7 +19,6 @@ struct __declspec(align(16)) VuMtx { // size 0x40
 
     VuMtx &Set(const NUMTX *other);
     VuMtx &operator=(const NUMTX &other);
-    VuMtx &operator=(const VuMtx &other);
     void SetTranslation(const VuVec &translation);
 
     VuVec &GetRow(i32 row);

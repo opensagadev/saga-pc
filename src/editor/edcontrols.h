@@ -58,34 +58,14 @@ class EdControl { // size 0x10
     static EdInputContext *Input;
 };
 
-/* Property control for EdType_String members: the text is edited in place
- * and the button opens a text picker on it. */
-class EdStringControl : public EdControl { // size 0x10
-  public:
-    static void *operator new(size_t size) {
-        return theMemoryManager.AllocPool(size, 1);
-    }
-
-    static void operator delete(void *memory) {
-        theMemoryManager.FreePool(memory, sizeof(EdStringControl));
-    }
-
-    EdStringControl();
-    virtual ~EdStringControl();
-    virtual void AddMenuItem(eduimenu_s *menu, EdRef *reference, void *object);
-    virtual void Refresh();
-    void GetVal(char *value, i32 capacity);
-    void SetVal(char const *value);
-    static void cbChanged(eduimenu_s *, eduiitem_s *item, u32);
-    static void cbPress(eduimenu_s *menu, eduiitem_s *item, u32);
-};
-
 /* Numeric property row clamped to [minimum, maximum]; the button drags the
  * value with the cursor or the analogue sticks. */
 /* Layout with T = f32 or i32: value_type at 0x10, format at 0x14, minimum at 0x18, maximum at 0x1c, size 0x20. */
 template <class T> class EdValueControl : public EdControl {
   public:
-    static void *operator new(size_t size);
+    static void *operator new(size_t size) {
+        return theMemoryManager.AllocPool(size, 1);
+    }
 
     static void operator delete(void *memory) {
         theMemoryManager.FreePool(memory, sizeof(EdValueControl));
@@ -119,10 +99,6 @@ template <class T> class EdValueControl : public EdControl {
     T maximum;
 };
 
-template <class T> void *EdValueControl<T>::operator new(size_t size) {
-    return theMemoryManager.AllocPool(size, 1);
-}
-
 template <class T> f32 EdValueControl<T>::GetSensitivity(eduiitem_s *item) {
     EdValueControl *control = static_cast<EdValueControl *>(item->data_ptr);
     f32 sensitivity = 0.01f;
@@ -135,6 +111,10 @@ template <class T> f32 EdValueControl<T>::GetSensitivity(eduiitem_s *item) {
 
 class EdIntControl : public EdValueControl<i32> {
   public:
+    static void *operator new(size_t size) {
+        return theMemoryManager.AllocPool(size, 1);
+    }
+
     static void operator delete(void *memory) {
         theMemoryManager.FreePool(memory, sizeof(EdIntControl));
     }
@@ -145,29 +125,12 @@ class EdIntControl : public EdValueControl<i32> {
     }
 };
 
-/* Property control for EdType_Colour3 members: "r g b" text, the property
- * button shows the colour and opens a colour picker. */
-class EdColourControl : public EdControl { // size 0x10
+class EdFloatControl : public EdValueControl<f32> {
   public:
     static void *operator new(size_t size) {
         return theMemoryManager.AllocPool(size, 1);
     }
 
-    static void operator delete(void *memory);
-
-    EdColourControl();
-    virtual ~EdColourControl();
-    virtual void AddMenuItem(eduimenu_s *menu, EdRef *reference, void *object);
-    virtual void Refresh();
-    void GetVal(NUVEC &value);
-    void SetVal(NUVEC &value);
-    static void cbButton(eduimenu_s *menu, eduiitem_s *item, u32);
-    static void cbChanged(eduimenu_s *, eduiitem_s *item, u32);
-    static void cbColourSelected(eduimenu_s *menu, eduiitem_s *item, u32 flags);
-};
-
-class EdFloatControl : public EdValueControl<f32> {
-  public:
     static void operator delete(void *memory) {
         theMemoryManager.FreePool(memory, sizeof(EdFloatControl));
     }
@@ -321,13 +284,55 @@ class EdBitControl : public EdEnumControl { // size 0x18
     u32 bit_mask; // 0x14
 };
 
-inline void EdColourControl::GetVal(NUVEC &value) {
-    reference->GetMemberData(object, EdType_Colour3, &value, 0);
-}
+/* Property control for EdType_String members: the text is edited in place
+ * and the button opens a text picker on it. */
+class EdStringControl : public EdControl { // size 0x10
+  public:
+    static void *operator new(size_t size) {
+        return theMemoryManager.AllocPool(size, 1);
+    }
 
-inline void EdColourControl::SetVal(NUVEC &value) {
-    reference->SetMemberData(object, EdType_Colour3, &value, 0, NULL);
-}
+    static void operator delete(void *memory) {
+        theMemoryManager.FreePool(memory, sizeof(EdStringControl));
+    }
+
+    EdStringControl();
+    virtual ~EdStringControl();
+    virtual void AddMenuItem(eduimenu_s *menu, EdRef *reference, void *object);
+    virtual void Refresh();
+    void GetVal(char *value, i32 capacity);
+    void SetVal(char const *value);
+    static void cbChanged(eduimenu_s *, eduiitem_s *item, u32);
+    static void cbPress(eduimenu_s *menu, eduiitem_s *item, u32);
+};
+
+/* Property control for EdType_Colour3 members: "r g b" text, the property
+ * button shows the colour and opens a colour picker. */
+class EdColourControl : public EdControl { // size 0x10
+  public:
+    static void *operator new(size_t size) {
+        return theMemoryManager.AllocPool(size, 1);
+    }
+
+    static void operator delete(void *memory);
+
+    EdColourControl();
+    virtual ~EdColourControl();
+    virtual void AddMenuItem(eduimenu_s *menu, EdRef *reference, void *object);
+    virtual void Refresh();
+
+    void GetVal(NUVEC &value) {
+        reference->GetMemberData(object, EdType_Colour3, &value, 0);
+    }
+
+    void SetVal(NUVEC &value) {
+        reference->SetMemberData(object, EdType_Colour3, &value, 0, NULL);
+    }
+
+    static void cbButton(eduimenu_s *menu, eduiitem_s *item, u32);
+    static void cbChanged(eduimenu_s *, eduiitem_s *item, u32);
+    static void cbColourSelected(eduimenu_s *menu, eduiitem_s *item, u32 flags);
+};
 
 /* Property control for a sound effect name: the button lists every sound
  * effect, and picking one plays it and stores its name. */

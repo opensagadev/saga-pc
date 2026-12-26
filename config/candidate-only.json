@@ -15,11 +15,6 @@
    "unit": "src/nu2api/nu3d_pc_includes.cpp",
    "symbol": "__bad_alloc_Message",
    "kind": "data"
-  },
-  {
-   "unit": "src/editor/edlevelall.cpp",
-   "symbol": "??4VuMtx@@QAEAAU0@ABU0@@Z",
-   "kind": "function"
   }
  ]
 }

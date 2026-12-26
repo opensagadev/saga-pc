@@ -398,7 +398,7 @@ class HeaderLayoutTests(unittest.TestCase):
                 flags = check_module.analysis_language(source)
                 self.assertIn("-DSAGA_DEBUG", flags)
                 self.assertIn("c" if source.endswith(".c") else "c++", flags)
-        for source in ("src/nu2api/pc_device.cpp", "src/crash_diagnostics_extra.cpp", "src/log.c",
+        for source in ("src/nu2api/nuwin32/d3dCalls.cpp", "src/crash_diagnostics_extra.cpp", "src/log.c",
                        "src/debug/crash_diagnostics_extra.cpp", "src/debug/stream_capture_extra.c",
                        "src/debug/log_copier_extra.c", "src/debug/sound_monitor_extra.c"):
             with self.subTest(source=source):

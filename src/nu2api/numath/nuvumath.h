@@ -412,11 +412,6 @@ inline void VuVec::Transform(VuVec *out, const struct numtx_s *matrix) const {
     NuVecMtxTransform(&out->xyz, &xyz, matrix);
 }
 
-inline VuMtx &VuMtx::operator=(const VuMtx &other) {
-    NuMtxCopyElements(&matrix, &other.matrix);
-    return *this;
-}
-
 inline void VuMtx::SetTranslation(const VuVec &translation) {
     VuMtxSetTranslation(*this, translation);
 }

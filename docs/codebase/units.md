@@ -127,6 +127,9 @@ make anything wait. Class members follow the same rule from another place:
   impossible sequence (`InsertAfter` before the constructor of the same list) means the names are swapped. The
   editor's `CSList` and `CSListLink` members gave the order of the list classes in the headers this way.
 
+- A member of a class template that another file-level function uses first, such as `operator new`, no longer stands with the
+  members that one of the template's own functions uses. `EdValueControl` showed this way that `EdIntControl` and
+  `EdFloatControl` have an `operator new` of their own.
 - The array constructor helper (`??_H`) stands where the front end first needs it, even when that is an inline constructor that
   nothing calls. `OccluderQuad` in `nuocclusion.h` stands for such a class: `pcbatman.cpp` and `Transporter.cpp` show it.
 - The helpers of a header stand where the unit includes it. `nu3d_pc_includes.cpp` was put together from several source files,
@@ -167,7 +170,9 @@ needs it, so inside a library the order follows from which unit mentions a symbo
 order there usually has a function, a global or a reference that belongs to another unit: `glutils.c` of the
 PlayStation 2 version is part of `nuwind.c` here, because nothing asks for it early enough, and `BinkGetRealtime` stood last in its import table until the file
 around it was split at its second `VuVecSet` copy. The import tables follow the same rule and are equal to the original's.
-The last three are searched behind the runtime library, so their code stands behind it. Objects without
+The stack allocator, shader library and `nurain.c` are the first of the libraries, but nothing asks for them until the others
+are in. The linker takes them on its second round, so their code and the system libraries' import stubs stand behind the
+runtime. Objects without
 code of their own in the original are linked with the program. `linkorder.py` also measures the result, the layout match
 ([status.md](../mapping/status.md#what-the-readme-numbers-measure)). `match.py` scores the least similar copy of a COMDAT that
 several objects emit, so a unit whose discarded copy differs can read as a loss although the linked code is
