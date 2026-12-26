@@ -177,7 +177,7 @@ around it was split at its second `VuVecSet` copy. The import tables follow the 
 The stack allocator, shader library and `nurain.c` are the first of the libraries, but nothing asks for them until the others
 are in. The linker takes them on its second round, so their code and the system libraries' import stubs stand behind the
 runtime. Objects without
-code of their own in the original are linked with the program. `linkorder.py` also measures the result, the layout match
+code of their own in the original are linked with the program. `linkorder.py` also measures the result, the layout match and the share of identical bytes
 ([status.md](../mapping/status.md#what-the-readme-numbers-measure)). `match.py` scores the least similar copy of a COMDAT that
 several objects emit, so a unit whose discarded copy differs can read as a loss although the linked code is
 unchanged.

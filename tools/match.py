@@ -151,7 +151,7 @@ def brief_percent(value):
 def render_badges(stats, content):
     """The README text with its badge blocks for `stats`, and {repository path: SVG text}.
 
-    The matching block is the headline badges: fuzzy, exact and layout. The mapping block is a folded
+    The matching block is the headline badges: fuzzy, exact and whole exe match. The mapping block is a folded
     section for interested readers: what these numbers mean, the function count, and what is identified.
     A sentence or a part of one is left out when the report does not carry its numbers.
     """
@@ -159,8 +159,8 @@ def render_badges(stats, content):
                  if field in stats)
     shown = [badges.percent("fuzzy-code-match", "fuzzy match", stats["fuzzy_coverage_percent"]),
              badges.percent("exact", "exact match", stats[exact])]
-    if "layout_match_percent" in stats:
-        shown.append(badges.percent("layout", "layout match", stats["layout_match_percent"]))
+    if "executable_match_percent" in stats:
+        shown.append(badges.percent("executable", "whole exe match", stats["executable_match_percent"]))
 
     libraries = " (linked libraries included)" if stats.get("library_functions") else ""
     meanings = [
@@ -168,9 +168,10 @@ def render_badges(stats, content):
         "differs counts for the part that matches.",
         f"*Exact match*: the share of all code, by size, in byte-identical functions{libraries}. One differing "
         "instruction makes a whole function not exact."]
-    if "layout_match_percent" in stats:
-        meanings.append("*Layout match*: the share of all functions, by count, that are followed by the same function, "
-                        "at the same distance, as in the original. At 100% all code stands where the original has it.")
+    if "executable_match_percent" in stats:
+        meanings.append("*Whole exe match*: the share of the whole executable file that is the same as the original, byte for "
+                        "byte at the same place. An address inside the code counts as different until the code or data it "
+                        "points to stands where the original has it. Only the time of the build is left out.")
     sections = [("The badges", meanings)]
     # The exact number is byte weighted and all or nothing per function: one differing instruction in a
     # 6 KB function costs all 6 KB. The count, of the functions we wrote only, is the finer view.
@@ -275,7 +276,7 @@ def refresh(path=None):
         if members != report["data_members"]:
             raise ValueError("Typed data members changed: run tools/match.py --update")
         result["data_member_proof"] = repository_paths(proof)
-    layout = linkorder.layout_progress(report["functions"])
+    layout = linkorder.layout_progress(report["functions"], retail(config["target"]).data)
     if any(report["progress"].get(field) != value for field, value in layout.items()):
         report["progress"].update(layout)
         write_committed(ROOT / "matching.json", report)
@@ -513,7 +514,9 @@ def main():
         result["text_coverage"] = text_coverage(functions, target, externals.values(), padding, data)
         result["progress"].update(objdiff_progress(report, functions))
         if args.update:  # needs the linked executable's map, not only the objects
-            result["progress"].update(linkorder.layout_progress(functions))
+            committed = json.loads((ROOT / "matching.json").read_text())["progress"]  # Stays without Wine.
+            result["progress"].update({k: v for k, v in committed.items() if k.startswith("executable_")})
+            result["progress"].update(linkorder.layout_progress(functions, pe.data))
         member_ranges = [(number(r["address"]), r["target_size"]) for r in members
                          if r["target_size"] is not None]
         from tools.unmapped import data_alignments, vftable_locators
@@ -567,6 +570,9 @@ def main():
               f"library {stats['exact_library_functions']}/{stats['library_functions']}")
         print(f"Layout match: {stats['layout_matched_functions']}/{stats['layout_functions']} functions followed by "
               f"the same function at the same distance ({stats['layout_match_percent']:.3f}%)")
+        if "executable_match_percent" in stats:
+            print(f"Whole exe match: {stats['executable_matched_bytes']}/{stats['executable_bytes']} bytes "
+                  f"({stats['executable_match_percent']:.3f}%, without the build time)")
         for kind, label in (("code", "code"), ("file_backed_data", "file-backed data"),
                             ("zero_fill_data", "zero-fill/BSS")):
             print(f"Mapped {label}: {stats[f'mapping_{kind}_bytes']}/"

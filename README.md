@@ -1,7 +1,7 @@
 # saga-pc
 
 <!-- matching-badge -->
-<img src="docs/badges/fuzzy-code-match.svg" alt="fuzzy match: 100.000%" width="202" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 100.000%" width="202" height="28"> <img src="docs/badges/layout.svg" alt="layout match: 100.000%" width="210" height="28"><!-- /matching-badge --> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/saga-pc/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/saga-pc/actions/workflows/build.yml)
+<img src="docs/badges/fuzzy-code-match.svg" alt="fuzzy match: 100.000%" width="202" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 100.000%" width="202" height="28"> <img src="docs/badges/executable.svg" alt="whole exe match: 81.475%" width="226" height="28"><!-- /matching-badge --> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/saga-pc/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/saga-pc/actions/workflows/build.yml)
 
 <!-- mapping-badge -->
 <details>
@@ -11,7 +11,7 @@
 
 - *Fuzzy match*: the share of all code, by size, that lines up with the original. A function that differs counts for the part that matches.
 - *Exact match*: the share of all code, by size, in byte-identical functions (linked libraries included). One differing instruction makes a whole function not exact.
-- *Layout match*: the share of all functions, by count, that are followed by the same function, at the same distance, as in the original. At 100% all code stands where the original has it.
+- *Whole exe match*: the share of the whole executable file that is the same as the original, byte for byte at the same place. An address inside the code counts as different until the code or data it points to stands where the original has it. Only the time of the build is left out.
 
 **Functions**
 
