@@ -3,6 +3,7 @@
 
     python3 tools/decomp.py whyline StartJump                # each differing spot with its source lines
     python3 tools/decomp.py diffclass [FUNCTION ...]         # why a function differs
+    python3 tools/decomp.py fingerprint StartJump            # what registers and order cannot change
     python3 tools/decomp.py idiomscan [FUNCTION ...]         # notes/idioms.md tags of each spot
     python3 tools/decomp.py c2trace registers StartJump      # the compiler's own choices; also slots, operands
     python3 tools/decomp.py oddscan --check                  # the source checks and fixes: docs/tools.md lists them
@@ -22,8 +23,9 @@ if not (HERE / "decomp-tools/source").is_dir():
 if not __package__:
     sys.path.insert(0, str(HERE.parent))
 sys.path.append(str(HERE / "decomp-tools"))
-from tools import binary, check, lib  # noqa: E402
+from tools import check, lib  # noqa: E402
 from tools.cc import environment, windows  # noqa: E402
+from compare import binary  # noqa: E402
 import vc8  # noqa: E402
 from vc8 import project  # noqa: E402
 
@@ -137,6 +139,15 @@ class SagaPc(project.Game):
                                   diffclass.disassemble(ours, function.address), original == ours, len(original),
                                   tuple(r["offset"] for r in relocations))
 
+    def facts(self, function, obj):
+        original, ours, _ = self.bytes(function, obj)
+        fingerprint = importlib.import_module("vc8.fingerprint")
+        target = lib.project()["target"]
+        image = range(lib.number(target["image_base"]), lib.number(target["image_base"]) + lib.number(target["image_size"]))
+        return project.Facts(fingerprint.linked(original, function.address, image),
+                             fingerprint.linked(ours, function.address, image),
+                             fingerprint.shower(lib.address_namer(self.records)), original == ours, len(original))
+
     def frame(self, function, obj):
         original, ours, _ = self.bytes(function, obj)
         names = {r["address"]: r["symbol"] for r in self.records}.get
@@ -148,7 +159,7 @@ project.setup(SagaPc())
 
 def __getattr__(name):
     """A shared module, imported when it is first asked for: each scan needs only some of the packages."""
-    for package in ("vc8", "source", "report"):
+    for package in ("vc8", "source", "report", "compare"):
         if (HERE / "decomp-tools" / package / f"{name}.py").is_file():
             return importlib.import_module(f"{package}.{name}")
     raise AttributeError(name)

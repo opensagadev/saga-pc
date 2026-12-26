@@ -9,7 +9,7 @@ The rules for the source you write are in [source-rules.md](source-rules.md).
    globals go in the module header that owns them; each unit includes the
    headers it uses, and every header compiles on its own. APIs missing from
    the bundled SDK go in `src/externals.h`.
-3. Compare: `python3 tools/matching/fingerprint.py NuRand` (C name, linker
+3. Compare: `python3 tools/decomp.py fingerprint NuRand` (C name, linker
    name or address) prints the structural differences and the hints;
    `python3 tools/decomp.py whyline NuRand` the source lines behind each
    difference; `make -j"$(nproc)" diff FUNC=NuRand` the objdiff view.

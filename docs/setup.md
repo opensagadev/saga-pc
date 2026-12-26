@@ -13,7 +13,7 @@ sudo apt-get install --no-install-recommends \
 python3 -m pip install capstone==5.0.9   # match, per-function tools, tests
 python3 -m pip install libclang==18.1.1  # the scans of make check-core, permute2
 sudo apt-get install --no-install-recommends gdb  # tools/decomp.py c2trace only
-make setup                              # pinned compilers, wibo, runtime update, PDB helpers, DirectX SDK libraries, objdiff-cli
+make setup                              # pinned compilers, wibo, runtime update, DirectX SDK, objdiff-cli
 make check
 make -j"$(nproc)" build check-objects
 ```
@@ -21,8 +21,9 @@ make -j"$(nproc)" build check-objects
 `make setup` downloads every pinned input and verifies its SHA-256, and it
 materializes the adapted Ogg/Vorbis sources in the ignored `lib/ogg-vorbis/`
 ([where they come from](#ogg-and-vorbis)).
-`python3 tools/setup.py --compiler-only` installs only the compilers and wibo;
-`--archive` and `--runtime-package` take files you already have.
+The pins and the installer are shared with other games:
+[`vc8/toolchain.json` and `vc8/setup.py`](https://github.com/opensagadev/decomp-tools/tree/main/vc8) in
+`tools/decomp-tools`. `python3 tools/decomp-tools/vc8/setup.py build/tools PART...` installs single parts.
 
 The compiler and the linker run in [wibo](https://github.com/decompals/wibo),
 which `make setup` installs. Install Wine too for what wibo cannot do: PDB files,
@@ -59,7 +60,7 @@ The compiler is VC8 SP1 14.00.50727.762 with `/O2 /Gy /GS /MT`; the retail
 Rich header lists no LTCG objects. Use VC8's own C++98/03 dialect; `.c` files
 compile as C, `.cpp` files as C++. The one exception is the prebuilt libvorbis
 the game links: it was compiled by VC8 RTM 14.00.50727.42, so those units use
-the secondary `rtm` compiler of `config/toolchain.json`
+the second pinned compiler, `msvc8-rtm`
 (`tools/cc.py --toolchain rtm`, installed in `build/tools/msvc8-rtm`).
 
 The game links the runtime statically from the Visual Studio 2005 SP1 security
@@ -79,7 +80,7 @@ executable or without Wine the build works and leaves the resources out; `make S
 sizes in their place, so the section keeps its size and layout.
 
 ```text
-config/          target and tool pins, symbol map, layout and unit tables, scan limits
+config/          target, symbol map, layout and unit tables, scan limits
 src/nu2api/      engine, resources, rendering and Windows platform services
 src/legoapi/     characters, movement, world loading, menus and gameplay
 src/legogame/    the game library of The Complete Saga

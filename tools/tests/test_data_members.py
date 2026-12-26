@@ -12,11 +12,12 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from tools import data_members as members, match
-from tools.binary import BinaryError, COFF, PE
+from tools.tests.fixtures import write_toolchain
+from compare.binary import BinaryError, COFF, PE
 from tools.check import check_objects
 from tools.tests.test_check import rename
 from tools.lib import bindings_for, covered_bytes, digest, mapping_progress, sha256
-from tools.tests.test_binary import image, object_data
+from tools.tests.fixtures import image, object_data
 
 VA = 0x401000
 TARGET = {"image_base": "0x400000", "image_size": "0x10000",
@@ -350,7 +351,7 @@ class FullMatchMemberRegressionTests(unittest.TestCase):
             (root/"src/saga.h").write_text("/* fixture */\n")
             (root/"src/externals.h").write_text("/* fixture */\n")
             (root/"Makefile").write_text("# fixture\n")
-            (root/"config/toolchain.json").write_text('{"version":"fixture"}')
+            write_toolchain(root)
             (root/"matching.json").write_text(json.dumps(previous))
             target=dict(TARGET,sha256="a"*64)
             config=dict(target=target)

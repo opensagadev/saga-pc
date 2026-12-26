@@ -52,7 +52,7 @@ endif
 # cookie. vorbisfile keeps them, so it was built with the game's flags.
 $(filter-out $(OBJ_DIR)/vendored/vorbis/vorbisfile.obj,$(filter $(OBJ_DIR)/vendored/vorbis/% $(OBJ_DIR)/vendored/vorbis_%,$(OBJECTS))): CXXFLAGS += /GS-
 # The game links a prebuilt libvorbis compiled by Visual C++ 2005 RTM, not the SP1 compiler that
-# built everything else (config/toolchain.json "secondary"). libogg was built with SP1.
+# built everything else (msvc8-rtm of the pinned toolchain). libogg was built with SP1.
 RTM_OBJECTS := $(filter $(OBJ_DIR)/vendored/vorbis/% $(OBJ_DIR)/vendored/vorbis_%,$(OBJECTS))
 $(RTM_OBJECTS): TOOLCHAIN := rtm
 $(RTM_OBJECTS): TOOLCHAIN_DIR := build/tools/msvc8-rtm
@@ -71,6 +71,7 @@ DINPUT8_LIB := $(DXSDK_LIB)/dinput8.lib
 DXGUID_LIB := $(DXSDK_LIB)/dxguid.lib
 # Each object compiles against its own compiler's CRT and SDK headers (TOOLCHAIN_DIR is target-specific).
 TOOLCHAIN_DIR := build/tools/msvc8
+TOOLCHAIN_PINS := tools/decomp-tools/vc8/toolchain.json
 CPPFLAGS = /Isrc /Ilib/ogg-vorbis/vorbis /I$(TOOLCHAIN_DIR)/include /I$(TOOLCHAIN_DIR)/PlatformSDK/Include
 CXXFLAGS := /nologo /c /O2 /Gy /GS /MT
 LDFLAGS := /nologo /machine:x86 /subsystem:windows /incremental:no /manifest:no /opt:noref /opt:noicf
@@ -128,7 +129,7 @@ run: $(EXE)
 	cd res && WINEPREFIX="$(CURDIR)/build/tools/wine" WINEDEBUG=-all WINEDLLOVERRIDES="winemenubuilder.exe=d" wine ../$(EXE)
 
 # Directory dependencies also relink when a source is removed from the input list.
-$(EXE): $(DEBUG_CAPTURE_HELPER) $(OBJECTS) $(DIAGNOSTIC_OBJECTS) $(RESOURCES) $(MODULE_LIBS) $(D3DX_LIB) $(DSOUND_LIB) $(D3D9_LIB) $(DINPUT8_LIB) $(XINPUT_LIB) $(BINK_LIB) $(DXERR_LIB) $(DXGUID_LIB) $(SOURCE_DIRS) src/resources/saga.manifest tools/resources.py config/ogg-vorbis.json tools/dependencies.py config/toolchain.json Makefile tools/cc.py tools/lib.py tools/linkorder.py config/units.csv
+$(EXE): $(DEBUG_CAPTURE_HELPER) $(OBJECTS) $(DIAGNOSTIC_OBJECTS) $(RESOURCES) $(MODULE_LIBS) $(D3DX_LIB) $(DSOUND_LIB) $(D3D9_LIB) $(DINPUT8_LIB) $(XINPUT_LIB) $(BINK_LIB) $(DXERR_LIB) $(DXGUID_LIB) $(SOURCE_DIRS) src/resources/saga.manifest tools/resources.py config/ogg-vorbis.json tools/dependencies.py $(TOOLCHAIN_PINS) Makefile tools/cc.py tools/lib.py tools/linkorder.py config/units.csv
 	$(PYTHON) tools/cc.py $(LINK_OPTIONS) --link --allow-unresolved $@ $$($(PYTHON) tools/linkorder.py --program $(OBJECTS)) $(DIAGNOSTIC_OBJECTS) $(RESOURCES) -- $(LDFLAGS) $(call map_flag,$@) $(call pdb_flag,$@) $(LDLIBS)
 	$(if $(RESOURCES),$(PYTHON) tools/resources.py --finish $@ src/resources/saga.manifest)
 
@@ -139,14 +140,14 @@ link-strict: $(DEBUG_STRICT_CAPTURE_HELPER) $(OBJECTS) $(DIAGNOSTIC_OBJECTS) $(R
 # Debug support contains diagnostics only and never enters Matching objects.
 # Recompile this small Debug-only object so its identity tracks source edits and commits.
 .PHONY: debug-identity
-build/Debug/log.obj: src/debug/log.c src/debug/diagnostics.h src/debug/support.h config/toolchain.json Makefile tools/cc.py tools/debug_identity.py debug-identity
+build/Debug/log.obj: src/debug/log.c src/debug/diagnostics.h src/debug/support.h $(TOOLCHAIN_PINS) Makefile tools/cc.py tools/debug_identity.py debug-identity
 	$(PYTHON) tools/cc.py $< $@ $(CPPFLAGS) $(CXXFLAGS)
 
 RESOURCE_FLAGS = /i $(@D) /i build/tools/msvc8/include /i build/tools/msvc8/PlatformSDK/Include
-build/resources/original/saga.res: $(ORIGINAL_EXE) src/resources/saga.rc tools/resources.py tools/cc.py config/toolchain.json Makefile
+build/resources/original/saga.res: $(ORIGINAL_EXE) src/resources/saga.rc tools/resources.py tools/cc.py $(TOOLCHAIN_PINS) Makefile
 	$(PYTHON) tools/resources.py --extract $(ORIGINAL_EXE) $(@D)
 	$(PYTHON) tools/cc.py --resources $@ src/resources/saga.rc $(RESOURCE_FLAGS)
-build/resources/placeholder/saga.res: src/resources/saga.rc tools/resources.py tools/cc.py config/toolchain.json Makefile
+build/resources/placeholder/saga.res: src/resources/saga.rc tools/resources.py tools/cc.py $(TOOLCHAIN_PINS) Makefile
 	$(PYTHON) tools/resources.py --placeholder $(@D)
 	$(PYTHON) tools/cc.py --resources $@ src/resources/saga.rc $(RESOURCE_FLAGS)
 
@@ -166,10 +167,10 @@ DEPFILES := $(wildcard $(OBJECTS:.obj=.d))
 -include $(DEPFILES)
 $(filter-out $(DEPFILES:.d=.obj),$(OBJECTS)): $(PROJECT_HEADERS)
 
-$(OBJ_DIR)/%.obj: src/%.cpp config/toolchain.json Makefile tools/cc.py tools/lib.py
+$(OBJ_DIR)/%.obj: src/%.cpp $(TOOLCHAIN_PINS) Makefile tools/cc.py tools/lib.py
 	$(PYTHON) tools/cc.py --depfile $(@:.obj=.d) --name-stamps $(NAME_STAMPS) $< $@ $(CPPFLAGS) $(CXXFLAGS)
 
-$(OBJ_DIR)/%.obj: src/%.c config/toolchain.json Makefile tools/cc.py tools/lib.py
+$(OBJ_DIR)/%.obj: src/%.c $(TOOLCHAIN_PINS) Makefile tools/cc.py tools/lib.py
 	$(PYTHON) tools/cc.py --depfile $(@:.obj=.d) --name-stamps $(NAME_STAMPS) $< $@ $(CPPFLAGS) $(CXXFLAGS)
 
 dependencies:
@@ -178,12 +179,12 @@ dependencies:
 $(DEPENDENCY_FILES): | dependencies
 	@test -f $@
 
-$(OBJ_DIR)/vendored/%.obj: lib/ogg-vorbis/%.c $(DEPENDENCY_FILES) config/ogg-vorbis.json tools/dependencies.py config/toolchain.json Makefile tools/cc.py tools/lib.py
+$(OBJ_DIR)/vendored/%.obj: lib/ogg-vorbis/%.c $(DEPENDENCY_FILES) config/ogg-vorbis.json tools/dependencies.py $(TOOLCHAIN_PINS) Makefile tools/cc.py tools/lib.py
 	$(PYTHON) tools/cc.py --depfile $(@:.obj=.d) --name-stamps $(NAME_STAMPS) $(if $(TOOLCHAIN),--toolchain $(TOOLCHAIN) )$< $@ $(CPPFLAGS) $(CXXFLAGS)
 
 setup: dependencies
 	git submodule update --init
-	$(PYTHON) tools/setup.py
+	$(PYTHON) tools/decomp-tools/vc8/setup.py build/tools msvc8 msvc8-rtm msvc8-runtime dxsdk wibo objdiff
 	$(PYTHON) tools/check.py --editor
 
 editor: dependencies
@@ -257,24 +258,24 @@ clean:
 	rm -f build/saga_debug_capture.exe build/saga_debug_capture.pdb build/Debug/saga_debug_capture.exe build/Debug/saga_debug_capture.pdb build/Debug/stream_capture.obj build/Debug/log_copier.obj
 	rm -f build/Debug/log.obj build/Debug/sound_monitor.obj build/Debug/crash_diagnostics.obj build/Debug/skin_trace.obj build/Debug/skin_trace_windows.obj build/Debug/LEGOStarWarsSaga_debug.pdb build/Debug/LEGOStarWarsSaga_debug.map
 
-build/Debug/skin_trace.obj: src/debug/skin_trace.cpp src/debug/skin_trace.h src/debug/diagnostics.h config/toolchain.json Makefile tools/cc.py tools/lib.py
+build/Debug/skin_trace.obj: src/debug/skin_trace.cpp src/debug/skin_trace.h src/debug/diagnostics.h $(TOOLCHAIN_PINS) Makefile tools/cc.py tools/lib.py
 	$(PYTHON) tools/cc.py $< $@ $(CPPFLAGS) $(CXXFLAGS)
 
-build/Debug/skin_trace_windows.obj: src/debug/skin_trace_windows.cpp src/debug/skin_trace.h $(PROJECT_HEADERS) config/toolchain.json Makefile tools/cc.py tools/lib.py
+build/Debug/skin_trace_windows.obj: src/debug/skin_trace_windows.cpp src/debug/skin_trace.h $(PROJECT_HEADERS) $(TOOLCHAIN_PINS) Makefile tools/cc.py tools/lib.py
 	$(PYTHON) tools/cc.py $< $@ $(CPPFLAGS) $(CXXFLAGS)
 
-build/Debug/crash_diagnostics.obj: src/debug/crash_diagnostics.cpp src/debug/diagnostics.h src/debug/support.h config/toolchain.json Makefile tools/cc.py tools/lib.py
+build/Debug/crash_diagnostics.obj: src/debug/crash_diagnostics.cpp src/debug/diagnostics.h src/debug/support.h $(TOOLCHAIN_PINS) Makefile tools/cc.py tools/lib.py
 	$(PYTHON) tools/cc.py $< $@ $(CPPFLAGS) $(CXXFLAGS)
 
 ifeq ($(BUILD_KIND),Debug)
 # The copier is a separate process: its main never enters the game executable.
-build/Debug/stream_capture.obj: src/debug/stream_capture.c src/debug/diagnostics.h src/debug/support.h config/toolchain.json Makefile tools/cc.py tools/lib.py
+build/Debug/stream_capture.obj: src/debug/stream_capture.c src/debug/diagnostics.h src/debug/support.h $(TOOLCHAIN_PINS) Makefile tools/cc.py tools/lib.py
 	$(PYTHON) tools/cc.py $< $@ $(CPPFLAGS) $(CXXFLAGS)
 
-build/Debug/log_copier.obj: src/debug/log_copier.c config/toolchain.json Makefile tools/cc.py tools/lib.py
+build/Debug/log_copier.obj: src/debug/log_copier.c $(TOOLCHAIN_PINS) Makefile tools/cc.py tools/lib.py
 	$(PYTHON) tools/cc.py $< $@ $(CPPFLAGS) $(CXXFLAGS)
 
-build/saga_debug_capture.exe: build/Debug/log_copier.obj config/toolchain.json Makefile tools/cc.py
+build/saga_debug_capture.exe: build/Debug/log_copier.obj $(TOOLCHAIN_PINS) Makefile tools/cc.py
 	$(PYTHON) tools/cc.py --link $@ $< -- /nologo /machine:x86 /subsystem:console /incremental:no /manifest:no /opt:noref /opt:noicf /DEBUG /PDB:build/saga_debug_capture.pdb
 
 # Strict Debug lives in a second directory and resolves the same adjacent leaf.
@@ -283,5 +284,5 @@ build/Debug/saga_debug_capture.exe: build/saga_debug_capture.exe
 	test ! -f build/saga_debug_capture.pdb || cp build/saga_debug_capture.pdb build/Debug/saga_debug_capture.pdb
 endif
 
-build/Debug/sound_monitor.obj: src/debug/sound_monitor.c src/debug/diagnostics.h src/debug/support.h config/toolchain.json Makefile tools/cc.py tools/lib.py
+build/Debug/sound_monitor.obj: src/debug/sound_monitor.c src/debug/diagnostics.h src/debug/support.h $(TOOLCHAIN_PINS) Makefile tools/cc.py tools/lib.py
 	$(PYTHON) tools/cc.py $< $@ $(CPPFLAGS) $(CXXFLAGS)

@@ -57,20 +57,18 @@ import struct
 import sys
 
 if __package__:
-    from .binary import COFF, PE, BinaryError
     from .linkorder import MAP_SYMBOL
     from .decomp import literals
-    from .match import PADDING_ALIGNMENT, is_padding, pads_to
     from .lib import (ROOT, archive_members, archive_path, bindings_for, derived_size, parse_literal_name, library_entries, library_member_path, load_symbols,
                       prepare_member, project, retail)
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-    from tools.binary import COFF, PE, BinaryError
     from tools.linkorder import MAP_SYMBOL
     from tools.decomp import literals
-    from tools.match import PADDING_ALIGNMENT, is_padding, pads_to
     from tools.lib import (ROOT, archive_members, archive_path, bindings_for, derived_size, parse_literal_name, library_entries, library_member_path, load_symbols,
                            prepare_member, project, retail)
+from compare.binary import COFF, PE, BinaryError  # noqa: E402
+from compare.coverage import PADDING_ALIGNMENT, is_padding, pads_to  # noqa: E402
 
 
 # ---------------------------------------------------------------- MSVC names
@@ -745,7 +743,7 @@ def classify_data(ctx, name, library=None):
             nul = len(data) - offset if not any(data[offset:]) else 0
             if nul:
                 pad = (-va) % 4
-                # tools/match.py data_padding_runs: a whole gap between two known extents.
+                # data_padding_runs in compare/coverage.py: a whole gap between two known extents.
                 if 0 < nul < 4 and nul == pad and ctx.is_mapped(b) and ctx.is_mapped(va - 1):
                     rows.append((va, b, DATA_CLASSES[5]))
                 else:

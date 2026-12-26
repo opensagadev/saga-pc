@@ -22,15 +22,14 @@ import tempfile
 
 if __package__:
     from ..decomp import diffclass
-    from ..binary import COFF, BinaryError, relocate_function
     from ..cc import environment, windows
     from ..lib import ROOT, bindings_for, load_symbols, localize_unit_statics, number, object_path, project, retail
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
     from tools.decomp import diffclass
-    from tools.binary import COFF, BinaryError, relocate_function
     from tools.cc import environment, windows
     from tools.lib import ROOT, bindings_for, load_symbols, localize_unit_statics, number, object_path, project, retail
+from compare.binary import COFF, BinaryError, relocate_function  # noqa: E402
 
 BASE_FLAGS = ["/nologo", "/c", "/O2", "/Gy", "/GS", "/MT"]
 

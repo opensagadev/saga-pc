@@ -13,12 +13,12 @@ import tempfile
 import time
 
 if __package__:
-    from .binary import _COFFAnalysis, _PreparedBindings, relocate_data, relocate_function
-    from .lib import ROOT, bindings_for, changed_trees, compiled_objects, dependency_files, load_code_groups, prepare_code_group_objects, load_json, load_symbols, map_errors, number, project, retail, clang_jobs
+    from .lib import ROOT, bindings_for, compiled_objects, dependency_files, load_code_groups, prepare_code_group_objects, load_json, load_symbols, map_errors, number, project, retail, clang_jobs, toolchain_pins
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-    from tools.binary import _COFFAnalysis, _PreparedBindings, relocate_data, relocate_function
-    from tools.lib import ROOT, bindings_for, changed_trees, compiled_objects, dependency_files, load_code_groups, prepare_code_group_objects, load_json, load_symbols, map_errors, number, project, retail, clang_jobs
+    from tools.lib import ROOT, bindings_for, compiled_objects, dependency_files, load_code_groups, prepare_code_group_objects, load_json, load_symbols, map_errors, number, project, retail, clang_jobs, toolchain_pins
+from compare.binary import ObjectAnalysis, PreparedBindings, relocate_data, relocate_function  # noqa: E402
+from vc8 import setup  # noqa: E402
 
 
 def compiler_label_inside_mapped_function(obj, symbol, definitions, rows_by_name):
@@ -57,7 +57,7 @@ def check_objects(objects, records, target, code_groups=(), candidate_only=None)
             continue
         rows_by_name.setdefault(row["symbol"], []).append(row)
     bindings = bindings_for(records)
-    prepared_bindings = _PreparedBindings(bindings)
+    prepared_bindings = PreparedBindings(bindings)
     text_start = number(target["text_va"])
     text_end = text_start + number(target["text_size"])
     kinds = {}
@@ -65,7 +65,7 @@ def check_objects(objects, records, target, code_groups=(), candidate_only=None)
     for unit, obj in sorted(objects.items()):
         definitions = {}
         try:
-            obj = obj if isinstance(obj, _COFFAnalysis) else _COFFAnalysis(obj)
+            obj = obj if isinstance(obj, ObjectAnalysis) else ObjectAnalysis(obj)
             for symbol in obj.defined_symbols():
                 definitions.setdefault(symbol["name"], []).append(symbol)
         except ValueError as error:
@@ -161,7 +161,7 @@ def check_objects(objects, records, target, code_groups=(), candidate_only=None)
                     errors.extend(missing)
                     continue
                 relocate = relocate_function if kind == "function" else relocate_data
-                # Cross-section compiler labels are resolved here by binary.py,
+                # Cross-section compiler labels are resolved here by compare/binary.py,
                 # which requires one mapped complete owner and an in-extent label.
                 if references:
                     result.setdefault("candidate_only_references", []).append(
@@ -389,8 +389,7 @@ def check_format(fix=False, jobs=8, cache=True):
 def analysis_configuration():
     """Verify the original SDK and prepare the common Windows analysis flags."""
     compiler = ROOT / "build/tools/msvc8"
-    pin = load_json(ROOT / "config/toolchain.json")
-    changed = changed_trees(compiler, pin["trees"])
+    changed = setup.changed({"trees": toolchain_pins(ROOT)["msvc8"]["trees"]}, compiler)
     if changed:
         raise ValueError(f"Missing or changed compiler headers/libraries: {', '.join(changed)}; run make setup")
     include_dirs = [compiler / "include", compiler / "PlatformSDK/Include"]
@@ -528,7 +527,7 @@ def tidy_cache_common(tool, overlay, include_dirs, env):
         return None
     return lintcache.text_digest(unitcache.portable([
         fingerprint, lintcache.Digests().get(ROOT / ".clang-tidy"), overlay.read_text(),
-        load_json(ROOT / "config/toolchain.json")["trees"], [str(path) for path in include_dirs],
+        toolchain_pins(ROOT)["msvc8"]["trees"], [str(path) for path in include_dirs],
         sorted((name, value) for name, value in env.items() if name.startswith(("CCC_", "CLANG", "LLVM")))], ROOT))
 
 

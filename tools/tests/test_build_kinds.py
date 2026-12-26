@@ -1,7 +1,6 @@
 """Keep diagnostics separate from native behavior and matching inputs."""
 import os
 import hashlib
-import json
 import re
 from pathlib import Path
 import shutil
@@ -12,17 +11,18 @@ import unittest
 from unittest.mock import patch
 
 from tools import cc, check
-from tools.binary import COFF
-from tools.lib import ROOT, tree_digest
+from tools.tests.fixtures import write_toolchain
+from compare.binary import COFF
+from tools.lib import ROOT
+from vc8.setup import tree_digest
 
 
 def install_wibo(root):
-    """A stand-in for the pinned wibo in the project `root`."""
+    """A stand-in for wibo in the project `root`, and its pin."""
     wibo = root / "build/tools/bin/wibo"
     wibo.parent.mkdir(parents=True)
     wibo.write_bytes(b"wibo")
-    (root / "config/tools.json").write_text(json.dumps({"wibo": {"sha256": hashlib.sha256(b"wibo").hexdigest()}}))
-    return wibo
+    return wibo, {"files": {"wibo": {"sha256": hashlib.sha256(b"wibo").hexdigest()}}}
 
 
 class BuildKindTests(unittest.TestCase):
@@ -207,15 +207,13 @@ class BuildKindTests(unittest.TestCase):
     def test_compiler_environment_verifies_pdb_closure_and_wibo(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            (root / "config").mkdir()
             compiler = root / "build/tools/msvc8/bin"
             compiler.mkdir(parents=True)
             (compiler / "cl.exe").write_bytes(b"compiler")
-            pin = {"files": {"cl.exe": hashlib.sha256(b"compiler").hexdigest()}, "trees": {},
-                   "pdb_helpers": {"files": {"mspdbcore.dll": {
-                       "sha256": hashlib.sha256(b"helper").hexdigest(), "url": "unused"}}}}
-            (root / "config/toolchain.json").write_text(json.dumps(pin))
-            wibo = install_wibo(root)
+            wibo, wibo_pin = install_wibo(root)
+            write_toolchain(root, {"files": {"bin/cl.exe": {"sha256": hashlib.sha256(b"compiler").hexdigest()},
+                                             "bin/mspdbcore.dll": {"sha256": hashlib.sha256(b"helper").hexdigest()}}},
+                            wibo=wibo_pin)
             with patch.object(cc, "ROOT", root):
                 with self.assertRaisesRegex(ValueError, "mspdbcore.dll"):
                     cc.environment()
@@ -241,17 +239,15 @@ class BuildKindTests(unittest.TestCase):
     def test_secondary_compiler_is_verified_like_the_primary(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            (root / "config").mkdir()
             compiler = root / "build/tools/msvc8-rtm/bin"
             compiler.mkdir(parents=True)
             (compiler / "cl.exe").write_bytes(b"compiler")
             (compiler.parent / "include").mkdir()
             (compiler.parent / "include/stddef.h").write_bytes(b"header")
-            secondary = {"files": {"cl.exe": hashlib.sha256(b"compiler").hexdigest()},
-                         "trees": {"include": tree_digest(compiler.parent / "include")}}
-            pin = {"files": {"cl.exe": "0" * 64}, "trees": {}, "secondary": {"rtm": secondary}}
-            (root / "config/toolchain.json").write_text(json.dumps(pin))
-            install_wibo(root)
+            secondary = {"files": {"bin/cl.exe": {"sha256": hashlib.sha256(b"compiler").hexdigest()}},
+                         "trees": {"include": {"sha256": tree_digest(compiler.parent / "include")}}}
+            write_toolchain(root, {"files": {"bin/cl.exe": {"sha256": "0" * 64}}},
+                            **{"msvc8-rtm": secondary, "wibo": install_wibo(root)[1]})
             with patch.object(cc, "ROOT", root):
                 self.assertEqual(cc.environment("rtm")[0], compiler)
                 with self.assertRaisesRegex(ValueError, "cl.exe"):

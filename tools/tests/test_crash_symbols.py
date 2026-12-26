@@ -8,7 +8,7 @@ import tempfile
 import unittest
 
 from tools.crash_symbols import address, artifacts, resolve
-from tools.tests.test_binary import pe_bytes
+from tools.tests.fixtures import pe_bytes
 
 
 BUILD = "abcdef012345-123456abcdef"

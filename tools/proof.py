@@ -22,7 +22,7 @@ config/fragile-functions.txt (it reacts to the unit's symbol count, tools/decomp
 as "fragile lost" and fails too, unless --allow-fragile is given.
 
 Over the functions that differ before and after, the verdict counts those whose structural distance
-(tools/matching/fingerprint.py) fell and rose. A rise fails, unless --allow-structure is given; a fall of
+(tools/decomp.py fingerprint) fell and rose. A rise fails, unless --allow-structure is given; a fall of
 the objdiff percent alone never fails and is printed as information. A passing run records the
 build as the new proven state.
 

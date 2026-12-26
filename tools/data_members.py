@@ -9,11 +9,10 @@ import struct
 from pathlib import Path
 
 if __package__:
-    from .binary import COFF, relocate_data
-    from .lib import ROOT, definitions_for, digest, number, sha256
+    from .lib import ROOT, TOOLCHAIN, definitions_for, digest, number, sha256
 else:
-    from binary import COFF, relocate_data
-    from lib import ROOT, definitions_for, digest, number, sha256
+    from lib import ROOT, TOOLCHAIN, definitions_for, digest, number, sha256
+from compare.binary import COFF, relocate_data  # noqa: E402
 
 
 def load_members(path):
@@ -279,7 +278,7 @@ def proof_inputs(rows, metadata, header, objects, source_root, object_path, owne
     root = Path(source_root)
     return dict(metadata_sha256=sha256(metadata), header_path=str(Path(header).resolve()),
                 header_sha256=sha256(header), geometry_object_sha256=sha256(object_path),
-                toolchain_sha256=sha256(root / "config/toolchain.json"),
+                toolchain_sha256=sha256(root / TOOLCHAIN),
                 implementation_sha256=sha256(__file__),
                 headers={str(p): sha256(p) for p in sorted((root / "src").rglob("*.h"))},
                 owners={row["owner_unit"]: dict(source_sha256=sha256((owner_sources or {}).get(row["owner_unit"], root / row["owner_unit"])),
@@ -324,7 +323,7 @@ def evaluate_members(config, objects, records, target, pe=None):
     # cache. These analysis witnesses never enter compiled_objects or CSV maps.
     def current_inputs():
         return dict(metadata=sha256(metadata), header=sha256(header),
-                    toolchain=sha256(ROOT / "config/toolchain.json"),
+                    toolchain=sha256(ROOT / TOOLCHAIN),
                     implementation=sha256(__file__),
                     owner_sources={r["owner_unit"]: sha256(ROOT / r["owner_unit"]) for r in rows},
                   owners={u: digest(o.data) for u, o in objects.items()},

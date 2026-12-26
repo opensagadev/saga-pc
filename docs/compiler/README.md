@@ -9,7 +9,7 @@ How Visual C++ 2005 chooses registers, order, stack slots and blocks, and the me
 shifted it ([symbol-ids.md](https://github.com/opensagadev/decomp-tools/blob/main/notes/symbol-ids.md)).
 
 Fix in this order, because each kind of difference disturbs the ones after it: calls; branches and returns; field and
-global access counts; frame and saved registers; registers and instruction order. `tools/matching/fingerprint.py NAME`
+global access counts; frame and saved registers; registers and instruction order. `tools/decomp.py fingerprint NAME`
 prints the first four and a structural distance. Keep a change when that distance falls and no exact function is lost,
 even when the objdiff percent falls; revert a change that did not help. After about ten compiles without a lower
 distance, stop and write in the pull request what you tried.
