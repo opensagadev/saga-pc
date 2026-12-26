@@ -25,7 +25,7 @@ No hacks: a function that matches only with a banned form stays unmatched.
 ## Shared headers and types
 
 - A correct type or declaration wins over the fragile functions
-  ([symbol-ids.md](docs/compiler/symbol-ids.md#the-fragile-list)). Prove it with
+  ([symbol-ids.md](https://github.com/opensagadev/decomp-tools/blob/main/notes/symbol-ids.md#the-fragile-list)). Prove it with
   `make proof ALLOW_FRAGILE=1` and name the lost functions in the pull request.
 - Never drop a correct type change to keep fragile functions exact.
 - Before you guess a type, check the [Android decompilation](https://github.com/opensagadev/saga) and the

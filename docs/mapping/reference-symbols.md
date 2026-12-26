@@ -26,7 +26,7 @@ What paid off:
 - **The reference has no local for this.** A decompiled port caches `&array[index]` or `object->field` in a
   local, which VC8 keeps in a callee-saved register, while the original indexed the array at every use
   (`NuAllocFPar`, `NuFileBeginBlkRead`, `NuStringTableUnload`, `NuMemFileRead`). Not universal: where retail
-  reads a global once (I4 in [the idiom catalogue](../compiler/idioms.md)) the change makes it worse, so keep it only when
+  reads a global once (I4 in [the idiom catalogue](https://github.com/opensagadev/decomp-tools/blob/main/notes/idioms.md)) the change makes it worse, so keep it only when
   it helps.
 - **Repeated locals show inlining.** A local declared twice is a helper of the same unit expanded inline
   (`NuStrNICmpW` declares `c` twice, the parameter of `NuToUpperW`), so the original called that function

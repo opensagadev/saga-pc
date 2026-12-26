@@ -26,12 +26,12 @@ from pathlib import Path
 import sys
 
 if __package__:
-    from .. import diffclass
-    from . import whyline
+    from ..decomp import diffclass
+    from ..lib import source_name
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-    from tools import diffclass
-    from tools.matching import whyline
+    from tools.decomp import diffclass
+    from tools.lib import source_name
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -67,7 +67,7 @@ def compare(retail, ours):
 
 def short_name(symbol):
     """Readable name of a linker symbol (`_f`, `@f@8`, `?f@C@@...` -> `f`)."""
-    return whyline.display_name(symbol.lstrip("@")) or symbol
+    return source_name(symbol.lstrip("@")) or symbol
 
 
 def linkage_only(missing, extra):
@@ -154,8 +154,6 @@ def main(argv=None):
     parser.add_argument("--linkage", action="store_true",
                         help="also list functions whose only difference is a static vs imported library call")
     args = parser.parse_args(argv)
-    if not diffclass.available():
-        parser.error("capstone is required (pip install capstone)")
     rows = json.loads(args.report.read_text())["functions"]
     if args.unit:
         rows = [r for r in rows if set(r.get("units") or []) & set(args.unit)]

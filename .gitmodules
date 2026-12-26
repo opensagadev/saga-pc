@@ -1,0 +1,3 @@
+[submodule "tools/decomp-tools"]
+	path = tools/decomp-tools
+	url = https://github.com/opensagadev/decomp-tools

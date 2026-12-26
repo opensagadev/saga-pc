@@ -1,4 +1,4 @@
-# Exact functions whose code changes with the symbol count of their unit (docs/compiler/symbol-ids.md).
+# Exact functions whose code changes with the symbol count of their unit (tools/decomp-tools/notes/symbol-ids.md).
 # One linker symbol per line (the `symbol` of matching.json; a display name also works), then a # reason.
 # `make proof` fails when one of them stops being exact; ALLOW_FRAGILE=1 accepts that for a correct
 # header or type change, which the pull request then names.

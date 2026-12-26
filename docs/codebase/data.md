@@ -77,7 +77,7 @@ Two refinements keep the code identical and the files readable:
 - The key names and input labels of every language are in
   nu2api/input_key_names.inc, which only nu2api/PCInput.cpp includes: they belong
   to that unit (the empty string literal under I86 in
-  [idioms](../compiler/idioms.md) proves it).
+  [idioms](https://github.com/opensagadev/decomp-tools/blob/main/notes/idioms.md) proves it).
 
 A table goes after the definitions in its unit that its initialiser names, and
 the unit includes the module headers those names come from. A definition that
@@ -100,7 +100,7 @@ changing code; each was moved and its proof failed:
 | `Text_LanguageList_Default` | legoapi/text.c | its initialiser copies string pointers at startup, which is C++; the owner is a C unit |
 | `id_GRABCONTROL`, `id_GRABR2CONTROL` | legogame/game_obj.c | Tag_UpdateHint compiles differently with either one in its unit |
 
-They belong to the tuning of the fragile functions ([symbol-ids.md](../compiler/symbol-ids.md)).
+They belong to the tuning of the fragile functions ([symbol-ids.md](https://github.com/opensagadev/decomp-tools/blob/main/notes/symbol-ids.md)).
 
 `bad_fluff`, `bad_equiv` and `debris_box_corners` used to be here too: they
 were declared `const`, so VC8 folded their values into the users. Retail

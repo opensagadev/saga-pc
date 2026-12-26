@@ -39,9 +39,9 @@ why and what the original most likely looked like. Do not coax the compiler.
 - `volatile` on data that is not shared, without evidence that the original had it.
 - Constant-first comparisons (`0 == x`).
 - `__declspec(noinline)`, `__forceinline` and other marks that force an inlining decision. The original
-  had none; the compiler decided per call site ([inlining.md](compiler/inlining.md)).
+  had none; the compiler decided per call site ([inlining.md](https://github.com/opensagadev/decomp-tools/blob/main/notes/inlining.md)).
 - A cast, declaration or reference whose only effect is to shift the unit's symbol numbers
-  ([symbol-ids.md](compiler/symbol-ids.md)).
+  ([symbol-ids.md](https://github.com/opensagadev/decomp-tools/blob/main/notes/symbol-ids.md)).
 
 A function that matches only with one of these stays unmatched. A cast with no effect on the code is
 removed, except an explicit narrowing cast on an assignment or argument (`u8 b = (u8)value;`), which is
@@ -67,7 +67,7 @@ ordinary source and may stay.
 - Write globals and function statics that the original zero-initialised with an explicit `= 0` or `= {0}`.
   Never zero an automatic local to hide an uninitialised read the original had.
 - Empty debug hooks are written in the form of
-  [calls-and-hooks.md](compiler/calls-and-hooks.md#the-empty-hooks).
+  [calls-and-hooks.md](https://github.com/opensagadev/decomp-tools/blob/main/notes/calls-and-hooks.md#the-empty-hooks).
 - Values that the generated code shows were used at a point, by code that left nothing and that retail does
   not call, are named with `DECOMP_VALUES_USED(...)` from `src/decomp.h`, with no mark at the call. Never
   invent a print function or a format text for it.

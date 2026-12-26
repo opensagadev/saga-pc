@@ -54,5 +54,5 @@ they cost the 34 C ids that kept `DebrisSetup2`, `BlockadeRunnerDEjectCreature` 
 and `legogame/episodeIV` kept the asserts of two view types for `BlockadeRunnerDEjectCreature`. Those
 asserts are no longer in the tree; the comments in the three files that point here mark where they stood. The rule stays: a function
 that only matches because of a declaration count is a finding
-([symbol-ids.md](../compiler/symbol-ids.md)), and the fix is a declaration of the right kind in the right place, not
+([symbol-ids.md](https://github.com/opensagadev/decomp-tools/blob/main/notes/symbol-ids.md)), and the fix is a declaration of the right kind in the right place, not
 padding asserts.

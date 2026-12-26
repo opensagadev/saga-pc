@@ -17,17 +17,19 @@ rules for how source is written.
 
 ## Compiler: why code matches or not
 
-Read these before matching work. [compiler/README.md](compiler/README.md) is the overview and working method.
+Read these before matching work. They are shared with other games built with the same compiler: the pages are in
+`tools/decomp-tools/notes/`, with [an overview and the working method](https://github.com/opensagadev/decomp-tools/blob/main/notes/README.md).
+[compiler/README.md](compiler/README.md) adds what is true for this game only.
 
-- [registers.md](compiler/registers.md): variables and temporaries, register order, address operands,
+- [registers.md](https://github.com/opensagadev/decomp-tools/blob/main/notes/registers.md): variables and temporaries, register order, address operands,
   constants in registers.
-- [symbol-ids.md](compiler/symbol-ids.md): why unrelated edits flip a few functions.
-- [calls-and-hooks.md](compiler/calls-and-hooks.md): registers that survive a call, and the empty debug hooks.
-- [x87.md](compiler/x87.md): float operand order and other float differences.
-- [instruction-order.md](compiler/instruction-order.md), [stack-frames.md](compiler/stack-frames.md),
-  [inlining.md](compiler/inlining.md), [control-flow.md](compiler/control-flow.md): instruction motion, stack
+- [symbol-ids.md](https://github.com/opensagadev/decomp-tools/blob/main/notes/symbol-ids.md): why unrelated edits flip a few functions.
+- [calls-and-hooks.md](https://github.com/opensagadev/decomp-tools/blob/main/notes/calls-and-hooks.md): registers that survive a call, and the empty debug hooks.
+- [x87.md](https://github.com/opensagadev/decomp-tools/blob/main/notes/x87.md): float operand order and other float differences.
+- [instruction-order.md](https://github.com/opensagadev/decomp-tools/blob/main/notes/instruction-order.md), [stack-frames.md](https://github.com/opensagadev/decomp-tools/blob/main/notes/stack-frames.md),
+  [inlining.md](https://github.com/opensagadev/decomp-tools/blob/main/notes/inlining.md), [control-flow.md](https://github.com/opensagadev/decomp-tools/blob/main/notes/control-flow.md): instruction motion, stack
   slots, inlining, and return blocks, shrink wrap and loops.
-- [idioms.md](compiler/idioms.md): the catalogue of source idioms (`I` and `U` numbers) behind near-exact
+- [idioms.md](https://github.com/opensagadev/decomp-tools/blob/main/notes/idioms.md): the catalogue of source idioms (`I` and `U` numbers) behind near-exact
   functions.
 
 ## Codebase: how the source is written

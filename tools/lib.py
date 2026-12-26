@@ -386,6 +386,11 @@ def object_path(unit):
     return ROOT / "build/obj" / path.with_suffix(".obj")
 
 
+def source_name(symbol):
+    """The name a function's linker name has in the source, without its class."""
+    return symbol[1:].split("@")[0] if symbol.startswith("?") else symbol.lstrip("_").split("@")[0]
+
+
 def load_symbols(path=None):
     path = Path(path) if path else ROOT / project()["symbols"]
     with path.open(newline="") as stream:
