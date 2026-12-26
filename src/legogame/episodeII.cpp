@@ -180,7 +180,6 @@ extern "C" void DrawPaintLights(void) {
 extern "C" i32 PAINTPUZZLESTAGE = 0;
 static i32 JediBActiveCount = 0;
 extern "C" i32 painttry = 0;
-AREA_DATA *KAMINO_ADATA = 0;
 struct gizmo_s *paintobst[6] = {0};
 extern "C" i32 dat_00882ae0 = 0;
 
@@ -1141,6 +1140,7 @@ FACTORYB_NETPACKET *factoryb_netpacket = 0;
 extern "C" nuhspecial_s walllights_disco[2] = {0};
 nuhspecial_s green_light = {0};
 extern "C" nuhspecial_s striplights[2] = {0};
+NUVEC GunshipANorm = {0};
 JEDIB_STATE jedi_b = {0};
 void *kaminoe_netpacket = 0;
 struct gizforce_s *force_array[4] = {0};
@@ -2125,14 +2125,6 @@ void BonusGunshipB_Panel(WORLDINFO *world) {
     }
 }
 
-i16 id_JARJARBINKS = -1;
-i16 id_PADMECLAWED = -1;
-i16 id_ANAKINPADAWAN = -1;
-i16 id_OBIWANKENOBIJEDIMASTER = -1;
-i16 id_SHAAKTI = -1;
-i16 id_LUMINARA = -1;
-i16 id_BOB = -1;
-i16 id_JANGOFETT = -1;
 char *paint_name[6] = {"red_juice", "yellow_juice", "blue_juice", "orange_juice", "green_juice", "purple_juice"};
 char *paint_panel_name[3] = {"redp", "yellp", "bluep"};
 char *paint_target_colour[3] = {"but_orange", "but_green", "but_purple"};

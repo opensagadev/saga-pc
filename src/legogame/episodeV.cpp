@@ -82,8 +82,6 @@ SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 TROOPERCANNON troopercannons[4] = {0};
-i32 netclient = 0;
-WORLDINFO *WORLD = &WorldInfo[0];
 
 static void KilledTrooperCannon(GAMEOBJECT *object) {
     i32 index;
@@ -451,7 +449,6 @@ extern "C" void Asteroids_Update(void) {
 /* Falcon spotlight phases. */
 static f32 spotLightA_yrot[2] = {0};
 static f32 spotLightA_zrot[2] = {0};
-i16 id_MILLENNIUMFALCON = -1;
 static f32 spotLightB_yrot[2] = {0.5f, 0.5f};
 static f32 spotLightB_zrot[2] = {0.5f, 0.5f};
 
@@ -619,7 +616,6 @@ void AsteroidChaseC_Reset(WORLDINFO *world) {
 }
 
 extern "C" NUMTX *mtxOrig = NULL;
-i32 nethost = 0;
 
 void AsteroidChaseC_Update(WORLDINFO *world) {
     NUMTX matrix;
@@ -801,8 +797,6 @@ void CloudCityTrapA_Reset(WORLDINFO *world) {
     }
 }
 
-GAMEOBJECT *LevGameObject[8] = {0};
-
 void CloudCityTrapA_Update(WORLDINFO *world) {
     struct gizmo_s *gizmo;
     static NUVEC pos = {33.0f, -0.75f, -3.0f};
@@ -875,9 +869,6 @@ void CloudCityTrapC_Reset(WORLDINFO *world) {
     }
 }
 
-i32 LEGO_AIPATHCNX_R2D2GLIDE = 0;
-u32 LEGO_AIPATHCNX_BIGJUMP = 0;
-
 void CloudCityTrapC_Update(WORLDINFO *world) {
     u32 active = 0;
     if (netclient != 0 || LevPathCnx[0] == NULL) {
@@ -906,7 +897,7 @@ void CloudCityTrapC_Panel(WORLDINFO *world) {
         }
     }
 }
-extern "C" struct panel_movement_s *LevGizPanel = NULL;
+extern "C" struct panel_movement_s *LevGizPanel;
 
 void CloudCityEscapeA_Init(WORLDINFO *world) {
     LevAIMessage[0] = CheckGizAIMessage(gizaimessagesys, "BobaFightStarted", NULL);
@@ -947,8 +938,6 @@ void CloudCityEscapeA_Update(WORLDINFO *world) {
         LevAIMessage[1]->value = 1.0f;
     }
 }
-
-i16 id_BOBAFETT = -1;
 
 void CloudCityEscapeA_Panel(WORLDINFO *world) {
     GAMEOBJECT *boba;
@@ -1350,12 +1339,6 @@ AILOCATOR *getSpawnLocator(float clip_radius, char *name) {
     return NULL;
 }
 
-i16 id_PROBEDROID = -1;
-i16 id_ATST_LOWRES = -1;
-i16 id_ATAT = -1;
-i16 id_SPEEDERBIKESNOW = -1;
-u8 aicreature_sets_alive[16] = {0};
-
 extern "C" void HothBattle_ManageBackgroundCreatures(void) {
     HOTHBATTLE_MELEE_s *battle = &melee;
     u8 wave_types = 0;
@@ -1439,8 +1422,6 @@ extern "C" void HothBattle_ManageBackgroundCreatures(void) {
         ++last;
     }
 }
-
-__declspec(align(16)) KEEP_SCREEN_PLANE PlayPlane[6] = {0};
 
 i32 SpawnMeleeCreatureType(i32 type) {
     HOTHBATTLE_MELEE_s *battle = &melee;

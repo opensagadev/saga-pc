@@ -188,7 +188,6 @@ i32 Customiser_NextPieceRight(CUSTOMISER_CONFIG *customiser, i32 index, i32 coun
 
 CUSTOM_ACCESSORY_RESOURCE KillPartsAccessories[2][9] = {0};
 i32 Customiser_AccessoriesLoaded = 0;
-RTL_DATA KillPartsZeroLighting = {0};
 
 void Customiser_LoadAccessories(CUSTOMISER_CONFIG *customiser, APICHARACTERMODELLIST *models) {
     i32 side;

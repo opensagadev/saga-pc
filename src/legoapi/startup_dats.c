@@ -5,6 +5,7 @@
 #include "nu2api/nuwin32/d3dCore.h"
 #include "nu2api/nuwin32/pcapi.h"
 
+PC_FRAME_STATS PcFrameStats = {0};
 NUDATHDR *StartupDatList[10] = {0};
 i32 PCDeviceHardwareVertexProcessingPC = 0;
 i32 PcIntelShaderFallback = 0;

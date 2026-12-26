@@ -14,6 +14,7 @@
 #include "legoapi/legoapi_types.h"
 #include "legoapi/lib/hub.h"
 #include "legoapi/menus/core/text.h"
+#include "legoapi/menus/screens/gamestatus_lsw.h"
 #include "legoapi/menus/screens/store.h"
 #include "legoapi/misc/buffers.h"
 #include "legoapi/misc/legoapi_status.h"
@@ -147,6 +148,10 @@ void CharMiniKit_Draw(i32 id, NUMTX *matrix, i32 reflection_axis, f32 reflection
 }
 
 static VARIPTR minikits_savecharacterbufferptr = {0};
+
+extern "C" {
+    NEW_MINI_PIECE NewMiniPiece[10] = {0};
+}
 
 void CharacterMiniKits_Load(COLLECTION_BUILD *collection, WORLDINFO *world, VARIPTR *buffer, VARIPTR *end) {
     i32 i;

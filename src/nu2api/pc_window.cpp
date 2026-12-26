@@ -27,13 +27,15 @@ SAGA_DEFINE_VUVEC_CONSTANTS()
 static i32 PcArgc = 1; // not address-exposed: kept in a register across the tokenizer
 
 extern "C" {
-    PC_WINDOW_CALLBACK PcWindowCallbacks[1] = {NULL};
     WNDCLASSEXA PcWindowClass = {0};
     MSG win_message = {0};
     /* Command line: module slot 0 and scratch slot 1. */
     char *PcArgv[2] = {NULL, NULL};
+    i32 dat_02975c40 = 0;
     i32 PcNoFocusPolicy = 0;
 }
+
+i32 PcSaveFolderRegistered = 0;
 
 static void NuPrimPushCoordinateSystem(i32 system) {
     ++NuPrimCSPos;
@@ -48,10 +50,6 @@ extern "C" void PCUnmaskFloatExceptions(u32 mask) {
     u32 control = _controlfp(0, 0);
     control &= ~mask;
     _controlfp(control, _MCW_EM);
-}
-
-extern "C" {
-    i32 PcWindowQuit = 0;
 }
 
 extern "C" LRESULT __stdcall WindowProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam) {
@@ -216,7 +214,12 @@ char *ParseArgumentToken(char *cursor, char terminator, char **argument) {
 
 extern "C" {
     i32 PcRelaunchMce = 0;
+    f32 PcMouseX = 0.0f;
+    f32 PcMouseY = 0.0f;
     NUMTL *PcCursorMaterial = 0;
+    void *NuHwParameter33 = 0;
+    u32 NuHwParameter4f = 0;
+    u32 PcUseUserGeoRegion = 0;
     i32 PcWindowCallbackCount = 0;
     BOOL PcScreenSaverEnabled = 0;
     char PcModuleFilename[260] = {0};
@@ -485,10 +488,16 @@ extern "C" {
     i32 SoundVoiceEnabledGate = 1;
     const char *NuHwDefaultParameter = "TitleNotSet";
 }
+
+const char *PcCompanyName = "TTales";
+
+extern "C" {
+    const char *PcProductName = "GameTitle";
+}
 i32 PcUsePersonalFolder = 1;
 extern "C" {
-    extern "C" i32 dat_00827624[2] = {0x320, 0x258};
-    extern "C" f32 dat_0082762c = 1.0f;
+    i32 dat_00827624[2] = {0x320, 0x258};
+    f32 dat_0082762c = 1.0f;
     u32 PcClientWidth = 800;
     u32 PcClientHeight = 600;
     i32 PcCursorTextureId = -1;

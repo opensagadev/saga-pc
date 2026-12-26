@@ -125,11 +125,6 @@ extern "C" void MenuUpdateDoNotRemoveCard(MENU *menu);
 extern "C" void MenuUpdateFileCorrupt(MENU *menu);
 f32 TextCrawlTime = 0.0f;
 extern "C" {
-    LEVELFIXUP LevelFixupStartup[2] = {
-        {"losttemple_c", &UpdateSockets_LDATA, NULL, NULL, (void *)LostTempleC_Reset, (void *)LostTempleC_Update, NULL, NULL, NULL},
-        {NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL}};
-}
-extern "C" {
 
     void fun_00508f30(void) {
     }
@@ -523,6 +518,7 @@ extern "C" void MenuSetHeaderDrawFn(void (*function)(void)) {
 }
 
 i32 MenuSFX = -1;
+i32 GameMenuLevel = -1;
 MENU GameMenu[10] = {0};
 
 void MenuReset(void) {
@@ -1033,9 +1029,6 @@ extern "C" void MenuRequestSave(void) {
 
 i32 SAVESLOTS = 6;
 i32 SAVESIZE_ADDITIONAL = 3;
-i32 saveload_cardtype = 2;
-i32 saveload_freespace = 2048;
-i32 saveload_cardformatted = 1;
 i32 MenuSaveOccurred = 0;
 i32 Menu_InSaveFlow = 0;
 i32 Menu_InHeaderSave = 0;
@@ -1049,7 +1042,6 @@ extern "C" i32 dat_00921de4[2] = {0};
 i32 memcard_cardchanged = 0;
 i32 memcard_slotsused = 0;
 i32 SAVESIZE = 50;
-i32 saveload_filecorrupt = 0;
 char *apitxt_SAVEGAME = "Save Game";
 
 void MenuEnterSave(MENU *menu) {
@@ -1156,8 +1148,6 @@ void MenuEnterHeaderSave(MENU *menu) {
     BackupMenuNoFn();
     NewMenu(MENU_SAVE, -1, -1);
 }
-
-i32 saveload_autosave = -1;
 
 void MenuEnterStartNewGame(MENU *menu) {
     memcard_autosaveenabled = 0;
@@ -1730,6 +1720,12 @@ char *apitxt_BACK = "Back";
 char *apiGameName = "Game";
 char *apiGameTitle = "Game";
 char *apiGameSubTitle = "";
+f32 MenuTextScale = 0.5f;
+
+extern "C" {
+    f32 dat_00800990 = 0.8f;
+    f32 MENUDY = -0.10664f;
+}
 char *apitxt_CONTINUE = "Continue";
 char *apitxt_LOADGAME = "Load Game";
 char *apitxt_DELETEGAME = "Delete Game";
@@ -1898,8 +1894,6 @@ f32 memcard_createmessage_delay = 0.0f;
 f32 memcard_createresult_delay = 0.0f;
 f32 memcard_message_delay = 0.0f;
 f32 memcard_result_delay = 0.0f;
-i32 saveload_error = 0;
-i32 saveload_autosavedisabled = 0;
 
 void UpdateSaveSlots(void) {
     const f32 elapsed = NuTimeGetFrameTime();
@@ -3580,6 +3574,19 @@ u8 dme_g = 0;
 f32 dme_sx = 1.0f;
 f32 dme_sy = 1.0f;
 f32 MENUENTRYEXWIDTH = 1.25f;
+char *apitxt_ENGLISH = (char *)"English";
+char *apitxt_FRENCH = (char *)("Fran\xc3\xa7"
+                               "ais");
+char *apitxt_GERMAN = (char *)"Deutsch";
+char *apitxt_ITALIAN = (char *)"Italiano";
+char *apitxt_SPANISH = (char *)("Espa\xc3\xb1"
+                                "ol");
+char *apitxt_DANISH = (char *)"Dansk";
+char *apitxt_DUTCH = (char *)"Nederlands";
+f32 TextScaleX = 1.0f;
+f32 TextScaleY = 1.0f;
+f32 MenuPromptPositionScale = 1.0f;
+char HubButtonStringBuffer[72] = "???";
 
 void DrawMenuEntryEx(MENU *menu, char *text, u8 alpha) {
     MENU *view = menu;
@@ -4159,8 +4166,6 @@ extern "C" void MenuDrawLoading(MENU *menu) {
         MenuDrawLoadedMessage();
     }
 }
-
-i32 saveload_cardchanged = 0;
 
 void loadsaveCallEachFrame(void) {
     saveloadASCallEachFrame();

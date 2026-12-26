@@ -43,6 +43,10 @@ extern "C" void GamepadsNuError(void) {
 }
 
 u32 GAMEPAD_SKIP = PAD_BUTTON_TRIANGLE | PAD_BUTTON_CROSS | PAD_BUTTON_START;
+u32 GAMEPAD_SELECT = PAD_BUTTON_SELECT;
+u32 GAMEPAD_LIFT = PAD_BUTTON_R1;
+u32 GAMEPAD_MENUSELECT = PAD_BUTTON_CROSS;
+u32 GAMEPAD_MENUCANCEL = PAD_BUTTON_TRIANGLE;
 
 /* The SDK's inline NuFabs (nufloat.h): a masked copy of the float bits. */
 static f32 HitsFabs(f32 f) {
@@ -95,7 +99,12 @@ extern "C" void GamePads_NetReset(void) {
 }
 
 u16 PlayerPadCurrentAngle[2] = {0};
+FRAME_PAD **Game_NuPad = 0;
 GAMEPAD GamePadStorage[64] = {0};
+
+extern "C" {
+    FRAME_PAD *Game_NuPad_Store[2] = {0};
+}
 f32 PlayerPadPreviousSpeed[2] = {0};
 u16 PlayerPadPreviousAngle[2] = {0};
 // Two-entry reconstruction access views; all observed PC readers/producers select 0 or 1.
@@ -274,8 +283,6 @@ void ConstantRumble(GAMEOBJECT *object, f32 strength, f32 phase) {
     }
 }
 
-i32 LEGOMENU_CREDITS = -1;
-
 extern "C" i32 GamePad_InputAllowed(i32 index, i32 require_ready) {
     i32 menu = GetMenuID();
     if ((require_ready && !GamePadStorage[index].input_ready) || (GamePadStorage[index].bound_pad->flags & 4) ||
@@ -286,8 +293,6 @@ extern "C" i32 GamePad_InputAllowed(i32 index, i32 require_ready) {
 }
 
 i32 (*GamePads_IgnoreInputFn)(void) = NULL;
-
-i32 NewMode = 0;
 
 void PadOutPause(i32 index, WORLDINFO *world) {
     i32 menu;
@@ -329,9 +334,6 @@ void PadOutPause(i32 index, WORLDINFO *world) {
 
 FRAME_PAD *pActivePad = 0;
 i32 readpads_always = 0;
-
-u32 GAMEPAD_START = PAD_BUTTON_START;
-i32 PLAYERCOUNT = 0;
 
 i32 ReadPad(i32 port) {
     GAMEPAD *gamepad = &GamePadStorage[port];

@@ -44,15 +44,7 @@ SAGA_DEFINE_VUVEC_CONSTANTS()
 extern "C" {
     i32 SuperStoryEpisode = -1;
     i32 pause_i_pad = -1;
-    i32 reset_load = 1;
-    i32 LEGOMENU_PAUSEMAIN = -1;
-    i32 LEGOMENU_PAUSESYNC = -1;
     void (*PauseGame_ExtraCodeFn)(void) = NULL;
-}
-
-extern "C" {
-    TIMER PauseTimer = {0};
-    f32 DoubleScoreTime = 0;
 }
 
 extern "C" void PauseGame(i32 pad) {
@@ -114,7 +106,7 @@ extern "C" {
 
     void (*ResumeGame_ExtraCodeFn)(void) = NULL;
     i32 GAMEDEMO = 0;
-    extern "C" i32 dat_0093b35c[2] = {0};
+    i32 dat_0093b35c[2] = {0};
 
     void ResumeGame(i32 play_sound) {
         Paused = 0;
@@ -153,12 +145,13 @@ extern "C" {
         }
     }
 
-    OPTIONSSAVE *Game_OptionsSave = 0;
     u32 SuperStoryScore = 0;
     i32 NextArea_FreePlay = 0;
     i32 save_paused = 0;
     i32 FreePlay = 0;
     i32 SuperStory = 0;
+    u32 ResetBits = 0;
+    CHECK_LOST_DATA CheckLostDataFn = 0;
 
     void InitSuperStory(i32 episode) {
         SuperStory = 1;
@@ -182,10 +175,6 @@ extern "C" i32 InStory(void) {
         return 0;
     }
     return 1;
-}
-
-extern "C" {
-    NUGSCN *save_icon_scene = 0;
 }
 
 i32 Game_Exit(i32 last_area) {
@@ -232,6 +221,20 @@ extern "C" LEVELDATA *CanSaveAndExit(WORLDINFO *world) {
 extern "C" {
     STATUSCOLLECT_s *CustomiserCompletionSave = NULL;
     i32 HubCompletionPoints = 0;
+    i32 CompletionPointInfo[7] = {0};
+    i32 POINTS_PER_CHARACTER = 0;
+    i32 POINTS_PER_SUPERSTORY = 0;
+    i32 POINTS_PER_SUPERBONUSCOMPLETE = 0;
+    i32 POINTS_PER_TIMETRIAL = 0;
+    i32 POINTS_PER_STORY = 0;
+    i32 POINTS_PER_CHALLENGE = 0;
+    i32 POINTS_PER_MINIKIT = 0;
+    i32 POINTS_PER_TRUEJEDI = 0;
+    i32 POINTS_PER_REDBRICK = 0;
+    i32 POINTS_PER_MISSION = 0;
+    i32 POINTS_PER_CHEAT = 0;
+    i32 POINTS_PER_HINT = 0;
+    i32 POINTS_PER_GOLDBRICK = 0;
     void (*Game_100PercentFn)(void) = NULL;
 }
 
@@ -268,7 +271,6 @@ extern "C" {
     i32 EpisodeGoldBrickForSuperStory = 0;
     i32 EpisodeGoldBrickForChallenge = 0;
     void (*Game_AllGoldBricksFn)(void) = NULL;
-    GAMEOBJECT *Player[8] = {0};
 }
 
 extern "C" void AddToGoldBricks() {

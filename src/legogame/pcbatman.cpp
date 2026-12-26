@@ -35,7 +35,6 @@ SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" {
     i32 SUPERBUFFERSIZE = 0x09600000;
-    VARIPTR original_permbuffer_base = {0};
 }
 
 /* Allocates the permanent arena (InitOnce does the same inline). */
@@ -87,27 +86,17 @@ i32 PcInputCommandAllowed(i32 port, i32 command) {
 
 extern "C" {
     i32 InitOnceFileMode = 1;
-    extern "C" i32 dat_007ef018 = 1;
-    extern "C" i32 dat_007ef010 = 0x140000;
+    i32 dat_007ef018 = 1;
+    i32 dat_007ef010 = 0x140000;
     const char *StartupDatNames[7] = {
         "GAME.DAT", "Episode_I.DAT", "Episode_II.DAT", "Episode_III.DAT", "Episode_IV.DAT", "Episode_V.DAT", "Episode_VI.DAT",
     };
-    const char *SaveIconName = "lego.ico";
-    char SaveUnicodeName[64] = "LEGO Star Wars Saga";
     i32 InitOnceSelector34 = 0;
     char InitOnceCurrentDirectory[260] = {0};
     i32 InitOnceDvd = 0;
-    extern "C" i32 dat_00854830 = 0;
+    i32 dat_00854830 = 0;
     i32 InitOnceHostFs = 0;
     i32 InitOnceEject = 0;
-}
-i32 app_tbplayerset = 0;
-i32 app_tbaiset = 0;
-i32 app_tbdrawset = 0;
-i32 app_tbgameset = 0;
-extern "C" {
-    FRAME_PAD **Game_NuPad = 0;
-    FRAME_PAD *Game_NuPad_Store[2] = {0};
 }
 
 extern "C" void InitOnce(i32 argc, char **argv) {
@@ -196,9 +185,6 @@ extern "C" i32 Text_ExpandButtonString(char *command, char *output) {
 /* Empty hook; NuMainRenderWorld calls it after SetDepthOfField. */
 void NuMainRenderLeaf(void) {
 }
-
-u32 GAMEPAD_TAG = PAD_BUTTON_TRIANGLE;
-u32 GAMEPAD_MENUCANCEL = PAD_BUTTON_TRIANGLE;
 
 void GamePad_InitButtons(void) {
     GAMEPAD_JUMP = PAD_BUTTON_CROSS;

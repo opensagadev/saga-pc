@@ -384,6 +384,7 @@ void PC_DEVICE_BACKEND::ResetRequestedMode() {
 
 extern "C" {
     static u32 PCGraphicsMultisampleTypes[5] = {0, 2, 4, 8, 16};
+    u8 PCDeviceStateCacheEnabled = 1;
 }
 
 u32 PC_DEVICE_BACKEND::GetMultisampleType() {
@@ -895,11 +896,6 @@ void PC_DEVICE_BACKEND::RestoreDefaultPoolResources() {
     BuildDefaultPoolResources();
 }
 
-extern "C" {
-    i32 PS2_VCNTR_X = 320;
-    i32 PS2_VCNTR_Y = 240;
-}
-
 void PC_DEVICE_BACKEND::ConfigureCurrentTargets() {
     PC_D3D9_DEVICE *view;
     if (multisample_index != 0) {
@@ -1062,7 +1058,6 @@ void PC_DEVICE_BACKEND::CopyCurrentSurface(GRAPHICS_RENDER_TEXTURE *texture) {
 
 extern "C" {
     void (*PCGraphicsDeviceLostCallback)(GRAPHICS_PRESENT_PARAMETERS *) = NULL;
-    HWND PCInputInstance = 0;
 }
 
 void PC_DEVICE_BACKEND::CreateOrResetDevice(i32 reposition_window) {

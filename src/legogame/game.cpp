@@ -59,6 +59,7 @@
 #include "legoapi/gizmos/object/gizbuildits.h"
 #include "legoapi/gizmos/object/gizobstacles.h"
 #include "legoapi/gizmos/object/gizpanel.h"
+#include "legoapi/gizmos/object/lever.h"
 #include "legoapi/gizmos/transport/teleport.h"
 #include "legoapi/gizmos/traps/attracto.h"
 #include "legoapi/items/base/apiobject.h"
@@ -102,6 +103,7 @@
 #include "legoapi/render/core/screen.h"
 #include "legoapi/render/fx.h"
 #include "legoapi/render/fx/game_deb.h"
+#include "legoapi/render/fx/particles.h"
 #include "legoapi/render/fx/parts.h"
 #include "legoapi/render/light/lighting.h"
 #include "legoapi/render/light/surfaces.h"
@@ -124,6 +126,8 @@
 #include "legoapi/world/world.h"
 #include "legogame/game.h"
 #include "legogame/gamestatus.h"
+#include "legogame/pcbatman.h"
+#include "legogame/startup.h"
 #include "nu2api/nu3d/nu3d_includes.h"
 #include "nu2api/nu3d/nuhspecial.h"
 #include "nu2api/nuanimation_gen.h"
@@ -159,79 +163,16 @@ static f32 BuckSnowmobMaxY = 0.1f;
 static f32 BuckSnowmobMinY = -0.01f;
 static f32 BuckSnowmobRadius = 0.2f;
 
-extern "C" NARROWSOCKEXCEPTION NarrowSockExceptionsLsw[4] = {
-    {"deathstarbattle_d", -1, 1, 67.5f, 999.0f},
-    {"deathstar2battle_b", -1, 0, 67.5f, 999.0f},
-    {"deathstar2battle_c", -1, 0, 30.0f, 999.0f},
-    {NULL, 0, 0, 0.0f, 0.0f},
-};
+extern "C" NARROWSOCKEXCEPTION NarrowSockExceptionsLsw[4];
 extern "C" {
-    i32 PlayerHitPointsTwoHearts = 1;
-    i16 id_PENGUINBOMB = -1;
-}
-extern "C" {
-    i16 id_SERVICECAR = -1;
-    i16 id_YWING = -1;
-    i16 id_SNOWMOB = -1;
-    i16 id_SNOWTROOPER = -1;
-    i16 id_DEATHSTARTROOPER = -1;
-    i16 id_DARTHVADER = -1;
-    i16 id_THEEMPEROR = -1;
-    i16 id_NEW_REPUBLIC_GUNSHIP = -1;
-    i16 id_NEW_REPUBLIC_GUNSHIP_GREEN = -1;
-    i16 id_MOONCAR = -1;
-    i16 id_MAPCAR = -1;
-    i16 id_WOOKIEFLYER = -1;
-    i16 id_IMPERIALSPY = -1;
-    i16 id_GREEDO = -1;
-    i16 id_BOSSK = -1;
-    i16 id_CANTINABAND = -1;
-    i16 id_ANAKINSPODGREEN = -1;
-    i16 id_ANAKINSNEWPODGREEN = -1;
-    static ANIM_REDIRECT AnimRedirectList_LSW[41] = {
-        {"ride_bantha_new_blasterchar", 112, {0, 0}},
-        {"ride_bantha_new_jedichar", 112, {0, 0}},
-        {"ride_bantha_old_blasterchar", 112, {0, 0}},
-        {"ride_bantha_old_jedichar", 112, {0, 0}},
-        {"ride_dewback_new_blasterchar", 131, {0, 0}},
-        {"ride_dewback_new_jedichar", 131, {0, 0}},
-        {"ride_dewback_old_blasterchar", 131, {0, 0}},
-        {"ride_dewback_old_jedichar", 131, {0, 0}},
-        {"ride_landspeeder_new_blasterchar", 132, {0, 0}},
-        {"ride_landspeeder_new_jedichar", 132, {0, 0}},
-        {"ride_landspeeder_old_blasterchar", 132, {0, 0}},
-        {"ride_landspeeder_old_jedichar", 132, {0, 0}},
-        {"ride_tauntaun_new_blasterchar", 134, {0, 0}},
-        {"ride_tauntaun_new_jedichar", 134, {0, 0}},
-        {"ride_tauntaun_old_blasterchar", 134, {0, 0}},
-        {"ride_tauntaun_old_jedichar", 134, {0, 0}},
-        {"ride_speederbike_new_blasterchar", 192, {0, 0}},
-        {"ride_speederbike_new_jedichar", 192, {0, 0}},
-        {"ride_speederbike_old_blasterchar", 192, {0, 0}},
-        {"ride_speederbike_old_jedichar", 192, {0, 0}},
-        {"ride_hrc_new_blasterchar", 193, {0, 0}},
-        {"ride_hrc_new_jedichar", 193, {0, 0}},
-        {"ride_hrc_old_blasterchar", 193, {0, 0}},
-        {"ride_hrc_old_jedichar", 193, {0, 0}},
-        {"throw_new_blasterchar", 101, {0, 0}},
-        {"throw_new_jedichar", 101, {0, 0}},
-        {"throw_old_blasterchar", 101, {0, 0}},
-        {"throw_old_jedichar", 101, {0, 0}},
-        {"ride_generic_new_blasterchar", 108, {0, 0}},
-        {"ride_generic_new_jedichar", 108, {0, 0}},
-        {"ride_generic_old_blasterchar", 108, {0, 0}},
-        {"ride_generic_old_jedichar", 108, {0, 0}},
-        {"splat_new_blasterchar", 133, {0, 0}},
-        {"splat_new_jedichar", 133, {0, 0}},
-        {"splat_old_blasterchar", 133, {0, 0}},
-        {"splat_old_jedichar", 133, {0, 0}},
-        {"ride_tcannon_new_blasterchar", 194, {0, 0}},
-        {"ride_tcannon_new_jedichar", 194, {0, 0}},
-        {"ride_tcannon_old_blasterchar", 194, {0, 0}},
-        {"ride_tcannon_old_jedichar", 194, {0, 0}},
-        {NULL, 0, {0, 0}},
-    };
+    i32 StartupGameFlag1 = 1;
+    f32 CombatNpcKillDifficultyAmount = 0.01f;
+    f32 CombatPlayerDeathDifficultyAmount = -0.025f;
+    i8 adtabentries[9][4] = {{-1, -1, -1, -1}, {-1, -1, -1, 0}, {-1, -1, 0, 0}, {-1, 0, 0, 0}, {0, 0, 0, 0},
+                             {1, 0, 0, 0},     {1, 1, 0, 0},    {1, 1, 1, 0},   {1, 1, 1, 1}};
+    i8 (*adtab)[4] = &adtabentries[4];
     const char *InitAsciiUp = "\xC2\xAC";
+    const char *TagAsciiDown = "\xC2\xA3";
     const char *InitAsciiLeft = "<";
     static const char *InitAsciiRight = ">";
     static const char *InitAsciiBigArrow = "\xC2\xA4";
@@ -364,292 +305,9 @@ static i32 MakeSaveHash(void) {
 }
 
 extern "C" {
-    i32 DefaultMotionLedgeTerrainEnabled = 0;
-    static i32 ConvertOldPickups = 0;
-    struct LEVELSAVE_s *Game_LevelSave = 0;
-    GAMEOBJECT *CutDeadVehiclePlayer = 0;
-    // Hub arrays are two-entry source views; full original capacities remain unknown.
-    MISSIONSYS *MissionSys = 0;
-    MISSION_SAVE_READER *Game_MissionSave = 0;
-    i32 (*Tag_NoHiddenIconFn)(GAMEOBJECT *) = NULL;
-    f32 DEFAULTFPS = 0;
-    TIMER GlobalTimer = {0};
-    TIMER JoinInTimer = {0};
-    f32 MAXFRAMETIME = 0;
-    f32 LevelNameMul = 0.0f;
-    TIMER GameTimer = {0};
-    TIMER OverallGamePlayTimer = {0};
-    i32 PAL = 0;
-    i32 LookAtBoth = 0;
-    i32 GameDrawCharacterModelFlag = 1;
-    i32 CanPunchGirls = 1;
-    static i32 LegoGameDebrisSplash = -1;
     char *partdebris_name[] = {"TRAINING_P",   "PART_MOUSE", "PART_BLACK_3", "DRAG_PART_1", "SMALL_PART_2", "RAT_PART",
                                "BOULDER_PART", "POPCORN",    "PART_THROW",   "ENG_POP",     "DOOKU_PART",   "MAUL_P_1",
                                "MAUL_P_2",     "MAUL_P_3",   "SPEAR_HIT",    "RED_BRICK",   "POD_ROCK",     NULL};
-    static i16 TechnoDefaultObject = 85;
-    static GAMEAUDIO GameAudioLsw = {GameAudio_OverrideFootStep_LSW,
-                                     GameAudio_CheckReverb_LSW,
-                                     {"Jp_Ami_Jump",
-                                      NULL,
-                                      "Jp_OQ_Jump",
-                                      "Jp_OQ_DJump",
-                                      "JumpLunge",
-                                      "JumpSlam",
-                                      "Jp_OQ_BackF",
-                                      "FS_JLandS",
-                                      "FS_JLandM",
-                                      "FS_DLandS",
-                                      "FS_DLandM",
-                                      "JediLunge",
-                                      "JediSlam",
-                                      "Grv_GrievAngryJump",
-                                      NULL,
-                                      "FS_JWalkS",
-                                      "FS_JWalkM",
-                                      "FS_DWalkS",
-                                      "FS_DWalkM",
-                                      "FS_WaterWade",
-                                      "Leia_grunt",
-                                      "Rebel_grunt",
-                                      "Leia_Hurt",
-                                      "Luke_Hurt",
-                                      "Explode1",
-                                      "exp_thermalDet",
-                                      "DroidDie01",
-                                      "Leia_Death",
-                                      "Luke_Death",
-                                      "CountdownTimerTick",
-                                      "CountdownTimerTock",
-                                      "SwChar",
-                                      NULL,
-                                      "SwChar",
-                                      "SwChar",
-                                      "ToggleChar",
-                                      "ToggleChar",
-                                      "MK-Loop",
-                                      "MK-Panel",
-                                      "PickupHeart",
-                                      "BlastHit",
-                                      "BlastRic",
-                                      "SabDefBlas",
-                                      "StatusAward",
-                                      "TrueJedi_100pc",
-                                      "WipeScreen",
-                                      "NegC_MagnetCoil",
-                                      "MenuMove",
-                                      "MenuSelect",
-                                      "MenuBack",
-                                      "MenuNoEntry",
-                                      "Explode1",
-                                      "imp_punch",
-                                      "ui_DoubleScoreText",
-                                      "MenuSelect",
-                                      "MenuBack",
-                                      "fly_paddle_rotate_lp",
-                                      "fly_paddle_stuck",
-                                      "MK-Pickup",
-                                      "LegoForm",
-                                      "LegoSingle",
-                                      "SaberOff",
-                                      "SaberOn",
-                                      "SaberSaber01",
-                                      "SaberMove01",
-                                      "SaberSmack01",
-                                      "BlasterHolster",
-                                      "BlasterDraw",
-                                      NULL,
-                                      NULL,
-                                      "FS_WaterOut",
-                                      "Block_Shove",
-                                      "Block_Push_Lp",
-                                      "Blaster",
-                                      "wpn_punch",
-                                      "Honk",
-                                      "WhipSwish",
-                                      "WhipHit",
-                                      "WhipNowt",
-                                      "FallApart01",
-                                      "PowerUp_On",
-                                      "PowerUp_Loop",
-                                      "PowerUp_Off",
-                                      "env_padLight_on"},
-                                     {-1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-                                      0,  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-                                      0,  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}};
-    static GAMEAUDIO GameAudioAlternate = {NULL,
-                                           NULL,
-                                           {"Jump",
-                                            NULL,
-                                            NULL,
-                                            NULL,
-                                            NULL,
-                                            NULL,
-                                            NULL,
-                                            "Land",
-                                            "Land",
-                                            "Land",
-                                            "Land",
-                                            "Land",
-                                            "Land",
-                                            "Land",
-                                            "Land",
-                                            "FS_JWalkS",
-                                            "FS_JWalkM",
-                                            "FS_DWalkS",
-                                            "FS_DWalkM",
-                                            "FS_WaterWade",
-                                            "Girl_Grunt",
-                                            "Boy_Grunt",
-                                            "Girl_Hurt",
-                                            "Boy_Hurt",
-                                            "Explode1",
-                                            "exp_thermalDet",
-                                            "DroidDie01",
-                                            "Girl_Death",
-                                            "Boy_Death",
-                                            NULL,
-                                            NULL,
-                                            "SwChar",
-                                            "MenuNoEntry",
-                                            "SwChar",
-                                            "SwChar",
-                                            "ToggleChar",
-                                            "ToggleChar",
-                                            "MK-Loop",
-                                            "MK-Panel",
-                                            "PickupHeart",
-                                            "BlastHit",
-                                            "ricochet",
-                                            "SabDefBlas",
-                                            "StatusAward",
-                                            "TrueJedi_100pc",
-                                            "WipeScreen",
-                                            "NegC_MagnetCoil",
-                                            "MenuMove",
-                                            "MenuSelect",
-                                            "MenuBack",
-                                            "MenuNoEntry",
-                                            "Explode1",
-                                            "imp_punch",
-                                            "ui_DoubleScoreText",
-                                            "MenuSelect",
-                                            "MenuBack",
-                                            "fly_paddle_rotate_lp",
-                                            "fly_paddle_stuck",
-                                            "MK-Pickup",
-                                            "LegoForm",
-                                            "SaberOff",
-                                            "SaberOn",
-                                            "SaberSaber01",
-                                            "SaberMove01",
-                                            "SaberSmack01",
-                                            "BlasterHolster",
-                                            "BlasterDraw",
-                                            "GrapAttach",
-                                            "GrapDetach",
-                                            "FS_WaterOut",
-                                            "Block_Shove",
-                                            "Block_Push_Lp",
-                                            "Blaster",
-                                            "Punch",
-                                            "Honk",
-                                            "WhipSwish",
-                                            "WhipHit",
-                                            "WhipNowt",
-                                            "FallApart01",
-                                            "PowerUp_On",
-                                            "PowerUp_Loop",
-                                            "PowerUp_Off",
-                                            "env_padLight_on",
-                                            NULL},
-                                           {-1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-                                            0,  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-                                            0,  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}};
-    static i32 LEGOMENU_TITLES = -1;
-    i32 LEGOMENU_NEWGAME = -1;
-    i16 LEGOACT_IDLE = -1;
-    i16 LEGOACT_WALK = -1;
-    i16 LEGOACT_JUMP = -1;
-    i16 BigJumpLandFallback = -1;
-    i16 LEGOACT_JUMP2 = -1;
-    i16 LEGOACT_JUMP3 = -1;
-    i16 BigJumpLandSecondary = -1;
-    i16 LEGOACT_LAND3 = -1;
-    i16 LEGOACT_COMBOJUMP = -1;
-    i16 BigJumpLandPreferred = -1;
-    i16 LEGOACT_FALL = -1;
-    i16 LEGOACT_FALLLAND = -1;
-    i16 LEGOACT_BACKPACKFALLLAND = -1;
-    i16 BoltDeactivatedAction = -1;
-    i16 LegoActPunchBehind = -1;
-    u16 BoltShootClassId0 = 0xffff;
-    u16 BoltShootClassId1 = 0xffff;
-    u16 BoltShootClassId2 = 0xffff;
-    i16 LEGOACT_LEDGE_GRAB = -1;
-    i16 LEGOACT_LEDGE_IDLE = -1;
-    i16 LEGOACT_LEDGE_LEFT = -1;
-    i16 LEGOACT_LEDGE_RIGHT = -1;
-    i16 LEGOACT_HANG_IDLE = -1;
-    i16 LEGOACT_HANG_MOVE = -1;
-    i16 LEGOACT_CLIMB_IDLE = -1;
-    i16 LEGOACT_CLIMB_UP = -1;
-    i16 LEGOACT_CLIMB_DOWN = -1;
-    i16 LEGOACT_CLIMB_LEFT = -1;
-    i16 LEGOACT_CLIMB_RIGHT = -1;
-    i16 LEGOACT_WALLSHUFFLE_IDLE = -1;
-    i16 LEGOACT_WALLSHUFFLE_LEFT = -1;
-    i16 LEGOACT_WALLSHUFFLE_RIGHT = -1;
-    i16 LEGOACT_PUSH = -1;
-    i16 LEGOACT_SUPERPUSH_IDLE = -1;
-    i16 LEGOACT_SUPERPUSH_PUSH = -1;
-    i16 LEGOACT_SUPERPUSH_PULL = -1;
-    i16 LEGOACT_BUILD = -1;
-    i16 LEGOACT_FLIP = -1;
-    i16 LEGOACT_FLIPLAND = -1;
-    i16 JumpBackFlipAction = -1;
-    i16 LEGOACT_WALLJUMP_WAIT = -1;
-    i16 LEGOACT_GRAPPLE_IDLE = -1;
-    i16 LEGOACT_GRAPPLE_UP = -1;
-    i16 LEGOACT_GRAPPLE_DOWN = -1;
-    i16 LEGOACT_GRAPPLE_HANG = -1;
-    i16 LEGOACT_GLIDE = -1;
-    i16 LEGOACT_SUPERCARRY_PICKUP = -1;
-    i16 LEGOACT_SUPERCARRY_IDLE = -1;
-    i16 LEGOACT_SUPERCARRY_WALK = -1;
-    i16 LEGOACT_SUPERCARRY_THROW = -1;
-    i16 LEGOACT_SUPERCARRY_PUTDOWN = -1;
-    i16 LEGOACT_SUPERCARRY_BASH = -1;
-    i16 LEGOACT_SUPERCARRY_JUMP = -1;
-    i16 LEGOACT_SUPERCARRY_LAND = -1;
-    i16 LEGOACT_SUPERCARRY_FALLLAND = -1;
-    i16 LEGOACT_MAGNET_WALK_METAL = -1;
-    static i16 LEGOACT_MAGNET_TIPTOE = -1;
-    static i16 LEGOACT_MAGNET_WALK = -1;
-    static i16 LEGOACT_MAGNET_RUN = -1;
-    i16 LEGOACT_MAGNET_JUMP = -1;
-    static i16 LEGOACT_MAGNET_LAND = -1;
-    i16 LEGOACT_LUNGE = 1;
-    i16 LEGOACT_LUNGELAND = -1;
-    i16 JumpSlamAction = -1;
-    i16 LEGOACT_SLAMLAND = -1;
-    i16 LEGOACT_COMBATROLL_JUMP = -1;
-    i16 LEGOACT_COMBATROLL_FALL = -1;
-    i16 LEGOACT_COMBATROLL_LAND = -1;
-    i16 LEGOACT_COMBATROLL_FIRE = -1;
-    i16 LEGOACT_EXTRA_JUMP = -1;
-    i16 LEGOACT_EXTRA_JUMP2 = -1;
-    i16 LEGOACT_EXTRA_LAND = -1;
-    i16 LEGOACT_EXTRA_LAND2 = -1;
-    i16 LEGOACT_BUCK = -1;
-    static i16 LEGOACT_TEETER = -1;
-    i16 LEGOACT_WHIP_START = -1;
-    i16 LEGOACT_WHIP_CRACK = -1;
-    i16 LEGOACT_WHIP_GRAB = -1;
-    i16 LEGOACT_WHIP_BREAK = -1;
-    u16 ZipUpSwingStartAnimation = 0xffff;
-    u16 ZipUpSwingSwingAnimation = 0xffff;
-    u16 ZipUpSwingJumpAnimation = 0xffff;
 }
 
 extern "C" void InitGameBeforeConfig(void) {
@@ -1658,6 +1316,16 @@ void NewGame(void) {
 
 extern "C" {
     u32 BonusCoinTarget = 0;
+    GAMESAVE Game = {0};
+    i32 BonusScore[2] = {0};
+    i32 BonusWinFlag = 0;
+    GAMESAVE BackupGame = {0};
+    OPTIONSSAVE TempOptions = {0};
+    i32 StartupGameFlag0 = 0;
+    i32 LSW1 = 0;
+    i32 LSW2 = 0;
+    i32 NewMode = 0;
+    struct CHARPIVOT CharPivot_Batman = {NULL, 0, 0, 0.0f, 0.0f, 0, {0, 0}};
     i32 CompletionPointInfoRecalculate[7] = {0};
     i32 makebaddiesforgetinresetbits = 0;
     i32 reset_restart = 0;
@@ -1678,42 +1346,6 @@ extern "C" {
     u16 podrace_die_angle_c = 0;
     i32 deathstar_hold_count = 0;
     RIPPLE_SET *RippleSet = NULL;
-    AREA_DATA *ROOFTOPS_ADATA = 0;
-    AREA_DATA *TATOOINE_ADATA = 0;
-    AREA_DATA *MOSEISLEY_ADATA = 0;
-    AREA_DATA *ASTEROIDCHASE_ADATA = 0;
-    AREA_DATA *DAGOBAH_ADATA = 0;
-    AREA_DATA *JABBASPALACE_ADATA = 0;
-    AREA_DATA *SPEEDERCHASE_ADATA = 0;
-    AREA_DATA *DEATHSTARBATTLE2_ADATA = 0;
-    AREA_DATA *E1CHARACTER_ADATA = 0;
-    AREA_DATA *E2CHARACTER_ADATA = 0;
-    AREA_DATA *E3CHARACTER_ADATA = 0;
-    AREA_DATA *LOSTTEMPLE_ADATA = 0;
-    AREA_DATA *SENATE_ADATA = 0;
-    AREA_DATA *UTAPAU_ADATA = 0;
-    AREA_DATA *HOTH_ADATA = 0;
-    AREA_DATA *BONUSDAGOBAH_ADATA = 0;
-    AREA_DATA *BONUSKAMINO_ADATA = 0;
-    AREA_DATA *BONUSKASHYYYK_ADATA = 0;
-    AREA_DATA *JIMTEST_ADATA = 0;
-    LEVELDATA *DEATHSTARRESCUEE_LDATA = 0;
-    char SaveProductCode[16] = {0};
-
-    i32 POINTS_PER_CHARACTER = 0;
-    i32 POINTS_PER_SUPERSTORY = 0;
-    i32 POINTS_PER_SUPERBONUSCOMPLETE = 0;
-    i32 POINTS_PER_TIMETRIAL = 0;
-    i32 POINTS_PER_STORY = 0;
-    i32 POINTS_PER_CHALLENGE = 0;
-    i32 POINTS_PER_MINIKIT = 0;
-    i32 POINTS_PER_TRUEJEDI = 0;
-    i32 POINTS_PER_REDBRICK = 0;
-    i32 POINTS_PER_MISSION = 0;
-    i32 POINTS_PER_CHEAT = 0;
-    i32 POINTS_PER_HINT = 0;
-    i32 POINTS_PER_GOLDBRICK = 0;
-    i32 Hub_UsePlayerList = 0;
 
     void ReCalculateCompletionPoints(void) {
         GAMESAVE *save = &Game;
@@ -2946,11 +2578,466 @@ static void GizBuildIt_FinishFn_Game(GIZBUILDIT *input) {
 
 static CUT_DRAW_SETTINGS InitCutSettingsLsw = {0x5b, 0x5c, 0xe7, 2, 0};
 static CUT_DRAW_SETTINGS InitCutSettingsAlternate = {0x5b, 0x5c, 0xe7, 2, 1};
+BOLTSYS BoltSys_LSW = {
+    GlobalBoltType,        44, AlertSurroundingCreatures, Bolt_Debris_LSW, GetShootOrigin_LSW, GetShootDirection_LSW, Bolt_HitPart_LSW,
+    Bolt_AlternateFire_LSW};
+BOLTSYS BoltSys_Batman = {GlobalBoltType, 44, AlertSurroundingCreatures, NULL, NULL, GetShootDirection_Batman, NULL, NULL};
+char *StartupCharVariantNames[23] = {
+    "weirdo",       "stormtrooper", "fett",       "macewindu", "battledroid",
+    "wookiee",      "obiwankenobi", "leia",       "clone",     "rebel",
+    "tie",          "lando",        "luke",       "hansolo",   "padme",
+    "walker_2legs", "walker_4legs", "hoverdroid", "critter",   "naboostarfighter",
+    "henchman",     NULL,           NULL,
+};
 static PLAYER_ITEM_TYPE_RESET InitPlayerItemTypes[2] = {{15, {6, 0}, "blue", 2, 0, {0, 0}}, {-1, {0, 0}, NULL, 0, 0, {0, 0}}};
 extern "C" {
     i32 BonusWinner = -1;
+    // Proposed original CharPivot owner definitions; true selected sentinel domain.
+    struct CHARPIVOT CharPivot_LSW[32] = {
+        {"atst", 0, -1, 7.0f, 11.0f, 0, {0, 0}},         {"atst", 0, -1, 21.0f, 25.0f, 0, {0, 0}},
+        {"atst", 0, 2, 8.0f, 25.0f, 0, {0, 0}},          {"atst", 0, 3, 0.0f, 11.0f, 0, {0, 0}},
+        {"atst", 0, 3, 22.0f, 999.0f, 0, {0, 0}},        {"atst_lowres", 0, -1, 7.0f, 11.0f, 0, {0, 0}},
+        {"atst_lowres", 0, -1, 21.0f, 25.0f, 0, {0, 0}}, {"atst_lowres", 0, 2, 8.0f, 25.0f, 0, {0, 0}},
+        {"atst_lowres", 0, 3, 0.0f, 11.0f, 0, {0, 0}},   {"atst_lowres", 0, 3, 22.0f, 999.0f, 0, {0, 0}},
+        {"mini_atst", 0, 2, 15.0f, 999.0f, 0, {0, 0}},   {"mini_atst", 0, 3, 0.0f, 15.0f, 0, {0, 0}},
+        {"rancor", 0, -1, 0.0f, 3.0f, 0, {0, 0}},        {"rancor", 0, -1, 19.0f, 24.0f, 0, {0, 0}},
+        {"rancor", 0, -1, 40.0f, 999.0f, 0, {0, 0}},     {"rancor", 64, -1, 0.0f, 3.0f, 0, {0, 0}},
+        {"rancor", 64, -1, 19.0f, 24.0f, 0, {0, 0}},     {"rancor", 64, -1, 40.0f, 999.0f, 0, {0, 0}},
+        {"rancor", 0, 0, 0.0f, 3.0f, 0, {0, 0}},         {"rancor", 0, 0, 20.0f, 999.0f, 0, {0, 0}},
+        {"rancor", 0, 1, 0.0f, 24.0f, 0, {0, 0}},        {"rancor", 0, 1, 0.0f, 999.0f, 0, {0, 0}},
+        {"rancor", 64, 0, 0.0f, 3.0f, 0, {0, 0}},        {"rancor", 64, 0, 20.0f, 999.0f, 0, {0, 0}},
+        {"rancor", 64, 1, 0.0f, 24.0f, 0, {0, 0}},       {"rancor", 64, 1, 41.0f, 999.0f, 0, {0, 0}},
+        {"clonewalker", 0, -1, 1.0f, 4.0f, 0, {0, 0}},   {"clonewalker", 0, -1, 15.0f, 18.0f, 0, {0, 0}},
+        {"clonewalker", 0, 0, 2.0f, 18.0f, 0, {0, 0}},   {"clonewalker", 0, 1, 16.0f, 999.0f, 0, {0, 0}},
+        {"clonewalker", 0, 1, 0.0f, 4.0f, 0, {0, 0}},    {NULL, 0, 0, 0.0f, 0.0f, 0, {0, 0}},
+    };
+    CHEAT ExtrasCheats[46] = {
+        {"extratoggle", &tEXTRATOGGLE, 0, {0, 0}, -1, -1, "MZY419", 25000, "shop_tool1", 0x100},
+        {"poo", &tPOO, 0, {0, 0}, -1, -1, "6HUJ56", 8000, "shop_tool2", 0x0},
+        {"disguises", &tDISGUISES, 0, {0, 0}, -1, -1, "BRJ437", 10000, "shop_tool3", 0x0},
+        {"daisychains", &tDAISYCHAINS, 0, {0, 0}, -1, -1, "KAU532", 5000, "shop_tool4", 0x0},
+        {"c3pobits", &tC3POBITS, 0, {0, 0}, -1, -1, "5HD9TY", 10000, "shop_tool5", 0x0},
+        {"towdeathstar", &tTOWDEATHSTAR, 0, {0, 0}, -1, -1, "JNK8J4", 5000, "shop_tool6", 0x0},
+        {"silhouettes", &tSILHOUETTES, 0, {0, 0}, -1, -1, "5HD86H", 10000, "shop_silhouette", 0x1},
+        {"beepbeep", &tBEEPBEEP, 0, {0, 0}, -1, -1, "VXZ3K2", 7500, "shop_beepbeep", 0x0},
+        {"supergonk", &tSUPERGONK, 0, {0, 0}, -1, -1, "SPRGNK", 100000, "shop_supergonk", 0x0},
+        {"poomoney", &tPOOMONEY, 0, {0, 0}, -1, -1, "PMN904", 100000, "shop_poomoney", 0x200000},
+        {"walkietalkiedisable", &tWALKIETALKIEDISABLE, 0, {0, 0}, -1, -1, "JKJ589", 5000, "shop_walkietalkie", 0x0},
+        {"powerbrickdetector", &tPOWERBRICKDETECTOR, 0, {0, 0}, -1, -1, "FBM834", 125000, "shop_powerbrick", 0x40000},
+        {"superslap", &tSUPERSLAP, 0, {0, 0}, -1, -1, "294NMB", 5000, "shop_superslap", 0x0},
+        {"forcezipup", &tFORCEZIPUP, 0, {0, 0}, -1, -1, "CLZ738", 15000, "shop_forcegrapple", 0x0},
+        {"coinmagnet", &tCOINMAGNET, 0, {0, 0}, -1, -1, "VXZ193", 100000, "shop_coinmagnet", 0x238000},
+        {"disarmtroopers", &tDISARMTROOPERS, 0, {0, 0}, -1, -1, "HJU848", 100000, "shop_disarmtroopers", 0x0},
+        {"characterstuds", &tCHARACTERSTUDS, 0, {0, 0}, -1, -1, "DHY782", 100000, "shop_characterstuds", 0x200000},
+        {"perfectdeflect", &tPERFECTDEFLECT, 0, {0, 0}, -1, -1, "PER894", 20000, "shop_perfectdeflect", 0x100000},
+        {"explodingblasterbolts", &tEXPLODINGBLASTERBOLTS, 0, {0, 0}, -1, -1, "EXP912", 20000, "shop_explodingbolts", 0x0},
+        {"forcepull", &tFORCEPULL, 0, {0, 0}, -1, -1, "PUL966", 12000, "shop_forcepull", 0x0},
+        {"vehiclesmartbomb", &tVEHICLESMARTBOMB, 0, {0, 0}, -1, -1, "SMA293", 15000, "shop_vehiclesmart", 0x0},
+        {"superastromech", &tSUPERASTROMECH, 0, {0, 0}, -1, -1, "R2D222", 10000, "shop_superastromech", 0x0},
+        {"superjedislam", &tSUPERJEDISLAM, 0, {0, 0}, -1, -1, "SLM768", 11000, "shop_superjedislam", 0x0},
+        {"superthermaldetonator", &tSUPERTHERMALDETONATOR, 0, {0, 0}, -1, -1, "THE931", 25000, "shop_superthermal", 0x0},
+        {"deflectbolts", &tDEFLECTBOLTS, 0, {0, 0}, -1, -1, "BNL435", 150000, "shop_deflectbolts", 0xb0000},
+        {"darkside", &tDARKSIDE, 0, {0, 0}, -1, -1, "DRK328", 25000, "shop_darkside", 0x0},
+        {"superblasters", &tSUPERBLASTERS, 0, {0, 0}, -1, -1, "HHD647", 15000, "shop_tool7", 0x32002},
+        {"fastforce", &tFASTFORCE, 0, {0, 0}, -1, -1, "BYY492", 40000, "shop_tool8", 0x412000},
+        {"supersabres", &tSUPERSABRES, 0, {0, 0}, -1, -1, "GHL978", 40000, "shop_tool9", 0x12400},
+        {"tractorbeam", &tTRACTORBEAM, 0, {0, 0}, -1, -1, "53NKH3", 15000, "shop_tool10", 0x20000},
+        {"invincibility", &tINVINCIBILITY, 0, {0, 0}, -1, -1, "HS9K44", 1000000, "shop_tool11", 0x32080},
+        {"scorex2", &tSCOREX2, 0, {0, 0}, -1, -1, "HBF899", 1250000, "shop_tool13", 0x230004},
+        {"selfdestruct", &tSELFDESTRUCT, 0, {0, 0}, -1, -1, "DRX444", 25000, "shop_tool12", 0x0},
+        {"fastbuild", &tFASTBUILD, 0, {0, 0}, -1, -1, "KJU233", 30000, "shop_tool14", 0x16000},
+        {"scorex4", &tSCOREX4, 0, {0, 0}, -1, -1, "DQY857", 2500000, "shop_tool15", 0x200008},
+        {"regenerate", &tREGENERATE, 0, {0, 0}, -1, -1, "528HBB", 150000, "shop_tool16", 0x33000},
+        {"minikitdetector", &tMINIKITDETECTOR, 0, {0, 0}, -1, -1, "FBM152", 250000, "shop_tool17", 0x200},
+        {"scorex6", &tSCOREX6, 0, {0, 0}, -1, -1, "NMP499", 5000000, "shop_tool18", 0x200010},
+        {"superzapper", &tSUPERZAPPER, 0, {0, 0}, -1, -1, "DFY111", 14000, "shop_tool19", 0x2000},
+        {"rockets", &tROCKETS, 0, {0, 0}, -1, -1, "BKJ462", 20000, "shop_tool20", 0x2000},
+        {"scorex8", &tSCOREX8, 0, {0, 0}, -1, -1, "XXY99G", 10000000, "shop_tool21", 0x200020},
+        {"superewokcatapult", &tSUPEREWOKCATAPULT, 0, {0, 0}, -1, -1, "ERF893", 25000, "shop_tool22", 0x0},
+        {"infinitetorpedos", &tINFINITETORPEDOS, 0, {0, 0}, -1, -1, "NUJ866", 25000, "shop_tool23", 0x0},
+        {"scorex10", &tSCOREX10, 0, {0, 0}, -1, -1, "VXZ123", 20000000, "shop_tool24", 0x200040},
+        {"adaptivedifficulty", &tADAPTIVEDIFFICULTY, 0, {0, 0}, -1, 0, "------", 0, "shop_tool1", 0x0},
+        {0},
+    };
+    u8 CheatPooPartsEnabled = 0;
     u8 CheatC3poBitsEnabled = 0;
+    u8 CheatPooCoinsEnabled = 0;
+    u8 TractorBeamEnabled = 0;
+    u8 DroidCheat32Enabled = 0;
+    LEVELSPLINE LevelSplinesTable[26] = {
+        {NULL, "start", 2, 0, -1, -1},
+        {NULL, "start_cam", 2, 0, -1, -1},
+        {NULL, "point_cam", 2, 2, -1, -1},
+        {NULL, "finish_line", 2, 2, -1, -1},
+        {NULL, "cam_start", 2, 2, -1, -1},
+        {NULL, "split", 2, 2, -1, -1},
+        {NULL, "map_cam", 2, 0, -1, -1},
+        {NULL, "map_look", 2, 0, -1, -1},
+        {NULL, "e1_entrance", 2, 2, -1, -1},
+        {NULL, "e2_entrance", 2, 2, -1, -1},
+        {NULL, "e3_entrance", 2, 2, -1, -1},
+        {NULL, "e4_entrance", 2, 2, -1, -1},
+        {NULL, "e5_entrance", 2, 2, -1, -1},
+        {NULL, "e6_entrance", 2, 2, -1, -1},
+        {NULL, "jabba_entrance1", 2, 2, -1, -1},
+        {NULL, "char_cam", 2, 2, -1, -1},
+        {NULL, "Turn_Around_1", 2, 1024, -1, -1},
+        {NULL, "Turn_Around_2", 2, 1024, -1, -1},
+        {NULL, "custard", 4, 4, -1, -1},
+        {NULL, "bonus_zone_1", 3, 0, -1, -1},
+        {NULL, "bonus_zone_2", 3, 0, -1, -1},
+        {NULL, "bonus_zone_3", 3, 0, -1, -1},
+        {NULL, "bonus_zone_4", 3, 0, -1, -1},
+        {NULL, "bonus_zone_5", 3, 0, -1, -1},
+        {NULL, "mission_cam", 2, 2, -1, -1},
+        {NULL, NULL, 0, 0, 0, 0},
+    };
+    LEVEL_OBJECT_CONFIG ObjTab[750] = {
+        {4, 0, 0, const_cast<char *>("save_icon")},
+        {1, 0, 0, const_cast<char *>("parallax")},
+        {1, 0, 0, const_cast<char *>("legal")},
+        {1, 0, 0, const_cast<char *>("status_01")},
+        {1, 0, 0, const_cast<char *>("status_02")},
+        {1, 0, 0, const_cast<char *>("status_03")},
+        {1, 0, 0, const_cast<char *>("status_04")},
+        {1, 0, 0, const_cast<char *>("status_05")},
+        {1, 0, 0, const_cast<char *>("status_06")},
+        {1, 0, 0, const_cast<char *>("rod")},
+        {1, 0, 0, const_cast<char *>("phone")},
+        {1, 0, 0, const_cast<char *>("slave1_level")},
+        {0, 0, 0, const_cast<char *>("machinegun")},
+        {0, 0, 0, "blaster"},
+        {0, 0, 0, const_cast<char *>("walkie_talkie")},
+        {0, 0, 0, const_cast<char *>("pistolgrey")},
+        {0, 0, 0, const_cast<char *>("pistolchrome")},
+        {0, 0, 0, const_cast<char *>("lightsabrehandle")},
+        {0, 0, 0, const_cast<char *>("doublelightsabrehandle")},
+        {0, 0, 0, const_cast<char *>("bentlightsabre")},
+        {0, 0, 0, "gun"},
+        {0, 0, 0, const_cast<char *>("bowcaster")},
+        {0, 0, 0, const_cast<char *>("blaster_blue")},
+        {0, 0, 0, const_cast<char *>("submachinegun")},
+        {0, 0, 0, const_cast<char *>("poop")},
+        {0, 0, 0, const_cast<char *>("peri")},
+        {0, 0, 0, const_cast<char *>("spear")},
+        {0, 0, 0, const_cast<char *>("spearblack")},
+        {0, 0, 0, const_cast<char *>("storm_target")},
+        {0, 0, 0, const_cast<char *>("bounty_target")},
+        {0, 0, 0, const_cast<char *>("lever")},
+        {0, 0, 0, const_cast<char *>("lever_base")},
+        {0, 0, 0, const_cast<char *>("lever_nob1")},
+        {0, 0, 0, const_cast<char *>("lever_nob2")},
+        {0, 0, 0, const_cast<char *>("lever_nob3")},
+        {0, 0, 0, const_cast<char *>("lever_nob4")},
+        {0, 0, 0, const_cast<char *>("lever_nob5")},
+        {0, 0, 0, const_cast<char *>("lever_nob6")},
+        {0, 0, 0, const_cast<char *>("lever_nob7")},
+        {0, 0, 0, const_cast<char *>("lever_nob8")},
+        {0, 0, 0, const_cast<char *>("lever_nob9")},
+        {0, 0, 0, const_cast<char *>("lever_glow")},
+        {0, 0, 0, const_cast<char *>("lever_on")},
+        {0, 0, 0, const_cast<char *>("lever_off")},
+        {0, 0, 0, const_cast<char *>("hack_control")},
+        {0, 0, 0, const_cast<char *>("hack_door1")},
+        {0, 0, 0, const_cast<char *>("hack_door2")},
+        {0, 0, 0, const_cast<char *>("winch_base")},
+        {0, 0, 0, const_cast<char *>("winch_bracket")},
+        {0, 0, 0, const_cast<char *>("winch")},
+        {0, 0, 0, const_cast<char *>("batarang")},
+        {0, 0, 0, const_cast<char *>("robinarang")},
+        {0, 0, 0, const_cast<char *>("bullet")},
+        {0, 1, 0, const_cast<char *>("pistolflash")},
+        {0, 0, 0, const_cast<char *>("signal_base")},
+        {0, 0, 0, const_cast<char *>("bat_signal_off")},
+        {0, 0, 0, const_cast<char *>("bat_signal_on")},
+        {0, 0, 0, const_cast<char *>("bat_signal_light")},
+        {0, 0, 0, const_cast<char *>("robin_signal_off")},
+        {0, 0, 0, const_cast<char *>("robin_signal_on")},
+        {0, 0, 0, const_cast<char *>("robin_signal_light")},
+        {0, 0, 0, const_cast<char *>("grapple_point")},
+        {0, 0, 0, const_cast<char *>("grapple_point1")},
+        {0, 0, 0, const_cast<char *>("tightrope_base1")},
+        {0, 0, 0, const_cast<char *>("tightrope_base2")},
+        {0, 0, 0, const_cast<char *>("metal_bit1")},
+        {0, 0, 0, const_cast<char *>("metal_bit2")},
+        {0, 0, 0, const_cast<char *>("metal_bit3")},
+        {0, 0, 0, const_cast<char *>("metal_bit4")},
+        {0, 0, 0, const_cast<char *>("metal_bit5")},
+        {0, 0, 0, const_cast<char *>("metal_bit6")},
+        {0, 0, 0, const_cast<char *>("metal_bit7")},
+        {0, 0, 0, const_cast<char *>("attract_o_matic")},
+        {0, 0, 0, const_cast<char *>("transform1a")},
+        {0, 0, 0, const_cast<char *>("transform1b")},
+        {0, 0, 0, const_cast<char *>("ledge_1")},
+        {0, 0, 0, const_cast<char *>("ledge_2")},
+        {0, 0, 0, const_cast<char *>("ledge_3")},
+        {0, 0, 0, const_cast<char *>("ledge_4")},
+        {0, 0, 0, const_cast<char *>("ledge_5")},
+        {0, 0, 0, const_cast<char *>("ledge_6")},
+        {0, 0, 0, const_cast<char *>("door_1_l")},
+        {0, 0, 0, const_cast<char *>("door_1_r")},
+        {0, 0, 0, const_cast<char *>("zipup_hook")},
+        {0, 0, 0, const_cast<char *>("zipup_hook1")},
+        {0, 0, 0, const_cast<char *>("zipup_target")},
+        {0, 0, 0, const_cast<char *>("target")},
+        {0, 0, 0, const_cast<char *>("Spinner_default_Base")},
+        {0, 0, 0, const_cast<char *>("Spinner_default_Arm")},
+        {0, 0, 0, const_cast<char *>("carrot")},
+        {1, 0, 0, const_cast<char *>("basketball")},
+        {0, 0, 1, const_cast<char *>("blasterbolt")},
+        {0, 0, 1, const_cast<char *>("blasterboltglow")},
+        {0, 0, 1, const_cast<char *>("blasterbolt_red")},
+        {0, 0, 1, const_cast<char *>("blasterboltglow_red")},
+        {0, 0, 1, const_cast<char *>("blasterbolt_green")},
+        {0, 0, 1, const_cast<char *>("blasterboltglow_green")},
+        {0, 0, 1, const_cast<char *>("blasterbolt_blue")},
+        {0, 0, 1, const_cast<char *>("blasterboltglow_blue")},
+        {0, 0, 1, const_cast<char *>("double_blasterBolt")},
+        {0, 0, 1, const_cast<char *>("double_blasterBoltglow")},
+        {0, 0, 1, const_cast<char *>("lightsabrered")},
+        {0, 0, 1, const_cast<char *>("lightsabreglowred")},
+        {0, 0, 1, const_cast<char *>("lightsabregreen")},
+        {0, 0, 1, const_cast<char *>("lightsabreglowgreen")},
+        {0, 0, 1, const_cast<char *>("lightsabreblue")},
+        {0, 0, 1, const_cast<char *>("lightsabreglow")},
+        {0, 0, 1, const_cast<char *>("lightsabrepurple")},
+        {0, 0, 1, const_cast<char *>("lightsabreglowpurple")},
+        {0, 0, 1, const_cast<char *>("doublelightsabrered")},
+        {0, 0, 1, const_cast<char *>("doublelightsabreglow")},
+        {3, 0, 1, const_cast<char *>("destroyershield")},
+        {3, 0, 1, const_cast<char *>("destroyershield_red")},
+        {5, 0, 1, const_cast<char *>("xwingbolt")},
+        {5, 0, 1, const_cast<char *>("xwingboltglow")},
+        {5, 0, 1, const_cast<char *>("laser_green")},
+        {5, 0, 1, const_cast<char *>("laser_green_glow")},
+        {0, 0, 1, const_cast<char *>("green_blob")},
+        {0, 0, 1, const_cast<char *>("green_blob_glow")},
+        {5, 0, 1, const_cast<char *>("xwing_thruster")},
+        {5, 0, 1, const_cast<char *>("xwing_thruster_glow")},
+        {5, 0, 1, const_cast<char *>("photontorpedo")},
+        {5, 0, 1, const_cast<char *>("photontorpedoglow")},
+        {5, 0, 1, const_cast<char *>("photontorpedoglow1")},
+        {5, 0, 1, const_cast<char *>("jedi_starfighter_blasterBolt")},
+        {5, 0, 1, const_cast<char *>("jedi_starfighter_blasterBoltglow")},
+        {0, 0, 2, const_cast<char *>("blasterbolt_ref")},
+        {0, 0, 2, const_cast<char *>("blasterboltglow_ref")},
+        {0, 0, 2, const_cast<char *>("blasterbolt_red_ref")},
+        {0, 0, 2, const_cast<char *>("blasterboltglow_red_ref")},
+        {0, 0, 2, const_cast<char *>("blasterbolt_green_ref")},
+        {0, 0, 2, const_cast<char *>("blasterboltglow_green_ref")},
+        {0, 0, 2, const_cast<char *>("blasterbolt_blue_ref")},
+        {0, 0, 2, const_cast<char *>("blasterboltglow_blue_ref")},
+        {0, 0, 2, const_cast<char *>("double_blasterbolt_ref")},
+        {0, 0, 2, const_cast<char *>("double_blasterboltGlow_ref")},
+        {0, 0, 2, const_cast<char *>("lightsabrered_ref")},
+        {0, 0, 2, const_cast<char *>("lightsabreglowred_ref")},
+        {0, 0, 2, const_cast<char *>("lightsabregreen_ref")},
+        {0, 0, 2, const_cast<char *>("lightsabreglowgreen_ref")},
+        {0, 0, 2, const_cast<char *>("lightsabreblue_ref")},
+        {0, 0, 2, const_cast<char *>("lightsabreglow_ref")},
+        {0, 0, 2, const_cast<char *>("lightsabrepurple_ref")},
+        {0, 0, 2, const_cast<char *>("lightsabreglowpurple_ref")},
+        {0, 0, 2, const_cast<char *>("doublelightsabrered_ref")},
+        {0, 0, 2, const_cast<char *>("doublelightsabreglow_ref")},
+        {3, 0, 2, const_cast<char *>("destroyershield_ref")},
+        {3, 0, 2, const_cast<char *>("destroyershield_red_ref")},
+        {0, 0, 2, const_cast<char *>("xwingbolt_ref")},
+        {0, 0, 2, const_cast<char *>("xwingboltglow_ref")},
+        {0, 0, 2, const_cast<char *>("laser_green_ref")},
+        {0, 0, 2, const_cast<char *>("laserglow_green_ref")},
+        {0, 0, 2, const_cast<char *>("green_blob_ref")},
+        {0, 0, 2, const_cast<char *>("green_blob_glow_ref")},
+        {0, 0, 2, const_cast<char *>("xwing_thruster_ref")},
+        {0, 0, 2, const_cast<char *>("xwing_thruster_glow_ref")},
+        {0, 0, 2, const_cast<char *>("photontorpedo_ref")},
+        {0, 0, 2, const_cast<char *>("photontorpedo_glow_ref")},
+        {0, 0, 2, const_cast<char *>("photontorpedo_glow1_ref")},
+        {5, 0, 2, const_cast<char *>("jedi_starfighter_blasterBolt_ref")},
+        {5, 0, 2, const_cast<char *>("jedi_starfighter_blasterBoltglow_ref")},
+        {3, 0, 0, const_cast<char *>("question_icon")},
+        {3, 0, 0, const_cast<char *>("mouse_glow")},
+        {3, 0, 0, const_cast<char *>("silhouette_icon")},
+        {3, 0, 0, const_cast<char *>("silhouette_icon1")},
+        {0, 0, 0, const_cast<char *>("icon_back_green")},
+        {0, 0, 0, const_cast<char *>("icon_back_blue")},
+        {0, 0, 0, const_cast<char *>("icon_back_neutral")},
+        {0, 0, 0, const_cast<char *>("icon_back_gold")},
+        {0, 0, 0, const_cast<char *>("coin_side1")},
+        {0, 0, 0, const_cast<char *>("coin_side2")},
+        {0, 0, 0, const_cast<char *>("coin_side3")},
+        {0, 0, 0, const_cast<char *>("coin_side4")},
+        {0, 0, 0, const_cast<char *>("coin_side5")},
+        {0, 0, 0, const_cast<char *>("coin_side6")},
+        {0, 0, 0, const_cast<char *>("coin_side7")},
+        {0, 0, 0, const_cast<char *>("coin_side8")},
+        {0, 0, 0, const_cast<char *>("coin_side9")},
+        {0, 0, 0, const_cast<char *>("coin_side10")},
+        {0, 0, 0, const_cast<char *>("silver_pan_coin1")},
+        {0, 0, 0, const_cast<char *>("silver_pan_coin2")},
+        {0, 0, 0, const_cast<char *>("silver_pan_coin3")},
+        {0, 0, 0, const_cast<char *>("silver_pan_coin4")},
+        {0, 0, 0, const_cast<char *>("silver_coin1")},
+        {0, 0, 0, const_cast<char *>("silver_coin2")},
+        {0, 0, 0, const_cast<char *>("silver_coin3")},
+        {0, 0, 0, const_cast<char *>("silver_coin4")},
+        {0, 0, 0, const_cast<char *>("gold_pan_coin1")},
+        {0, 0, 0, const_cast<char *>("gold_pan_coin2")},
+        {0, 0, 0, const_cast<char *>("gold_pan_coin3")},
+        {0, 0, 0, const_cast<char *>("gold_pan_coin4")},
+        {0, 0, 0, const_cast<char *>("gold_coin1")},
+        {0, 0, 0, const_cast<char *>("gold_coin2")},
+        {0, 0, 0, const_cast<char *>("gold_coin3")},
+        {0, 0, 0, const_cast<char *>("gold_coin4")},
+        {0, 0, 0, const_cast<char *>("blue_pan_coin1")},
+        {0, 0, 0, const_cast<char *>("blue_pan_coin2")},
+        {0, 0, 0, const_cast<char *>("blue_pan_coin3")},
+        {0, 0, 0, const_cast<char *>("blue_pan_coin4")},
+        {0, 0, 0, const_cast<char *>("blue_coin1")},
+        {0, 0, 0, const_cast<char *>("blue_coin2")},
+        {0, 0, 0, const_cast<char *>("blue_coin3")},
+        {0, 0, 0, const_cast<char *>("blue_coin4")},
+        {0, 0, 0, const_cast<char *>("heart")},
+        {0, 0, 0, const_cast<char *>("flat_heart")},
+        {0, 0, 0, const_cast<char *>("silver_heart")},
+        {0, 0, 0, const_cast<char *>("mini_kit_pickup")},
+        {0, 0, 0, const_cast<char *>("char_pickup")},
+        {0, 0, 0, const_cast<char *>("plop")},
+        {0, 0, 0, const_cast<char *>("power_up_glow")},
+        {0, 0, 0, const_cast<char *>("red_brick")},
+        {0, 0, 0, const_cast<char *>("gold_brick")},
+        {0, 0, 0, const_cast<char *>("info")},
+        {0, 0, 0, const_cast<char *>("purple_coin1")},
+        {0, 0, 0, const_cast<char *>("purple_coin2")},
+        {0, 0, 0, const_cast<char *>("purple_coin3")},
+        {0, 0, 0, const_cast<char *>("purple_coin4")},
+        {0, 0, 0, const_cast<char *>("purple_pan_coin1")},
+        {0, 0, 0, const_cast<char *>("purple_pan_coin2")},
+        {0, 0, 0, const_cast<char *>("purple_pan_coin3")},
+        {0, 0, 0, const_cast<char *>("purple_pan_coin4")},
+        {0, 0, 0, const_cast<char *>("ripple_green")},
+        {0, 0, 0, const_cast<char *>("ripple_green1")},
+        {0, 0, 0, const_cast<char *>("ripple_red")},
+        {0, 0, 0, const_cast<char *>("ripple_red1")},
+        {0, 0, 0, const_cast<char *>("ripple_blue")},
+        {0, 0, 0, const_cast<char *>("ripple_blue1")},
+        {0, 0, 0, const_cast<char *>("ripple_purple")},
+        {0, 0, 0, const_cast<char *>("ripple_purple1")},
+        {0, 0, 0, const_cast<char *>("zip_ring")},
+        {0, 0, 0, const_cast<char *>("crate")},
+        {0, 0, 0, const_cast<char *>("moustache")},
+        {0, 0, 0, const_cast<char *>("jango_rocket")},
+        {0, 0, 0, const_cast<char *>("thermal")},
+        {0, 0, 0, const_cast<char *>("thermal_red_off")},
+        {0, 0, 0, const_cast<char *>("thermal_red_on")},
+        {0, 0, 0, const_cast<char *>("bomb_main")},
+        {0, 0, 0, const_cast<char *>("bomb_off")},
+        {0, 0, 0, const_cast<char *>("bomb_red_off")},
+        {0, 0, 0, const_cast<char *>("bomb_red_on")},
+        {3, 0, 0, const_cast<char *>("part_boulder")},
+        {3, 0, 0, const_cast<char *>("pebble_ewok")},
+        {3, 0, 0, const_cast<char *>("photontorpedo_ewok")},
+        {3, 0, 0, const_cast<char *>("photontorpedoglow_ewok")},
+        {3, 0, 0, const_cast<char *>("pebble_wicket")},
+        {3, 0, 0, const_cast<char *>("photontorpedo_wicket")},
+        {3, 0, 0, const_cast<char *>("photontorpedoglow_wicket")},
+        {3, 0, 0, const_cast<char *>("umbrella1")},
+        {3, 0, 0, const_cast<char *>("umbrella2")},
+        {3, 0, 0, const_cast<char *>("twoface_coin")},
+        {0, 0, 0, const_cast<char *>("hat_1")},
+        {0, 0, 0, const_cast<char *>("hat_3")},
+        {0, 0, 0, const_cast<char *>("hat_4")},
+        {0, 0, 0, const_cast<char *>("hat_5")},
+        {0, 0, 0, const_cast<char *>("stormTrooperHelmet")},
+        {0, 0, 0, const_cast<char *>("bountyHelmet")},
+        {0, 0, 0, const_cast<char *>("C3PO_base")},
+        {0, 0, 0, const_cast<char *>("C3PO_pic")},
+        {0, 0, 0, const_cast<char *>("TC14_pic")},
+        {0, 0, 0, const_cast<char *>("C3PO_static")},
+        {0, 0, 0, const_cast<char *>("C3PO_light_on")},
+        {0, 0, 0, const_cast<char *>("C3PO_light_off")},
+        {0, 0, 0, const_cast<char *>("R2_base")},
+        {0, 0, 0, const_cast<char *>("R2_base1")},
+        {0, 0, 0, const_cast<char *>("R2_pic")},
+        {0, 0, 0, const_cast<char *>("R4_pic")},
+        {0, 0, 0, const_cast<char *>("R2_static")},
+        {0, 0, 0, const_cast<char *>("R2_light_on")},
+        {0, 0, 0, const_cast<char *>("R2_light_off")},
+        {0, 0, 0, const_cast<char *>("Bounty_base")},
+        {0, 0, 0, const_cast<char *>("Bounty_pic")},
+        {0, 0, 0, const_cast<char *>("Bounty_static")},
+        {0, 0, 0, const_cast<char *>("Bounty_light_on")},
+        {0, 0, 0, const_cast<char *>("Bounty_light_off")},
+        {0, 0, 0, const_cast<char *>("Bounty_cam")},
+        {0, 0, 0, const_cast<char *>("Bounty_Target")},
+        {0, 0, 0, const_cast<char *>("Storm_base")},
+        {0, 0, 0, const_cast<char *>("Storm_pic")},
+        {0, 0, 0, const_cast<char *>("Storm_static")},
+        {0, 0, 0, const_cast<char *>("Storm_light_on")},
+        {0, 0, 0, const_cast<char *>("Storm_light_off")},
+        {0, 0, 0, const_cast<char *>("Storm_cam")},
+        {0, 0, 0, const_cast<char *>("Storm_Target")},
+        {0, 0, 0, const_cast<char *>("Hat_machine_base")},
+        {0, 0, 0, const_cast<char *>("Hat_machine_down")},
+        {0, 0, 0, const_cast<char *>("Hat_machine_out")},
+        {0, 0, 0, const_cast<char *>("Hat_machine_on")},
+        {0, 0, 0, const_cast<char *>("Hat_machine_off")},
+        {0, 0, 0, const_cast<char *>("lever_helmet")},
+        {0, 0, 0, const_cast<char *>("Hat_machine_down1")},
+        {0, 0, 0, const_cast<char *>("photon2")},
+        {0, 0, 0, const_cast<char *>("photon1")},
+        {0, 0, 0, const_cast<char *>("zip_flower1")},
+        {0, 0, 0, const_cast<char *>("zip_flower2")},
+        {0, 0, 0, const_cast<char *>("zip_flower3")},
+        {5, 0, 0, const_cast<char *>("FalconGlow")},
+        {5, 0, 0, const_cast<char *>("ATAT_PART_1")},
+        {1, 0, 0, const_cast<char *>("vd")},
+        {1, 0, 0, const_cast<char *>("bvd")},
+        {1, 0, 0, const_cast<char *>("dtf")},
+        {1, 0, 0, const_cast<char *>("ca")},
+        {1, 0, 0, const_cast<char *>("blasterbolt")},
+        {1, 0, 0, const_cast<char *>("blasterglow")},
+        {1, 0, 0, const_cast<char *>("blasterbolt_red")},
+        {1, 0, 0, const_cast<char *>("blasterglow_red")},
+        {1, 0, 0, const_cast<char *>("blasterbolt_blue")},
+        {1, 0, 0, const_cast<char *>("blasterglow_blue")},
+        {1, 0, 0, const_cast<char *>("missile")},
+        {5, 0, 0, const_cast<char *>("arrow")},
+        {5, 0, 0, const_cast<char *>("death_star")},
+        {5, 0, 0, const_cast<char *>("lap1")},
+        {5, 0, 0, const_cast<char *>("lap2")},
+        {5, 0, 0, const_cast<char *>("lap3")},
+        {0, 0, 0, const_cast<char *>("Network_Icon")},
+        {0, 0, 0, const_cast<char *>("Network_Icon_Glow")},
+        {255, 0, 0, NULL},
+    };
+    char *TexAnimScriptNamesTitle[3] = {"coin", "coin_pause", 0};
     f32 PodAvalancheShakeFrames = 111.0f;
+    char *TexAnimScriptNamesGame[32] = {
+        "arrow",          "blink_01",      "blink_02",  "blink_03",    "coin",        "coin_pause", "control",     "ds_esc_intro_1",
+        "ds_esc_intro_2", "ds_1",          "helpmeobi", "lightening1", "plasma",      "screen",     "Dso_screen",  "anakinbows",
+        "anakinkilling",  "anakinspod",    "boost1",    "boost2",      "boost3",      "boost4",     "gasganospod", "helpobi",
+        "hologram1",      "hologramnoise", "play8",     "quidie",      "sebulbaspod", "sidius",     "crowd",       0};
+    f32 GunshipDustEmissionRate = 75.0f;
+    char *debris_name[400] = {
+        "BULLET_SPARK",   "SABER_RED",     "SABER_GREEN",   "SABER_BLUE",    "SABER_PURPLE", "EXPLD_1A",   "JS_THRUST",     "S1_THRUST",
+        "COIN_BLUE",      "COIN_GOLD",     "COIN_SILVER",   "R2D2THRUSTER",  "R2Q5THRUSTER", "SPLASH",     "RIPPLE",        "HEART",
+        "HEART_BIG",      "EXPLOSION",     "MINI_01",       "MINI_02",       "MINI_03",      "TER_SPARK",  "TER_SPARK2",    "EXPOL_02",
+        "SPEEDERDUST",    "POD_DUST",      "CAVE_DUST",     "JANGOTHRUSTER", "EXPLO_DROID",  "EXPLO_NAB",  "NAB_SMOKE",     "NAB_BOOST",
+        "MIKESMOKE",      "EXPLO_05",      "EXPLO_06",      "EXPLO_07",      "EXPLO_11",     "MIKESTALL",  "TRAINING_01",   "TAG_BLUE",
+        "TAG_GREEN",      "ZIP_TARGET",    "DOOKU_BALL",    "WALKER_01",     "WALKER_02",    "ENG_BLOW",   "DogImpact",     "DogEngine",
+        "DogSmoke",       "DogTrail",      "YODA_HOVER_01", "K_Bolt",        "DUK_P2",       "PodHaze",    "PodDust10",     "rock_pop1",
+        "BlueTrail",      "PurpleTrail",   "LavaDie",       "ComboRed",      "ComboGreen",   "ComboBlue",  "ComboPurple",   "REPAIR",
+        "SABER_RED1",     "SABER_GREEN1",  "SABER_BLUE1",   "SABER_PURPLE1", "XWING_1",      "MOUSE_POP",  "PHOTON",        "PHOTON_EXPLO",
+        "PHOTON_EXPLO_S", "EXPLO_ORAN_2A", "EXPLO_ORAN_2B", "EXPLO_ORAN_2C", "BUILD_IT1",    "BUILD_IT2",  "BUILD_IT3",     "BUILD_IT4",
+        "BUILD_IT5",      "BUILD_IT6",     "DRAG_POP_1",    "DRAG_POP_2",    "DRAG_POP_4",   "GenoGun",    "SNOW_SPEEDER1", "LEVER_SPARK",
+        "ZAPPER_1",       "V_BOLT_RED",    "V_BOLT_GREEN",  "CHAR_SMOKE1",   "CHAR_SMOKE2",  "POWER_P_1",  "POWER_P_2",     "POWER_P_3",
+        "TIE_HIT1",       "BRICK_01",      "BRICK_02",      "BRICK_03",      "BUMP_01",      "BUMP_02",    "LAND_S_DUST1",  "LAND_S_DUST2",
+        "LAND_S_THRUST",  "LAND_S_HAZE",   "EXPLO_06",      "EXPLO_06b",     "BUMP_03",      "FORCE_BLUE", "FORCE_RED",     "SCAN3",
+        "REPULSOR",       "WEE_POP",       "EXIT_FIRE_1",   "EXIT_FIRE_2",   "EWOK_POP1",    "EXPLO_02",   "ATAT_POP_1",    "ATAT_POP_2",
+        "ATAT_POP_3",     "FIRE_1",        "RAIN_1",        "CHAR_BUBBLE",   "CHAR_GHOST",   "DEATH_1",    "DEATH_2",       "BOULDER_2",
+        "DISH_1",         "DISH_2",        "SNOW_POP_1",    "SNOW_POP_2",    "TREE_POP_1",   "TREE_POP_4", "SPEEDER_HIT",   "FALCONGLOW",
+        "FALCONTHRUSTER", "SPEED_SPARK",   "PUNCH_1",       "PUNCH_2",       "GUNSHIP_01",   "GUNSHIP_02", "SandBlast",     "BULLET1",
+        "BULLET2",        "BULLET_HIT",    "POD_SPARK"};
     static NUVEC PodAvalanchePeakPos = {-110.0f, -10.0f, -455.0f};
     f32 PodAvalancheShakeRange = 750.0f;
     NUVEC PodRaceADiePos = {350.0f, 0.25f, -15.0f};
@@ -2960,14 +3047,6 @@ extern "C" {
     u16 PodRaceCDieAngle = 90;
     NUVEC GunshipADiePos = {10.0f, -1.0f, -20.0f};
     NUVEC GunshipBDiePos = {0.0f, -1.0f, -150.0f};
-}
-
-extern "C" {
-    static ANIM_REDIRECT AnimRedirectList_Batman[1] = {
-        {NULL, 0, {0, 0}},
-    };
-    ADAPTIVEDIFFICULTY adaptivedifficulty = {0};
-    static i32 CompletionPointInfo[7] = {0};
 }
 
 void InitGameAfterConfig(void) {

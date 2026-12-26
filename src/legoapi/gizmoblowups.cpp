@@ -74,11 +74,8 @@ typedef struct {              // size 0x100
     u32 secondary_output[16]; // 0xc0
 } BLOWUP_RESET_PROGRESS;
 
-char SpinnerOutputBuffer[14] = "100% Complete";
 i32 blowup_gizmotype_id = -1;
 i32 MAXBLOWUPRANDSPANG = 60;
-char TurretOutputBuffer[32] = {0};
-char *GizmoRegistryGizTurretsNamePtr = "GizTurret";
 
 void SetLevelExBlowupFlags(u32 flags) {
     EXBLOWUPFLAGS = flags;
@@ -611,8 +608,6 @@ void GizmoBlowUp_AddEffects(NUVEC *position, GIZMOBLOWUP *blowup, i32 offset, i3
         AddExplosion(position, blowup->effect_delay, 0.5f, NULL, -1, explosion_flags);
     }
 }
-
-CHECK_LOST_DATA CheckLostDataFn = 0;
 
 i32 GizmoBlowupBlowup(GIZMOBLOWUP *blowup, i32 effects, i32 hit_type, i32 damage, GAMEOBJECT *object, i32 hit_context) {
     NUINSTANIM *animation;
@@ -1834,8 +1829,6 @@ GIZMOBLOWUP *GizmoBlowUp_FindByName(WORLDINFO *world, char *name) {
     }
     return NULL;
 }
-
-f32 TargetDist_Near2 = 0;
 
 GIZMOBLOWUP *GizmoBlowUp_Target(GAMEOBJECT *object, NUVEC *position, NUVEC *direction, f32 radius, f32 range_squared, i32 directional,
                                 i32 planar, i32 bolt_id) {

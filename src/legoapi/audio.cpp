@@ -211,7 +211,7 @@ extern "C" {
     }
 
     i32 TerrainLastChatterSfx = -1;
-    extern "C" i32 dat_008020c4[3] = {-1, -1, -1};
+    i32 dat_008020c4[3] = {-1, -1, -1};
 
     void ChatterSfx(GAMEOBJECT *object, i32 sound, f32 interval) {
         if (TerrainChatterWait <= 0.0f && ParticlesPerSecond(2.0f, FRAMETIME) > 0 && object->dead == 0 &&
@@ -561,17 +561,23 @@ extern "C" {
     static PC_MUSIC_ACTION_PAIR *ActionPairTab = 0;
     static f32 MusicSwapDelay = 0;
     static i32 MusicPlrsHoldAttack = 0;
+    struct nusound_filename_info_s *MusicInfo = 0;
+    i32 AreaMusic = 0;
+    i32 LevMusicOtherAmbient = 0;
     GAMEAUDIO GameAudioStorage = {0};
     static i32 MusicRestoreTrack = 0;
     i32 RepeatSfxQueueHead = 0;
+    i32 LevMusicAmbient = 0;
     static i32 MusicFindCut = 0;
+    i32 LevMusicOtherAction = 0;
     i32 MusicOther = 0;
     static i32 MusicSeekIndex = 0;
     static i32 MusicActiveReset = 0;
     REPEAT_SFX_ENTRY RepeatSfxQueue[32] = {0};
     SoundTable CurrentSFXTAB = {0};
-    extern "C" i32 dat_00924de0 = 0;
+    i32 dat_00924de0 = 0;
     static i16 *AmbientPairTab = 0;
+    i32 LevMusicAction = 0;
     i32 (*SetSoundFadeDistCallBackFn)(WORLDINFO *) = NULL;
     static i32 sticky_attack = 0;
     static f32 sticky_attack_time = 0;

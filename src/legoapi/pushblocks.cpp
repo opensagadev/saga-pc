@@ -44,9 +44,6 @@
 extern "C" void PushblocksNuError(void) {
 }
 
-extern "C" {
-    i32 PushBlockHintId = -1;
-}
 static f32 PushBlockGapEpsilon = 0.00999999978f;
 const char *dat_00805a78[2] = {"Snap Radius", "Radius = "};
 
@@ -84,7 +81,7 @@ extern "C" void KnockPushBlock(PUSH_BLOCK *opaque_block, NUVEC *direction) {
 }
 
 extern "C" {
-    extern "C" u8 dat_0095de90[0x18] = {0};
+    u8 dat_0095de90[0x18] = {0};
     NUVEC p000 = {0.0f, 0.0f, 0.0f};
     i32 RunOutOfPosTabSpace = 0;
 }
@@ -1425,7 +1422,7 @@ extern "C" void ResetSinglePushBlockHeight(WORLDINFO *world, struct pushblock_s 
 
 extern "C" {
     i32 pushposincrease = 0;
-    extern "C" i32 dat_0095debc = 0;
+    i32 dat_0095debc = 0;
 }
 
 extern "C" void GizmoPushBlockInitAndReset(WORLDINFO *opaque, void *progress) {

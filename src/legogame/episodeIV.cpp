@@ -71,9 +71,6 @@ void MosEisleyD_AlwaysUpdate(WORLDINFO *world) {
 // Kept as an assert, not a layout comment: the declaration count of this unit steers
 // BlockadeRunnerDEjectCreature (docs/codebase/layout-comments.md).
 
-i16 id_STORMTROOPER = -1;
-i16 id_BEACHTROOPER = -1;
-i16 id_IMPERIALSHUTTLEPILOT = -1;
 /* Episode IV FixUpLevels callbacks (Mos Eisley, Blockade Runner, Death Star rescue and escape). */
 extern "C" i32 test_tb = 1;
 
@@ -386,10 +383,8 @@ void DeathStarEscapeD_Update(WORLDINFO *world) {
     LevChatterSfx("Dianoga_Groan", &position);
 }
 
-LEVELDATA *dat_0087b1d0 = NULL;
-LEVELDATA *DEATHSTARESCAPEA_LDATA = 0;
 /* Death Star battle midtro level slot (never assigned by FixUpLevels). */
-extern "C" LEVELDATA *DEATHSTARBATTLEMIDTRO_LDATA = NULL;
+extern "C" LEVELDATA *DEATHSTARBATTLEMIDTRO_LDATA;
 
 void DeathStarBattleC_AlwaysUpdate(WORLDINFO *world) {
     if (FreePlay == 0) {
@@ -452,6 +447,7 @@ typedef struct trenchrun_s { // size 0x20
 } TRENCHRUN;
 
 /* Death Star trench run state. */
+GAMEOBJECT *CarWashHack = 0;
 static TRENCHRUN trenchrun;
 
 extern "C" f32 TrenchSeekX = 4.0f;

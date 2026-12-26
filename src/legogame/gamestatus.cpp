@@ -197,8 +197,6 @@ void TrueHero_LSW_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elap
 }
 
 f32 StatusCoinsTitleScale = 0.5f;
-f32 StatusCoinsTitleY = 0.5f;
-extern "C" i32 dat_007fa4c4 = -1;
 f32 StatusTrueHeroBarScale = 1.75f;
 f32 StatusTrueHeroBarY = 0.7f;
 f32 StatusTrueHeroTextScale = 0.8f;
@@ -297,10 +295,6 @@ void MiniKit_LSW_Skip(STATUS_STAGE_s *stage, STATUSPACKET_s *packet) {
     NextStatusStage(packet);
 }
 
-f32 slideseek = 0.0f;
-extern "C" u8 dat_0087a1d0[0x20] = {0};
-f32 iconalphaoverride = 0;
-f32 jibberlen = 0.1f;
 static f32 StatusMiniKitPieceDuration = 0.4f;
 
 void MiniKit_LSW_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
@@ -616,9 +610,6 @@ void AllMiniKits_LSW_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 e
     }
 }
 
-i32 StatusRed = 255;
-i32 StatusGreen = 191;
-i32 StatusBlue = 0;
 f32 StatusAllMiniKitsTitleScale = 0.7f;
 f32 StatusAllMiniKitsCharacterTextScale = 0.6f;
 
@@ -761,8 +752,6 @@ void RedBrick_LSW_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 curren
                 255, 255, 255, 1.7f, 1, NULL, 0, 128);
 }
 
-f32 StatusIconY = 0;
-
 void Coins_LSW_Skip(STATUS_STAGE_s *stage, STATUSPACKET_s *packet) {
     u32 remaining;
     StatusIconY = StatusIconsOnOff(1.0f);
@@ -772,8 +761,6 @@ void Coins_LSW_Skip(STATUS_STAGE_s *stage, STATUSPACKET_s *packet) {
     packet->coins_remaining[1] = 0;
     NextStatusStage(packet);
 }
-
-i32 StatusDrawPlayerIcons = 0;
 
 void Coins_LSW_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
     i32 finished = 0;
@@ -1162,7 +1149,6 @@ void CollectCharcters_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 
 
 f32 StatusCollectionIconY = 0.5f;
 f32 StatusCollectionTextY = 0.025f;
-f32 StatusCollectionY = -0.5f;
 i32 StatusCollectionAppearSoundPlayed = 0;
 i32 StatusCollectionMoveSoundPlayed = 0;
 

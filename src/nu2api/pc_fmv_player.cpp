@@ -18,7 +18,7 @@
 SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 extern "C" {
-    extern "C" u8 dat_02913174[0x24] = {0};
+    u8 dat_02913174[0x24] = {0};
     PC_FMV_MOVIE FmvMovie = {0};          // 0x02913198
     i32 FmvInitialized = 0;               // 0x029131e0
     i32 FmvState1 = 0;                    // 0x029131e4

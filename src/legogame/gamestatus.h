@@ -66,6 +66,7 @@ extern "C" {
     extern f32 StatusAllMiniKitsCompleteScale;
     extern f32 StatusAllMiniKitsCompleteYOffset;
     void LSW_registerStatusScreen(void);
+    extern u8 StatusPlayerActive[8];
 #ifdef __cplusplus
 }
 #endif

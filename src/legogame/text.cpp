@@ -21,6 +21,12 @@ extern "C" void TextNuError(void) {
 
 SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
+TEXTCRAWL TextCrawlLsw = {&TextCrawlChapterId, &TextCrawlVehicleBonusId, &TextCrawlCharacterBonusId, 3, 0, {0, 0}};
+
+extern "C" {
+    LANGUAGEDATA Game_LanguageList[7] = {{1, apitxt_ENGLISH}, {2, apitxt_FRENCH}, {4, apitxt_GERMAN}, {5, apitxt_ITALIAN},
+                                         {3, apitxt_SPANISH}, {8, apitxt_DANISH}, {-1, NULL}};
+}
 
 void Text_SetLanguage_Game(i32 language) {
     switch (language) {
@@ -55,17 +61,9 @@ void Text_SetLanguage_Game(i32 language) {
     }
 }
 
-char *apitxt_ENGLISH = (char *)"English";
-char *apitxt_FRENCH = (char *)("Fran\xc3\xa7"
-                               "ais");
-char *apitxt_GERMAN = (char *)"Deutsch";
-char *apitxt_ITALIAN = (char *)"Italiano";
-char *apitxt_SPANISH = (char *)("Espa\xc3\xb1"
-                                "ol");
-char *apitxt_DANISH = (char *)"Dansk";
-char *apitxt_DUTCH = (char *)"Nederlands";
-char *txt_NULL = (char *)"?";
-char *txt_UNKNOWN = (char *)"?";
+i16 TextCrawlChapterId = 0;
+i16 TextCrawlVehicleBonusId = 0;
+i16 TextCrawlCharacterBonusId = 0;
 i16 tNULL = 0;
 i16 tUNKNOWN = 0;
 i16 tENGLISH = 0;

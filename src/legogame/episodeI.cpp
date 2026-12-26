@@ -192,9 +192,6 @@ static void EpisodeIVuVecInvMtxRotate(NUVEC4 *destination, NUVEC4 *v, NUMTX *mat
 }
 
 extern "C" GUNGAN_A gungan_a = {0};
-i16 id_KAADU = -1;
-i16 id_GUNGAN = -1;
-i16 id_FALUMPASET = -1;
 
 void GunganA_Init(WORLDINFO *world) {
     char name[32];
@@ -218,7 +215,6 @@ void GunganA_Init(WORLDINFO *world) {
     }
 }
 
-i16 id_BATTLEDROID = -1;
 extern "C" f32 gungan_a_time = 0.5f;
 
 void GunganA_Update(WORLDINFO *world) {
@@ -842,8 +838,6 @@ static i32 PodRaceUpdatePod(RACEPOD_RESOURCE *pod, WORLDINFO *world) {
     return 1;
 }
 
-i16 id_ANAKINSPOD = -1;
-
 extern "C" void ResetPodStuff(void) {
     f32 duration;
     i32 i;
@@ -1003,6 +997,9 @@ void PodRacePanel(WORLDINFO *world) {
     }
 }
 
+extern "C" {
+    f32 PodCamDist = 0;
+}
 static i32 podhurry_i = 0;
 
 extern "C" void UpdatePodRaceLapDisplay(f32 dt) {
@@ -2020,8 +2017,6 @@ void RetakeG_Update(WORLDINFO *world) {
         RetakeG_TotalGuards_msg->value = (f32)retakeg_netpacket->guard_a;
     }
 }
-
-i16 id_ROYALGUARD = -1;
 
 void RetakeG_Panel(WORLDINFO *world) {
     i16 ids[6] = {id_ROYALGUARD, id_ROYALGUARD, id_ROYALGUARD, id_ROYALGUARD, id_ROYALGUARD, id_ROYALGUARD};

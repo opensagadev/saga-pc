@@ -362,6 +362,10 @@ extern "C" {
     void (*Collection_GetSelectingPlayerIDsFn)(i16 *ids) = NULL;
     f32 COLLECTION_DX = 0.15f;
     f32 COLLECTION_DY = -0.2f;
+    f32 PermCollectionScale = 0.600000024f;
+    f32 COLLECTION_ICONSIZE = 0.16f;
+    f32 COLLECTION_Y_HUB = -0.5f;
+    f32 StatusCollectionY = -0.5f;
 }
 
 extern "C" void Collection_Draw(COLLECTION_BUILD *collection, f32 x, f32 y, f32 scale, APICHARACTERMODELLIST *models, f32 alpha,

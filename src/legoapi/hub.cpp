@@ -5,6 +5,11 @@
 SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
+extern "C" {
+    i32 RenderHubFromCutscenePlayer = 0;
+    i32 (*Hub_PanelBusyFn)(void) = NULL;
+}
+
 /* Where the hub was entered from; the players' start code reads and clears them. */
 extern "C" {
     i32 hub_from_superstory = -1;

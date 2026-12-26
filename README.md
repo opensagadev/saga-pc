@@ -19,7 +19,7 @@
 
 **The executable as a whole**
 
-- *Layout match*: **92.33%** of all functions are followed by the same function, at the same distance, as in the original. At 100% all code stands where the original has it
+- *Layout match*: **92.28%** of all functions are followed by the same function, at the same distance, as in the original. At 100% all code stands where the original has it
 
 **Identified in the executable**
 

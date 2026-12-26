@@ -56,6 +56,9 @@ extern "C" {
     extern i32 back_rgba[2];
     void NeedScreenGrab(i32);
     void ResizeStillRender(i32, i32);
+    extern struct numtl_s *ScreenFadeMtl;
+    extern i32 FPSDISPLAY;
+    extern i32 BURNOUTON;
 #ifdef __cplusplus
 }
 #endif

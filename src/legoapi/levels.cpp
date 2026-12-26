@@ -851,6 +851,8 @@ extern "C" {
 
     i32 EXTRALEVELOBJECTCOUNT = 0;
     static i32 ExtraLevelObject_NameTableIndex = 0;
+    struct LEVELSAVE_s *Game_LevelSave = 0;
+    i32 newlevelfrommenu_newmenuy = 0;
 
     i32 LevelObject_AddExtra(char *name, i32 kind) {
         i32 length;

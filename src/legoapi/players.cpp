@@ -63,10 +63,6 @@ typedef union player_position_sock_u { // size 0x38
     PLAYER_SOCK_START start;
 } PLAYER_POSITION_SOCK;
 
-PLAYER_POSITION_RECORD PlayerStart[8] = {0};
-
-i32 RenderHubFromCutscenePlayer = 0;
-
 void Players_InitPositions(WORLDINFO *world) {
     i32 bonus = world->area != NULL && (world->area->flags & AREAFLAG_BONUS_AREA) != 0;
     NUGSPLINE *spline;
@@ -164,13 +160,11 @@ void Players_InitPositions(WORLDINFO *world) {
     }
 }
 
-u32 GAMEPAD_TOGGLELEFT = PAD_BUTTON_L2 | PAD_BUTTON_L1;
-u32 GAMEPAD_TOGGLERIGHT = PAD_BUTTON_R2 | PAD_BUTTON_R1;
-u32 GAMEPAD_LIFT = PAD_BUTTON_R1;
+i32 DEFAULT_PLAYERHITPOINTS = 8;
 i32 PlayerID[2] = {-1, -1};
+u8 SuperCarryPlayerRgb[2][3] = {{0, 127, 255}, {0, 255, 0}};
 f32 TOGGLEHOLDTIME = 1.0f;
 f32 TOGGLEREPEATTIME = 0.25f;
-i32 LEGOHINT_FREEPLAYTOGGLE = -1;
 
 void RememberPlayerIDs(i32 force, i32 first_id, i32 second_id) {
     i32 ids[2];
@@ -199,6 +193,8 @@ void RememberPlayerIDs(i32 force, i32 first_id, i32 second_id) {
     }
 }
 
+SOCKPOSITION OldPlrSPos[8] = {0};
+GAMEOBJECT *Player[8] = {0};
 GAMEOBJECT *player = 0;
 
 GAMEOBJECT *Player_FindById(i32 id) {
@@ -252,6 +248,10 @@ i32 Players_AveragePos(NUVEC *position, SOCKPOSITION *socket_position) {
 }
 
 GAMEOBJECT *player2 = 0;
+i32 PLAYERCOUNT = 0;
+i32 UsePlayerList = 0;
+i32 Hub_UsePlayerList = 0;
+i32 (*IsWearingBackPackFn)(GAMEOBJECT *) = 0;
 
 void SetPlayer(void) {
     if (Player[0] != NULL && (Player[0]->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) {

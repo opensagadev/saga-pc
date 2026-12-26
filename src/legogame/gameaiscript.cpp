@@ -134,15 +134,12 @@ typedef union AI_ACTION_FLAGS_EF4 { // size 0x4
 /* AISYS callback family: seven-argument callbacks. */
 extern "C" i32 TagCharacter(GAMEOBJECT *, GAMEOBJECT *, i32);
 
+AINETFILTERFN AINetSendFilter = 0;
+AINETFILTERFN AINetReceiveFilter = 0;
 extern "C" f32 debug_condition = 0;
 NUGSPLINE *script_spline_selected = 0;
 static i32 prev_droid_ix = 0;
 
-i16 id_BATTLEDROIDCOMMANDER = -1;
-i16 id_BATTLEDROIDGEONOSIAN = -1;
-i16 id_BATTLEDROIDSECURITY = -1;
-i16 id_CLONEEP3 = -1;
-i16 id_CLONEEP3SAND = -1;
 f32 idealgoalrange = 1.5f;
 f32 engagefiretime = 1.5f;
 f32 aitol = 0.5f;
@@ -158,12 +155,6 @@ f32 test_missile_scale = 8.0f;
 extern "C" f32 dat_007f6848[4] = {0.0f, 0.0f, 1.0f, 0.0f};
 
 extern "C" u32 LEGO_AIPATHCNX_BIGJUMP;
-u32 LEGO_AIPATHCNX_REQUIRESPERMISSION = 0;
-u32 LEGO_AIPATHCNX_NO_DESTINATION_CHECK = 0;
-u32 LEGO_AIPATHCNX_JUMP_NOW = 0;
-u32 LEGO_AIPATHCNX_DONT_JUMP_NOW = 0;
-
-i32 turret_gizmotype_id = -1;
 
 /* The SDK's inline NuFabs: the float with its sign bit cleared. */
 static f32 GameaiscriptFabs(f32 f) {
@@ -182,13 +173,6 @@ static f32 GameaiscriptFdiv(f32 a, f32 b) {
 
 SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
-
-i16 id_PENGUIN_GOON = -1;
-i16 id_PENGUIN_GOON_GUN = -1;
-i16 id_JOKER_GOON = -1;
-i16 id_JOKER_GOON_GUN = -1;
-i16 id_RIDDLER_GOON = -1;
-i16 id_RIDDLER_GOON_GUN = -1;
 
 i16 GetGenericGoon(i32 armed) {
     if (armed) {
@@ -6271,8 +6255,6 @@ i32 Action_UseCurrentSpeed(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *
     return 1;
 }
 
-f32 DEFAULT_MOVE_RANGE = 0;
-
 extern "C" i32 Action_SetMaxMovementRange(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, i32 count,
                                           i32 first_time, f32 elapsed) {
     i32 index;
@@ -12030,8 +12012,6 @@ AIACTIONDEF lego_aiactiondefs[208] = {
     {"NewSebulba", Action_NewSebulba, 0, 0, 0},
     {NULL, NULL, 0, 0, 0},
 };
-i32 spinner_gizmotype_id = -1;
-i32 obstacle_gizmotype_id = -1;
 
 AICONDITIONDEF lego_aiconditiondefs[171] = {
     {"GlynTest", Condition_GlynTest, NULL},

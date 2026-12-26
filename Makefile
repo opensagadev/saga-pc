@@ -97,8 +97,10 @@ endif
 # Each executable gets its own adjacent PDB, including link-strict.
 pdb_flag = /PDB:$(patsubst %.exe,%.pdb,$(1))
 # The icon and the Games Explorer files come from the original executable, so without it the game has no resources.
+# SAMPLE_RESOURCES=1 puts blank files of the same sizes in their place.
 ORIGINAL_EXE := $(wildcard res/orig/LEGOStarWarsSaga.exe)
-RESOURCES := $(if $(ORIGINAL_EXE),build/resources/saga.res)
+SAMPLE_RESOURCES ?=
+RESOURCES := $(if $(SAMPLE_RESOURCES),build/resources/placeholder/saga.res,$(if $(ORIGINAL_EXE),build/resources/original/saga.res))
 # The original's shader compiler is a static library behind all others: its code follows the runtime library's.
 SHADER_LIB := build/lib/$(BUILD_KIND)/shader.lib
 # The original's library code, GUID tables and import tables stand in this order.
@@ -138,9 +140,13 @@ link-strict: $(DEBUG_STRICT_CAPTURE_HELPER) $(OBJECTS) $(DIAGNOSTIC_OBJECTS) $(R
 build/Debug/log.obj: src/debug/log.c src/debug/diagnostics.h src/debug/support.h config/toolchain.json Makefile tools/cc.py tools/debug_identity.py debug-identity | build/tools/wine/.ready
 	$(PYTHON) tools/cc.py $< $@ $(CPPFLAGS) $(CXXFLAGS)
 
-build/resources/saga.res: $(ORIGINAL_EXE) src/resources/saga.rc tools/resources.py tools/cc.py config/toolchain.json Makefile | build/tools/wine/.ready
+RESOURCE_FLAGS = /i $(@D) /i build/tools/msvc8/include /i build/tools/msvc8/PlatformSDK/Include
+build/resources/original/saga.res: $(ORIGINAL_EXE) src/resources/saga.rc tools/resources.py tools/cc.py config/toolchain.json Makefile | build/tools/wine/.ready
 	$(PYTHON) tools/resources.py --extract $(ORIGINAL_EXE) $(@D)
-	$(PYTHON) tools/cc.py --resources $@ src/resources/saga.rc /i $(@D) /i build/tools/msvc8/include /i build/tools/msvc8/PlatformSDK/Include
+	$(PYTHON) tools/cc.py --resources $@ src/resources/saga.rc $(RESOURCE_FLAGS)
+build/resources/placeholder/saga.res: src/resources/saga.rc tools/resources.py tools/cc.py config/toolchain.json Makefile | build/tools/wine/.ready
+	$(PYTHON) tools/resources.py --placeholder $(@D)
+	$(PYTHON) tools/cc.py --resources $@ src/resources/saga.rc $(RESOURCE_FLAGS)
 
 $(SHADER_LIB): $(OBJECTS) tools/cc.py tools/linkorder.py config/units.csv Makefile
 	$(PYTHON) tools/cc.py --library $@ $$($(PYTHON) tools/linkorder.py --library $(OBJECTS))

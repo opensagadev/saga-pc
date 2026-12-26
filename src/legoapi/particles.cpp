@@ -23,6 +23,10 @@ i32 DEBPAGE_GENERAL = -1;
 i32 DEBPAGE_CHARACTER = -1;
 i32 DEBPAGE_AREA = -1;
 
+extern "C" {
+    i32 LegoGameDebrisSplash = -1;
+}
+
 void Particles_Load(WORLDINFO *world, char **names, i32 count, i32 named_count) {
     char path[256];
     world->page_pp = -1;

@@ -123,6 +123,7 @@ static GIZFORCE *FindForceForSfx(WORLDINFO *world, char *name) {
     return NULL;
 }
 
+PLAYER_FORCE_LOS_SLOT GizForceLOSInfo[2] = {0};
 static GIZFORCE *GizForceSFX_force = 0;
 static WORLDINFO *GizForceSFX_worldinfo = 0;
 // Selected input view: cumulative eligible writes <=384; actual PC capacity unknown.

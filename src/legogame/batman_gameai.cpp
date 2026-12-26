@@ -340,8 +340,6 @@ extern "C" {
         return 0;
     }
 
-    u32 GAMEPAD_SPECIAL = PAD_BUTTON_CIRCLE;
-
     i32 Batman_PrepareSpecialUse(AIPACKET *packet, APIOBJECT *object, i32 checks_unused) {
         GAMEOBJECT *owner;
         AIPATHNODE *destination;
@@ -896,11 +894,6 @@ extern "C" {
         }
         return 0;
     }
-
-    i32 LEGO_AIPATHCNX_BLOCKAGE = 0;
-    i32 LEGO_AIPATHCNX_WALLSHUFFLE = 0;
-    u32 LEGO_AIPATHCNX_FORGOODIES = 0;
-    u32 LEGO_AIPATHCNX_FORBADDIES = 0;
 
     void Batman_GameAISysInit(void) {
         LEGO_AIPATHCNX_BLOCKAGE = BATMAN_AIPATHCNX_BLOCKAGE;

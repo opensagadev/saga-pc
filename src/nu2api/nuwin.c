@@ -12,6 +12,7 @@ i32 NuWindowsProcessMessages(void) {
     return 1;
 }
 
+PC_WINDOW_CALLBACK PcWindowCallbacks[1] = {NULL};
 static i32 NuWindowsConfigValues[19] = {0};
 
 i32 *NuWindowsGetConfigValues(void) {

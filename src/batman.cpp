@@ -45,6 +45,7 @@
 #include "legoapi/items/fx/ripples.h"
 #include "legoapi/items/objects/cable.h"
 #include "legoapi/items/objects/game_obj.h"
+#include "legoapi/items/objects/legoapi_traffic.h"
 #include "legoapi/items/objects/objectsall.h"
 #include "legoapi/items/objects/things.h"
 #include "legoapi/legoapi_types.h"
@@ -84,6 +85,7 @@
 #include "legoapi/world/world_shared.h"
 #include "legoapi/world/worldinfo.h"
 #include "legogame/game.h"
+#include "legogame/gamestatus.h"
 #include "legogame/startup.h"
 #include "nu2api/huffdecode.h"
 #include "nu2api/nu3d/nu3d_includes.h"
@@ -128,71 +130,40 @@
 SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
-extern "C" {
-    i32 BURNOUTON = 1;
-}
-
 struct FADEINFO_s;
 
 extern "C" {
-    extern FADEINFO *pFadeInfo;
-    void Movie_Play(char *name, VARIPTR *buffer, VARIPTR *end, f32 frame_time, void *callback, f32 volume);
-    TIMER BonusTimer = {0};
 
     void WorldInfo_DrawScene(WORLDINFO *world);
     void PortalDoors_Update(WORLDINFO *world);
     void GameDisplaySettings(LEVEL_DISPLAY *display, i32 *colours);
-    void TrafficAnimSys_Update(struct TRAFFICANIMSYS_s *system);
-    void TrafficAnimSys_Draw(struct TRAFFICANIMSYS_s *system);
 
+    char SaveProductCode[16] = {0};
+    FADEINFO *pFadeInfo = 0;
     u8 NuAllocDumpOnLevel = 0;
     i32 editor_active = 0;
     i32 peak_poly_count = 0;
     i32 poly_count = 0;
     i32 openlevels = 0;
-    extern "C" u8 dat_0087b508[0x1c] = {0};
+    u8 dat_0087b508[0x1c] = {0};
     i32 NOAICREATURES = 0;
-    extern "C" i32 dat_0087b528 = 0;
+    i32 dat_0087b528 = 0;
     i32 NOTERRAINSTOP = 0;
     i32 DRAWBGLOAD = 0;
     i32 NuMainSkipCutBorders = 0;
     i32 LOADEROFF = 0;
-    extern "C" i32 dat_0087b540 = 0;
+    i32 dat_0087b540 = 0;
     static i32 frameout = 0;
     static i64 frameout_count = 0;
-    extern "C" i32 dat_0087b550[3] = {0};
+    i32 dat_0087b550[3] = {0};
     i32 HubMainRenderTimeHack = 0;
     DAT_HANDLES NuDatHandles = {0};
+    const char *SaveIconName = "lego.ico";
+    char SaveUnicodeName[64] = "LEGO Star Wars Saga";
+    char *lsw_memcard_objname = "mem_card";
+    i32 BGLOAD = 1;
     char *Trailer[6] = {"demointro", (char *)&tINTRO, NULL, "indy", (char *)&dat_008810c0, NULL};
     i32 PlayTrailer = -1;
-    MENUFNINFO GameMenuInfo[23] = {
-        {MENU_TITLES, MenuEnterTitles, MenuDrawTitles, MenuUpdateTitles, NULL, -1, -1, 0, 0, 0, 0},
-        {MENU_NEW_GAME, MenuEnterNewGame, MenuDrawNewGame, MenuUpdateNewGame, NULL, -1, -1, 0, 1, 0, 0},
-        {MENU_PAUSE_MAIN, NULL, MenuDrawPauseMain, MenuUpdatePauseMain, NULL, -1, -1, 0, 0, 0, 0},
-        {MENU_PAUSE_RESTART, NULL, MenuDrawPauseRestart, MenuUpdatePauseRestart, NULL, -1, -1, 0, 0, 0, 0},
-        {MENU_OPTIONS, MenuEnterOptions, MenuDrawOptions, MenuUpdateOptions, MenuExitOptions, 0, 0, 0, 1, 1, 0},
-        {MENU_EXTRAS, NULL, MenuDrawExtras, MenuUpdateExtras, NULL, 0, 0, 0, 0, 0, 0},
-        {MENU_PAUSE_EXIT, NULL, MenuDrawPauseExit, MenuUpdatePauseExit, NULL, -1, -1, 0, 0, 0, 0},
-        {MENU_SELECT_LANGUAGE, NULL, MenuDrawSelectLanguage, MenuUpdateSelectLanguage, NULL, 0, 0, 0, 0, 0, 0},
-        {MENU_MISSIONS, MenuInitMissions, MenuDrawMissions, MenuUpdateMissions, NULL, -1, -1, 0, 0, 0, 0},
-        {MENU_END_MISSION, NULL, MenuDrawEndMission, MenuUpdateEndMission, NULL, -1, -1, 0, 0, 0, 0},
-        {MENU_END_CHALLENGE, NULL, MenuDrawEndChallenge, MenuUpdateEndChallenge, NULL, -1, -1, 0, 0, 0, 0},
-        {MENU_ARCADE_END, NULL, Arcade_DrawEndMenu, Arcade_UpdateEndMenu, NULL, -1, -1, 0, 0, 0, 0},
-        {MENU_CUSTOMISER, NULL, MenuDrawCustomiser, MenuUpdateCustomiser, NULL, -1, -1, 0, 0, 0, 0},
-        {MENU_SHOP, NULL, MenuDrawShop, MenuUpdateShop, NULL, -1, -1, 0, 0, 0, 0},
-        {MENU_MINIKIT, NULL, MenuDrawMiniKit, MenuUpdateMiniKit, NULL, -1, -1, 0, 0, 0, 0},
-        {MENU_SELECT_MODE, MenuInitSelectMode, MenuDrawSelectMode, MenuUpdateSelectMode, NULL, -1, -1, 0, 0, 0, 0},
-        {MENU_BONUS_MODE, MenuInitBonusMode, MenuDrawBonusMode, MenuUpdateBonusMode, NULL, -1, -1, 0, 0, 0, 0},
-        {MENU_FREE_PLAY, MenuInitFreePlay, MenuDrawFreePlay, MenuUpdateFreePlay, NULL, -1, -1, 0, 0, 0, 0},
-        {MENU_CREDITS, NULL, NULL, Credits_UpdateMenu, NULL, -1, -1, 0, 0, 0, 0},
-        {MENU_BONUS_WIN, NULL, MenuDrawBonusWin, MenuUpdateBonusWin, NULL, -1, -1, 0, 0, 0, 0},
-        {MENU_BONUS_COMPLETE, NULL, MenuDrawBonusComplete, MenuUpdateBonusComplete, NULL, -1, -1, 0, 0, 0, 0},
-        {MENU_CONTROL_SETUP, MenuEnterControlSetup, MenuDrawControlSetup, MenuUpdateControlSetup, NULL, -1, -1, 0, 0, 0, 0},
-        {MENU_SELECT_CONTROLS, MenuEnterSelectControls, MenuDrawControlSetup, MenuUpdateSelectControls, MenuExitSelectControls, 0, 0, 0, 0,
-         0, 0},
-    };
-    LANGUAGEDATA Game_LanguageList[7] = {{1, apitxt_ENGLISH}, {2, apitxt_FRENCH}, {4, apitxt_GERMAN}, {5, apitxt_ITALIAN},
-                                         {3, apitxt_SPANISH}, {8, apitxt_DANISH}, {-1, NULL}};
 }
 
 extern "C" {
@@ -633,14 +604,6 @@ static void NuMainRenderWorld(WORLDINFO *world) {
     if (screendump == 0) {
         ViewCamDraw();
     }
-}
-
-extern "C" {
-    u8 StatusPlayerActive[8] = {0};
-}
-
-extern "C" {
-    i32 ResetOldFStop = 0;
 }
 
 extern "C" int NuMain(int argc, char **argv) {

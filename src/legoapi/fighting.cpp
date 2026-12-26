@@ -33,6 +33,9 @@
 
 SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
+f32 PUNCHGAP = 0.3f;
+f32 PUNCHCHARGAP = 0.6f;
+i32 CanPunchGirls = 1;
 
 i32 ObjOpponentStillThere(GAMEOBJECT *object, GAMEOBJECT *opponent, f32 gap) {
     NUVEC forward;

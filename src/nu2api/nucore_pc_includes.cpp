@@ -46,7 +46,6 @@ typedef void (*NUERRORFUNCTION)(char *, ...);
 typedef void (*NUDEBUGTTYFUNCTION)(i32 channel, char *format, ...);
 
 extern "C" {
-    volatile u32 nu_current_thread_id = 0;
     void (*NuThreadDisableThreadSwap)(void) = PcDisableThreadSwap;
     void (*NuThreadEnableThreadSwap)(void) = PcEnableThreadSwap;
     NUFILE_DEVICE host_device = {
@@ -900,7 +899,7 @@ extern "C" {
     }
 
     NUFILE_DEVICE *FileDirectoryDefaultDevice = &host_device;
-    extern "C" i32 dat_00800788[6] = {1, 1, 0, 1, 2, 3};
+    i32 dat_00800788[6] = {1, 1, 0, 1, 2, 3};
 
     NUFILE NuFileOpenDir(char *path) {
         char formatted[256];

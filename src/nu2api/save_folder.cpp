@@ -7,8 +7,6 @@
 
 extern i32 PcSaveFolderRegistered;
 
-i32 PcSaveFolderRegistered = 0;
-
 extern "C" void PcRegisterSaveFolder(const char *company, const char *product, const char *parameter, i32 personal) {
     PcCompanyName = company;
     PcProductName = product;
@@ -22,11 +20,6 @@ extern "C" void PcSetDefaultParameter(const char *parameter) {
 }
 
 extern "C" void *NuHwParameter33;
-
-extern "C" {
-    i32 dat_02975c40 = 0;
-    void *NuHwParameter33 = 0;
-}
 
 extern "C" void NuHwSetParameter33(void *value) {
     NuHwParameter33 = value;

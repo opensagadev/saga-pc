@@ -1212,7 +1212,7 @@ extern "C" {
     i32 bonusmodemode = 0;
     static f32 bonusmodeduration = 0;
     u8 HubEpisodeBlue = 0;
-    extern "C" i32 dat_00879b40 = 0;
+    i32 dat_00879b40 = 0;
     f32 HubHologramAlpha = 0.0f;
     f32 HubHologramTargetAlpha = 0.0f;
     i32 HubForceShopSave = 0;
@@ -2225,7 +2225,7 @@ extern "C" {
     f32 HubEpisodeSubtitleSize = 0.6f;
     u8 HubEpisodeRed = 255;
     u8 HubEpisodeGreen = 191;
-    extern "C" f32 dat_007f92fc = 0.5f;
+    f32 dat_007f92fc = 0.5f;
 }
 static NUVEC HubPercentPosition = {-26.713f, 0.7f, -48.777f};
 extern "C" {
@@ -2721,7 +2721,7 @@ void HubInitFreePlaySelect(i32 area, i32 first_model, i32 second_model) {
     hub_freeplay_area = area;
 }
 
-static f32 COLLECTION_Y_HUB = -0.5f;
+extern "C" f32 COLLECTION_Y_HUB;
 static f32 HubFreePlayBigSize = 0.35f;
 static f32 HubFreePlayBigY = 0.35f;
 static f32 HubFreePlayFinalSize = 0.35f;
@@ -4937,7 +4937,6 @@ extern "C" {
         {0x400, Indy_PrepareWhipSwing},
         {0, NULL},
     };
-    f32 COLLECTION_ICONSIZE = 0.16f;
 
     i32 Indy_PreparingForSpecialMove(AIPACKET *packet, APIOBJECT *apiobject, i32 checks) {
         GAMEOBJECT *owner = apiobject->owner;
@@ -5039,13 +5038,6 @@ extern "C" {
         }
     }
 
-    i32 LEGO_AIPATHCNX_VARIANT_FLAG0 = 0;
-    i32 LEGO_AIPATHCNX_VARIANT_FLAG1 = 0;
-    i32 LEGO_AIPATHCNX_JUMP = 0;
-    APICHARACTERMODELLIST NetFreePlayModelList[49] = {0};
-    u8 net_recievedFreePlayList = 0;
-    i8 net_FreePlayModelCount = 0;
-
     void Indy_GameAISysInit(void) {
         LEGO_AIPATHCNX_JUMP = INDY_AIPATHCNX_JUMP;
         LEGO_AIPATHCNX_FORGOODIES = INDY_AIPATHCNX_FORGOODIES;
@@ -5128,20 +5120,6 @@ extern "C" {
     }
 
     SOCKPOSITION LostTempleExitSockPosition = {0};
-    void *HubBuildIt = NULL;
-    APICHARACTERMODELLIST FreePlayModelList[49] = {0};
-    i32 FreePlayResidentCount = 0;
-    u8 LevLock[5] = {0};
-    AREA_DATA *E4CHARACTER_ADATA = 0;
-    AREA_DATA *E5CHARACTER_ADATA = 0;
-    AREA_DATA *E6CHARACTER_ADATA = 0;
-    f32 rightrepeattime[2] = {0};
-    extern "C" i32 dat_0087b598[3] = {0};
-    f32 downrepeattime[2] = {0};
-    f32 uprepeattime[2] = {0};
-    i16 TextCrawlChapterId = 0;
-    i16 TextCrawlVehicleBonusId = 0;
-    i16 TextCrawlCharacterBonusId = 0;
 }
 
 extern "C" void LostTempleC_Reset(WORLDINFO *world) {

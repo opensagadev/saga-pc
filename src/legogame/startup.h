@@ -45,6 +45,12 @@ extern "C" {
     extern TEXTENTRY Text_TableGame[347];
     extern TEXTENTRY Text_TableMain[706];
     extern char *txt;
+    extern i32 LEGOMENU_TITLES;
+    extern i32 ConvertOldPickups;
+    extern GAMEAUDIO GameAudioLsw;
+    extern GAMEAUDIO GameAudioAlternate;
+    extern char *TexAnimScriptNamesTitle[3];
+    extern char *TexAnimScriptNamesGame[32];
 #ifdef __cplusplus
 }
 #endif

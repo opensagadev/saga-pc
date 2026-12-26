@@ -39,8 +39,6 @@ static __inline f32 DoorsFabs(f32 value) {
 SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
-i16 PlayerList[8] = {0};
-
 static WORLDINFO *D_worldinfo = 0;
 f32 Door_CutCamWaitTime = 0;
 static i32 door_cutscenesnap = 0;
@@ -342,9 +340,6 @@ extern "C" void Door_SetCutCam(DOOR_s *door) {
     Door_CutCamBlendTime = door->camera_blend_time;
     Door_CutLookAtPlayers = door->flags & DOOR_FLAG_CAMERA_LOOK_AT_PLAYERS;
 }
-
-// Startup and main-loop state; defaults follow the PC executable.
-i32 ChallengeMode = 0;
 
 /* The door's cut scene while it has not played yet; a played one also cancels the snap. */
 static void *Door_UnplayedCutScene(DOOR_s *door) {

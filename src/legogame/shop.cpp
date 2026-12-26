@@ -515,7 +515,7 @@ extern "C" {
     f32 dat_007fcbfc = 0.25f;
     i32 ShopCodeCharacter = 0;
     i32 ShopCodeValid = 0;
-    extern "C" i32 dat_008804c8 = 0;
+    i32 dat_008804c8 = 0;
     i32 ShopSubMoveSfxLock = 0;
     i32 ShopCodeMoveSfxLock = 0;
     i32 ShopCodeItemChanged = 0;

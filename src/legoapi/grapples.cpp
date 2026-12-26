@@ -367,8 +367,6 @@ extern "C" {
         return nearest;
     }
 
-    NUMTL *ZipUpLineMaterial = 0;
-
     static void GrapplesDrawList(WORLDINFO *world, GRAPPLE_MOTION *grapple, i32 count, u16 target_rotation, f32 target_alpha) {
         GAMEOBJECT *nearest_player = NULL;
         NUMTX matrix;
@@ -762,7 +760,6 @@ extern "C" void Grapples_Update(WORLDINFO *world_pointer, void *unused_system, f
 
 extern "C" {
     char *GizmoRegistryGrapplesNamePtr = "Grapple";
-    i32 LEGOHINT_GRAPPLE = -1;
     GRAPPLE_MOTION DynamicGrapple[4] = {0};
     i32 Grapple_RopeSwingsAvailable = 0;
     static ADDGIZMOTYPE GizmoRegistryGrapplesAddType = {0};

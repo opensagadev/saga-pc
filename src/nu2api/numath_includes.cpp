@@ -25,8 +25,19 @@
 
 SAGA_DEFINE_VUVEC_SET()
 
+NUVEC NuPortalBoundsOne = {1.0f, 1.0f, 1.0f};
+NUVEC NuPortalBoundsMinusOne = {-1.0f, -1.0f, -1.0f};
+NUVEC LightingUnitDirection = {1.0f, 0.0f, 0.0f};
+NUVEC RtlUnitDirectionYPc = {0.0f, 1.0f, 0.0f};
+NUVEC RtlUnitDirectionZPc = {0.0f, 0.0f, 1.0f};
 static f32 fetol = 0.01f;
 u32 NuWindQS = 0x1365;
+__declspec(align(16)) NUMTX ANI3_EVAL_IDENTITY_MATRIX = {
+    1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f,
+};
+__declspec(align(16)) NUVEC4 PostShadowWhite = {1.0f, 1.0f, 1.0f, 1.0f};
+__declspec(align(16)) NUMTX NuMtxSetIdentityTemplate = {1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,
+                                                        0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f};
 static i32 NuExp10FirstTime = 1;
 static f32 *NuExp10Table = 0;
 f32 NuPowBases[32] = {0};

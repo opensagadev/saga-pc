@@ -11,9 +11,19 @@
 SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
+APICHARACTERMODELLIST NetFreePlayModelList[49] = {0};
 void *LevelHackData = 0;
 i32 LevelHackDataSize = 0;
 void *OldLevelHackData = 0;
+i32 netclient = 0;
+
+extern "C" {
+    i32 nethost = 0;
+    i32 netcamera = 0;
+    i32 netnewgame = 0;
+    u8 net_recievedFreePlayList = 0;
+    i8 net_FreePlayModelCount = 0;
+}
 f32 LevelHackSendTimer = 0;
 
 /* PC registers no editor helpers. */

@@ -35,6 +35,7 @@ extern "C" {
 
     extern LEVELFIXUP LevelFixupStartup[2];
     extern char HubButtonStringBuffer[];
+    extern struct FADEINFO_s *pFadeInfo;
 #ifdef __cplusplus
 }
 #endif

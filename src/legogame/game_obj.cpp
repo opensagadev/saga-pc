@@ -1255,19 +1255,6 @@ void AtatPart_Update(PART *part) {
     }
 }
 
-i16 GameObjectRotationBuggyId = -1;
-i16 GameObjectRotationRadioCarId = -1;
-i16 GameObjectRotationPoliceCarId = -1;
-i16 GameObjectRotationMowerId = -1;
-i16 id_TIEFIGHTER = -1;
-i16 id_OBIWANKENOBIEP3 = -1;
-i16 id_ANAKINJEDI = -1;
-i32 StartupGameFlag1 = 1;
-f32 CombatNpcKillDifficultyAmount = 0.01f;
-f32 CombatPlayerDeathDifficultyAmount = -0.025f;
-i8 adtabentries[9][4] = {{-1, -1, -1, -1}, {-1, -1, -1, 0}, {-1, -1, 0, 0}, {-1, 0, 0, 0}, {0, 0, 0, 0},
-                         {1, 0, 0, 0},     {1, 1, 0, 0},    {1, 1, 1, 0},   {1, 1, 1, 1}};
-i8 (*adtab)[4] = &adtabentries[4];
 extern "C" i32 dat_007f6584 = 1;
 i32 timebase_updates = 1;
 extern "C" i32 dat_007f658c = 3;
@@ -1553,9 +1540,7 @@ void LoseHelmet(GAMEOBJECT *object, i32 unused1, i32 unused2) {
     object->helmet = HELMET_NONE;
 }
 
-static f32 SHIELDFLICKERTIME = 0.1f;
-f32 GhostLightMul = 1.0f;
-f32 GhostLightTargetMul = 1.0f;
+extern "C" f32 SHIELDFLICKERTIME;
 
 void ObjHitShield(GAMEOBJECT *attacker, GAMEOBJECT *target, i32 damage, void *unused_bolt) {
     i32 health;
@@ -2014,12 +1999,6 @@ f32 tieonsfxwait = 0;
 f32 tieoffsfxwait = 0;
 extern "C" i32 dat_00876858 = 0;
 static i32 KillPartsPreviousVariant = 0;
-u32 LswForceUsedHintFlags = 0;
-i32 Tag_DoneFirst = 0;
-GAMEOBJECT *player_tag_to = 0;
-GAMEOBJECT *player_tag_from = 0;
-f32 player_tag_timer = 0;
-i32 do_player_tag = 0;
 
 void UpdateGameObjects(WORLDINFO *world) {
     NUVEC position;
@@ -3275,13 +3254,6 @@ void InstantKillParts(GAMEOBJECT *object, i32 mode, f32 vertical_scale) {
     excluded_layer = object->id == id_BODYGUARD && object->current_hp <= 1 ? 4 : -1;
     KillParts(object, -1, excluded_layer, mode, vertical_scale, 0, NULL);
 }
-
-BOLT *objhitobj_bolt = 0;
-i32 objhitobj_nohurtsfx = 0;
-i32 objhitobj_noimpactsfx = 0;
-i32 objhitobj_noattackerrumble = 0;
-i32 objhitobj_throwkillpartsup = 0;
-i16 *objhitobj_killparts_yrot = 0;
 
 i32 ObjHitObj(GAMEOBJECT *attacker, GAMEOBJECT *target, i32 damage, u16 flags, i32 probe, i32 ignored) {
     i32 reaction_trigger;

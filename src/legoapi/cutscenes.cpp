@@ -90,6 +90,7 @@ extern "C" {
     i32 CUTDRAWWORLD = 0;
 }
 extern "C" {
+    GAMEOBJECT *CutDeadVehiclePlayer = 0;
     i32 CUTSTOPGAME = 0;
     static i32 cutaudiopaused = 0;
 }
@@ -794,8 +795,6 @@ extern "C" {
             CutSceneFindCharacterPrivate(scene, CS_cutsys, &system->characters[i]);
         }
     }
-
-    f32 DEFAULTFRAMETIME = 0;
 
     static CUTSYS *CutScenesLoadListed(NUGSCN *gscn1, NUGSCN *gscn2, i32 fixup_mode, VARIPTR *buf, VARIPTR *buf_end, i32 area, i32 level,
                                        WORLDINFO *world) {

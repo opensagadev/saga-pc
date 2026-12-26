@@ -177,10 +177,6 @@ class RTLHelper : public EdClassInterface { // size 0xc
     RTL_SET *set; // 0x8
 };
 
-extern "C" {
-    NUVEC RtlUnitDirectionZPc = {0.0f, 0.0f, 1.0f};
-}
-
 /* Screen-space distance below which a radius ring can be grabbed. */
 static f32 rtl_helper_grab_distance = 0.5f;
 
@@ -251,10 +247,6 @@ class EdRefFog : public EdRef {
 };
 
 extern "C" {
-
-    NUVEC LightingUnitDirection = {1.0f, 0.0f, 0.0f};
-
-    NUVEC RtlUnitDirectionYPc = {0.0f, 1.0f, 0.0f};
 
     static i32 rtl_dynamic_lights_enabled = 1;
 

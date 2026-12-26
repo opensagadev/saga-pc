@@ -154,6 +154,7 @@ static void TorpedoRotateY(NUMTX *m, NUANG angle) {
     m->m32 = m->m32 * cos_y - m30 * sin_y;
 }
 
+u8 PlayerTorpedoCount[8] = {0};
 static TORPEDOPACKET TorpedoPackets[16] = {0};
 u8 TorpedoFillEnabled = 0;
 
@@ -250,8 +251,6 @@ static void TorpedoHitDispatch(void *target, NUVEC *position, i32 player, u8 tar
     }
 }
 
-i16 id_MINIYWING = -1;
-f32 TorpedoGrabRangeSquared = 36.0f;
 f32 TorpedoStealTimer = 2.0f;
 f32 TorpedoStealRange = 2.0f;
 

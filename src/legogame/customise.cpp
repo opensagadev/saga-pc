@@ -554,10 +554,16 @@ extern "C" i32 Customise_GetToggleString(i32 index) {
 
 static i32 CustomiseMenuY[2] = {0};
 static i32 CustomiseNameX[2] = {0};
+DETONATOR_s Detonator[10] = {0};
+i32 OldBonusScore[2] = {0};
+// Startup and main-loop state; defaults follow the PC executable.
+i32 ChallengeMode = 0;
+ADAPTIVEDIFFICULTY adaptivedifficulty = {0};
+GAMESAVE TempGame = {0};
+TIMER ChallengeTimer = {0};
+i32 BonusCoinTotal = 0;
 GAMESAVE OldCustomiseGame = {0};
 static i32 CustomiseNameY[2] = {0};
-
-u8 rightrepeatcount[2] = {0};
 
 /* 00424810..004252bc: PC control returns its quit decision to the wrapper. */
 i32 CustomiserMenu_Update(void) {
@@ -962,6 +968,7 @@ static void CustomiserDrawNameEditor(CUSTOMISER_CONFIG *customiser) {
 
 static NUVEC CustomiseNoHatPos[2] = {0};
 static f32 CustomiseHeadOffset = 0.21f;
+i16 PermanentCustomiserActions[5] = {97, 190, 98, 99, -1};
 char CustomiseLetter[39] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ- 0123456789";
 extern "C" f32 dat_007f3814[2] = {0.57f, -0.091f};
 

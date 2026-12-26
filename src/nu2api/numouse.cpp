@@ -6,13 +6,9 @@
 
 SAGA_DEFINE_VUVEC_SET()
 
-f32 PcMouseX = 0.0f;
-
 f32 NuMouseReadX(void) {
     return PcMouseX;
 }
-
-f32 PcMouseY = 0.0f;
 
 f32 NuMouseReadY(void) {
     return PcMouseY;

@@ -1560,7 +1560,7 @@ extern "C" i32 PcInput_GetFirstKeyboardPort(void) {
 
 extern "C" {
     i8 PcInputActionOrder[20] = {0};
-    extern "C" u8 dat_0297517c[0x10] = {0};
+    u8 dat_0297517c[0x10] = {0};
 }
 
 extern "C" void PcInputSetActionOrder(const i8 *order) {
@@ -3154,7 +3154,7 @@ i32 PC_INPUT_RUNTIME::UpdateMouse() {
 
 extern "C" {
     f32 PcMouseAxisIdle[3] = {0};
-    extern "C" u8 dat_029755e4[0x14] = {0};
+    u8 dat_029755e4[0x14] = {0};
 }
 
 i32 PC_INPUT_RUNTIME::TranslateBindings(i32 port, PC_INPUT_SAMPLE *out, i32 valid, PC_INPUT_RAW_SAMPLE *raw, PC_INPUT_MOUSE_RUNTIME *motion,

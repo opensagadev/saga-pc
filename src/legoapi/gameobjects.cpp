@@ -113,7 +113,9 @@ void RemoveGameObject(GAMEOBJECT *object, i32 unused) {
     }
 }
 
+GAMEOBJECT BackUpPlayers[2] = {0};
 i32 HIGHGAMEOBJECT = 0;
+GAMEOBJECT *Obj = 0;
 void (*GameObjectDimensionsExtraFn)(GAMEOBJECT *) = 0;
 
 void GameObjectDimensions(GAMEOBJECT *object) {
@@ -320,8 +322,6 @@ void GameObjectToCameraDistances() {
     }
 }
 
-f32 FRAMETIME = 0;
-
 void GameObjectOrigin(GAMEOBJECT *object) {
     f32 min_y;
     f32 max_y;
@@ -431,6 +431,9 @@ void SnapCreaturePos(GAMEOBJECT *object, NUVEC *position, i32 angle, AIPATHINFO 
 }
 
 LAST_SAFE_POS_EXTRA LastSafePosExtraFn = 0;
+PLAYERPROGRESS PlayerProgress[8] = {0};
+i16 PlayerList[8] = {0};
+PLAYER_POSITION_RECORD PlayerStart[8] = {0};
 
 void UpdateLastSafePosition(GAMEOBJECT *object) {
     GAMEOBJECT *terrain_object;
@@ -551,14 +554,6 @@ safe_position_done:
 }
 
 u8 grapple_attach_frames = 5;
-TERRAIN_LAYER TerLayer[17] = {
-    {0x00000000, 0x0000ffff, 0x40000000}, {0x00000000, 0x0000ffff, 0x40000000}, {0x00000000, 0x0000ffff, 0x3f800000},
-    {0x00000001, 0x0000ffff, 0x3f800000}, {0x00000000, 0x0000ffff, 0x3f800000}, {0x00000020, 0x0000ffff, 0x3f800000},
-    {0x00000001, 0x0000ffff, 0x3f800000}, {0x00000000, 0x0000ffff, 0x3f800000}, {0x00000000, 0x0000ffff, 0x3f800000},
-    {0x00000000, 0x0000ffff, 0x3f800000}, {0x00000000, 0x0000ffff, 0x3f800000}, {0x00000000, 0x0000ffff, 0x3f800000},
-    {0x00000000, 0x0000ffff, 0x3f800000}, {0x00000000, 0x0000ffff, 0x3f800000}, {0x00000000, 0x0000ffff, 0x3f800000},
-    {0x00000000, 0x0000ffff, 0x3f800000}, {0x00000000, 0x0000ffff, 0x00000000},
-};
 
 void GameObjectSetCanUse(GAMEOBJECT *object, void *target, u8 action, u8 unused, f32 parameter) {
     object->can_use_object = target;

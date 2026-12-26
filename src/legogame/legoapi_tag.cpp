@@ -140,17 +140,6 @@ static void SetRiderPos(GAMEOBJECT *object, NUVEC *position) {
     GameObjectOrigin(object);
 }
 
-i16 id_GYROCOPTER = -1;
-i16 id_BANTHA = -1;
-i16 id_BOMARRMONK = -1;
-i16 id_DEWBACK = -1;
-i16 id_LANDSPEEDER = -1;
-i16 id_TAUNTAUN = -1;
-i16 id_SPEEDERBIKE = -1;
-i16 id_HEAVYREPEATINGCANNON = -1;
-i16 id_BIGGUN = -1;
-i16 id_TROOPERCANNON = -1;
-
 static void TakeOver_SetAction(GAMEOBJECT *rider, GAMEOBJECT *vehicle) {
     i32 action = -1;
     if (vehicle->id == GameObjectRotationBuggyId) {
@@ -477,6 +466,12 @@ i32 TagCharacter(GAMEOBJECT *source, GAMEOBJECT *target, i32 mode) {
     return 0;
 }
 
+i32 Tag_DoneAny = 0;
+i32 Tag_DoneFirst = 0;
+GAMEOBJECT *player_tag_to = 0;
+GAMEOBJECT *player_tag_from = 0;
+f32 player_tag_timer = 0;
+i32 do_player_tag = 0;
 TAG_DRAW_ICON Tag_DrawIconFn = 0;
 
 void Tag_Check(GAMEOBJECT *object) {

@@ -588,6 +588,8 @@ extern "C" i32 GizSpinner_GetState(GIZSPINNER_s *spinner) {
 
 extern "C" {
     i16 GizSpinnerGDeb_Fail[3] = {-1, -1, -1};
+    char SpinnerOutputBuffer[14] = "100% Complete";
+    i32 spinner_gizmotype_id = -1;
 }
 
 extern "C" void GizSpinner_PushFail(GAMEOBJECT *object, GIZSPINNER_s *) {

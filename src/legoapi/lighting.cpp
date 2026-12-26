@@ -191,6 +191,7 @@ extern "C" {
         rtlSetLights(&scaled);
     }
 
+    RTL_DATA KillPartsZeroLighting = {0};
     RTL_DATA LevelLightingData = {0};
 
     void SetLevelLights(void *set, f32 scale) {
@@ -368,15 +369,22 @@ extern "C" {
         object->flags_ef0 &= ~0x80u;
     }
 
+    f32 GhostLightMul = 1.0f;
+    f32 GhostLightTargetMul = 1.0f;
+    NUVEC PanelLightingColours[3] = {{1.0f, 0.5f, 0.5f}, {0.5f, 1.0f, 0.5f}, {0.5f, 0.5f, 1.0f}};
+    NUVEC PanelLightingDirections[3] = {{-1.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 1.0f}, {0.0f, 0.0f, -1.0f}};
+    NUVEC PanelLightingAmbient = {1.0f, 1.0f, 1.0f};
     f32 Lighting_RedFlashRed = 2.0f;
     f32 Lighting_BlueFlickerGreen = 2.0f;
     f32 Lighting_BlueFlickerBlue = 2.0f;
+    i32 BURNOUTON = 1;
     i32 Lighting_FlashRedOnLastHeart = 0;
     i32 Lighting_HighlightFlash = 0;
     f32 Lighting_RedFlashGreen = 0.0f;
     f32 Lighting_RedFlashBlue = 0.0f;
     f32 Lighting_BlueFlickerRed = 0.0f;
     i32 (*Lighting_BlueFlickerFn)(GAMEOBJECT *) = NULL;
+    i32 ResetOldFStop = 0;
 
     void SetCreatureLights(APIOBJECT *object) {
         GAMEOBJECT *owner = object->owner;

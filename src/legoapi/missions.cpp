@@ -15,6 +15,9 @@
 
 SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
+// Hub arrays are two-entry source views; full original capacities remain unknown.
+MISSIONSYS *MissionSys = 0;
+MISSION_SAVE_READER *Game_MissionSave = 0;
 
 MISSIONSYS *Missions_Configure(char *file, VARIPTR *buffer_start, VARIPTR *buffer_end, MISSION_SAVE_READER *save) {
     NUFPAR *parser;

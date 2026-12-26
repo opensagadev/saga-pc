@@ -18,10 +18,6 @@ SAGA_DEFINE_VUVEC_CONSTANTS()
  * to map AI packets to network ids. No class derives from it, so
  * AINet::sm_instance stays NULL and replication is a no-op. */
 
-typedef i32 (*AINETFILTERFN)(void);
-AINETFILTERFN AINetSendFilter = 0;
-AINETFILTERFN AINetReceiveFilter = 0;
-
 class AINet : NetListenerInterface { // size 0x4
   public:
     AINet();

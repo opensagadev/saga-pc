@@ -62,7 +62,8 @@ the functions of both archives in retail and records their members in
 The icon, the box picture and the Games Explorer texts are not ours to publish, so the build takes them from your
 executable (`tools/resources.py`, into `build/resources/`) and compiles `src/resources/saga.rc` with the SDK's resource
 compiler. The finished resource section is equal to the original's byte by byte. Without the original
-executable the build works and leaves the resources out.
+executable the build works and leaves the resources out; `make SAMPLE_RESOURCES=1` puts blank files of the same
+sizes in their place, so the section keeps its size and layout.
 
 ```text
 config/          target and tool pins, symbol map, layout and unit tables, scan limits

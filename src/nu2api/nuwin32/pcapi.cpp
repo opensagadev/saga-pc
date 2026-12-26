@@ -77,8 +77,6 @@ extern "C" i32 fun_006dbb20(void) {
 extern "C" {
     const char *NuHwSoundDfsName = "";
     const char *NuHwDfsName = "";
-    HINSTANCE PCInputWindow = 0;
-    i32 NuHwShowCommand = 0;
     u32 NuHwParameter19 = 0;
 }
 

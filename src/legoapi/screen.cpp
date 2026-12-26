@@ -51,20 +51,31 @@
 SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
-FADETYPE_VALUE Fade::GetFadeType() const {
+inline FadeBase::~FadeBase() {
+}
+
+inline FADETYPE_VALUE Fade::GetFadeType() const {
     return FADE_TYPE_SCREEN;
 }
 
-FADETYPE_VALUE FadeWipe::GetFadeType() const {
+inline FADETYPE_VALUE FadeWipe::GetFadeType() const {
     return FADE_TYPE_WIPE;
 }
 
-FADETYPE_VALUE FadeStillWipe::GetFadeType() const {
+inline FADETYPE_VALUE FadeStillWipe::GetFadeType() const {
     return FADE_TYPE_STILL_WIPE;
 }
 
-FADETYPE_VALUE FadeStill::GetFadeType() const {
+inline FADETYPE_VALUE FadeStill::GetFadeType() const {
     return FADE_TYPE_STILL;
+}
+
+extern "C" {
+    FadeSystem FadeSys;
+    Fade fade;
+    FadeWipe fadeWipe;
+    FadeStillWipe fadeStillWipe;
+    FadeStill fadeStill;
 }
 
 extern "C" void fun_005644b0() {
@@ -161,8 +172,6 @@ extern "C" {
     static f32 RenderBackdropTargetTopB = 0.0f;
     static f32 RenderBackdropTargetBottomR = 0.0f;
     static f32 RenderBackdropTargetBottomG = 0.0f;
-    i32 LEGOCAMMODE_DOORCUT = -1;
-    i32 LEGOCAMMODE_OBSTACLE = -1;
     i32 FinishLoop_On = 1;
     f32 RenderBackdropTopR = 0.0f;
     f32 RenderBackdropTopG = 0.0f;
@@ -188,10 +197,10 @@ extern "C" {
     i32 pause_rndr_on = 0;
     i32 GrabScreenWhenFading = 0;
     i32 finishloop_backdroponly = 0;
-    extern "C" i32 dat_00950774[2] = {0};
+    i32 dat_00950774[2] = {0};
     void (*RenderBackdropAlphaFn)(f32 *) = 0;
     f32 CutBorderScale = 0;
-    extern "C" i32 dat_00950784 = 0;
+    i32 dat_00950784 = 0;
     static i32 old_pause_state = 0;
 
     void BackDrop_ResetColours(void) {
@@ -309,8 +318,6 @@ extern "C" {
         }
     }
 
-    NUCAMERA *pNuCam = 0;
-
     void DrawParallax(nuhspecial_s *special) {
         NUVEC scale;
         NUMTX matrix;
@@ -341,8 +348,8 @@ extern "C" {
 
     static f32 GameFogDefaultFStop = 22.0f;
     f32 ScreenPauseFadeSpeed = 2.0f;
-    extern "C" i32 dat_00802e2c = -1;
-    extern "C" f32 dat_00802e28 = 32.0f;
+    i32 dat_00802e2c = -1;
+    f32 dat_00802e28 = 32.0f;
     i32 clear_screen_onstill = 1;
     i32 ScreenStillX = -32;
     i32 ScreenStillY = -12;
@@ -351,6 +358,9 @@ extern "C" {
     static GAMEFOG_STATE GameFogNew = {{0}};
     GAMEFOG_STATE GameFog = {{0}};
     i32 back_rgba[2] = {0};
+    NUMTL *FadeMtl = 0;
+    NUMTL *FadeMtl2 = 0;
+    NUMTL *ScreenFadeMtl = 0;
     struct NUGSCN_s *FadeLoop_ObjScene = 0;
     NUGSCN *backdrop_scene = 0;
     static f32 dof_fstop = 0;
@@ -799,11 +809,6 @@ extern "C" void HandleStillRender(void) {
     }
     LevelCompletionFallbackFlagPC = 0;
     clear_screen_onstill = 1;
-}
-
-extern "C" {
-    NUMTL *SolidMtl = 0;
-    i32 waiting_for_new_level = 0;
 }
 
 extern "C" void DrawFadeScreenWipe(void) {

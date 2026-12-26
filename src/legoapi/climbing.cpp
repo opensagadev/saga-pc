@@ -239,6 +239,7 @@ i32 LedgeTerrain_SetTargetMom(GAMEOBJECT *object) {
     return 1;
 }
 
+i32 DefaultMotionLedgeTerrainEnabled = 0;
 i32 (*CanMagnetClimbFn)(GAMEOBJECT *) = 0;
 
 i32 CanClimbSurface(GAMEOBJECT *object, i32 surface) {

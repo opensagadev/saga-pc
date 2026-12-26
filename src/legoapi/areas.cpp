@@ -2,6 +2,7 @@
 #include "batman.h"
 #include "globals.h"
 #include "legoapi/audio/audio.h"
+#include "legoapi/audio/sfx.h"
 #include "legoapi/characters/core/character.h"
 #include "legoapi/characters/core/characters.h"
 #include "legoapi/characters/core/customiser.h"
@@ -40,7 +41,6 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 extern "C" {
-    extern i32 AreaMusic;
     extern i32 Area_FreePlayModelCount;
     extern i32 Area_MissionModelCount;
     extern i32 Area_StoryModelCount;
@@ -898,6 +898,7 @@ extern "C" void DumpAreaData(i32 mode, i32) {
 }
 
 extern "C" {
+    i32 Area = -1;
     u16 AREA_DEFAULTBONUSTIMETRIALTIME = 300;
     u16 AREA_DEFAULTCHALLENGETIME = 600;
 }
@@ -925,7 +926,6 @@ extern "C" void Areas_CompleteAllBuildUps(AREASAVE_s *save) {
 extern "C" {
     APICHARACTERMODELLIST *CurrentCList = NULL;
     APICHARACTERMODELLIST *CurrentStoryCList = NULL;
-    NEW_MINI_PIECE NewMiniPiece[10] = {0};
 }
 
 extern "C" i8 Area_CharIDInCurrentList(i32 character_id) {
@@ -966,11 +966,6 @@ extern "C" {
     AREA_DATA *HUB_ADATA = 0;
     i32 reset_area = 0;
     COLLECTION_AREA_SAVE *Game_AreaSave = 0;
-}
-
-extern "C" {
-    struct nusound_filename_info_s *MusicInfo = 0;
-    i32 AreaMusic = 0;
 }
 
 extern "C" struct LEVELSAVE_s *Game_LevelSave;

@@ -44,6 +44,7 @@
 
 /* Editor data the PC build never reads: a step size and the names of the
  * obstacle animation modes and trigger kinds, each list ending in NULL. */
+i32 obstacle_gizmotype_id = -1;
 f32 dat_00802648 = 0.01f;
 const char *ObstacleAnimModeNames[5] = {"Play Once", "Open/Close", "Looping", "Play Once Then Reset", NULL};
 const char *ObstacleTriggerNames[9] = {

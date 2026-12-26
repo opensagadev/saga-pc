@@ -176,9 +176,6 @@ extern "C" {
         }
     }
 
-    NUVEC v100 = {1.0f, 0.0f, 0.0f};
-    NUVEC v010 = {0.0f, 1.0f, 0.0f};
-
     void Whip_Release(GAMEOBJECT *object) {
         WHIP_BASIS *view = (WHIP_BASIS *)object;
         if (LEGOCONTEXT_WHIP != -1 && object->player.character_context == LEGOCONTEXT_WHIP && object->player.grapple != NULL) {

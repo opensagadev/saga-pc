@@ -263,12 +263,12 @@ extern "C" {
     DOGFIGHT_ACTION DogfightAnakinActions[10] = {
         {0, 1.0f}, {2, 7.5f}, {0, 1.5f}, {2, 7.5f}, {0, 7.5f}, {1, 8.0f}, {0, 4.0f}, {1, 8.0f}, {0, 8.0f}, {3, 0.0f},
     };
-    extern "C" i32 dat_007f15d0[2] = {3, 0};
-    extern "C" f32 dat_007f15c4[3] = {7.5f, 0.0f, 7.5f};
-    extern "C" i32 dat_007f15c0 = 1;
-    extern "C" f32 dat_007f15b4[3] = {10.0f, 0.0f, 7.5f};
-    extern "C" i32 dat_007f15b0 = 2;
-    extern "C" f32 dat_007f15a8[2] = {0.0f, 1.0f};
+    i32 dat_007f15d0[2] = {3, 0};
+    f32 dat_007f15c4[3] = {7.5f, 0.0f, 7.5f};
+    i32 dat_007f15c0 = 1;
+    f32 dat_007f15b4[3] = {10.0f, 0.0f, 7.5f};
+    i32 dat_007f15b0 = 2;
+    f32 dat_007f15a8[2] = {0.0f, 1.0f};
     DOGFIGHT_DOOR DogfightDoors[7] = {
         {"door_to_a2", 33.0359993f, 11.5f},      {"door_to_a3", 121.769997f, 31.2399998f}, {"door_to_b", 196.729996f, 60.3320007f},
         {"door_to_b2", 334.369995f, 97.558197f}, {"door_to_c", 435.119995f, 131.429993f},  {"door_to_c1", 508.679993f, 147.050003f},
@@ -288,7 +288,7 @@ extern "C" {
 
     f32 DogfightWingSpeed = 35.0f;
     static f32 DogfightPassingSpeed = 200.0f;
-    extern "C" i32 dat_007f1210[24] = {0, 1, 1, 2, 2, 3, 3, 0, 4, 5, 5, 6, 6, 7, 7, 4, 0, 4, 1, 5, 2, 6, 3, 7};
+    i32 dat_007f1210[24] = {0, 1, 1, 2, 2, 3, 3, 0, 4, 5, 5, 6, 6, 7, 7, 4, 0, 4, 1, 5, 2, 6, 3, 7};
 
     f32 SpeedDist = 5.0f;
     f32 SpeedAdd = 1.0f;
@@ -304,7 +304,7 @@ extern "C" {
     f32 DogfightFireNear = 5.0f;
     f32 DogfightFireFar = 100.0f;
     f32 MissileDist = -3.0f;
-    extern "C" f32 dat_007f1610[3] = {0.0f, 0.0f, 0.32f};
+    f32 dat_007f1610[3] = {0.0f, 0.0f, 0.32f};
     NUVEC4 DogfightCachedPlayerPosition = {0.0f, 0.0f, 0.0f, 0.0f};
     NUVEC4 DogfightCachedPlayerVelocity = {0.0f, 0.0f, 0.0f, 0.0f};
 
@@ -320,8 +320,8 @@ extern "C" {
     NUVEC DogfightJetOffset = {0.15f, 0.08f, 0.32f};
     f32 DogfightSockHalfWidth = 3.75f;
     f32 DogfightSockHalfHeight = 2.4f;
-    extern "C" f32 dat_007f1698[26] = {10.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f,  1.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f,
-                                       1.0f,  0.0f, 1.0f, 0.0f, 1.0f, 0.0f, -1.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f};
+    f32 dat_007f1698[26] = {10.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f,  1.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f,
+                            1.0f,  0.0f, 1.0f, 0.0f, 1.0f, 0.0f, -1.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f};
     i32 DogfightBoltModelsFirst[4] = {303, 305, 301, 301};
     i32 DogfightBoltModelsSecond[4] = {304, 306, 302, 302};
     extern i32 DogfightDebrisKeys[4];
@@ -352,7 +352,7 @@ extern "C" {
     };
 
     char *FlightSplineExtension = ".FSP";
-    extern "C" i32 dat_007f1208 = 1;
+    i32 dat_007f1208 = 1;
     f32 FlightSplineDefaultIncrement = 0.01f;
     f32 PodRaceSplineIncrement = 0.001f;
 

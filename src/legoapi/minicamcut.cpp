@@ -40,8 +40,6 @@ void Minicam_InitSystem(void) {
     memset(&MiniCam, 0, sizeof(MiniCam));
 }
 
-NUVEC v000 = {0};
-
 void Minicam_AddCommand(i32 type, f32 duration, i32 argument, void *target, NUVEC position) {
     if (type == MINICAM_COMMAND_MODE || type == MINICAM_COMMAND_EASING) {
         i32 i;

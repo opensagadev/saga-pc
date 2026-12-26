@@ -151,60 +151,6 @@ static f32 MoveFabs(f32 value) {
     return *(f32 *)&bits;
 }
 
-i16 id_DODGEM = -1;
-i16 DefaultAnimationLeiaSlaveId = -1;
-i16 id_CAPTAINTARPALS = -1;
-i16 id_IMPERIALGUARD = -1;
-i16 id_BODYGUARD = -1;
-i16 id_DARTHMAUL = -1;
-i16 id_GAMORREANGUARD = -1;
-i16 id_NAFFDROID1 = -1;
-i16 id_NAFFDROID2 = -1;
-i16 id_NAFFDROID4 = -1;
-i16 id_PKDROID = -1;
-i16 id_SNAKE = -1;
-i16 id_BAT = -1;
-i16 id_WATTO = -1;
-i16 GameObjectRotationAtstId = -1;
-i16 id_SUPERBATTLEDROID = -1;
-i16 id_DRAGBOMB = -1;
-i16 id_CLONEWALKER = -1;
-i16 id_EWOK = -1;
-i16 id_WICKET = -1;
-i16 id_CATAPULT = -1;
-i16 id_BASKETCANNON = -1;
-i16 id_GRIEVOUS = -1;
-i16 id_JAWA = -1;
-i16 id_LUKESKYWALKERDAGOBAH = -1;
-i16 id_STAP = -1;
-i16 id_STAP2 = -1;
-i16 id_JUMBOHOMINGDROID = -1;
-i16 id_RANCOR = -1;
-i16 id_R2Q5 = -1;
-i16 id_UGNAUGHT = -1;
-i16 id_GONKDROID = -1;
-i16 id_C3PO = -1;
-i16 id_TC14 = -1;
-i16 id_PITDROID = -1;
-i16 DefaultAnimationLamaSuId = -1;
-i16 DefaultAnimationTaunWeId = -1;
-i16 id_BUZZDROID = -1;
-i16 id_CLONEARC = -1;
-i16 id_NABOOSTARFIGHTER = -1;
-i16 id_NABOOSTARFIGHTERLIME = -1;
-i16 id_FLASHSPEEDER = -1;
-i16 DefaultMotionSkeletonId = -1;
-i16 ZipUpLineCharacterId = -1;
-i16 DefaultMotionIndySnakeId = -1;
-i16 id_MINIATST = -1;
-i16 id_MINIATTE = -1;
-i16 id_MINISLAVE1 = -1;
-i16 id_ZAMSSPEEDER = -1;
-u8 CheatPooPartsEnabled = 0;
-u8 CheatPooCoinsEnabled = 0;
-u8 TractorBeamEnabled = 0;
-extern "C" u8 DroidCheat32Enabled = 0;
-
 /* NuASin polynomial; this unit carries its own instance. */
 static i16 MovementArcSine(f32 sin) {
     f32 abs;
@@ -861,7 +807,6 @@ static f32 MovementWalkingSpeedPC(GAMEOBJECT *object, f32 scale) {
 
 static f32 magdif = 0;
 f32 PodCollisionMagnitude = 0;
-GAMEOBJECT *CarWashHack = 0;
 
 extern "C" void VehicleCollisionCode(GAMEOBJECT *object) {
     i32 speeder_level;
@@ -5264,6 +5209,10 @@ static void ForcePushed_MoveCode(GAMEOBJECT *object) {
 
 static f32 ForcePush_Speed = 2.5f;
 
+extern "C" {
+    f32 SHIELDFLICKERTIME = 0.1f;
+}
+
 i32 ForcePushed_SetTargetMom(GAMEOBJECT *object, f32 *seek_rate) {
     GAMEOBJECT *source = object->player.force_target;
     GAMEOBJECT *nearest;
@@ -5523,15 +5472,6 @@ void ResetForceBack(void) {
     ForceBackPos = NULL;
 }
 
-AREA_DATA *PODSPRINT_ADATA = 0;
-AREA_DATA *BOUNTYHUNTERPURSUIT_ADATA = 0;
-AREA_DATA *GUNSHIP_ADATA = 0;
-AREA_DATA *DOGFIGHT_ADATA = 0;
-AREA_DATA *BATTLEOVERCORUSCANT_ADATA = 0;
-AREA_DATA *DEATHSTARBATTLE_ADATA = 0;
-AREA_DATA *EMPERORFIGHT_ADATA = 0;
-AREA_DATA *PODRACE_ADATA = 0;
-AREA_DATA *ANAKINSFLIGHT_ADATA = 0;
 f32 avg_currentspeed_mul = 0;
 f32 PlayerOpponent_Range2 = 0.0f;
 static f32 ForceBackRadius = 0;
@@ -8645,7 +8585,7 @@ API_ACTION_INFO PlayerActionInfoList[234] = {{"?", 0U},
                                              {"dig", 0U},
                                              {"winch", 0U}};
 void *PlayerBlockActionInfo = &PlayerActionInfoList[1];
-static f32 SLAMGRAVITY = -15.0f;
+extern "C" f32 SLAMGRAVITY;
 static f32 applygravity_extrahoveroffset = 0;
 i32 getvehiclehoverheight_hothbattlehack = 0;
 i32 TwistScaleLean = 0;

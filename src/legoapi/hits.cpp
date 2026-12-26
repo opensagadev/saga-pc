@@ -5,6 +5,7 @@
 #include "legoapi/characters/motion/action_info.h"
 #include "legoapi/characters/motion/move.h"
 #include "legoapi/items/base/apiobject.h"
+#include "legoapi/items/collect/bolts.h"
 #include "legoapi/items/objects/gameobjects.h"
 #include "legoapi/misc/gamemain.h"
 #include "legoapi/render/fx.h"
@@ -15,6 +16,16 @@
 
 SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
+f32 DEACTIVATEDTIME = 8.0f;
+
+extern "C" {
+    BOLT *objhitobj_bolt = 0;
+    i32 objhitobj_nohurtsfx = 0;
+    i32 objhitobj_noimpactsfx = 0;
+    i32 objhitobj_noattackerrumble = 0;
+    i32 objhitobj_throwkillpartsup = 0;
+    i16 *objhitobj_killparts_yrot = 0;
+}
 
 u16 ObjHitObj_Flags(GAMEOBJECT *object) {
     u16 flags = 0;

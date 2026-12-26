@@ -28,9 +28,6 @@ extern "C" char *PcGetUserFolder(const char *unused_company, const char *unused_
     return PcUserFolder;
 }
 
-const char *PcCompanyName = "TTales";
-const char *PcProductName = "GameTitle";
-
 extern "C" i32 PcReadUserFile(const char *name, const char *prefix, i32 use_user_folder, void *buffer, i32 size) {
     char path[256];
     if (use_user_folder == 1) {

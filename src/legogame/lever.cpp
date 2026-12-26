@@ -678,6 +678,10 @@ static void Levers_Reset(void *world_ptr, void *data, void *progress_ptr) {
 }
 
 i32 lever_gizmotype_id = -1;
+
+extern "C" {
+    i16 TechnoDefaultObject = 85;
+}
 char *LeverOutputDownNamePtr = "Down";
 char *LeverTypeNamePtr = "Lever";
 

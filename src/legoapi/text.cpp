@@ -46,6 +46,8 @@ const char *LEGOASCII_LEFT = NULL;
 const char *LEGOASCII_RIGHT = NULL;
 const char *LEGOASCII_BIGARROW = NULL;
 static char *Text_ErrorString = "Err...";
+char *txt_NULL = (char *)"?";
+char *txt_UNKNOWN = (char *)"?";
 char *Text_PathEnglish = (char *)"english";
 char *Text_PathFrench = (char *)"french";
 char *Text_PathGerman = (char *)"german";
@@ -424,9 +426,6 @@ void IntroText_SetTextID(i32 id) {
     }
 }
 
-char HubButtonStringBuffer[72] = "???";
-u32 GAMEPAD_MENUSELECT = PAD_BUTTON_CROSS;
-
 void IntroText_Draw(f32 alpha) {
     u16 encoded[128];
     u32 colour;
@@ -451,6 +450,8 @@ static NUVEC TextCrawlOffset = {0.0f, -1.0f, 10.0f};
 u8 TextCrawlBlue = 255;
 u32 TextCrawlGreen = 111;
 u16 TextCrawlRotateX = 13107;
+LANGUAGEDATA Text_LanguageList_Default[7] = {{1, apitxt_ENGLISH}, {2, apitxt_FRENCH}, {4, apitxt_GERMAN}, {5, apitxt_ITALIAN},
+                                             {3, apitxt_SPANISH}, {8, apitxt_DANISH}, {-1, NULL}};
 
 void TextCrawl_Init(TEXTCRAWL *crawl, i32 id, i32 reset) {
     if (crawl == NULL || QFont3DZ == NULL) {
@@ -669,13 +670,6 @@ extern "C" void MenuUpdateViewTextStrings(MENU *menu) {
         menu->selected_item = menu->selected_row - menu->first_row;
     }
 }
-
-f32 MenuTextScale = 0.5f;
-extern "C" f32 dat_00800990 = 0.8f;
-f32 MENUDY = -0.10664f;
-f32 TextScaleX = 1.0f;
-f32 TextScaleY = 1.0f;
-f32 MenuPromptPositionScale = 1.0f;
 
 extern "C" void MenuDrawViewTextStrings(MENU *menu) {
     char text[2048];

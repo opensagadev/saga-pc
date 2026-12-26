@@ -156,8 +156,6 @@ extern "C" {
     }
 
     static NUMTX RenderStatusMatrixPrivate = {0};
-    AREA_DATA *GOTHAMSTREETS_ADATA = 0;
-    AREA_DATA *NEGOTIATIONS_ADATA = 0;
 
     void DrawStatusText(char *text, u16 angle, f32 x, f32 y, f32 scale, u32 colour, i32 alignment) {
         NUVEC origin = {0.0f, 0.0f, 800.0f};
@@ -435,6 +433,7 @@ extern "C" {
         packet->init_callback = init;
     }
 
+    f32 StatusIconY = 0;
     i32 StatusNewMinikitCount = 0;
     i32 currentminikit = 0;
     u32 StatusCollectedSuitBits = 0;
@@ -958,6 +957,11 @@ extern "C" {
 
     f32 slidetime = 0.25f;
     f32 pop_timer = 0.0f;
+    f32 slideseek = 0.0f;
+    u8 dat_0087a1d0[0x20] = {0};
+    f32 iconalphaoverride = 0;
+    u8 StatusPlayerActive[8] = {0};
+    i32 StatusDrawPlayerIcons = 0;
 }
 
 i32 UpdateNewMiniKits(STATUSPACKET_s *packet, STATUS_STAGE_s *stage) {
@@ -978,7 +982,9 @@ extern "C" {
     f32 StatusMiniKitDirectionOffset = 0.035f;
     STATUS_MINIKIT_DRAW_CACHE StatusMiniKitDrawCache[10] = {0};
     struct STATUS_STAGE_s *StatusStages = 0;
+    i32 status_prompt = 0;
     STATUSPACKET_s StatusPacket = {0};
+    i32 StatusBlue = 0;
 }
 
 void DrawStatusMiniKit(f32 x, f32 y, f32 z, f32 scale, f32 collected_scale, i32 max_pieces, STATUSPACKET_s *packet, f32 phase) {
@@ -1068,7 +1074,7 @@ void DrawStatusMiniKit(f32 x, f32 y, f32 z, f32 scale, f32 collected_scale, i32 
 
 extern "C" {
     PART_LIGHTING_DATA StatusMiniKitPartLighting = {0};
-    extern "C" u8 dat_0087a2d4[0x78] = {0};
+    u8 dat_0087a2d4[0x78] = {0};
 }
 
 void AddStatusMiniKitParts(void) {
@@ -1232,9 +1238,6 @@ extern "C" {
     }
 
     f32 StatusBonusTimeY = -0.5f;
-    NUVEC PanelLightingColours[3] = {{1.0f, 0.5f, 0.5f}, {0.5f, 1.0f, 0.5f}, {0.5f, 0.5f, 1.0f}};
-    NUVEC PanelLightingDirections[3] = {{-1.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 1.0f}, {0.0f, 0.0f, -1.0f}};
-    NUVEC PanelLightingAmbient = {1.0f, 1.0f, 1.0f};
 
     void DrawBonusTime(STATUSPACKET_s *packet, f32 position, i32 alpha) {
         f32 y = StatusBonusTimeY * position;
@@ -1277,6 +1280,11 @@ extern "C" {
     i32 StatusDemoOption = 0;
     extern "C" {
         f32 StatusCountdownLimit = 6.0f;
+        f32 jibberlen = 0.1f;
+        f32 StatusCoinsTitleY = 0.5f;
+        i32 dat_007fa4c4 = -1;
+        i32 StatusRed = 255;
+        i32 StatusGreen = 191;
     }
     extern "C" {
         f32 StatusGoldBrickX = 0.715f;

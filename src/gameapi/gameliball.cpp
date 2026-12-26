@@ -442,7 +442,7 @@ extern "C" {
     }
 
     i32 SfxCRCTableInitialized = 0;
-    extern "C" i32 dat_02962068 = 0;
+    i32 dat_02962068 = 0;
     u32 *SfxCRCTable = 0;
 
     void SfxBuildCRCTable(VARIPTR *buffer_cursor, VARIPTR end) {
@@ -544,7 +544,7 @@ extern "C" {
     }
 
     u16 SfxBits[100] = {0};
-    extern "C" i32 dat_02921848 = 0;
+    i32 dat_02921848 = 0;
 
     void SetSfxBit_OnEx(i32 sfx_id) {
         i32 word;
@@ -1427,7 +1427,7 @@ extern "C" {
     }
 
     i32 NOMUSIC = 0;
-    extern "C" i32 dat_0296205c[2] = {0};
+    i32 dat_0296205c[2] = {0};
     MUSICPLAYBACK Music = {0, -1, 0, -1, 0, -1, 0, 0, 0, 0, 0, 0, 0.0f, 0.0f, 0, -1, NULL};
 
     static void MusicPlayStream(i32 stream, i32 track, i32 volume, f32 seek_offset, i32 one_shot) {
@@ -2415,7 +2415,7 @@ extern "C" {
     u32 debris_trash_size = 0;
     i32 debrischunks = 256;
     i32 debrischunksglass = 32;
-    extern "C" i32 dat_008108f0[2] = {-1, -1};
+    i32 dat_008108f0[2] = {-1, -1};
 
     void DebrisReserveTrashableSpace(VARIPTR *buffer, VARIPTR end, i32 chunk_count, i32 glass_chunk_count) {
         if (debris_trash_space == 0) {
@@ -4206,7 +4206,7 @@ extern "C" {
 
     f32 DebrisGlassV1 = 0;
     f32 DebrisGlassU1 = 0;
-    extern "C" u8 dat_02961fd8[0x20] = {0};
+    u8 dat_02961fd8[0x20] = {0};
 
     void DebrisGlassInit(void) {
         NUMTL *material;
@@ -4762,7 +4762,7 @@ extern "C" {
     }
 
     i32 edanim_sound_type = 0;
-    extern "C" i32 dat_02924b20[2] = {0};
+    i32 dat_02924b20[2] = {0};
 
     void edanimcbSetSoundType(eduimenu_s *menu, eduiitem_s *item, u32 unused2) {
         edanim_soundtype_menu = NULL;
@@ -5169,6 +5169,9 @@ extern "C" {
     char edbits_general_save_directory[256] = {0};
     char edbits_general_save_name[256] = {0};
     char edbits_general_save_extension[256] = {0};
+    char edbits_level_save_directory[256] = {0};
+    char edbits_level_save_name[256] = {0};
+    char edbits_level_save_extension[256] = {0};
 
     void edbitsRegisterSaveFormat(char *general_save_directory, char *general_save_name, char *general_save_extension,
                                   char *level_save_directory, char *level_save_name, char *level_save_extension) {
@@ -5230,6 +5233,7 @@ extern "C" {
     }
 
     i32 edbits_editmode = 0;
+    i32 PartGeneralPage = 0;
 
     void edbitsRegisterEditMode(i32 mode) {
         edbits_editmode = mode;
@@ -8426,7 +8430,7 @@ extern "C" {
         debkeydata[edpp_ptls[edpp_nearest].instance_id].momentum_adjuster = gencodetab[item->data - 1];
     }
     struct eduimenu_s *messagemenu = 0;
-    extern "C" i32 dat_0292fc90 = 0;
+    i32 dat_0292fc90 = 0;
 
     void cbCancelMessageMenu(eduimenu_s *unused0, eduimenu_s *unused1) {
         eduiMenuDestroy(messagemenu);
@@ -9326,7 +9330,7 @@ extern "C" {
         }
     }
     struct eduimenu_s *edptl_torus_menu = 0;
-    extern "C" u8 dat_02920b10[0x280] = {0};
+    u8 dat_02920b10[0x280] = {0};
 
     static void cbPtlCancelTorusMenu(eduimenu_s *unused0, eduimenu_s *unused1) {
         eduiMenuDestroy(edptl_torus_menu);
@@ -9405,7 +9409,7 @@ extern "C" {
         }
     }
     struct eduimenu_s *edptl_damageflag_menu = 0;
-    extern "C" i32 dat_02947c90 = 0;
+    i32 dat_02947c90 = 0;
 
     void cbPtlCancelDamageFlagMenu(eduimenu_s *unused0, eduimenu_s *unused1) {
         eduiMenuDestroy(edptl_damageflag_menu);
@@ -9994,9 +9998,9 @@ extern "C" {
         GenericDebinfoDmaTypeUpdate(effect);
     }
     struct eduimenu_s *textureselectmenu = 0;
-    extern "C" i32 dat_0292fd98 = 0;
+    i32 dat_0292fd98 = 0;
     NUMTL *DebMat[9] = {0};
-    extern "C" i32 dat_0292fd90 = 0;
+    i32 dat_0292fd90 = 0;
 
     void cbPtlTextureSelectMenu(eduimenu_s *menu, eduiitem_s *unused1, u32 unused2) {
         u32 colours[4] = {0x80000000, 0x80ff0000, 0x80808080, 0x80404040};
@@ -10103,6 +10107,7 @@ extern "C" {
     }
 
     i32 edbits_particle_level_page = 2;
+    i32 PartLevelPage = 1;
     i32 EdppUseMemcard = 0;
 
     i32 edppSaveEffects(char *filename, u8 page) {
@@ -15729,7 +15734,7 @@ extern "C" void RayImpact(NUVEC *movement) {
 
 extern "C" {
     static TERRAIN_TRACK_SLOT *CurTrackInfo = 0;
-    extern "C" i32 dat_02947c98 = 0;
+    i32 dat_02947c98 = 0;
 
     void PlatformConnect(char *track_id, NUVEC *position_delta, NUVEC *movement_delta, i32 platform_index) {
         TERRAIN_TRACK_SLOT *track = CurTrackInfo;
@@ -23769,7 +23774,7 @@ extern "C" {
     }
 
     u32 eddarkred[4] = {0x80000050, 0x80ff0000, 0x80808080, 0x80404040};
-    extern "C" u32 dat_00810a08[4] = {0x800000c0, 0x80ff0000, 0x80808080, 0x80404040};
+    u32 dat_00810a08[4] = {0x800000c0, 0x80ff0000, 0x80808080, 0x80404040};
 
     void cbPtlQuickDeleteMenu(eduimenu_s *menu, eduiitem_s *unused1, u32 unused2) {
         edptl_quickdel_menu = eduiMenuCreate(70, 70, 180, 250, ed_fnt, cbPtlCancelQuickDeleteMenu, "Quick Delete");
@@ -24047,7 +24052,7 @@ extern "C" {
     i32 edbits_particle_char_page = 1;
     i32 edbits_particle_general_page = 0;
     i32 EdppTypesError = 0;
-    extern "C" i32 dat_02962960 = 0;
+    i32 dat_02962960 = 0;
 
     i32 edppLoadPage(char *path, i8 flag, NUGSCN *scene) {
         i32 page;

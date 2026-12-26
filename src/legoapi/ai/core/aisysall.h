@@ -151,3 +151,9 @@ void AIScriptMissingConditionDiagnostic();
             }                                                                                                                              \
         }                                                                                                                                  \
     } while (0)
+
+#ifdef __cplusplus
+typedef i32 (*AINETFILTERFN)(void);
+extern AINETFILTERFN AINetSendFilter;
+extern AINETFILTERFN AINetReceiveFilter;
+#endif

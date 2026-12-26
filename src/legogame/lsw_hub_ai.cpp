@@ -96,13 +96,6 @@ extern "C" i32 fun_00491600(void) {
 extern "C" void fun_00491610(void) {
 }
 
-i16 id_WOMPRAT = -1;
-i16 PermanentWeirdo1Id = -1;
-i16 PermanentWeirdo2Id = -1;
-i16 id_BARMAN = -1;
-i16 id_DROIDEKA = -1;
-i16 DefaultAnimationJabbaId = -1;
-
 static void Hub_MakeListCharactersAvailable(i16 *characters) {
     i32 character;
     GAMEOBJECT *object;

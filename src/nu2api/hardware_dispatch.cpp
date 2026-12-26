@@ -69,11 +69,6 @@ i32 PC_DEVICE_BACKEND::IsWindowed() {
     return parameters.windowed == 1;
 }
 
-extern "C" {
-    u32 NuHwParameter4f = 0;
-    u32 PcUseUserGeoRegion = 0;
-}
-
 extern "C" i32 PcNativeSelectLanguage(const char *configuration_name) {
     char path[256];
     DWORD language;

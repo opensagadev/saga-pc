@@ -54,6 +54,8 @@ SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static NARROWSOCKEXCEPTION *NarrowSockException = 0;
 
+i32 LEGOCAMMODE_DOORCUT = -1;
+i32 LEGOCAMMODE_OBSTACLE = -1;
 static i32 GameCamLookRotX = 10;
 static i32 GameCamLookRotY = 15;
 extern "C" NUVEC PlayPlaneCorners[4] = {{-0.85f, 0.85f, 1.0f}, {0.85f, 0.85f, 1.0f}, {-0.85f, -0.85f, 1.0f}, {0.85f, -0.85f, 1.0f}};
@@ -62,6 +64,13 @@ extern "C" f32 GameCamShakeRadius = 0.1f;
 extern "C" f32 GameCamShakeRetarget = 0.025f;
 extern "C" f32 GameCamShakeDirSeek = 10.0f;
 extern "C" f32 GameCamShakeOffsetSeek = 2.0f;
+u32 GAMEPAD_START = PAD_BUTTON_START;
+u32 GAMEPAD_JUMP = PAD_BUTTON_CROSS;
+u32 GAMEPAD_ACTION = PAD_BUTTON_SQUARE;
+u32 GAMEPAD_SPECIAL = PAD_BUTTON_CIRCLE;
+u32 GAMEPAD_TAG = PAD_BUTTON_TRIANGLE;
+u32 GAMEPAD_TOGGLELEFT = PAD_BUTTON_L2 | PAD_BUTTON_L1;
+u32 GAMEPAD_TOGGLERIGHT = PAD_BUTTON_R2 | PAD_BUTTON_R1;
 u32 GAMEPAD_DUP = PAD_BUTTON_UP;
 u32 GAMEPAD_DDOWN = PAD_BUTTON_DOWN;
 u32 GAMEPAD_DLEFT = PAD_BUTTON_LEFT;
@@ -170,7 +179,10 @@ static void MakePlayPlane(KEEP_SCREEN_PLANE *plane, NUVEC *a, NUVEC *b, NUVEC *c
     NuVecNorm(&plane->normal, &plane->normal);
 }
 
+__declspec(align(16)) KEEP_SCREEN_PLANE PlayPlane[6] = {0};
 i32 (*AlternateGameCallback)(GAMEOBJECT *object) = NULL;
+NUCAMERA *pNuCam = 0;
+i32 LookAtBoth = 0;
 i32 PlayPlanesUseRenderMtx = 0;
 
 void MakePlayPlanes(GAMECAMERA *camera) {

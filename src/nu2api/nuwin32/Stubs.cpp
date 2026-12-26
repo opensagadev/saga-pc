@@ -72,7 +72,7 @@ extern "C" i32 fun_006de710(void) {
 
 extern "C" {
     i32 PcHandlersRunning = 0;
-    extern "C" i32 dat_0297ad50[2] = {0};
+    i32 dat_0297ad50[2] = {0};
     BGPROC_HANDLER *PcFrameHandlers = 0;
 
     void fun_006de720(void) {
@@ -107,6 +107,7 @@ extern "C" {
 
     i32 PcVBlankHandlersEnabled = 0;
     BGPROC_HANDLER *PcVBlankHandlers = 0;
+    volatile u32 nu_current_thread_id = 0;
     volatile i32 nuvideo_global_vbcnt = 0;
 
     void fun_006de7c0(void) {
@@ -303,7 +304,7 @@ extern "C" {
     }
 
     i32 dat_02976ce8 = 0;
-    extern "C" u8 dat_02976cec[0x14] = {0};
+    u8 dat_02976cec[0x14] = {0};
 
     void fun_006deb00(void) {
     }
@@ -320,14 +321,14 @@ extern "C" {
     }
 
     i32 dat_0297ad84 = 0;
-    extern "C" i32 dat_0297ad88[3] = {0};
+    i32 dat_0297ad88[3] = {0};
 
     void fun_006deb40(void) {
         dat_0297ad84 = 1;
     }
 
     NUMTX dat_0297ad08 = {0};
-    extern "C" i32 dat_0297ad48 = 0;
+    i32 dat_0297ad48 = 0;
 
     void fun_006deb50(NUVEC *out, NUVEC *in) {
         out->x = in->z * dat_0297ad08.m20 + (in->x * dat_0297ad08.m00 + in->y * dat_0297ad08.m10) + dat_0297ad08.m30;

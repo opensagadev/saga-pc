@@ -94,6 +94,8 @@ static void ReflectionCopyMatrix(NUMTX *result, NUMTX *source) {
     result->m33 = source->m33;
 }
 
+NUVEC v100 = {1.0f, 0.0f, 0.0f};
+NUVEC v010 = {0.0f, 1.0f, 0.0f};
 NUVEC v001 = {0.0f, 0.0f, 1.0f};
 NUVEC GizmoBlowupUnitScale = {1.0f, 1.0f, 1.0f};
 u32 LAYER_HOVERIGNORE = 0xffffffffu;
@@ -1391,6 +1393,14 @@ extern "C" void DrawRectRGBA(f32 x, f32 y, f32 width, f32 height, i32 colour, NU
     NuRndrRect2di(((x + 1.0) * 0.5 * 10240.0), ((2.0 - (y + 1.0)) * 0.5 * 3584.0), rect_width, rect_height, colour, material);
 }
 
+extern "C" {
+    char MiniBuffer[0x4000] = {0};
+    // Includes the utility WORD at +0x10000.
+    CONFIG_BUFFER ConfigBuffer = {0};
+    NUVEC v000 = {0};
+    OPTIONSSAVE *Game_OptionsSave = 0;
+    APIDEBRISSYS *perm_debrissys = 0;
+}
 char **TexAnimScriptTable = 0;
 
 void InitTexAnimScripts(char **table) {
@@ -1511,6 +1521,8 @@ i32 dco_reflectaxis = 0;
 u16 dco_prerotatez = 0;
 i32 dco_locatorposonly = 0;
 void (*DisguiseAdjustFn)(i32, i32, NUVEC *, NUVEC *) = 0;
+NUMTL *SolidMtl = 0;
+NUMTL *ZipUpLineMaterial = 0;
 
 void DrawObjectOnCharacter(WORLDINFO *world, GAMEOBJECT *object, i32 object_id, nuhspecial_s *special, i32 locator, i32 second_locator,
                            NUMTX *joints, i32 reflect, u32 layers, NUMTX *rotation, NUVEC *translation, f32 alpha, f32 scale) {

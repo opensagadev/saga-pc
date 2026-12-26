@@ -887,7 +887,7 @@ extern "C" {
     static char CutLocatorSfxFilter[] = {3, -1};
     static char CutLocatorFilter[] = {6, 7, -1};
     static char CutLocatorScaleFilter[] = {6, 7, 8, -1};
-    extern "C" f32 dat_008008c0[8] = {0.0f, 0.5f, 0.0f, 0.5f, 0.0f, 0.0f, 0.5f, 0.5f};
+    f32 dat_008008c0[8] = {0.0f, 0.5f, 0.0f, 0.5f, 0.0f, 0.0f, 0.5f, 0.5f};
 
     i32 NuGCutLocatorIsVisble_3(CUT_LOAD_LOCATOR *locator, f32 frame, f32 *scale, f32 *rate) {
         char *filter;
@@ -1113,7 +1113,7 @@ extern "C" {
         }
     }
 
-    extern "C" i32 dat_00921368 = 0;
+    i32 dat_00921368 = 0;
     i32 CutSceneLookupAllDebrisPages = 0;
     i32 (*NuCutSceneRequestSFX)(char *) = 0;
 
@@ -2719,7 +2719,7 @@ extern "C" {
     }
 
     static CUT_TRIGGER_SET *CutTriggerSetList = NULL;
-    extern "C" u8 dat_00921300[0x20] = {0};
+    u8 dat_00921300[0x20] = {0};
 
     void CutTriggerClearLists(void) {
         CutTriggerPendingSetList = NULL;
@@ -4807,7 +4807,7 @@ extern "C" {
     }
 
     i32 CutSceneRenderLocators = 1;
-    extern "C" i32 dat_008008a4 = 2;
+    i32 dat_008008a4 = 2;
 
     static void CutSceneInstanceRender(INSTNUGCUTSCENE *instance, i32 paused) {
         INSTNUGCUTSCENE *owner = instance;

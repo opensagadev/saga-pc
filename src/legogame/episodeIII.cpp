@@ -185,8 +185,6 @@ void CruiserDInit(WORLDINFO *world) {
     cruiserd_netpacket = (CRUISERD_NETPACKET *)SetLevelHack(12);
 }
 
-i16 id_DOOKU = -1;
-i16 id_PALPATINE = -1;
 static f32 CruiserD_LiftSpeed = 0.1f;
 static f32 CruiserD_frame = 1.0f;
 static i32 CruiserD_direction = 1;

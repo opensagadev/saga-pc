@@ -1386,6 +1386,10 @@ static NUFPCOMJMPCTX SockSys_ConfigKeywords[] = {{"circuit", SockParCircuit},
                                                  {"ManCam_MAX_Y", SockManCam_MAX_Y},
                                                  {"TerrainCamInActive", SockTerrainCamInActive},
                                                  {NULL, NULL}};
+i32 saveload_cardtype = 2;
+i32 saveload_freespace = 2048;
+i32 saveload_cardformatted = 1;
+i32 saveload_autosave = -1;
 
 void SockSysConfigureNuFPar(NUFPAR *parser, void *data) {
     SOCKPAR_CONTEXT *context;
@@ -2801,6 +2805,11 @@ i32 saveloadWriteKeyCode(char *id, u8 *code) {
 
 static u32 savetimer = 0;
 i32 saveload_status = 0;
+i32 saveload_error = 0;
+i32 saveload_cardchanged = 0;
+i32 saveload_autosavedisabled = 0;
+i32 MenuOptionsPlayerFlag = 0;
+i32 saveload_filecorrupt = 0;
 i32 SaveloadPending = 0;
 i32 saveload_slotid = 0;
 

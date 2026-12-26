@@ -168,7 +168,6 @@ typedef struct edui_colour_pick_flags_s { // size 0x74
     void (*changed)(eduimenu_s *, eduiitem_s *, u32); // 0x70
 } EDUI_COLOUR_PICK_FLAGS;
 
-extern "C" {}
 extern "C" i32 near_clip_at_cursor;
 
 extern "C" {
@@ -3437,7 +3436,7 @@ extern "C" {
     }
 
     static i32 bShowCursor = 1;
-    extern "C" f32 dat_0080f7b0[14] = {0.0f, 0.0f, 1.0f, 0.5f, 0.5f, 1.0f, 0.0f, 0.0f, 1.5f, 1.35f, 1.35f, 1.5f, 8.0f, 4.0f};
+    f32 dat_0080f7b0[14] = {0.0f, 0.0f, 1.0f, 0.5f, 0.5f, 1.0f, 0.0f, 0.0f, 1.5f, 1.35f, 1.35f, 1.5f, 8.0f, 4.0f};
 
     void eduiShowCursor(i32 show) {
         bShowCursor = show;
@@ -5058,7 +5057,7 @@ extern "C" {
     }
 
     char FileSelVolumeNames[1024] = {0};
-    extern "C" i32 dat_029110c8 = 0;
+    i32 dat_029110c8 = 0;
     char FS_ParentEntry[8] = "D######";
 
     void FS_GetDirList(char *path, char *filter, char *filter_out) {
@@ -7738,7 +7737,7 @@ extern "C" {
     f32 EduiColourTempRed = 0.0f;
     f32 EduiColourTempGreen = 0.0f;
     f32 EduiColourTempBlue = 0.0f;
-    extern "C" i32 dat_02900a88 = 0;
+    i32 dat_02900a88 = 0;
     f32 EduiColourTempAlpha = 0.0f;
 }
 

@@ -142,10 +142,6 @@ static i32 BatarangAppendTarget(BATARANG_NATIVE *batarang, void *selected, i32 t
     return 2;
 }
 
-extern "C" {
-    DETONATOR_s Detonator[10] = {0};
-}
-
 extern "C" i32 Batarang_FindTarget(WORLDINFO *world, GAMEOBJECT *object, i32 automatic) {
     NUVEC delta;
 
@@ -512,10 +508,6 @@ void Batarangs_CheckLostData(void *data) {
     }
 }
 
-extern "C" {
-    i16 ID_DEFAULTCHARACTER_B = -1;
-}
-
 i32 BatarangGetObjectFromCharId(i32 character) {
     return 0x32 + (character == ID_DEFAULTCHARACTER_B);
 }
@@ -565,14 +557,6 @@ i32 Batarang_StartTargetting(GAMEOBJECT *object) {
         }
     }
     return 0;
-}
-
-extern "C" {
-    const char *TagAsciiDown = "\xC2\xA3";
-    u32 GAMEPAD_JUMP = PAD_BUTTON_CROSS;
-    u32 GAMEPAD_ACTION = PAD_BUTTON_SQUARE;
-    ADD_GAME_MESSAGE AddGameMsg_Default = {NULL, &v000, &v000, 1.0f, 1.0f, 255,  255,  255,  128,  0,  1.0f, 0.0f, 0, -1,
-                                           NULL, 0,     0.0f,  0.0f, NULL, NULL, NULL, NULL, NULL, -1, 0,    255,  0};
 }
 
 extern "C" void Batarang_MoveCode(GAMEOBJECT *object) {

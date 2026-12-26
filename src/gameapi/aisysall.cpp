@@ -307,8 +307,21 @@ static AISCRIPT *AIScriptLoadPakFile(void *pak, char *filename, char *path, VARI
 /* Set by AiSysOnlyUsePakFile; warns when a package lacks a script file. */
 i32 ai_onlyusepackfile = 0;
 AISCRIPTPROCESS *AiSysStateDebugee = 0;
+i32 active_goody_count = 0;
+
+extern "C" {
+    i32 active_baddy_count = 0;
+}
 AI_LEVEL_CHARACTER_TYPE_ID LevelCharacterTypeIDFn = 0;
 AI_LEVEL_CHARACTER_TYPE_ID SpecialRouteCharacterTypeIDFn = 0;
+AI_CHARACTER_NAME LevelCharacterNameFn = 0;
+AI_CHARACTER_NAME SpecialRouteCharacterNameFn = 0;
+AI_LEVEL_CHARACTER_GLOBAL_ID LevelCharacterGlobalIDFn = 0;
+i32 (*GlobalCharacterTypeIDFn)(char *) = NULL;
+AI_GLOBAL_CHARACTER_NAME GlobalCharacterNameFn = 0;
+AI_GLOBAL_CHARACTER_RENDER GlobalCharacterRenderFn = 0;
+AI_GLOBAL_CHARACTER_HGOBJ GlobalCharacterHGobjFn = 0;
+AI_CLEAR_CREATURES ClearAICreaturesFn = 0;
 AI_SCRIPT_FIRST_ACTION ScriptProcessFirstTimeActionFn = 0;
 AI_PARSE_SPEED AIActionParseSpeedFn = 0;
 AI_RESPAWN_ON_PATH AIRespawnOnPathFn = 0;

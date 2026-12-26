@@ -517,8 +517,9 @@ extern "C" {
     };
     PC_CONTROL_ITEM *PcControlRows[2] = {PcControlItems, NULL};
     PC_CONTROL_SCREEN PcControlScreen;
+    i32 PlayerDevicePorts[2] = {-1, -1};
     char *PcControlText[45] = {0};
-    extern "C" u8 dat_00856064[0x804] = {0};
+    u8 dat_00856064[0x804] = {0};
     i16 PcControlTextId = 0;
     i16 *PcControlTextIds[45] = {&tACCEPT,      &dat_00880890,    &dat_00880f00, &dat_00880f04, &dat_00880f0c, &dat_00880f10, &dat_00880f08,
                                  &dat_00880c34, &dat_00880c38,    &dat_00880c3c, &dat_00880c40, &dat_00880c44, &dat_00880c48, &dat_00880c4c,

@@ -242,100 +242,6 @@ static void GameDrawMtxRotateZ(NUMTX *matrix, NUANG angle) {
     matrix->m31 = (m30 * sine) + (matrix->m31 * cosine);
 }
 
-PLAYERCHARACTERCONFIG GCDATA_DEFAULT = {
-    PCBuildModelLayerList,                    /* 0x0 make_layer_list */
-    NULL,                                     /* 0x4 layers */
-    NULL,                                     /* 0x8 layer_lookup */
-    0.1f,                                     /* 0xc stop_speed */
-    0.0f,                                     /* 0x10 idle_speed */
-    1.0f,                                     /* 0x14 tiptoe_speed */
-    2.0f,                                     /* 0x18 walk_speed */
-    3.0f,                                     /* 0x1c run_speed */
-    0.75f,                                    /* 0x20 backwards_factor */
-    -5.0f,                                    /* 0x24 gravity */
-    0.0f,                                     /* 0x28 hover_height */
-    2.0f,                                     /* 0x2c jump_speed */
-    1.0f,                                     /* 0x30 jump_duration */
-    1.0f,                                     /* 0x34 jump_height */
-    2.0f,                                     /* 0x38 second_jump_speed */
-    1.0f,                                     /* 0x3c second_jump_duration */
-    1.0f,                                     /* 0x40 second_jump_height */
-    {5.0f},                                   /* 0x44 velocity_seek_rate */
-    0.0f,                                     /* 0x48 jump_hold_duration */
-    0.3375f,                                  /* 0x4c collision_origin_radius */
-    1.0471976f,                               /* 0x50 unknown_050 */
-    0.34906587f,                              /* 0x54 unknown_054 */
-    10.0f,                                    /* 0x58 unknown_058 */
-    -1.8325958f,                              /* 0x5c unknown_05c */
-    0.0f,                                     /* 0x60 unknown_060 */
-    6.0f,                                     /* 0x64 viewdistance */
-    3.0f,                                     /* 0x68 heardistance */
-    0.5f,                                     /* 0x6c maxviewheight */
-    -0.5f,                                    /* 0x70 minviewheight */
-    1.0f,                                     /* 0x74 turn_rate */
-    {1.0f},                                   /* 0x78 high_speed_turn_rate */
-    {1.0f},                                   /* 0x7c vehicle_acceleration_time */
-    {1.0f},                                   /* 0x80 vehicle_deceleration_time */
-    1.0f,                                     /* 0x84 jump_move_speed_scale */
-    0.0f,                                     /* 0x88 unknown_088 */
-    99.0f,                                    /* 0x8c unknown_08c */
-    0x0u,                                     /* 0x90 flags_090 */
-    {0x0u},                                   /* 0x94 flags_094 */
-    {0, 0, 0, 0},                             /* 0x98 flags_098 */
-    0x1u,                                     /* 0x9c layer_mask_special */
-    0x1u,                                     /* 0xa0 layer_mask */
-    0x1u,                                     /* 0xa4 layer_mask_medium */
-    0x1u,                                     /* 0xa8 layer_mask_low */
-    0x1u,                                     /* 0xac layer_mask_dead */
-    0x0u,                                     /* 0xb0 ride_layers_off */
-    2.75f,                                    /* 0xb4 layer_distance_medium */
-    5.5f,                                     /* 0xb8 layer_distance_low */
-    {10.0f, 5.0f, 0.0f, 0.0f},                /* 0xbc ai_update_distances */
-    {4, 2, 0, 0},                             /* 0xcc ai_update_intervals */
-    {-1, -1, -1, -1, -1, -1},                 /* 0xd0 sfx_misc */
-    -1,                                       /* 0xdc sfx_die */
-    -1,                                       /* 0xde sfx_hurt */
-    -1,                                       /* 0xe0 sfx_grunt */
-    -1,                                       /* 0xe2 sfx_engine */
-    {-1},                                     /* 0xe4 sfx_shoot */
-    -1,                                       /* 0xe6 sfx_footstep */
-    -1,                                       /* 0xe8 sfx_chatter */
-    -1,                                       /* 0xea sfx_sabre */
-    -1,                                       /* 0xec weapon_model */
-    1110,                                     /* 0xee coin_value */
-    0,                                        /* 0xf0 shadow_locators */
-    0,                                        /* 0xf2 thrust_locators */
-    1,                                        /* 0xf4 hitpoints */
-    0,                                        /* 0xf5 shield_hitpoints */
-    255,                                      /* 0xf6 blob_shadow_alpha */
-    0,                                        /* 0xf7 unknown_0f7 */
-    {-1, -1, -1, -1},                         /* 0xf8 weapon_joints */
-    {{-1, -1, -1, -1}},                       /* 0xfc weapon_shoot_joints */
-    {{-1, -1}, {-1, -1}, {-1, -1}, {-1, -1}}, /* 0x100 streak_joints */
-    {-1, -1},                                 /* 0x108 hand_locators */
-    {-1, -1},                                 /* 0x10a grapple_locators */
-    {-1},                                     /* 0x10c rocket_locator */
-    {-1},                                     /* 0x10d shield_locator */
-    {-1},                                     /* 0x10e head_locator */
-    {-1},                                     /* 0x10f collision_locator */
-    -1,                                       /* 0x110 thingy_locator */
-    -1,                                       /* 0x111 helmet_locator */
-    -1,                                       /* 0x112 throw_locator */
-    -1,                                       /* 0x113 ride_locator */
-    -1,                                       /* 0x114 poo_locator */
-    -1,                                       /* 0x115 hair_layer */
-    {255},                                    /* 0x116 hover_fall_mode */
-    {255},                                    /* 0x117 streak_color */
-    -1,                                       /* 0x118 head_joint */
-    -1,                                       /* 0x119 cloak_joint */
-    -1,                                       /* 0x11a cloak_joint_2 */
-    -1,                                       /* 0x11b place_locator */
-    -1,                                       /* 0x11c cape_layer */
-    -1,                                       /* 0x11d extra_character_locator */
-    0,                                        /* 0x11e flags_11e */
-    0,                                        /* 0x11f layer_count */
-};
-
 void FixUpCharacters(CHARFIXUP *fixup) {
     i32 i;
     for (i = 0; i < CHARCOUNT; ++i) {
@@ -585,9 +491,16 @@ void PlayerSetCurrentHp(GAMEOBJECT *object, i8 hitpoints) {
 }
 
 SUIT_INITIALIZER_RECORD *PlayerSuit[8] = {0};
+COLLECTION_BUILD CharacterCollection = {NULL, 0, 0, NULL, NULL, 0.0f};
+COLLECTION_BUILD BountyHunterCollection = {NULL, 0, 0, NULL, NULL, 0.0f};
+f32 WaitingForCharacterTime = 0;
+COLLECTION_BUILD VehicleCollection = {NULL, 0, 0, NULL, NULL, 0.0f};
+COLLECTION_BUILD JediCollection = {NULL, 0, 0, NULL, NULL, 0.0f};
+COLLECTION_BUILD ShopCollection = {NULL, 0, 0, NULL, NULL, 0.0f};
+COLLECTION_BUILD MasterCollection = {NULL, 0, 0, NULL, NULL, 0.0f};
+NUMTL *PermanentShadowMaterial = NULL;
+COLLECTION_BUILD MiniKitCollection = {NULL, 0, 0, NULL, NULL, 0.0f};
 i32 makeplayerlist_freeplay = 0;
-u8 PlayerTorpedoCount[8] = {0};
-PLAYERPROGRESS PlayerProgress[8] = {0};
 
 i32 MakePlayerList(i32 count) {
     i32 player_count = 0;
@@ -863,8 +776,6 @@ void UpdateCharacterIdle(GAMEOBJECT *object) {
     ResetCharacterIdle(object, 1, GetDefaultIdle(object));
 }
 
-NUVEC GunshipANorm = {0};
-
 static void GunshipKeepOnScreen(GAMEOBJECT *object) {
     f32 push_speed = (f32)((f64)object->character_data->game_character->run_speed * 5.0);
     f32 count = 0.0f;
@@ -904,8 +815,6 @@ static void GunshipKeepOnScreen(GAMEOBJECT *object) {
         object->movement_direction_z = response.z * count;
     }
 }
-
-i32 KEEPONSCREEN_SIDESONLY = 0;
 
 void KeepOnScreen(GAMEOBJECT *object) {
     f32 previous_keep_time = object->player.keep_time;
@@ -2383,9 +2292,6 @@ static void DrawWeapon_SetSabreObjects(GAMEOBJECT *object, i32 red, i32 green, i
     }
 }
 
-AREA_DATA *JEDI_ADATA = 0;
-AREA_DATA *DOOKU_ADATA = 0;
-
 i32 AnakinGreenSabre(GAMEOBJECT *object) {
     if (FreePlay == 0 && object->id == id_ANAKINPADAWAN && WORLD->area != NULL &&
         (WORLD->area == JEDI_ADATA || WORLD->area == DOOKU_ADATA)) {
@@ -3295,9 +3201,6 @@ void InitPlayerAI(GAMEOBJECT *object) {
     object->gizforce_target = NULL;
     ResetPlayerAI(object);
 }
-
-i32 DEFAULT_PLAYERHITPOINTS = 8;
-AREA_DATA *BONUS_GUNSHIP_ADATA = 0;
 
 void ResetPlayer(GAMEOBJECT *object, i32 reset_moves, NUVEC *position, i32 snap_to_surface) {
     f32 surface_y = 2000000.0f;
@@ -4713,6 +4616,484 @@ void DrawGameObjectsDraw(i32 pass) {
     ResetShadowMapRendering();
 }
 
+i32 PlayerHitPointsTwoHearts = 1;
+i16 id_INDIANAJONES = -1;
+
+extern "C" {
+    AREA_EXTRA_MODEL ExtraModelList[6] = {
+        {&ID_DEFAULTCHARACTER_A, &id_GLIDEPACK},    {&PunchRangeUnitId, &PunchRangeCompanionId}, {&id_PENGUIN, &id_UMBRELLA},
+        {&id_INDIANAJONES, &PunchRangeCompanionId}, {&id_HANSOLOINDY, &PunchRangeCompanionId},   {NULL, NULL}};
+    i16 id_DEFAULTCHARACTER[2] = {-1, -1};
+    i16 ID_DEFAULTCHARACTER_B = -1;
+    i16 GameObjectRotationBuggyId = -1;
+    i16 GameObjectRotationRadioCarId = -1;
+    i16 GameObjectRotationPoliceCarId = -1;
+    i16 id_HARLEQUINN = -1;
+    i16 id_PENGUINBOMB = -1;
+    i16 id_PENGUIN_GOON = -1;
+    i16 id_PENGUIN_GOON_GUN = -1;
+    i16 id_JOKER_GOON = -1;
+    i16 id_JOKER_GOON_GUN = -1;
+    i16 id_RIDDLER_GOON = -1;
+    i16 id_RIDDLER_GOON_GUN = -1;
+    i16 id_JACKINABOX = -1;
+    i16 GameObjectRotationMowerId = -1;
+    i16 id_DODGEM = -1;
+    i16 id_GYROCOPTER = -1;
+    i16 id_CLAYFACE = -1;
+    i16 id_POISONIVY = -1;
+    i16 ID_DEFAULTCHARACTER_LSW_A = -1;
+    i16 ID_DEFAULTCHARACTER_LSW_B = -1;
+    i16 id_PRINCESSLEIA = -1;
+    i16 DefaultAnimationLeiaSlaveId = -1;
+    i16 id_PRINCESSLEIABOUSHH = -1;
+    i16 id_CAPTAINANTILLES = -1;
+    i16 id_CAPTAINTARPALS = -1;
+    i16 id_IMPERIALGUARD = -1;
+    i16 id_BODYGUARD = -1;
+    i16 id_DARTHMAUL = -1;
+    i16 id_GAMORREANGUARD = -1;
+    i16 id_BATTLEDROID = -1;
+    i16 id_BATTLEDROIDCOMMANDER = -1;
+    i16 id_BATTLEDROIDGEONOSIAN = -1;
+    i16 id_BATTLEDROIDSECURITY = -1;
+    i16 id_CLONEEP3 = -1;
+    i16 id_CLONEEP3SAND = -1;
+    i16 id_NAFFDROID1 = -1;
+    i16 id_NAFFDROID2 = -1;
+    i16 id_NAFFDROID3 = -1;
+    i16 id_NAFFDROID4 = -1;
+    i16 id_PROBEDROID = -1;
+    i16 id_PKDROID = -1;
+    i16 id_SNAKE = -1;
+    i16 id_BAT = -1;
+    i16 id_WOMPRAT = -1;
+    i16 id_WATTO = -1;
+    i16 PermanentWeirdo1Id = -1;
+    i16 PermanentWeirdo2Id = -1;
+    i16 GameObjectRotationAtstId = -1;
+    i16 id_ATST_LOWRES = -1;
+    i16 id_BARMAN = -1;
+    i16 id_DROIDEKA = -1;
+    i16 id_SUPERBATTLEDROID = -1;
+    i16 id_BOBAFETT = -1;
+    i16 id_FOURLOM = -1;
+    i16 id_TRAININGREMOTE = -1;
+    i16 id_ATAT = -1;
+    i16 id_SERVICECAR = -1;
+    i16 id_DRAGBOMB = -1;
+    i16 id_CLONEWALKER = -1;
+    i16 id_EWOK = -1;
+    i16 id_WICKET = -1;
+    i16 id_CATAPULT = -1;
+    i16 id_BASKETCANNON = -1;
+    i16 id_BANTHA = -1;
+    i16 id_BOMARRMONK = -1;
+    i16 id_DEWBACK = -1;
+    i16 id_LANDSPEEDER = -1;
+    i16 id_TAUNTAUN = -1;
+    i16 id_SPEEDERBIKE = -1;
+    i16 id_HEAVYREPEATINGCANNON = -1;
+    i16 id_BIGGUN = -1;
+    i16 id_TROOPERCANNON = -1;
+    i16 DefaultAnimationJabbaId = -1;
+    i16 id_SLAVE1 = -1;
+    i16 id_YWING = -1;
+    i16 id_TIEBOMBER = -1;
+    i16 id_GRIEVOUS = -1;
+    i16 id_TIEFIGHTERDARTH = -1;
+    i16 id_TIEFIGHTER = -1;
+    i16 id_GRABCONTROL = -1;
+    i16 id_GRABR2CONTROL = -1;
+    i16 id_JAWA = -1;
+    i16 GrabMachineId = -1;
+    i16 GrabMagnetId = -1;
+    i16 RobotBaseId = -1;
+    i16 id_LUKESKYWALKERDAGOBAH = -1;
+    i16 id_SNOWMOB = -1;
+    i16 id_SNOWTROOPER = -1;
+    i16 id_DEATHSTARTROOPER = -1;
+    i16 id_DARTHVADER = -1;
+    i16 id_THEEMPEROR = -1;
+    i16 id_MILLENNIUMFALCON = -1;
+    i16 id_SPEEDERBIKESNOW = -1;
+    i16 id_KAADU = -1;
+    i16 id_GUNGAN = -1;
+    i16 id_FALUMPASET = -1;
+    i16 id_STAP = -1;
+    i16 id_STAP2 = -1;
+    i16 id_JUMBOHOMINGDROID = -1;
+    i16 id_JARJARBINKS = -1;
+    i16 id_PADMECLAWED = -1;
+    i16 id_ANAKINPADAWAN = -1;
+    i16 id_OBIWANKENOBIJEDIMASTER = -1;
+    i16 id_SHAAKTI = -1;
+    i16 id_LUMINARA = -1;
+    i16 id_BOB = -1;
+    i16 id_JANGOFETT = -1;
+    i16 id_JEDISTARFIGHTERYELLOWEP3 = -1;
+    i16 id_JEDISTARFIGHTERREDEP3 = -1;
+    i16 id_RANCOR = -1;
+    i16 id_OBIWANKENOBIEP3 = -1;
+    i16 id_ANAKINJEDI = -1;
+    i16 id_NEW_REPUBLIC_GUNSHIP = -1;
+    i16 id_NEW_REPUBLIC_GUNSHIP_GREEN = -1;
+    i16 id_DOOKU = -1;
+    i16 id_PALPATINE = -1;
+    i16 id_KITFISTO = -1;
+    i16 id_R2D2 = -1;
+    i16 id_R2Q5 = -1;
+    i16 id_XWING = -1;
+    i16 id_ROYALGUARD = -1;
+    i16 id_SNOWSPEEDER = -1;
+    i16 id_TIEINTERCEPTOR = -1;
+    i16 id_IMPERIALSHUTTLE = -1;
+    i16 id_UGNAUGHT = -1;
+    i16 id_SENTRYDROID = -1;
+    i16 id_KAMINO_DROID = -1;
+    i16 id_STORMTROOPER = -1;
+    i16 id_BEACHTROOPER = -1;
+    i16 id_IMPERIALSHUTTLEPILOT = -1;
+    i16 id_IMPERIALOFFICER = -1;
+    i16 id_GRANDMOFFTARKIN = -1;
+    i16 id_GONKDROID = -1;
+    i16 id_C3PO = -1;
+    i16 id_TC14 = -1;
+    i16 id_MOONCAR = -1;
+    i16 id_MAPCAR = -1;
+    i16 id_WOOKIEFLYER = -1;
+    i16 id_IMPERIALSPY = -1;
+    i16 id_GREEDO = -1;
+    i16 id_BOSSK = -1;
+    i16 id_CANTINABAND = -1;
+    i16 id_PITDROID = -1;
+    i16 id_TOWNCAR = -1;
+    i16 id_TRACTOR = -1;
+    i16 id_FIRETRUCK = -1;
+    i16 id_LIFEBOAT = -1;
+    i16 DefaultAnimationLamaSuId = -1;
+    i16 DefaultAnimationTaunWeId = -1;
+    i16 id_BUZZDROID = -1;
+    i16 id_CLONEARC = -1;
+    i16 id_NABOOSTARFIGHTER = -1;
+    i16 id_NABOOSTARFIGHTERLIME = -1;
+    i16 id_FLASHSPEEDER = -1;
+    i16 DefaultMotionSkeletonId = -1;
+    i16 id_SATIPO = -1;
+    i16 id_CHUCK = -1;
+    i16 id_BELLOQ = -1;
+    i16 VehicleSpecialShooterId = -1;
+    i16 id_BARRANCA = -1;
+    i16 id_CROCODILE = -1;
+    i16 ZipUpLineCharacterId = -1;
+    i16 DefaultMotionIndySnakeId = -1;
+    i16 id_MINIDROIDEKA = -1;
+    i16 id_MINIXWING = -1;
+    i16 id_MINIYWING = -1;
+    i16 id_MINITIEINTERCEPTOR = -1;
+    i16 id_MINITIEBOMBER = -1;
+    i16 id_MINISTARDESTROYER = -1;
+    i16 id_MINIATAT = -1;
+    i16 id_MINIROYALSTARSHIP = -1;
+    i16 id_MINIIMPERIALSHUTTLE = -1;
+    i16 id_MINIMILLENNIUMFALCON = -1;
+    i16 id_MINIATST = -1;
+    i16 id_MINIATTE = -1;
+    i16 id_MINISLAVE1 = -1;
+    i16 id_MINITIEFIGHTER = -1;
+    i16 id_MINITIEADVANCED = -1;
+    i16 id_MINISITHINFILTRATOR = -1;
+    i16 id_MINISOLARSAILOR = -1;
+    i16 id_MINISANDCRAWLER = -1;
+    i16 id_ANAKINSPOD = -1;
+    i16 id_ANAKINSPODGREEN = -1;
+    i16 id_SEBULBASPOD = -1;
+    i16 id_GASGANOSPOD = -1;
+    i16 id_ANOTHERMISCPOD = -1;
+    i16 id_ANOTHERMISCPOD2 = -1;
+    i16 id_ANAKINSNEWPOD = -1;
+    i16 id_ANAKINSNEWPODGREEN = -1;
+    i16 id_ANAKINSSPEEDER = -1;
+    i16 id_ANAKINSSPEEDERGREEN = -1;
+    i16 id_ZAMSSPEEDER = -1;
+    i16 id_VULTUREDROID = -1;
+    i16 id_DROIDTRIFIGHTER = -1;
+    i16 id_DROIDSTARFIGHTER = -1;
+    APICHARACTERMODELLIST PermModelList[1] = {{-1, 0}};
+    CHARFIXUP CharacterFixupTable[219] = {
+        {const_cast<char *>("weirdo1"), &PermanentWeirdo1Id},
+        {const_cast<char *>("weirdo2"), &PermanentWeirdo2Id},
+        {const_cast<char *>("batman"), &ID_DEFAULTCHARACTER_A},
+        {const_cast<char *>("robin"), &ID_DEFAULTCHARACTER_B},
+        {"henchman", &id_HENCHMAN},
+        {const_cast<char *>("buggy"), &GameObjectRotationBuggyId},
+        {const_cast<char *>("glide_pack"), &id_GLIDEPACK},
+        {const_cast<char *>("radiocar"), &GameObjectRotationRadioCarId},
+        {const_cast<char *>("policecar"), &GameObjectRotationPoliceCarId},
+        {const_cast<char *>("twoface"), &id_TWOFACE},
+        {const_cast<char *>("harlequinn"), &id_HARLEQUINN},
+        {const_cast<char *>("catwoman"), &PunchRangeUnitId},
+        {const_cast<char *>("whip"), &PunchRangeCompanionId},
+        {const_cast<char *>("PenguinBomb"), &id_PENGUINBOMB},
+        {const_cast<char *>("p_goon"), &id_PENGUIN_GOON},
+        {const_cast<char *>("p_goon_gun"), &id_PENGUIN_GOON_GUN},
+        {const_cast<char *>("j_goon"), &id_JOKER_GOON},
+        {const_cast<char *>("j_goon_gun"), &id_JOKER_GOON_GUN},
+        {const_cast<char *>("r_goon"), &id_RIDDLER_GOON},
+        {const_cast<char *>("r_goon_gun"), &id_RIDDLER_GOON_GUN},
+        {const_cast<char *>("jackinabox"), &id_JACKINABOX},
+        {const_cast<char *>("mower"), &GameObjectRotationMowerId},
+        {const_cast<char *>("dodgem"), &id_DODGEM},
+        {const_cast<char *>("gyrocopter"), &id_GYROCOPTER},
+        {const_cast<char *>("clayface"), &id_CLAYFACE},
+        {const_cast<char *>("penguin"), &id_PENGUIN},
+        {const_cast<char *>("umbrella"), &id_UMBRELLA},
+        {const_cast<char *>("poisonivy"), &id_POISONIVY},
+        {const_cast<char *>("quigonjinn"), &ID_DEFAULTCHARACTER_LSW_A},
+        {"obiwankenobi", &ID_DEFAULTCHARACTER_LSW_B},
+        {const_cast<char *>("princessleia"), &id_PRINCESSLEIA},
+        {const_cast<char *>("princessleia_slave"), &DefaultAnimationLeiaSlaveId},
+        {const_cast<char *>("princessleia_Boushh"), &id_PRINCESSLEIABOUSHH},
+        {const_cast<char *>("captainantilles"), &id_CAPTAINANTILLES},
+        {const_cast<char *>("captaintarpals"), &id_CAPTAINTARPALS},
+        {const_cast<char *>("imperialguard"), &id_IMPERIALGUARD},
+        {const_cast<char *>("bodyguard"), &id_BODYGUARD},
+        {const_cast<char *>("darthmaul"), &id_DARTHMAUL},
+        {const_cast<char *>("gamorreanguard"), &id_GAMORREANGUARD},
+        {"battledroid", &id_BATTLEDROID},
+        {const_cast<char *>("battledroid_commander"), &id_BATTLEDROIDCOMMANDER},
+        {const_cast<char *>("battledroid_geonosian"), &id_BATTLEDROIDGEONOSIAN},
+        {const_cast<char *>("battledroid_security"), &id_BATTLEDROIDSECURITY},
+        {const_cast<char *>("Clone_Ep3"), &id_CLONEEP3},
+        {const_cast<char *>("Clone_Ep3_Sand"), &id_CLONEEP3SAND},
+        {const_cast<char *>("naffdroid1"), &id_NAFFDROID1},
+        {const_cast<char *>("naffdroid2"), &id_NAFFDROID2},
+        {const_cast<char *>("naffdroid3"), &id_NAFFDROID3},
+        {const_cast<char *>("naffdroid4"), &id_NAFFDROID4},
+        {const_cast<char *>("mousedroid"), &id_MOUSEDROID},
+        {const_cast<char *>("probedroid"), &id_PROBEDROID},
+        {const_cast<char *>("pkdroid"), &id_PKDROID},
+        {const_cast<char *>("snake"), &id_SNAKE},
+        {const_cast<char *>("bat"), &id_BAT},
+        {const_cast<char *>("womprat"), &id_WOMPRAT},
+        {const_cast<char *>("yoda"), &id_YODA},
+        {const_cast<char *>("yoda_ghost"), &id_YODAGHOST},
+        {const_cast<char *>("moseisleycitizen"), &id_MOSEISLEYCITIZEN},
+        {const_cast<char *>("cantinaaliens"), &id_CANTINAALIEN},
+        {const_cast<char *>("cloudcitycitizen"), &id_CLOUDCITYCITIZEN},
+        {const_cast<char *>("geonosian"), &id_GEONOSIAN},
+        {const_cast<char *>("watto"), &id_WATTO},
+        {const_cast<char *>("weirdo1"), &PermanentWeirdo1Id},
+        {const_cast<char *>("weirdo2"), &PermanentWeirdo2Id},
+        {const_cast<char *>("chewbacca"), &id_CHEWBACCA},
+        {const_cast<char *>("wookie"), &id_WOOKIEE},
+        {"atst", &GameObjectRotationAtstId},
+        {"atst_lowres", &id_ATST_LOWRES},
+        {const_cast<char *>("barman"), &id_BARMAN},
+        {const_cast<char *>("destroyer"), &id_DROIDEKA},
+        {const_cast<char *>("superbattledroid"), &id_SUPERBATTLEDROID},
+        {const_cast<char *>("bobafett"), &id_BOBAFETT},
+        {const_cast<char *>("4lom"), &id_FOURLOM},
+        {const_cast<char *>("trainingremote"), &id_TRAININGREMOTE},
+        {const_cast<char *>("atat"), &id_ATAT},
+        {const_cast<char *>("service_car"), &id_SERVICECAR},
+        {const_cast<char *>("dragbomb"), &id_DRAGBOMB},
+        {"clonewalker", &id_CLONEWALKER},
+        {const_cast<char *>("ewok"), &id_EWOK},
+        {const_cast<char *>("wicket"), &id_WICKET},
+        {const_cast<char *>("catapult"), &id_CATAPULT},
+        {const_cast<char *>("basketcannon"), &id_BASKETCANNON},
+        {const_cast<char *>("bantha"), &id_BANTHA},
+        {const_cast<char *>("bomarrmonk"), &id_BOMARRMONK},
+        {const_cast<char *>("dewback"), &id_DEWBACK},
+        {const_cast<char *>("speeder_land"), &id_LANDSPEEDER},
+        {const_cast<char *>("tauntaun"), &id_TAUNTAUN},
+        {const_cast<char *>("speederbike"), &id_SPEEDERBIKE},
+        {const_cast<char *>("heavyrepeatingcannon"), &id_HEAVYREPEATINGCANNON},
+        {const_cast<char *>("biggun"), &id_BIGGUN},
+        {const_cast<char *>("troopercannon"), &id_TROOPERCANNON},
+        {const_cast<char *>("jabba"), &DefaultAnimationJabbaId},
+        {const_cast<char *>("slave1"), &id_SLAVE1},
+        {const_cast<char *>("ywing"), &id_YWING},
+        {const_cast<char *>("tiebomber"), &id_TIEBOMBER},
+        {const_cast<char *>("grievous"), &id_GRIEVOUS},
+        {const_cast<char *>("tiefighterdarth"), &id_TIEFIGHTERDARTH},
+        {const_cast<char *>("tiefighter"), &id_TIEFIGHTER},
+        {const_cast<char *>("grabberControl"), &id_GRABCONTROL},
+        {const_cast<char *>("grabberr2control"), &id_GRABR2CONTROL},
+        {"grabber", &GrabMachineId},
+        {const_cast<char *>("magnet"), &GrabMagnetId},
+        {const_cast<char *>("robot_base"), &RobotBaseId},
+        {const_cast<char *>("jawa"), &id_JAWA},
+        {const_cast<char *>("lukeskywalker_dagobah"), &id_LUKESKYWALKERDAGOBAH},
+        {const_cast<char *>("SnowMob"), &id_SNOWMOB},
+        {const_cast<char *>("snowtrooper"), &id_SNOWTROOPER},
+        {const_cast<char *>("deathstartrooper"), &id_DEATHSTARTROOPER},
+        {const_cast<char *>("darthvader"), &id_DARTHVADER},
+        {const_cast<char *>("theemperor"), &id_THEEMPEROR},
+        {const_cast<char *>("millenniumfalcon"), &id_MILLENNIUMFALCON},
+        {const_cast<char *>("speederbikesnow"), &id_SPEEDERBIKESNOW},
+        {const_cast<char *>("Kaadu"), &id_KAADU},
+        {const_cast<char *>("Gungan"), &id_GUNGAN},
+        {const_cast<char *>("Falumpaset"), &id_FALUMPASET},
+        {const_cast<char *>("Stap"), &id_STAP},
+        {const_cast<char *>("Stap2"), &id_STAP2},
+        {const_cast<char *>("jumbohomingdroid"), &id_JUMBOHOMINGDROID},
+        {const_cast<char *>("JarJarBinks"), &id_JARJARBINKS},
+        {const_cast<char *>("PadmeClawed"), &id_PADMECLAWED},
+        {const_cast<char *>("Anakin_padawan"), &id_ANAKINPADAWAN},
+        {const_cast<char *>("ObiWanKenobi_JediMaster"), &id_OBIWANKENOBIJEDIMASTER},
+        {const_cast<char *>("shaakti"), &id_SHAAKTI},
+        {const_cast<char *>("luminara"), &id_LUMINARA},
+        {const_cast<char *>("bob"), &id_BOB},
+        {const_cast<char *>("JangoFett"), &id_JANGOFETT},
+        {const_cast<char *>("JediStarfighter_Yellow_Ep3"), &id_JEDISTARFIGHTERYELLOWEP3},
+        {const_cast<char *>("JediStarfighter_Red_Ep3"), &id_JEDISTARFIGHTERREDEP3},
+        {const_cast<char *>("Rancor"), &id_RANCOR},
+        {const_cast<char *>("obiwankenobi_ep3"), &id_OBIWANKENOBIEP3},
+        {const_cast<char *>("anakin_jedi"), &id_ANAKINJEDI},
+        {"republicgunship", &id_REPUBLICGUNSHIP},
+        {const_cast<char *>("republicgunship_green"), &id_REPUBLICGUNSHIP_GREEN},
+        {const_cast<char *>("newrepublicgunship"), &id_NEW_REPUBLIC_GUNSHIP},
+        {const_cast<char *>("newrepublicgunship_green"), &id_NEW_REPUBLIC_GUNSHIP_GREEN},
+        {const_cast<char *>("countdooku"), &id_DOOKU},
+        {const_cast<char *>("palpatine"), &id_PALPATINE},
+        {const_cast<char *>("kitfisto"), &id_KITFISTO},
+        {const_cast<char *>("r2d2"), &id_R2D2},
+        {const_cast<char *>("r2q5"), &id_R2Q5},
+        {const_cast<char *>("xwing"), &id_XWING},
+        {const_cast<char *>("royalguard"), &id_ROYALGUARD},
+        {const_cast<char *>("snowspeeder"), &id_SNOWSPEEDER},
+        {const_cast<char *>("tieinterceptor"), &id_TIEINTERCEPTOR},
+        {const_cast<char *>("imperialshuttle"), &id_IMPERIALSHUTTLE},
+        {const_cast<char *>("ugnaught"), &id_UGNAUGHT},
+        {const_cast<char *>("sentrydroid"), &id_SENTRYDROID},
+        {const_cast<char *>("kaminoandroid"), &id_KAMINO_DROID},
+        {"stormtrooper", &id_STORMTROOPER},
+        {const_cast<char *>("beachtrooper"), &id_BEACHTROOPER},
+        {const_cast<char *>("ImperialShuttlePilot"), &id_IMPERIALSHUTTLEPILOT},
+        {const_cast<char *>("imperialofficer"), &id_IMPERIALOFFICER},
+        {const_cast<char *>("grandmofftarkin"), &id_GRANDMOFFTARKIN},
+        {const_cast<char *>("gonkdroid"), &id_GONKDROID},
+        {const_cast<char *>("c3po"), &id_C3PO},
+        {const_cast<char *>("tc14"), &id_TC14},
+        {const_cast<char *>("mooncar"), &id_MOONCAR},
+        {const_cast<char *>("mapcar"), &id_MAPCAR},
+        {const_cast<char *>("wookieflyer"), &id_WOOKIEFLYER},
+        {const_cast<char *>("imperialspy"), &id_IMPERIALSPY},
+        {const_cast<char *>("greedo"), &id_GREEDO},
+        {const_cast<char *>("bossk"), &id_BOSSK},
+        {const_cast<char *>("cantinaband"), &id_CANTINABAND},
+        {const_cast<char *>("pitdroid"), &id_PITDROID},
+        {const_cast<char *>("TownCar"), &id_TOWNCAR},
+        {const_cast<char *>("Tractor"), &id_TRACTOR},
+        {const_cast<char *>("fireTruck"), &id_FIRETRUCK},
+        {const_cast<char *>("lifeBoat"), &id_LIFEBOAT},
+        {const_cast<char *>("lamasu"), &DefaultAnimationLamaSuId},
+        {const_cast<char *>("taunwe"), &DefaultAnimationTaunWeId},
+        {const_cast<char *>("buzzdroid"), &id_BUZZDROID},
+        {const_cast<char *>("clonearc"), &id_CLONEARC},
+        {"naboostarfighter", &id_NABOOSTARFIGHTER},
+        {const_cast<char *>("naboostarfighter_lime"), &id_NABOOSTARFIGHTERLIME},
+        {const_cast<char *>("hansolo_indy"), &id_HANSOLOINDY},
+        {const_cast<char *>("flashspeeder"), &id_FLASHSPEEDER},
+        {const_cast<char *>("skeleton"), &DefaultMotionSkeletonId},
+        {const_cast<char *>("indianajones"), &id_INDIANAJONES},
+        {const_cast<char *>("satipo"), &id_SATIPO},
+        {const_cast<char *>("chuck"), &id_CHUCK},
+        {const_cast<char *>("belloq"), &id_BELLOQ},
+        {const_cast<char *>("hovitostribesman"), &VehicleSpecialShooterId},
+        {const_cast<char *>("barranca"), &id_BARRANCA},
+        {const_cast<char *>("crocodile"), &id_CROCODILE},
+        {const_cast<char *>("indyspider"), &ZipUpLineCharacterId},
+        {const_cast<char *>("indysnake"), &DefaultMotionIndySnakeId},
+        {const_cast<char *>("mini_x_wing"), &id_MINIXWING},
+        {const_cast<char *>("mini_y_wing"), &id_MINIYWING},
+        {const_cast<char *>("mini_tie_interceptor"), &id_MINITIEINTERCEPTOR},
+        {const_cast<char *>("mini_tie_bomber"), &id_MINITIEBOMBER},
+        {const_cast<char *>("mini_atat"), &id_MINIATAT},
+        {const_cast<char *>("mini_star_destroyer"), &id_MINISTARDESTROYER},
+        {const_cast<char *>("mini_royal_starship"), &id_MINIROYALSTARSHIP},
+        {const_cast<char *>("mini_imperial_shuttle"), &id_MINIIMPERIALSHUTTLE},
+        {const_cast<char *>("Mini_Millennium_Falcon"), &id_MINIMILLENNIUMFALCON},
+        {"mini_atst", &id_MINIATST},
+        {const_cast<char *>("mini_atte"), &id_MINIATTE},
+        {const_cast<char *>("mini_slave1"), &id_MINISLAVE1},
+        {const_cast<char *>("mini_droideka"), &id_MINIDROIDEKA},
+        {const_cast<char *>("mini_tie_fighter"), &id_MINITIEFIGHTER},
+        {const_cast<char *>("mini_tie_advanced"), &id_MINITIEADVANCED},
+        {const_cast<char *>("mini_sith_infiltrator"), &id_MINISITHINFILTRATOR},
+        {const_cast<char *>("mini_solar_sailor"), &id_MINISOLARSAILOR},
+        {const_cast<char *>("mini_sand_crawler"), &id_MINISANDCRAWLER},
+        {const_cast<char *>("anakinspod"), &id_ANAKINSPOD},
+        {const_cast<char *>("anakinspod_green"), &id_ANAKINSPODGREEN},
+        {const_cast<char *>("sebulbaspod"), &id_SEBULBASPOD},
+        {const_cast<char *>("gasganospod"), &id_GASGANOSPOD},
+        {const_cast<char *>("anothermiscpod"), &id_ANOTHERMISCPOD},
+        {const_cast<char *>("anothermiscpod2"), &id_ANOTHERMISCPOD2},
+        {const_cast<char *>("newanakinspod"), &id_ANAKINSNEWPOD},
+        {const_cast<char *>("newanakinspod_green"), &id_ANAKINSNEWPODGREEN},
+        {const_cast<char *>("anakinsspeeder"), &id_ANAKINSSPEEDER},
+        {const_cast<char *>("anakinsspeeder_green"), &id_ANAKINSSPEEDERGREEN},
+        {const_cast<char *>("ZamsSpeeder"), &id_ZAMSSPEEDER},
+        {const_cast<char *>("vulturedroid"), &id_VULTUREDROID},
+        {const_cast<char *>("droidtrifighter"), &id_DROIDTRIFIGHTER},
+        {const_cast<char *>("droidstarfighter"), &id_DROIDSTARFIGHTER},
+        {NULL, NULL},
+    };
+    ANIM_REDIRECT AnimRedirectList_LSW[41] = {
+        {"ride_bantha_new_blasterchar", 112, {0, 0}},
+        {"ride_bantha_new_jedichar", 112, {0, 0}},
+        {"ride_bantha_old_blasterchar", 112, {0, 0}},
+        {"ride_bantha_old_jedichar", 112, {0, 0}},
+        {"ride_dewback_new_blasterchar", 131, {0, 0}},
+        {"ride_dewback_new_jedichar", 131, {0, 0}},
+        {"ride_dewback_old_blasterchar", 131, {0, 0}},
+        {"ride_dewback_old_jedichar", 131, {0, 0}},
+        {"ride_landspeeder_new_blasterchar", 132, {0, 0}},
+        {"ride_landspeeder_new_jedichar", 132, {0, 0}},
+        {"ride_landspeeder_old_blasterchar", 132, {0, 0}},
+        {"ride_landspeeder_old_jedichar", 132, {0, 0}},
+        {"ride_tauntaun_new_blasterchar", 134, {0, 0}},
+        {"ride_tauntaun_new_jedichar", 134, {0, 0}},
+        {"ride_tauntaun_old_blasterchar", 134, {0, 0}},
+        {"ride_tauntaun_old_jedichar", 134, {0, 0}},
+        {"ride_speederbike_new_blasterchar", 192, {0, 0}},
+        {"ride_speederbike_new_jedichar", 192, {0, 0}},
+        {"ride_speederbike_old_blasterchar", 192, {0, 0}},
+        {"ride_speederbike_old_jedichar", 192, {0, 0}},
+        {"ride_hrc_new_blasterchar", 193, {0, 0}},
+        {"ride_hrc_new_jedichar", 193, {0, 0}},
+        {"ride_hrc_old_blasterchar", 193, {0, 0}},
+        {"ride_hrc_old_jedichar", 193, {0, 0}},
+        {"throw_new_blasterchar", 101, {0, 0}},
+        {"throw_new_jedichar", 101, {0, 0}},
+        {"throw_old_blasterchar", 101, {0, 0}},
+        {"throw_old_jedichar", 101, {0, 0}},
+        {"ride_generic_new_blasterchar", 108, {0, 0}},
+        {"ride_generic_new_jedichar", 108, {0, 0}},
+        {"ride_generic_old_blasterchar", 108, {0, 0}},
+        {"ride_generic_old_jedichar", 108, {0, 0}},
+        {"splat_new_blasterchar", 133, {0, 0}},
+        {"splat_new_jedichar", 133, {0, 0}},
+        {"splat_old_blasterchar", 133, {0, 0}},
+        {"splat_old_jedichar", 133, {0, 0}},
+        {"ride_tcannon_new_blasterchar", 194, {0, 0}},
+        {"ride_tcannon_new_jedichar", 194, {0, 0}},
+        {"ride_tcannon_old_blasterchar", 194, {0, 0}},
+        {"ride_tcannon_old_jedichar", 194, {0, 0}},
+        {NULL, 0, {0, 0}},
+    };
+    CHAR_CATEGORY_RECORD StartupCharCategoriesDefault[6] = {
+        {"SuperJump", 0x0u, 0x400000u},       {"SuperStrength", 0x0u, 0x800000u},     {"Transformatron", 0x0u, 0x1000000u},
+        {"BypassSecurity", 0x0u, 0x2000000u}, {"HazardProtection", 0x0u, 0x4000000u}, {NULL, 0x0u, 0x0u},
+    };
+    CHAR_CATEGORY_RECORD StartupCharCategoriesLsw[10] = {
+        {(char *)"Jedi", 0x8u, 0x0u},  {"JediBaddie", 0xcu, 0x0u}, {"BountyHunter", 0x1100080u, 0x0u}, {"Teleport", 0x40000u, 0x0u},
+        {"HighJump", 0x0u, 0x400000u}, {"Astromech", 0x40u, 0x0u}, {"Protocol", 0x20u, 0x0u},          {"ZipUp", 0x100080u, 0x0u},
+        {"Blaster", 0x80u, 0x0u},      {NULL, 0x0u, 0x0u},
+    };
+}
 extern "C" f32 DrawGameObjectsFarClip = 20.0f;
 extern "C" f32 DrawGameObjectsVehicleFarClip = 50.0f;
 
@@ -4777,10 +5158,14 @@ GAMEOBJECT *AddCreature(i32 id, i32 parameter) {
 }
 
 PLAYER_COIN_PACKET CoinPacket[2] = {0};
-PLAYER_FORCE_LOS_SLOT GizForceLOSInfo[2] = {0};
-GAMEOBJECT BackUpPlayers[2] = {0};
-SOCKPOSITION OldPlrSPos[8] = {0};
-i32 UsePlayerList = 0;
+COLLECTION_BUILD BlasterCollection = {NULL, 0, 0, NULL, NULL, 0.0f};
+
+extern "C" {
+    ANIM_REDIRECT AnimRedirectList_Batman[1] = {
+        {NULL, 0, {0, 0}},
+    };
+    f32 DEFAULT_MOVE_RANGE = 0;
+}
 
 void Players_Init(void) {
     PLAYERPROGRESS *progress = PlayerProgress;

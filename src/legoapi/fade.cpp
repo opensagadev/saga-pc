@@ -16,26 +16,11 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 extern "C" {
-    FadeSystem FadeSys;
-}
 
-extern "C" {
-
-    Fade fade;
-    FadeWipe fadeWipe;
-    FadeStillWipe fadeStillWipe;
-    FadeStill fadeStill;
-    FADEINFO_s *pFadeInfo = 0;
-    NUMTL *FadeMtl = 0;
-    NUMTL *FadeMtl2 = 0;
-    NUMTL *ScreenFadeMtl = 0;
     i32 wait_till_next_frame = 0;
     static i32 FRAMES_TO_WAIT = 1;
 }
 i32 fade_draw_suppressed = 0;
-
-FadeBase::~FadeBase() {
-}
 
 SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()

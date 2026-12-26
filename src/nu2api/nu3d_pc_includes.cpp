@@ -840,14 +840,6 @@ extern "C" {
     }
 }
 
-AI_CHARACTER_NAME LevelCharacterNameFn = 0;
-AI_CHARACTER_NAME SpecialRouteCharacterNameFn = 0;
-AI_LEVEL_CHARACTER_GLOBAL_ID LevelCharacterGlobalIDFn = 0;
-i32 (*GlobalCharacterTypeIDFn)(char *) = NULL;
-AI_GLOBAL_CHARACTER_NAME GlobalCharacterNameFn = 0;
-AI_GLOBAL_CHARACTER_HGOBJ GlobalCharacterHGobjFn = 0;
-AI_GLOBAL_CHARACTER_RENDER GlobalCharacterRenderFn = 0;
-AI_CLEAR_CREATURES ClearAICreaturesFn = 0;
 extern "C" {
 
     void Nu3dPlatformIncludesNuError(void) {
@@ -1423,7 +1415,7 @@ static void PcShaderSetWorldTranspose(const f32 *values) {
 
 extern "C" {
     NUMTX PcGeometryViewMatrix = {0};
-    extern "C" i32 dat_00986f18 = 0;
+    i32 dat_00986f18 = 0;
 
     NUMTX *NuRndrGetViewMatrix(void) {
         return &PcGeometryViewMatrix;
@@ -1448,7 +1440,7 @@ extern "C" {
     }
 
     NUVEC4 NuDisplayHandlerTint = {0};
-    extern "C" i32 dat_00986ed0 = 0;
+    i32 dat_00986ed0 = 0;
 
     static void PcDisplaySetTint(const NUVEC4 *tint) {
         NuDisplayHandlerTint = *tint;
@@ -2378,7 +2370,6 @@ extern "C" {
     f32 dat_0080e174 = 0.7f;
     NUMTL *dat_02854c04 = NULL;
     i32 dat_02854c08 = 0;
-    i32 dat_00924878 = 0;
     NUVEC4 dat_028358c8[32] = {0};
 
     void fun_005f9550(f32 time, i32 unused, NUMTL *material) {
@@ -2426,6 +2417,7 @@ extern "C" {
     }
 
     PC_BUFFER_RESOURCE *NuWaterVertexBuffer = 0;
+    PC_HG_SHADOW_STATE PCShadowState = {0};
 
     /* Releases the water vertex buffer before the D3D device is reset or destroyed. */
     void NuWaterReleaseVertexBuffer(void) {
@@ -2728,10 +2720,10 @@ extern "C" {
     }
 
     NUMTX PcGeometryResetMatrix = {0};
-    extern "C" i32 dat_0280d3e8 = 0;
+    i32 dat_0280d3e8 = 0;
     NUMTX PcGeometryInverseViewProjectionMatrix = {0};
     i32 PCDeviceSamplerInvalidation[16][2] = {0};
-    extern "C" i32 dat_0097fa58 = 0;
+    i32 dat_0097fa58 = 0;
 
     void PcResetGeometryOriginState(void) {
         PcGeometryViewMatrix = NuMtxSetIdentityTemplate;
@@ -3689,7 +3681,6 @@ extern "C" {
         return &display_list_manager.list_2d;
     }
 
-    u32 nudlist_field_1598 = 0;
     VARIPTR nudlist_stream_cursor = {0};
     u32 nuprim_field_ba8 = 0;
 
@@ -4221,7 +4212,7 @@ extern "C" {
     i32 PCGraphicsFrameState = 1;
     f32 NuDisplayHandlerOpacity = -1.0f;
     f32 NuDisplayHandlerShadow = 0.0f;
-    extern "C" i32 dat_0285716c[3] = {0};
+    i32 dat_0285716c[3] = {0};
 
     void NuDisplayHandlerSetShadow(f32 shadow) {
         if (shadow != PCGraphicsFrameState) {
@@ -4664,7 +4655,7 @@ extern "C" {
                            0x00, 0x00, 0x00, 0x80, 0x42, 0x00, 0x00, 0x00, 0x42, 0x00, 0x02, 0x00, 0x00, 0x00, 0x02,
                            0x00, 0x00, 0xbc, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x43, 0x00, 0x00, 0x00, 0x42};
     i32 DwaBlockCount = 0;
-    extern "C" i32 dat_02854c60 = 0;
+    i32 dat_02854c60 = 0;
     u8 DwaBlockTable[0x400] = {0};
 
     void NuRndrDwaInit(void) {
@@ -4682,8 +4673,6 @@ extern "C" {
     /* Empty hook; PcRendererCleanup calls it while the D3D device is torn down. */
     void NuRndrDwaRelease(void) {
     }
-
-    i32 dat_0097391c = 0;
 
     i32 fun_005fe460(void) {
         return dat_0097391c;
@@ -4878,7 +4867,7 @@ extern "C" {
     void *dat_02854bcc = NULL;
     u8 dat_0097fa60[0x200] = {0};
     u8 dat_0097fc60[0x2000] = {0};
-    extern "C" i32 dat_00981c60[2] = {0};
+    i32 dat_00981c60[2] = {0};
     u8 dat_02849110[0x200] = {0};
 
     /* Storage among this unit's zero-filled data that no recovered code reads: every range has globals of this
@@ -4990,7 +4979,7 @@ extern "C" {
 
     u8 dat_02854c6c[0x24] = {0};
     i32 dat_02854c94 = 0;
-    extern "C" i32 dat_02854c98[3] = {0};
+    i32 dat_02854c98[3] = {0};
 
     void fun_005fead0(i32 value) {
         dat_02854c94 = value;
@@ -5085,7 +5074,7 @@ extern "C" {
     PC_SHADOW_QUEUE_RECORD NuRndrShadPolDat[128] = {0};
     NURND_VERTEX3D NuRndrShadowVertices[4] = {0};
     i32 NuRndrShadowCnt = 0;
-    extern "C" i32 dat_02854ca8 = 0;
+    i32 dat_02854ca8 = 0;
 
     void NuRndrShadPolys(NUMTL *material) {
         i32 index;
@@ -6177,7 +6166,7 @@ extern "C" {
     }
 
     i32 NuDisplayHandlerReflection = 0;
-    extern "C" i32 dat_02854d74[2] = {0};
+    i32 dat_02854d74[2] = {0};
     NUVEC4 NuDisplayHandlerDefaultTint = {1.0f, 1.0f, 1.0f, 1.0f};
 }
 
@@ -6486,7 +6475,7 @@ extern "C" {
     }
 
     NULGTARCMATERIAL NuLgtArcMtl[4] = {0};
-    extern "C" i32 dat_0280a308 = 0;
+    i32 dat_0280a308 = 0;
 
     void NuLgtSetArcMatEx(i32 type, NUMTL *material, f32 u0, f32 v0, f32 u1, f32 v1) {
         if (type >= 4) {
@@ -7707,7 +7696,6 @@ extern "C" void NuCameraLookAt(NUMTX *camera, NUVEC *target) {
 }
 
 extern "C" {
-    NUMTX cmtx = {1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f};
 
     void NuCameraSet(NUCAMERA *camera) {
         NuCameraSetEx(camera, 0);
@@ -8315,7 +8303,7 @@ extern "C" {
 
     PC_FRAMEBUFFER PcFramebufferPool[32];
     u8 PcFramebufferActive[32] = {0};
-    extern "C" i32 dat_028490f0[2] = {0};
+    i32 dat_028490f0[2] = {0};
 
     PC_FRAMEBUFFER *PCGraphicsCreateFramebuffer(void) {
         i32 index;
@@ -8375,7 +8363,7 @@ extern "C" {
     }
 
     static PC_BUFFER_RESOURCE *RendererGeometryIndexBuffer = 0;
-    extern "C" i32 dat_02854c30 = 0;
+    i32 dat_02854c30 = 0;
 
     void NuRndrGeometryBuffersInit(void) {
         u16 *indices;
@@ -8636,7 +8624,6 @@ extern "C" {
 f32 NuSpeedBlurVertexScale = 40000.0f;
 extern "C" {
     u8 PostBloomAttachPending = 1;
-    POST_SHADER_PROGRAM *PostCopyTexProgram = 0;
 }
 
 void NuSpeedBlurFilter::render() {
@@ -9979,10 +9966,6 @@ NuMainFilter::NuMainFilter() {
     platform_fbo = NULL;
 }
 
-extern "C" {
-    POST_SHADER_PROGRAM *PostBlur5x5Program = 0;
-}
-
 void NuMainFilter::RenderBloom() {
     PC_FRAMEBUFFER *output = PostPortOutFramebuffer.Get();
     PC_POST_BUFFER_PROXY *color = PostPortColorBuffer.Get();
@@ -10124,7 +10107,7 @@ extern "C" {
     }
 
     static f32 RenderFrameShaderTime = 0.0f;
-    extern "C" i32 dat_02857298[3] = {0};
+    i32 dat_02857298[3] = {0};
 }
 
 extern "C" i32 NuRndrSwapScreen(i32 mode) {
@@ -10667,12 +10650,6 @@ extern "C" POST_SHADER_PROGRAM *PostShaderProgramCreate(i32 mode, const DWORD *v
         return program;
     }
     return NULL;
-}
-
-extern "C" {
-    POST_SHADER_PROGRAM *PostCopyTexLodProgram = 0;
-    POST_SHADER_PROGRAM *PostBlendTexProgram = 0;
-    POST_SHADER_PROGRAM *PostBlur7x7Program = 0;
 }
 
 extern "C" void PostFilterInitPrograms(i32 width, i32 height) {
