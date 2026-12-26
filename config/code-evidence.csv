@@ -2067,7 +2067,7 @@ address,size,symbol,evidence,proposed,compiland,signals,port
 0x006c3120,45,?IsInList@ClassObjectList@@QAEHUClassObject@@@Z,extent,,editor/edlevelall.cpp,unreferenced,
 0x006c3150,49,?IsInList@ClassObjectList@@QAEHPAXPAVEdRef@@@Z,extent,,editor/edlevelall.cpp,unreferenced,
 0x006c3190,40,?IsInList@ClassObjectList@@QAEHPAUEdClass@@@Z,extent,,editor/edlevelall.cpp,unreferenced,
-0x006c3200,7,??1EdStringControl@@UAE@XZ,extent,,editor/edlevelall.cpp,unreferenced,
+0x006c3200,7,??1EdClassObjectNameControl@@UAE@XZ,extent,,editor/edlevelall.cpp,unreferenced,
 0x006c43d0,13,_fun_006c43d0,extent,,editor/edlevelall.cpp,unreferenced,
 0x006c5790,13,_fun_006c5790,extent,,editor/edlevelall.cpp,unreferenced,
 0x006c5d10,13,_fun_006c5d10,extent,,editor/edlevelall.cpp,unreferenced,

@@ -37,9 +37,7 @@ struct __declspec(align(16)) VuMtx { // size 0x40
         return reinterpret_cast<VuVec *>(&matrix)[row];
     }
 
-    VuVec &operator[](i32 row) {
-        return GetRow(row);
-    }
+    VuVec &operator[](i32 row);
 
     VuMtx operator*(const VuMtx &other) const;
     VuVec fun_005c1eb0(i32 column) const;

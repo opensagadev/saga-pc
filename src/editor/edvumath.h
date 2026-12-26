@@ -194,12 +194,6 @@ inline VuMtx &VuMtx::operator=(const VuMtx &other) {
     return *this;
 }
 
-inline VuMtx VuMtx::operator*(const VuMtx &other) const {
-    VuMtx product;
-    VuMtxMul(*this, other, product);
-    return product;
-}
-
 /* Rotate every row of the matrix about one axis by a 16-bit angle. */
 static inline void VuMtxRotateX(VuMtx &matrix, i32 angle) {
     f32 cosine = NuTrigTable[(angle + 0x4000) >> 1 & 0x7fff];
@@ -300,6 +294,16 @@ inline f32 VuVec::DotPc(const VuVec &other) const {
 /* A scaling matrix with the vector's components on the diagonal. */
 inline void VuMtx::SetScale(const VuVec &scale) {
     VuMtxSetScale(*this, scale);
+}
+
+inline VuVec &VuMtx::operator[](i32 row) {
+    return GetRow(row);
+}
+
+inline VuMtx VuMtx::operator*(const VuMtx &other) const {
+    VuMtx product;
+    VuMtxMul(*this, other, product);
+    return product;
 }
 
 extern "C" void fun_006b8500(void) {

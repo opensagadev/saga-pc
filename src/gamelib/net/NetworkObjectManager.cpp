@@ -42,38 +42,6 @@ class NetPredictor : public NetReplicator { // size 0x28
     f32 maximum_value;            // 0x24
 };
 
-/* Serialises replicated members into a NETMESSAGE. */
-class NetOutputStream : public EdOutputStream { // size 0x24
-  public:
-    NetOutputStream() {
-    }
-
-    virtual ~NetOutputStream() {
-    }
-
-    virtual i32 Eat(i32, i32) {
-        return 0;
-    }
-
-    virtual i32 SerialiseBuffer(void *data, i32 size, i32 count) {
-        message->Write(data, size, count);
-        return size * count;
-    }
-
-    virtual char const *BeginBlock(char const *name) {
-        return name;
-    }
-
-    virtual void EndBlock() {
-    }
-
-    void SetMessage(NETMESSAGE *new_message) {
-        message = new_message;
-    }
-
-    NETMESSAGE *message; // 0x20
-};
-
 class NetConstReplicator : public NetReplicator {
   public:
     virtual i32 AllowPush(const EdClass *object_class, const void *object, ReplicatorData &data, i32 force, i32 check_only);
@@ -98,43 +66,6 @@ class NetChangedReplicator : public NetReplicator {
     static i16 mCrc32Table[256];
 };
 
-/* Reads replicated members back out of a NETMESSAGE. */
-class NetInputStream : public EdInputStream { // size 0x24
-  public:
-    NetInputStream() : message(NULL) {
-    }
-
-    virtual ~NetInputStream() {
-    }
-
-    virtual i32 Eat(i32 size, i32 count) {
-        NETMESSAGE *source = message;
-        i32 bytes = size * count;
-        if (source->data != NULL) {
-            source->read_offset += bytes;
-        }
-        return bytes;
-    }
-
-    virtual i32 SerialiseBuffer(void *data, i32 size, i32 count) {
-        message->Read(data, size, count);
-        return size * count;
-    }
-
-    virtual char const *BeginBlock(char const *name) {
-        return name;
-    }
-
-    virtual void EndBlock() {
-    }
-
-    void SetMessage(NETMESSAGE *new_message) {
-        message = new_message;
-    }
-
-    NETMESSAGE *message; // 0x20
-};
-
 class NetPredictor2 : public NetPredictor {
   public:
     virtual void PredictValue(const EdClass *object_class, void *object, PredictorTime *time, PredictorData **samples, f32 *values,
@@ -152,9 +83,6 @@ class NetRotator2 : public NetPredictor {
     virtual void PredictValue(const EdClass *object_class, void *object, PredictorTime *time, PredictorData **samples, f32 *values,
                               i32 count);
 };
-
-SAGA_DEFINE_VUVEC_SET()
-SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static i32 ForceDummySerialise = 0;
 
@@ -193,35 +121,20 @@ i32 NetReplicator::SerialiseObject(EdStream &stream, V2Peer *peer, const EdClass
 
 NetworkObjectManager *theNos = NULL;
 
-inline void *NETMESSAGE::operator new(size_t size) {
-    return theMemoryManager.AllocPool(size, 1);
-}
-
-NetReplicator::NetReplicator(i32 group, f32 minimum_seconds, f32 maximum_seconds) {
-    if (minimum_seconds < 0.1f) {
-        minimum_seconds = 0.1f;
-    }
-    if (maximum_seconds > 0.0f && maximum_seconds < 0.1f) {
-        maximum_seconds = 0.1f;
-    }
-    id = smNextId++;
-    replication_group = group;
-    minimum_interval = (u16)(minimum_seconds * 1000.0);
-    maximum_interval = (u16)(maximum_seconds * 1000.0);
-    data_size = 0;
-    message_size = 0;
-}
-
-inline void NETMESSAGE::operator delete(void *memory) {
-    theMemoryManager.FreePool(memory, sizeof(NETMESSAGE));
-}
-
 /* Bytes left in the message buffer after the written data. */
 i32 NETMESSAGE::FreeSpace() {
     if (data == NULL) {
         return 0;
     }
     return data->GetItem()->GetCapacity() - write_offset - 1;
+}
+
+inline void *NETMESSAGE::operator new(size_t size) {
+    return theMemoryManager.AllocPool(size, 1);
+}
+
+inline void NETMESSAGE::operator delete(void *memory) {
+    theMemoryManager.FreePool(memory, sizeof(NETMESSAGE));
 }
 
 void NETMESSAGE::SkipWrite(u32 size) {
@@ -274,6 +187,9 @@ extern "C" {
         return difference;
     }
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 void NOSTrace(...) {
 }
@@ -372,6 +288,90 @@ void NetworkObjectManager::Term() {
 i32 NetReplicator::DoPrediction(const EdClass *, void *, ReplicatorData &, i32) {
     return 0;
 }
+
+NetReplicator::NetReplicator(i32 group, f32 minimum_seconds, f32 maximum_seconds) {
+    if (minimum_seconds < 0.1f) {
+        minimum_seconds = 0.1f;
+    }
+    if (maximum_seconds > 0.0f && maximum_seconds < 0.1f) {
+        maximum_seconds = 0.1f;
+    }
+    id = smNextId++;
+    replication_group = group;
+    minimum_interval = (u16)(minimum_seconds * 1000.0);
+    maximum_interval = (u16)(maximum_seconds * 1000.0);
+    data_size = 0;
+    message_size = 0;
+}
+
+/* Reads replicated members back out of a NETMESSAGE. */
+class NetInputStream : public EdInputStream { // size 0x24
+  public:
+    NetInputStream() : message(NULL) {
+    }
+
+    void SetMessage(NETMESSAGE *new_message) {
+        message = new_message;
+    }
+
+    virtual char const *BeginBlock(char const *name) {
+        return name;
+    }
+
+    virtual void EndBlock() {
+    }
+
+    virtual ~NetInputStream() {
+    }
+
+    virtual i32 Eat(i32 size, i32 count) {
+        NETMESSAGE *source = message;
+        i32 bytes = size * count;
+        if (source->data != NULL) {
+            source->read_offset += bytes;
+        }
+        return bytes;
+    }
+
+    virtual i32 SerialiseBuffer(void *data, i32 size, i32 count) {
+        message->Read(data, size, count);
+        return size * count;
+    }
+
+    NETMESSAGE *message; // 0x20
+};
+
+/* Serialises replicated members into a NETMESSAGE. */
+class NetOutputStream : public EdOutputStream { // size 0x24
+  public:
+    NetOutputStream() {
+    }
+
+    void SetMessage(NETMESSAGE *new_message) {
+        message = new_message;
+    }
+
+    virtual i32 Eat(i32, i32) {
+        return 0;
+    }
+
+    virtual char const *BeginBlock(char const *name) {
+        return name;
+    }
+
+    virtual void EndBlock() {
+    }
+
+    virtual ~NetOutputStream() {
+    }
+
+    virtual i32 SerialiseBuffer(void *data, i32 size, i32 count) {
+        message->Write(data, size, count);
+        return size * count;
+    }
+
+    NETMESSAGE *message; // 0x20
+};
 
 void ReplicatorData::SetMemory(u8 *memory, u32 size) {
     start = cursor = memory;
@@ -1621,6 +1621,30 @@ i32 NetworkObjectManager::GetPeerStatus() {
     return status;
 }
 
+void NetworkObjectManager::ImportObjects() {
+    i32 class_count = theRegistry.class_count;
+    for (i32 i = 0; i < class_count; i++) {
+        EdClass *object_class = theRegistry.GetClass(i);
+        if (object_class == NULL || object_class->object_interface == NULL) {
+            continue;
+        }
+        NOSTrace(object_class->name);
+        i32 count = 0;
+        void *object = object_class->object_interface->GetNextObject(NULL);
+        while (object != NULL) {
+            i32 guid = object_class->object_interface->GetObjectGuid(object);
+            if (guid == 0) {
+                guid = GetNextGuid();
+                object_class->object_interface->SetObjectGuid(object, guid);
+            }
+            RegisterObject(object, object_class, guid);
+            object = object_class->object_interface->GetNextObject(object);
+            count++;
+        }
+        NOSTrace(count, object_class->name);
+    }
+}
+
 void NetworkObjectManager::SendAcquireMessage(NetworkObject *object) {
     NETMESSAGE message(0x20);
     message.Write8(NETOBJ_MSG_ACQUIRE);
@@ -1709,30 +1733,6 @@ void NetworkObjectManager::PeerJoined(const V2Peer &peer) {
 void NetworkObjectManager::NotifyDestroyObject(void *object, EdClass *object_class, i32 guid, i32 flags) {
     if ((flags & 1) == 0) {
         ReleaseObject(object, object_class, guid);
-    }
-}
-
-void NetworkObjectManager::ImportObjects() {
-    i32 class_count = theRegistry.class_count;
-    for (i32 i = 0; i < class_count; i++) {
-        EdClass *object_class = theRegistry.GetClass(i);
-        if (object_class == NULL || object_class->object_interface == NULL) {
-            continue;
-        }
-        NOSTrace(object_class->name);
-        i32 count = 0;
-        void *object = object_class->object_interface->GetNextObject(NULL);
-        while (object != NULL) {
-            i32 guid = object_class->object_interface->GetObjectGuid(object);
-            if (guid == 0) {
-                guid = GetNextGuid();
-                object_class->object_interface->SetObjectGuid(object, guid);
-            }
-            RegisterObject(object, object_class, guid);
-            object = object_class->object_interface->GetNextObject(object);
-            count++;
-        }
-        NOSTrace(count, object_class->name);
     }
 }
 

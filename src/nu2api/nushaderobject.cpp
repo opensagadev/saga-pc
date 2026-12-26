@@ -6,7 +6,6 @@
 #include "nu2api/nu3d/nushaderobjectbase.h"
 #include "nu2api/nu3d/shaderSemantics.h"
 #include "nu2api/nuwin32/d3dCalls.h"
-#include "editor/edlevelall.h"
 #include "nu2api/numath/numtx.h"
 #include "nu2api/nu3d/nushadermanager_gen.h"
 #include "nu2api/nustencilshadows_PC.h"

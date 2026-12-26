@@ -8,6 +8,25 @@
 #ifdef __cplusplus
 #include <new>
 
+/* Editor string: data[0] holds the pool block size, the text starts at
+ * data + 1. */
+struct EdString { // size 0x4
+    char *data;   // 0x0
+
+    EdString();
+
+    void Set(const char *value);
+    ~EdString();
+
+    /* The pool size Set allocates: the length rounded up to 32. */
+    i32 RoundedCapacity(i32 size) {
+        return ((size - 1) / 32 + 1) * 32;
+    }
+
+    /* The text after the capacity byte. */
+    char *GetText() const;
+};
+
 /* A bump allocator over a variptr range; blocks are 16-byte aligned and
  * cleared. */
 struct MemoryBuffer { // size 0x10

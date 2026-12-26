@@ -522,714 +522,6 @@ i32 ClassEditor::cbEdCopySelectedObject(EdInputContext &) {
     return 0;
 }
 
-void EdVectorControl::Destroy() {
-    if (components[0] != NULL) {
-        components[0]->data_ptr = NULL;
-    }
-    if (components[1] != NULL) {
-        components[1]->data_ptr = NULL;
-    }
-    if (components[2] != NULL) {
-        components[2]->data_ptr = NULL;
-    }
-}
-
-/* Stores the edited row back into the member; w is always 1. */
-void EdVectorControl::cbChanged(eduimenu_s *, eduiitem_s *item, u32) {
-    EdVectorControl *control = static_cast<EdVectorControl *>(item->data_ptr);
-    VuVec vector;
-    f32 value = 0.0f;
-    control->GetVal(vector);
-    if (item == control->components[0]) {
-        value = NuAToF(reinterpret_cast<edui_prop_s *>(item)->property_text);
-        vector.x = value;
-    }
-    if (item == control->components[1]) {
-        value = NuAToF(reinterpret_cast<edui_prop_s *>(item)->property_text);
-        vector.y = value;
-    }
-    if (item == control->components[2]) {
-        value = NuAToF(reinterpret_cast<edui_prop_s *>(item)->property_text);
-        vector.z = value;
-    }
-    vector.w = 1.0f;
-    control->SetVal(vector);
-    char text[128];
-    NuSPrintf(text, "%.2f", value);
-    eduiItemPropSetText(reinterpret_cast<edui_prop_s *>(item), text);
-}
-
-void EdVectorControl::Refresh() {
-    VuVec vector;
-    GetVal(vector);
-    char value[128];
-    NuSPrintf(value, "%.2f", vector.x);
-    eduiItemPropSetText(reinterpret_cast<edui_prop_s *>(components[0]), value);
-    NuSPrintf(value, "%.2f", vector.y);
-    eduiItemPropSetText(reinterpret_cast<edui_prop_s *>(components[1]), value);
-    NuSPrintf(value, "%.2f", vector.z);
-    eduiItemPropSetText(reinterpret_cast<edui_prop_s *>(components[2]), value);
-}
-
-EdMatrixControl::EdMatrixControl() {
-}
-
-inline SplinePointList::SplinePointList() {
-}
-
-inline SplinePointList::~SplinePointList() {
-    SplinePointBlock *block;
-    while ((block = First()) != NULL) {
-        Remove(block);
-        delete block;
-    }
-}
-
-inline SplineKnot::SplineKnot() {
-    led_file = Placeable::CurrentLedFile;
-}
-
-inline SplineKnotList::SplineKnotList() {
-}
-
-inline SplineKnotList::~SplineKnotList() {
-    SplineKnot *knot;
-    while ((knot = first) != NULL) {
-        Remove(knot);
-        delete knot;
-    }
-}
-
-/* Copies the spline with its knots; the points are regenerated on this
- * spline, not on the copy. */
-SplineObject *SplineObject::Clone() {
-    SplineObject *clone = new SplineObject;
-    NuStrCpy(clone->name, name);
-    SplineKnot *source = knots.First();
-    for (i32 index = 0; index < knots.count; index++) {
-        SplineKnot *knot = new SplineKnot;
-        knot->spline = clone;
-        knot->next = NULL;
-        knot->previous = clone->knots.last;
-        if (clone->knots.last != NULL) {
-            clone->knots.last->next = knot;
-        }
-        clone->knots.last = knot;
-        if (clone->knots.First() == NULL) {
-            clone->knots.first = knot;
-        }
-        clone->knots.count++;
-        knot->position = source->position;
-        knot->in_tangent = source->in_tangent;
-        knot->out_tangent = source->out_tangent;
-        source = source->Next();
-    }
-    clone->step = step;
-    clone->height = height;
-    clone->drop = drop;
-    clone->closed = closed;
-    GenPoints();
-    return clone;
-}
-
-SplineHelper::SplineHelper() : auto_generate_points(1) {
-}
-
-inline SplineObjectList::SplineObjectList() {
-}
-
-inline PropertyMenu::~PropertyMenu() {
-    Destroy();
-}
-
-inline void PropertyMenuList::InsertSorted(PropertyMenu *menu) {
-    PropertyMenu *position = first;
-    while (position != NULL && menu->order >= position->order) {
-        position = position->Next();
-    }
-    if (position != NULL) {
-        InsertBefore(menu, position);
-    } else {
-        InsertAfter(menu, NULL);
-    }
-}
-
-inline ClassEditor::ClassEditor() {
-    snap_distance = 10.0f;
-    manipulator = &theDefaultManipulator;
-    class_filter = -1;
-}
-
-f32 &ClassEditor::SnapDistance() {
-    return snap_distance;
-}
-
-/* The editor message hooks; the format strings were compiled out, leaving
- * empty variadic bodies. */
-
-template <class T> static void VuMtxSetIdentity(T &matrix) {
-    VuMtxCopy(matrix, *(const VuMtx *)&ANI3_EVAL_IDENTITY_MATRIX);
-}
-
-void EdMatrixControl::Destroy() {
-    if (components[0] != NULL) {
-        components[0]->data_ptr = NULL;
-    }
-    if (components[1] != NULL) {
-        components[1]->data_ptr = NULL;
-    }
-    if (components[2] != NULL) {
-        components[2]->data_ptr = NULL;
-    }
-    if (components[3] != NULL) {
-        components[3]->data_ptr = NULL;
-    }
-    if (components[4] != NULL) {
-        components[4]->data_ptr = NULL;
-    }
-    if (components[5] != NULL) {
-        components[5]->data_ptr = NULL;
-    }
-    if (components[6] != NULL) {
-        components[6]->data_ptr = NULL;
-    }
-    if (components[7] != NULL) {
-        components[7]->data_ptr = NULL;
-    }
-    if (components[8] != NULL) {
-        components[8]->data_ptr = NULL;
-    }
-}
-
-/* Rotation rows show degrees; scale rows show each axis row's length. */
-void EdMatrixControl::Refresh() {
-    VuMtx matrix;
-    GetVal(matrix);
-    char value[128];
-    if (components[0] != NULL) {
-        NuSPrintf(value, "%.2f", matrix.matrix.m30);
-        eduiItemPropSetText(reinterpret_cast<edui_prop_s *>(components[0]), value);
-    }
-    if (components[1] != NULL) {
-        NuSPrintf(value, "%.2f", matrix.matrix.m31);
-        eduiItemPropSetText(reinterpret_cast<edui_prop_s *>(components[1]), value);
-    }
-    if (components[2] != NULL) {
-        NuSPrintf(value, "%.2f", matrix.matrix.m32);
-        eduiItemPropSetText(reinterpret_cast<edui_prop_s *>(components[2]), value);
-    }
-    if (components[3] != NULL || components[4] != NULL || components[5] != NULL) {
-        NUANG x;
-        NUANG y;
-        NUANG z;
-        NuMtxGetEulerXYZ(&matrix.matrix, &x, &y, &z);
-        if (components[3] != NULL) {
-            NuSPrintf(value, "%.2f", x * (360.0f / 65536.0f));
-            eduiItemPropSetText(reinterpret_cast<edui_prop_s *>(components[3]), value);
-        }
-        if (components[4] != NULL) {
-            NuSPrintf(value, "%.2f", y * (360.0f / 65536.0f));
-            eduiItemPropSetText(reinterpret_cast<edui_prop_s *>(components[4]), value);
-        }
-        if (components[5] != NULL) {
-            NuSPrintf(value, "%.2f", z * (360.0f / 65536.0f));
-            eduiItemPropSetText(reinterpret_cast<edui_prop_s *>(components[5]), value);
-        }
-    }
-    if (components[6] != NULL) {
-        f32 length = VuVecLength(*reinterpret_cast<VuVec *>(&matrix.matrix.m00));
-        NuSPrintf(value, "%.2f", length);
-        eduiItemPropSetText(reinterpret_cast<edui_prop_s *>(components[6]), value);
-    }
-    if (components[7] != NULL) {
-        f32 length = VuVecLength(*reinterpret_cast<VuVec *>(&matrix.matrix.m10));
-        NuSPrintf(value, "%.2f", length);
-        eduiItemPropSetText(reinterpret_cast<edui_prop_s *>(components[7]), value);
-    }
-    if (components[8] != NULL) {
-        f32 length = VuVecLength(*reinterpret_cast<VuVec *>(&matrix.matrix.m20));
-        NuSPrintf(value, "%.2f", length);
-        eduiItemPropSetText(reinterpret_cast<edui_prop_s *>(components[8]), value);
-    }
-}
-
-/* Each group's rows are drawn unselected while its manipulator (mask bit
- * 8 move, 0x10 rotate, 0x20 scale) is active. */
-void EdMatrixControl::SetMenuItemAttr(i32 mask, eduiitem_s *menu_item, eduiiattr_s *selected, eduiiattr_s *unselected) {
-    if (menu_item == components[0] || menu_item == components[1] || menu_item == components[2]) {
-        if (mask & 8) {
-            memcpy(menu_item->colours, unselected, sizeof(eduiiattr_s));
-        } else {
-            memcpy(menu_item->colours, selected, sizeof(eduiiattr_s));
-        }
-    }
-    if (menu_item == components[3] || menu_item == components[4] || menu_item == components[5]) {
-        if (mask != 0 && (mask & 0x10)) {
-            memcpy(menu_item->colours, unselected, sizeof(eduiiattr_s));
-        } else {
-            memcpy(menu_item->colours, selected, sizeof(eduiiattr_s));
-        }
-    }
-    if (menu_item == components[6] || menu_item == components[7] || menu_item == components[8]) {
-        if (mask != 0 && (mask & 0x20)) {
-            memcpy(menu_item->colours, unselected, sizeof(eduiiattr_s));
-        } else {
-            memcpy(menu_item->colours, selected, sizeof(eduiiattr_s));
-        }
-    }
-}
-
-/* Accepts a typed choice by name or by number; anything else restores the
- * member's current value. */
-void EdEnumControl::cbChanged(eduimenu_s *, eduiitem_s *item, u32) {
-    EdEnumControl *control = static_cast<EdEnumControl *>(item->data_ptr);
-    edui_prop_s *property = reinterpret_cast<edui_prop_s *>(item);
-    Item *entry;
-    for (entry = control->items; entry->name != NULL; entry++) {
-        if (NuStrICmp(entry->name, property->property_text) == 0) {
-            eduiItemPropSetText(property, entry->name);
-            return;
-        }
-    }
-    i32 value = NuAToI(property->property_text);
-    for (entry = control->items; entry->name != NULL; entry++) {
-        if (entry->value == value) {
-            eduiItemPropSetText(property, entry->name);
-            return;
-        }
-    }
-    control->GetVal(value);
-    char text[128];
-    NuSPrintf(text, "%d", value);
-    eduiItemPropSetText(property, text);
-}
-
-char *EdEnumControl::GetEnumString(i32 value) {
-    for (Item *entry = items; entry->name != NULL; entry++) {
-        if (entry->value == value) {
-            return entry->name;
-        }
-    }
-    return "Unknown";
-}
-
-i32 EdEnumControl::FindItemValue(char *name) {
-    for (Item *entry = items; entry->name != NULL; entry++) {
-        if (NuStrICmp(entry->name, name)) {
-            return entry->value;
-        }
-    }
-    return 0;
-}
-
-void EdEnumControl::Refresh() {
-    i32 value;
-    GetVal(value);
-    eduiItemPropSetText(reinterpret_cast<edui_prop_s *>(item), GetEnumString(value));
-}
-
-void EdBitControl::cbChanged(eduimenu_s *, eduiitem_s *item, u32) {
-    EdBitControl *control = static_cast<EdBitControl *>(item->data_ptr);
-    edui_prop_s *property = reinterpret_cast<edui_prop_s *>(item);
-    Item *entry;
-    for (entry = control->items; entry->name != NULL; entry++) {
-        if (NuStrICmp(entry->name, property->property_text) == 0) {
-            eduiItemPropSetText(property, entry->name);
-            return;
-        }
-    }
-    i32 value = NuAToI(property->property_text);
-    for (entry = control->items; entry->name != NULL; entry++) {
-        if (entry->value == value) {
-            eduiItemPropSetText(property, entry->name);
-            return;
-        }
-    }
-    control->GetVal(value);
-    char text[128];
-    NuSPrintf(text, "%d", value);
-    eduiItemPropSetText(property, text);
-}
-
-void EdBitControl::Refresh() {
-}
-
-EdStringControl::EdStringControl() {
-}
-
-void EdStringControl::GetVal(char *value, i32 capacity) {
-    if (reference->type_id == EdType_String) {
-        reference->GetMemberData(object, EdType_String, value, capacity);
-    }
-}
-
-void EdStringControl::SetVal(char const *value) {
-    if (reference->type_id == EdType_String) {
-        char copy[128];
-        NuStrNCpy(copy, value, reference->size);
-        reference->SetMemberData(object, EdType_String, copy, 0, NULL);
-    }
-}
-
-void EdStringControl::Refresh() {
-    char value[128];
-    GetVal(value, sizeof(value));
-    eduiItemPropSetText(reinterpret_cast<edui_prop_s *>(item), value);
-}
-
-void EdStringControl::cbChanged(eduimenu_s *, eduiitem_s *item, u32) {
-    static_cast<EdStringControl *>(item->data_ptr)->SetVal(reinterpret_cast<edui_prop_s *>(item)->property_text);
-}
-
-void EdStringControl::cbPress(eduimenu_s *menu, eduiitem_s *item, u32) {
-    eduiAddPropTextPickEnt(menu, item);
-}
-
-EdColourControl::EdColourControl() {
-}
-
-void EdColourControl::cbColourSelected(eduimenu_s *menu, eduiitem_s *item, u32 flags) {
-    NUVEC colour;
-    edui_colour_pick_s *picker = reinterpret_cast<edui_colour_pick_s *>(item);
-    colour.x = picker->red;
-    edui_prop_s *property = reinterpret_cast<edui_prop_s *>(edColourControl->item);
-    colour.y = picker->green;
-    colour.z = picker->blue;
-    edColourControl->SetVal(colour);
-    char value[128];
-    NuSPrintf(value, "%.2f %.2f %.2f", colour.x, colour.y, colour.z);
-    eduiItemPropSetText(reinterpret_cast<edui_prop_s *>(edColourControl->item), value);
-    i32 packed = (i32)(colour.z * 255.0);
-    packed |= 0xffffff00;
-    packed <<= 8;
-    packed |= (i32)(colour.y * 255.0) & 0xff;
-    packed <<= 8;
-    packed |= (i32)(colour.x * 255.0) & 0xff;
-    property->button_colour = packed;
-    cbEdLevelDestroyOnSelect(menu, item, flags);
-}
-
-void EdColourControl::cbButton(eduimenu_s *menu, eduiitem_s *item, u32) {
-    edColourControl = static_cast<EdColourControl *>(item->data_ptr);
-    eduimenu_s *picker_menu =
-        eduiMenuCreate(item->x + menu->width, item->y, 180, 250, reinterpret_cast<VUFNT *>(EdLevelFnt), cbEdLevelDestroy, NULL);
-    if (picker_menu == NULL) {
-        return;
-    }
-    NUVEC colour;
-    edColourControl->GetVal(colour);
-    eduiitem_s *picker = eduiItemColourPickCreate(0, item->colours, cbColourSelected, "Colour");
-    eduiItemColourPickSetRGB(reinterpret_cast<edui_colour_pick_s *>(picker), colour.x, colour.y, colour.z);
-    eduiMenuAddItem(picker_menu, picker);
-    eduiMenuAttach(menu, picker_menu);
-    reinterpret_cast<edui_prop_s *>(item)->button_held = 0;
-}
-
-EdColourControl::~EdColourControl() {
-}
-
-void EdColourControl::Refresh() {
-    edui_prop_s *property = reinterpret_cast<edui_prop_s *>(item);
-    NUVEC colour;
-    GetVal(colour);
-    char value[128];
-    NuSPrintf(value, "%.2f %.2f %.2f", colour.x, colour.y, colour.z);
-    eduiItemPropSetText(reinterpret_cast<edui_prop_s *>(item), value);
-    i32 packed = (i32)(colour.z * 255.0);
-    packed |= 0xffffff00;
-    packed <<= 8;
-    packed |= (i32)(colour.y * 255.0) & 0xff;
-    packed <<= 8;
-    packed |= (i32)(colour.x * 255.0) & 0xff;
-    property->button_colour = packed;
-}
-
-void EdColourControl::cbChanged(eduimenu_s *, eduiitem_s *item, u32) {
-    edui_prop_s *property = reinterpret_cast<edui_prop_s *>(item);
-    EdColourControl *control = static_cast<EdColourControl *>(item->data_ptr);
-    NUVEC colour;
-    control->GetVal(colour);
-    sscanf(property->property_text, "%f %f %f", &colour.x, &colour.y, &colour.z);
-    control->SetVal(colour);
-    char value[128];
-    NuSPrintf(value, "%.2f %.2f %.2f", colour.x, colour.y, colour.z);
-    eduiItemPropSetText(property, value);
-    i32 packed = (i32)(colour.z * 255.0);
-    packed |= 0xffffff00;
-    packed <<= 8;
-    packed |= (i32)(colour.y * 255.0) & 0xff;
-    packed <<= 8;
-    packed |= (i32)(colour.x * 255.0) & 0xff;
-    property->button_colour = packed;
-}
-
-EdSfxNameControl::EdSfxNameControl() {
-}
-
-EdSfxNameControl::~EdSfxNameControl() {
-}
-
-/* The name is only set through the sound effect list. */
-void EdSfxNameControl::cbChanged(eduimenu_s *, eduiitem_s *, u32) {
-}
-
-void EdSfxNameControl::cbSelectSfx(eduimenu_s *menu, eduiitem_s *item, u32) {
-    if (sfxNameControl != NULL) {
-        PlaySfxById(item->data, NULL);
-        char *name = GetSfxName(item->data);
-        if (name == NULL) {
-            name = "None";
-        }
-        eduiItemPropSetText(reinterpret_cast<edui_prop_s *>(sfxNameControl->item), name);
-        sfxNameControl->SetVal(name);
-        eduiMenuDetach(menu);
-        eduiMenuDestroy(menu);
-    }
-}
-
-void CursorTool::Initialise(variptr_u &, variptr_u &, i32) {
-}
-
-void EdDrawBegin(i32 index) {
-    if (EdDrawMtl[0] == NULL) {
-        EdDrawMtl[0] = NuMtlCreate3D(1);
-        EdDrawMtl[0]->attribs.cull_mode = NUMTL_CULL_NONE;
-        EdDrawMtl[0]->attribs.alpha_mode = NUMTL_ALPHA_BLEND;
-        NuMtlUpdate(EdDrawMtl[0]);
-        EdDrawMtl[1] = NuMtlCreate3D(1);
-        EdDrawMtl[1]->attribs.cull_mode = NUMTL_CULL_NONE;
-        EdDrawMtl[1]->attribs.z_mode = NUMTL_ZMODE_OFF;
-        EdDrawMtl[1]->attribs.alpha_mode = NUMTL_ALPHA_BLEND;
-        NuMtlUpdate(EdDrawMtl[1]);
-    }
-    NewMtl = index;
-    NewPrim = EDDRAW_PRIM_PENDING;
-}
-
-void EdDrawEnd(void) {
-    if (NewPrim != EDDRAW_PRIM_NONE) {
-        if (NewPrim == EDDRAW_PRIM_LINES || NewPrim == EDDRAW_PRIM_TRIANGLES) {
-            NuPrim3DEnd();
-        }
-        NewPrim = EDDRAW_PRIM_NONE;
-    }
-}
-
-void EdDrawMtx(NUMTX *matrix) {
-    EdDrawEnd();
-    EdDrawBegin(0);
-    NewMtx = matrix;
-}
-
-void EdDrawLineSegment(NUVEC *a, NUVEC *b, i32 colour) {
-    i32 vertex_colour = colour;
-    if (NewPrim == EDDRAW_PRIM_PENDING) {
-        NuPrim3DBegin(0xe, 5, EdDrawMtl[NewMtl], NewMtx);
-        NewPrim = EDDRAW_PRIM_LINES;
-    }
-    EdDrawSetVertexColour(vertex_colour);
-    EdDrawAddXYZ(a->x, a->y, a->z);
-    EdDrawSetVertexColour(vertex_colour);
-    EdDrawAddXYZ(b->x, b->y, b->z);
-}
-
-void EdDrawLineCross(NUVEC *position, f32 size, i32 colour) {
-    NUVEC4 start;
-    __declspec(align(16)) NUVEC4 end;
-    start.y = end.y = position->y;
-    start.z = end.z = position->z;
-    start.x = position->x - size;
-    end.x = position->x + size;
-    EdDrawLineSegment(&start.xyz, &end.xyz, colour);
-    start.x = end.x = position->x;
-    start.y = position->y - size;
-    end.y = position->y + size;
-    EdDrawLineSegment(&start.xyz, &end.xyz, colour);
-    start.y = end.y = position->y;
-    start.z = position->z - size;
-    end.z = position->z + size;
-    EdDrawLineSegment(&start.xyz, &end.xyz, colour);
-}
-
-void EdDrawLineCircleX(VuVec *centre, f32 radius, i32 colour, i32 segments) {
-    VuVec &origin = *centre;
-    VuVec base;
-    VuVec point;
-    i32 segments_local = segments;
-    VuVec previous;
-    i32 i;
-    base.x = 0.0f;
-    base.y = 0.0f;
-    base.z = radius;
-    point = base + origin;
-    for (i = 1; i <= segments_local; i++) {
-        previous = point;
-        NuVecRotateX(&point.xyz, &base.xyz, i * (0x10000 / segments_local));
-        point = point + origin;
-        EdDrawLineSegment(&previous.xyz, &point.xyz, colour);
-    }
-}
-
-void EdSfxNameControl::cbButton(eduimenu_s *menu, eduiitem_s *item, u32) {
-    sfxNameControl = static_cast<EdSfxNameControl *>(item->data_ptr);
-    eduimenu_s *choices =
-        eduiMenuCreate(item->x + menu->width, item->y, 180, 250, reinterpret_cast<VUFNT *>(EdLevelFnt), cbEdLevelDestroy, NULL);
-    if (choices != NULL) {
-        char value[128];
-        sfxNameControl->GetVal(value, sizeof(value));
-        eduiMenuAddItem(choices, eduiItemSelCreate((u32)-1, item->colours, 0, 0, cbSelectSfx, "None"));
-        for (i32 id = 0;; id++) {
-            char *name = GetSfxName(id);
-            if (name == NULL) {
-                break;
-            }
-            eduiMenuAddItem(choices, eduiItemSelCreate(id, item->colours, 0, 0, cbSelectSfx, name));
-        }
-        choices->flags |= EDUI_MENU_FIXED;
-        eduiMenuAttach(menu, choices);
-        eduiMenuFitWidth(choices, 5);
-        reinterpret_cast<edui_prop_s *>(item)->button_held = 0;
-    }
-}
-
-BaseEditorList::BaseEditorList() {
-}
-
-void LevelEditor::RegisterEditor(BaseEditor &editor) {
-    editors.InsertAfter(&editor, NULL);
-}
-
-void EdDrawLineCircleY(VuVec *centre, f32 radius, i32 colour, i32 segments) {
-    VuVec &origin = *centre;
-    VuVec base;
-    VuVec point;
-    i32 segments_local = segments;
-    VuVec previous;
-    i32 i;
-    base.x = 0.0f;
-    base.y = 0.0f;
-    base.z = radius;
-    point = base + origin;
-    for (i = 1; i <= segments_local; i++) {
-        previous = point;
-        NuVecRotateY(&point.xyz, &base.xyz, i * (0x10000 / segments_local));
-        point = point + origin;
-        EdDrawLineSegment(&previous.xyz, &point.xyz, colour);
-    }
-}
-
-void EdDrawLineCircleZ(VuVec *centre, f32 radius, i32 colour, i32 segments) {
-    i32 colour_local = colour;
-    VuVec &origin = *centre;
-    VuVec base;
-    VuVec point;
-    VuVec previous;
-    i32 i;
-    base.x = 0.0f;
-    base.y = radius;
-    base.z = 0.0f;
-    point = base + origin;
-    for (i = 1; i <= segments; i++) {
-        previous = point;
-        NuVecRotateZ(&point.xyz, &base.xyz, i * (0x10000 / segments));
-        point = point + origin;
-        EdDrawLineSegment(&previous.xyz, &point.xyz, colour_local);
-    }
-}
-
-void EdDrawLineArrow(NUMTX *transform, f32 size, i32 colour) {
-    VuVec points[4];
-    VuVec point;
-    i32 i;
-    point.x = 0.0f;
-    point.y = 0.0f;
-    point.z = -size;
-    point.w = 0.0f;
-    points[0] = point;
-    point.x = 0.0f;
-    point.y = 0.0f;
-    point.z = size;
-    point.w = 0.0f;
-    points[1] = point;
-    point.x = size * 0.5f;
-    point.y = 0.0f;
-    point.z = 0.0f;
-    point.w = 0.0f;
-    points[2] = point;
-    point.x = -size * 0.5f;
-    point.y = 0.0f;
-    point.z = 0.0f;
-    point.w = 0.0f;
-    points[3] = point;
-    for (i = 0; i < 4; i++) {
-        VuVecMtxTransform(points[i], points[i], transform);
-    }
-    EdDrawLineSegment(&points[0].xyz, &points[1].xyz, colour);
-    EdDrawLineSegment(&points[1].xyz, &points[2].xyz, colour);
-    EdDrawLineSegment(&points[1].xyz, &points[3].xyz, colour);
-    EdDrawLineSegment(&points[2].xyz, &points[3].xyz, colour);
-}
-
-inline EdRef::EdRef() {
-}
-
-inline i32 EdMember::GetAttributeValue(i32 attribute, i32 requested_type, void *data, i32 data_size) {
-    return reference->GetAttributeData(object, attribute, requested_type, data, data_size);
-}
-
-inline i32 EdMember::SetAttributeValue(i32 attribute, i32 requested_type, void *data, i32 data_size) {
-    return reference->SetAttributeData(object, attribute, requested_type, data, data_size);
-}
-
-inline void EdInputContext::SetInput(i32 input, i32 value, f32 repeat_delay) {
-    Set(input, value, repeat_delay);
-}
-
-EdToolList::EdToolList() {
-}
-
-SceneInstanceList::SceneInstanceList() {
-}
-
-EdSubSystemList::EdSubSystemList() {
-}
-
-void ClassEditor::RegisterTool(EdTool &tool) {
-    tools.InsertAfter(&tool, NULL);
-}
-
-/* Snapping onto the terrain along snap_ray: only the ray normalisation
- * remains; the terrain test and the point update are compiled out. */
-void ClassEditor::SnapPoint(VuVec &point) {
-    if (snap_mode == 1 || snap_mode == 2) {
-        VuVec ray = snap_ray;
-        NuVecNorm(&ray.xyz, &ray.xyz);
-        EdTerrRay(point, ray);
-    }
-}
-
-/* Number keys 1-0 toggle the first ten classes' visibility (with the modifier
- * held, show only that class); the invert key inverts or resets the filter. */
-void ClassEditor::UpdateClassFilter(EdInputContext &input) {
-    i32 count = theRegistry.class_count < 10 ? theRegistry.class_count : 10;
-    for (i32 index = 0; index < count; index++) {
-        if (input.GetPress(index + 26) != 0.0f) {
-            if (input.GetHold(22) != 0.0f) {
-                class_filter = 1 << index;
-            } else {
-                class_filter ^= 1 << index;
-            }
-        }
-    }
-    if (input.GetPress(36) != 0.0f) {
-        if (input.GetHold(22) != 0.0f) {
-            class_filter = -1;
-        } else {
-            class_filter = ~class_filter;
-        }
-    }
-}
-
 ClassObjectListEntry::ClassObjectListEntry() {
 }
 
@@ -1443,11 +735,887 @@ i32 ClassObjectList::IsInList(EdClass *object_class) {
     return 0;
 }
 
-EdClassObjectNameControl::EdClassObjectNameControl() {
+inline PropertyMenu::~PropertyMenu() {
+    Destroy();
 }
 
-void EdClassObjectNameControl::operator delete(void *memory) {
-    theMemoryManager.FreePool(memory, sizeof(EdClassObjectNameControl));
+inline void PropertyMenuList::InsertSorted(PropertyMenu *menu) {
+    PropertyMenu *position = first;
+    while (position != NULL && menu->order >= position->order) {
+        position = position->Next();
+    }
+    if (position != NULL) {
+        InsertBefore(menu, position);
+    } else {
+        InsertAfter(menu, NULL);
+    }
+}
+
+inline ClassEditor::ClassEditor() {
+    snap_distance = 10.0f;
+    manipulator = &theDefaultManipulator;
+    class_filter = -1;
+}
+
+EdTool *ClassEditor::GetFirstTool() {
+    return tools.First();
+}
+
+f32 &ClassEditor::SnapDistance() {
+    return snap_distance;
+}
+
+inline SplineObjectList::SplineObjectList() {
+}
+
+inline SplinePointList::SplinePointList() {
+}
+
+inline SplinePointList::~SplinePointList() {
+    SplinePointBlock *block;
+    while ((block = First()) != NULL) {
+        Remove(block);
+        delete block;
+    }
+}
+
+inline SplineKnot::SplineKnot() {
+    led_file = Placeable::CurrentLedFile;
+}
+
+inline SplineKnotList::SplineKnotList() {
+}
+
+inline SplineKnotList::~SplineKnotList() {
+    SplineKnot *knot;
+    while ((knot = first) != NULL) {
+        Remove(knot);
+        delete knot;
+    }
+}
+
+SplineHelper::SplineHelper() : auto_generate_points(1) {
+}
+
+/* Copies the spline with its knots; the points are regenerated on this
+ * spline, not on the copy. */
+SplineObject *SplineObject::Clone() {
+    SplineObject *clone = new SplineObject;
+    NuStrCpy(clone->name, name);
+    SplineKnot *source = knots.First();
+    for (i32 index = 0; index < knots.count; index++) {
+        SplineKnot *knot = new SplineKnot;
+        knot->spline = clone;
+        knot->next = NULL;
+        knot->previous = clone->knots.last;
+        if (clone->knots.last != NULL) {
+            clone->knots.last->next = knot;
+        }
+        clone->knots.last = knot;
+        if (clone->knots.First() == NULL) {
+            clone->knots.first = knot;
+        }
+        clone->knots.count++;
+        knot->position = source->position;
+        knot->in_tangent = source->in_tangent;
+        knot->out_tangent = source->out_tangent;
+        source = source->Next();
+    }
+    clone->step = step;
+    clone->height = height;
+    clone->drop = drop;
+    clone->closed = closed;
+    GenPoints();
+    return clone;
+}
+
+/* Moving a knot carries its unselected tangents along (snapped); the spline
+ * name and pick radius are read-only. */
+void EdRefKnot::SetMemberData(void *object, i32 requested_type, void *data, i32 data_size, i16 *) const {
+    SplineKnot *knot = static_cast<SplineKnot *>(object);
+    CheckType(requested_type);
+    switch (member_offset) {
+        case EDREF_KNOT_SPLINE:
+        case EDREF_KNOT_RADIUS:
+            return;
+        case EDREF_KNOT_POS: {
+            VuVec *position = static_cast<VuVec *>(data);
+            VuVec delta;
+            delta.x = position->x - knot->position.x;
+            delta.y = position->y - knot->position.y;
+            delta.z = position->z - knot->position.z;
+            VuVec &moved = knot->position;
+            moved.x += delta.x;
+            moved.y += delta.y;
+            moved.z += delta.z;
+            knot->position.w = 1.0f;
+            if (!theClassEditor.IsSelectedObject(knot, theKnotHelper.in_tangent_ref)) {
+                AddKnotVector(knot->in_tangent, delta);
+                theClassEditor.SnapPoint(knot->in_tangent);
+            }
+            if (!theClassEditor.IsSelectedObject(knot, theKnotHelper.out_tangent_ref)) {
+                AddKnotVector(knot->out_tangent, delta);
+                theClassEditor.SnapPoint(knot->out_tangent);
+            }
+            if (theSplineHelper.auto_generate_points && knot->spline != NULL) {
+                knot->spline->points.Clear();
+            }
+            break;
+        }
+        case EDREF_KNOT_IN:
+            knot->in_tangent = *static_cast<VuVec *>(data);
+            if (theSplineHelper.auto_generate_points && knot->spline != NULL) {
+                knot->spline->points.Clear();
+            }
+            break;
+        case EDREF_KNOT_OUT:
+            knot->out_tangent = *static_cast<VuVec *>(data);
+            if (theSplineHelper.auto_generate_points && knot->spline != NULL) {
+                knot->spline->points.Clear();
+            }
+            break;
+        default:
+            EdRef::GetMemberData(object, requested_type, data, data_size);
+            break;
+    }
+}
+
+void SplineHelper::Initialise() {
+    EdClass *spline_class = theRegistry.RegisterClass("Spline", this, EDCLASS_RENDER_ALL | EDREF_ATTR_NOT_IN_STATE | EDREF_ATTR_LED_FILE);
+    spline_class->AddType(new EdRef("String", "Spline", 0xc, 0x20, 2, new EdStringControl, 0));
+    spline_class->AddType(new EdRef("Short", "LEDFile", 0x44, 0, EDREF_ATTR_NOT_IN_FILE | EDREF_ATTR_LED_FILE, NULL, 0));
+    spline_class->AddType(new EdRefSpline("Float", "Height", EDREF_SPLINE_HEIGHT, 0, 0, new EdFloatControl));
+    spline_class->AddType(new EdRefSpline("Float", "Step", EDREF_SPLINE_STEP, 0, 0, new EdFloatControl(0.0f, 1000.0f)));
+    spline_class->AddType(new EdRefSpline("Int", "Drop", EDREF_SPLINE_DROP, 0, 0, new EdEnumControl(EdEnumControl::YesNoItems)));
+    spline_class->AddType(new EdRefSpline("Int", "Closed", EDREF_SPLINE_CLOSED, 0, 0, new EdEnumControl(EdEnumControl::YesNoItems)));
+
+    EdClass *knot_class =
+        theRegistry.RegisterClass("Knot", &theKnotHelper, EDREF_ATTR_NOT_IN_FILE | EDCLASS_RENDER_ALL | EDREF_ATTR_NOT_IN_STATE);
+    theKnotHelper.position_ref = new EdRefKnot("VuVec", "Pos", EDREF_KNOT_POS, 0, EDREF_ATTR_POSITION, new EdVectorControl);
+    theKnotHelper.in_tangent_ref = new EdRefKnot("VuVec", "In", EDREF_KNOT_IN, 0, EDREF_ATTR_POSITION, new EdVectorControl);
+    theKnotHelper.out_tangent_ref = new EdRefKnot("VuVec", "Out", EDREF_KNOT_OUT, 0, EDREF_ATTR_POSITION, new EdVectorControl);
+    knot_class->AddType(
+        new EdRefKnot("String", "Spline", EDREF_KNOT_SPLINE, 0x20, EDREF_ATTR_NOT_IN_FILE | EDREF_ATTR_NAME, new EdStringControl));
+    knot_class->AddType(new EdRef("Short", "LEDFile", 0x44, 0, EDREF_ATTR_NOT_IN_FILE | EDREF_ATTR_LED_FILE, NULL, 0));
+    knot_class->AddType(theKnotHelper.position_ref);
+    knot_class->AddType(theKnotHelper.in_tangent_ref);
+    knot_class->AddType(theKnotHelper.out_tangent_ref);
+    knot_class->AddType(new EdRefKnot("Float", "Radius", EDREF_KNOT_RADIUS, 0, EDREF_ATTR_NOT_IN_FILE | EDREF_ATTR_RADIUS, NULL));
+}
+
+void SplineHelper::PostLoadInitialisation(MemoryBuffer *, MemoryBuffer *) {
+    for (SplineObject *spline = objects.First(); spline != NULL; spline = spline->Next()) {
+        spline->GenPoints();
+    }
+}
+
+/* Regenerates a spline's points once its knots stop being dragged. */
+void SplineHelper::Process(void *object, EdInputContext &input) {
+    SplineObject *spline = static_cast<SplineObject *>(object);
+    if (input.GetHold(3) != 0.0f) {
+        return;
+    }
+    if (spline->points.Count() != 0) {
+        return;
+    }
+    spline->GenPoints();
+}
+
+void SplineHelper::cbEdSplineReGenPoints(eduimenu_s *, eduiitem_s *, u32) {
+    for (ClassObjectListEntry *entry = theClassEditor.SelectedObjects().First(); entry != NULL; entry = entry->Next()) {
+        if (entry->item.ed_class == theSplineHelper.object_class) {
+            static_cast<SplineObject *>(entry->item.object)->GenPoints();
+        }
+    }
+}
+
+void SplineHelper::cbEdSplineReverseSpline(eduimenu_s *, eduiitem_s *, u32) {
+    for (ClassObjectListEntry *entry = theClassEditor.SelectedObjects().First(); entry != NULL; entry = entry->Next()) {
+        if (entry->item.ed_class == theSplineHelper.object_class) {
+            SplineObject *spline = static_cast<SplineObject *>(entry->item.object);
+            spline->ReverseKnots();
+            if (theSplineHelper.auto_generate_points) {
+                spline->GenPoints();
+            }
+        }
+    }
+}
+
+void SplineHelper::cbEdSplineSmoothSpline(eduimenu_s *, eduiitem_s *, u32) {
+    for (ClassObjectListEntry *entry = theClassEditor.SelectedObjects().First(); entry != NULL; entry = entry->Next()) {
+        if (entry->item.ed_class == theSplineHelper.object_class) {
+            SplineObject *spline = static_cast<SplineObject *>(entry->item.object);
+            for (SplineKnot *knot = spline->knots.First(); knot != NULL; knot = knot->Next()) {
+                knot->Smooth();
+            }
+            if (theSplineHelper.auto_generate_points) {
+                spline->GenPoints();
+            }
+        }
+    }
+}
+
+/* Smooths the selected knots, then regenerates each touched spline once. */
+void SplineHelper::cbEdSplineSmoothKnot(eduimenu_s *, eduiitem_s *, u32) {
+    SplineObject *changed[64];
+    i32 changed_count = 0;
+    for (ClassObjectListEntry *entry = theClassEditor.SelectedObjects().First(); entry != NULL; entry = entry->Next()) {
+        if (entry->item.ed_class != theKnotHelper.object_class) {
+            continue;
+        }
+        SplineKnot *knot = static_cast<SplineKnot *>(entry->item.object);
+        knot->Smooth();
+        if (!theSplineHelper.auto_generate_points || knot->spline == NULL) {
+            continue;
+        }
+        i32 index;
+        for (index = 0; index < changed_count; index++) {
+            if (changed[index] == knot->spline) {
+                break;
+            }
+        }
+        if (index == changed_count) {
+            changed[changed_count++] = knot->spline;
+        }
+    }
+    for (i32 index = 0; index < changed_count; index++) {
+        changed[index]->GenPoints();
+    }
+}
+
+void SplineHelper::AddMenuItems(eduimenu_s *menu) {
+    eduiMenuAddItem(menu, eduiItemSeparatorCreate(0, &EdLevelAttr));
+    eduiMenuAddItem(menu, eduiItemSelCreate(0, &EdLevelAttr, 0, 0, cbEdSplineSmoothKnot, "Smooth Knot"));
+    eduiMenuAddItem(menu, eduiItemSelCreate(0, &EdLevelAttr, 0, 0, cbEdSplineSmoothSpline, "Smooth Spline"));
+    eduiMenuAddItem(menu, eduiItemSelCreate(0, &EdLevelAttr, 0, 0, cbEdSplineReverseSpline, "Reverse Spline"));
+    eduiMenuAddItem(menu, eduiItemSelCreate(0, &EdLevelAttr, 0, 0, cbEdSplineReGenPoints, "Re-Gen Points"));
+    eduiMenuAddItem(menu, eduiItemCheckCreate(0, &EdLevelAttr, auto_generate_points, 0, cbEdSplineAutoGenPoints, "Auto-Gen Points"));
+}
+
+/* Adds a knot after the selected knot (or at the end) of the selected
+ * spline, creating a new spline when none is selected. */
+void *KnotHelper::CreateObject(void *, i32, i32) {
+    SplineObject *spline = NULL;
+    SplineKnot *selected_knot = NULL;
+    SplineKnot *knot = NULL;
+    for (ClassObjectListEntry *entry = theClassEditor.SelectedObjects().First(); entry != NULL; entry = entry->Next()) {
+        if (spline == NULL && entry->item.ed_class == theSplineHelper.object_class) {
+            spline = (SplineObject *)entry->item.object;
+        }
+        if (selected_knot == NULL && entry->item.ed_class == theKnotHelper.object_class) {
+            selected_knot = (SplineKnot *)entry->item.object;
+        }
+        if (selected_knot != NULL && spline != NULL) {
+            break;
+        }
+    }
+    if (spline == NULL) {
+        spline = new SplineObject;
+        if (spline != NULL) {
+            theClassEditor.MakeUniqueName("NewSpline", spline->name, sizeof(spline->name));
+            theSplineHelper.objects.InsertAfter(spline, NULL);
+        }
+    }
+    if (spline != NULL) {
+        knot = new SplineKnot;
+        if (knot != NULL) {
+            knot->spline = spline;
+            spline->knots.InsertAfter(knot, selected_knot);
+            knot->Smooth();
+        }
+    }
+    return knot;
+}
+
+/* Picking a knot selects its spline unless the spline is already selected. */
+void KnotHelper::Process(void *object, EdInputContext &) {
+    SplineKnot *knot = (SplineKnot *)object;
+    for (ClassObjectListEntry *entry = theClassEditor.SelectedObjects().First(); entry != NULL; entry = entry->Next()) {
+        if (entry->item.object == knot->spline) {
+            return;
+        }
+    }
+    ClassObject spline_object;
+    spline_object.Assign(theSplineHelper.object_class, knot->spline);
+    theClassEditor.SelectObject(spline_object, 1);
+}
+
+void BaseEditor::Initialise(variptr_u &, variptr_u &, i32 id) {
+    this->id = id;
+}
+
+void BaseEditor::WriteBeginBlock(NUFILE file, i32 type) {
+    blockStart[blockDepth++] = NuFilePos(file);
+    NuFileWriteInt(file, type);
+    NuFileWriteInt(file, 0);
+    NuFileWriteInt(file, 0);
+    NuFileWriteInt(file, 0);
+}
+
+void BaseEditor::WriteEndBlock(NUFILE file) {
+    blockDepth--;
+    NuFileAlign(file, 15);
+    i32 end = NuFilePos(file);
+    NuFileSeek(file, blockStart[blockDepth] + 4, 0);
+    NuFileWriteInt(file, end - blockStart[blockDepth]);
+    NuFileSeek(file, end, 0);
+}
+
+void BaseEditor::WriteMetaData(NUFILE file, i32 type, i32 version, i32 count) {
+    NuFileWriteInt(file, 1);
+    NuFileWriteInt(file, type);
+    NuFileWriteInt(file, version);
+    NuFileWriteInt(file, count);
+}
+
+/* Data read from a loaded block is copied out when the editor owns its
+ * buffer, otherwise referenced in place. */
+void BaseEditor::ReadBuffer(void **destination, void *source, i32 size) {
+    if (id != 0) {
+        memcpy(*destination, source, size);
+    } else {
+        *destination = source;
+    }
+}
+
+i32 ClassEditor::ReadBlock(DATAPTR *) {
+    return 0;
+}
+
+void ClassEditor::WriteBlock(i32) {
+}
+
+void ClassEditor::ClearLevel(i32 level) {
+    i32 i;
+    for (i = 0; i < theRegistry.class_count; i++) {
+        if (theRegistry.classes[i].object_interface != NULL) {
+            theRegistry.classes[i].object_interface->ClearLevel(level);
+        }
+    }
+}
+
+void ClassEditor::Flush() {
+    i32 i;
+    for (i = 0; i < theRegistry.class_count; i++) {
+        if (theRegistry.classes[i].object_interface != NULL) {
+            theRegistry.classes[i].object_interface->Flush();
+        }
+    }
+}
+
+void ClassEditor::Enter() {
+    i32 i;
+    for (i = 0; i < theRegistry.class_count; i++) {
+        if (theRegistry.classes[i].object_interface != NULL) {
+            theRegistry.classes[i].object_interface->EnterEditor();
+        }
+    }
+}
+
+void ClassEditor::Exit() {
+    i32 i;
+    for (i = 0; i < theRegistry.class_count; i++) {
+        if (theRegistry.classes[i].object_interface != NULL) {
+            theRegistry.classes[i].object_interface->ExitEditor();
+        }
+    }
+}
+
+void ClassEditor::UpdateLists(MemoryBuffer *first, MemoryBuffer *second) {
+    i32 i;
+    for (i = 0; i < theRegistry.class_count; i++) {
+        EdClass *object_class = &theRegistry.classes[i];
+        if (object_class->object_interface != NULL) {
+            object_class->object_interface->UpdateLists(first, second);
+        }
+    }
+}
+
+void ClassEditor::PreLoadInitialisation(MemoryBuffer *first, MemoryBuffer *second) {
+    i32 i;
+    for (i = 0; i < theRegistry.class_count; i++) {
+        EdClass *object_class = &theRegistry.classes[i];
+        if (object_class->object_interface != NULL) {
+            object_class->object_interface->PreLoadInitialisation(first, second);
+        }
+    }
+}
+
+void ClassEditor::PostLoadInitialisation(MemoryBuffer *first, MemoryBuffer *second) {
+    i32 i;
+    for (i = 0; i < theRegistry.class_count; i++) {
+        EdClass *object_class = &theRegistry.classes[i];
+        if (object_class->object_interface != NULL) {
+            object_class->object_interface->PostLoadInitialisation(first, second);
+        }
+    }
+}
+
+void ClassEditor::PreSaveInitialisation() {
+    i32 i;
+    for (i = 0; i < theRegistry.class_count; i++) {
+        EdClass *object_class = &theRegistry.classes[i];
+        if (object_class->object_interface != NULL) {
+            object_class->object_interface->PreSaveInitialisation();
+        }
+    }
+}
+
+void ClassEditor::PostSaveInitialisation() {
+    i32 i;
+    for (i = 0; i < theRegistry.class_count; i++) {
+        EdClass *object_class = &theRegistry.classes[i];
+        if (object_class->object_interface != NULL) {
+            object_class->object_interface->PostSaveInitialisation();
+        }
+    }
+}
+
+void ClassEditor::UpdateSnapRay(VuVec &position) {
+    if (snap_mode == 1) {
+        snap_ray.x = 0.0f;
+        snap_ray.y = -1000.0f;
+        snap_ray.z = 0.0f;
+    }
+    if (snap_mode == 2) {
+        snap_ray.x = position.x;
+        snap_ray.y = position.y;
+        snap_ray.z = position.z;
+        snap_ray.w = position.w;
+    }
+}
+
+extern "C" i32 fun_006b9510(void) {
+    return 0;
+}
+
+void ClassEditor::cbDestroyMenu(eduimenu_s *menu, eduimenu_s *) {
+    eduiMenuDetach(menu);
+    eduiMenuDestroy(menu);
+    if (menu == theClassEditor.menu) {
+        theClassEditor.menu = NULL;
+    }
+}
+
+extern "C" void fun_006b9550(void) {
+}
+
+extern "C" void fun_006b9560(void) {
+}
+
+void ClassEditor::cbEdClassSetSnap(eduimenu_s *menu, eduiitem_s *item, u32) {
+    theClassEditor.snap_mode = item->data;
+    eduiMenuHighlight(menu, item);
+}
+
+void ClassEditor::SetViewMenuHilight(eduimenu_s *menu) {
+    for (eduiitem_s *item = menu->first; item != NULL; item = item->next) {
+        i32 index = item->data;
+        if ((u32)(index - 3) <= 60) {
+            item->highlighted = (theClassEditor.class_filter & 1 << (index - 3)) != 0;
+        }
+    }
+}
+
+void ClassEditor::cbEdClassSetView(eduimenu_s *menu, eduiitem_s *item, u32) {
+    switch (item->data) {
+        case 0:
+            theClassEditor.class_filter = -1;
+            break;
+        case 1:
+            theClassEditor.class_filter = 0;
+            break;
+        case 2:
+            theClassEditor.class_filter = ~theClassEditor.class_filter;
+            break;
+        default: {
+            i32 index = item->data - 3;
+            if (index >= 0) {
+                theClassEditor.class_filter ^= 1 << index;
+            }
+            break;
+        }
+    }
+    SetViewMenuHilight(menu);
+}
+
+EdStringControl::~EdStringControl() {
+}
+
+inline EdRef::EdRef() {
+}
+
+inline i32 EdMember::GetAttributeValue(i32 attribute, i32 requested_type, void *data, i32 data_size) {
+    return reference->GetAttributeData(object, attribute, requested_type, data, data_size);
+}
+
+inline i32 EdMember::SetAttributeValue(i32 attribute, i32 requested_type, void *data, i32 data_size) {
+    return reference->SetAttributeData(object, attribute, requested_type, data, data_size);
+}
+
+inline void EdInputContext::SetInput(i32 input, i32 value, f32 repeat_delay) {
+    Set(input, value, repeat_delay);
+}
+
+void EdClassObjectNameControl::Render() {
+}
+
+EdInputContext::EdInputContext() {
+}
+
+void EdInputContext::Set(i32 input, f32 value, f32 repeat_delay) {
+    if (value != 0.0f) {
+        pressed[input] = held[input] == 0;
+        held[input] = 1;
+        values[input] = value;
+        if (repeat_times[input] >= repeat_window + current_time) {
+            repeat_times[input] = current_time;
+            repeated[input] = 1;
+        } else if (repeat_times[input] == 0.0f) {
+            repeated[input] = 1;
+        }
+        repeat_times[input] += repeat_delay;
+    } else {
+        released[input] = held[input] != 0;
+        held[input] = 0;
+        values[input] = value;
+        repeat_times[input] = 0.0f;
+    }
+}
+
+void EdInputContext::Clear(i32 input) {
+    if (input >= 0 && input <= 39) {
+        cleared[input] = 1;
+        values[input] = 0.0f;
+    }
+}
+
+f32 EdInputContext::Get(i32 input) {
+    if (input >= 0 && input <= 39) {
+        return values[input];
+    }
+    return 0.0f;
+}
+
+f32 EdInputContext::GetPress(i32 input) {
+    if (input >= 0 && input <= 39 && pressed[input] != 0) {
+        return values[input];
+    }
+    return 0.0f;
+}
+
+f32 EdInputContext::GetRelease(i32 input) {
+    if (input >= 0 && input <= 39 && released[input] != 0) {
+        return values[input];
+    }
+    return 0.0f;
+}
+
+f32 EdInputContext::GetHold(i32 input) {
+    if (input >= 0 && input <= 39 && held[input] != 0) {
+        return values[input];
+    }
+    return 0.0f;
+}
+
+f32 EdInputContext::GetRepeat(i32 input) {
+    if (input >= 0 && input <= 39 && repeated[input] != 0) {
+        return values[input];
+    }
+    return 0.0f;
+}
+
+void EdControl::Refresh() {
+}
+
+void EdControl::Process(EdInputContext &) {
+}
+
+void EdControl::Render() {
+}
+
+EdVectorControl::EdVectorControl() {
+}
+
+void EdVectorControl::operator delete(void *memory) {
+    theMemoryManager.FreePool(memory, sizeof(EdVectorControl));
+}
+
+void EdVectorControl::Destroy() {
+    if (components[0] != NULL) {
+        components[0]->data_ptr = NULL;
+    }
+    if (components[1] != NULL) {
+        components[1]->data_ptr = NULL;
+    }
+    if (components[2] != NULL) {
+        components[2]->data_ptr = NULL;
+    }
+}
+
+/* Stores the edited row back into the member; w is always 1. */
+void EdVectorControl::cbChanged(eduimenu_s *, eduiitem_s *item, u32) {
+    EdVectorControl *control = static_cast<EdVectorControl *>(item->data_ptr);
+    VuVec vector;
+    f32 value = 0.0f;
+    control->GetVal(vector);
+    if (item == control->components[0]) {
+        value = NuAToF(reinterpret_cast<edui_prop_s *>(item)->property_text);
+        vector.x = value;
+    }
+    if (item == control->components[1]) {
+        value = NuAToF(reinterpret_cast<edui_prop_s *>(item)->property_text);
+        vector.y = value;
+    }
+    if (item == control->components[2]) {
+        value = NuAToF(reinterpret_cast<edui_prop_s *>(item)->property_text);
+        vector.z = value;
+    }
+    vector.w = 1.0f;
+    control->SetVal(vector);
+    char text[128];
+    NuSPrintf(text, "%.2f", value);
+    eduiItemPropSetText(reinterpret_cast<edui_prop_s *>(item), text);
+}
+
+void EdVectorControl::Refresh() {
+    VuVec vector;
+    GetVal(vector);
+    char value[128];
+    NuSPrintf(value, "%.2f", vector.x);
+    eduiItemPropSetText(reinterpret_cast<edui_prop_s *>(components[0]), value);
+    NuSPrintf(value, "%.2f", vector.y);
+    eduiItemPropSetText(reinterpret_cast<edui_prop_s *>(components[1]), value);
+    NuSPrintf(value, "%.2f", vector.z);
+    eduiItemPropSetText(reinterpret_cast<edui_prop_s *>(components[2]), value);
+}
+
+EdMatrixControl::EdMatrixControl() {
+}
+
+void EdMatrixControl::operator delete(void *memory) {
+    theMemoryManager.FreePool(memory, sizeof(EdMatrixControl));
+}
+
+/* The editor message hooks; the format strings were compiled out, leaving
+ * empty variadic bodies. */
+
+template <class T> static void VuMtxSetIdentity(T &matrix) {
+    VuMtxCopy(matrix, *(const VuMtx *)&ANI3_EVAL_IDENTITY_MATRIX);
+}
+
+void EdMatrixControl::Destroy() {
+    if (components[0] != NULL) {
+        components[0]->data_ptr = NULL;
+    }
+    if (components[1] != NULL) {
+        components[1]->data_ptr = NULL;
+    }
+    if (components[2] != NULL) {
+        components[2]->data_ptr = NULL;
+    }
+    if (components[3] != NULL) {
+        components[3]->data_ptr = NULL;
+    }
+    if (components[4] != NULL) {
+        components[4]->data_ptr = NULL;
+    }
+    if (components[5] != NULL) {
+        components[5]->data_ptr = NULL;
+    }
+    if (components[6] != NULL) {
+        components[6]->data_ptr = NULL;
+    }
+    if (components[7] != NULL) {
+        components[7]->data_ptr = NULL;
+    }
+    if (components[8] != NULL) {
+        components[8]->data_ptr = NULL;
+    }
+}
+
+/* Rotation rows show degrees; scale rows show each axis row's length. */
+void EdMatrixControl::Refresh() {
+    VuMtx matrix;
+    GetVal(matrix);
+    char value[128];
+    if (components[0] != NULL) {
+        NuSPrintf(value, "%.2f", matrix.matrix.m30);
+        eduiItemPropSetText(reinterpret_cast<edui_prop_s *>(components[0]), value);
+    }
+    if (components[1] != NULL) {
+        NuSPrintf(value, "%.2f", matrix.matrix.m31);
+        eduiItemPropSetText(reinterpret_cast<edui_prop_s *>(components[1]), value);
+    }
+    if (components[2] != NULL) {
+        NuSPrintf(value, "%.2f", matrix.matrix.m32);
+        eduiItemPropSetText(reinterpret_cast<edui_prop_s *>(components[2]), value);
+    }
+    if (components[3] != NULL || components[4] != NULL || components[5] != NULL) {
+        NUANG x;
+        NUANG y;
+        NUANG z;
+        NuMtxGetEulerXYZ(&matrix.matrix, &x, &y, &z);
+        if (components[3] != NULL) {
+            NuSPrintf(value, "%.2f", x * (360.0f / 65536.0f));
+            eduiItemPropSetText(reinterpret_cast<edui_prop_s *>(components[3]), value);
+        }
+        if (components[4] != NULL) {
+            NuSPrintf(value, "%.2f", y * (360.0f / 65536.0f));
+            eduiItemPropSetText(reinterpret_cast<edui_prop_s *>(components[4]), value);
+        }
+        if (components[5] != NULL) {
+            NuSPrintf(value, "%.2f", z * (360.0f / 65536.0f));
+            eduiItemPropSetText(reinterpret_cast<edui_prop_s *>(components[5]), value);
+        }
+    }
+    if (components[6] != NULL) {
+        f32 length = VuVecLength(*reinterpret_cast<VuVec *>(&matrix.matrix.m00));
+        NuSPrintf(value, "%.2f", length);
+        eduiItemPropSetText(reinterpret_cast<edui_prop_s *>(components[6]), value);
+    }
+    if (components[7] != NULL) {
+        f32 length = VuVecLength(*reinterpret_cast<VuVec *>(&matrix.matrix.m10));
+        NuSPrintf(value, "%.2f", length);
+        eduiItemPropSetText(reinterpret_cast<edui_prop_s *>(components[7]), value);
+    }
+    if (components[8] != NULL) {
+        f32 length = VuVecLength(*reinterpret_cast<VuVec *>(&matrix.matrix.m20));
+        NuSPrintf(value, "%.2f", length);
+        eduiItemPropSetText(reinterpret_cast<edui_prop_s *>(components[8]), value);
+    }
+}
+
+/* Each group's rows are drawn unselected while its manipulator (mask bit
+ * 8 move, 0x10 rotate, 0x20 scale) is active. */
+void EdMatrixControl::SetMenuItemAttr(i32 mask, eduiitem_s *menu_item, eduiiattr_s *selected, eduiiattr_s *unselected) {
+    if (menu_item == components[0] || menu_item == components[1] || menu_item == components[2]) {
+        if (mask & 8) {
+            memcpy(menu_item->colours, unselected, sizeof(eduiiattr_s));
+        } else {
+            memcpy(menu_item->colours, selected, sizeof(eduiiattr_s));
+        }
+    }
+    if (menu_item == components[3] || menu_item == components[4] || menu_item == components[5]) {
+        if (mask != 0 && (mask & 0x10)) {
+            memcpy(menu_item->colours, unselected, sizeof(eduiiattr_s));
+        } else {
+            memcpy(menu_item->colours, selected, sizeof(eduiiattr_s));
+        }
+    }
+    if (menu_item == components[6] || menu_item == components[7] || menu_item == components[8]) {
+        if (mask != 0 && (mask & 0x20)) {
+            memcpy(menu_item->colours, unselected, sizeof(eduiiattr_s));
+        } else {
+            memcpy(menu_item->colours, selected, sizeof(eduiiattr_s));
+        }
+    }
+}
+
+/* Accepts a typed choice by name or by number; anything else restores the
+ * member's current value. */
+void EdEnumControl::cbChanged(eduimenu_s *, eduiitem_s *item, u32) {
+    EdEnumControl *control = static_cast<EdEnumControl *>(item->data_ptr);
+    edui_prop_s *property = reinterpret_cast<edui_prop_s *>(item);
+    Item *entry;
+    for (entry = control->items; entry->name != NULL; entry++) {
+        if (NuStrICmp(entry->name, property->property_text) == 0) {
+            eduiItemPropSetText(property, entry->name);
+            return;
+        }
+    }
+    i32 value = NuAToI(property->property_text);
+    for (entry = control->items; entry->name != NULL; entry++) {
+        if (entry->value == value) {
+            eduiItemPropSetText(property, entry->name);
+            return;
+        }
+    }
+    control->GetVal(value);
+    char text[128];
+    NuSPrintf(text, "%d", value);
+    eduiItemPropSetText(property, text);
+}
+
+char *EdEnumControl::GetEnumString(i32 value) {
+    for (Item *entry = items; entry->name != NULL; entry++) {
+        if (entry->value == value) {
+            return entry->name;
+        }
+    }
+    return "Unknown";
+}
+
+i32 EdEnumControl::FindItemValue(char *name) {
+    for (Item *entry = items; entry->name != NULL; entry++) {
+        if (NuStrICmp(entry->name, name)) {
+            return entry->value;
+        }
+    }
+    return 0;
+}
+
+void EdEnumControl::Refresh() {
+    i32 value;
+    GetVal(value);
+    eduiItemPropSetText(reinterpret_cast<edui_prop_s *>(item), GetEnumString(value));
+}
+
+void EdBitControl::cbChanged(eduimenu_s *, eduiitem_s *item, u32) {
+    EdBitControl *control = static_cast<EdBitControl *>(item->data_ptr);
+    edui_prop_s *property = reinterpret_cast<edui_prop_s *>(item);
+    Item *entry;
+    for (entry = control->items; entry->name != NULL; entry++) {
+        if (NuStrICmp(entry->name, property->property_text) == 0) {
+            eduiItemPropSetText(property, entry->name);
+            return;
+        }
+    }
+    i32 value = NuAToI(property->property_text);
+    for (entry = control->items; entry->name != NULL; entry++) {
+        if (entry->value == value) {
+            eduiItemPropSetText(property, entry->name);
+            return;
+        }
+    }
+    control->GetVal(value);
+    char text[128];
+    NuSPrintf(text, "%d", value);
+    eduiItemPropSetText(property, text);
+}
+
+void EdBitControl::Refresh() {
+}
+
+EdStringControl::EdStringControl() {
+}
+
+void EdStringControl::operator delete(void *memory) {
+    theMemoryManager.FreePool(memory, sizeof(EdStringControl));
+}
+
+void EdStringControl::GetVal(char *value, i32 capacity) {
+    if (reference->type_id == EdType_String) {
+        reference->GetMemberData(object, EdType_String, value, capacity);
+    }
+}
+
+void EdStringControl::SetVal(char const *value) {
+    if (reference->type_id == EdType_String) {
+        char copy[128];
+        NuStrNCpy(copy, value, reference->size);
+        reference->SetMemberData(object, EdType_String, copy, 0, NULL);
+    }
+}
+
+void EdStringControl::Refresh() {
+    char value[128];
+    GetVal(value, sizeof(value));
+    eduiItemPropSetText(reinterpret_cast<edui_prop_s *>(item), value);
+}
+
+void EdStringControl::cbChanged(eduimenu_s *, eduiitem_s *item, u32) {
+    static_cast<EdStringControl *>(item->data_ptr)->SetVal(reinterpret_cast<edui_prop_s *>(item)->property_text);
 }
 
 void EdInputContext::Update(NUCAMERA *camera, FRAME_PAD *new_pad, f32 elapsed, bool) {
@@ -1725,6 +1893,530 @@ void EdBitControl::cbButton(eduimenu_s *menu, eduiitem_s *item, u32) {
     eduiMenuAttach(menu, choices);
     eduiMenuFitWidth(choices, 5);
     reinterpret_cast<edui_prop_s *>(item)->button_held = 0;
+}
+
+void EdStringControl::cbPress(eduimenu_s *menu, eduiitem_s *item, u32) {
+    eduiAddPropTextPickEnt(menu, item);
+}
+
+EdColourControl::EdColourControl() {
+}
+
+void EdColourControl::operator delete(void *memory) {
+    theMemoryManager.FreePool(memory, sizeof(EdColourControl));
+}
+
+void EdColourControl::cbColourSelected(eduimenu_s *menu, eduiitem_s *item, u32 flags) {
+    NUVEC colour;
+    edui_colour_pick_s *picker = reinterpret_cast<edui_colour_pick_s *>(item);
+    colour.x = picker->red;
+    edui_prop_s *property = reinterpret_cast<edui_prop_s *>(edColourControl->item);
+    colour.y = picker->green;
+    colour.z = picker->blue;
+    edColourControl->SetVal(colour);
+    char value[128];
+    NuSPrintf(value, "%.2f %.2f %.2f", colour.x, colour.y, colour.z);
+    eduiItemPropSetText(reinterpret_cast<edui_prop_s *>(edColourControl->item), value);
+    i32 packed = (i32)(colour.z * 255.0);
+    packed |= 0xffffff00;
+    packed <<= 8;
+    packed |= (i32)(colour.y * 255.0) & 0xff;
+    packed <<= 8;
+    packed |= (i32)(colour.x * 255.0) & 0xff;
+    property->button_colour = packed;
+    cbEdLevelDestroyOnSelect(menu, item, flags);
+}
+
+void EdColourControl::cbButton(eduimenu_s *menu, eduiitem_s *item, u32) {
+    edColourControl = static_cast<EdColourControl *>(item->data_ptr);
+    eduimenu_s *picker_menu =
+        eduiMenuCreate(item->x + menu->width, item->y, 180, 250, reinterpret_cast<VUFNT *>(EdLevelFnt), cbEdLevelDestroy, NULL);
+    if (picker_menu == NULL) {
+        return;
+    }
+    NUVEC colour;
+    edColourControl->GetVal(colour);
+    eduiitem_s *picker = eduiItemColourPickCreate(0, item->colours, cbColourSelected, "Colour");
+    eduiItemColourPickSetRGB(reinterpret_cast<edui_colour_pick_s *>(picker), colour.x, colour.y, colour.z);
+    eduiMenuAddItem(picker_menu, picker);
+    eduiMenuAttach(menu, picker_menu);
+    reinterpret_cast<edui_prop_s *>(item)->button_held = 0;
+}
+
+EdColourControl::~EdColourControl() {
+}
+
+void EdColourControl::Refresh() {
+    edui_prop_s *property = reinterpret_cast<edui_prop_s *>(item);
+    NUVEC colour;
+    GetVal(colour);
+    char value[128];
+    NuSPrintf(value, "%.2f %.2f %.2f", colour.x, colour.y, colour.z);
+    eduiItemPropSetText(reinterpret_cast<edui_prop_s *>(item), value);
+    i32 packed = (i32)(colour.z * 255.0);
+    packed |= 0xffffff00;
+    packed <<= 8;
+    packed |= (i32)(colour.y * 255.0) & 0xff;
+    packed <<= 8;
+    packed |= (i32)(colour.x * 255.0) & 0xff;
+    property->button_colour = packed;
+}
+
+void EdColourControl::cbChanged(eduimenu_s *, eduiitem_s *item, u32) {
+    edui_prop_s *property = reinterpret_cast<edui_prop_s *>(item);
+    EdColourControl *control = static_cast<EdColourControl *>(item->data_ptr);
+    NUVEC colour;
+    control->GetVal(colour);
+    sscanf(property->property_text, "%f %f %f", &colour.x, &colour.y, &colour.z);
+    control->SetVal(colour);
+    char value[128];
+    NuSPrintf(value, "%.2f %.2f %.2f", colour.x, colour.y, colour.z);
+    eduiItemPropSetText(property, value);
+    i32 packed = (i32)(colour.z * 255.0);
+    packed |= 0xffffff00;
+    packed <<= 8;
+    packed |= (i32)(colour.y * 255.0) & 0xff;
+    packed <<= 8;
+    packed |= (i32)(colour.x * 255.0) & 0xff;
+    property->button_colour = packed;
+}
+
+EdSfxNameControl::EdSfxNameControl() {
+}
+
+void EdSfxNameControl::operator delete(void *memory) {
+    theMemoryManager.FreePool(memory, sizeof(EdSfxNameControl));
+}
+
+EdSfxNameControl::~EdSfxNameControl() {
+}
+
+/* The name is only set through the sound effect list. */
+void EdSfxNameControl::cbChanged(eduimenu_s *, eduiitem_s *, u32) {
+}
+
+void EdSfxNameControl::cbSelectSfx(eduimenu_s *menu, eduiitem_s *item, u32) {
+    if (sfxNameControl != NULL) {
+        PlaySfxById(item->data, NULL);
+        char *name = GetSfxName(item->data);
+        if (name == NULL) {
+            name = "None";
+        }
+        eduiItemPropSetText(reinterpret_cast<edui_prop_s *>(sfxNameControl->item), name);
+        sfxNameControl->SetVal(name);
+        eduiMenuDetach(menu);
+        eduiMenuDestroy(menu);
+    }
+}
+
+void CursorTool::Initialise(variptr_u &, variptr_u &, i32) {
+}
+
+void EdDrawBegin(i32 index) {
+    if (EdDrawMtl[0] == NULL) {
+        EdDrawMtl[0] = NuMtlCreate3D(1);
+        EdDrawMtl[0]->attribs.cull_mode = NUMTL_CULL_NONE;
+        EdDrawMtl[0]->attribs.alpha_mode = NUMTL_ALPHA_BLEND;
+        NuMtlUpdate(EdDrawMtl[0]);
+        EdDrawMtl[1] = NuMtlCreate3D(1);
+        EdDrawMtl[1]->attribs.cull_mode = NUMTL_CULL_NONE;
+        EdDrawMtl[1]->attribs.z_mode = NUMTL_ZMODE_OFF;
+        EdDrawMtl[1]->attribs.alpha_mode = NUMTL_ALPHA_BLEND;
+        NuMtlUpdate(EdDrawMtl[1]);
+    }
+    NewMtl = index;
+    NewPrim = EDDRAW_PRIM_PENDING;
+}
+
+void EdDrawEnd(void) {
+    if (NewPrim != EDDRAW_PRIM_NONE) {
+        if (NewPrim == EDDRAW_PRIM_LINES || NewPrim == EDDRAW_PRIM_TRIANGLES) {
+            NuPrim3DEnd();
+        }
+        NewPrim = EDDRAW_PRIM_NONE;
+    }
+}
+
+void EdDrawMtx(NUMTX *matrix) {
+    EdDrawEnd();
+    EdDrawBegin(0);
+    NewMtx = matrix;
+}
+
+void EdDrawLineSegment(NUVEC *a, NUVEC *b, i32 colour) {
+    i32 vertex_colour = colour;
+    if (NewPrim == EDDRAW_PRIM_PENDING) {
+        NuPrim3DBegin(0xe, 5, EdDrawMtl[NewMtl], NewMtx);
+        NewPrim = EDDRAW_PRIM_LINES;
+    }
+    EdDrawSetVertexColour(vertex_colour);
+    EdDrawAddXYZ(a->x, a->y, a->z);
+    EdDrawSetVertexColour(vertex_colour);
+    EdDrawAddXYZ(b->x, b->y, b->z);
+}
+
+void EdDrawLineCross(NUVEC *position, f32 size, i32 colour) {
+    NUVEC4 start;
+    __declspec(align(16)) NUVEC4 end;
+    start.y = end.y = position->y;
+    start.z = end.z = position->z;
+    start.x = position->x - size;
+    end.x = position->x + size;
+    EdDrawLineSegment(&start.xyz, &end.xyz, colour);
+    start.x = end.x = position->x;
+    start.y = position->y - size;
+    end.y = position->y + size;
+    EdDrawLineSegment(&start.xyz, &end.xyz, colour);
+    start.y = end.y = position->y;
+    start.z = position->z - size;
+    end.z = position->z + size;
+    EdDrawLineSegment(&start.xyz, &end.xyz, colour);
+}
+
+void EdDrawLineCircleX(VuVec *centre, f32 radius, i32 colour, i32 segments) {
+    VuVec &origin = *centre;
+    VuVec base;
+    VuVec point;
+    i32 segments_local = segments;
+    VuVec previous;
+    i32 i;
+    base.x = 0.0f;
+    base.y = 0.0f;
+    base.z = radius;
+    point = base + origin;
+    for (i = 1; i <= segments_local; i++) {
+        previous = point;
+        NuVecRotateX(&point.xyz, &base.xyz, i * (0x10000 / segments_local));
+        point = point + origin;
+        EdDrawLineSegment(&previous.xyz, &point.xyz, colour);
+    }
+}
+
+void EdSfxNameControl::cbButton(eduimenu_s *menu, eduiitem_s *item, u32) {
+    sfxNameControl = static_cast<EdSfxNameControl *>(item->data_ptr);
+    eduimenu_s *choices =
+        eduiMenuCreate(item->x + menu->width, item->y, 180, 250, reinterpret_cast<VUFNT *>(EdLevelFnt), cbEdLevelDestroy, NULL);
+    if (choices != NULL) {
+        char value[128];
+        sfxNameControl->GetVal(value, sizeof(value));
+        eduiMenuAddItem(choices, eduiItemSelCreate((u32)-1, item->colours, 0, 0, cbSelectSfx, "None"));
+        for (i32 id = 0;; id++) {
+            char *name = GetSfxName(id);
+            if (name == NULL) {
+                break;
+            }
+            eduiMenuAddItem(choices, eduiItemSelCreate(id, item->colours, 0, 0, cbSelectSfx, name));
+        }
+        choices->flags |= EDUI_MENU_FIXED;
+        eduiMenuAttach(menu, choices);
+        eduiMenuFitWidth(choices, 5);
+        reinterpret_cast<edui_prop_s *>(item)->button_held = 0;
+    }
+}
+
+BaseEditorList::BaseEditorList() {
+}
+
+void LevelEditor::RegisterEditor(BaseEditor &editor) {
+    editors.InsertAfter(&editor, NULL);
+}
+
+void EdDrawLineCircleY(VuVec *centre, f32 radius, i32 colour, i32 segments) {
+    VuVec &origin = *centre;
+    VuVec base;
+    VuVec point;
+    i32 segments_local = segments;
+    VuVec previous;
+    i32 i;
+    base.x = 0.0f;
+    base.y = 0.0f;
+    base.z = radius;
+    point = base + origin;
+    for (i = 1; i <= segments_local; i++) {
+        previous = point;
+        NuVecRotateY(&point.xyz, &base.xyz, i * (0x10000 / segments_local));
+        point = point + origin;
+        EdDrawLineSegment(&previous.xyz, &point.xyz, colour);
+    }
+}
+
+void EdDrawLineCircleZ(VuVec *centre, f32 radius, i32 colour, i32 segments) {
+    i32 colour_local = colour;
+    VuVec &origin = *centre;
+    VuVec base;
+    VuVec point;
+    VuVec previous;
+    i32 i;
+    base.x = 0.0f;
+    base.y = radius;
+    base.z = 0.0f;
+    point = base + origin;
+    for (i = 1; i <= segments; i++) {
+        previous = point;
+        NuVecRotateZ(&point.xyz, &base.xyz, i * (0x10000 / segments));
+        point = point + origin;
+        EdDrawLineSegment(&previous.xyz, &point.xyz, colour_local);
+    }
+}
+
+EdToolList::EdToolList() {
+}
+
+SceneInstanceList::SceneInstanceList() {
+}
+
+EdSubSystemList::EdSubSystemList() {
+}
+
+void ClassEditor::RegisterTool(EdTool &tool) {
+    tools.InsertAfter(&tool, NULL);
+}
+
+/* Picks the handle nearest the cursor ray and returns its index (0 for
+ * none) with the axes it moves along; a drag keeps the pressed handle. */
+i32 EdManipulator::SelectAxis(EdInputContext &input, VuVec &origin, VuVec &first, VuVec &second, VuMtx *matrix) {
+    VuVec points[8];
+    first.SetOrigin();
+    second.SetOrigin();
+    i32 nearest = 0;
+    GetAxisLocators(origin, points, matrix);
+    f32 nearest_distance = 3.402823466e38f;
+    for (i32 index = 1; index < 8; index++) {
+        f32 distance = LineToPointDistance(input.ray_start, input.ray_direction, points[index], NULL);
+        f32 radius;
+        if (index < 4) {
+            radius = ManipulatorHandleRadius * Scale;
+        } else {
+            radius = ManipulatorBoxSize * Scale;
+        }
+        if (distance < radius && distance < nearest_distance) {
+            nearest_distance = distance;
+            nearest = index;
+        }
+    }
+    switch (nearest) {
+        case 1:
+            first.SetUnitX();
+            break;
+        case 2:
+            first.SetUnitY();
+            break;
+        case 3:
+            first.SetUnitZ();
+            break;
+        case 4:
+            first.SetUnitX();
+            second.SetUnitY();
+            break;
+        case 5:
+            first.SetUnitX();
+            second.SetUnitZ();
+            break;
+        case 6:
+        case 7:
+            first.SetUnitY();
+            second.SetUnitZ();
+            break;
+    }
+    if (matrix != NULL) {
+        VuMtxRotateVec(first, first, *matrix);
+        VuMtxRotateVec(second, second, *matrix);
+        VuVecNormalise(first, first);
+        VuVecNormalise(second, second);
+    }
+    if (input.GetPress(3) != 0.0f) {
+        selected_axis = nearest;
+        first_axis = first;
+        second_axis = second;
+        return nearest;
+    }
+    if (input.GetHold(3) != 0.0f) {
+        nearest = selected_axis;
+        first = first_axis;
+        second = second_axis;
+        return nearest;
+    }
+    selected_axis = 0;
+    VuVecSetOrigin(first_axis);
+    VuVecSetOrigin(second_axis);
+    return nearest;
+}
+
+/* The move/scale gizmo: spheres at the axis tips, boxes on the planes and
+ * the centre, and arrows along the axes; grey when nothing editable is
+ * selected. */
+void EdManipulator::DrawAxis(VuVec &origin, VuMtx *matrix) {
+    VuVec points[8];
+    VuMtx box;
+    GetAxisLocators(origin, points, matrix);
+    EdDrawBegin(1);
+    EdDrawLineSphere(&points[1].xyz, ManipulatorHandleRadius * Scale, 1.0f, attribute_selected ? AxisColour[1] : 0xff808080);
+    EdDrawLineSphere(&points[2].xyz, ManipulatorHandleRadius * Scale, 1.0f, attribute_selected ? AxisColour[2] : 0xff808080);
+    EdDrawLineSphere(&points[3].xyz, ManipulatorHandleRadius * Scale, 1.0f, attribute_selected ? AxisColour[3] : 0xff808080);
+    VuMtxSetIdentity(box);
+    VuMtxSetTranslation(box, points[4]);
+    EdDrawLineCube(&box.matrix, ManipulatorBoxSize * Scale, attribute_selected ? AxisColour[4] : 0xff808080);
+    VuMtxSetTranslation(box, points[5]);
+    EdDrawLineCube(&box.matrix, ManipulatorBoxSize * Scale, attribute_selected ? AxisColour[5] : 0xff808080);
+    VuMtxSetTranslation(box, points[6]);
+    EdDrawLineCube(&box.matrix, ManipulatorBoxSize * Scale, attribute_selected ? AxisColour[6] : 0xff808080);
+    VuMtxSetTranslation(box, points[7]);
+    EdDrawLineCube(&box.matrix, ManipulatorBoxSize * Scale, attribute_selected ? AxisColour[7] : 0xff808080);
+    if (NewPrim != EDDRAW_PRIM_NONE) {
+        if (NewPrim == EDDRAW_PRIM_LINES || NewPrim == EDDRAW_PRIM_TRIANGLES) {
+            NuPrim3DEnd();
+        }
+        NewPrim = EDDRAW_PRIM_NONE;
+    }
+    EdDrawBegin(0);
+    f32 size = ManipulatorHandleRadius * Scale;
+    VuVec start;
+    VuVec end;
+    VuVec offset = points[1] - points[7];
+    start = points[1] - offset * size * 0.5f;
+    end = points[1] + offset * size * 0.5f;
+    EdDrawPolyArrow(&start, &end, 8, attribute_selected ? AxisColour[1] : 0xff808080, size * 0.2f, size * 0.2f, 0.5f, 0.0f);
+    offset = points[2] - points[7];
+    start = points[2] - offset * size * 0.5f;
+    end = points[2] + offset * size * 0.5f;
+    EdDrawPolyArrow(&start, &end, 8, attribute_selected ? AxisColour[2] : 0xff808080, size * 0.2f, size * 0.2f, 0.2f, 0.0f);
+    offset = points[3] - points[7];
+    start = points[3] - offset * size * 0.5f;
+    end = points[3] + offset * size * 0.5f;
+    EdDrawPolyArrow(&start, &end, 8, attribute_selected ? AxisColour[3] : 0xff808080, size * 0.2f, size * 0.2f, 0.2f, 0.0f);
+    if (NewPrim != EDDRAW_PRIM_NONE) {
+        if (NewPrim == EDDRAW_PRIM_LINES || NewPrim == EDDRAW_PRIM_TRIANGLES) {
+            NuPrim3DEnd();
+        }
+        NewPrim = EDDRAW_PRIM_NONE;
+    }
+}
+
+/* Picks the rotation circle under the cursor; while dragging, tracks the
+ * angle swept around the picked axis in angle_delta. */
+i32 EdManipulator::SelectRotator(EdInputContext &input, VuVec &center, VuVec &plane) {
+    VuVec hits[2];
+    VuVec normals[3];
+    VuVec chosen;
+    VuVec projection;
+    VuVec screen_point;
+    f32 distance = ManipulatorAxisLength * Scale;
+    f32 nearest_distance = 3.402823466e38f;
+    i32 axis = 0;
+    i32 angle = 0;
+    if (input.GetPress(3) == 0.0f && input.GetHold(3) != 0.0f) {
+        axis = selected_axis;
+        plane = first_axis;
+        if (LineToPlaneIntersecion(input.ray_start, input.ray_direction, plane, &chosen)) {
+            VuVec difference = chosen - center;
+            switch (axis) {
+                case 1:
+                    angle = NuAtan2DA(difference.y, difference.z);
+                    break;
+                case 2:
+                    angle = NuAtan2DA(difference.x, -difference.z);
+                    break;
+                case 3:
+                    angle = NuAtan2DA(difference.x, difference.y);
+                    break;
+            }
+            angle_delta = VuAngleDifference(last_angle, angle);
+            last_angle = angle;
+            return axis;
+        }
+        angle_delta = 0;
+        return axis;
+    }
+    normals[0] = VuVec(1.0f, 0.0f, 0.0f, -center.x);
+    normals[1] = VuVec(0.0f, 1.0f, 0.0f, -center.y);
+    normals[2] = VuVec(0.0f, 0.0f, 1.0f, -center.z);
+    if (LineToSphereIntersection(input.ray_start, input.ray_direction, center, distance + 0.01f, &hits[0], &hits[1])) {
+        SpherePos1 = hits[0];
+        SpherePos2 = hits[1];
+        for (i32 candidate = 0; candidate < 3; candidate++) {
+            for (i32 hit = 0; hit < 2; hit++) {
+                VuVec &point = hits[hit];
+                f32 distance_to_plane = VuVecDot(normals[candidate], point) + normals[candidate].w;
+                projection = point - normals[candidate] * distance_to_plane;
+                NuCameraTransformScreenClip(&projection.xyz, &projection.xyz, 1, NULL);
+                NuCameraTransformScreenClip(&screen_point.xyz, &point.xyz, 1, NULL);
+                distance = VuVecLength(screen_point - projection);
+                if (distance < ManipulatorRotatorPickDistance && distance < nearest_distance) {
+                    nearest_distance = distance;
+                    chosen.x = point.x;
+                    chosen.y = point.y;
+                    chosen.z = point.z;
+                    axis = candidate + 1;
+                }
+            }
+        }
+    }
+    VuVec difference = chosen - center;
+    switch (axis) {
+        case 1:
+            plane = VuVec(1.0f, 0.0f, 0.0f, 1.0f);
+            plane.w = -center.x;
+            angle = NuAtan2DA(difference.y, difference.z);
+            break;
+        case 2:
+            plane = VuVec(0.0f, 1.0f, 0.0f, 1.0f);
+            plane.w = -center.y;
+            angle = NuAtan2DA(difference.x, -difference.z);
+            break;
+        case 3:
+            plane = VuVec(0.0f, 0.0f, 1.0f, 1.0f);
+            plane.w = -center.z;
+            angle = NuAtan2DA(difference.x, difference.y);
+            break;
+    }
+    if (input.GetPress(3) != 0.0f) {
+        selected_axis = axis;
+        first_axis = plane;
+        start_angle = angle;
+        last_angle = angle;
+        angle_delta = 0;
+        return axis;
+    }
+    selected_axis = 0;
+    VuVecSetOrigin(first_axis);
+    VuVecSetOrigin(second_axis);
+    start_angle = 0;
+    last_angle = 0;
+    angle_delta = 0;
+    return axis;
+}
+
+void EdDrawLineArrow(NUMTX *transform, f32 size, i32 colour) {
+    VuVec points[4];
+    VuVec point;
+    i32 i;
+    point.x = 0.0f;
+    point.y = 0.0f;
+    point.z = -size;
+    point.w = 0.0f;
+    points[0] = point;
+    point.x = 0.0f;
+    point.y = 0.0f;
+    point.z = size;
+    point.w = 0.0f;
+    points[1] = point;
+    point.x = size * 0.5f;
+    point.y = 0.0f;
+    point.z = 0.0f;
+    point.w = 0.0f;
+    points[2] = point;
+    point.x = -size * 0.5f;
+    point.y = 0.0f;
+    point.z = 0.0f;
+    point.w = 0.0f;
+    points[3] = point;
+    for (i = 0; i < 4; i++) {
+        VuVecMtxTransform(points[i], points[i], transform);
+    }
+    EdDrawLineSegment(&points[0].xyz, &points[1].xyz, colour);
+    EdDrawLineSegment(&points[1].xyz, &points[2].xyz, colour);
+    EdDrawLineSegment(&points[1].xyz, &points[3].xyz, colour);
+    EdDrawLineSegment(&points[2].xyz, &points[3].xyz, colour);
 }
 
 void EdDrawLineCube(NUMTX *transform, f32 size, i32 colour) {
@@ -2105,847 +2797,6 @@ i32 edGetPadDisabled() {
     return pad_disabled;
 }
 
-void BaseEditor::Initialise(variptr_u &, variptr_u &, i32 id) {
-    this->id = id;
-}
-
-void BaseEditor::WriteBeginBlock(NUFILE file, i32 type) {
-    blockStart[blockDepth++] = NuFilePos(file);
-    NuFileWriteInt(file, type);
-    NuFileWriteInt(file, 0);
-    NuFileWriteInt(file, 0);
-    NuFileWriteInt(file, 0);
-}
-
-void BaseEditor::WriteEndBlock(NUFILE file) {
-    blockDepth--;
-    NuFileAlign(file, 15);
-    i32 end = NuFilePos(file);
-    NuFileSeek(file, blockStart[blockDepth] + 4, 0);
-    NuFileWriteInt(file, end - blockStart[blockDepth]);
-    NuFileSeek(file, end, 0);
-}
-
-void BaseEditor::WriteMetaData(NUFILE file, i32 type, i32 version, i32 count) {
-    NuFileWriteInt(file, 1);
-    NuFileWriteInt(file, type);
-    NuFileWriteInt(file, version);
-    NuFileWriteInt(file, count);
-}
-
-/* Data read from a loaded block is copied out when the editor owns its
- * buffer, otherwise referenced in place. */
-void BaseEditor::ReadBuffer(void **destination, void *source, i32 size) {
-    if (id != 0) {
-        memcpy(*destination, source, size);
-    } else {
-        *destination = source;
-    }
-}
-
-i32 ClassEditor::ReadBlock(DATAPTR *) {
-    return 0;
-}
-
-void ClassEditor::WriteBlock(i32) {
-}
-
-void ClassEditor::ClearLevel(i32 level) {
-    i32 i;
-    for (i = 0; i < theRegistry.class_count; i++) {
-        if (theRegistry.classes[i].object_interface != NULL) {
-            theRegistry.classes[i].object_interface->ClearLevel(level);
-        }
-    }
-}
-
-void ClassEditor::Flush() {
-    i32 i;
-    for (i = 0; i < theRegistry.class_count; i++) {
-        if (theRegistry.classes[i].object_interface != NULL) {
-            theRegistry.classes[i].object_interface->Flush();
-        }
-    }
-}
-
-void ClassEditor::Enter() {
-    i32 i;
-    for (i = 0; i < theRegistry.class_count; i++) {
-        if (theRegistry.classes[i].object_interface != NULL) {
-            theRegistry.classes[i].object_interface->EnterEditor();
-        }
-    }
-}
-
-void ClassEditor::Exit() {
-    i32 i;
-    for (i = 0; i < theRegistry.class_count; i++) {
-        if (theRegistry.classes[i].object_interface != NULL) {
-            theRegistry.classes[i].object_interface->ExitEditor();
-        }
-    }
-}
-
-void ClassEditor::UpdateLists(MemoryBuffer *first, MemoryBuffer *second) {
-    i32 i;
-    for (i = 0; i < theRegistry.class_count; i++) {
-        EdClass *object_class = &theRegistry.classes[i];
-        if (object_class->object_interface != NULL) {
-            object_class->object_interface->UpdateLists(first, second);
-        }
-    }
-}
-
-void ClassEditor::PreLoadInitialisation(MemoryBuffer *first, MemoryBuffer *second) {
-    i32 i;
-    for (i = 0; i < theRegistry.class_count; i++) {
-        EdClass *object_class = &theRegistry.classes[i];
-        if (object_class->object_interface != NULL) {
-            object_class->object_interface->PreLoadInitialisation(first, second);
-        }
-    }
-}
-
-void ClassEditor::PostLoadInitialisation(MemoryBuffer *first, MemoryBuffer *second) {
-    i32 i;
-    for (i = 0; i < theRegistry.class_count; i++) {
-        EdClass *object_class = &theRegistry.classes[i];
-        if (object_class->object_interface != NULL) {
-            object_class->object_interface->PostLoadInitialisation(first, second);
-        }
-    }
-}
-
-void ClassEditor::PreSaveInitialisation() {
-    i32 i;
-    for (i = 0; i < theRegistry.class_count; i++) {
-        EdClass *object_class = &theRegistry.classes[i];
-        if (object_class->object_interface != NULL) {
-            object_class->object_interface->PreSaveInitialisation();
-        }
-    }
-}
-
-void ClassEditor::PostSaveInitialisation() {
-    i32 i;
-    for (i = 0; i < theRegistry.class_count; i++) {
-        EdClass *object_class = &theRegistry.classes[i];
-        if (object_class->object_interface != NULL) {
-            object_class->object_interface->PostSaveInitialisation();
-        }
-    }
-}
-
-void ClassEditor::UpdateSnapRay(VuVec &position) {
-    if (snap_mode == 1) {
-        snap_ray.x = 0.0f;
-        snap_ray.y = -1000.0f;
-        snap_ray.z = 0.0f;
-    }
-    if (snap_mode == 2) {
-        snap_ray.x = position.x;
-        snap_ray.y = position.y;
-        snap_ray.z = position.z;
-        snap_ray.w = position.w;
-    }
-}
-
-extern "C" i32 fun_006b9510(void) {
-    return 0;
-}
-
-void ClassEditor::cbDestroyMenu(eduimenu_s *menu, eduimenu_s *) {
-    eduiMenuDetach(menu);
-    eduiMenuDestroy(menu);
-    if (menu == theClassEditor.menu) {
-        theClassEditor.menu = NULL;
-    }
-}
-
-extern "C" void fun_006b9550(void) {
-}
-
-extern "C" void fun_006b9560(void) {
-}
-
-void ClassEditor::cbEdClassSetSnap(eduimenu_s *menu, eduiitem_s *item, u32) {
-    theClassEditor.snap_mode = item->data;
-    eduiMenuHighlight(menu, item);
-}
-
-void ClassEditor::SetViewMenuHilight(eduimenu_s *menu) {
-    for (eduiitem_s *item = menu->first; item != NULL; item = item->next) {
-        i32 index = item->data;
-        if ((u32)(index - 3) <= 60) {
-            item->highlighted = (theClassEditor.class_filter & 1 << (index - 3)) != 0;
-        }
-    }
-}
-
-void ClassEditor::cbEdClassSetView(eduimenu_s *menu, eduiitem_s *item, u32) {
-    switch (item->data) {
-        case 0:
-            theClassEditor.class_filter = -1;
-            break;
-        case 1:
-            theClassEditor.class_filter = 0;
-            break;
-        case 2:
-            theClassEditor.class_filter = ~theClassEditor.class_filter;
-            break;
-        default: {
-            i32 index = item->data - 3;
-            if (index >= 0) {
-                theClassEditor.class_filter ^= 1 << index;
-            }
-            break;
-        }
-    }
-    SetViewMenuHilight(menu);
-}
-
-EdClassObjectNameControl::~EdClassObjectNameControl() {
-}
-
-void EdClassObjectNameControl::Render() {
-}
-
-EdInputContext::EdInputContext() {
-}
-
-void EdInputContext::Set(i32 input, f32 value, f32 repeat_delay) {
-    if (value != 0.0f) {
-        pressed[input] = held[input] == 0;
-        held[input] = 1;
-        values[input] = value;
-        if (repeat_times[input] >= repeat_window + current_time) {
-            repeat_times[input] = current_time;
-            repeated[input] = 1;
-        } else if (repeat_times[input] == 0.0f) {
-            repeated[input] = 1;
-        }
-        repeat_times[input] += repeat_delay;
-    } else {
-        released[input] = held[input] != 0;
-        held[input] = 0;
-        values[input] = value;
-        repeat_times[input] = 0.0f;
-    }
-}
-
-void EdInputContext::Clear(i32 input) {
-    if (input >= 0 && input <= 39) {
-        cleared[input] = 1;
-        values[input] = 0.0f;
-    }
-}
-
-EdTool *ClassEditor::GetFirstTool() {
-    return tools.First();
-}
-
-f32 EdInputContext::Get(i32 input) {
-    if (input >= 0 && input <= 39) {
-        return values[input];
-    }
-    return 0.0f;
-}
-
-f32 EdInputContext::GetPress(i32 input) {
-    if (input >= 0 && input <= 39 && pressed[input] != 0) {
-        return values[input];
-    }
-    return 0.0f;
-}
-
-f32 EdInputContext::GetRelease(i32 input) {
-    if (input >= 0 && input <= 39 && released[input] != 0) {
-        return values[input];
-    }
-    return 0.0f;
-}
-
-f32 EdInputContext::GetHold(i32 input) {
-    if (input >= 0 && input <= 39 && held[input] != 0) {
-        return values[input];
-    }
-    return 0.0f;
-}
-
-f32 EdInputContext::GetRepeat(i32 input) {
-    if (input >= 0 && input <= 39 && repeated[input] != 0) {
-        return values[input];
-    }
-    return 0.0f;
-}
-
-void EdControl::Refresh() {
-}
-
-void EdControl::Process(EdInputContext &) {
-}
-
-void EdControl::Render() {
-}
-
-EdVectorControl::EdVectorControl() {
-}
-
-/* Picks the handle nearest the cursor ray and returns its index (0 for
- * none) with the axes it moves along; a drag keeps the pressed handle. */
-i32 EdManipulator::SelectAxis(EdInputContext &input, VuVec &origin, VuVec &first, VuVec &second, VuMtx *matrix) {
-    VuVec points[8];
-    first.SetOrigin();
-    second.SetOrigin();
-    i32 nearest = 0;
-    GetAxisLocators(origin, points, matrix);
-    f32 nearest_distance = 3.402823466e38f;
-    for (i32 index = 1; index < 8; index++) {
-        f32 distance = LineToPointDistance(input.ray_start, input.ray_direction, points[index], NULL);
-        f32 radius;
-        if (index < 4) {
-            radius = ManipulatorHandleRadius * Scale;
-        } else {
-            radius = ManipulatorBoxSize * Scale;
-        }
-        if (distance < radius && distance < nearest_distance) {
-            nearest_distance = distance;
-            nearest = index;
-        }
-    }
-    switch (nearest) {
-        case 1:
-            first.SetUnitX();
-            break;
-        case 2:
-            first.SetUnitY();
-            break;
-        case 3:
-            first.SetUnitZ();
-            break;
-        case 4:
-            first.SetUnitX();
-            second.SetUnitY();
-            break;
-        case 5:
-            first.SetUnitX();
-            second.SetUnitZ();
-            break;
-        case 6:
-        case 7:
-            first.SetUnitY();
-            second.SetUnitZ();
-            break;
-    }
-    if (matrix != NULL) {
-        VuMtxRotateVec(first, first, *matrix);
-        VuMtxRotateVec(second, second, *matrix);
-        VuVecNormalise(first, first);
-        VuVecNormalise(second, second);
-    }
-    if (input.GetPress(3) != 0.0f) {
-        selected_axis = nearest;
-        first_axis = first;
-        second_axis = second;
-        return nearest;
-    }
-    if (input.GetHold(3) != 0.0f) {
-        nearest = selected_axis;
-        first = first_axis;
-        second = second_axis;
-        return nearest;
-    }
-    selected_axis = 0;
-    VuVecSetOrigin(first_axis);
-    VuVecSetOrigin(second_axis);
-    return nearest;
-}
-
-/* The move/scale gizmo: spheres at the axis tips, boxes on the planes and
- * the centre, and arrows along the axes; grey when nothing editable is
- * selected. */
-void EdManipulator::DrawAxis(VuVec &origin, VuMtx *matrix) {
-    VuVec points[8];
-    VuMtx box;
-    GetAxisLocators(origin, points, matrix);
-    EdDrawBegin(1);
-    EdDrawLineSphere(&points[1].xyz, ManipulatorHandleRadius * Scale, 1.0f, attribute_selected ? AxisColour[1] : 0xff808080);
-    EdDrawLineSphere(&points[2].xyz, ManipulatorHandleRadius * Scale, 1.0f, attribute_selected ? AxisColour[2] : 0xff808080);
-    EdDrawLineSphere(&points[3].xyz, ManipulatorHandleRadius * Scale, 1.0f, attribute_selected ? AxisColour[3] : 0xff808080);
-    VuMtxSetIdentity(box);
-    VuMtxSetTranslation(box, points[4]);
-    EdDrawLineCube(&box.matrix, ManipulatorBoxSize * Scale, attribute_selected ? AxisColour[4] : 0xff808080);
-    VuMtxSetTranslation(box, points[5]);
-    EdDrawLineCube(&box.matrix, ManipulatorBoxSize * Scale, attribute_selected ? AxisColour[5] : 0xff808080);
-    VuMtxSetTranslation(box, points[6]);
-    EdDrawLineCube(&box.matrix, ManipulatorBoxSize * Scale, attribute_selected ? AxisColour[6] : 0xff808080);
-    VuMtxSetTranslation(box, points[7]);
-    EdDrawLineCube(&box.matrix, ManipulatorBoxSize * Scale, attribute_selected ? AxisColour[7] : 0xff808080);
-    if (NewPrim != EDDRAW_PRIM_NONE) {
-        if (NewPrim == EDDRAW_PRIM_LINES || NewPrim == EDDRAW_PRIM_TRIANGLES) {
-            NuPrim3DEnd();
-        }
-        NewPrim = EDDRAW_PRIM_NONE;
-    }
-    EdDrawBegin(0);
-    f32 size = ManipulatorHandleRadius * Scale;
-    VuVec start;
-    VuVec end;
-    VuVec offset = points[1] - points[7];
-    start = points[1] - offset * size * 0.5f;
-    end = points[1] + offset * size * 0.5f;
-    EdDrawPolyArrow(&start, &end, 8, attribute_selected ? AxisColour[1] : 0xff808080, size * 0.2f, size * 0.2f, 0.5f, 0.0f);
-    offset = points[2] - points[7];
-    start = points[2] - offset * size * 0.5f;
-    end = points[2] + offset * size * 0.5f;
-    EdDrawPolyArrow(&start, &end, 8, attribute_selected ? AxisColour[2] : 0xff808080, size * 0.2f, size * 0.2f, 0.2f, 0.0f);
-    offset = points[3] - points[7];
-    start = points[3] - offset * size * 0.5f;
-    end = points[3] + offset * size * 0.5f;
-    EdDrawPolyArrow(&start, &end, 8, attribute_selected ? AxisColour[3] : 0xff808080, size * 0.2f, size * 0.2f, 0.2f, 0.0f);
-    if (NewPrim != EDDRAW_PRIM_NONE) {
-        if (NewPrim == EDDRAW_PRIM_LINES || NewPrim == EDDRAW_PRIM_TRIANGLES) {
-            NuPrim3DEnd();
-        }
-        NewPrim = EDDRAW_PRIM_NONE;
-    }
-}
-
-/* Picks the rotation circle under the cursor; while dragging, tracks the
- * angle swept around the picked axis in angle_delta. */
-i32 EdManipulator::SelectRotator(EdInputContext &input, VuVec &center, VuVec &plane) {
-    VuVec hits[2];
-    VuVec normals[3];
-    VuVec chosen;
-    VuVec projection;
-    VuVec screen_point;
-    f32 distance = ManipulatorAxisLength * Scale;
-    f32 nearest_distance = 3.402823466e38f;
-    i32 axis = 0;
-    i32 angle = 0;
-    if (input.GetPress(3) == 0.0f && input.GetHold(3) != 0.0f) {
-        axis = selected_axis;
-        plane = first_axis;
-        if (LineToPlaneIntersecion(input.ray_start, input.ray_direction, plane, &chosen)) {
-            VuVec difference = chosen - center;
-            switch (axis) {
-                case 1:
-                    angle = NuAtan2DA(difference.y, difference.z);
-                    break;
-                case 2:
-                    angle = NuAtan2DA(difference.x, -difference.z);
-                    break;
-                case 3:
-                    angle = NuAtan2DA(difference.x, difference.y);
-                    break;
-            }
-            angle_delta = VuAngleDifference(last_angle, angle);
-            last_angle = angle;
-            return axis;
-        }
-        angle_delta = 0;
-        return axis;
-    }
-    normals[0] = VuVec(1.0f, 0.0f, 0.0f, -center.x);
-    normals[1] = VuVec(0.0f, 1.0f, 0.0f, -center.y);
-    normals[2] = VuVec(0.0f, 0.0f, 1.0f, -center.z);
-    if (LineToSphereIntersection(input.ray_start, input.ray_direction, center, distance + 0.01f, &hits[0], &hits[1])) {
-        SpherePos1 = hits[0];
-        SpherePos2 = hits[1];
-        for (i32 candidate = 0; candidate < 3; candidate++) {
-            for (i32 hit = 0; hit < 2; hit++) {
-                VuVec &point = hits[hit];
-                f32 distance_to_plane = VuVecDot(normals[candidate], point) + normals[candidate].w;
-                projection = point - normals[candidate] * distance_to_plane;
-                NuCameraTransformScreenClip(&projection.xyz, &projection.xyz, 1, NULL);
-                NuCameraTransformScreenClip(&screen_point.xyz, &point.xyz, 1, NULL);
-                distance = VuVecLength(screen_point - projection);
-                if (distance < ManipulatorRotatorPickDistance && distance < nearest_distance) {
-                    nearest_distance = distance;
-                    chosen.x = point.x;
-                    chosen.y = point.y;
-                    chosen.z = point.z;
-                    axis = candidate + 1;
-                }
-            }
-        }
-    }
-    VuVec difference = chosen - center;
-    switch (axis) {
-        case 1:
-            plane = VuVec(1.0f, 0.0f, 0.0f, 1.0f);
-            plane.w = -center.x;
-            angle = NuAtan2DA(difference.y, difference.z);
-            break;
-        case 2:
-            plane = VuVec(0.0f, 1.0f, 0.0f, 1.0f);
-            plane.w = -center.y;
-            angle = NuAtan2DA(difference.x, -difference.z);
-            break;
-        case 3:
-            plane = VuVec(0.0f, 0.0f, 1.0f, 1.0f);
-            plane.w = -center.z;
-            angle = NuAtan2DA(difference.x, difference.y);
-            break;
-    }
-    if (input.GetPress(3) != 0.0f) {
-        selected_axis = axis;
-        first_axis = plane;
-        start_angle = angle;
-        last_angle = angle;
-        angle_delta = 0;
-        return axis;
-    }
-    selected_axis = 0;
-    VuVecSetOrigin(first_axis);
-    VuVecSetOrigin(second_axis);
-    start_angle = 0;
-    last_angle = 0;
-    angle_delta = 0;
-    return axis;
-}
-
-void LevelEditor::SetPadText(i32 buttons, char *text) {
-    i32 i;
-    for (i = 0; i < 32; i++) {
-        if (buttons & (1 << i)) {
-            button_text[i] = text;
-        }
-    }
-}
-
-/* Several scenes load between these two calls: the class editor's load
- * initialisation runs once around the whole batch. */
-void LevelEditor::BeginMultiLoad(variptr_u *buffer, variptr_u *buffer_end) {
-    MemoryBuffer source;
-    MemoryBuffer scratch;
-    source.Set(buffer, buffer_end);
-    if (editor_buffer_from_front == 0) {
-        editor_buffer_end = *buffer_end;
-        editor_buffer_begin.addr = buffer_end->addr - 0x20000;
-    }
-    editor_buffer_cursor = editor_buffer_begin;
-    scratch.Set(&editor_buffer_cursor, &editor_buffer_end);
-    SetMultiLoadActive(true);
-    theClassEditor.PreLoadInitialisation(&source, &scratch);
-}
-
-void LevelEditor::EndMultiLoad(variptr_u *buffer, variptr_u *buffer_end) {
-    MemoryBuffer source;
-    MemoryBuffer scratch;
-    source.Set(buffer, buffer_end);
-    if (editor_buffer_from_front == 0) {
-        editor_buffer_end = *buffer_end;
-        editor_buffer_begin.addr = buffer_end->addr - 0x20000;
-    }
-    editor_buffer_cursor = editor_buffer_begin;
-    scratch.Set(&editor_buffer_cursor, &editor_buffer_end);
-    theClassEditor.PostLoadInitialisation(&source, &scratch);
-    SetMultiLoadActive(false);
-    current_led_file = -1;
-}
-
-/* The per-scene state load is not supported here. */
-i32 LoadState(i32, variptr_u *, variptr_u *, variptr_u *, variptr_u *, variptr_u *, variptr_u *) {
-    return 0;
-}
-
-void LevelEditor::SetSaveFilename(char *name) {
-    if (name != NULL) {
-        NuStrCpy(save_filename, name);
-        NuStrCpy(editor_filename, save_filename);
-        char *extension = NuStrRChr(editor_filename, '.');
-        if (extension != NULL) {
-            *extension = 0;
-        }
-        NuStrCat(editor_filename, EdLevelFileExtension);
-    } else {
-        save_filename[0] = 0;
-        editor_filename[0] = 0;
-    }
-}
-
-void LevelEditor::Reset() {
-    reset_pending = 0;
-}
-
-/* Registers a loaded scene by name (reusing its slot when the name is
- * known) and returns its index; 0 once all ten slots are taken. */
-i32 LevelEditor::AddScene(char *name, NUGSCN *scene, i32 active) {
-    i32 result = 0;
-    for (i32 index = 0; index < reset_pending; index++) {
-        if (NuStrICmp(scenes[index].name, name) == 0) {
-            scenes[index].scene = scene;
-            scenes[index].active = active;
-            return index;
-        }
-    }
-    if (reset_pending < 10) {
-        result = reset_pending++;
-        NuStrNCpy(scenes[result].name, name, sizeof(scenes[result].name));
-        scenes[result].scene = scene;
-        scenes[result].active = active;
-    }
-    return result;
-}
-
-i32 LevelEditor::FindSceneId(char *name) {
-    for (i32 i = 0; i < 10; i++) {
-        if (NuStrICmp(scenes[i].name, name) == 0) {
-            return i;
-        }
-    }
-    return -1;
-}
-
-NUGSCN *LevelEditor::FindScene(char *name) {
-    for (i32 i = 0; i < reset_pending; i++) {
-        if (NuStrICmp(name, scenes[i].name) == 0) {
-            return scenes[i].scene;
-        }
-    }
-    return NULL;
-}
-
-NUGSCN *LevelEditor::GetScene(i32 index) {
-    if ((u32)index <= 9) {
-        return scenes[index].scene;
-    }
-    return NULL;
-}
-
-LevelEditorScene *LevelEditor::GetEdScene(i32 index) {
-    if (index >= 0 && index < 10) {
-        return &scenes[index];
-    }
-    return NULL;
-}
-
-i32 LevelEditor::IsSceneActive(NUGSCN *scene) {
-    for (i32 i = 0; i < reset_pending; i++) {
-        if (scene == scenes[i].scene) {
-            return scenes[i].active;
-        }
-    }
-    return 0;
-}
-
-/* Scene -1 (no scene) is always editable; an inactive scene is too. */
-i32 LevelEditor::IsEditable(i32 index) {
-    if (index == -1) {
-        return 1;
-    }
-    if ((u32)index <= 9 && (scenes[index].editable || !scenes[index].active)) {
-        return 1;
-    }
-    return 0;
-}
-
-/* Menu close callback for the level editor's menus: tears the menu down,
- * re-enables the camera and falls back to the pinned menu. */
-void cbEdLevelDestroy(eduimenu_s *menu, eduimenu_s *) {
-    if (menu->flags & EDUI_MENU_PINNED) {
-        return;
-    }
-    eduiMenuDetach(menu);
-    eduiMenuDestroy(menu);
-    eduiSetCameraEnabled(1);
-    if (menu == edLevelActiveMenu) {
-        edLevelActiveMenu = NULL;
-    }
-    if (menu == edLevelPinnedMenu) {
-        edLevelPinnedMenu = NULL;
-    } else if (edLevelPinnedMenu != NULL && edLevelActiveMenu == NULL) {
-        edLevelActiveMenu = edLevelPinnedMenu;
-    }
-}
-
-/* Item callback that closes the menu it belongs to. */
-void cbEdLevelDestroyOnSelect(eduimenu_s *menu, eduiitem_s *, u32) {
-    eduiMenuDetach(menu);
-    eduiMenuDestroy(menu);
-    if (menu == edLevelActiveMenu) {
-        edLevelActiveMenu = NULL;
-    }
-    if (menu == edLevelPinnedMenu) {
-        edLevelPinnedMenu = NULL;
-    }
-}
-
-void cbEdLevelSetSliderFloat(eduimenu_s *, eduiitem_s *item, u32) {
-    *static_cast<f32 *>(item->data_ptr) = reinterpret_cast<edui_slider_s *>(item)->value;
-}
-
-void cbEdLevelSetSliderInt(eduimenu_s *, eduiitem_s *item, u32) {
-    *static_cast<i32 *>(item->data_ptr) = static_cast<i32>(reinterpret_cast<edui_slider_s *>(item)->value);
-}
-
-void cbEdLevelSetText(eduimenu_s *, eduiitem_s *item, u32) {
-    strcpy(static_cast<char *>(item->data_ptr), reinterpret_cast<edui_textpicker_s *>(item)->value);
-}
-
-void cbEdLevelToggleInt(eduimenu_s *, eduiitem_s *item, u32) {
-    i32 *value = static_cast<i32 *>(item->data_ptr);
-    *value ^= 1;
-    item->highlighted = *value;
-}
-
-void cbEdLevelEditorSelect(eduimenu_s *, eduiitem_s *item, u32) {
-    theLevelEditor.SetActiveEditor(static_cast<BaseEditor *>(item->data_ptr));
-    edLevelDestroyActiveMenu = 1;
-}
-
-extern "C" void edLevelCloseActiveMenu(void) {
-    eduiSetCameraEnabled(1);
-    if (theLevelEditor.IsMenuActive()) {
-        if (edLevelActiveMenu->parent != NULL) {
-            edLevelActiveMenu->parent->child = NULL;
-        }
-        if (edLevelActiveMenu->child != NULL) {
-            edLevelActiveMenu->child->parent = NULL;
-        }
-    }
-    edLevelDestroyActiveMenu = 1;
-}
-
-void LevelEditor::SetNextMenu(eduimenu_s *menu) {
-    edLevelNextMenu = menu;
-}
-
-/* Copies the text into the editor's text pool and returns the copy. */
-char *LevelEditor::StoreText(char *text) {
-    i32 length = NuStrLen(text) + 1;
-    char *copy = &text_buffer[text_length];
-    NuStrCpy(copy, text);
-    text_length += length;
-    return copy;
-}
-
-void LevelEditor::AddInfoText(char *text) {
-    for (i32 i = 0; i < 32; i++) {
-        if (info_text[i] == NULL) {
-            i32 size = NuStrLen(text) + 1;
-            char *line = text_buffer + text_length;
-            NuStrCpy(line, text);
-            text_length += size;
-            info_text[i] = line;
-            return;
-        }
-    }
-}
-
-/* Draws the non-NULL lines in a box; a x of -1 right-aligns it and a y
- * of -1 puts it at the top. */
-void LevelEditor::DrawInfoText(char **lines, i32 count, i32 x, i32 y, i32 available_width, i32, i32 text_colour, i32 background) {
-    i32 height = 0;
-    i32 width = 0;
-    i32 line_height;
-    i32 text_offset;
-    i32 i;
-
-    NuQFntPushPrintMode(NUQFNT_MODE_2D);
-    NuQFntPushCoordinateSystem(NUQFNT_CS_SIXTEENTHS);
-    NuQFntSet(system_qfont);
-    line_height = static_cast<i32>(NuQFntHeight(system_qfont) * 0.15625);
-    text_offset = static_cast<i32>(NuQFntHeight(system_qfont) * 0.125 + NuQFntBaseline(system_qfont));
-    for (i = 0; i < count; i++) {
-        if (lines[i] != NULL) {
-            i32 line_width = static_cast<i32>(NuQFntPrintLenU(system_qfont, lines[i])) >> 4;
-            if (line_width > width) {
-                width = line_width;
-            }
-            height += line_height;
-        }
-    }
-    NuQFntPopCoordinateSystem();
-    NuQFntPopPrintMode();
-    if (height > 0) {
-        if (x <= -1) {
-            x = available_width - width - 5;
-        }
-        if (y <= -1) {
-            y = 5;
-        }
-        NuRndrRect2di(x << 4, y << 3, width << 4, height << 3, background, edLevel2dMtl);
-        NuQFntPushPrintMode(NUQFNT_MODE_2D);
-        NuQFntPushCoordinateSystem(NUQFNT_CS_SIXTEENTHS);
-        NuQFntSet(system_qfont);
-        NuQFntSetColour(system_qfont, text_colour);
-        for (i = 0; i < count; i++) {
-            if (lines[i] != NULL) {
-                NuQFntPrintEx(system_qfont, x << 4, text_offset + y * 8, 0x10, lines[i]);
-                y += line_height;
-            }
-        }
-        NuQFntPopCoordinateSystem();
-        NuQFntPopPrintMode();
-    }
-}
-
-/* Editor overlay: the current LED scene name, the camera target cross, the
- * active editor, the info box at the cursor, the menus and the cursor. */
-void LevelEditor::Display(ThingRenderData *) {
-    f32 cursor_x = 0.1f;
-    f32 cursor_y = 0.9f;
-
-    if (editors_entered) {
-        if (theLevelEditor.GetCurrentLedFile() != 0xff) {
-            LevelEditorScene *scene;
-            i32 id = theLevelEditor.GetCurrentLedFile();
-            if (id >= 0 && id < 10) {
-                scene = &theLevelEditor.scenes[id];
-            } else {
-                scene = NULL;
-            }
-            if (scene != NULL) {
-                char *name = scene->name;
-                DrawInfoText(&name, 1, static_cast<i32>(640.0f * cursor_x), static_cast<i32>(448.0f * cursor_y), info_width, info_height,
-                             info_colour, info_background);
-            }
-        }
-        if (edmainGetCursorEnabled()) {
-            eduiFlushInteracts();
-        }
-        if (GetCameraEnabled()) {
-            NUCAMERA *camera = edmainGetCamera();
-            f32 distance = edcamGetDist();
-            if (global_camera.far_clip < distance + distance) {
-                camera->far_clip = distance + distance;
-            }
-            edcamSet();
-            EdDrawBegin(0);
-            EdDrawLineCross(reinterpret_cast<NUVEC *>(camera_position), 1.0f, 0xff000000);
-            if (NewPrim != EDDRAW_PRIM_NONE) {
-                if (NewPrim == EDDRAW_PRIM_LINES || NewPrim == EDDRAW_PRIM_TRIANGLES) {
-                    NuPrim3DEnd();
-                }
-                NewPrim = EDDRAW_PRIM_NONE;
-            }
-        }
-        if (active_editor != NULL) {
-            active_editor->Render();
-        }
-        NuRndrLine3dDbgFlush();
-        eduiGetCursorCoords(&cursor_x, &cursor_y);
-        DrawInfoText(info_text, 32, static_cast<i32>((1.0f + cursor_x) * 640.0), static_cast<i32>((cursor_y + 1.0f) * 448.0), info_width,
-                     info_height, info_colour, info_background);
-        if (theLevelEditor.IsMenuActive()) {
-            NuFntSet(EdLevelFnt);
-            NuFntScale(EdLevelFntScale, EdLevelFntScale);
-            eduiMenuRender(edLevelActiveMenu);
-        }
-        if (edLevelPinnedMenu != NULL) {
-            NuFntSet(EdLevelFnt);
-            NuFntScale(EdLevelFntScale, EdLevelFntScale);
-            eduiMenuRender(edLevelPinnedMenu);
-        }
-        eduiSetCursorColour(cursor_colour);
-        if (edmainGetCursorEnabled()) {
-            eduiRenderCursor();
-        }
-    }
-}
-
 /* Loads a .led image already in memory (file_begin..file_end). */
 i32 LevelEditor::LoadState(variptr_u *buffer, variptr_u *buffer_end, variptr_u *scratch_begin, variptr_u *scratch_end,
                            variptr_u *file_begin, variptr_u *file_end) {
@@ -2973,237 +2824,6 @@ i32 LevelEditor::LoadState(variptr_u *buffer, variptr_u *buffer_end, variptr_u *
     }
     SetLoading(0);
     return result;
-}
-
-EdManipulator::EdManipulator() {
-}
-
-/* Handle positions: 0 origin, 1-3 axis tips, 4-6 plane boxes, 7 centre. */
-void EdManipulator::GetAxisLocators(VuVec &origin, VuVec *points, VuMtx *matrix) {
-    f32 length = ManipulatorAxisLength * Scale;
-    points[0] = points[7] = points[1] = points[2] = points[3] = VuVec(0.0f, 0.0f, 0.0f, 1.0f);
-    points[1].x += length;
-    points[2].y += length;
-    points[3].z += length;
-    points[4] = (points[1] + points[2]) * 0.5f;
-    points[5] = (points[1] + points[3]) * 0.5f;
-    points[6] = (points[2] + points[3]) * 0.5f;
-    if (matrix != NULL) {
-        for (i32 index = 0; index < 8; index++) {
-            VuMtxRotateVec(points[index], points[index], *matrix);
-        }
-    }
-    for (i32 index = 0; index < 8; index++) {
-        points[index] += origin;
-    }
-}
-
-/* The rotate gizmo: one circle per axis and the swept sector of a drag. */
-void EdManipulator::DrawRotator(VuVec &origin) {
-    f32 radius = ManipulatorAxisLength * Scale;
-    EdDrawBegin(1);
-    EdDrawLineCircleX(&origin, radius, attribute_selected ? AxisColour[1] : 0xff808080, 32);
-    EdDrawLineCircleY(&origin, radius, attribute_selected ? AxisColour[2] : 0xff808080, 32);
-    EdDrawLineCircleZ(&origin, radius, attribute_selected ? AxisColour[3] : 0xff808080, 32);
-    if (NewPrim != EDDRAW_PRIM_NONE) {
-        if (NewPrim == EDDRAW_PRIM_LINES || NewPrim == EDDRAW_PRIM_TRIANGLES) {
-            NuPrim3DEnd();
-        }
-        NewPrim = EDDRAW_PRIM_NONE;
-    }
-    if (start_angle != last_angle && selected_axis != 0) {
-        EdDrawBegin(1);
-        EdDrawPolySector(&origin.xyz, radius, selected_axis - 1, start_angle, last_angle, 0x80808080, 32);
-        if (NewPrim != EDDRAW_PRIM_NONE) {
-            if (NewPrim == EDDRAW_PRIM_LINES || NewPrim == EDDRAW_PRIM_TRIANGLES) {
-                NuPrim3DEnd();
-            }
-            NewPrim = EDDRAW_PRIM_NONE;
-        }
-    }
-}
-
-EdManMove::EdManMove() {
-    selected_attribute = 8;
-}
-
-EdManRotate::EdManRotate() {
-    selected_attribute = 0x10;
-}
-
-EdManScale::EdManScale() {
-    selected_attribute = 0x20;
-}
-
-EdString::~EdString() {
-    if (data != NULL) {
-        theMemoryManager.FreePool(data, data[0]);
-    }
-}
-
-void EdString::Set(const char *value) {
-    if (value != NULL) {
-        i32 size = NuStrLen(value) + 2;
-        if (data != NULL && size > data[0]) {
-            theMemoryManager.FreePool(data, data[0]);
-            data = NULL;
-        }
-        if (data == NULL) {
-            data = static_cast<char *>(theMemoryManager.AllocPool(size, 1));
-            data[0] = static_cast<char>(RoundedCapacity(size));
-        }
-        NuStrNCpy(data + 1, value, 250);
-    } else if (data != NULL) {
-        theMemoryManager.FreePool(data, data[0]);
-        data = NULL;
-    }
-}
-
-const VuVec *Placeable::GetInitialPosition() const {
-    const VuMtx *matrix = GetInitialTransform();
-    return matrix ? reinterpret_cast<const VuVec *>(&matrix->matrix.m30) : NULL;
-}
-
-/* Only a scratch copy is translated; the object is left unchanged. */
-void Placeable::SetInitialPosition(const VuVec *position) {
-    NUMTX matrix;
-    const VuMtx *initial = GetInitialTransform();
-    if (initial) {
-        matrix = initial->matrix;
-        NuMtxTranslate(&matrix, const_cast<NUVEC *>(&position->xyz));
-    } else {
-        NuMtxSetTranslation(&matrix, const_cast<NUVEC *>(&position->xyz));
-    }
-}
-
-const VuVec *Placeable::GetCurrentPosition() const {
-    const VuMtx *matrix = GetCurrentTransform();
-    return matrix ? reinterpret_cast<const VuVec *>(&matrix->matrix.m30) : NULL;
-}
-
-void Placeable::SetCurrentPosition(const VuVec *position) {
-    NUMTX matrix;
-    const VuMtx *current = GetCurrentTransform();
-    if (current) {
-        matrix = current->matrix;
-        NuMtxTranslate(&matrix, const_cast<NUVEC *>(&position->xyz));
-    } else {
-        NuMtxSetTranslation(&matrix, const_cast<NUVEC *>(&position->xyz));
-    }
-}
-
-Placeable *PlaceableInterface::Find(char *name) {
-    for (Placeable *object = static_cast<Placeable *>(GetNextObject(NULL)); object != NULL;
-         object = static_cast<Placeable *>(GetNextObject(object))) {
-        if (NuStrICmp(name, (char *)object->GetName()) == 0) {
-            return object;
-        }
-    }
-    return NULL;
-}
-
-/* Collects up to capacity objects whose name contains the given text. */
-i32 PlaceableInterface::Find(char *name, Placeable **objects, i32 capacity) {
-    Placeable *object = static_cast<Placeable *>(GetNextObject(NULL));
-    i32 count = 0;
-    while (object != NULL && count < capacity) {
-        if (NuStrIStr((char *)object->GetName(), name) != NULL) {
-            objects[count++] = object;
-        }
-        object = static_cast<Placeable *>(GetNextObject(object));
-    }
-    return count;
-}
-
-i32 PlaceableInterface::DebugOutputObjects() {
-    void *object = GetNextObject(NULL);
-    i32 count = 0;
-    while (object != NULL) {
-        count++;
-        object = GetNextObject(object);
-    }
-    return count;
-}
-
-PlaceableHelper::PlaceableHelper() {
-    object_type_count = 0;
-}
-
-void PlaceableHelper::RegisterObjectType(char *name, PlaceableInterface *object_interface) {
-    ObjectType *type = &object_types[object_type_count++];
-    type->name = name;
-    type->object_interface = object_interface;
-    object_interface->scene_id = object_type_count;
-}
-
-Placeable *PlaceableHelper::FindObject(char *name) {
-    for (i32 index = 0; index < object_type_count; index++) {
-        PlaceableInterface *object_interface = object_types[index].object_interface;
-        for (Placeable *object = static_cast<Placeable *>(object_interface->GetNextObject(NULL)); object != NULL;
-             object = static_cast<Placeable *>(object_interface->GetNextObject(object))) {
-            if (NuStrICmp((char *)object->GetName(), name) == 0) {
-                return object;
-            }
-        }
-    }
-    return NULL;
-}
-
-void *PlaceableHelper::GetNextObject(void *object) {
-    void *next = NULL;
-    if (object == NULL) {
-        iteration_object_type = 0;
-    }
-    if (iteration_object_type < object_type_count) {
-        while (next == NULL && iteration_object_type < object_type_count) {
-            next = object_types[iteration_object_type].object_interface->GetNextObject(object);
-            if (next == NULL) {
-                iteration_object_type++;
-                object = NULL;
-            }
-        }
-    }
-    return next;
-}
-
-void *PlaceableHelper::GetNextObject(void *object, i32 (*filter)(void *)) {
-    for (object = GetNextObject(object); object != NULL; object = GetNextObject(object)) {
-        if (filter(object) != 0) {
-            break;
-        }
-    }
-    return object;
-}
-
-Placeable *PlaceableHelper::Find(char *name) {
-    for (i32 index = 0; index < object_type_count; index++) {
-        Placeable *object = object_types[index].object_interface->Find(name);
-        if (object != NULL) {
-            return object;
-        }
-    }
-    return NULL;
-}
-
-i32 PlaceableHelper::Find(char *name, Placeable **objects, i32 capacity) {
-    i32 count = 0;
-    for (i32 index = 0; index < object_type_count; index++) {
-        PlaceableInterface *object_interface = object_types[index].object_interface;
-        count += object_interface->Find(name, objects + count, capacity - count);
-    }
-    return count;
-}
-
-/* True for an object of one of the registered placeable classes. */
-i32 PlaceableHelper::IsEditorObject(ClassObject &object) {
-    if (object.object != NULL) {
-        for (i32 index = 0; index < object_type_count; index++) {
-            if (object_types[index].object_interface->object_class == object.ed_class) {
-                return 1;
-            }
-        }
-    }
-    return 0;
 }
 
 PlaceableNameControl::PlaceableNameControl() : reserved_10(0) {
@@ -3452,14 +3072,6 @@ bool PropertyTool::HasActiveMenu() {
 }
 
 ClassObjectList::ClassObjectList() {
-}
-
-void LevelEditor::ClearLevel(i32 index) {
-    scenes[index].active = 0;
-    scenes[index].scene = NULL;
-    for (BaseEditor *editor = editors.first; editor != NULL; editor = editor->next) {
-        editor->ClearLevel(index);
-    }
 }
 
 void SerialiseChar(EdStream &stream, void *data, i32) {
@@ -3872,18 +3484,6 @@ SceneInstance::SceneInstance() {
     visibility = 1;
 }
 
-void SceneInstance::operator delete(void *memory) {
-    theMemoryManager.FreePool(memory, sizeof(SceneInstance));
-}
-
-const char *SceneInstance::GetName() const {
-    return name.GetText();
-}
-
-void SceneInstance::SetName(const char *value) {
-    name.Set(value);
-}
-
 void SceneObjectHelper::Flush() {
     for (i32 i = 0; i < 10; i++) {
         scenes[i] = NULL;
@@ -4050,14 +3650,6 @@ void SplineObject::ReverseKnots() {
             knots.first = knot;
         }
         knots.count++;
-    }
-}
-
-void SplineObject::DropPoint(VuVec &point) {
-    if (drop != 0) {
-        VuVec start;
-        start = point;
-        point.y -= 10.0;
     }
 }
 
@@ -4475,6 +4067,614 @@ void EdFileInputStream::EndBlock() {
     name_length = block.name_offset;
 }
 
+void LevelEditor::SetPadText(i32 buttons, char *text) {
+    i32 i;
+    for (i = 0; i < 32; i++) {
+        if (buttons & (1 << i)) {
+            button_text[i] = text;
+        }
+    }
+}
+
+/* Several scenes load between these two calls: the class editor's load
+ * initialisation runs once around the whole batch. */
+void LevelEditor::BeginMultiLoad(variptr_u *buffer, variptr_u *buffer_end) {
+    MemoryBuffer source;
+    MemoryBuffer scratch;
+    source.Set(buffer, buffer_end);
+    if (editor_buffer_from_front == 0) {
+        editor_buffer_end = *buffer_end;
+        editor_buffer_begin.addr = buffer_end->addr - 0x20000;
+    }
+    editor_buffer_cursor = editor_buffer_begin;
+    scratch.Set(&editor_buffer_cursor, &editor_buffer_end);
+    SetMultiLoadActive(true);
+    theClassEditor.PreLoadInitialisation(&source, &scratch);
+}
+
+void LevelEditor::EndMultiLoad(variptr_u *buffer, variptr_u *buffer_end) {
+    MemoryBuffer source;
+    MemoryBuffer scratch;
+    source.Set(buffer, buffer_end);
+    if (editor_buffer_from_front == 0) {
+        editor_buffer_end = *buffer_end;
+        editor_buffer_begin.addr = buffer_end->addr - 0x20000;
+    }
+    editor_buffer_cursor = editor_buffer_begin;
+    scratch.Set(&editor_buffer_cursor, &editor_buffer_end);
+    theClassEditor.PostLoadInitialisation(&source, &scratch);
+    SetMultiLoadActive(false);
+    current_led_file = -1;
+}
+
+/* The per-scene state load is not supported here. */
+i32 LoadState(i32, variptr_u *, variptr_u *, variptr_u *, variptr_u *, variptr_u *, variptr_u *) {
+    return 0;
+}
+
+void LevelEditor::SetSaveFilename(char *name) {
+    if (name != NULL) {
+        NuStrCpy(save_filename, name);
+        NuStrCpy(editor_filename, save_filename);
+        char *extension = NuStrRChr(editor_filename, '.');
+        if (extension != NULL) {
+            *extension = 0;
+        }
+        NuStrCat(editor_filename, EdLevelFileExtension);
+    } else {
+        save_filename[0] = 0;
+        editor_filename[0] = 0;
+    }
+}
+
+void LevelEditor::Reset() {
+    reset_pending = 0;
+}
+
+/* Registers a loaded scene by name (reusing its slot when the name is
+ * known) and returns its index; 0 once all ten slots are taken. */
+i32 LevelEditor::AddScene(char *name, NUGSCN *scene, i32 active) {
+    i32 result = 0;
+    for (i32 index = 0; index < reset_pending; index++) {
+        if (NuStrICmp(scenes[index].name, name) == 0) {
+            scenes[index].scene = scene;
+            scenes[index].active = active;
+            return index;
+        }
+    }
+    if (reset_pending < 10) {
+        result = reset_pending++;
+        NuStrNCpy(scenes[result].name, name, sizeof(scenes[result].name));
+        scenes[result].scene = scene;
+        scenes[result].active = active;
+    }
+    return result;
+}
+
+i32 LevelEditor::FindSceneId(char *name) {
+    for (i32 i = 0; i < 10; i++) {
+        if (NuStrICmp(scenes[i].name, name) == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+NUGSCN *LevelEditor::FindScene(char *name) {
+    for (i32 i = 0; i < reset_pending; i++) {
+        if (NuStrICmp(name, scenes[i].name) == 0) {
+            return scenes[i].scene;
+        }
+    }
+    return NULL;
+}
+
+NUGSCN *LevelEditor::GetScene(i32 index) {
+    if ((u32)index <= 9) {
+        return scenes[index].scene;
+    }
+    return NULL;
+}
+
+LevelEditorScene *LevelEditor::GetEdScene(i32 index) {
+    if (index >= 0 && index < 10) {
+        return &scenes[index];
+    }
+    return NULL;
+}
+
+i32 LevelEditor::IsSceneActive(NUGSCN *scene) {
+    for (i32 i = 0; i < reset_pending; i++) {
+        if (scene == scenes[i].scene) {
+            return scenes[i].active;
+        }
+    }
+    return 0;
+}
+
+/* Scene -1 (no scene) is always editable; an inactive scene is too. */
+i32 LevelEditor::IsEditable(i32 index) {
+    if (index == -1) {
+        return 1;
+    }
+    if ((u32)index <= 9 && (scenes[index].editable || !scenes[index].active)) {
+        return 1;
+    }
+    return 0;
+}
+
+/* Menu close callback for the level editor's menus: tears the menu down,
+ * re-enables the camera and falls back to the pinned menu. */
+void cbEdLevelDestroy(eduimenu_s *menu, eduimenu_s *) {
+    if (menu->flags & EDUI_MENU_PINNED) {
+        return;
+    }
+    eduiMenuDetach(menu);
+    eduiMenuDestroy(menu);
+    eduiSetCameraEnabled(1);
+    if (menu == edLevelActiveMenu) {
+        edLevelActiveMenu = NULL;
+    }
+    if (menu == edLevelPinnedMenu) {
+        edLevelPinnedMenu = NULL;
+    } else if (edLevelPinnedMenu != NULL && edLevelActiveMenu == NULL) {
+        edLevelActiveMenu = edLevelPinnedMenu;
+    }
+}
+
+/* Item callback that closes the menu it belongs to. */
+void cbEdLevelDestroyOnSelect(eduimenu_s *menu, eduiitem_s *, u32) {
+    eduiMenuDetach(menu);
+    eduiMenuDestroy(menu);
+    if (menu == edLevelActiveMenu) {
+        edLevelActiveMenu = NULL;
+    }
+    if (menu == edLevelPinnedMenu) {
+        edLevelPinnedMenu = NULL;
+    }
+}
+
+void cbEdLevelSetSliderFloat(eduimenu_s *, eduiitem_s *item, u32) {
+    *static_cast<f32 *>(item->data_ptr) = reinterpret_cast<edui_slider_s *>(item)->value;
+}
+
+void cbEdLevelSetSliderInt(eduimenu_s *, eduiitem_s *item, u32) {
+    *static_cast<i32 *>(item->data_ptr) = static_cast<i32>(reinterpret_cast<edui_slider_s *>(item)->value);
+}
+
+void cbEdLevelSetText(eduimenu_s *, eduiitem_s *item, u32) {
+    strcpy(static_cast<char *>(item->data_ptr), reinterpret_cast<edui_textpicker_s *>(item)->value);
+}
+
+void cbEdLevelToggleInt(eduimenu_s *, eduiitem_s *item, u32) {
+    i32 *value = static_cast<i32 *>(item->data_ptr);
+    *value ^= 1;
+    item->highlighted = *value;
+}
+
+void cbEdLevelEditorSelect(eduimenu_s *, eduiitem_s *item, u32) {
+    theLevelEditor.SetActiveEditor(static_cast<BaseEditor *>(item->data_ptr));
+    edLevelDestroyActiveMenu = 1;
+}
+
+extern "C" void edLevelCloseActiveMenu(void) {
+    eduiSetCameraEnabled(1);
+    if (theLevelEditor.IsMenuActive()) {
+        if (edLevelActiveMenu->parent != NULL) {
+            edLevelActiveMenu->parent->child = NULL;
+        }
+        if (edLevelActiveMenu->child != NULL) {
+            edLevelActiveMenu->child->parent = NULL;
+        }
+    }
+    edLevelDestroyActiveMenu = 1;
+}
+
+void LevelEditor::SetNextMenu(eduimenu_s *menu) {
+    edLevelNextMenu = menu;
+}
+
+/* Copies the text into the editor's text pool and returns the copy. */
+char *LevelEditor::StoreText(char *text) {
+    i32 length = NuStrLen(text) + 1;
+    char *copy = &text_buffer[text_length];
+    NuStrCpy(copy, text);
+    text_length += length;
+    return copy;
+}
+
+void LevelEditor::AddInfoText(char *text) {
+    for (i32 i = 0; i < 32; i++) {
+        if (info_text[i] == NULL) {
+            i32 size = NuStrLen(text) + 1;
+            char *line = text_buffer + text_length;
+            NuStrCpy(line, text);
+            text_length += size;
+            info_text[i] = line;
+            return;
+        }
+    }
+}
+
+/* Draws the non-NULL lines in a box; a x of -1 right-aligns it and a y
+ * of -1 puts it at the top. */
+void LevelEditor::DrawInfoText(char **lines, i32 count, i32 x, i32 y, i32 available_width, i32, i32 text_colour, i32 background) {
+    i32 height = 0;
+    i32 width = 0;
+    i32 line_height;
+    i32 text_offset;
+    i32 i;
+
+    NuQFntPushPrintMode(NUQFNT_MODE_2D);
+    NuQFntPushCoordinateSystem(NUQFNT_CS_SIXTEENTHS);
+    NuQFntSet(system_qfont);
+    line_height = static_cast<i32>(NuQFntHeight(system_qfont) * 0.15625);
+    text_offset = static_cast<i32>(NuQFntHeight(system_qfont) * 0.125 + NuQFntBaseline(system_qfont));
+    for (i = 0; i < count; i++) {
+        if (lines[i] != NULL) {
+            i32 line_width = static_cast<i32>(NuQFntPrintLenU(system_qfont, lines[i])) >> 4;
+            if (line_width > width) {
+                width = line_width;
+            }
+            height += line_height;
+        }
+    }
+    NuQFntPopCoordinateSystem();
+    NuQFntPopPrintMode();
+    if (height > 0) {
+        if (x <= -1) {
+            x = available_width - width - 5;
+        }
+        if (y <= -1) {
+            y = 5;
+        }
+        NuRndrRect2di(x << 4, y << 3, width << 4, height << 3, background, edLevel2dMtl);
+        NuQFntPushPrintMode(NUQFNT_MODE_2D);
+        NuQFntPushCoordinateSystem(NUQFNT_CS_SIXTEENTHS);
+        NuQFntSet(system_qfont);
+        NuQFntSetColour(system_qfont, text_colour);
+        for (i = 0; i < count; i++) {
+            if (lines[i] != NULL) {
+                NuQFntPrintEx(system_qfont, x << 4, text_offset + y * 8, 0x10, lines[i]);
+                y += line_height;
+            }
+        }
+        NuQFntPopCoordinateSystem();
+        NuQFntPopPrintMode();
+    }
+}
+
+/* Editor overlay: the current LED scene name, the camera target cross, the
+ * active editor, the info box at the cursor, the menus and the cursor. */
+void LevelEditor::Display(ThingRenderData *) {
+    f32 cursor_x = 0.1f;
+    f32 cursor_y = 0.9f;
+
+    if (editors_entered) {
+        if (theLevelEditor.GetCurrentLedFile() != 0xff) {
+            LevelEditorScene *scene;
+            i32 id = theLevelEditor.GetCurrentLedFile();
+            if (id >= 0 && id < 10) {
+                scene = &theLevelEditor.scenes[id];
+            } else {
+                scene = NULL;
+            }
+            if (scene != NULL) {
+                char *name = scene->name;
+                DrawInfoText(&name, 1, static_cast<i32>(640.0f * cursor_x), static_cast<i32>(448.0f * cursor_y), info_width, info_height,
+                             info_colour, info_background);
+            }
+        }
+        if (edmainGetCursorEnabled()) {
+            eduiFlushInteracts();
+        }
+        if (GetCameraEnabled()) {
+            NUCAMERA *camera = edmainGetCamera();
+            f32 distance = edcamGetDist();
+            if (global_camera.far_clip < distance + distance) {
+                camera->far_clip = distance + distance;
+            }
+            edcamSet();
+            EdDrawBegin(0);
+            EdDrawLineCross(reinterpret_cast<NUVEC *>(camera_position), 1.0f, 0xff000000);
+            if (NewPrim != EDDRAW_PRIM_NONE) {
+                if (NewPrim == EDDRAW_PRIM_LINES || NewPrim == EDDRAW_PRIM_TRIANGLES) {
+                    NuPrim3DEnd();
+                }
+                NewPrim = EDDRAW_PRIM_NONE;
+            }
+        }
+        if (active_editor != NULL) {
+            active_editor->Render();
+        }
+        NuRndrLine3dDbgFlush();
+        eduiGetCursorCoords(&cursor_x, &cursor_y);
+        DrawInfoText(info_text, 32, static_cast<i32>((1.0f + cursor_x) * 640.0), static_cast<i32>((cursor_y + 1.0f) * 448.0), info_width,
+                     info_height, info_colour, info_background);
+        if (theLevelEditor.IsMenuActive()) {
+            NuFntSet(EdLevelFnt);
+            NuFntScale(EdLevelFntScale, EdLevelFntScale);
+            eduiMenuRender(edLevelActiveMenu);
+        }
+        if (edLevelPinnedMenu != NULL) {
+            NuFntSet(EdLevelFnt);
+            NuFntScale(EdLevelFntScale, EdLevelFntScale);
+            eduiMenuRender(edLevelPinnedMenu);
+        }
+        eduiSetCursorColour(cursor_colour);
+        if (edmainGetCursorEnabled()) {
+            eduiRenderCursor();
+        }
+    }
+}
+
+EdManipulator::EdManipulator() {
+}
+
+/* Handle positions: 0 origin, 1-3 axis tips, 4-6 plane boxes, 7 centre. */
+void EdManipulator::GetAxisLocators(VuVec &origin, VuVec *points, VuMtx *matrix) {
+    f32 length = ManipulatorAxisLength * Scale;
+    points[0] = points[7] = points[1] = points[2] = points[3] = VuVec(0.0f, 0.0f, 0.0f, 1.0f);
+    points[1].x += length;
+    points[2].y += length;
+    points[3].z += length;
+    points[4] = (points[1] + points[2]) * 0.5f;
+    points[5] = (points[1] + points[3]) * 0.5f;
+    points[6] = (points[2] + points[3]) * 0.5f;
+    if (matrix != NULL) {
+        for (i32 index = 0; index < 8; index++) {
+            VuMtxRotateVec(points[index], points[index], *matrix);
+        }
+    }
+    for (i32 index = 0; index < 8; index++) {
+        points[index] += origin;
+    }
+}
+
+/* The rotate gizmo: one circle per axis and the swept sector of a drag. */
+void EdManipulator::DrawRotator(VuVec &origin) {
+    f32 radius = ManipulatorAxisLength * Scale;
+    EdDrawBegin(1);
+    EdDrawLineCircleX(&origin, radius, attribute_selected ? AxisColour[1] : 0xff808080, 32);
+    EdDrawLineCircleY(&origin, radius, attribute_selected ? AxisColour[2] : 0xff808080, 32);
+    EdDrawLineCircleZ(&origin, radius, attribute_selected ? AxisColour[3] : 0xff808080, 32);
+    if (NewPrim != EDDRAW_PRIM_NONE) {
+        if (NewPrim == EDDRAW_PRIM_LINES || NewPrim == EDDRAW_PRIM_TRIANGLES) {
+            NuPrim3DEnd();
+        }
+        NewPrim = EDDRAW_PRIM_NONE;
+    }
+    if (start_angle != last_angle && selected_axis != 0) {
+        EdDrawBegin(1);
+        EdDrawPolySector(&origin.xyz, radius, selected_axis - 1, start_angle, last_angle, 0x80808080, 32);
+        if (NewPrim != EDDRAW_PRIM_NONE) {
+            if (NewPrim == EDDRAW_PRIM_LINES || NewPrim == EDDRAW_PRIM_TRIANGLES) {
+                NuPrim3DEnd();
+            }
+            NewPrim = EDDRAW_PRIM_NONE;
+        }
+    }
+}
+
+EdManMove::EdManMove() {
+    selected_attribute = 8;
+}
+
+EdManRotate::EdManRotate() {
+    selected_attribute = 0x10;
+}
+
+EdManScale::EdManScale() {
+    selected_attribute = 0x20;
+}
+
+EdString::~EdString() {
+    if (data != NULL) {
+        theMemoryManager.FreePool(data, data[0]);
+    }
+}
+
+void EdString::Set(const char *value) {
+    if (value != NULL) {
+        i32 size = NuStrLen(value) + 2;
+        if (data != NULL && size > data[0]) {
+            theMemoryManager.FreePool(data, data[0]);
+            data = NULL;
+        }
+        if (data == NULL) {
+            data = static_cast<char *>(theMemoryManager.AllocPool(size, 1));
+            data[0] = static_cast<char>(RoundedCapacity(size));
+        }
+        NuStrNCpy(data + 1, value, 250);
+    } else if (data != NULL) {
+        theMemoryManager.FreePool(data, data[0]);
+        data = NULL;
+    }
+}
+
+const VuVec *Placeable::GetInitialPosition() const {
+    const VuMtx *matrix = GetInitialTransform();
+    return matrix ? reinterpret_cast<const VuVec *>(&matrix->matrix.m30) : NULL;
+}
+
+/* Only a scratch copy is translated; the object is left unchanged. */
+void Placeable::SetInitialPosition(const VuVec *position) {
+    NUMTX matrix;
+    const VuMtx *initial = GetInitialTransform();
+    if (initial) {
+        matrix = initial->matrix;
+        NuMtxTranslate(&matrix, const_cast<NUVEC *>(&position->xyz));
+    } else {
+        NuMtxSetTranslation(&matrix, const_cast<NUVEC *>(&position->xyz));
+    }
+}
+
+const VuVec *Placeable::GetCurrentPosition() const {
+    const VuMtx *matrix = GetCurrentTransform();
+    return matrix ? reinterpret_cast<const VuVec *>(&matrix->matrix.m30) : NULL;
+}
+
+void Placeable::SetCurrentPosition(const VuVec *position) {
+    NUMTX matrix;
+    const VuMtx *current = GetCurrentTransform();
+    if (current) {
+        matrix = current->matrix;
+        NuMtxTranslate(&matrix, const_cast<NUVEC *>(&position->xyz));
+    } else {
+        NuMtxSetTranslation(&matrix, const_cast<NUVEC *>(&position->xyz));
+    }
+}
+
+Placeable *PlaceableInterface::Find(char *name) {
+    for (Placeable *object = static_cast<Placeable *>(GetNextObject(NULL)); object != NULL;
+         object = static_cast<Placeable *>(GetNextObject(object))) {
+        if (NuStrICmp(name, (char *)object->GetName()) == 0) {
+            return object;
+        }
+    }
+    return NULL;
+}
+
+/* Collects up to capacity objects whose name contains the given text. */
+i32 PlaceableInterface::Find(char *name, Placeable **objects, i32 capacity) {
+    Placeable *object = static_cast<Placeable *>(GetNextObject(NULL));
+    i32 count = 0;
+    while (object != NULL && count < capacity) {
+        if (NuStrIStr((char *)object->GetName(), name) != NULL) {
+            objects[count++] = object;
+        }
+        object = static_cast<Placeable *>(GetNextObject(object));
+    }
+    return count;
+}
+
+i32 PlaceableInterface::DebugOutputObjects() {
+    void *object = GetNextObject(NULL);
+    i32 count = 0;
+    while (object != NULL) {
+        count++;
+        object = GetNextObject(object);
+    }
+    return count;
+}
+
+PlaceableHelper::PlaceableHelper() {
+    object_type_count = 0;
+}
+
+void PlaceableHelper::RegisterObjectType(char *name, PlaceableInterface *object_interface) {
+    ObjectType *type = &object_types[object_type_count++];
+    type->name = name;
+    type->object_interface = object_interface;
+    object_interface->scene_id = object_type_count;
+}
+
+Placeable *PlaceableHelper::FindObject(char *name) {
+    for (i32 index = 0; index < object_type_count; index++) {
+        PlaceableInterface *object_interface = object_types[index].object_interface;
+        for (Placeable *object = static_cast<Placeable *>(object_interface->GetNextObject(NULL)); object != NULL;
+             object = static_cast<Placeable *>(object_interface->GetNextObject(object))) {
+            if (NuStrICmp((char *)object->GetName(), name) == 0) {
+                return object;
+            }
+        }
+    }
+    return NULL;
+}
+
+void *PlaceableHelper::GetNextObject(void *object) {
+    void *next = NULL;
+    if (object == NULL) {
+        iteration_object_type = 0;
+    }
+    if (iteration_object_type < object_type_count) {
+        while (next == NULL && iteration_object_type < object_type_count) {
+            next = object_types[iteration_object_type].object_interface->GetNextObject(object);
+            if (next == NULL) {
+                iteration_object_type++;
+                object = NULL;
+            }
+        }
+    }
+    return next;
+}
+
+void *PlaceableHelper::GetNextObject(void *object, i32 (*filter)(void *)) {
+    for (object = GetNextObject(object); object != NULL; object = GetNextObject(object)) {
+        if (filter(object) != 0) {
+            break;
+        }
+    }
+    return object;
+}
+
+Placeable *PlaceableHelper::Find(char *name) {
+    for (i32 index = 0; index < object_type_count; index++) {
+        Placeable *object = object_types[index].object_interface->Find(name);
+        if (object != NULL) {
+            return object;
+        }
+    }
+    return NULL;
+}
+
+i32 PlaceableHelper::Find(char *name, Placeable **objects, i32 capacity) {
+    i32 count = 0;
+    for (i32 index = 0; index < object_type_count; index++) {
+        PlaceableInterface *object_interface = object_types[index].object_interface;
+        count += object_interface->Find(name, objects + count, capacity - count);
+    }
+    return count;
+}
+
+/* True for an object of one of the registered placeable classes. */
+i32 PlaceableHelper::IsEditorObject(ClassObject &object) {
+    if (object.object != NULL) {
+        for (i32 index = 0; index < object_type_count; index++) {
+            if (object_types[index].object_interface->object_class == object.ed_class) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+/* Snapping onto the terrain along snap_ray: only the ray normalisation
+ * remains; the terrain test and the point update are compiled out. */
+void ClassEditor::SnapPoint(VuVec &point) {
+    if (snap_mode == 1 || snap_mode == 2) {
+        VuVec ray = snap_ray;
+        NuVecNorm(&ray.xyz, &ray.xyz);
+        EdTerrRay(point, ray);
+    }
+}
+
+/* Number keys 1-0 toggle the first ten classes' visibility (with the modifier
+ * held, show only that class); the invert key inverts or resets the filter. */
+void ClassEditor::UpdateClassFilter(EdInputContext &input) {
+    i32 count = theRegistry.class_count < 10 ? theRegistry.class_count : 10;
+    for (i32 index = 0; index < count; index++) {
+        if (input.GetPress(index + 26) != 0.0f) {
+            if (input.GetHold(22) != 0.0f) {
+                class_filter = 1 << index;
+            } else {
+                class_filter ^= 1 << index;
+            }
+        }
+    }
+    if (input.GetPress(36) != 0.0f) {
+        if (input.GetHold(22) != 0.0f) {
+            class_filter = -1;
+        } else {
+            class_filter = ~class_filter;
+        }
+    }
+}
+
+void PlaceableNameControl::operator delete(void *memory) {
+    theMemoryManager.FreePool(memory, sizeof(PlaceableNameControl));
+}
+
 void EdFileOutputStream::Open(NUFILE handle, i32 stream_version) {
     file = handle;
     version = stream_version;
@@ -4577,80 +4777,6 @@ i32 ClassObject::SetAttributeData(i32 attribute, i32 requested_type, void *data,
         return 1;
     }
     return ed_class->SetAttributeData(object, attribute, requested_type, data, data_size);
-}
-
-/* Moving a knot carries its unselected tangents along (snapped); the spline
- * name and pick radius are read-only. */
-void EdRefKnot::SetMemberData(void *object, i32 requested_type, void *data, i32 data_size, i16 *) const {
-    SplineKnot *knot = static_cast<SplineKnot *>(object);
-    CheckType(requested_type);
-    switch (member_offset) {
-        case EDREF_KNOT_SPLINE:
-        case EDREF_KNOT_RADIUS:
-            return;
-        case EDREF_KNOT_POS: {
-            VuVec *position = static_cast<VuVec *>(data);
-            VuVec delta;
-            delta.x = position->x - knot->position.x;
-            delta.y = position->y - knot->position.y;
-            delta.z = position->z - knot->position.z;
-            VuVec &moved = knot->position;
-            moved.x += delta.x;
-            moved.y += delta.y;
-            moved.z += delta.z;
-            knot->position.w = 1.0f;
-            if (!theClassEditor.IsSelectedObject(knot, theKnotHelper.in_tangent_ref)) {
-                AddKnotVector(knot->in_tangent, delta);
-                theClassEditor.SnapPoint(knot->in_tangent);
-            }
-            if (!theClassEditor.IsSelectedObject(knot, theKnotHelper.out_tangent_ref)) {
-                AddKnotVector(knot->out_tangent, delta);
-                theClassEditor.SnapPoint(knot->out_tangent);
-            }
-            if (theSplineHelper.auto_generate_points && knot->spline != NULL) {
-                knot->spline->points.Clear();
-            }
-            break;
-        }
-        case EDREF_KNOT_IN:
-            knot->in_tangent = *static_cast<VuVec *>(data);
-            if (theSplineHelper.auto_generate_points && knot->spline != NULL) {
-                knot->spline->points.Clear();
-            }
-            break;
-        case EDREF_KNOT_OUT:
-            knot->out_tangent = *static_cast<VuVec *>(data);
-            if (theSplineHelper.auto_generate_points && knot->spline != NULL) {
-                knot->spline->points.Clear();
-            }
-            break;
-        default:
-            EdRef::GetMemberData(object, requested_type, data, data_size);
-            break;
-    }
-}
-
-void SplineHelper::Initialise() {
-    EdClass *spline_class = theRegistry.RegisterClass("Spline", this, EDCLASS_RENDER_ALL | EDREF_ATTR_NOT_IN_STATE | EDREF_ATTR_LED_FILE);
-    spline_class->AddType(new EdRef("String", "Spline", 0xc, 0x20, 2, new EdStringControl, 0));
-    spline_class->AddType(new EdRef("Short", "LEDFile", 0x44, 0, EDREF_ATTR_NOT_IN_FILE | EDREF_ATTR_LED_FILE, NULL, 0));
-    spline_class->AddType(new EdRefSpline("Float", "Height", EDREF_SPLINE_HEIGHT, 0, 0, new EdFloatControl));
-    spline_class->AddType(new EdRefSpline("Float", "Step", EDREF_SPLINE_STEP, 0, 0, new EdFloatControl(0.0f, 1000.0f)));
-    spline_class->AddType(new EdRefSpline("Int", "Drop", EDREF_SPLINE_DROP, 0, 0, new EdEnumControl(EdEnumControl::YesNoItems)));
-    spline_class->AddType(new EdRefSpline("Int", "Closed", EDREF_SPLINE_CLOSED, 0, 0, new EdEnumControl(EdEnumControl::YesNoItems)));
-
-    EdClass *knot_class =
-        theRegistry.RegisterClass("Knot", &theKnotHelper, EDREF_ATTR_NOT_IN_FILE | EDCLASS_RENDER_ALL | EDREF_ATTR_NOT_IN_STATE);
-    theKnotHelper.position_ref = new EdRefKnot("VuVec", "Pos", EDREF_KNOT_POS, 0, EDREF_ATTR_POSITION, new EdVectorControl);
-    theKnotHelper.in_tangent_ref = new EdRefKnot("VuVec", "In", EDREF_KNOT_IN, 0, EDREF_ATTR_POSITION, new EdVectorControl);
-    theKnotHelper.out_tangent_ref = new EdRefKnot("VuVec", "Out", EDREF_KNOT_OUT, 0, EDREF_ATTR_POSITION, new EdVectorControl);
-    knot_class->AddType(
-        new EdRefKnot("String", "Spline", EDREF_KNOT_SPLINE, 0x20, EDREF_ATTR_NOT_IN_FILE | EDREF_ATTR_NAME, new EdStringControl));
-    knot_class->AddType(new EdRef("Short", "LEDFile", 0x44, 0, EDREF_ATTR_NOT_IN_FILE | EDREF_ATTR_LED_FILE, NULL, 0));
-    knot_class->AddType(theKnotHelper.position_ref);
-    knot_class->AddType(theKnotHelper.in_tangent_ref);
-    knot_class->AddType(theKnotHelper.out_tangent_ref);
-    knot_class->AddType(new EdRefKnot("Float", "Radius", EDREF_KNOT_RADIUS, 0, EDREF_ATTR_NOT_IN_FILE | EDREF_ATTR_RADIUS, NULL));
 }
 
 inline EdRefPlaceable::EdRefPlaceable(char *type_name, char *member_name, i32 offset, i32 member_size, i32 member_attributes,
@@ -5121,6 +5247,14 @@ i32 ClassEditor::IsSelectedObject(ClassObject &object) {
     return selected_objects.IsInList(object);
 }
 
+void SceneInstance::operator delete(void *memory) {
+    theMemoryManager.FreePool(memory, sizeof(SceneInstance));
+}
+
+const char *SceneInstance::GetName() const {
+    return name.GetText();
+}
+
 /* A NULL reference matches the object picked by any member. */
 i32 ClassEditor::IsSelectedObject(void *object, EdRef *reference) {
     return selected_objects.IsInList(object, reference);
@@ -5133,6 +5267,10 @@ i32 ClassEditor::IsSelectedClass(EdClass *object_class) {
 void ClassEditor::cbEdClassSetMode(eduimenu_s *menu, eduiitem_s *item, u32) {
     theClassEditor.SetMode(item->data);
     eduiMenuHighlight(menu, item);
+}
+
+void SceneInstance::SetName(const char *value) {
+    name.Set(value);
 }
 
 void ClassEditor::cbEdClassModeMenu(eduimenu_s *parent, eduiitem_s *item, u32) {
@@ -5770,6 +5908,14 @@ i32 EdManipulator::Process(EdInputContext &input, ClassObjectList &objects) {
     return 0;
 }
 
+void LevelEditor::ClearLevel(i32 index) {
+    scenes[index].active = 0;
+    scenes[index].scene = NULL;
+    for (BaseEditor *editor = editors.first; editor != NULL; editor = editor->next) {
+        editor->ClearLevel(index);
+    }
+}
+
 void EdManipulator::Render(ClassObjectList &objects) {
     for (ClassObjectListEntry *entry = objects.First(); entry != NULL; entry = entry->Next()) {
         ClassObject &object = entry->item;
@@ -5980,6 +6126,14 @@ i32 EdManRotate::Process(EdInputContext &input, ClassObjectList &objects) {
     return RotateItem(input, objects, angle_delta, axis);
 }
 
+void SplineObject::DropPoint(VuVec &point) {
+    if (drop != 0) {
+        VuVec start;
+        start = point;
+        point.y -= 10.0;
+    }
+}
+
 void EdManRotate::Render(ClassObjectList &objects) {
     VuVec position;
     if (objects.count > 2) {
@@ -6181,9 +6335,6 @@ void EdRefPlaceable::SetMemberData(void *object, i32 requested_type, void *data,
             placeable->SetCurrentTransform(static_cast<VuMtx *>(data));
             break;
     }
-}
-
-EdDefunctList::EdDefunctList() {
 }
 
 /* Accepts a typed name only when a placeable has it. */
@@ -7395,6 +7546,9 @@ f32 LineToPointDistance(VuVec &origin, VuVec &direction, VuVec &point, VuVec *cl
     return distance;
 }
 
+EdDefunctList::EdDefunctList() {
+}
+
 PropertyMenu *PropertyTool::CreatePropertyMenu(ClassObject &object) {
     PropertyMenu *property_menu = new PropertyMenu;
     if (property_menu != NULL) {
@@ -7864,143 +8018,6 @@ static inline void AddKnotVector(VuVec &vector, const VuVec &delta) {
     vector.x += delta.x;
     vector.y += delta.y;
     vector.z += delta.z;
-}
-
-void SplineHelper::PostLoadInitialisation(MemoryBuffer *, MemoryBuffer *) {
-    for (SplineObject *spline = objects.First(); spline != NULL; spline = spline->Next()) {
-        spline->GenPoints();
-    }
-}
-
-/* Regenerates a spline's points once its knots stop being dragged. */
-void SplineHelper::Process(void *object, EdInputContext &input) {
-    SplineObject *spline = static_cast<SplineObject *>(object);
-    if (input.GetHold(3) != 0.0f) {
-        return;
-    }
-    if (spline->points.Count() != 0) {
-        return;
-    }
-    spline->GenPoints();
-}
-
-void SplineHelper::cbEdSplineReGenPoints(eduimenu_s *, eduiitem_s *, u32) {
-    for (ClassObjectListEntry *entry = theClassEditor.SelectedObjects().First(); entry != NULL; entry = entry->Next()) {
-        if (entry->item.ed_class == theSplineHelper.object_class) {
-            static_cast<SplineObject *>(entry->item.object)->GenPoints();
-        }
-    }
-}
-
-void SplineHelper::cbEdSplineReverseSpline(eduimenu_s *, eduiitem_s *, u32) {
-    for (ClassObjectListEntry *entry = theClassEditor.SelectedObjects().First(); entry != NULL; entry = entry->Next()) {
-        if (entry->item.ed_class == theSplineHelper.object_class) {
-            SplineObject *spline = static_cast<SplineObject *>(entry->item.object);
-            spline->ReverseKnots();
-            if (theSplineHelper.auto_generate_points) {
-                spline->GenPoints();
-            }
-        }
-    }
-}
-
-void SplineHelper::cbEdSplineSmoothSpline(eduimenu_s *, eduiitem_s *, u32) {
-    for (ClassObjectListEntry *entry = theClassEditor.SelectedObjects().First(); entry != NULL; entry = entry->Next()) {
-        if (entry->item.ed_class == theSplineHelper.object_class) {
-            SplineObject *spline = static_cast<SplineObject *>(entry->item.object);
-            for (SplineKnot *knot = spline->knots.First(); knot != NULL; knot = knot->Next()) {
-                knot->Smooth();
-            }
-            if (theSplineHelper.auto_generate_points) {
-                spline->GenPoints();
-            }
-        }
-    }
-}
-
-/* Smooths the selected knots, then regenerates each touched spline once. */
-void SplineHelper::cbEdSplineSmoothKnot(eduimenu_s *, eduiitem_s *, u32) {
-    SplineObject *changed[64];
-    i32 changed_count = 0;
-    for (ClassObjectListEntry *entry = theClassEditor.SelectedObjects().First(); entry != NULL; entry = entry->Next()) {
-        if (entry->item.ed_class != theKnotHelper.object_class) {
-            continue;
-        }
-        SplineKnot *knot = static_cast<SplineKnot *>(entry->item.object);
-        knot->Smooth();
-        if (!theSplineHelper.auto_generate_points || knot->spline == NULL) {
-            continue;
-        }
-        i32 index;
-        for (index = 0; index < changed_count; index++) {
-            if (changed[index] == knot->spline) {
-                break;
-            }
-        }
-        if (index == changed_count) {
-            changed[changed_count++] = knot->spline;
-        }
-    }
-    for (i32 index = 0; index < changed_count; index++) {
-        changed[index]->GenPoints();
-    }
-}
-
-void SplineHelper::AddMenuItems(eduimenu_s *menu) {
-    eduiMenuAddItem(menu, eduiItemSeparatorCreate(0, &EdLevelAttr));
-    eduiMenuAddItem(menu, eduiItemSelCreate(0, &EdLevelAttr, 0, 0, cbEdSplineSmoothKnot, "Smooth Knot"));
-    eduiMenuAddItem(menu, eduiItemSelCreate(0, &EdLevelAttr, 0, 0, cbEdSplineSmoothSpline, "Smooth Spline"));
-    eduiMenuAddItem(menu, eduiItemSelCreate(0, &EdLevelAttr, 0, 0, cbEdSplineReverseSpline, "Reverse Spline"));
-    eduiMenuAddItem(menu, eduiItemSelCreate(0, &EdLevelAttr, 0, 0, cbEdSplineReGenPoints, "Re-Gen Points"));
-    eduiMenuAddItem(menu, eduiItemCheckCreate(0, &EdLevelAttr, auto_generate_points, 0, cbEdSplineAutoGenPoints, "Auto-Gen Points"));
-}
-
-/* Adds a knot after the selected knot (or at the end) of the selected
- * spline, creating a new spline when none is selected. */
-void *KnotHelper::CreateObject(void *, i32, i32) {
-    SplineObject *spline = NULL;
-    SplineKnot *selected_knot = NULL;
-    SplineKnot *knot = NULL;
-    for (ClassObjectListEntry *entry = theClassEditor.SelectedObjects().First(); entry != NULL; entry = entry->Next()) {
-        if (spline == NULL && entry->item.ed_class == theSplineHelper.object_class) {
-            spline = (SplineObject *)entry->item.object;
-        }
-        if (selected_knot == NULL && entry->item.ed_class == theKnotHelper.object_class) {
-            selected_knot = (SplineKnot *)entry->item.object;
-        }
-        if (selected_knot != NULL && spline != NULL) {
-            break;
-        }
-    }
-    if (spline == NULL) {
-        spline = new SplineObject;
-        if (spline != NULL) {
-            theClassEditor.MakeUniqueName("NewSpline", spline->name, sizeof(spline->name));
-            theSplineHelper.objects.InsertAfter(spline, NULL);
-        }
-    }
-    if (spline != NULL) {
-        knot = new SplineKnot;
-        if (knot != NULL) {
-            knot->spline = spline;
-            spline->knots.InsertAfter(knot, selected_knot);
-            knot->Smooth();
-        }
-    }
-    return knot;
-}
-
-/* Picking a knot selects its spline unless the spline is already selected. */
-void KnotHelper::Process(void *object, EdInputContext &) {
-    SplineKnot *knot = (SplineKnot *)object;
-    for (ClassObjectListEntry *entry = theClassEditor.SelectedObjects().First(); entry != NULL; entry = entry->Next()) {
-        if (entry->item.object == knot->spline) {
-            return;
-        }
-    }
-    ClassObject spline_object;
-    spline_object.Assign(theSplineHelper.object_class, knot->spline);
-    theClassEditor.SelectObject(spline_object, 1);
 }
 
 /* Moves the camera to the selection and backs off until it all fits. */

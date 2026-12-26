@@ -65,9 +65,7 @@ class EdVectorControl : public EdControl { // size 0x1c
         return theMemoryManager.AllocPool(size, 1);
     }
 
-    static void operator delete(void *memory) {
-        theMemoryManager.FreePool(memory, sizeof(EdVectorControl));
-    }
+    static void operator delete(void *memory);
 
     EdVectorControl();
 
@@ -102,9 +100,7 @@ class EdMatrixControl : public EdControl { // size 0x34
         return theMemoryManager.AllocPool(size, 1);
     }
 
-    static void operator delete(void *memory) {
-        theMemoryManager.FreePool(memory, sizeof(EdMatrixControl));
-    }
+    static void operator delete(void *memory);
 
     EdMatrixControl();
 
@@ -208,9 +204,7 @@ class EdColourControl : public EdControl { // size 0x10
         return theMemoryManager.AllocPool(size, 1);
     }
 
-    static void operator delete(void *memory) {
-        theMemoryManager.FreePool(memory, sizeof(EdColourControl));
-    }
+    static void operator delete(void *memory);
 
     EdColourControl();
     virtual ~EdColourControl();
@@ -238,11 +232,10 @@ class EdStringControl : public EdControl { // size 0x10
         return theMemoryManager.AllocPool(size, 1);
     }
 
-    static void operator delete(void *memory) {
-        theMemoryManager.FreePool(memory, sizeof(EdStringControl));
-    }
+    static void operator delete(void *memory);
 
     EdStringControl();
+    virtual ~EdStringControl();
     virtual void AddMenuItem(eduimenu_s *menu, EdRef *reference, void *object);
     virtual void Refresh();
     void GetVal(char *value, i32 capacity);

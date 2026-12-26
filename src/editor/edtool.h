@@ -36,6 +36,9 @@ class EdManipulator { // size 0x80
 
 class EdTool : public CSListLink<EdTool> { // size 0xc
   public:
+    EdTool() {
+    }
+
     virtual ~EdTool() {
     }
 

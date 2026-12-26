@@ -493,19 +493,20 @@ class NetTransportList : public CSList<NetTransportEntry> {
 
 class NetTransporterInterface {
   public:
+    NetTransporterInterface();
+
     virtual void Send(NETMESSAGE message, u8 channel, V2Peer *peer) = 0;
     virtual void SendEx(NETMESSAGE message, u8 channel, V2Peer *peer, i32 arg0, i32 arg1) = 0;
     virtual void Broadcast(NETMESSAGE message, u8 channel) = 0;
     virtual void BroadcastEx(NETMESSAGE message, u8 channel) = 0;
     virtual void AddListener(NetListenerInterface *client, u8 channel, const char *name) = 0;
     virtual void RemoveListener(NetListenerInterface *client, u8 channel) = 0;
-
-    virtual ~NetTransporterInterface() {
-    }
+    virtual ~NetTransporterInterface();
 };
 
 class NetTransporter : public NetTransporterInterface { // size 0x10
   public:
+    ~NetTransporter();
     virtual void AddListener(NetListenerInterface *client, u8 channel, const char *name);
     virtual void RemoveListener(NetListenerInterface *client, u8 channel);
 

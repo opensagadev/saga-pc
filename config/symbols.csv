@@ -12503,7 +12503,7 @@ address,symbol,size,ctype
 0x6b9570,?cbEdClassSetSnap@ClassEditor@@SAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,28,
 0x6b9590,?SetViewMenuHilight@ClassEditor@@SAXPAUeduimenu_s@@@Z,62,
 0x6b95d0,?cbEdClassSetView@ClassEditor@@SAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,122,
-0x6b9650,??1EdClassObjectNameControl@@UAE@XZ,7,
+0x6b9650,??1EdStringControl@@UAE@XZ,7,
 0x6b9660,?Render@EdClassObjectNameControl@@UAEXXZ,1,
 0x6b9670,??0EdInputContext@@QAE@XZ,3,
 0x6b9680,?Set@EdInputContext@@QAEXHMM@Z,167,
@@ -12917,7 +12917,7 @@ address,symbol,size,ctype
 0x6c3190,?IsInList@ClassObjectList@@QAEHPAUEdClass@@@Z,40,
 0x6c31c0,??0EdClassObjectNameControl@@QAE@XZ,20,
 0x6c31e0,??3EdClassObjectNameControl@@SAXPAX@Z,18,
-0x6c3200,??1EdStringControl@@UAE@XZ,7,
+0x6c3200,??1EdClassObjectNameControl@@UAE@XZ,7,
 0x6c3210,??_EEdClassObjectNameControl@@UAEPAXI@Z,,COFF weak alias of ??_GEdClassObjectNameControl@@UAEPAXI@Z; no independent body
 0x6c3210,??_GEdClassObjectNameControl@@UAEPAXI@Z,35,
 0x6c3240,?Update@EdInputContext@@QAEXPAUnucamera_s@@PAUFRAME_PAD@@M_N@Z,2104,

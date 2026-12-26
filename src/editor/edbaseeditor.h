@@ -7,6 +7,9 @@
 #ifdef __cplusplus
 class BaseEditor : public CSListLink<BaseEditor> { // size 0x10
   public:
+    BaseEditor() {
+    }
+
     virtual ~BaseEditor() {
     }
 
@@ -102,6 +105,8 @@ class ClassEditor : public BaseEditor { // size 0x70
     i32 class_filter;                 // 0x6c
 
     void DrawObjectSphere(struct ClassObject &selected, i32 colour);
+    EdTool *GetFirstTool();
+    f32 &SnapDistance();
     static void cbEdFilterLED(struct eduimenu_s *menu, struct eduiitem_s *item, u32 buttons);
     static void cbEdLevelSelectAll(struct eduimenu_s *menu, struct eduiitem_s *item, u32 buttons);
     static void cbEdLevelDeselectAll(struct eduimenu_s *menu, struct eduiitem_s *item, u32 buttons);
@@ -157,9 +162,6 @@ class ClassEditor : public BaseEditor { // size 0x70
     static void cbEdClassToolsMenu(struct eduimenu_s *parent, struct eduiitem_s *item, u32 buttons);
     static void cbEdClassViewMenu(struct eduimenu_s *parent, struct eduiitem_s *item, u32 buttons);
     static void cbFileSelected(struct eduimenu_s *menu, struct eduiitem_s *item, u32 buttons);
-
-    EdTool *GetFirstTool();
-    f32 &SnapDistance();
 
     i32 GetSelectedAttribute() {
         if (manipulator != NULL) {

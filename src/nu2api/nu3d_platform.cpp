@@ -8,7 +8,6 @@
 #define _CRT_SECURE_NO_DEPRECATE // NOLINT(readability-identifier-naming): VC8 CRT selector.
 #include "batman.h"
 #include "decomp.h"
-#include "editor/edlevelall.h"
 #include "gameapi/edtools/edrender.h"
 #include "gameapi/edtools/edui.h"
 #include "legoapi/characters/motion/move.h"

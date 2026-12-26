@@ -42,9 +42,7 @@ class EdSfxNameControl : public EdStringControl { // size 0x10
         return theMemoryManager.AllocPool(size, 1);
     }
 
-    static void operator delete(void *memory) {
-        theMemoryManager.FreePool(memory, sizeof(EdSfxNameControl));
-    }
+    static void operator delete(void *memory);
 
     EdSfxNameControl();
     virtual ~EdSfxNameControl();
@@ -62,9 +60,7 @@ class PlaceableNameControl : public EdStringControl { // size 0x14
         return theMemoryManager.AllocPool(size, 1);
     }
 
-    static void operator delete(void *memory) {
-        theMemoryManager.FreePool(memory, sizeof(PlaceableNameControl));
-    }
+    static void operator delete(void *memory);
 
     PlaceableNameControl();
     virtual void AddMenuItem(eduimenu_s *menu, EdRef *reference, void *object);
@@ -218,13 +214,13 @@ class SplineHelper : public EdClassInterface { // size 0x18
 /* Spline knot editing: position and tangent references of the knot class. */
 class KnotHelper : public EdClassInterface { // size 0x14
   public:
-    virtual ~KnotHelper() {
-    }
-
     KnotHelper() {
     }
 
     virtual void Flush() {
+    }
+
+    virtual ~KnotHelper() {
     }
 
     virtual i32 GetNumObjects();
@@ -247,10 +243,13 @@ struct MemBufferAllocator {};
  * deleting destructor never frees. */
 class EdSubSystem : public MemBufferAllocator, public CSListLink<EdSubSystem> { // size 0xc
   public:
-    static void operator delete(void *) {
+    EdSubSystem() {
     }
 
     virtual ~EdSubSystem() {
+    }
+
+    static void operator delete(void *) {
     }
 
     virtual void SubInitialise(variptr_u &, variptr_u &, i32) {

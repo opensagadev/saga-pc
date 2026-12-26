@@ -18,59 +18,12 @@ NetSessionManager *theNetSessionManager;
 
 /* TTNetwork object: the TTNetwork singleton. */
 
-inline NetStats *NetTransportEntry::GetStats() {
-    return &stats;
-}
-
 extern "C" void TtNetworkNuError() {
 }
 
-extern "C" void fun_0060e680() {
-}
-
-inline i32 EdRegistry::GetClassCount() {
-    return class_count;
-}
-
 SAGA_DEFINE_VUVEC_SET()
-SAGA_DEFINE_VUVEC_CONSTANTS()
 
-void TTNetwork::Send(NETMESSAGE message, u8 channel, V2Peer *peer) {
-    if (message.GetSize() > 0) {
-        message.UnreadU8Copy(channel);
-        RecordSent(message, channel);
-        peer->Send(message);
-    }
-}
-
-void TTNetwork::SendEx(NETMESSAGE message, u8 channel, V2Peer *peer, i32 arg0, i32 arg1) {
-    if (message.GetSize() > 0) {
-        message.UnreadU8Copy(channel);
-        RecordSent(message, channel);
-        peer->SendEx(message, arg0, arg1);
-    }
-}
-
-void TTNetwork::Broadcast(NETMESSAGE message, u8 channel) {
-    if (message.GetSize() > 0) {
-        message.UnreadU8Copy(channel);
-        RecordSent(message, channel);
-        for (V2Peer *peer = V2SessionManager::GetInstance()->GetFirstPeer(); peer != NULL; peer = peer->Next()) {
-            message.MakeUnique();
-            peer->Send(message);
-        }
-    }
-}
-
-void TTNetwork::BroadcastEx(NETMESSAGE message, u8 channel) {
-    if (message.GetSize() > 0) {
-        message.UnreadU8Copy(channel);
-        RecordSent(message, channel);
-        for (V2Peer *peer = V2SessionManager::GetInstance()->GetFirstPeer(); peer != NULL; peer = peer->Next()) {
-            message.MakeUnique();
-            peer->SendEx(message, 0, 0);
-        }
-    }
+extern "C" void fun_0060e680() {
 }
 
 void NETMESSAGE::UnreadU8Copy(const u8 &value) {
@@ -80,14 +33,18 @@ void NETMESSAGE::UnreadU8Copy(const u8 &value) {
     }
 }
 
+inline i32 EdRegistry::GetClassCount() {
+    return class_count;
+}
+
+inline NetTransporterInterface::NetTransporterInterface() {
+}
+
 inline NetTransportList::NetTransportList() {
 }
 
 inline V2Peer *V2SessionManager::GetFirstPeer() {
     return peer_list.First();
-}
-
-TTNetwork::~TTNetwork() {
 }
 
 void TTNetwork::Shutdown() {
@@ -97,6 +54,9 @@ void TTNetwork::Shutdown() {
         session_manager->Close();
         state = 0;
     }
+}
+
+TTNetwork::~TTNetwork() {
 }
 
 void TTNetwork::Display(ThingRenderData *data) {
@@ -146,10 +106,6 @@ void TTNetwork::Display(ThingRenderData *data) {
     }
 }
 
-char const *TTNetwork::GetName() {
-    return "Network";
-}
-
 NetLogFile::~NetLogFile() {
     Flush();
 }
@@ -162,6 +118,20 @@ TTNetwork::TTNetwork() : state(0) {
     display_page = 0;
     display_width = 0.5f;
     display_height = 0.3f;
+}
+
+char const *TTNetwork::GetName() {
+    return "Network";
+}
+
+inline NetTransporterInterface::~NetTransporterInterface() {
+}
+
+inline NetStats *NetTransportEntry::GetStats() {
+    return &stats;
+}
+
+inline NetTransporter::~NetTransporter() {
 }
 
 NetAddress::NetAddress() {
@@ -203,6 +173,8 @@ NetStats *NuNetEmu::GetRawStats() {
 NuNetEmu::PackStats *NuNetEmu::GetPacketStats() {
     return &packet_stats;
 }
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 void TTNetwork::Start() {
     if (state != 0) {
@@ -322,6 +294,44 @@ void NETMESSAGE::MakeUnique() {
         data->DropReference();
     }
     data = entry;
+}
+
+void TTNetwork::Send(NETMESSAGE message, u8 channel, V2Peer *peer) {
+    if (message.GetSize() > 0) {
+        message.UnreadU8Copy(channel);
+        RecordSent(message, channel);
+        peer->Send(message);
+    }
+}
+
+void TTNetwork::SendEx(NETMESSAGE message, u8 channel, V2Peer *peer, i32 arg0, i32 arg1) {
+    if (message.GetSize() > 0) {
+        message.UnreadU8Copy(channel);
+        RecordSent(message, channel);
+        peer->SendEx(message, arg0, arg1);
+    }
+}
+
+void TTNetwork::Broadcast(NETMESSAGE message, u8 channel) {
+    if (message.GetSize() > 0) {
+        message.UnreadU8Copy(channel);
+        RecordSent(message, channel);
+        for (V2Peer *peer = V2SessionManager::GetInstance()->GetFirstPeer(); peer != NULL; peer = peer->Next()) {
+            message.MakeUnique();
+            peer->Send(message);
+        }
+    }
+}
+
+void TTNetwork::BroadcastEx(NETMESSAGE message, u8 channel) {
+    if (message.GetSize() > 0) {
+        message.UnreadU8Copy(channel);
+        RecordSent(message, channel);
+        for (V2Peer *peer = V2SessionManager::GetInstance()->GetFirstPeer(); peer != NULL; peer = peer->Next()) {
+            message.MakeUnique();
+            peer->SendEx(message, 0, 0);
+        }
+    }
 }
 
 TTNetwork theTTNetwork;

@@ -14,9 +14,16 @@ class EdClassObjectNameControl : public EdStringControl { // size 0x1c
         return theMemoryManager.AllocPool(size, 1);
     }
 
-    static void operator delete(void *memory);
-    EdClassObjectNameControl();
-    virtual ~EdClassObjectNameControl();
+    EdClassObjectNameControl() {
+    }
+
+    static void operator delete(void *memory) {
+        theMemoryManager.FreePool(memory, sizeof(EdClassObjectNameControl));
+    }
+
+    virtual ~EdClassObjectNameControl() {
+    }
+
     virtual void AddMenuItem(eduimenu_s *menu, EdRef *reference, void *object);
     virtual void Process(EdInputContext &input);
     virtual void Render();
@@ -142,6 +149,9 @@ class PropertyTool : public EdTool { // size 0x4c
  * under the cursor ray. */
 class CursorTool : public EdTool { // size 0xc
   public:
+    CursorTool() {
+    }
+
     virtual ~CursorTool() {
     }
 
@@ -158,6 +168,9 @@ class CursorTool : public EdTool { // size 0xc
 /* Spline editing tool; its own processing is empty. */
 class SplineTool : public PropertyTool { // size 0x4c
   public:
+    SplineTool() {
+    }
+
     virtual ~SplineTool() {
     }
 

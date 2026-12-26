@@ -2,33 +2,18 @@
 
 /* The editor's serialisation streams. */
 
-#include "editor/edcommon.h"
+#include "editor/edmembuffer.h"
 
 #ifdef __cplusplus
-/* Editor string: data[0] holds the pool block size, the text starts at
- * data + 1. */
-struct EdString { // size 0x4
-    char *data;   // 0x0
+inline EdString::EdString() : data(NULL) {
+}
 
-    EdString() : data(NULL) {
+inline char *EdString::GetText() const {
+    if (data != NULL) {
+        return data + 1;
     }
-
-    void Set(const char *value);
-    ~EdString();
-
-    /* The pool size Set allocates: the length rounded up to 32. */
-    i32 RoundedCapacity(i32 size) {
-        return ((size - 1) / 32 + 1) * 32;
-    }
-
-    /* The text after the capacity byte. */
-    char *GetText() const {
-        if (data != NULL) {
-            return data + 1;
-        }
-        return NULL;
-    }
-};
+    return NULL;
+}
 
 /* Editor serialisation stream; mode is 1 reading, 2 writing. */
 class EdStream { // size 0x20
@@ -74,21 +59,6 @@ class EdStream { // size 0x20
     i32 flags;                      // 0x1c
 };
 
-/* Writes strings as a length-prefixed buffer through SerialiseBuffer. */
-class EdOutputStream : public EdStream {
-  public:
-    EdOutputStream() {
-        mode = 2;
-    }
-
-    virtual ~EdOutputStream() {
-    }
-
-    virtual i32 SerialiseString(char *text, i32 count);
-    virtual i32 SerialiseString(char **text);
-    virtual i32 SerialiseString(char **text, i32 count);
-};
-
 /* Reads strings back; SerialiseString(char **) allocates from memory_buffer. */
 class EdInputStream : public EdStream {
   public:
@@ -101,6 +71,21 @@ class EdInputStream : public EdStream {
     }
 
     virtual ~EdInputStream() {
+    }
+
+    virtual i32 SerialiseString(char *text, i32 count);
+    virtual i32 SerialiseString(char **text);
+    virtual i32 SerialiseString(char **text, i32 count);
+};
+
+/* Writes strings as a length-prefixed buffer through SerialiseBuffer. */
+class EdOutputStream : public EdStream {
+  public:
+    EdOutputStream() {
+        mode = 2;
+    }
+
+    virtual ~EdOutputStream() {
     }
 
     virtual i32 SerialiseString(char *text, i32 count);
