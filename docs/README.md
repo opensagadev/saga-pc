@@ -1,8 +1,7 @@
 # Documentation
 
 [The README](../README.md) is the entry point. The rules for a contribution, by people and AI agents alike, are in
-[workflow.md](workflow.md#rules-for-a-contribution); for matching there is also
-[the matching skill](../.claude/skills/saga-pc-decomp/SKILL.md). [source-rules.md](source-rules.md) owns the
+[workflow.md](workflow.md#rules-for-a-contribution). [source-rules.md](source-rules.md) owns the
 rules for how source is written.
 
 ## Getting started

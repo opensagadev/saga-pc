@@ -14,7 +14,7 @@ The rules for the source you write are in [source-rules.md](source-rules.md).
    `python3 tools/decomp.py whyline NuRand` the source lines behind each
    difference; `make -j"$(nproc)" diff FUNC=NuRand` the objdiff view.
    The loop and the order of
-   fixes are in [the matching skill](../.claude/skills/saga-pc-decomp/SKILL.md); the technique is in
+   fixes are in [compiler/README.md](compiler/README.md); the technique is in
    [the compiler notes](https://github.com/opensagadev/decomp-tools/blob/main/notes/README.md) and
    [the idiom catalogue](https://github.com/opensagadev/decomp-tools/blob/main/notes/idioms.md).
 4. Run `make proof` and commit `matching.json`, the README badges and
@@ -87,8 +87,8 @@ today; keep it that way, without hacks.
 
 - Read [source-rules.md](source-rules.md) before you edit `src/`. It owns the source-form rules.
   [README.md](README.md) lists the other pages: open the one your task needs.
-- To make a function match again, use the `saga-pc-decomp` skill
-  ([SKILL.md](../.claude/skills/saga-pc-decomp/SKILL.md)).
+- To make a function match again, follow the working method in
+  [compiler/README.md](compiler/README.md#working-method-additions).
 - Merge the current `main` into your branch and look at the open pull requests, so you do not redo work.
 - Work on a branch, never push to `main`. One pull request per task, a draft until it holds a substantial
   batch. Merge only when the owner asked for it.
