@@ -11,12 +11,13 @@ import sys
 import tempfile
 
 if __package__:
-    from .lib import ROOT, changed_files, changed_trees, load_json, runtime_libraries, toolchain_pin
+    from .lib import ROOT, runtime_libraries, toolchain_pins
     from .msvcwarn import sidecar as warning_record, write_sidecar
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-    from tools.lib import ROOT, changed_files, changed_trees, load_json, runtime_libraries, toolchain_pin
+    from tools.lib import ROOT, runtime_libraries, toolchain_pins
     from tools.msvcwarn import sidecar as warning_record, write_sidecar
+from vc8 import setup  # noqa: E402
 
 
 def windows(path):
@@ -114,21 +115,18 @@ def environment(toolchain=None):
     """(compiler folder, wibo, environment): verify the toolchain and isolate the compiler and the linker from
     host options. wibo runs them; a program that needs more of Windows runs in Wine (wine_environment).
 
-    `toolchain` names a secondary compiler from config/toolchain.json; None is the primary one.
+    `toolchain` names another compiler of tools/decomp-tools/vc8/toolchain.json: `rtm` is its msvc8-rtm.
     """
-    pin, directory = toolchain_pin(ROOT, toolchain)
-    compiler = directory / "bin"
-    helpers = pin.get("pdb_helpers", {}).get("files", {})
-    checksums = {**pin["files"], **{name: item["sha256"] for name, item in helpers.items()}}
-    changed = changed_files(compiler, checksums)
+    pins, tools = toolchain_pins(ROOT), ROOT / "build/tools"
+    part = "msvc8" + ("-" + toolchain if toolchain else "")
+    if "bin/cl.exe" not in pins.get(part, {}).get("files", {}):
+        raise ValueError(f"Unknown toolchain: {toolchain}")
+    changed = setup.changed(pins[part], tools / part)
     if changed:
-        raise ValueError(f"Missing or changed compiler files: {', '.join(changed)}; run make setup")
-    changed = changed_trees(compiler.parent, pin["trees"])
-    if changed:
-        raise ValueError(f"Missing or changed compiler headers/libraries: {', '.join(changed)}; "
+        raise ValueError(f"Missing or changed compiler files, headers or libraries: {', '.join(changed)}; "
                          "run make setup")
-    programs = ROOT / "build/tools/bin"
-    if changed_files(programs, {"wibo": load_json(ROOT / "config/tools.json")["wibo"]["sha256"]}):
+    compiler, programs = tools / part / "bin", tools / "bin"
+    if setup.changed(pins["wibo"], programs):
         raise ValueError("Missing or changed wibo; run make setup")
     return compiler, str(programs / "wibo"), without_host_options(os.environ)
 
@@ -229,7 +227,7 @@ def main():
                         help="With --depfile: also depend on the stamps of the names read (update_name_stamps); "
                              "alone: bring the stamps up to date")
     parser.add_argument("--toolchain", metavar="NAME",
-                        help="Compile with this secondary compiler from config/toolchain.json (default: the primary)")
+                        help="Compile with another compiler of the pinned toolchain, such as rtm")
     parser.add_argument("first", type=Path, nargs="?", help="Source when compiling; output for the other modes")
     parser.add_argument("arguments", nargs=argparse.REMAINDER)
     args = parser.parse_args()

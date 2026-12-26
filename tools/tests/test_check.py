@@ -14,9 +14,10 @@ from unittest.mock import patch
 
 from tools import check as check_module, match as match_module
 from tools.decomp import lintcache
+from tools.tests.fixtures import write_toolchain
 from tools.binary import COFF, PE
 from tools.check import check_objects, map_errors
-from tools.lib import tree_digest
+from vc8.setup import tree_digest
 from tools.tests.test_binary import coff_bytes, image, object_code_labels, object_common, object_data
 
 
@@ -288,7 +289,7 @@ class CommonMatchTests(unittest.TestCase):
             root = Path(temp)
             (root / "config").mkdir()
             (root / "Makefile").write_text("# fixture\n")
-            (root / "config/toolchain.json").write_text('{"version": "fixture"}')
+            write_toolchain(root)
             original = root / "original.exe"
             # Exercise the full section-summary path with a coherent PE layout.
             # Common COFF data still binds inside .text below, so its definition
@@ -499,7 +500,7 @@ class ClangFixture(unittest.TestCase):
                 (directory / name).write_text('#include <BASETSD.H>\n')
                 (directory / "BaseTsd.h").write_text("// original nested SDK fixture\n")
             trees[tree] = tree_digest(directory)
-        (self.root / "config/toolchain.json").write_text(json.dumps({"trees": trees}))
+        write_toolchain(self.root, {"trees": {name: {"sha256": tree} for name, tree in trees.items()}})
 
 
 class ClangChecksTests(ClangFixture):

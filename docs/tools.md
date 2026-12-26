@@ -13,7 +13,6 @@ fully.
 
 The Makefile, CI and `make proof` call most of these.
 
-- `setup.py`: downloads and verifies the pinned compilers, wibo, runtime update, SDK libraries and objdiff. `make setup`.
 - `dependencies.py`: fetches the pinned Ogg/Vorbis sources ([setup.md](setup.md#ogg-and-vorbis)). `make dependencies`.
 - `cc.py`: runs the VC8 compiler and linker under wibo (a link with a PDB and the resource compiler under Wine) and
   builds the libraries. Called by `make`.
@@ -49,7 +48,8 @@ Change a shared tool or a compiler note there, then commit the new version here.
 - `c2trace registers|slots|operands FUNCTION`: the compiler's own register, stack slot and operand order decisions
   for one function of our build; needs gdb.
 
-`mutate.py` and `rewrite.py` there are libraries of `permute2.py` and `idiomfix.py`. `report/matching_diff.py` is the
+`vc8/setup.py` there downloads the pinned compilers, wibo, runtime update, DirectX SDK and objdiff-cli, each checked
+against `vc8/toolchain.json`. `make setup` runs it. `mutate.py` and `rewrite.py` there are libraries of `permute2.py` and `idiomfix.py`. `report/matching_diff.py` is the
 Markdown report of the changes between two `matching.json` files, which CI posts on pull requests. `source/` there
 also has the caches: `lintcache.py` (passes of `make lint`) and `unitcache.py` (the libclang scans, in
 `SAGA_CACHE_DIR`, default `build/cache`).

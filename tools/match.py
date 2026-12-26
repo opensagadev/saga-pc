@@ -13,16 +13,17 @@ if __package__:
     from .decomp import badges, diffclass, idiomscan
     from .matching import fingerprint
     from .binary import COFF, _COFFAnalysis, _PreparedBindings, compare_data, relocate_function, write_function
-    from .lib import (ROOT, DefinitionIndex, bindings_for, compiled_objects, dependency_files, covered_bytes,
-                      digest, external_symbols, load_code_groups, prepare_code_group_objects, library_objects, load_json, load_symbols, mapping_progress, number, object_path, project, retail, section_mapping_progress, sha256)
+    from .lib import (ROOT, TOOLCHAIN, DefinitionIndex, bindings_for, compiled_objects, dependency_files, covered_bytes,
+                      digest, external_symbols, load_code_groups, prepare_code_group_objects, library_objects, load_symbols, mapping_progress, number, object_path, project, retail, section_mapping_progress, sha256, toolchain_pins)
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     from tools import linkorder
     from tools.decomp import badges, diffclass, idiomscan
     from tools.matching import fingerprint
     from tools.binary import COFF, _COFFAnalysis, _PreparedBindings, compare_data, relocate_function, write_function
-    from tools.lib import (ROOT, DefinitionIndex, bindings_for, compiled_objects, dependency_files, covered_bytes,
-                     digest, external_symbols, load_code_groups, prepare_code_group_objects, library_objects, load_json, load_symbols, mapping_progress, number, object_path, project, retail, section_mapping_progress, sha256)
+    from tools.lib import (ROOT, TOOLCHAIN, DefinitionIndex, bindings_for, compiled_objects, dependency_files, covered_bytes,
+                     digest, external_symbols, load_code_groups, prepare_code_group_objects, library_objects, load_symbols, mapping_progress, number, object_path, project, retail, section_mapping_progress, sha256, toolchain_pins)
+from vc8 import setup  # noqa: E402
 
 OUT = ROOT / "build/objdiff"
 
@@ -49,9 +50,9 @@ def run(command):
 
 
 def objdiff():
-    pin = load_json(ROOT / "config/tools.json")["objdiff"]
+    pin = toolchain_pins(ROOT)["objdiff"]
     path = ROOT / "build/tools/bin/objdiff-cli"
-    if not path.is_file() or sha256(path) != pin["sha256"]:
+    if setup.changed(pin, path.parent):
         raise ValueError("Missing or changed objdiff-cli; run make setup")
     return path, pin
 
@@ -614,7 +615,7 @@ def print_diff(diff, symbol_name):
 
 def input_hashes(config):
     """Hashes of every file a report depends on (summary.json "inputs")."""
-    inputs = [ROOT / "Makefile", *sorted((ROOT / "src").rglob("*.h")),
+    inputs = [ROOT / "Makefile", ROOT / TOOLCHAIN, *sorted((ROOT / "src").rglob("*.h")),
               *sorted((ROOT / "config").glob("*")),
               *sorted((ROOT / "tools").rglob("*.py")), *sorted((ROOT / "tools").rglob("*.def")),
               *sorted((ROOT / "src").rglob("*.cpp")),
@@ -720,7 +721,7 @@ def main():
     # comparison objects on disk: whoever rewrites them must store the cache (stored_comparisons); the
     # format number retires caches written before --function runs did that.
     cache_path = OUT / "comparison-cache.json"
-    cache_key = f"2|{cli_pin.get('version')}|{cli_pin.get('sha256')}"
+    cache_key = f"3|{cli_pin.get('version')}"
     cache = {}
     if cache_path.is_file():
         stored = json.loads(cache_path.read_text())
@@ -898,7 +899,7 @@ def main():
         print(f"Recorded {len(inlined)} inlined symbols as part of their callers; "
               "no standalone address or byte coverage is assigned.")
     result = {"format_version": 3, "target_sha256": target["sha256"],
-              "compiler": load_json(ROOT / "config/toolchain.json")["version"],
+              "compiler": toolchain_pins(ROOT)["msvc8"]["version"],
               "objdiff_version": cli_pin["version"],
               "inputs": input_hashes(config),
               "objects": object_hashes(objects),

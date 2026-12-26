@@ -10,6 +10,7 @@ import unittest
 from unittest.mock import patch
 
 from tools import candidate_only, check, match
+from tools.tests.fixtures import write_toolchain
 from tools.binary import COFF, relocate_function
 
 UNIT = 'src/fixture.c'
@@ -112,7 +113,7 @@ class CandidateConstantTests(unittest.TestCase):
         (self.root / 'src').mkdir()
         (self.root / 'src/saga.h').write_text('// fixture\n')
         (self.root / 'Makefile').write_text('# fixture\n')
-        (self.root / 'config/toolchain.json').write_text('{"version":"fixture"}')
+        write_toolchain(self.root)
         pe = SimpleNamespace(imports=lambda: [], import_thunk=lambda _: None,
                              read_va=lambda va, size: b"\xcc" * size,
                              read_data=lambda va, size: b"\xcc" * size, sections=[

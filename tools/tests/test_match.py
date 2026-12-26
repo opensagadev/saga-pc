@@ -13,6 +13,7 @@ import unittest
 from unittest.mock import patch
 
 from tools import linkorder, match
+from tools.tests.fixtures import write_toolchain
 from tools.binary import write_function
 from tools.decomp import badges
 
@@ -681,7 +682,7 @@ class InlinedInventoryTests(unittest.TestCase):
             (root / "src/saga.h").write_text("// fixture\n")
             (root / "src/externals.h").write_text("// API declarations\n")
             (root / "Makefile").write_text("# fixture\n")
-            (root / "config/toolchain.json").write_text('{"version": "fixture"}')
+            write_toolchain(root)
             (root / "tools/imports").mkdir(parents=True)
             for name, text in (import_definitions or {}).items():
                 (root / "tools/imports" / name).write_text(text)

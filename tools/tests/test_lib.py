@@ -2,7 +2,6 @@
 
 import csv
 import hashlib
-import json
 from pathlib import Path
 import struct
 import tempfile
@@ -12,6 +11,7 @@ from unittest.mock import patch
 
 from tools import lib
 from tools.lib import bindings_for, covered_bytes, definitions_for, load_symbols
+from tools.tests.fixtures import write_toolchain
 from test_binary import BASE, coff_bytes, pe_bytes, pe_import_bytes
 
 
@@ -563,8 +563,8 @@ class LibraryArchiveTests(unittest.TestCase):
                 self.assertIsNone(lib.runtime_libraries(root))
                 member = lib.library_member_path("libcmt.lib", 0)
                 self.assertEqual(member.read_bytes(), b"package libcmt.lib")
-                (root / "config/toolchain.json").write_text(json.dumps({"runtime": {"files": {
-                    "libcmt.lib": {"sha256": hashlib.sha256((runtime / "libcmt.lib").read_bytes()).hexdigest()}}}}))
+                write_toolchain(root, runtime={"files": {"lib/libcmt.lib": {
+                    "sha256": hashlib.sha256((runtime / "libcmt.lib").read_bytes()).hexdigest()}}})
                 self.assertEqual(lib.archive_path("libcmt.lib"), runtime / "libcmt.lib")
                 self.assertEqual(lib.archive_path("libcpmt.lib"), vc / "libcpmt.lib")
                 self.assertEqual(lib.library_member_path("libcmt.lib", 0).read_bytes(), b"update")
