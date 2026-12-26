@@ -149,7 +149,7 @@ project.setup(SagaPc())
 
 def __getattr__(name):
     """A shared module, imported when it is first asked for: each scan needs only some of the packages."""
-    for package in ("vc8", "source"):
+    for package in ("vc8", "source", "report"):
         if (HERE / "decomp-tools" / package / f"{name}.py").is_file():
             return importlib.import_module(f"{package}.{name}")
     raise AttributeError(name)

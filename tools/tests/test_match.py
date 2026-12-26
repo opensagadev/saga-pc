@@ -1,23 +1,20 @@
 """Keep native objdiff similarity separate from exact original code coverage."""
 from pathlib import Path
 from contextlib import ExitStack, redirect_stdout
-import colorsys
 import io
 import json
-import math
 import os
-import re
 import shutil
 import struct
 import subprocess
 import tempfile
 from types import SimpleNamespace
 import unittest
-from xml.etree import ElementTree
 from unittest.mock import patch
 
 from tools import linkorder, match
 from tools.binary import write_function
+from tools.decomp import badges
 
 
 class ProgressTests(unittest.TestCase):
@@ -95,8 +92,8 @@ class ProgressTests(unittest.TestCase):
         self.assertEqual((stats["mapped_functions"], stats["matched_functions"]), (6, 2))
         with tempfile.TemporaryDirectory() as temp, patch.object(match, "ROOT", Path(temp)):
             path = Path(temp) / "README.md"
-            path.write_text("<!-- matching-badge -->old<!-- /matching-badge -->\n\n"
-                            "<!-- mapping-badge -->old<!-- /mapping-badge -->\n")
+            path.write_text("<!-- matching-badge -->\nold<!-- /matching-badge -->\n\n"
+                            "<!-- mapping-badge -->\nold<!-- /mapping-badge -->\n")
             match.update_badge({**stats, "mapping_code_percent": 90, "mapping_file_backed_data_percent": 40,
                                 "mapping_zero_fill_data_percent": 5, "game_functions": 14214,
                                 "exact_game_functions": 13976, "differing_game_functions": 180,
@@ -169,8 +166,8 @@ class ProgressTests(unittest.TestCase):
     def test_badge_line_and_summary_sentences(self):
         with tempfile.TemporaryDirectory() as temp, patch.object(match, "ROOT", Path(temp)):
             path = Path(temp) / "README.md"
-            marker = "<!-- matching-badge -->old<!-- /matching-badge -->"
-            mapping_marker = "<!-- mapping-badge -->old<!-- /mapping-badge -->"
+            marker = "<!-- matching-badge -->\nold<!-- /matching-badge -->"
+            mapping_marker = "<!-- mapping-badge -->\nold<!-- /mapping-badge -->"
             build_badge = "[![build](https://example.com/build.svg)](https://example.com/build)"
             path.write_text("before\n" + marker + " " + build_badge + "\n\n" + mapping_marker + "\nafter\n")
             stats = {"fuzzy_coverage_percent": 1.29352, "matching_percent": 0.012733,
@@ -185,8 +182,8 @@ class ProgressTests(unittest.TestCase):
                           + badge_img("layout", "91.940%", "layout match")
                           + "<!-- /matching-badge --> " + build_badge, updated)
             self.assertNotIn("img.shields.io/badge/", updated)
-            badges = sorted(path.name for path in (Path(temp) / "docs/badges").iterdir())
-            self.assertEqual(badges, ["exact.svg", "fuzzy-code-match.svg", "layout.svg"])
+            names = sorted(path.name for path in (Path(temp) / "docs/badges").iterdir())
+            self.assertEqual(names, ["exact.svg", "fuzzy-code-match.svg", "layout.svg"])
             # The details are folded; their numbers are cut off after two decimals, never rounded up.
             self.assertIn("<!-- mapping-badge -->\n<details>\n<summary>What the numbers mean, and more detail"
                           "</summary>\n\n**The badges**\n\n- *Fuzzy match*: ", updated)
@@ -211,58 +208,23 @@ class ProgressTests(unittest.TestCase):
     def test_badge_colors_follow_the_displayed_value(self):
         with tempfile.TemporaryDirectory() as temp, patch.object(match, "ROOT", Path(temp)):
             path = Path(temp) / "README.md"
-            path.write_text("<!-- matching-badge -->old<!-- /matching-badge -->\n\n"
-                            "<!-- mapping-badge -->old<!-- /mapping-badge -->\n")
+            path.write_text("<!-- matching-badge -->\nold<!-- /matching-badge -->\n\n"
+                            "<!-- mapping-badge -->\nold<!-- /mapping-badge -->\n")
             for value in (0, 60.5, 99.9996, 100):
                 with self.subTest(value=value):
                     match.update_badge({"fuzzy_coverage_percent": value, "matching_percent": value,
                                         "mapping_code_percent": value, "mapping_file_backed_data_percent": value,
                                         "mapping_zero_fill_data_percent": value, "layout_match_percent": value})
-                    color = match.badge_color(value)
+                    color = badges.color(value)
                     for svg in (Path(temp) / "docs/badges").glob("*.svg"):
                         self.assertIn(f'fill="#{color}"', svg.read_text())
                         # 100.000 is shown only when nothing is missing.
                         shown = "99.999" if value == 99.9996 else f"{value:.3f}"
                         self.assertIn(f">{shown}%</text>", svg.read_text())
 
-    @staticmethod
-    def hue(value):
-        rgb = bytes.fromhex(match.badge_color(value))
-        return colorsys.rgb_to_hls(*(channel / 255 for channel in rgb))[0] * 360
 
-    def test_badge_stops_are_shields_named_colours(self):
-        self.assertEqual(match.BADGE_STOPS, ((50, "e05d44"), (80, "fe7d37"), (100, "44cc11")))
-        for value, color in ((0, "e05d44"), (50, "e05d44"), (80, "fe7d37"), (100, "44cc11"),
-                             (99.9996, match.badge_color(99.999))):  # displayed as 99.999
-            with self.subTest(value=value):
-                self.assertEqual(match.badge_color(value), color)
-        self.assertEqual({match.badge_color(step / 10) for step in range(501)}, {"e05d44"})
-
-    def test_badge_hue_rises_from_50(self):
-        hues = [self.hue(step / 10) for step in range(500, 1001)]
-        # Rounding to 8-bit channels moves a hue by a fraction of a degree, no more.
-        for lower, higher in zip(hues, hues[1:]):
-            self.assertGreater(higher, lower - 0.5)
-        key = [self.hue(value) for value in (50, 65, 80, 90, 95, 100)]
-        self.assertEqual(key, sorted(set(key)))
-
-    def test_badge_orange_to_green_passes_through_yellow(self):
-        # OKLCH along the shorter hue arc keeps the chroma up; OKLab would go through olive.
-        r, g, b = bytes.fromhex(match.badge_color(90))
-        self.assertTrue(r > 0xb0 and g > 0x90 and b < 0x20, match.badge_color(90))
-
-    def test_badge_text_stays_readable(self):
-        for step in range(1001):
-            with self.subTest(value=step / 10):
-                rgb = bytes.fromhex(match.badge_color(step / 10))
-                self.assertGreaterEqual(match.contrast(rgb, match.BADGE_TEXT), 4.5)
-        self.assertEqual(match.contrast((255, 255, 255), (0, 0, 0)), 21)
-
-
-def badge_img(name, message, label=""):
-    width = re.search(r'width="(\d+)"', match.badge_svg(message, "000000", label)).group(1)
-    alt = f"{label}: {message}" if label else message
-    return f'<img src="docs/badges/{name}.svg" alt="{alt}" width="{width}" height="28">'
+def badge_img(name, message, label):
+    return badges.image(badges.Badge(name, label, message, 0))
 
 
 class LinkedCopyTests(unittest.TestCase):
@@ -278,49 +240,6 @@ class LinkedCopyTests(unittest.TestCase):
     def test_units_without_an_address_follow_the_others(self):
         self.assertEqual(self.order("lib/zlib/a.c", "src/new.cpp", "src/editor/late.cpp"),
                          ["src/editor/late.cpp", "lib/zlib/a.c", "src/new.cpp"])
-
-
-class BadgeSvgTests(unittest.TestCase):
-    def test_layout_follows_shields_for_the_badge(self):
-        svg = match.badge_svg("94.207%", "ffc200", "fuzzy code match")
-        root = ElementTree.fromstring(svg)
-        ns = "{http://www.w3.org/2000/svg}"
-        self.assertEqual((root.get("width"), root.get("height")), ("232", "28"))
-        self.assertEqual(root.get("aria-label"), "FUZZY CODE MATCH: 94.207%")
-        self.assertEqual(root.find(ns + "title").text, "FUZZY CODE MATCH: 94.207%")
-        label_rect, message_rect = root.iter(ns + "rect")
-        self.assertEqual((label_rect.get("width"), label_rect.get("fill")), ("148", "#555"))
-        self.assertEqual((message_rect.get("x"), message_rect.get("width"), message_rect.get("fill")),
-                         ("148", "84", "#ffc200"))
-        label, message = root.iter(ns + "text")
-        # badge-maker: (anafanafo width | 0) + 1.25 per character, centred, at ten times the scale.
-        self.assertEqual((label.text, label.get("textLength"), label.get("x"), label.get("fill")),
-                         ("FUZZY CODE MATCH", "1240", "740", None))
-        self.assertEqual((message.text, message.get("textLength"), message.get("x"), message.get("fill"),
-                          message.get("font-weight")), ("94.207%", "597.5", "1900", "#1a1a1a", "bold"))
-
-    def test_message_only_badge(self):
-        root = ElementTree.fromstring(match.badge_svg("100.000%", match.badge_color(100)))
-        ns = "{http://www.w3.org/2000/svg}"
-        self.assertEqual(root.get("width"), "92")
-        (rect,) = root.iter(ns + "rect")
-        self.assertEqual((rect.get("x"), rect.get("fill")), (None, "#44cc11"))
-        (text,) = root.iter(ns + "text")
-        self.assertEqual((text.text, text.get("x"), text.get("textLength")), ("100.000%", "460", "680"))
-
-    def test_badges_are_deterministic(self):
-        stats = {"fuzzy_coverage_percent": 94.20712, "matching_percent": 60.5449,
-                 "mapping_code_percent": 99.99988, "mapping_file_backed_data_percent": 95.6388,
-                 "mapping_zero_fill_data_percent": 97.7124}
-        readme = ("<!-- matching-badge -->old<!-- /matching-badge -->\n\n"
-                  "<!-- mapping-badge -->old<!-- /mapping-badge -->\n")
-        first = match.render_badges(stats, readme)
-        match.badge_color.cache_clear()
-        self.assertEqual(match.render_badges(dict(stats), readme), first)
-        for name, svg in first[1].items():
-            with self.subTest(name=name):
-                ElementTree.fromstring(svg)
-                self.assertTrue(svg.endswith("</svg>\n"))
 
 
 class TextCoverageTests(unittest.TestCase):
@@ -463,8 +382,8 @@ class PaddingTests(unittest.TestCase):
     def test_badge_uses_the_readme_exact_measure_when_reported(self):
         with tempfile.TemporaryDirectory() as temp, patch.object(match, "ROOT", Path(temp)):
             path = Path(temp) / "README.md"
-            path.write_text("<!-- matching-badge -->old<!-- /matching-badge -->\n\n"
-                            "<!-- mapping-badge -->old<!-- /mapping-badge -->\n")
+            path.write_text("<!-- matching-badge -->\nold<!-- /matching-badge -->\n\n"
+                            "<!-- mapping-badge -->\nold<!-- /mapping-badge -->\n")
             stats = {"fuzzy_coverage_percent": 80, "matching_percent": 30, "matching_with_padding_percent": 31.5,
                      "mapping_code_percent": 90, "mapping_file_backed_data_percent": 40,
                      "mapping_zero_fill_data_percent": 5}
@@ -539,8 +458,8 @@ class DataPaddingTests(unittest.TestCase):
     def test_identified_sentence_counts_padding_and_names_the_shares(self):
         with tempfile.TemporaryDirectory() as temp, patch.object(match, "ROOT", Path(temp)):
             path = Path(temp) / "README.md"
-            path.write_text("<!-- matching-badge -->old<!-- /matching-badge -->\n\n"
-                            "<!-- mapping-badge -->old<!-- /mapping-badge -->\n")
+            path.write_text("<!-- matching-badge -->\nold<!-- /matching-badge -->\n\n"
+                            "<!-- mapping-badge -->\nold<!-- /mapping-badge -->\n")
             stats = {"fuzzy_coverage_percent": 80, "matching_percent": 30,
                      "mapping_code_percent": 90, "mapping_code_with_padding_percent": 92.5,
                      "mapping_file_backed_data_percent": 40, "mapping_file_backed_data_with_padding_percent": 41,

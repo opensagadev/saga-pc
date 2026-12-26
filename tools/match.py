@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Compare the symbol inventory to retail, using exact bytes and objdiff-cli."""
 import argparse
-import functools
 import json
 import math
 from pathlib import Path
@@ -11,7 +10,7 @@ import sys
 
 if __package__:
     from . import linkorder
-    from .decomp import diffclass, idiomscan
+    from .decomp import badges, diffclass, idiomscan
     from .matching import fingerprint
     from .binary import COFF, _COFFAnalysis, _PreparedBindings, compare_data, relocate_function, write_function
     from .lib import (ROOT, DefinitionIndex, bindings_for, compiled_objects, dependency_files, covered_bytes,
@@ -19,7 +18,7 @@ if __package__:
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     from tools import linkorder
-    from tools.decomp import diffclass, idiomscan
+    from tools.decomp import badges, diffclass, idiomscan
     from tools.matching import fingerprint
     from tools.binary import COFF, _COFFAnalysis, _PreparedBindings, compare_data, relocate_function, write_function
     from tools.lib import (ROOT, DefinitionIndex, bindings_for, compiled_objects, dependency_files, covered_bytes,
@@ -522,141 +521,6 @@ def repository_paths(value):
     return value
 
 
-def srgb_linear(channel):
-    channel /= 255
-    return channel / 12.92 if channel <= 0.04045 else ((channel + 0.055) / 1.055) ** 2.4
-
-
-def contrast(background, text):
-    """WCAG contrast ratio between two (r, g, b) colours of 0..255 channels."""
-    def luminance(rgb):
-        r, g, b = (srgb_linear(channel) for channel in rgb)
-        return 0.2126 * r + 0.7152 * g + 0.0722 * b
-    lighter, darker = sorted((luminance(background), luminance(text)), reverse=True)
-    return (lighter + 0.05) / (darker + 0.05)
-
-
-def oklch_to_srgb(lightness, chroma, hue):
-    """(r, g, b) of 0..255 channels for an OKLCH colour, or None outside the sRGB gamut."""
-    a, b = chroma * math.cos(math.radians(hue)), chroma * math.sin(math.radians(hue))
-    l = (lightness + 0.3963377774 * a + 0.2158037573 * b) ** 3
-    m = (lightness - 0.1055613458 * a - 0.0638541728 * b) ** 3
-    s = (lightness - 0.0894841775 * a - 1.2914855480 * b) ** 3
-    linear = (4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
-              -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
-              -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s)
-    if min(linear) < -1e-9 or max(linear) > 1 + 1e-9:
-        return None
-    return tuple(round(255 * (12.92 * c if c <= 0.0031308 else 1.055 * max(c, 0) ** (1 / 2.4) - 0.055))
-                 for c in linear)
-
-
-# The percentage badges are our own SVG files in shields' for-the-badge look (shields
-# forces white text on darker colours and has no text colour parameter), with one text
-# colour on every badge. Set BADGE_TEXT to (0xff, 0xff, 0xff) for shields' white text.
-BADGE_TEXT = (0x1a, 0x1a, 0x1a)
-# A perceptual gradient over shields' named colours: (percent, colour) stops, red up to
-# 50 %, orange at 80 %, brightgreen at 100 % (97ca00 for shields' plain green), linear in
-# the percentage between them and interpolated in OKLCH along the shorter hue arc, so
-# orange runs to green through yellow rather than through olive.
-BADGE_STOPS = ((50, "e05d44"), (80, "fe7d37"), (100, "44cc11"))
-
-
-def srgb_to_oklch(rgb):
-    """(lightness, chroma, hue in degrees) of an (r, g, b) colour of 0..255 channels."""
-    r, g, b = (srgb_linear(channel) for channel in rgb)
-    l, m, s = (value ** (1 / 3) for value in (0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b,
-                                             0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b,
-                                             0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b))
-    a = 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s
-    b = 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s
-    return (0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s, math.hypot(a, b),
-            math.degrees(math.atan2(b, a)) % 360)
-
-
-@functools.lru_cache(maxsize=None)
-def badge_color(value):
-    """Hex colour (RRGGBB, no '#') for a percentage badge, from the value as the badge displays it.
-
-    The colour runs through BADGE_STOPS (flat before the first and after the last), with
-    the chroma reduced where the interpolation leaves the sRGB gamut.
-    """
-    shown = min(max(shown_percent(value), 0), 100)
-    if shown <= BADGE_STOPS[0][0]:
-        return BADGE_STOPS[0][1]
-    for (low, low_color), (high, high_color) in zip(BADGE_STOPS, BADGE_STOPS[1:]):
-        if shown <= high:
-            t = (shown - low) / (high - low)
-            first, second = (srgb_to_oklch(bytes.fromhex(color)) for color in (low_color, high_color))
-            hue_step = (second[2] - first[2] + 180) % 360 - 180
-            lightness, chroma = (a + (b - a) * t for a, b in zip(first[:2], second[:2]))
-            hue = first[2] + hue_step * t
-            while (rgb := oklch_to_srgb(lightness, chroma, hue)) is None:
-                chroma -= 0.001
-            return bytes(rgb).hex()
-    return BADGE_STOPS[-1][1]
-
-
-# Character widths of Verdana 10px from anafanafo 2.0.0 (the table shields' badge-maker
-# measures with), for the characters the badges use.
-VERDANA_10PX_WIDTHS = {
-    "bold": dict(zip(" %.0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ", (
-        3.42, 12.72, 3.61, *[7.11] * 10,
-        7.76, 7.62, 7.24, 8.3, 6.83, 6.5, 8.11, 8.37, 5.46, 5.55, 7.71, 6.37, 9.48,
-        8.47, 8.5, 7.33, 8.5, 7.82, 7.1, 6.82, 8.12, 7.64, 11.28, 7.64, 7.37, 6.92))),
-    "normal": dict(zip(" %.0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ", (
-        3.52, 10.76, 3.64, *[6.36] * 10,
-        6.84, 6.86, 6.98, 7.71, 6.32, 5.75, 7.75, 7.51, 4.21, 4.55, 6.93, 5.57, 8.43,
-        7.48, 7.87, 6.03, 7.87, 6.95, 6.84, 6.16, 7.32, 6.84, 9.89, 6.85, 6.15, 6.85))),
-}
-
-
-def shown_percent(value):
-    """A percentage as the badges show it: three decimals, and 100.000 only when nothing is missing
-    (99.9996 reads 99.999, not 100.000)."""
-    return min(float(f"{value:.3f}"), 99.999) if value < 100 else 100.0
-
-
-def svg_number(value):
-    return f"{round(value, 2):g}"
-
-
-def badge_svg(message, color, label=""):
-    """SVG text of a for-the-badge style badge, laid out as shields' badge-maker 6.0.0 does it.
-
-    Widths come from VERDANA_10PX_WIDTHS (truncated to whole pixels, plus 1.25 letter
-    spacing per character) and each text carries textLength, so the result does not
-    depend on the viewer's fonts. The message is BADGE_TEXT on `color`; a label sits in
-    white on shields' grey.
-    """
-    label, message = label.upper(), message.upper()
-
-    def width(text, weight):
-        return int(sum(VERDANA_10PX_WIDTHS[weight][char] for char in text)) + 1.25 * len(text) if text else 0
-    # Whole-pixel rectangles (shields keeps the fraction) so the README can give the size.
-    label_width = math.ceil(24 + width(label, "normal")) if label else 0
-    message_width = math.ceil(24 + width(message, "bold"))
-    accessible = f"{label}: {message}" if label else message
-    texts = []
-    if label:
-        texts.append(f'<text transform="scale(.1)" x="{svg_number(10 * label_width / 2)}" y="175" '
-                     f'textLength="{svg_number(10 * width(label, "normal"))}">{label}</text>')
-    texts.append(f'<text transform="scale(.1)" x="{svg_number(10 * (label_width + message_width / 2))}" y="175" '
-                 f'textLength="{svg_number(10 * width(message, "bold"))}" fill="#{bytes(BADGE_TEXT).hex()}" '
-                 f'font-weight="bold">{message}</text>')
-    rects = ([f'<rect width="{svg_number(label_width)}" height="28" fill="#555"/>'] if label else []) + [
-        f'<rect{f" x={chr(34)}{svg_number(label_width)}{chr(34)}" if label else ""} '
-        f'width="{svg_number(message_width)}" height="28" fill="#{color}"/>']
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{svg_number(label_width + message_width)}" '
-            f'height="28" role="img" aria-label="{accessible}"><title>{accessible}</title>'
-            f'<g shape-rendering="crispEdges">{"".join(rects)}</g>'
-            '<g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" '
-            f'text-rendering="geometricPrecision" font-size="100">{"".join(texts)}</g></svg>\n')
-
-
-BADGE_DIR = "docs/badges"
-
-
 def brief_percent(value):
     """A percentage for a README sentence: two decimals, cut off, so that the text never says more than
     the badge."""
@@ -670,33 +534,23 @@ def render_badges(stats, content):
     section for interested readers: what these numbers mean, the function count, and what is identified.
     A sentence or a part of one is left out when the report does not carry its numbers.
     """
-    svgs = {}
-
-    def image(field, name, label):
-        message = f"{shown_percent(stats[field]):.3f}%"
-        svg = badge_svg(message, badge_color(stats[field]), label)
-        path = f"{BADGE_DIR}/{name}.svg"
-        svgs[path] = svg
-        width = re.match(r'<svg [^>]*width="([^"]+)"', svg).group(1)
-        return f'<img src="{path}" alt="{label}: {message}" width="{width}" height="28">'
-
     exact = next(field for field in ("exact_match_percent", "matching_with_padding_percent", "matching_percent")
                  if field in stats)
-    badge = ("<!-- matching-badge -->\n" + image("fuzzy_coverage_percent", "fuzzy-code-match", "fuzzy match")
-             + " " + image(exact, "exact", "exact match")
-             + (" " + image("layout_match_percent", "layout", "layout match") if "layout_match_percent" in stats else "")
-             + "<!-- /matching-badge -->")
+    shown = [badges.percent("fuzzy-code-match", "fuzzy match", stats["fuzzy_coverage_percent"]),
+             badges.percent("exact", "exact match", stats[exact])]
+    if "layout_match_percent" in stats:
+        shown.append(badges.percent("layout", "layout match", stats["layout_match_percent"]))
 
     libraries = " (linked libraries included)" if stats.get("library_functions") else ""
-    badges = [
+    meanings = [
         "*Fuzzy match*: the share of all code, by size, that lines up with the original. A function that "
         "differs counts for the part that matches.",
         f"*Exact match*: the share of all code, by size, in byte-identical functions{libraries}. One differing "
         "instruction makes a whole function not exact."]
     if "layout_match_percent" in stats:
-        badges.append("*Layout match*: the share of all functions, by count, that are followed by the same function, "
-                      "at the same distance, as in the original. At 100% all code stands where the original has it.")
-    sections = [("The badges", badges)]
+        meanings.append("*Layout match*: the share of all functions, by count, that are followed by the same function, "
+                        "at the same distance, as in the original. At 100% all code stands where the original has it.")
+    sections = [("The badges", meanings)]
     # The exact number is byte weighted and all or nothing per function: one differing instruction in a
     # 6 KB function costs all 6 KB. The count, of the functions we wrote only, is the finer view.
     if stats.get("game_functions"):
@@ -727,27 +581,19 @@ def render_badges(stats, content):
         data += f" ({brief_percent(stats['reproduced_file_backed_data_percent'])} byte for byte)"
     sections.append(("Identified in the executable", [
         code, data, f"Zero-filled storage: **{brief_percent(stats['mapping_zero_fill_data_percent'])}**"]))
-    table = ("<!-- mapping-badge -->\n<details>\n<summary>What the numbers mean, and more detail</summary>\n\n"
+    table = ("<details>\n<summary>What the numbers mean, and more detail</summary>\n\n"
              + "".join(f"**{title}**\n\n" + "".join(f"- {line}\n" for line in lines) + "\n"
                        for title, lines in sections)
              + "How each number is counted, and every byte not yet covered: "
-             "[docs/mapping/status.md](docs/mapping/status.md).\n\n</details>\n<!-- /mapping-badge -->")
-    for metric, replacement in (("matching", badge), ("mapping", table)):
-        content, count = re.subn(f"<!-- {metric}-badge -->.*?<!-- /{metric}-badge -->",
-                                lambda _: replacement, content, flags=re.S)
-        if count != 1:
-            raise ValueError(f"README must have one {metric}-badge marker pair")
-    return content, svgs
+             "[docs/mapping/status.md](docs/mapping/status.md).\n\n</details>\n")
+    content = badges.replace(content, "matching-badge", badges.images(shown))
+    return badges.replace(content, "mapping-badge", table), badges.files(shown)
 
 
 def update_badge(stats):
     """Rewrite the README badge blocks and the badge SVGs from matching.json progress."""
-    path = ROOT / "README.md"
-    content, svgs = render_badges(stats, path.read_text())
-    path.write_text(content)
-    for name, svg in svgs.items():
-        (ROOT / name).parent.mkdir(parents=True, exist_ok=True)
-        (ROOT / name).write_text(svg)
+    content, svgs = render_badges(stats, (ROOT / "README.md").read_text())
+    badges.write(ROOT, {"README.md": content, **svgs})
 
 
 def display_name(symbol):
