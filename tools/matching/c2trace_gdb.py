@@ -1,4 +1,4 @@
-"""gdb side of c2trace.py: run inside `gdb -batch -x` around Wine and a scratch copy of the compiler.
+"""gdb side of c2trace.py: run inside `gdb -batch -x` around wibo and a scratch copy of the compiler.
 
 c2trace.py starts it; it is not a command of its own. The scratch c2.dll has one byte changed: the
 entry of dop2_GetInitialTuples (`push ecx`) is an int3, so the script stops once at the start of every

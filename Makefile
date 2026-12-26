@@ -122,7 +122,7 @@ link-strict: $(DEBUG_STRICT_CAPTURE_HELPER) $(OBJECTS) $(DIAGNOSTIC_OBJECTS) $(D
 # Debug support contains diagnostics only and never enters Matching objects.
 # Recompile this small Debug-only object so its identity tracks source edits and commits.
 .PHONY: debug-identity
-build/Debug/log.obj: src/debug/log.c src/debug/diagnostics.h src/debug/support.h config/toolchain.json Makefile tools/cc.py tools/debug_identity.py debug-identity | build/tools/wine/.ready
+build/Debug/log.obj: src/debug/log.c src/debug/diagnostics.h src/debug/support.h config/toolchain.json Makefile tools/cc.py tools/debug_identity.py debug-identity
 	$(PYTHON) tools/cc.py $< $@ $(CPPFLAGS) $(CXXFLAGS)
 
 $(D3DX_LIB): tools/imports/d3dx9_35.def tools/cc.py Makefile
@@ -153,17 +153,11 @@ DEPFILES := $(wildcard $(OBJECTS:.obj=.d))
 -include $(DEPFILES)
 $(filter-out $(DEPFILES:.d=.obj),$(OBJECTS)): $(PROJECT_HEADERS)
 
-$(OBJ_DIR)/%.obj: src/%.cpp config/toolchain.json Makefile tools/cc.py tools/lib.py | build/tools/wine/.ready
+$(OBJ_DIR)/%.obj: src/%.cpp config/toolchain.json Makefile tools/cc.py tools/lib.py
 	$(PYTHON) tools/cc.py --depfile $(@:.obj=.d) --name-stamps $(NAME_STAMPS) $< $@ $(CPPFLAGS) $(CXXFLAGS)
 
-$(OBJ_DIR)/%.obj: src/%.c config/toolchain.json Makefile tools/cc.py tools/lib.py | build/tools/wine/.ready
+$(OBJ_DIR)/%.obj: src/%.c config/toolchain.json Makefile tools/cc.py tools/lib.py
 	$(PYTHON) tools/cc.py --depfile $(@:.obj=.d) --name-stamps $(NAME_STAMPS) $< $@ $(CPPFLAGS) $(CXXFLAGS)
-
-# Serialize first-time Wine setup, then compile distinct objects concurrently.
-build/tools/wine/.ready:
-	mkdir -p build/tools
-	WINEPREFIX="$(CURDIR)/build/tools/wine" WINEDEBUG=-all WINEDLLOVERRIDES="winemenubuilder.exe=d" wineboot -i
-	touch $@
 
 dependencies:
 	$(PYTHON) tools/dependencies.py
@@ -171,7 +165,7 @@ dependencies:
 $(DEPENDENCY_FILES): | dependencies
 	@test -f $@
 
-$(OBJ_DIR)/vendored/%.obj: lib/ogg-vorbis/%.c $(DEPENDENCY_FILES) config/ogg-vorbis.json tools/dependencies.py config/toolchain.json Makefile tools/cc.py tools/lib.py | build/tools/wine/.ready
+$(OBJ_DIR)/vendored/%.obj: lib/ogg-vorbis/%.c $(DEPENDENCY_FILES) config/ogg-vorbis.json tools/dependencies.py config/toolchain.json Makefile tools/cc.py tools/lib.py
 	$(PYTHON) tools/cc.py --depfile $(@:.obj=.d) --name-stamps $(NAME_STAMPS) $(if $(TOOLCHAIN),--toolchain $(TOOLCHAIN) )$< $@ $(CPPFLAGS) $(CXXFLAGS)
 
 setup: dependencies
@@ -249,21 +243,21 @@ clean:
 	rm -f build/saga_debug_capture.exe build/saga_debug_capture.pdb build/Debug/saga_debug_capture.exe build/Debug/saga_debug_capture.pdb build/Debug/stream_capture.obj build/Debug/log_copier.obj
 	rm -f build/Debug/log.obj build/Debug/sound_monitor.obj build/Debug/crash_diagnostics.obj build/Debug/skin_trace.obj build/Debug/skin_trace_windows.obj build/Debug/LEGOStarWarsSaga_debug.pdb build/Debug/LEGOStarWarsSaga_debug.map
 
-build/Debug/skin_trace.obj: src/debug/skin_trace.cpp src/debug/skin_trace.h src/debug/diagnostics.h config/toolchain.json Makefile tools/cc.py tools/lib.py | build/tools/wine/.ready
+build/Debug/skin_trace.obj: src/debug/skin_trace.cpp src/debug/skin_trace.h src/debug/diagnostics.h config/toolchain.json Makefile tools/cc.py tools/lib.py
 	$(PYTHON) tools/cc.py $< $@ $(CPPFLAGS) $(CXXFLAGS)
 
-build/Debug/skin_trace_windows.obj: src/debug/skin_trace_windows.cpp src/debug/skin_trace.h $(PROJECT_HEADERS) config/toolchain.json Makefile tools/cc.py tools/lib.py | build/tools/wine/.ready
+build/Debug/skin_trace_windows.obj: src/debug/skin_trace_windows.cpp src/debug/skin_trace.h $(PROJECT_HEADERS) config/toolchain.json Makefile tools/cc.py tools/lib.py
 	$(PYTHON) tools/cc.py $< $@ $(CPPFLAGS) $(CXXFLAGS)
 
-build/Debug/crash_diagnostics.obj: src/debug/crash_diagnostics.cpp src/debug/diagnostics.h src/debug/support.h config/toolchain.json Makefile tools/cc.py tools/lib.py | build/tools/wine/.ready
+build/Debug/crash_diagnostics.obj: src/debug/crash_diagnostics.cpp src/debug/diagnostics.h src/debug/support.h config/toolchain.json Makefile tools/cc.py tools/lib.py
 	$(PYTHON) tools/cc.py $< $@ $(CPPFLAGS) $(CXXFLAGS)
 
 ifeq ($(BUILD_KIND),Debug)
 # The copier is a separate process: its main never enters the game executable.
-build/Debug/stream_capture.obj: src/debug/stream_capture.c src/debug/diagnostics.h src/debug/support.h config/toolchain.json Makefile tools/cc.py tools/lib.py | build/tools/wine/.ready
+build/Debug/stream_capture.obj: src/debug/stream_capture.c src/debug/diagnostics.h src/debug/support.h config/toolchain.json Makefile tools/cc.py tools/lib.py
 	$(PYTHON) tools/cc.py $< $@ $(CPPFLAGS) $(CXXFLAGS)
 
-build/Debug/log_copier.obj: src/debug/log_copier.c config/toolchain.json Makefile tools/cc.py tools/lib.py | build/tools/wine/.ready
+build/Debug/log_copier.obj: src/debug/log_copier.c config/toolchain.json Makefile tools/cc.py tools/lib.py
 	$(PYTHON) tools/cc.py $< $@ $(CPPFLAGS) $(CXXFLAGS)
 
 build/saga_debug_capture.exe: build/Debug/log_copier.obj config/toolchain.json Makefile tools/cc.py
@@ -275,5 +269,5 @@ build/Debug/saga_debug_capture.exe: build/saga_debug_capture.exe
 	cp build/saga_debug_capture.pdb build/Debug/saga_debug_capture.pdb
 endif
 
-build/Debug/sound_monitor.obj: src/debug/sound_monitor.c src/debug/diagnostics.h src/debug/support.h config/toolchain.json Makefile tools/cc.py tools/lib.py | build/tools/wine/.ready
+build/Debug/sound_monitor.obj: src/debug/sound_monitor.c src/debug/diagnostics.h src/debug/support.h config/toolchain.json Makefile tools/cc.py tools/lib.py
 	$(PYTHON) tools/cc.py $< $@ $(CPPFLAGS) $(CXXFLAGS)

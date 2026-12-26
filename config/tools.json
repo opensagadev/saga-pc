@@ -4,6 +4,11 @@
     "url": "https://github.com/encounter/objdiff/releases/download/v3.8.1/objdiff-cli-linux-x86_64",
     "sha256": "c8290281e82114bcc1a06ff73061110d3902a177822e750337de2537188e358f"
   },
+  "wibo": {
+    "version": "1.3.0",
+    "url": "https://github.com/decompals/wibo/releases/download/1.3.0/wibo-i686",
+    "sha256": "0c84510f18d3236771d31865900b3cf99911541f1c2cda2895f9be287cabe191"
+  },
   "dxsdk": {
     "name": "DirectX SDK (August 2007) x86 libraries",
     "release": "August 2007",

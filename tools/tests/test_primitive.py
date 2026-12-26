@@ -45,7 +45,7 @@ class PrimitiveMaterialTests(unittest.TestCase):
             if os.environ.get("CI"):
                 self.fail(message)
             self.skipTest(message)
-        _, wine, env = cc.environment()
+        wine, env = cc.wine_environment()
         (ROOT / "build").mkdir(exist_ok=True)
         with tempfile.TemporaryDirectory(prefix="primitive-test-", dir=ROOT / "build") as temp:
             directory = Path(temp)

@@ -57,7 +57,6 @@ operands: every comparison of the operand sort (OptCmpHashVal) of commutative op
 import argparse
 from collections import OrderedDict
 import json
-import os
 from pathlib import Path
 import re
 import shutil
@@ -80,8 +79,6 @@ OUT = ROOT / "build/c2trace"
 GDB_SCRIPT = Path(__file__).with_name("c2trace_gdb.py")
 # Entry of dop2_GetInitialTuples in c2.dll (file offset = RVA): `push ecx`, replaced by int3.
 PATCH_OFFSET, PATCH_OLD, PATCH_NEW = 0x106670, b"\x51", b"\xcc"
-WINE_LOADERS = ("/usr/lib/wine/wine", "/usr/lib/i386-linux-gnu/wine/wine", "/opt/wine-stable/bin/wine",
-                "/usr/lib/wine/i386-unix/wine")
 KINDS = {3: "temporary", 4: "local", 5: "parameter", 7: "global", 8: "static", 13: "constant"}
 ALL_INTEGER = {"eax", "ecx", "edx", "ebx", "ebp", "esi", "edi"}
 
@@ -91,19 +88,6 @@ class TraceError(Exception):
 
 
 # ---- running the compiler under gdb
-
-def wine_loader(wine):
-    """The 32-bit ELF Wine loader that gdb can start (the `wine` command is often a shell script)."""
-    for candidate in (os.path.realpath(wine), *WINE_LOADERS):
-        try:
-            with open(candidate, "rb") as stream:
-                header = stream.read(5)
-        except OSError:
-            continue
-        if header[:4] == b"\x7fELF" and header[4] == 1:
-            return candidate
-    raise TraceError("no 32-bit Wine loader found (looked for " + ", ".join(WINE_LOADERS) + ")")
-
 
 def scratch_compiler(compiler):
     """A copy of the pinned compiler's bin/ under build/c2trace/ with the patched c2.dll."""
@@ -134,17 +118,16 @@ def trace(view, unit, symbol):
     if shutil.which("gdb") is None:
         raise TraceError("gdb is required (apt-get install gdb)")
     try:
-        compiler, wine, env = environment()
+        compiler, wibo, env = environment()
     except ValueError as error:
         raise TraceError(str(error))
-    loader = wine_loader(wine)
     bin_dir = scratch_compiler(compiler)
     stem = OUT / Path(unit).stem
     obj, listing, events = stem.with_suffix(".obj"), stem.with_suffix(".cod"), stem.with_suffix(f".{view}.json")
     for path in (obj, listing, events):
         path.unlink(missing_ok=True)
     env = dict(env, C2TRACE_OUT=str(events), C2TRACE_FUNCTION=symbol, C2TRACE_VIEW=view)
-    command = ["gdb", "-q", "-batch", "-nx", "-x", str(GDB_SCRIPT), "--args", loader,
+    command = ["gdb", "-q", "-batch", "-nx", "-x", str(GDB_SCRIPT), "--args", wibo,
                *whyline.listing_command(bin_dir, unit, obj, listing)]
     result = subprocess.run(command, cwd=ROOT, env=env, capture_output=True, text=True, errors="replace",
                             timeout=900)

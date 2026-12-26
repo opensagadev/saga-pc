@@ -169,7 +169,7 @@ class DatParserTests(unittest.TestCase):
             if os.environ.get("CI"):
                 self.fail(message)
             self.skipTest(message)
-        _, self.wine, self.run_env = cc.environment()
+        self.wine, self.run_env = cc.wine_environment()
 
     def run_command(self, command, *, env=None, timeout=180):
         result = subprocess.run([str(arg) for arg in command], cwd=ROOT, env=env,

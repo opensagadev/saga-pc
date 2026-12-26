@@ -16,6 +16,15 @@ from tools.binary import COFF
 from tools.lib import ROOT, tree_digest
 
 
+def install_wibo(root):
+    """A stand-in for the pinned wibo in the project `root`."""
+    wibo = root / "build/tools/bin/wibo"
+    wibo.parent.mkdir(parents=True)
+    wibo.write_bytes(b"wibo")
+    (root / "config/tools.json").write_text(json.dumps({"wibo": {"sha256": hashlib.sha256(b"wibo").hexdigest()}}))
+    return wibo
+
+
 class BuildKindTests(unittest.TestCase):
     def make(self, *arguments):
         return subprocess.run(["make", "-B", "-n", "-j1", *arguments], cwd=ROOT,
@@ -192,7 +201,7 @@ class BuildKindTests(unittest.TestCase):
                         check.check_diagnostic_boundaries()
                     foreign.unlink()
 
-    def test_compiler_environment_verifies_pdb_closure_before_invoking_wine(self):
+    def test_compiler_environment_verifies_pdb_closure_and_wibo(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             (root / "config").mkdir()
@@ -203,14 +212,29 @@ class BuildKindTests(unittest.TestCase):
                    "pdb_helpers": {"files": {"mspdbcore.dll": {
                        "sha256": hashlib.sha256(b"helper").hexdigest(), "url": "unused"}}}}
             (root / "config/toolchain.json").write_text(json.dumps(pin))
-            with patch.object(cc, "ROOT", root), patch.object(cc.shutil, "which", return_value="wine"):
+            wibo = install_wibo(root)
+            with patch.object(cc, "ROOT", root):
                 with self.assertRaisesRegex(ValueError, "mspdbcore.dll"):
                     cc.environment()
                 (compiler / "mspdbcore.dll").write_bytes(b"helper")
-                self.assertEqual(cc.environment()[0], compiler)
+                self.assertEqual(cc.environment()[:2], (compiler, str(wibo)))
                 (compiler / "mspdbcore.dll").write_bytes(b"corrupt")
                 with self.assertRaisesRegex(ValueError, "mspdbcore.dll"):
                     cc.environment()
+                (compiler / "mspdbcore.dll").write_bytes(b"helper")
+                wibo.write_bytes(b"corrupt")
+                with self.assertRaisesRegex(ValueError, "wibo"):
+                    cc.environment()
+
+    def test_a_link_with_a_pdb_needs_wine_unless_the_pdb_is_optional(self):
+        with patch.object(cc.shutil, "which", return_value=None):
+            self.assertEqual(cc.debug_linker({"A": "1"}, optional=True), (None, {"A": "1"}))
+            with self.assertRaisesRegex(ValueError, "Wine is required to link with a PDB"):
+                cc.debug_linker({}, optional=False)
+        with patch.object(cc, "wine_environment", return_value=("wine", {"WINEPREFIX": "x"})):
+            self.assertEqual(cc.debug_linker({}, optional=True), ("wine", {"WINEPREFIX": "x"}))
+        self.assertEqual(cc.without_debug(["/nologo", "/DEBUG", "/PDB:Z:\\a.pdb", "/MAP:Z:\\a.map"]),
+                         ["/nologo", "/MAP:Z:\\a.map"])
 
     def test_secondary_compiler_is_verified_like_the_primary(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -225,7 +249,8 @@ class BuildKindTests(unittest.TestCase):
                          "trees": {"include": tree_digest(compiler.parent / "include")}}
             pin = {"files": {"cl.exe": "0" * 64}, "trees": {}, "secondary": {"rtm": secondary}}
             (root / "config/toolchain.json").write_text(json.dumps(pin))
-            with patch.object(cc, "ROOT", root), patch.object(cc.shutil, "which", return_value="wine"):
+            install_wibo(root)
+            with patch.object(cc, "ROOT", root):
                 self.assertEqual(cc.environment("rtm")[0], compiler)
                 with self.assertRaisesRegex(ValueError, "cl.exe"):
                     cc.environment()
@@ -381,7 +406,7 @@ int main(void) {
 #endif
 }
 ''')
-            _, wine, env = cc.environment()
+            wine, env = cc.wine_environment()
             for debug in (False, True):
                 with self.subTest(debug=debug):
                     obj = directory / ("debug.obj" if debug else "matching.obj")
@@ -479,7 +504,7 @@ int main(int argc, char **argv) {
             self.compile(source, obj, debug=True)
             self.compile(ROOT / "src/debug/crash_diagnostics.cpp", crash, debug=True)
             helper = self.compile_capture_helper(directory)
-            _, wine, env = cc.environment()
+            wine, env = cc.wine_environment()
             for mode in ("normal", "d1", "d2", "s1", "s2", "closed", "closederr", "backup2", "closederrblocked"):
                 with self.subTest(mode=mode):
                     run = directory / mode
@@ -569,7 +594,7 @@ int main(int argc, char **argv) {
             self.command([sys.executable, ROOT / "tools/cc.py", "--link", executable,
                           fixture, crash, "--", "/nologo", "/machine:x86", "/subsystem:console",
                           "/incremental:no", "/manifest:no"])
-            _, wine, env = cc.environment()
+            wine, env = cc.wine_environment()
             for mode in ("normal", "collision", "missing", "long", "extension"):
                 with self.subTest(mode=mode):
                     run = directory / mode
@@ -626,7 +651,7 @@ int main(void) {
             self.compile_capture_helper(directory)
             crash = directory / "crash_diagnostics.obj"
             self.compile(ROOT / "src/debug/crash_diagnostics.cpp", crash, debug=True)
-            _, wine, env = cc.environment()
+            wine, env = cc.wine_environment()
             for kind in ("Matching", "Debug"):
                 with self.subTest(kind=kind):
                     obj = directory / (kind + ".obj")

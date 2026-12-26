@@ -67,16 +67,13 @@ def parse(unit, text=None, detailed=False):
 
 
 class Compiler:
-    """VC8 through Wine with a persistent wineserver."""
+    """VC8 through wibo."""
 
     def __init__(self):
-        self.bin, self.wine, self.env = environment()
-        # The server daemonises: it must not inherit pipes the caller waits on.
-        subprocess.run(["wineserver", "-p"], env=self.env, stdin=subprocess.DEVNULL,
-                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
+        self.bin, self.wibo, self.env = environment()
 
     def run(self, args, timeout=300):
-        return subprocess.run([self.wine, str(self.bin / "cl.exe"), *args], cwd=ROOT, env=self.env,
+        return subprocess.run([self.wibo, str(self.bin / "cl.exe"), *args], cwd=ROOT, env=self.env,
                               capture_output=True, text=True, errors="replace", timeout=timeout)
 
     def preprocess(self, unit):
