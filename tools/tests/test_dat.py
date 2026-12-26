@@ -2,7 +2,6 @@
 import os
 from pathlib import Path
 import re
-import shutil
 import struct
 import subprocess
 import sys
@@ -164,12 +163,12 @@ def write_unreached(directory, link_output):
 
 class DatParserTests(unittest.TestCase):
     def setUp(self):
-        if not (ROOT / "build/tools/msvc8/bin/cl.exe").is_file() or not shutil.which("wine"):
-            message = "Pinned compiler and Wine are needed for the DAT smoke test; run make setup"
+        if not (ROOT / "build/tools/msvc8/bin/cl.exe").is_file():
+            message = "The pinned compiler is needed for the DAT smoke test; run make setup"
             if os.environ.get("CI"):
                 self.fail(message)
             self.skipTest(message)
-        self.wine, self.run_env = cc.wine_environment()
+        _, self.wibo, self.run_env = cc.environment()
 
     def run_command(self, command, *, env=None, timeout=180):
         result = subprocess.run([str(arg) for arg in command], cwd=ROOT, env=env,
@@ -215,7 +214,7 @@ class DatParserTests(unittest.TestCase):
                                   "/nologo", "/c", "/Isrc"])
                 link.insert(link.index("--"), output)
                 self.run_command(link)
-            output = self.run_command([self.wine, executable, cc.windows(directory)],
+            output = self.run_command([self.wibo, executable, cc.windows(directory)],
                                       env=self.run_env, timeout=60)
             expected = [f"PASS {name} buffered={buffered} size_out=1"
                         for buffered in (0, 1) for name, _, _ in VALID_CASES]

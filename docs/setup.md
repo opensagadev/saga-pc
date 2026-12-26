@@ -7,11 +7,9 @@ Linux x86-64 with Python 3.11+, GNU Make, Git, LLVM's
 Ubuntu 24.04:
 
 ```sh
-sudo dpkg --add-architecture i386
 sudo apt-get update
 sudo apt-get install --no-install-recommends \
     ca-certificates git make python3 clang-format-18 clang-tidy-18 llvm-18 7zip
-sudo apt-get install --no-install-recommends wine wine64 wine32:i386 winbind  # see below
 python3 -m pip install capstone==5.0.9   # diff classes in matching.json, discovery tools, tests
 python3 -m pip install libclang==18.1.1  # the scans of make check-core, permute2
 sudo apt-get install --no-install-recommends gdb  # tools/matching/c2trace.py only
@@ -27,12 +25,17 @@ materializes the adapted Ogg/Vorbis sources in the ignored `lib/ogg-vorbis/`
 `--archive` and `--runtime-package` take files you already have.
 
 The compiler and the linker run in [wibo](https://github.com/decompals/wibo),
-which `make setup` installs. Wine is needed for what wibo cannot do: a link that
-writes a PDB, running the game, and the tests that run a program. Without Wine the
-Matching build links without a PDB, and the Debug build does not link. The cause is
-`mspdb80.dll`, which sends the PDB to a server process (`mspdbsrv.exe`) by RPC;
-wibo 1.3.0 crashes at the first call. In Wine 9 that server needs `ntlm_auth` (the
-`winbind` package).
+which `make setup` installs. Install Wine too for what wibo cannot do: PDB files,
+running the game, and the few tests that `make test` skips without it.
+
+```sh
+sudo dpkg --add-architecture i386 && sudo apt-get update
+sudo apt-get install --no-install-recommends wine wine64 wine32:i386 winbind
+```
+
+Without Wine every link leaves the PDB out, as in CI: `mspdb80.dll` sends the PDB
+to a server process (`mspdbsrv.exe`) by RPC, where wibo 1.3.0 crashes. In Wine 9
+that server needs `ntlm_auth` (the `winbind` package).
 
 Set `SAGA_CLANG_PYTHON` to an interpreter whose libclang is the pinned 18 when
 the default one has another. The libclang tools run 4 workers of about 1 GB

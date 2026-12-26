@@ -2,7 +2,6 @@
 import os
 from pathlib import Path
 import re
-import shutil
 import signal
 import subprocess
 import sys
@@ -40,12 +39,12 @@ class PrimitiveMaterialTests(unittest.TestCase):
         return result.stdout
 
     def test_material_packets_stay_inside_reservations_and_link_in_order(self):
-        if not (ROOT / "build/tools/msvc8/bin/cl.exe").is_file() or not shutil.which("wine"):
-            message = "Pinned compiler and Wine are needed for the primitive fixture; run make setup"
+        if not (ROOT / "build/tools/msvc8/bin/cl.exe").is_file():
+            message = "The pinned compiler is needed for the primitive fixture; run make setup"
             if os.environ.get("CI"):
                 self.fail(message)
             self.skipTest(message)
-        wine, env = cc.wine_environment()
+        _, wibo, env = cc.environment()
         (ROOT / "build").mkdir(exist_ok=True)
         with tempfile.TemporaryDirectory(prefix="primitive-test-", dir=ROOT / "build") as temp:
             directory = Path(temp)
@@ -57,12 +56,7 @@ class PrimitiveMaterialTests(unittest.TestCase):
             executable = directory / "primitive-test.exe"
             self.command([sys.executable, ROOT / "tools/cc.py", "--link", executable, obj, "--",
                           "/nologo", "/machine:x86", "/subsystem:console", "/incremental:no", "/manifest:no"])
-            key = r"HKCU\Software\Wine\WineDbg"
-            self.command([wine, "reg.exe", "add", key, "/v", "ShowCrashDialog", "/t", "REG_DWORD",
-                          "/d", "0", "/f"], env=env)
-            query = self.command([wine, "reg.exe", "query", key, "/v", "ShowCrashDialog"], env=env)
-            self.assertRegex(query, r"ShowCrashDialog\s+REG_DWORD\s+0x0\b")
-            process = subprocess.Popen([wine, str(executable)], cwd=directory, env=env,
+            process = subprocess.Popen([wibo, str(executable)], cwd=directory, env=env,
                                        stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                        text=True, start_new_session=True)
             try:

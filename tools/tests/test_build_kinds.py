@@ -226,13 +226,12 @@ class BuildKindTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "wibo"):
                     cc.environment()
 
-    def test_a_link_with_a_pdb_needs_wine_unless_the_pdb_is_optional(self):
+    def test_a_link_leaves_the_pdb_out_without_wine(self):
         with patch.object(cc.shutil, "which", return_value=None):
-            self.assertEqual(cc.debug_linker({"A": "1"}, optional=True), (None, {"A": "1"}))
-            with self.assertRaisesRegex(ValueError, "Wine is required to link with a PDB"):
-                cc.debug_linker({}, optional=False)
-        with patch.object(cc, "wine_environment", return_value=("wine", {"WINEPREFIX": "x"})):
-            self.assertEqual(cc.debug_linker({}, optional=True), ("wine", {"WINEPREFIX": "x"}))
+            self.assertIsNone(cc.debug_linker())
+        with patch.object(cc.shutil, "which", return_value="wine"), \
+                patch.object(cc, "wine_environment", return_value=("wine", {})):
+            self.assertEqual(cc.debug_linker(), ("wine", {}))
         self.assertEqual(cc.without_debug(["/nologo", "/DEBUG", "/PDB:Z:\\a.pdb", "/MAP:Z:\\a.map"]),
                          ["/nologo", "/MAP:Z:\\a.map"])
 
@@ -326,8 +325,8 @@ class BuildKindTests(unittest.TestCase):
 
 class DiagnosticCompilerTests(unittest.TestCase):
     def setUp(self):
-        if not (ROOT / "build/tools/msvc8/bin/cl.exe").is_file() or not shutil.which("wine"):
-            message = "Pinned compiler and Wine are required for diagnostic tests; run make setup"
+        if not (ROOT / "build/tools/msvc8/bin/cl.exe").is_file():
+            message = "The pinned compiler is required for diagnostic tests; run make setup"
             if os.environ.get("CI"):
                 self.fail(message)
             self.skipTest(message)
@@ -406,7 +405,7 @@ int main(void) {
 #endif
 }
 ''')
-            wine, env = cc.wine_environment()
+            _, wibo, env = cc.environment()
             for debug in (False, True):
                 with self.subTest(debug=debug):
                     obj = directory / ("debug.obj" if debug else "matching.obj")
@@ -415,8 +414,9 @@ int main(void) {
                     self.command([sys.executable, ROOT / "tools/cc.py", "--link", executable, obj,
                                   "--", "/nologo", "/machine:x86", "/subsystem:console",
                                   "/incremental:no", "/manifest:no"])
-                    self.command([wine, cc.windows(executable)], env=env)
+                    self.command([wibo, cc.windows(executable)], env=env)
 
+    @unittest.skipUnless(shutil.which("wine"), "wibo has no GetHandleInformation")
     def test_shared_standard_stream_capture_and_partial_setup_rollback(self):
         with tempfile.TemporaryDirectory(prefix="saga-shared-stdio-") as temp:
             directory = Path(temp)
@@ -535,6 +535,7 @@ int main(int argc, char **argv) {
                             self.assertEqual(text.count(marker), int(mode == "normal"))
                             self.assertEqual((result.stdout + result.stderr).count(marker), int(mode not in ("closed", "closederr")))
 
+    @unittest.skipUnless(shutil.which("wine"), "wibo has no CreateToolhelp32Snapshot")
     def test_fault_log_stem_collision_and_latest_record_bounds(self):
         with tempfile.TemporaryDirectory(prefix="saga-fault-name-") as temp:
             directory = Path(temp)
@@ -618,6 +619,7 @@ int main(int argc, char **argv) {
                         self.assertEqual({p.name for p in run.iterdir()}, {"fixture.log"})
                         self.assertIn("fault-log=unavailable", normal)
 
+    @unittest.skipUnless(shutil.which("wine"), "wibo has no GetHandleInformation")
     def test_debug_logging_is_once_per_site_and_preserves_error_state(self):
         with tempfile.TemporaryDirectory(prefix="saga-debug-log-") as temp:
             directory = Path(temp)

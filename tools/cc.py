@@ -159,15 +159,10 @@ def wine_environment():
     return wine, env
 
 
-def debug_linker(env, optional):
-    """What runs a link that writes a PDB: (program, environment), or (None, env) without Wine when the PDB is
-    `optional`. wibo crashes there: mspdb80.dll hands the PDB to the mspdbsrv.exe server, which wibo cannot serve."""
-    try:
-        return wine_environment()
-    except ValueError:
-        if optional:
-            return None, env
-        raise ValueError("Wine is required to link with a PDB; see docs/setup.md") from None
+def debug_linker():
+    """(wine, environment) for a link that writes a PDB, or None without Wine. wibo crashes there: mspdb80.dll
+    hands the PDB to the mspdbsrv.exe server, which wibo cannot reach."""
+    return wine_environment() if shutil.which("wine") else None
 
 
 def import_library_command(dlltool, source, output, decorated_exports=False):
@@ -220,7 +215,7 @@ def main():
                         help="With --link: link while functions are still unported (/FORCE:UNRESOLVED); "
                              "unresolved symbols are reported, not fatal")
     parser.add_argument("--optional-pdb", action="store_true",
-                        help="Link without /DEBUG and /PDB when Wine is missing or cannot write a PDB (LNK1101)")
+                        help="Link without /DEBUG and /PDB when this Wine cannot write a PDB (LNK1101)")
     mode.add_argument("--implib", action="store_true", help="Build an import library from a module definition")
     parser.add_argument("--decorated-exports", action="store_true",
                         help="With --implib: preserve the DLL export decorations in the .def")
@@ -294,12 +289,11 @@ def main():
                      else flag for flag in flags]
             flags = [linker_output_path(flag) for flag in flags]
             if any(flag.upper() == "/DEBUG" for flag in flags):
-                program, env = debug_linker(env, args.optional_pdb)
-                if program is None:
+                if linker := debug_linker():
+                    runner, env = linker
+                else:
                     print("Wine is not installed: linking without a PDB", flush=True)
                     flags = without_debug(flags)
-                else:
-                    runner = program
             # The pinned runtime update's libcmt.lib/libcpmt.lib come before the package's copies.
             runtime = runtime_libraries(ROOT)
             command = [runner, str(compiler / "link.exe"), *flags,

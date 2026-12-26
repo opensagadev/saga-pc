@@ -266,7 +266,7 @@ build/saga_debug_capture.exe: build/Debug/log_copier.obj config/toolchain.json M
 # Strict Debug lives in a second directory and resolves the same adjacent leaf.
 build/Debug/saga_debug_capture.exe: build/saga_debug_capture.exe
 	cp $< $@
-	cp build/saga_debug_capture.pdb build/Debug/saga_debug_capture.pdb
+	test ! -f build/saga_debug_capture.pdb || cp build/saga_debug_capture.pdb build/Debug/saga_debug_capture.pdb
 endif
 
 build/Debug/sound_monitor.obj: src/debug/sound_monitor.c src/debug/diagnostics.h src/debug/support.h config/toolchain.json Makefile tools/cc.py tools/lib.py

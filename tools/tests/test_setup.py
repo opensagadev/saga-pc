@@ -14,7 +14,7 @@ from unittest.mock import patch
 import urllib.error
 import zipfile
 
-from tools import setup
+from tools import cc, setup
 from tools.lib import ROOT, load_symbols, tree_digest
 from tools.binary import COFF, PE
 from tools.scan.standalone import all_headers_source
@@ -463,8 +463,8 @@ class SetupTests(unittest.TestCase):
 
 class CompilerHeadersTests(unittest.TestCase):
     def setUp(self):
-        if not (ROOT / "build/tools/msvc8/bin/cl.exe").is_file() or not shutil.which("wine"):
-            message = "Pinned compiler and Wine are needed for SDK smoke tests; run make setup"
+        if not (ROOT / "build/tools/msvc8/bin/cl.exe").is_file():
+            message = "The pinned compiler is needed for SDK smoke tests; run make setup"
             if os.environ.get("CI"):
                 self.fail(message)
             self.skipTest(message)
@@ -559,10 +559,8 @@ class CompilerHeadersTests(unittest.TestCase):
             pe = PE(output)
             self.assertTrue(pe.imports())
             self.assertEqual(pe.coff_symbol_count, 0)
-            run_env = dict(os.environ, WINEPREFIX=str(ROOT / "build/tools/wine"),
-                           WINEDEBUG="-all", WINEDLLOVERRIDES="winemenubuilder.exe=d")
-            result = subprocess.run([shutil.which("wine"), str(output)], env=run_env,
-                                    capture_output=True, text=True, timeout=60)
+            _, wibo, run_env = cc.environment()
+            result = subprocess.run([wibo, str(output)], env=run_env, capture_output=True, text=True, timeout=60)
             self.assertEqual(result.returncode, 37, result.stdout + result.stderr)
             self.assertIn("saga-pc source-only executable", result.stdout)
             result = self.link(output, objects, ("/not-a-real-linker-option",))
@@ -570,6 +568,7 @@ class CompilerHeadersTests(unittest.TestCase):
             self.assertIn("LNK4044", result.stdout + result.stderr)
             self.assertFalse(output.exists(), "Ignored options must remove the produced executable")
 
+    @unittest.skipUnless(shutil.which("wine"), "wibo cannot write a PDB")
     def test_z7_debug_link_produces_adjacent_pdb_with_rsds_identity(self):
         with tempfile.TemporaryDirectory(prefix="saga-pc-pdb-test-") as temp:
             directory = Path(temp)
