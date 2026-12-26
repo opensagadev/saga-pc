@@ -50,6 +50,18 @@
 #include "legoapi/world/levels.h"
 #include "nu2api/nucore/nuvuvec.h"
 
+/* Same-unit matrix helpers, also kept as standalone copies (source in EAX, destination in ECX). */
+static void ShopMtxSetRotateXYZ(NUMTX *matrix, NUANG x, NUANG y, NUANG z) {
+    NUANGVEC angles;
+    angles.x = x;
+    angles.y = y;
+    angles.z = z;
+    NuMtxSetRotateXYZVU0(matrix, &angles);
+}
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
+
 extern "C" shopitem_s *CodeItems;
 extern "C" i32 SHOPEXTRACOUNT;
 extern "C" i32 oldpicked;
@@ -221,18 +233,6 @@ extern "C" f32 ShopSlideTimer;
  * Movement mode is 1=left, 2=right. */
 extern "C" i32 ShopMoveItems;
 extern "C" f32 ShopPurchasePulseDuration;
-
-/* Same-unit matrix helpers, also kept as standalone copies (source in EAX, destination in ECX). */
-static void ShopMtxSetRotateXYZ(NUMTX *matrix, NUANG x, NUANG y, NUANG z) {
-    NUANGVEC angles;
-    angles.x = x;
-    angles.y = y;
-    angles.z = z;
-    NuMtxSetRotateXYZVU0(matrix, &angles);
-}
-
-SAGA_DEFINE_VUVEC_SET()
-SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static void ShopMtxCopy(NUMTX *destination, const NUMTX *source) {
     destination->m00 = source->m00;

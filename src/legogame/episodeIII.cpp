@@ -34,6 +34,7 @@
 #include "legoapi/render/fx.h"
 #include "legoapi/render/fx/parts.h"
 #include "legoapi/render/light/surfaces.h"
+#include "nu2api/nucore/vuvecset.h"
 #include "legoapi/world/areas.h"
 #include "legoapi/world/level.h"
 #include "legoapi/world/levels.h"
@@ -50,10 +51,8 @@
 #include "nu2api/numath/numath_includes.h"
 #include "nu2api/numath/numtx.h"
 #include "nu2api/numath/nuvec.h"
-#include "nu2api/nucore/nuvuvec.h"
 #include <new>
 
-SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" NUVEC boulder_old_pos[2];

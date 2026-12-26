@@ -99,9 +99,21 @@ score changed):
   so retail code that widens in each branch was an `if`/`else`.
 
 **Function order in a unit.** VC8 does not write functions in plain source order. It walks the source several
-times: a function that calls a function of the same unit which is not compiled yet waits for the next walk, and
-within one walk the source order holds. So a unit reproduces the original's order when its functions stand in
-retail address order within each walk (`gizflow.cpp` came out completely in order this way). The copies of the
+times: a function that refers to a function of the same unit (a call, also one that is inlined, or its address)
+which is not written yet waits for the next walk, and within one walk the source order holds. Virtual calls
+do not count. So a unit reproduces the original's order when its functions stand in retail address order within
+each walk (`gizflow.cpp` came out completely in order this way). Class members follow the same rule from another place:
+
+- A member defined in its class stands where the class stands, and is written only when something refers to it.
+  An original function among the class members that nobody calls was therefore defined outside.
+- A virtual member defined in its class, and the deleting destructor, follow the function that first refers to
+  the vtable, usually the constructor. When the class has no written destructor, the deleting one waits for the
+  next walk; `NetInputStream`'s and `NetOutputStream`'s do.
+- Members of class templates stand behind the first walk, in the order the templates are first instantiated;
+  function templates follow them.
+
+So a block of small members at the front of a unit gives the order of its class definitions: `edlevelall.cpp`
+includes one header per group of classes for that reason. The copies of the
 header helpers open a unit in the order of their headers: the small float and angle helpers, `NuFdiv`, then the
 matrix helpers, then `VuVecSet`, which is why units write `SAGA_DEFINE_VUVEC_SET()` after their own copies of the others.
 

@@ -1,6 +1,7 @@
 #include <new>
 #include "batman.h"
 #include "decomp.h"
+#include "nu2api/nucore/vuvecset.h"
 #include "gameapi/ai/aisys/aiscript_types.h"
 #include "gameapi/ai/aisys/aisys.h"
 #include "gameapi/apitext.h"
@@ -141,12 +142,10 @@
 #include "legoapi/gizmos/door/securitydoors.h"
 #include "legoapi/props/objects/legoapi_signal.h"
 #include "legoapi/characters/motion/chris.h"
-#include "nu2api/nucore/nuvuvec.h"
 
 extern "C" void LevelsNuError(void) {
 }
 
-SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" void FmvPlatformUpdate(void);

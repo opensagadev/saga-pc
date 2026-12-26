@@ -54,10 +54,6 @@ struct __declspec(align(16)) VuVec : NUVEC4 { // size 0x10
     VuVec operator*(f32 scale) const;
     VuVec operator*(i32 scale) const;
 };
-
-inline VuVec::VuVec(f32 x, f32 y, f32 z, f32 w) {
-    VuVecSet(this, x, y, z, w);
-}
 #else
 struct __declspec(align(16)) VuVec { // size 0x10
 

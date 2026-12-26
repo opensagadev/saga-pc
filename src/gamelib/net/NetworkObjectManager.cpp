@@ -864,19 +864,6 @@ template <class T> T *ReplicatorData::Allocate(u32 alignment) {
     return block;
 }
 
-template u32 *ReplicatorData::Allocate<u32>(u32);
-template NetPredictor::PredictorTime *ReplicatorData::Allocate<NetPredictor::PredictorTime>(u32);
-
-i32 EdStream::SerialiseU8(u8 &value) {
-    return SerialiseBuffer(&value, 1, 1);
-}
-
-i32 EdStream::SerialiseI32(i32 &value) {
-    return SerialiseBuffer(&value, 4, 1);
-}
-
-template NetPredictor::PredictorData *ReplicatorData::Allocate<NetPredictor::PredictorData>(u32);
-
 template <class T> void NETMESSAGE::Prepend(const T &value) {
     if (data != NULL) {
         i32 size = sizeof(T);
@@ -1082,7 +1069,7 @@ void NetworkObjectManager::ContinuityBreak(i32 id, f32) {
 
 i32 NetworkObjectManager::SendPushMessage(NETMESSAGE *message, const NetPeerPush *push, i32 flags) {
     i32 available = 1;
-    V2Peer *peer = (V2Peer *)push->peer;
+    V2Peer *peer = push->peer;
     if (message != NULL && message->GetSize() > 0) {
         if (peer != NULL) {
             if ((flags & 1) == 0 || (push->stage > 0 && push->stage < 3)) {
@@ -1095,7 +1082,7 @@ i32 NetworkObjectManager::SendPushMessage(NETMESSAGE *message, const NetPeerPush
             }
         } else {
             for (i32 i = 0; i < 8; i++) {
-                peer = (V2Peer *)peer_push[i].peer;
+                peer = peer_push[i].peer;
                 if (peer == NULL || !peer_push[i].IsReady()) {
                     continue;
                 }
@@ -1211,7 +1198,7 @@ void NetworkObjectManager::PeerJoined(const V2Peer &peer) {
     }
     for (i32 i = 0; i < 8; i++) {
         if (peer_push[i].peer == NULL) {
-            peer_push[i].peer = &peer;
+            peer_push[i].peer = (V2Peer *)&peer;
             peer_push[i].Stop();
             return;
         }
@@ -1509,7 +1496,7 @@ void NetworkObjectManager::Update() {
                 if (push->GetStage() == 2) {
                     PushObject(object, push, 1);
                 }
-                if (((V2Peer *)push->peer)->GetAvailableMessages() < 16) {
+                if (push->peer->GetAvailableMessages() < 16) {
                     break;
                 }
                 if (theNuNetEmu.packet_stats.pack_ratio > 0.0f) {
@@ -1886,7 +1873,7 @@ i32 NetPredictor::SerialiseObject(EdStream &stream, V2Peer *peer, const EdClass 
     PredictorTime *time = data.Allocate<PredictorTime>(4);
     u8 continuity_break = (replication_group >> 3) & 1;
     UtilGetFrameStartTime();
-    stream.SerialiseBuffer(&continuity_break, 1, 1);
+    stream.Serialise(continuity_break);
     if (continuity_break != 0) {
         time->sample_count = 0;
     }
@@ -1895,7 +1882,7 @@ i32 NetPredictor::SerialiseObject(EdStream &stream, V2Peer *peer, const EdClass 
     if (stream.mode == 2) {
         time->values[2] = (f32)UtilGetFrameStartTime();
     }
-    stream.SerialiseBuffer(&time->values[2], 4, 1);
+    stream.Serialise(time->values[2]);
     if (stream.mode == 1) {
         UtilGetFrameStartTime();
         time->values[2] = (i32)((u32)time->values[2] + peer->time_offset);

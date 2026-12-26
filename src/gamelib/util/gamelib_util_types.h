@@ -746,7 +746,7 @@ class NetworkObjectManager : public NetListenerInterface, public EdObjectNotifie
         i32 GetNextObject() const;
         void SetNextObject(i32 index);
 
-        const V2Peer *peer;                  // 0xd838
+        V2Peer *peer;                        // 0xd838
         struct NETMESSAGE *message;          // 0xd83c
         struct NETMESSAGE *reliable_message; // 0xd840
         i32 stage;                           // 0xd844

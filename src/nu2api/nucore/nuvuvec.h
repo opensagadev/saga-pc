@@ -11,6 +11,10 @@
         output->y = y;                                                                                                                     \
         output->z = z;                                                                                                                     \
         output->w = w;                                                                                                                     \
+    }                                                                                                                                      \
+                                                                                                                                           \
+    inline VuVec::VuVec(f32 x, f32 y, f32 z, f32 w) {                                                                                      \
+        VuVecSet(this, x, y, z, w);                                                                                                        \
     }
 
 // Instantiate the shared constants only in a compiland that owns a native copy.
