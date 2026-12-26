@@ -16,6 +16,7 @@
 #include "nu2api/nufile/nufile.h"
 #include "nu2api/nuwin32/d3dCore.h"
 #include "nu2api/nuwin32/pcapi.h"
+#include "nu2api/nu3d/nuocclusion.h"
 #include "legoapi/core/input/gamepads.h"
 #include "editor/aieditor_state.h"
 #include "nu2api/nucore/nustring.h"

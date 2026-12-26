@@ -127,6 +127,11 @@ make anything wait. Class members follow the same rule from another place:
   impossible sequence (`InsertAfter` before the constructor of the same list) means the names are swapped. The
   editor's `CSList` and `CSListLink` members gave the order of the list classes in the headers this way.
 
+- The array constructor helper (`??_H`) stands where the front end first needs it, even when that is an inline constructor that
+  nothing calls. `OccluderQuad` in `nuocclusion.h` stands for such a class: `pcbatman.cpp` and `Transporter.cpp` show it.
+- The helpers of a header stand where the unit includes it. `nu3d_pc_includes.cpp` was put together from several source files,
+  so two of its includes are in the middle of the file.
+
 A function whose place contradicts its calls was written differently. When it stands in an earlier walk than a
 function it calls, it has the code of that function written out (`NuTimeBarSlotLastValue`). When it stands in a
 later walk although it calls nothing, it calls a helper that VC8 inlined (`NuStrIStr`). VC8 also writes such a helper on its own,
@@ -154,13 +159,13 @@ in `gamestatus.cpp` was one). Such a function also moves all code after it. `con
 that are left, next to the definitions the compiler makes itself.
 
 **Link order.** The original was linked from the game's own objects, then a static library per engine module
-(`nucore`, `gameapi`, `legoapi`, `numath`, `nu3d`, network, `edtools`, `gamelib`, `nusound`, editor, `nuwin`),
+(`nucore`, the cutscenes, `gameapi`, `legoapi`, `numath`, `nu3d`, network, `edtools`, `gamelib`, `nusound`, editor, `nuwin`),
 the runtime, the stack allocator, the shader library, and `nurain.c`. Our build does the same: `tools/linkorder.py`
 prints the objects for the program and the members of each library (`LIBRARIES`), and the Makefile searches the
 libraries behind the system libraries, in Visual Studio's order. The linker takes a member when something first
 needs it, so inside a library the order follows from which unit mentions a symbol first. A unit that is out of
-order there usually has a function, a global or a reference that belongs to another unit: `glutils` moved
-when a global was defined in the wrong file, and `BinkGetRealtime` stood last in its import table until the file
+order there usually has a function, a global or a reference that belongs to another unit: `glutils.c` of the
+PlayStation 2 version is part of `nuwind.c` here, because nothing asks for it early enough, and `BinkGetRealtime` stood last in its import table until the file
 around it was split at its second `VuVecSet` copy. The import tables follow the same rule and are equal to the original's.
 The last three are searched behind the runtime library, so their code stands behind it. Objects without
 code of their own in the original are linked with the program. `linkorder.py` also measures the result, the layout match

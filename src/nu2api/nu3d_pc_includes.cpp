@@ -87,7 +87,6 @@
 #include "nu2api/nuwater_PC.h"
 #include "nu2api/nuwin32/d3dApiCalls.h"
 #include "nu2api/nuwin32/d3dCalls.h"
-#include "nu2api/nu3d/nushaderobject_access.h"
 #include "nu2api/nuwin32/d3dCore.h"
 #include "nu2api/nuwin32/pcapi.h"
 #include "nu2api/nuwin32/nu2api_windows.h"
@@ -106,7 +105,6 @@
 #include "nu2api/nufmv/pc/Bink/dsplay_bink.h"
 #include "nu2api/nuwin32/d3dx9math.h"
 #include <stdlib.h>
-#include <vector>
 #include "nu2api/nucore/nuvuvec.h"
 
 extern "C" f32 PCSqrtf(f32 value) {
@@ -787,35 +785,36 @@ struct __declspec(align(16)) POST_BLUR_LOW_OFFSET {
 
 extern "C" f32 NuSpeedBlurVertexScale;
 
-struct POST_VERTEX_SHADER_CACHE_ENTRY { // size 0x8
+/* A shader of the post effects under the tokens it was made from. A template: its members stand among the templates'. */
+template <typename SHADER> struct POST_SHADER_CACHE_ENTRY { // size 0x8
 
-    POST_VERTEX_SHADER_CACHE_ENTRY(const DWORD *new_tokens, IDirect3DVertexShader9 *new_shader);
+    POST_SHADER_CACHE_ENTRY(const DWORD *new_tokens, SHADER *new_shader) : shader(new_shader), tokens(new_tokens) {
+    }
 
-    bool operator==(const POST_VERTEX_SHADER_CACHE_ENTRY &other) const;
+    bool operator==(const POST_SHADER_CACHE_ENTRY &other) const {
+        return tokens == other.tokens;
+    }
 
-    POST_VERTEX_SHADER_CACHE_ENTRY &operator=(const POST_VERTEX_SHADER_CACHE_ENTRY &other);
+    POST_SHADER_CACHE_ENTRY &operator=(const POST_SHADER_CACHE_ENTRY &other) {
+        shader = other.shader;
+        tokens = other.tokens;
+        return *this;
+    }
 
-    IDirect3DVertexShader9 *shader; // 0x0
-    const DWORD *tokens;            // 0x4
+    SHADER *shader;      // 0x0
+    const DWORD *tokens; // 0x4
 };
 
-struct POST_PIXEL_SHADER_CACHE_ENTRY { // size 0x8
-
-    POST_PIXEL_SHADER_CACHE_ENTRY(const DWORD *new_tokens, IDirect3DPixelShader9 *new_shader);
-
-    bool operator==(const POST_PIXEL_SHADER_CACHE_ENTRY &other) const;
-
-    POST_PIXEL_SHADER_CACHE_ENTRY &operator=(const POST_PIXEL_SHADER_CACHE_ENTRY &other);
-
-    IDirect3DPixelShader9 *shader; // 0x0
-    const DWORD *tokens;           // 0x4
-};
+typedef POST_SHADER_CACHE_ENTRY<IDirect3DVertexShader9> POST_VERTEX_SHADER_CACHE_ENTRY;
+typedef POST_SHADER_CACHE_ENTRY<IDirect3DPixelShader9> POST_PIXEL_SHADER_CACHE_ENTRY;
 
 extern "C" {
     static GRAPHICS_RENDER_TEXTURE *PCGraphicsAllocRenderTextureSlot(void);
     static void PcGeometryCopyMatrix(NUMTX *dst, const NUMTX *src);
     void NuGobjFreeChildBuffer(PC_GOBJ_REGISTRY_CHILD *child);
     void NuGobjRegistryRelease(PC_GOBJ_REGISTRY_ENTRY *entry);
+    VUFNT *NuQFntCreateFromBmp(const char *path, i32 cell_height, i32 baseline, i32 key_colour, u16 *text, i32 flags, i32 plane,
+                               VARIPTR *buffer, VARIPTR end);
     void NuLgtArcLaser(i32 type, NUVEC *start, NUVEC *end, NUVEC *bend, f32 width, f32 segment_length, f32 wobble, f32 bend_amount,
                        i32 colour);
     void NuLgtArcLaserEx(i32 type, NUVEC *start, NUVEC *end, NUVEC *bend, f32 width, f32 segment_length, f32 wobble, f32 bend_amount,
@@ -1855,6 +1854,13 @@ extern "C" {
             }
         }
     }
+}
+
+/* The original's unit was several source files put together, each with its own includes. The place of the helpers from
+ * this header among the functions shows where one of them began. */
+#include "nu2api/nu3d/nushaderobject_access.h"
+
+extern "C" {
 
     /* Nonzero when any texel of the 32-bit column at (x, y) has a nonzero alpha. */
     // forceinline: the original inlines this into NuQFntColumnOpaque32, which VC8's own heuristics do not.
@@ -3192,6 +3198,9 @@ static void PCDisplayHandlerBindPrograms(struct POST_SHADER_PROGRAM *programs) {
         NuDisplayHandlerPixelShaderCache = NULL;
     }
 }
+
+/* Another one began here, for the same reason. */
+#include <vector>
 
 extern "C" void fun_005fa210(void) {
 }
@@ -10579,34 +10588,6 @@ extern "C" {
         }
         return NULL;
     }
-}
-
-inline POST_VERTEX_SHADER_CACHE_ENTRY::POST_VERTEX_SHADER_CACHE_ENTRY(const DWORD *new_tokens, IDirect3DVertexShader9 *new_shader)
-    : shader(new_shader), tokens(new_tokens) {
-}
-
-inline bool POST_VERTEX_SHADER_CACHE_ENTRY::operator==(const POST_VERTEX_SHADER_CACHE_ENTRY &other) const {
-    return tokens == other.tokens;
-}
-
-inline POST_VERTEX_SHADER_CACHE_ENTRY &POST_VERTEX_SHADER_CACHE_ENTRY::operator=(const POST_VERTEX_SHADER_CACHE_ENTRY &other) {
-    shader = other.shader;
-    tokens = other.tokens;
-    return *this;
-}
-
-inline POST_PIXEL_SHADER_CACHE_ENTRY::POST_PIXEL_SHADER_CACHE_ENTRY(const DWORD *new_tokens, IDirect3DPixelShader9 *new_shader)
-    : shader(new_shader), tokens(new_tokens) {
-}
-
-inline bool POST_PIXEL_SHADER_CACHE_ENTRY::operator==(const POST_PIXEL_SHADER_CACHE_ENTRY &other) const {
-    return tokens == other.tokens;
-}
-
-inline POST_PIXEL_SHADER_CACHE_ENTRY &POST_PIXEL_SHADER_CACHE_ENTRY::operator=(const POST_PIXEL_SHADER_CACHE_ENTRY &other) {
-    shader = other.shader;
-    tokens = other.tokens;
-    return *this;
 }
 
 extern "C" {

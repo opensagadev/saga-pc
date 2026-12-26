@@ -35,7 +35,7 @@ MAP_SYMBOL = re.compile(r"\s*[0-9a-f]{4}:[0-9a-f]{8}\s+(\S+)\s+([0-9a-f]{8})\s+(
 # The modules' static libraries: where the original's code of each starts. Everything before the first
 # is the game's own objects. The runtime library's code lies in front of the last three.
 LIBRARIES = {
-    "nucore": 0x4eeda0, "gameapi": 0x502000, "nuobject": 0x53d800, "legoapi": 0x5476e0, "numath": 0x5b2da0,
+    "nucore": 0x4eeda0, "cutscene": 0x4fff00, "gameapi": 0x502000, "nuobject": 0x53d800, "legoapi": 0x5476e0, "numath": 0x5b2da0,
     "nu3d": 0x5c12e0, "gamelibnet": 0x60dee0, "edtools": 0x617c10, "apiobject": 0x62a5e0, "nufmv": 0x630d60,
     "support": 0x633390, "gamelibutil": 0x633df0, "gamelibobject": 0x642340, "gameliball": 0x64fd90,
     "nusound": 0x693b60, "vorbis": 0x69b220, "editor": 0x6b7c40, "nuwin32": 0x6d3070,
@@ -130,6 +130,8 @@ def layout_match(functions, linker_map):
             continue
         address = int(row["address"], 16)
         name = row["symbol"].rpartition(":")[2]
+        if name.startswith("$$"):  # A label inside an object, which the map leaves out; the next function shows its place.
+            continue
         owners = {Path(unit).stem.rpartition(":")[2].lower() for unit in row.get("units") or ()}
         same = {place for place, owner in placed[name] if owner in owners}
         ours[address] |= same or ({place for place, _ in placed[name]} if len(placed[name]) == 1 else set())

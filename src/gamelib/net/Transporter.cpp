@@ -10,6 +10,7 @@
 #include "globals.h"
 #include "legoapi/items/collect/bolts.h"
 #include "legoapi/legoapi_types.h"
+#include "nu2api/nu3d/nuocclusion.h"
 #include "nu2api/nucore/NuNetEmu.h"
 #include "nu2api/nucore/nustring.h"
 #include "nu2api/nucore/nuvuvec.h"

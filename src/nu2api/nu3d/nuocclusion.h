@@ -1,6 +1,20 @@
 #pragma once
 
 #include "nu2api/nucore/common.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+#ifdef __cplusplus
+/* A guess: the class itself is unknown. The original's order shows that a header has an inline constructor over an array
+ * of vectors, because the compiler then writes its array constructor helper into pcbatman.cpp and Transporter.cpp ahead
+ * of the first function that could need it. Nothing calls the constructor. */
+struct OccluderQuad { // size 0x40
+
+    OccluderQuad() {
+    }
+
+    VuVec vertices[4]; // 0x00
+};
+#endif
 
 #ifdef __cplusplus
 extern "C" {

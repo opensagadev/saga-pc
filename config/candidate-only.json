@@ -12,16 +12,6 @@
    "kind": "data"
   },
   {
-   "unit": "src/nu2api/nucore_includes.c",
-   "symbol": "_NuPPGetBit",
-   "kind": "function"
-  },
-  {
-   "unit": "src/nu2api/shader_dictionary.cpp",
-   "symbol": "?ShaderAddDefinition@@YAXPAUShaderCompilerDictionary@@PBD1H@Z",
-   "kind": "function"
-  },
-  {
    "unit": "src/nu2api/nu3d_pc_includes.cpp",
    "symbol": "__bad_alloc_Message",
    "kind": "data"
