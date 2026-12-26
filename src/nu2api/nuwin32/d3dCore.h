@@ -176,10 +176,7 @@ typedef struct PC_DEVICE_STATE_CACHE {        // size 0x220
     i32 state_key;                            // 0x1ec
     PC_DEVICE_RENDER_CACHE render_states;     // 0x1f0
 #ifdef __cplusplus
-    PC_DEVICE_STATE_CACHE() {
-        Invalidate();
-    }
-
+    PC_DEVICE_STATE_CACHE();
     void Invalidate();
 #endif
 } PC_DEVICE_STATE_CACHE;

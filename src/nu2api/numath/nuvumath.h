@@ -136,8 +136,8 @@ static inline void VuMtxSetScale(VuMtx &matrix, const VuVec &scale) {
 
 /* Copies the point into the translation row, then forces its w to 1. */
 static inline void VuMtxSetTranslation(VuMtx &matrix, const VuVec &translation) {
-    NuVec4Copy(&matrix.GetRow(3), &translation);
-    matrix.GetRow(3).w = 1.0f;
+    NuVec4Copy(&matrix.matrix.rows[3], &translation);
+    matrix.matrix.m33 = 1.0f;
 }
 
 /* result = a * b over the 3x4 affine part; the result's last column is 0 0 0 1. */
@@ -409,6 +409,10 @@ inline VuMtx &VuMtx::operator=(const VuMtx &other) {
 
 inline void VuMtx::SetTranslation(const VuVec &translation) {
     VuMtxSetTranslation(*this, translation);
+}
+
+inline VuVec &VuMtx::GetRow(i32 row) {
+    return reinterpret_cast<VuVec *>(&matrix)[row];
 }
 
 /* A scaling matrix with the vector's components on the diagonal. */

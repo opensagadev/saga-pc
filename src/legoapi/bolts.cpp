@@ -151,199 +151,83 @@ extern "C" {
         matrix->m23 = 0.0f;
         BoltsVuVecCopy(&matrix->rows[3], &ANI3_EVAL_IDENTITY_MATRIX.rows[3]);
     }
+}
 
-    void Bolt_Shoot(GAMEOBJECT *object, i32 type_id, i32 fire_flags) {
-        i32 bolts[5];
-        i32 bolt_count = 0;
-        i32 used_locator = 0;
-        BOLTTYPE *type = BoltType_FindByID(type_id, WORLD);
-        i32 sound_count = 0;
-        u32 flags = type->flags_60;
-        f32 speed = type->speed;
-        f32 duration = type->lifetime;
-        NUVEC aimed_position;
-        NUVEC adjusted_position;
-        NUVEC delta;
-        NUVEC target_velocity;
-        NUVEC origin;
-        NUVEC direction;
-        NUVEC *target_position;
-        NUVEC *intercept_position;
-        NUVEC *velocity;
-        f32 target_distance;
-        i16 sounds[8];
-        NUVEC sound_positions[8];
-        i32 index;
-        u16 heading;
-
-        if ((object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) {
-            flags |= BOLT_KEEP_OFF_SCREEN;
-            if (object->player_slot == 0) {
-                flags |= BOLT_PLAYER_1;
-            } else if (object->player_slot == 1) {
-                flags |= BOLT_PLAYER_2;
-            }
+extern "C" i32 Bolt_HitGameObject(BOLT *bolt, GAMEOBJECT *object, NUVEC *points, NUVEC *minimum, NUVEC *maximum, f32 radius,
+                                  u8 *hit_flags) {
+    NUVEC center = object->collision_position;
+    i32 hit;
+    for (hit = 2; hit >= 0; --hit) {
+        NUVEC point;
+        if ((bolt->flags & 0x200) != 0 && hit != 1) {
+            continue;
         }
-        if ((object->flags_ef0 & APIOBJECT_BOLTS_DONT_GET_DEFLECTED_BACK) != 0) {
-            flags |= BOLT_DONT_GET_DEFLECTED_BACK;
+        point = points[hit];
+        if ((bolt->flags & 0x8000000) != 0 && bolt->time >= bolt->type->grow_time) {
+            center.y = 0.0f;
+            point.y = 0.0f;
         }
-        aimed_position = object->player.attack_target_position;
-        BoltSys->shoot_origin(object, &origin);
-        heading = BoltSys->shoot_direction(object, &direction);
-        if (object->player.character_context != CHARACTER_CONTEXT_NONE && object->player.context_animation != ACTION_NONE) {
-            if ((u16)object->player.context_animation == BoltShootClassId0) {
-                heading = (u16)(heading + 0x4000);
-            } else if ((u16)object->player.context_animation == BoltShootClassId1) {
-                heading = (u16)(heading - 0x4000);
-            } else if ((u16)object->player.context_animation == BoltShootClassId2) {
-                heading = (u16)(heading + 0x8000);
-            }
-        }
-        if ((object->player.flags_e20 & APIOBJECT_ATTACK_TARGET_SET) != 0) {
-            if ((object->portal_flags & APIOBJECT_ENGAGE_OBJECT) == 0 && object->aim_target == NULL && object->player_index != -1 &&
-                (object->player.attack_target_velocity.x != 0.0f || object->player.attack_target_velocity.y != 0.0f ||
-                 object->player.attack_target_velocity.z != 0.0f)) {
-                target_distance = duration * speed;
-                NuVecSub(&adjusted_position, &aimed_position, &origin);
-                NuVecNorm(&adjusted_position, &adjusted_position);
-                NuVecScale(&adjusted_position, &adjusted_position, target_distance);
-                NuVecAdd(&aimed_position, &origin, &adjusted_position);
-            } else {
-                target_distance = NuVecDist(&origin, &aimed_position, NULL);
-            }
-        } else {
-            target_distance = 0.0f;
-        }
-        target_position = NULL;
-        intercept_position = NULL;
-        velocity = NULL;
-        if ((object->portal_flags & APIOBJECT_ENGAGE_OBJECT) != 0) {
-            target_position = intercept_position = &object->script_target_position;
-            if ((object->portal_flags & APIOBJECT_ENGAGE_TARGET_NEW) == 0 && (object->portal_flags & APIOBJECT_ENGAGE_PREDICTIVE) != 0) {
-                NuVecSub(&target_velocity, &object->script_target_position, &object->previous_script_target_position);
-                NuVecScale(&target_velocity, &target_velocity, 1.0f / FRAMETIME);
-                velocity = &target_velocity;
-            }
-        } else if (object->aim_target != NULL) {
-            GAMEOBJECT *target = object->aim_target;
-            intercept_position = &target->collision_position;
-            velocity = &target->velocity;
-            if ((object->character_data->model_flags & CHARACTER_MODEL_VEHICLE) == 0 && (object->flags_1f8 & APIOBJECT_SIDE_BADDIE) != 0) {
-                adjusted_position = target->collision_position;
-                adjusted_position.y += Bolt_ObjTargetPosYAdjust(target);
-                target_position = &adjusted_position;
-            } else {
-                target_position = &target->collision_position;
-            }
-        } else if ((object->player.flags_e20 & APIOBJECT_ATTACK_TARGET_SET) != 0) {
-            target_position = intercept_position = &aimed_position;
-        }
-        for (index = 0; index < 5; ++index) {
-            NUVEC *shot_position;
-            NUMTX matrix;
-            BOLT *bolt;
-            i32 hand = index;
-            if (fire_flags == 1) {
-                if (index == 1) {
-                    hand = -1;
-                }
-            } else if (fire_flags == 2) {
-                if (index == 0) {
-                    hand = -1;
-                }
-            }
-            if (hand == -1) {
-                continue;
-            }
-            if (BoltSys->alternate_fire != NULL && BoltSys->alternate_fire(object, index) == 0) {
-                continue;
-            }
-            if (index == 4) {
-                if (used_locator != 0) {
-                    break;
-                }
-                shot_position = &origin;
-            } else {
-                i32 locator;
-                if (object->model_draw_result == 0) {
-                    continue;
-                }
-                locator = object->character_data->game_character->weapon_shoot_joints[index];
-                if (locator == -1 || object->character_model->points_of_interest[locator] == NULL) {
-                    locator = object->character_data->game_character->weapon_joints[index];
-                }
-                if (locator == -1 || object->character_model->points_of_interest[locator] == NULL) {
-                    continue;
-                }
-                used_locator = 1;
-                shot_position = NUMTX_GET_ROW_VEC(&object->player.locator_matrices[locator], 3);
-                if (shot_position == NULL) {
-                    continue;
-                }
-            }
-            if ((flags & 0x600000) != 0) {
-                u16 pitch;
-                if ((flags & 0x80000000) != 0 && (object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) == 0 && object->aim_target != NULL) {
-                    f32 distance = NuVecXZDist(&object->aim_target->collision_position, &object->collision_position, NULL);
-                    f32 degrees;
-                    if (distance > 2.0f) {
-                        distance = 2.0f;
-                    }
-                    degrees = (flags & 0x200000) != 0 ? -10.0f : -20.0f;
-                    degrees = degrees * distance * 0.5;
-                    pitch = (u16)(i32)(((f64)degrees * 65536.0) / 360.0);
-                } else {
-                    pitch = (flags & 0x200000) != 0 ? 0xf8e4 : 0xf1c8;
-                }
-                if (target_position != NULL) {
-                    heading = NuAtan2D(target_position->x - shot_position->x, target_position->z - shot_position->z);
-                }
-                BoltsMtxSetRotationXY(&matrix, pitch, heading);
-            } else if (target_position != NULL) {
-                if (velocity != NULL && (object->portal_flags & APIOBJECT_ENGAGE_PREDICTIVE) != 0) {
-                    CalculateInterceptVector(shot_position, intercept_position, velocity, speed, &delta, NULL);
-                } else {
-                    NuVecSub(&delta, target_position, shot_position);
-                }
-                FindAnglesXY(&delta, NULL, NULL);
-                BoltsMtxSetRotationXY(&matrix, temp_zrot, temp_yrot);
-            } else if (object->movement_mode == 4) {
-                FindAnglesXY(&direction, NULL, NULL);
-                BoltsMtxSetRotationXY(&matrix, temp_zrot, temp_yrot);
-            } else {
-                NuMtxSetRotationYInline(&matrix, heading);
-            }
-            BoltNoSfx = 1;
-            bolt = Bolt_Add(object, shot_position, &matrix, type_id, 0);
-            if (bolt != NULL) {
-                bolts[bolt_count++] = bolt->index;
-            }
-            if (BoltShootIdScratch != -1 && sound_count < 8) {
-                sounds[sound_count] = (i16)BoltShootIdScratch;
-                sound_positions[sound_count++] = BoltShootPositionScratch;
-            }
-            if ((type->flags_60 & 0x20000000) != 0) {
-                object->player.hit_cooldown = BoltShootParameter;
-            }
-        }
-        object->player.flags_e20 |= APIOBJECT_SHOT_FIRED;
-        if (sound_count > 0) {
-            i32 sound = sound_count > 1 ? qrand() / (0xffff / sound_count + 1) : 0;
-            GameAudio_PlaySfxById(sounds[sound], &sound_positions[sound], 0, 0);
-        }
-        if ((object->player.flags_e20 & APIOBJECT_ATTACK_TARGET_SET) != 0 && bolt_count > 1) {
-            for (index = 0; index < bolt_count; ++index) {
-                BOLT *bolt = &Bolt[bolts[index]];
-                f32 distance = bolt->speed * bolt->lifetime;
-                f32 factor;
-                factor = BoltsFdiv(target_distance, distance);
-                f32 lifetime = factor * type->lifetime;
-                if (bolt->lifetime > lifetime) {
-                    bolt->lifetime = lifetime;
-                }
-            }
+        if (SphereSphereOverlapScaleY(&center, object->bounds_radius, object->bounds_half_height, &point, radius, radius)) {
+            u16 bolt_index = static_cast<u16>(bolt - Bolt);
+            u16 object_index = static_cast<u16>(object - Obj);
+            NETMESSAGE message(0x20);
+            message.Write(bolt_index);
+            message.Write(object_index);
+            message.Write(&points[0], 4, 3);
+            message.Write(&points[1], 4, 3);
+            message.Write(&points[2], 4, 3);
+            message.Write(hit);
+            message.Write(netclient);
+            Bolt_HitGameObjectRC(message);
+            return 1;
         }
     }
+    return 0;
+}
+
+extern "C" i32 Bolt_HitGameObjects(BOLT *bolt, NUVEC *points, NUVEC *minimum, NUVEC *maximum, f32 radius, u8 *hit_flags) {
+    GAMEOBJECT *object = Obj;
+    i32 index;
+    for (index = 0; index < HIGHGAMEOBJECT; ++index, ++object) {
+        GAMEOBJECT *owner;
+        u32 flags;
+        if (!(object->flags_1fc_word & APIOBJECT_FLAG_IN_USE) || !(object->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) ||
+            object->dead != 0) {
+            continue;
+        }
+        owner = bolt->owner;
+        if (object == owner || (object->player.flags_e20 & 0x20) != 0) {
+            continue;
+        }
+        if (owner != NULL && owner->player.rider != NULL && object == owner->player.rider) {
+            continue;
+        }
+        flags = bolt->flags;
+        if ((flags & BOLT_CAN_ONLY_HIT_PLAYERS) != 0 && object->player_index == -1 &&
+            (object->player.rider == NULL || object->player.rider->player_index == -1)) {
+            continue;
+        }
+        if ((CInfo[object->player.character_context].flags & 0x8080) != 0 || (object->player.flags_e24 & APIOBJECT_BOLTS_PASS) != 0) {
+            continue;
+        }
+        if (VehicleArea != 0 && BonusArea == 0 && owner != NULL && owner->player_index != -1 && object->player_index != -1) {
+            continue;
+        }
+        if ((object->character_data->game_character->flags_090 & CHARACTER_RUNTIME_GHOST) != 0) {
+            continue;
+        }
+        if (object->collision_max.x < minimum->x || object->collision_min.x > maximum->x || object->collision_max.z < minimum->z ||
+            object->collision_min.z > maximum->z) {
+            continue;
+        }
+        if ((flags & 0x8000000) == 0 && (object->collision_max.y < minimum->y || object->collision_min.y > maximum->y)) {
+            continue;
+        }
+        if (Bolt_HitGameObject(bolt, object, points, minimum, maximum, radius, hit_flags)) {
+            return 1;
+        }
+    }
+    return 0;
 }
 
 static i32 Bolt_HitPlatPrivate(BOLT *bolt, u8 *hit_flags) {
@@ -414,13 +298,13 @@ extern "C" {
         i32 hit;
         i32 client;
         NUVEC direction;
-        message.Read16(bolt_index);
-        message.Read16(object_index);
+        message.Read(bolt_index);
+        message.Read(object_index);
         message.Read(&points[0], 4, 3);
         message.Read(&points[1], 4, 3);
         message.Read(&points[2], 4, 3);
-        message.Read32(hit);
-        message.Read32(client);
+        message.Read(hit);
+        message.Read(client);
         BOLT *bolt = &Bolt[bolt_index];
         GAMEOBJECT *object = &Obj[object_index];
         BOLTTYPE *type = bolt->type;
@@ -1314,83 +1198,6 @@ extern "C" {
         NULL,   {NULL}, {NULL}, 0,    {-1},   {-1}, {0}};
 }
 
-extern "C" i32 Bolt_HitGameObject(BOLT *bolt, GAMEOBJECT *object, NUVEC *points, NUVEC *minimum, NUVEC *maximum, f32 radius,
-                                  u8 *hit_flags) {
-    NUVEC center = object->collision_position;
-    i32 hit;
-    for (hit = 2; hit >= 0; --hit) {
-        NUVEC point;
-        if ((bolt->flags & 0x200) != 0 && hit != 1) {
-            continue;
-        }
-        point = points[hit];
-        if ((bolt->flags & 0x8000000) != 0 && bolt->time >= bolt->type->grow_time) {
-            center.y = 0.0f;
-            point.y = 0.0f;
-        }
-        if (SphereSphereOverlapScaleY(&center, object->bounds_radius, object->bounds_half_height, &point, radius, radius)) {
-            u16 bolt_index = static_cast<u16>(bolt - Bolt);
-            u16 object_index = static_cast<u16>(object - Obj);
-            NETMESSAGE message(0x20);
-            message.Write16(bolt_index);
-            message.Write16(object_index);
-            message.Write(&points[0], 4, 3);
-            message.Write(&points[1], 4, 3);
-            message.Write(&points[2], 4, 3);
-            message.Write32(hit);
-            message.Write32(netclient);
-            Bolt_HitGameObjectRC(message);
-            return 1;
-        }
-    }
-    return 0;
-}
-
-extern "C" i32 Bolt_HitGameObjects(BOLT *bolt, NUVEC *points, NUVEC *minimum, NUVEC *maximum, f32 radius, u8 *hit_flags) {
-    GAMEOBJECT *object = Obj;
-    i32 index;
-    for (index = 0; index < HIGHGAMEOBJECT; ++index, ++object) {
-        GAMEOBJECT *owner;
-        u32 flags;
-        if (!(object->flags_1fc_word & APIOBJECT_FLAG_IN_USE) || !(object->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) ||
-            object->dead != 0) {
-            continue;
-        }
-        owner = bolt->owner;
-        if (object == owner || (object->player.flags_e20 & 0x20) != 0) {
-            continue;
-        }
-        if (owner != NULL && owner->player.rider != NULL && object == owner->player.rider) {
-            continue;
-        }
-        flags = bolt->flags;
-        if ((flags & BOLT_CAN_ONLY_HIT_PLAYERS) != 0 && object->player_index == -1 &&
-            (object->player.rider == NULL || object->player.rider->player_index == -1)) {
-            continue;
-        }
-        if ((CInfo[object->player.character_context].flags & 0x8080) != 0 || (object->player.flags_e24 & APIOBJECT_BOLTS_PASS) != 0) {
-            continue;
-        }
-        if (VehicleArea != 0 && BonusArea == 0 && owner != NULL && owner->player_index != -1 && object->player_index != -1) {
-            continue;
-        }
-        if ((object->character_data->game_character->flags_090 & CHARACTER_RUNTIME_GHOST) != 0) {
-            continue;
-        }
-        if (object->collision_max.x < minimum->x || object->collision_min.x > maximum->x || object->collision_max.z < minimum->z ||
-            object->collision_min.z > maximum->z) {
-            continue;
-        }
-        if ((flags & 0x8000000) == 0 && (object->collision_max.y < minimum->y || object->collision_min.y > maximum->y)) {
-            continue;
-        }
-        if (Bolt_HitGameObject(bolt, object, points, minimum, maximum, radius, hit_flags)) {
-            return 1;
-        }
-    }
-    return 0;
-}
-
 extern "C" {
     NUVEC BoltShootPositionScratch = {0};
     i32 BoltNoObjectMomentum = 0;
@@ -1407,11 +1214,11 @@ extern "C" void Bolt_Init(void *storage, NETMESSAGE &message) {
     i32 type_id;
     i32 hit_flags;
     NUVEC old_points[3];
-    message.Read16(owner_index);
+    message.Read(owner_index);
     message.Read(&position, 4, 3);
     message.Read(&orientation, 4, 16);
-    message.Read32(type_id);
-    message.Read32(hit_flags);
+    message.Read(type_id);
+    message.Read(hit_flags);
     GAMEOBJECT *owner = owner_index >= 0 ? &Obj[owner_index] : NULL;
     /* BoltType_FindByID(type_id, WORLD), inlined. */
     BOLTTYPE *type;
@@ -1637,11 +1444,11 @@ extern "C" BOLT *Bolt_Add(GAMEOBJECT *owner, NUVEC *position, NUMTX *matrix, i32
         if (bolt != NULL) {
             u16 owner_index = owner ? (u16)(owner - Obj) : 0xffff;
             NETMESSAGE message(32);
-            message.Write16(owner_index);
+            message.Write(owner_index);
             message.Write(position, 4, 3);
             message.Write(matrix, 4, 16);
-            message.Write32(type_id);
-            message.Write32(flags);
+            message.Write(type_id);
+            message.Write(flags);
             Bolt_Init(bolt, message);
         }
     }
@@ -1853,6 +1660,199 @@ extern "C" void Bolts_Update(WORLDINFO *world) {
                         Bolt_HitParts(bolt, points, &bolt->bounds_min, &bolt->bounds_max, bolt->collision_radius, Bolt_HitPartMode(bolt));
                     }
                 }
+            }
+        }
+    }
+}
+
+extern "C" void Bolt_Shoot(GAMEOBJECT *object, i32 type_id, i32 fire_flags) {
+    i32 bolts[5];
+    i32 bolt_count = 0;
+    i32 used_locator = 0;
+    BOLTTYPE *type = BoltType_FindByID(type_id, WORLD);
+    i32 sound_count = 0;
+    u32 flags = type->flags_60;
+    f32 speed = type->speed;
+    f32 duration = type->lifetime;
+    NUVEC aimed_position;
+    NUVEC adjusted_position;
+    NUVEC delta;
+    NUVEC target_velocity;
+    NUVEC origin;
+    NUVEC direction;
+    NUVEC *target_position;
+    NUVEC *intercept_position;
+    NUVEC *velocity;
+    f32 target_distance;
+    i16 sounds[8];
+    NUVEC sound_positions[8];
+    i32 index;
+    u16 heading;
+
+    if ((object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) {
+        flags |= BOLT_KEEP_OFF_SCREEN;
+        if (object->player_slot == 0) {
+            flags |= BOLT_PLAYER_1;
+        } else if (object->player_slot == 1) {
+            flags |= BOLT_PLAYER_2;
+        }
+    }
+    if ((object->flags_ef0 & APIOBJECT_BOLTS_DONT_GET_DEFLECTED_BACK) != 0) {
+        flags |= BOLT_DONT_GET_DEFLECTED_BACK;
+    }
+    aimed_position = object->player.attack_target_position;
+    BoltSys->shoot_origin(object, &origin);
+    heading = BoltSys->shoot_direction(object, &direction);
+    if (object->player.character_context != CHARACTER_CONTEXT_NONE && object->player.context_animation != ACTION_NONE) {
+        if ((u16)object->player.context_animation == BoltShootClassId0) {
+            heading = (u16)(heading + 0x4000);
+        } else if ((u16)object->player.context_animation == BoltShootClassId1) {
+            heading = (u16)(heading - 0x4000);
+        } else if ((u16)object->player.context_animation == BoltShootClassId2) {
+            heading = (u16)(heading + 0x8000);
+        }
+    }
+    if ((object->player.flags_e20 & APIOBJECT_ATTACK_TARGET_SET) != 0) {
+        if ((object->portal_flags & APIOBJECT_ENGAGE_OBJECT) == 0 && object->aim_target == NULL && object->player_index != -1 &&
+            (object->player.attack_target_velocity.x != 0.0f || object->player.attack_target_velocity.y != 0.0f ||
+             object->player.attack_target_velocity.z != 0.0f)) {
+            target_distance = duration * speed;
+            NuVecSub(&adjusted_position, &aimed_position, &origin);
+            NuVecNorm(&adjusted_position, &adjusted_position);
+            NuVecScale(&adjusted_position, &adjusted_position, target_distance);
+            NuVecAdd(&aimed_position, &origin, &adjusted_position);
+        } else {
+            target_distance = NuVecDist(&origin, &aimed_position, NULL);
+        }
+    } else {
+        target_distance = 0.0f;
+    }
+    target_position = NULL;
+    intercept_position = NULL;
+    velocity = NULL;
+    if ((object->portal_flags & APIOBJECT_ENGAGE_OBJECT) != 0) {
+        target_position = intercept_position = &object->script_target_position;
+        if ((object->portal_flags & APIOBJECT_ENGAGE_TARGET_NEW) == 0 && (object->portal_flags & APIOBJECT_ENGAGE_PREDICTIVE) != 0) {
+            NuVecSub(&target_velocity, &object->script_target_position, &object->previous_script_target_position);
+            NuVecScale(&target_velocity, &target_velocity, 1.0f / FRAMETIME);
+            velocity = &target_velocity;
+        }
+    } else if (object->aim_target != NULL) {
+        GAMEOBJECT *target = object->aim_target;
+        intercept_position = &target->collision_position;
+        velocity = &target->velocity;
+        if ((object->character_data->model_flags & CHARACTER_MODEL_VEHICLE) == 0 && (object->flags_1f8 & APIOBJECT_SIDE_BADDIE) != 0) {
+            adjusted_position = target->collision_position;
+            adjusted_position.y += Bolt_ObjTargetPosYAdjust(target);
+            target_position = &adjusted_position;
+        } else {
+            target_position = &target->collision_position;
+        }
+    } else if ((object->player.flags_e20 & APIOBJECT_ATTACK_TARGET_SET) != 0) {
+        target_position = intercept_position = &aimed_position;
+    }
+    for (index = 0; index < 5; ++index) {
+        NUVEC *shot_position;
+        NUMTX matrix;
+        BOLT *bolt;
+        i32 hand = index;
+        if (fire_flags == 1) {
+            if (index == 1) {
+                hand = -1;
+            }
+        } else if (fire_flags == 2) {
+            if (index == 0) {
+                hand = -1;
+            }
+        }
+        if (hand == -1) {
+            continue;
+        }
+        if (BoltSys->alternate_fire != NULL && BoltSys->alternate_fire(object, index) == 0) {
+            continue;
+        }
+        if (index == 4) {
+            if (used_locator != 0) {
+                break;
+            }
+            shot_position = &origin;
+        } else {
+            i32 locator;
+            if (object->model_draw_result == 0) {
+                continue;
+            }
+            locator = object->character_data->game_character->weapon_shoot_joints[index];
+            if (locator == -1 || object->character_model->points_of_interest[locator] == NULL) {
+                locator = object->character_data->game_character->weapon_joints[index];
+            }
+            if (locator == -1 || object->character_model->points_of_interest[locator] == NULL) {
+                continue;
+            }
+            used_locator = 1;
+            shot_position = NUMTX_GET_ROW_VEC(&object->player.locator_matrices[locator], 3);
+            if (shot_position == NULL) {
+                continue;
+            }
+        }
+        if ((flags & 0x600000) != 0) {
+            u16 pitch;
+            if ((flags & 0x80000000) != 0 && (object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) == 0 && object->aim_target != NULL) {
+                f32 distance = NuVecXZDist(&object->aim_target->collision_position, &object->collision_position, NULL);
+                f32 degrees;
+                if (distance > 2.0f) {
+                    distance = 2.0f;
+                }
+                degrees = (flags & 0x200000) != 0 ? -10.0f : -20.0f;
+                degrees = degrees * distance * 0.5;
+                pitch = (u16)(i32)(((f64)degrees * 65536.0) / 360.0);
+            } else {
+                pitch = (flags & 0x200000) != 0 ? 0xf8e4 : 0xf1c8;
+            }
+            if (target_position != NULL) {
+                heading = NuAtan2D(target_position->x - shot_position->x, target_position->z - shot_position->z);
+            }
+            BoltsMtxSetRotationXY(&matrix, pitch, heading);
+        } else if (target_position != NULL) {
+            if (velocity != NULL && (object->portal_flags & APIOBJECT_ENGAGE_PREDICTIVE) != 0) {
+                CalculateInterceptVector(shot_position, intercept_position, velocity, speed, &delta, NULL);
+            } else {
+                NuVecSub(&delta, target_position, shot_position);
+            }
+            FindAnglesXY(&delta, NULL, NULL);
+            BoltsMtxSetRotationXY(&matrix, temp_zrot, temp_yrot);
+        } else if (object->movement_mode == 4) {
+            FindAnglesXY(&direction, NULL, NULL);
+            BoltsMtxSetRotationXY(&matrix, temp_zrot, temp_yrot);
+        } else {
+            NuMtxSetRotationYInline(&matrix, heading);
+        }
+        BoltNoSfx = 1;
+        bolt = Bolt_Add(object, shot_position, &matrix, type_id, 0);
+        if (bolt != NULL) {
+            bolts[bolt_count++] = bolt->index;
+        }
+        if (BoltShootIdScratch != -1 && sound_count < 8) {
+            sounds[sound_count] = (i16)BoltShootIdScratch;
+            sound_positions[sound_count++] = BoltShootPositionScratch;
+        }
+        if ((type->flags_60 & 0x20000000) != 0) {
+            object->player.hit_cooldown = BoltShootParameter;
+        }
+    }
+    object->player.flags_e20 |= APIOBJECT_SHOT_FIRED;
+    if (sound_count > 0) {
+        i32 sound = sound_count > 1 ? qrand() / (0xffff / sound_count + 1) : 0;
+        GameAudio_PlaySfxById(sounds[sound], &sound_positions[sound], 0, 0);
+    }
+    if ((object->player.flags_e20 & APIOBJECT_ATTACK_TARGET_SET) != 0 && bolt_count > 1) {
+        for (index = 0; index < bolt_count; ++index) {
+            BOLT *bolt = &Bolt[bolts[index]];
+            f32 distance = bolt->speed * bolt->lifetime;
+            f32 factor;
+            factor = BoltsFdiv(target_distance, distance);
+            f32 lifetime = factor * type->lifetime;
+            if (bolt->lifetime > lifetime) {
+                bolt->lifetime = lifetime;
             }
         }
     }

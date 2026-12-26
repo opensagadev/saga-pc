@@ -816,7 +816,7 @@ struct POST_PIXEL_SHADER_CACHE_ENTRY { // size 0x8
 };
 
 extern "C" {
-    static GRAPHICS_RENDER_TEXTURE *PCGraphicsAllocRenderTexture(void);
+    static GRAPHICS_RENDER_TEXTURE *PCGraphicsAllocRenderTextureSlot(void);
     static void PcGeometryCopyMatrix(NUMTX *dst, const NUMTX *src);
     void NuGobjFreeChildBuffer(PC_GOBJ_REGISTRY_CHILD *child);
     void NuGobjRegistryRelease(PC_GOBJ_REGISTRY_ENTRY *entry);
@@ -836,9 +836,9 @@ extern "C" {
 
 static void PCDisplayHandlerBindPrograms(struct POST_SHADER_PROGRAM *programs);
 
+/* A report with a text and four values, which every call passes; empty in the release build, so a call leaves nothing. */
 extern "C" {
-
-    void Nu3dPlatformIncludesNuError(void) {
+    static void Nu3dPlatformIncludesNuError(const char *text, u32 index, f32 x, f32 y, f32 z) {
     }
 }
 
@@ -1150,7 +1150,7 @@ extern "C" {
     }
 
     GRAPHICS_RENDER_TEXTURE *PCGraphicsCreateEffectTexture(i32 width, i32 height, i32 levels, i32 usage, i32 format) {
-        GRAPHICS_RENDER_TEXTURE *texture = PCGraphicsAllocRenderTexture();
+        GRAPHICS_RENDER_TEXTURE *texture = PCGraphicsAllocRenderTextureSlot();
         usage &= ~0x10;
         switch (usage) {
             case 0:
@@ -1166,7 +1166,7 @@ extern "C" {
     }
 
     GRAPHICS_RENDER_TEXTURE *PCGraphicsRenderTextureFromId(i32 texture_id) {
-        GRAPHICS_RENDER_TEXTURE *texture = PCGraphicsAllocRenderTexture();
+        GRAPHICS_RENDER_TEXTURE *texture = PCGraphicsAllocRenderTextureSlot();
         PCGraphicsRenderTextureFromTexture(texture, texture_id);
         return texture;
     }
@@ -1184,7 +1184,7 @@ extern "C" {
         i32 format = PCGraphicsFormatFromD3d(PCDeviceBackend.parameters.format);
         u32 height = PCDeviceBackend.parameters.height / (u32)divider;
         u32 width = PCDeviceBackend.parameters.width / (u32)divider;
-        GRAPHICS_RENDER_TEXTURE *texture = PCGraphicsAllocRenderTexture();
+        GRAPHICS_RENDER_TEXTURE *texture = PCGraphicsAllocRenderTextureSlot();
         PCGraphicsInitRenderTexture(texture, width, height, levels, 1, 0, format);
         PCGraphicsEffectTextureSetWrapFields(texture, 2, 2);
         return texture;
@@ -1193,7 +1193,7 @@ extern "C" {
     GRAPHICS_RENDER_TEXTURE *PCGraphicsCreateColourTargetFormat(i32 divider, i32 levels, i32 format) {
         u32 height = PCDeviceBackend.parameters.height / (u32)divider;
         u32 width = PCDeviceBackend.parameters.width / (u32)divider;
-        GRAPHICS_RENDER_TEXTURE *texture = PCGraphicsAllocRenderTexture();
+        GRAPHICS_RENDER_TEXTURE *texture = PCGraphicsAllocRenderTextureSlot();
         PCGraphicsInitRenderTexture(texture, width, height, levels, 1, 0, format);
         PCGraphicsEffectTextureSetWrapFields(texture, 2, 2);
         return texture;
@@ -1201,7 +1201,7 @@ extern "C" {
 
     GRAPHICS_RENDER_TEXTURE *PCGraphicsCreateColourTargetSize(i32 width, i32 height, i32 levels) {
         i32 format = PCGraphicsFormatFromD3d(PCDeviceBackend.parameters.format);
-        GRAPHICS_RENDER_TEXTURE *texture = PCGraphicsAllocRenderTexture();
+        GRAPHICS_RENDER_TEXTURE *texture = PCGraphicsAllocRenderTextureSlot();
         PCGraphicsInitRenderTexture(texture, width, height, levels, 1, 0, format);
         PCGraphicsEffectTextureSetWrapFields(texture, 2, 2);
         return texture;
@@ -1510,7 +1510,8 @@ extern "C" {
         texture->address_w = PCGraphicsAddressMode(w);
     }
 
-    GRAPHICS_RENDER_TEXTURE *PCGraphicsAllocRenderTextureSlot(void) {
+    /* Claims a free render-texture slot; inlined into each creator, where the error report leaves its call. */
+    static GRAPHICS_RENDER_TEXTURE *PCGraphicsAllocRenderTextureSlot(void) {
         i32 i;
         for (i = 0; i != 32; ++i) {
             if (!PCGraphicsRenderTextureActive[i]) {
@@ -1518,6 +1519,7 @@ extern "C" {
                 return &PCGraphicsRenderTextures[i];
             }
         }
+        PCGraphicsError();
         return NULL;
     }
 
@@ -1574,7 +1576,7 @@ extern "C" {
             PCGraphicsPostEffectHeight = height_power >> 1;
         }
         PCGraphicsCreatePostEffectWorkTexture(width, height);
-        texture = PCGraphicsAllocRenderTexture();
+        texture = PCGraphicsAllocRenderTextureSlot();
         PCGraphicsInitRenderTexture(texture, PCGraphicsPostEffectWidth, PCGraphicsPostEffectHeight, 0, 1, 0, 2);
         PCGraphicsPostEffectBackBufferTexture = texture;
     }
@@ -1665,7 +1667,7 @@ extern "C" {
                 vertical[3].x = step_x * -offset;
                 vertical[3].y = step_y * -.5;
                 f32 bias[4] = {1, 1, PostBlurInputBias / (f32)width, PostBlurInputBias / (f32)height};
-                DECOMP_VALUES_USED("", (f32)work_width, (f32)work_height);
+                Nu3dPlatformIncludesNuError("%d %f %f %f", pass, (f32)work_width, (f32)work_height, radius);
                 f32 output_bias[4] = {(f32)output_width / (f32)work_width, (f32)output_height / (f32)work_height,
                                       PostBlurOutputBias / (f32)work_width, PostBlurOutputBias / (f32)work_height};
                 PCGraphicsAttachFramebuffer(PostBlurFramebuffer, 0, PCGraphicsPostEffectWorkTexture, 0);
@@ -1860,17 +1862,6 @@ extern "C" {
 
     /* Nonzero when any texel of the 32-bit column at (x, y) has a nonzero alpha. */
     // forceinline: the original inlines this into NuQFntColumnOpaque32, which VC8's own heuristics do not.
-    /* Claims a free render-texture slot; inlined into each creator. */
-    static GRAPHICS_RENDER_TEXTURE *PCGraphicsAllocRenderTexture(void) {
-        for (i32 i = 0; i != 32; ++i) {
-            if (PCGraphicsRenderTextureActive[i] == 0) {
-                PCGraphicsRenderTextureActive[i] = 1;
-                return &PCGraphicsRenderTextures[i];
-            }
-        }
-        PCGraphicsError();
-        return NULL;
-    }
 }
 
 inline VuVec VuVec::operator+(const VuVec &other) const {
@@ -4589,11 +4580,6 @@ extern "C" {
         return 1;
     }
 
-    // MATCH-EXCEPTION: the original expands an empty call with five parameters ahead of the first weighted sum of
-    // PcInitializeGeometryBasis, in code that compiles to nothing; a debug print is assumed, with its name and arguments
-    static void PcGeometryBasisTrace(const char *text, u32 index, f32 x, f32 y, f32 z) {
-    }
-
     u8 PcInitializeGeometryBasis(PC_GEOMETRY_BASIS_SOURCE *source, NUMTX *palette, PC_GEOMETRY_MORPH_WEIGHTS *morph) {
         NUMTX identity;
         i32 morph_count;
@@ -4633,7 +4619,7 @@ extern "C" {
             NuVecMtxTransform(&t0.xyz, &point.xyz, matrices[0]);
             NuVecMtxTransform(&t1.xyz, &point.xyz, matrices[1]);
             NuVecMtxTransform(&t2.xyz, &point.xyz, matrices[2]);
-            PcGeometryBasisTrace("record %d weights %f %f %f", i, input->weights.x, input->weights.y, input->weights.z);
+            Nu3dPlatformIncludesNuError("%d %f %f %f", i, input->weights.x, input->weights.y, input->weights.z);
             PcGeometryTransforms[i].rows[0].NUVEC4::operator=(t0 * input->weights.x + t1 * input->weights.y + t2 * input->weights.z);
             fun_005f76a0(t0, rows[1], *matrices[0]);
             fun_005f76a0(t1, rows[1], *matrices[1]);

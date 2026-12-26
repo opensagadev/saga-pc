@@ -17,6 +17,25 @@ struct EdClass;
 struct NETMESSAGE;
 
 #ifdef __cplusplus
+/* Buffered append-only log file embedded in TTNetwork at +0x20. */
+template <u32 SIZE> class NetLogFile { // size 0x2114
+  public:
+    NetLogFile();
+
+    ~NetLogFile() {
+        Flush();
+    }
+
+    i32 Flush();
+
+    i32 state;          // 0x0000
+    char name[0x100];   // 0x0004
+    i32 mode;           // 0x0104
+    u32 unknown_108[2]; // 0x0108
+    i32 count;          // 0x0110
+    u8 buffer[SIZE];    // 0x0114
+};
+
 /* PC network session layer (0x60dee0-0x617d50). Provisional names except the
  * RTTI class names (NetStats, NetSmallStats, TTNetwork, V2SessionManager). */
 struct NetStatCounters { // size 0x10
@@ -82,7 +101,7 @@ struct ReplicatorData {
     u32 unknown_0c;
 };
 
-class V2SessionManager;
+class V2Peer;
 
 class NetHost;
 
@@ -102,10 +121,12 @@ template <u32 SIZE> struct TData {
         return bytes;
     }
 
-    i32 GetCapacity() const {
-        return SIZE;
-    }
+    i32 GetCapacity() const;
 };
+
+template <u32 SIZE> i32 TData<SIZE>::GetCapacity() const {
+    return SIZE;
+}
 
 /* A fixed pool of counted items: a slot is free while nothing references it. */
 template <typename T, u32 COUNT> struct TPool {
@@ -114,6 +135,9 @@ template <typename T, u32 COUNT> struct TPool {
         u32 references;
 
         CSlot() : references(0) {
+        }
+
+        ~CSlot() {
         }
 
         i32 IsAllocated() const {
@@ -128,16 +152,9 @@ template <typename T, u32 COUNT> struct TPool {
             return &item;
         }
 
-        CSlot *Allocate() {
-            references = 1;
-            new (GetMemory()) T;
-            return this;
-        }
+        CSlot *Allocate();
 
-        void Deallocate() {
-            GetItem()->~T();
-            references = 0;
-        }
+        void Deallocate();
 
         u32 GetReferences() const {
             return references;
@@ -147,29 +164,14 @@ template <typename T, u32 COUNT> struct TPool {
             references++;
         }
 
-        void DropReference() {
-            if (references > 1) {
-                references--;
-            } else {
-                Deallocate();
-            }
-        }
+        void DropReference();
     };
 
     CSlot slots[COUNT];
 
-    ~TPool() {
-        Clear();
-    }
+    ~TPool();
 
-    /* Drops every outstanding reference. */
-    void Clear() {
-        for (CSlot *slot = Begin(); slot != End(); ++slot) {
-            if (slot->IsAllocated()) {
-                slot->Deallocate();
-            }
-        }
-    }
+    void Clear();
 
     CSlot *Begin() {
         return slots;
@@ -179,16 +181,50 @@ template <typename T, u32 COUNT> struct TPool {
         return slots + COUNT;
     }
 
-    /* The first free slot, now referenced once, or NULL when all are in use. */
-    CSlot *Allocate() {
-        for (CSlot *slot = Begin(); slot != End(); ++slot) {
-            if (!slot->IsAllocated()) {
-                return slot->Allocate();
-            }
-        }
-        return NULL;
-    }
+    CSlot *Allocate();
 };
+
+template <typename T, u32 COUNT> typename TPool<T, COUNT>::CSlot *TPool<T, COUNT>::CSlot::Allocate() {
+    references = 1;
+    new (GetMemory()) T;
+    return this;
+}
+
+template <typename T, u32 COUNT> void TPool<T, COUNT>::CSlot::Deallocate() {
+    GetItem()->~T();
+    references = 0;
+}
+
+template <typename T, u32 COUNT> void TPool<T, COUNT>::CSlot::DropReference() {
+    if (references > 1) {
+        references--;
+    } else {
+        Deallocate();
+    }
+}
+
+template <typename T, u32 COUNT> TPool<T, COUNT>::~TPool() {
+    Clear();
+}
+
+/* Drops every outstanding reference. */
+template <typename T, u32 COUNT> void TPool<T, COUNT>::Clear() {
+    for (CSlot *slot = Begin(); slot != End(); ++slot) {
+        if (slot->IsAllocated()) {
+            slot->Deallocate();
+        }
+    }
+}
+
+/* The first free slot, now referenced once, or NULL when all are in use. */
+template <typename T, u32 COUNT> typename TPool<T, COUNT>::CSlot *TPool<T, COUNT>::Allocate() {
+    for (CSlot *slot = Begin(); slot != End(); ++slot) {
+        if (!slot->IsAllocated()) {
+            return slot->Allocate();
+        }
+    }
+    return NULL;
+}
 
 struct NETMESSAGE { // size 0x10
     typedef TPool<TData<1200>, 512> MessagePool;
@@ -241,45 +277,21 @@ struct NETMESSAGE { // size 0x10
     }
 
     void MakeUnique();
-    void UnreadU8Copy(const u8 &value);
     u32 GetReferenceCount() const;
     void SkipWrite(u32 size);
     void SkipRead(u32 size);
 
-    void Write8(const u8 &value) {
+    template <class T> void Write(const T &value) {
         if (data != NULL) {
-            PCByteCopy(data->GetItem()->GetBytes() + write_offset, &value, 1);
-            write_offset++;
-        }
-    }
-
-    void Write16(const i16 &value) {
-        if (data != NULL) {
-            PCByteCopy(data->GetItem()->GetBytes() + write_offset, &value, 2);
+            PCByteCopy(data->GetItem()->GetBytes() + write_offset, &value, sizeof(T));
             if (swap_endianness) {
-                EdFileSwapEndianess16(data->GetItem()->GetBytes() + write_offset);
+                if (sizeof(T) == 2) {
+                    EdFileSwapEndianess16(data->GetItem()->GetBytes() + write_offset);
+                } else if (sizeof(T) == 4) {
+                    EdFileSwapEndianess32(data->GetItem()->GetBytes() + write_offset);
+                }
             }
-            write_offset += 2;
-        }
-    }
-
-    void Write16(const u16 &value) {
-        if (data != NULL) {
-            PCByteCopy(data->GetItem()->GetBytes() + write_offset, &value, 2);
-            if (swap_endianness) {
-                EdFileSwapEndianess16(data->GetItem()->GetBytes() + write_offset);
-            }
-            write_offset += 2;
-        }
-    }
-
-    void Write32(const i32 &value) {
-        if (data != NULL) {
-            PCByteCopy(data->GetItem()->GetBytes() + write_offset, &value, 4);
-            if (swap_endianness) {
-                EdFileSwapEndianess32(data->GetItem()->GetBytes() + write_offset);
-            }
-            write_offset += 4;
+            write_offset += sizeof(T);
         }
     }
 
@@ -343,52 +355,60 @@ struct NETMESSAGE { // size 0x10
     }
 
     /* Prepend writes go in front of the unread data (used to add headers). */
-    template <class T> void Prepend(const T &value);
-
-    void Read8(u8 &value) {
+    template <class T> void Prepend(const T &value) {
         if (data != NULL) {
-            PCByteCopy(&value, data->GetItem()->GetBytes() + read_offset, 1);
-            read_offset++;
-        }
-    }
-
-    void Read16(i16 &value) {
-        if (data != NULL) {
-            PCByteCopy(&value, data->GetItem()->GetBytes() + read_offset, 2);
-            if (swap_endianness) {
-                EdFileSwapEndianess16(&value);
+            i32 size = sizeof(T);
+            i32 count = 1;
+            i32 bytes = size * count;
+            read_offset -= bytes;
+            PCByteCopy(data->GetItem()->GetBytes() + read_offset, &value, bytes);
+            if (swap_endianness && size > 1) {
+                u8 *element = data->GetItem()->GetBytes() + read_offset;
+                for (i32 i = 0; i < count; i++) {
+                    switch (size) {
+                        case 2:
+                            EdFileSwapEndianess16(element);
+                            break;
+                        case 4:
+                            EdFileSwapEndianess32(element);
+                            break;
+                    }
+                    element += size;
+                }
             }
-            read_offset += 2;
         }
     }
 
-    void Read16(u16 &value) {
+    template <class T> void Read(T &value) {
         if (data != NULL) {
-            PCByteCopy(&value, data->GetItem()->GetBytes() + read_offset, 2);
+            PCByteCopy(&value, data->GetItem()->GetBytes() + read_offset, sizeof(T));
             if (swap_endianness) {
-                EdFileSwapEndianess16(&value);
+                if (sizeof(T) == 2) {
+                    EdFileSwapEndianess16(&value);
+                } else if (sizeof(T) == 4) {
+                    EdFileSwapEndianess32(&value);
+                }
             }
-            read_offset += 2;
+            read_offset += sizeof(T);
         }
     }
 
-    void Read32(i32 &value) {
+    template <class T> void ReadCopy(T &value) {
         if (data != NULL) {
-            PCByteCopy(&value, data->GetItem()->GetBytes() + read_offset, 4);
+            PCByteCopy(&value, data->GetItem()->GetBytes() + read_offset, sizeof(T));
             if (swap_endianness) {
-                EdFileSwapEndianess32(&value);
+                if (sizeof(T) == 2) {
+                    EdFileSwapEndianess16(&value);
+                } else if (sizeof(T) == 4) {
+                    EdFileSwapEndianess32(&value);
+                }
             }
-            read_offset += 4;
+            read_offset += sizeof(T);
         }
     }
 
-    void ReadI8(i8 &value);
-    void ReadI16(i16 &value);
     void WriteString(char *text);
     void ReadString(char *text, i32 size);
-    void ReadI16Copy(i16 &value);
-    void ReadI8Copy(i8 &value);
-    void ReadU32(u32 &value);
     i32 FreeSpace();
 };
 
@@ -403,26 +423,6 @@ extern "C" {
 #endif
 #ifdef __cplusplus
 
-class V2Peer : public CSListLink<V2Peer> { // size 0x2a0
-  public:
-    virtual ~V2Peer();
-    virtual void Disconnect();
-    virtual void Send(NETMESSAGE message);
-    virtual void SendEx(NETMESSAGE message, i32 arg0, i32 arg1);
-    virtual void unknown_slot_10();
-    virtual i32 GetAvailableMessages();
-
-    u8 local;            // 0x00c
-    u8 unknown_0d[3];    // 0x00d
-    NetStats stats;      // 0x010
-    u32 unknown_230[27]; // 0x230
-    i32 time_offset;     // 0x29c
-
-    u8 IsLocalPeer() const;
-    i32 ToLocalTime(i32 time) const;
-
-    NetStats *GetStats();
-};
 #endif
 
 #ifdef __cplusplus
@@ -432,6 +432,9 @@ class V2Peer : public CSListLink<V2Peer> { // size 0x2a0
 class NetListenerInterface {
   public:
     virtual ~NetListenerInterface() {
+    }
+
+    NetListenerInterface() {
     }
 
     virtual void Receive(NETMESSAGE message, u8 channel, const V2Peer &peer) {
@@ -506,11 +509,128 @@ class NetTransporterInterface {
 
 class NetTransporter : public NetTransporterInterface { // size 0x10
   public:
+    NetTransporter() {
+    }
+
     ~NetTransporter();
     virtual void AddListener(NetListenerInterface *client, u8 channel, const char *name);
     virtual void RemoveListener(NetListenerInterface *client, u8 channel);
 
     NetTransportList clients; // 0x4
+};
+
+/* Session base class. Retail never constructs
+ * it: the vtable is referenced only by the constructor. */
+class V2SessionManager { // size 0x2c0
+  public:
+    V2SessionManager(const char *name);
+
+    virtual void Init(char *address);
+
+    virtual void Start();
+
+    virtual void Update();
+
+    virtual void Leave();
+
+    virtual void Close();
+
+    virtual i32 SignIn();
+
+    virtual void RemovePeer(V2Peer *peer, i32 reason);
+
+    virtual void Render();
+
+    virtual bool IsChatRestricted();
+
+    virtual bool IsAgeRestricted();
+
+    virtual void GetLocalAddress(NetAddress *address);
+
+    virtual bool IsSearchingForHosts();
+
+    virtual void Join(NetHost *host);
+
+    virtual void Host(eHostVisibility visibility);
+
+    virtual void SearchForHosts(i32 count, i32 *data);
+
+    virtual void SetHostVisibility(eHostVisibility visibility);
+
+    virtual void SetNumLocalPlayers(i32 count);
+
+    virtual void RemoveRemotePlayer(V2Peer &peer);
+
+    virtual void AcceptInvitation();
+
+    virtual void SendInvitation(char *name);
+
+    virtual void ViewInvitations();
+
+    virtual i32 VerifyStrings(u8 **source, u8 **destination, i32 count, u8 *replacement);
+
+    static void Log(const char *format, ...);
+
+    i32 fun_00611a30();
+    V2Peer *fun_00611a50();
+
+    void SetHostGameData(const i32 *data, i32 count);
+    void Reset();
+    void RemoveAllPeers(i32 reason);
+
+    i32 state;                 // 0x004
+    u32 unknown_08[3];         // 0x008
+    char name[0x20];           // 0x014
+    i32 error;                 // 0x034
+    i32 host_visibility;       // 0x038
+    i32 num_local_players;     // 0x03c
+    i32 slot_mode;             // 0x040
+    i32 local_slot;            // 0x044
+    i32 player_slots[8];       // 0x048
+    f32 timer_68;              // 0x068
+    f32 timer_6c;              // 0x06c
+    u32 unknown_70;            // 0x070
+    f32 timer_74;              // 0x074
+    u8 joining;                // 0x078
+    u8 unknown_79[3];          // 0x079
+    i32 host_lost;             // 0x07c
+    u32 unknown_80;            // 0x080
+    V2Peer *local_peer;        // 0x084
+    CSList<NetHost> host_list; // 0x088
+    CSList<V2Peer> peer_list;  // 0x094
+    NetStats stats;            // 0x0a0
+
+    static V2SessionManager *GetInstance();
+
+    /* The network message pool ran out of messages. */
+    void SetMessagePoolError();
+
+    V2Peer *GetFirstPeer();
+
+    NetStats *GetStats();
+
+    static V2SessionManager *mpSessionManager;
+};
+
+class V2Peer : public CSListLink<V2Peer> { // size 0x2a0
+  public:
+    virtual ~V2Peer();
+    virtual void Disconnect();
+    virtual void Send(NETMESSAGE message);
+    virtual void SendEx(NETMESSAGE message, i32 arg0, i32 arg1);
+    virtual void unknown_slot_10();
+    virtual i32 GetAvailableMessages();
+
+    u8 local;            // 0x00c
+    u8 unknown_0d[3];    // 0x00d
+    NetStats stats;      // 0x010
+    u32 unknown_230[27]; // 0x230
+    i32 time_offset;     // 0x29c
+
+    u8 IsLocalPeer() const;
+    i32 ToLocalTime(i32 time) const;
+
+    NetStats *GetStats();
 };
 
 /* One file transfer of the NetFtpManager. */
@@ -541,46 +661,81 @@ struct FtpFile { // size 0xac
     NETMESSAGE message; // 0x9c
 };
 
-/* The address of a slot's storage, read as the transfer that is kept there. */
-union FtpFileAddress { // size 0x4
-    const u32 *storage;
-    FtpFile *file;
+/* Room for one item, which is created and destroyed by hand while its slot lives on. */
+template <typename T> struct TSlot {
+    u32 storage[sizeof(T) / sizeof(u32)];
+    u32 used;
+
+    TSlot() {
+        used = 0;
+    }
+
+    ~TSlot() {
+    }
+
+    bool InUse() const {
+        return used > 0;
+    }
+
+    T *GetItem() {
+        return (T *)storage;
+    }
+
+    const T *GetItem() const {
+        return (const T *)storage;
+    }
+
+    void Close() {
+        if (InUse()) {
+            GetItem()->~T();
+        }
+        used = 0;
+    }
 };
 
-/* Storage for one transfer. The transfer is created and destroyed by hand while the slot lives on. */
-struct FtpFileSlot { // size 0xb0
+/* A fixed array of slots. */
+template <typename SLOT, u32 COUNT> struct TSlotArray {
+    TSlotArray();
 
-    FtpFileSlot();
+    ~TSlotArray();
 
-    bool InUse() const;
+    void Clear() {
+        for (SLOT *slot = items; slot != items + COUNT; ++slot) {
+            if (slot->InUse()) {
+                slot->Close();
+            }
+        }
+    }
 
-    FtpFile *GetFile();
+    SLOT *Begin() {
+        return items;
+    }
 
-    const FtpFile *GetFile() const;
+    const SLOT *Begin() const {
+        return items;
+    }
 
-    void Close();
+    SLOT *End() {
+        return items + COUNT;
+    }
 
-    u32 storage[sizeof(FtpFile) / sizeof(u32)]; // 0x00
-    u32 used;                                   // 0xac
+    const SLOT *End() const {
+        return items + COUNT;
+    }
+
+    SLOT items[COUNT];
 };
+
+template <typename SLOT, u32 COUNT> TSlotArray<SLOT, COUNT>::TSlotArray() {
+}
+
+template <typename SLOT, u32 COUNT> TSlotArray<SLOT, COUNT>::~TSlotArray() {
+    Clear();
+}
 
 /* The manager's 32 transfer slots. */
-struct FtpFileArray {
-    FtpFileArray();
-    ~FtpFileArray();
-
-    void Clear();
-
-    FtpFileSlot *ItemsBegin();
-
-    const FtpFileSlot *ItemsBeginConst() const;
-
-    FtpFileSlot *ItemsEnd();
-
-    const FtpFileSlot *ItemsEndConst() const;
-
-    FtpFileSlot items[32];
-};
+typedef TSlot<FtpFile> FtpFileSlot; // size 0xb0
+typedef TSlotArray<FtpFileSlot, 32> FtpFileArray;
 
 /* File transfer listener on channel 2 (TTNetwork+0x2178). */
 class NetFtpManager : public NetListenerInterface { // size 0x1608
@@ -626,7 +781,11 @@ class NetReplicator : public CSListLink<NetReplicator> { // size 0x18
     virtual i32 AllowPush(const struct EdClass *object_class, const void *object, ReplicatorData &data, i32 force, i32 check_only) = 0;
     virtual i32 SerialiseObject(EdStream &stream, V2Peer *peer, const struct EdClass *object_class, void *object, ReplicatorData &data,
                                 i16 *flags);
-    virtual i32 DoPrediction(const struct EdClass *object_class, void *object, ReplicatorData &data, i32 check_only);
+
+    virtual i32 DoPrediction(const struct EdClass *object_class, void *object, ReplicatorData &data, i32 check_only) {
+        return 0;
+    }
+
     i32 GetId() const;
     i32 InGroups(i32 groups) const;
     i32 AddGroups(u16 groups);
@@ -857,7 +1016,7 @@ class TTNetwork : public NetTransporter, public BaseThing { // size 0x110f4
     void ClearMyHostAddress();
     i32 GetActiveTransfer() const;
 
-    NetLogFile log;                    // 0x00020
+    NetLogFile<0x2000> log;            // 0x00020
     u32 frame_count;                   // 0x02134
     i32 elapsed_frames;                // 0x02138
     i32 connect_attempts;              // 0x0213c
@@ -882,98 +1041,6 @@ class TTNetwork : public NetTransporter, public BaseThing { // size 0x110f4
 
 #ifdef __cplusplus
 
-/* Session base class. Retail never constructs
- * it: the vtable is referenced only by the constructor. */
-class V2SessionManager { // size 0x2c0
-  public:
-    V2SessionManager(const char *name);
-
-    virtual void Init(char *address);
-
-    virtual void Start();
-
-    virtual void Update();
-
-    virtual void Leave();
-
-    virtual void Close();
-
-    virtual i32 SignIn();
-
-    virtual void RemovePeer(V2Peer *peer, i32 reason);
-
-    virtual void Render();
-
-    virtual bool IsChatRestricted();
-
-    virtual bool IsAgeRestricted();
-
-    virtual void GetLocalAddress(NetAddress *address);
-
-    virtual bool IsSearchingForHosts();
-
-    virtual void Join(NetHost *host);
-
-    virtual void Host(eHostVisibility visibility);
-
-    virtual void SearchForHosts(i32 count, i32 *data);
-
-    virtual void SetHostVisibility(eHostVisibility visibility);
-
-    virtual void SetNumLocalPlayers(i32 count);
-
-    virtual void RemoveRemotePlayer(V2Peer &peer);
-
-    virtual void AcceptInvitation();
-
-    virtual void SendInvitation(char *name);
-
-    virtual void ViewInvitations();
-
-    virtual i32 VerifyStrings(u8 **source, u8 **destination, i32 count, u8 *replacement);
-
-    static void Log(const char *format, ...);
-
-    i32 fun_00611a30();
-    V2Peer *fun_00611a50();
-
-    void SetHostGameData(const i32 *data, i32 count);
-    void Reset();
-    void RemoveAllPeers(i32 reason);
-
-    i32 state;                 // 0x004
-    u32 unknown_08[3];         // 0x008
-    char name[0x20];           // 0x014
-    i32 error;                 // 0x034
-    i32 host_visibility;       // 0x038
-    i32 num_local_players;     // 0x03c
-    i32 slot_mode;             // 0x040
-    i32 local_slot;            // 0x044
-    i32 player_slots[8];       // 0x048
-    f32 timer_68;              // 0x068
-    f32 timer_6c;              // 0x06c
-    u32 unknown_70;            // 0x070
-    f32 timer_74;              // 0x074
-    u8 joining;                // 0x078
-    u8 unknown_79[3];          // 0x079
-    i32 host_lost;             // 0x07c
-    u32 unknown_80;            // 0x080
-    V2Peer *local_peer;        // 0x084
-    CSList<NetHost> host_list; // 0x088
-    CSList<V2Peer> peer_list;  // 0x094
-    NetStats stats;            // 0x0a0
-
-    static V2SessionManager *GetInstance();
-
-    /* The network message pool ran out of messages. */
-    void SetMessagePoolError();
-
-    V2Peer *GetFirstPeer();
-
-    NetStats *GetStats();
-
-    static V2SessionManager *mpSessionManager;
-};
 #endif
 
 #ifdef __cplusplus

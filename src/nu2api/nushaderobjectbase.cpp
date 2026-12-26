@@ -65,6 +65,7 @@ extern "C" void NuShaderObjectBaseUpdateWaterTable(NuShaderObject *shader, NUMTL
     if (!NuShaderObjectHasUniform(shader, SHADER_UNIFORM_WATER_TABLE)) {
         return;
     }
+    PCShaderObjectBeginHLSLPc(shader);
     NUVEC scale = {0.5f, 0.5f, 0.5f};
     if (!(PCShaderWaterInitializationBits & 1)) {
         PCShaderWaterInitializationBits |= 1;

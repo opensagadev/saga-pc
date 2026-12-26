@@ -154,7 +154,6 @@ extern "C" {
     extern f32 PartVehicleHeartScale;
     extern f32 coinimpactwait;
     void AddTorpedoAsPart(NUVEC *, NUVEC *, f32, f32);
-    void AddHeartAsPart(struct gameobject_s *, NUVEC *, NUVEC *, f32, f32);
     void PowerUp_AddPart(NUVEC *, NUVEC *, f32, f32);
     void AddCoinsAsParts(i32, NUVEC *, NUVEC *, f32, f32);
     void AddCoinsToPanel(i32 coins, NUVEC *position, i32 player_index, f32 scale, struct gameobject_s *object, i32 mode);

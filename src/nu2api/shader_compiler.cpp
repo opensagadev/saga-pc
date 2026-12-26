@@ -18,10 +18,6 @@
 bool ShaderNextDirectory(const char *list, i32 *position, char *entry);
 static void ShaderBuilderTrace(...);
 
-inline u8 PC_SHADER_MATERIAL_FILTER::HasSpecular() const {
-    return variant != 0 ? 0 : descriptor->specular_map_tid > parameter;
-}
-
 inline void ShaderCompilerBufferAllocator::SetLength(i32 new_length) {
     if (capacity < new_length) {
         Resize(new_length);
@@ -331,48 +327,6 @@ bool PC_SHADER_MATERIAL_FILTER::LacksVariantAndLayerFlag12() const {
     i32 flagged = variant != 0 || (descriptor->layer_flags & 0x1000) != 0;
     // MATCH-EXCEPTION: the u8 cast gives a byte test of the 0/1 value; flagged is 0 or 1 anyway.
     return (u8)flagged == 0;
-}
-
-bool ShaderCompilerBase::LoadSource(const char *source, i32 length) {
-    parsed_source = ParseSource(source, length, &source_buffer, 0x5000, &parser_memory);
-    return parsed_source != NULL;
-}
-
-void *ShaderCompilerBase::ParseFile(const char *name, ShaderCompilerBufferAllocator *buffer, i32 prefix, VirtualStackAllocator *memory) {
-    char directory[0x100];
-    char path[0x100];
-    i32 position = 0;
-    NUFILE file = 0;
-    NUDATHDR *dat = NuDatGet();
-    i32 size;
-    NuDatSet(NULL);
-    do {
-        if (!ShaderNextDirectory(include_directories, &position, directory)) {
-            break;
-        }
-        sprintf(path, "%s\\%s", directory, name);
-        file = NuFileOpen(path, 0);
-    } while (file == 0);
-    NuDatSet(dat);
-    if (file == 0) {
-        ShaderBuilderTrace(path, include_directories);
-    }
-    size = (i32)NuFileOpenSize(file);
-    if (size <= 0) {
-        ShaderBuilderTrace();
-        return NULL;
-    }
-    buffer->Clear();
-    buffer->SetLength(prefix + size);
-    NuFileRead(file, buffer->data + prefix, size);
-    NuFileClose(file);
-    memset(buffer->data, ' ', prefix);
-    for (i32 i = 0; i < prefix; i += 100) {
-        buffer->data[i] = '\n';
-    }
-    ShaderCompilerParser parser;
-    parser.SetIncludeDirectories(directory);
-    return parser.Parse(buffer, prefix, 1, memory);
 }
 
 void ShaderCompilerBase::Configure(PC_SHADER_MATERIAL_FILTER *filter, ShaderCompilerDictionary *definitions) {
@@ -724,6 +678,48 @@ bool ShaderCompilerBase::LoadFile(const char *name) {
 }
 
 /* Compiles an effect from source into output; returns the compiled size. No caller. */
+bool ShaderCompilerBase::LoadSource(const char *source, i32 length) {
+    parsed_source = ParseSource(source, length, &source_buffer, 0x5000, &parser_memory);
+    return parsed_source != NULL;
+}
+
+void *ShaderCompilerBase::ParseFile(const char *name, ShaderCompilerBufferAllocator *buffer, i32 prefix, VirtualStackAllocator *memory) {
+    char directory[0x100];
+    char path[0x100];
+    i32 position = 0;
+    NUFILE file = 0;
+    NUDATHDR *dat = NuDatGet();
+    i32 size;
+    NuDatSet(NULL);
+    do {
+        if (!ShaderNextDirectory(include_directories, &position, directory)) {
+            break;
+        }
+        sprintf(path, "%s\\%s", directory, name);
+        file = NuFileOpen(path, 0);
+    } while (file == 0);
+    NuDatSet(dat);
+    if (file == 0) {
+        ShaderBuilderTrace(path, include_directories);
+    }
+    size = (i32)NuFileOpenSize(file);
+    if (size <= 0) {
+        ShaderBuilderTrace();
+        return NULL;
+    }
+    buffer->Clear();
+    buffer->SetLength(prefix + size);
+    NuFileRead(file, buffer->data + prefix, size);
+    NuFileClose(file);
+    memset(buffer->data, ' ', prefix);
+    for (i32 i = 0; i < prefix; i += 100) {
+        buffer->data[i] = '\n';
+    }
+    ShaderCompilerParser parser;
+    parser.SetIncludeDirectories(directory);
+    return parser.Parse(buffer, prefix, 1, memory);
+}
+
 i32 ShaderCompilerBase::CompileEffect(const char *source, i32 length, void *output, i32 unused) {
     ID3DXBuffer *effect;
     ID3DXEffectCompiler *compiler;
@@ -738,17 +734,4 @@ i32 ShaderCompilerBase::CompileEffect(const char *source, i32 length, void *outp
         compiler->Release();
     }
     return size;
-}
-
-void ShaderCompilerHLSLPc::Prepare(const NUSHADERMTLDESC *descriptor, ShaderCompilerDictionary *dictionary) {
-    PC_SHADER_MATERIAL_FILTER filter(descriptor, NULL, 0, 0);
-    Configure(&filter, dictionary);
-}
-
-void ShaderCompilerHLSLPc::Configure(PC_SHADER_MATERIAL_FILTER *filter, ShaderCompilerDictionary *dictionary) {
-    ShaderCompilerBase::Configure(filter, dictionary);
-    dictionary->AddDefinition("BUILD_VERTEX_SHADER", NULL, 0);
-    dictionary->AddDefinition("BUILD_PIXEL_SHADER", NULL, 0);
-    dictionary->AddDefinition("HLSL_LANGUAGE", NULL, 0);
-    dictionary->AddDefinition("COLOR_FACTOR", "2.0", 1);
 }

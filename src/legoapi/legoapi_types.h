@@ -561,24 +561,6 @@ enum { GIZBUILDIT_STATE_ROTATING_WOBBLE = 1 };
 struct ThingLevelData;
 struct ThingRemoveData;
 #endif
-#ifdef __cplusplus
-
-/* Buffered append-only log file embedded in TTNetwork at +0x20. */
-class NetLogFile { // size 0x2114
-  public:
-    NetLogFile();
-    ~NetLogFile();
-    i32 Flush();
-
-    i32 state;          // 0x0000
-    char name[0x100];   // 0x0004
-    i32 mode;           // 0x0104
-    u32 unknown_108[2]; // 0x0108
-    i32 count;          // 0x0110
-    u8 buffer[0x2000];  // 0x0114
-};
-#endif
-
 /* gamecamera_s.mode: the camera GameCam_Update picks (LEGOCAMMODE_DOORCUT and LEGOCAMMODE_OBSTACLE are set to 4 and 2
  * at start-up); the spline modes use the level splines mission_cam, char_cam and point_cam. */
 #define GAMECAM_MODE_NONE (-1) /* none chosen yet: the next update picks one */

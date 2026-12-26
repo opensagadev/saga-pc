@@ -9,45 +9,6 @@ SAGA_DEFINE_VUVEC_CONSTANTS()
 /* Network file transfer manager. Only the bookkeeping survives on PC; the
  * transfer bodies are empty. */
 
-inline bool FtpFileSlot::InUse() const {
-    return used > 0;
-}
-
-inline FtpFile *FtpFileSlot::GetFile() {
-    FtpFileAddress address;
-    address.storage = storage;
-    return address.file;
-}
-
-inline FtpFileSlot *FtpFileArray::ItemsBegin() {
-    return items;
-}
-
-inline const FtpFileSlot *FtpFileArray::ItemsBeginConst() const {
-    return items;
-}
-
-inline const FtpFile *FtpFileSlot::GetFile() const {
-    FtpFileAddress address;
-    address.storage = storage;
-    return address.file;
-}
-
-inline FtpFileSlot *FtpFileArray::ItemsEnd() {
-    return items + 32;
-}
-
-inline const FtpFileSlot *FtpFileArray::ItemsEndConst() const {
-    return items + 32;
-}
-
-inline FtpFileSlot::FtpFileSlot() {
-    used = 0;
-}
-
-extern "C" void fun_006174b0() {
-}
-
 i32 FtpFile::CompareAddress(const NetAddress &other) const {
     return memcmp(&other, &address, sizeof(address));
 }
@@ -89,7 +50,7 @@ i32 NetFtpManager::Abort(const char *name, const NetAddress &address, i32 direct
 }
 
 const FtpFileSlot *NetFtpManager::GetTransfers() const {
-    return files.ItemsBeginConst();
+    return files.items;
 }
 
 void NetFtpManager::Update() {
@@ -108,9 +69,6 @@ void FtpFile::Init(i32 new_direction, const char *new_name, i32 new_size, const 
 }
 
 void FtpFile::Term() {
-}
-
-inline FtpFileArray::FtpFileArray() {
 }
 
 inline NETMESSAGE &NETMESSAGE::operator=(const NETMESSAGE &other) {
@@ -179,27 +137,23 @@ u32 NETMESSAGE::GetReferenceCount() const {
 }
 
 FtpFile *NetFtpManager::FindTransfer(const char *name, const NetAddress &address, i32 direction) {
-    for (FtpFileSlot *slot = files.ItemsBegin(); slot != files.ItemsEnd(); ++slot) {
-        if (slot->InUse() && slot->GetFile()->CompareAddress(address) == 0 && NuStrICmp(slot->GetFile()->name, name) == 0 &&
-            (direction == 0 || slot->GetFile()->direction == direction)) {
-            return slot->GetFile();
+    for (FtpFileSlot *slot = files.Begin(); slot != files.End(); ++slot) {
+        if (slot->InUse() && slot->GetItem()->CompareAddress(address) == 0 && NuStrICmp(slot->GetItem()->name, name) == 0 &&
+            (direction == 0 || slot->GetItem()->direction == direction)) {
+            return slot->GetItem();
         }
     }
     return NULL;
 }
 
 const FtpFile *NetFtpManager::FindTransfer(const char *name, const NetAddress &address, i32 direction) const {
-    for (const FtpFileSlot *slot = files.ItemsBeginConst(); slot != files.ItemsEndConst(); ++slot) {
-        if (slot->InUse() && slot->GetFile()->CompareAddress(address) == 0 && NuStrICmp(slot->GetFile()->name, name) == 0 &&
-            (direction == 0 || slot->GetFile()->direction == direction)) {
-            return slot->GetFile();
+    for (const FtpFileSlot *slot = files.Begin(); slot != files.End(); ++slot) {
+        if (slot->InUse() && slot->GetItem()->CompareAddress(address) == 0 && NuStrICmp(slot->GetItem()->name, name) == 0 &&
+            (direction == 0 || slot->GetItem()->direction == direction)) {
+            return slot->GetItem();
         }
     }
     return NULL;
-}
-
-inline FtpFileArray::~FtpFileArray() {
-    Clear();
 }
 
 NetFtpManager::NetFtpManager() {
@@ -224,36 +178,21 @@ void NetFtpManager::Term() {
 inline FtpFile::~FtpFile() {
 }
 
-inline void FtpFileSlot::Close() {
-    if (InUse()) {
-        GetFile()->~FtpFile();
-    }
-    used = 0;
-}
-
-inline void FtpFileArray::Clear() {
-    for (FtpFileSlot *slot = items; slot != items + 32; ++slot) {
-        if (slot->InUse()) {
-            slot->Close();
-        }
-    }
-}
-
 void NetFtpManager::Reset() {
-    for (FtpFileSlot *slot = files.ItemsBegin(); slot != files.ItemsEnd(); ++slot) {
+    for (FtpFileSlot *slot = files.Begin(); slot != files.End(); ++slot) {
         if (slot->InUse()) {
-            theTTNetwork.FtpComplete(slot->GetFile(), (i32)0xa0200001);
-            slot->GetFile()->Term();
+            theTTNetwork.FtpComplete(slot->GetItem(), (i32)0xa0200001);
+            slot->GetItem()->Term();
             slot->Close();
         }
     }
 }
 
 void NetFtpManager::PeerLeft(const NetAddress &address, i32 reason) {
-    for (FtpFileSlot *slot = files.ItemsBegin(); slot != files.ItemsEnd(); ++slot) {
-        if (slot->InUse() && slot->GetFile()->CompareAddress(address) == 0) {
-            theTTNetwork.FtpComplete(slot->GetFile(), (i32)0xa0200001);
-            slot->GetFile()->Term();
+    for (FtpFileSlot *slot = files.Begin(); slot != files.End(); ++slot) {
+        if (slot->InUse() && slot->GetItem()->CompareAddress(address) == 0) {
+            theTTNetwork.FtpComplete(slot->GetItem(), (i32)0xa0200001);
+            slot->GetItem()->Term();
             slot->Close();
         }
     }

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "nu2api/nu3d/nu3d_includes.h"
+#include "legoapi/render/fx/game_deb.h"
 #include "nu2api/nu3d/nurndr.h"
 #include "nu2api/nucore/nuvuvec.h"
 #include "nu2api/numath/nuang.h"

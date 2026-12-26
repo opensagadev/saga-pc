@@ -6,6 +6,7 @@
 #include "gamelib/util/VirtualStackAllocator.h"
 #include "nu2api/nu3d/numtl.h"
 #include "nu2api/nu3d/ShaderManager.h"
+#include <string.h>
 
 struct PC_SHADER_MATERIAL_FILTER;
 
@@ -68,7 +69,10 @@ struct ShaderObjectKey {
         NuShaderObjectKeyGenerate3(&key, &filter, pixel_stage != 0);
     }
 
-    ShaderObjectKey(PC_SHADER_LAYER_WORD layers);
+    ShaderObjectKey(PC_SHADER_LAYER_WORD layers) {
+        ClearKey(&key);
+        NuShaderObjectKeyGenerate4(&key, layers);
+    }
 
     bool operator==(const ShaderObjectKey &other) const {
         return KeysEqual(&key, &other.key);
@@ -79,6 +83,26 @@ struct ShaderObjectKey {
 
 inline i32 VirtualStackAllocator::GetUsed2() const {
     return cursor - base;
+}
+
+inline i32 ShaderCompilerBufferAllocator::GetLength() {
+    return length;
+}
+
+inline char *ShaderCompilerBufferAllocator::GetData() {
+    return data;
+}
+
+inline void ShaderCompilerBufferAllocator::Clear() {
+    length = 0;
+}
+
+inline bool ShaderCompilerDictionary::GetForceMode() const {
+    return force_mode;
+}
+
+inline i32 ShaderCompilerDictionary::GetProfile() const {
+    return profile;
 }
 
 class ShaderBuilderGen { // size 0xbd0
@@ -92,9 +116,7 @@ class ShaderBuilderGen { // size 0xbd0
     VirtualStackAllocator parser_memory;         // 0xbc0
     ShaderBuilderGen(VirtualStackAllocator &, i32);
 
-    virtual ~ShaderBuilderGen() {
-        parsed_source = NULL;
-    }
+    virtual ~ShaderBuilderGen();
 
     virtual void SetIncludeDirectories(const char *);
     virtual void SetSaveDirectory(const char *);
@@ -114,14 +136,56 @@ class ShaderBuilderGen { // size 0xbd0
     i32 GetDictionaryProfile();
 };
 
+inline PC_SHADER_MATERIAL_FILTER::PC_SHADER_MATERIAL_FILTER(const NUSHADERMTLDESC *descriptor, i32 flags, i32 parameter) {
+    Initialize(descriptor, NULL, flags, parameter);
+}
+
+inline void ShaderCompilerDictionary::SetForceMode(bool force) {
+    force_mode = force;
+}
+
+inline ShaderBuilderGen::~ShaderBuilderGen() {
+    parsed_source = NULL;
+}
+
+inline void ShaderBuilderGen::SetIncludeDirectories(const char *paths) {
+    strcpy(include_directories, paths);
+}
+
+inline void ShaderBuilderGen::SetSaveDirectory(const char *path) {
+    strcpy(save_directory, path);
+}
+
+inline void ShaderBuilderGen::SetProfile(i32 profile, i32 first, i32 second) {
+    dictionary.SetProfile(profile, first, second);
+}
+
+inline void ShaderBuilderGen::AddDictionaryRegisterBlock(const char *name, i32 count) {
+    dictionary.AddRegisterBlock(name, count);
+}
+
+inline void ShaderBuilderGen::SetForceMode(bool force) {
+    dictionary.SetForceMode(force);
+}
+
+inline bool ShaderBuilderGen::GetDictionaryForceMode() {
+    return dictionary.GetForceMode();
+}
+
+inline i32 ShaderBuilderGen::GetDictionaryProfile() {
+    return dictionary.GetProfile();
+}
+
+inline void ShaderBuilderGen::Prepare(const NUSHADERMTLDESC *descriptor, ShaderCompilerDictionary *dictionary) {
+    PC_SHADER_MATERIAL_FILTER filter(descriptor, 0, 0);
+    Configure(&filter, dictionary);
+}
+
 typedef ShaderBuilderGen ShaderCompilerBase;
 
 class HLSLShaderBuilder : public ShaderBuilderGen { // size 0xbd0
   public:
     HLSLShaderBuilder(VirtualStackAllocator &allocator) : ShaderCompilerBase(allocator, 0) {
-    }
-
-    virtual ~HLSLShaderBuilder() {
     }
 
     virtual void Prepare(const NUSHADERMTLDESC *, ShaderCompilerDictionary *);

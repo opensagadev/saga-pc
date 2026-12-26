@@ -4,9 +4,6 @@
 
 char ShaderLexicalClasses[256] = {0};
 
-SAGA_DEFINE_VUVEC_SET()
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 /* The accessors below have no caller. */
 i32 ShaderLexicalReader::IsWordChar(u8 c) {
     return ShaderLexicalClasses[c] & SHADER_CHAR_IDENTIFIER;
@@ -269,3 +266,6 @@ extern "C" void ShaderLexicalClassesInit(void) {
     ShaderLexicalClasses['\n'] = SHADER_CHAR_NEWLINE;
     ShaderLexicalClasses['\r'] = SHADER_CHAR_NEWLINE;
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()

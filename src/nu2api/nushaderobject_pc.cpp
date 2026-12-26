@@ -4,7 +4,6 @@
 #include "nu2api/nu3d/ShaderManager.h"
 #include "nu2api/nu3d/nu3d_includes.h"
 #include "nu2api/nu3d/numtl.h"
-#include "nu2api/nu3d/nupostfilter.h"
 #include "nu2api/nu3d/nushader.h"
 #include "nu2api/nu3d/nushader_internal.h"
 #include "nu2api/nu3d/nushadermanager_gen.h"
@@ -26,7 +25,28 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 /* Releases a Direct3D object and clears the pointer to it. */
-template <class T> static void SafeRelease(T *&object) {
+static void SafeRelease(ID3DXBuffer *&object) {
+    if (object != NULL) {
+        object->Release();
+        object = NULL;
+    }
+}
+
+static void SafeRelease(ID3DXConstantTable *&object) {
+    if (object != NULL) {
+        object->Release();
+        object = NULL;
+    }
+}
+
+static void SafeRelease(IDirect3DVertexShader9 *&object) {
+    if (object != NULL) {
+        object->Release();
+        object = NULL;
+    }
+}
+
+static void SafeRelease(IDirect3DPixelShader9 *&object) {
     if (object != NULL) {
         object->Release();
         object = NULL;
@@ -36,6 +56,7 @@ template <class T> static void SafeRelease(T *&object) {
 extern "C" void NushaderobjectbaseNuError(void) {
 }
 
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 void PC_SHADER_PARAMETER_LOCAL::SetClassValues(i32 first_element, i32 count, const f32 *values) {

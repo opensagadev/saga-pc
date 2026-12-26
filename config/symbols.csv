@@ -4443,11 +4443,11 @@ address,symbol,size,ctype
 0x53d2d0,?GetItem@CSlot@?$TPool@U?$TData@$0ELA@@@$0CAA@@@QAEPAU?$TData@$0ELA@@@XZ,3,
 0x53d2e0,?AddReference@CSlot@?$TPool@U?$TData@$0ELA@@@$0CAA@@@QAEXXZ,8,
 0x53d2f0,?GetBytes@?$TData@$0ELA@@@QAEPAEXZ,3,
-0x53d300,?Read8@NETMESSAGE@@QAEXAAE@Z,39,void __thiscall NETMESSAGE::Read8(u8 &)
-0x53d330,?ReadI8@NETMESSAGE@@QAEXAAC@Z,39,
-0x53d360,?ReadI16@NETMESSAGE@@QAEXAAF@Z,55,
-0x53d3a0,?Write8@NETMESSAGE@@QAEXABE@Z,39,void __thiscall NETMESSAGE::Write8(const u8 &)
-0x53d3d0,?Write16@NETMESSAGE@@QAEXABG@Z,59,void __thiscall NETMESSAGE::Write16(const u16 &)
+0x53d300,??$ReadCopy@E@NETMESSAGE@@QAEXAAE@Z,39,
+0x53d330,??$ReadCopy@_N@NETMESSAGE@@QAEXAA_N@Z,39,
+0x53d360,??$ReadCopy@G@NETMESSAGE@@QAEXAAG@Z,55,
+0x53d3a0,??$Write@E@NETMESSAGE@@QAEXABE@Z,39,
+0x53d3d0,??$Write@G@NETMESSAGE@@QAEXABG@Z,59,
 0x53d410,?Begin@?$TPool@U?$TData@$0ELA@@@$0CAA@@@QAEPAUCSlot@1@XZ,3,
 0x53d420,?End@?$TPool@U?$TData@$0ELA@@@$0CAA@@@QAEPAUCSlot@1@XZ,7,
 0x53d430,?IsAllocated@CSlot@?$TPool@U?$TData@$0ELA@@@$0CAA@@@QBEHXZ,13,
@@ -5835,10 +5835,10 @@ address,symbol,size,ctype
 0x580a10,_Bolt_HitParts,492,"PART *__cdecl (BOLT *,NUVEC *,NUVEC *,NUVEC *,f32,i32)"
 0x00580c00,_Bolt_Debris_Default,149,"void __cdecl (BOLT *, NUVEC *, i32, NUVEC *, i32)"
 0x580ca0,_BoltSys_Init,161,void __cdecl(BOLTSYS*)
-0x580d50,?Write32@NETMESSAGE@@QAEXABH@Z,59,void __thiscall NETMESSAGE::Write32(const i32 &)
-0x580d90,?Read16@NETMESSAGE@@QAEXAAF@Z,55,void __thiscall NETMESSAGE::Read16(i16 &)
-0x580dd0,?Read32@NETMESSAGE@@QAEXAAH@Z,55,
-0x580e10,?Read16@NETMESSAGE@@QAEXAAG@Z,55,void __thiscall NETMESSAGE::Read16(u16 &)
+0x580d50,??$Write@H@NETMESSAGE@@QAEXABH@Z,59,
+0x580d90,??$Read@G@NETMESSAGE@@QAEXAAG@Z,55,
+0x580dd0,??$Read@H@NETMESSAGE@@QAEXAAH@Z,55,
+0x580e10,??$Read@F@NETMESSAGE@@QAEXAAF@Z,55,
 0x580e50,?Write@NETMESSAGE@@QAEXPBXHH@Z,120,
 0x580ed0,?Read@NETMESSAGE@@QAEXPAXHH@Z,117,
 0x580f50,?Bolt_HitPlatPrivate@@YAHPAUbolt_s@@PAE@Z,445,
@@ -8912,7 +8912,7 @@ address,symbol,size,ctype
 0x604d10,??0POST_PIXEL_SHADER_CACHE_ENTRY@@QAE@PBKPAUIDirect3DPixelShader9@@@Z,18,
 0x604d30,??8POST_PIXEL_SHADER_CACHE_ENTRY@@QBE_NABU0@@Z,20,
 0x604d50,??4POST_PIXEL_SHADER_CACHE_ENTRY@@QAEAAU0@ABU0@@Z,19,
-0x00604d70,?c_str@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEPBDXZ,14,
+0x00604d70,?_Myptr@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IBEPBDXZ,14,
 0x00604d80,?capacity@?$vector@UPOST_VERTEX_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@QBEIXZ,19,
 0x00604da0,?size@?$vector@UPOST_VERTEX_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@QBEIXZ,19,
 0x00604dc0,??0?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@QAE@XZ,3,
@@ -9133,7 +9133,7 @@ address,symbol,size,ctype
 0x0060ca10,??$_Uninit_move@PAUPOST_VERTEX_SHADER_CACHE_ENTRY@@PAU1@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@U_Undefined_move_tag@3@@std@@YAPAUPOST_VERTEX_SHADER_CACHE_ENTRY@@PAU1@00AAV?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@0@U_Undefined_move_tag@0@U_Range_checked_iterator_tag@0@@Z,28,
 0x0060ca30,??$_Uninit_move@PAUPOST_PIXEL_SHADER_CACHE_ENTRY@@PAU1@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@U_Undefined_move_tag@3@@std@@YAPAUPOST_PIXEL_SHADER_CACHE_ENTRY@@PAU1@00AAV?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@0@U_Undefined_move_tag@0@U_Range_checked_iterator_tag@0@@Z,28,
 0x60ca50,??1logic_error@std@@UAE@XZ,50,
-0x0060ca90,?_Myptr@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IBEPBDXZ,14,
+0x0060ca90,?c_str@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEPBDXZ,14,
 0x60caa0,?what@logic_error@std@@UBEPBDXZ,14,
 0x60cab0,??_Elogic_error@std@@UAEPAXI@Z,,
 0x60cab0,??_Glogic_error@std@@UAEPAXI@Z,71,
@@ -9247,16 +9247,16 @@ address,symbol,size,ctype
 0x60e9a0,??0?$CSList@VNetTransportEntry@@@@QAE@XZ,13,
 0x60e9b0,?First@?$CSList@VV2Peer@@@@QAEPAVV2Peer@@XZ,3,
 0x60e9c0,?Next@?$CSListLink@VV2Peer@@@@QAEPAVV2Peer@@XZ,3,
-0x60e9d0,??0NetLogFile@@QAE@XZ,13,
-0x60e9e0,?Flush@NetLogFile@@QAEHXZ,124,
-0x60ea60,?UnreadU8Copy@NETMESSAGE@@QAEXABE@Z,35,
+0x60e9d0,??0?$NetLogFile@$0CAAA@@@QAE@XZ,13,
+0x60e9e0,?Flush@?$NetLogFile@$0CAAA@@@QAEHXZ,124,
+0x60ea60,??$Prepend@E@NETMESSAGE@@QAEXABE@Z,35,
 0x60ea90,??_GNetTransporterInterface@@UAEPAXI@Z,31,
 0x60ea90,??_ENetTransporterInterface@@UAEPAXI@Z,,COFF weak alias of ??_GNetTransporterInterface@@UAEPAXI@Z
 0x60eab0,??0NetTransportList@@QAE@XZ,13,
 0x60eac0,?GetFirstPeer@V2SessionManager@@QAEPAVV2Peer@@XZ,7,
 0x60ead0,?Shutdown@TTNetwork@@QAEXXZ,59,
 0x60eb10,?Display@TTNetwork@@UAEXPAUThingRenderData@@@Z,290,
-0x60ec40,??1NetLogFile@@QAE@XZ,5,
+0x60ec40,??1?$NetLogFile@$0CAAA@@@QAE@XZ,5,
 0x60ec50,??0NetTransporter@@QAE@XZ,20,
 0x60ec70,??_GNetTransporter@@UAEPAXI@Z,31,
 0x60ec70,??_ENetTransporter@@UAEPAXI@Z,,COFF weak alias of ??_GNetTransporter@@UAEPAXI@Z
@@ -9286,8 +9286,8 @@ address,symbol,size,ctype
 0x60f2f0,??0CSlot@?$TPool@U?$TData@$0ELA@@@$0CAA@@@QAE@XZ,13,
 0x60f300,??1CSlot@?$TPool@U?$TData@$0ELA@@@$0CAA@@@QAE@XZ,1,
 0x60f310,??0?$TPool@U?$TData@$0ELA@@@$0CAA@@@QAE@XZ,35,
-0x60f340,??1?$TPool@U?$TData@$0ELA@@@$0CAA@@@QAE@XZ,43,
-0x60f370,?Clear@?$TPool@U?$TData@$0ELA@@@$0CAA@@@QAEXXZ,43,
+0x60f340,?Clear@?$TPool@U?$TData@$0ELA@@@$0CAA@@@QAEXXZ,43,
+0x60f370,??1?$TPool@U?$TData@$0ELA@@@$0CAA@@@QAE@XZ,43,
 0x60f3a0,gamelib/net/NetStats.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x60f3c0,_fun_0060f3c0,1,
 0x60f3d0,?NetPrimSetColour@@YAXH@Z,108,
@@ -9369,9 +9369,9 @@ address,symbol,size,ctype
 0x611290,?SplitSendPacket@NuNetEmu@@QAEHPAVEmuPacket@1@@Z,490,
 0x611480,?SendTo@NuNetEmu@@QAEHPAXHPAIH@Z,432,
 0x611630,?Update@NuNetEmu@@QAEXXZ,601,
-0x611890,?NetTrace@@YAXZZ,1,
-0x6118a0,_NetworkObjectManagerNuError,1,
-0x6118b0,_SequenceDifference,22,
+0x611890,gamelib/net/NetworkObjectManager.cpp:?NuError@@YAXPBDZZ,1,
+0x6118a0,gamelib/net/NetworkObjectManager.cpp:?NuDebugMsg@@YAXPBDZZ,1,
+0x6118b0,gamelib/net/NetworkObjectManager.cpp:?NuAngDifference@@YAHHH@Z,22,
 0x6118d0,gamelib/net/NetworkObjectManager.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x6118f0,?NOSTrace@@YAXZZ,1,
 0x611900,??1EdStream@@UAE@XZ,7,
@@ -9482,12 +9482,12 @@ address,symbol,size,ctype
 0x613030,??$Serialise@E@EdStream@@QAEHAAE@Z,19,
 0x613050,??$Serialise@M@EdStream@@QAEHAAM@Z,19,
 0x613070,??$Allocate@UPredictorData@NetPredictor@@@ReplicatorData@@QAEPAUPredictorData@NetPredictor@@I@Z,27,
-0x613090,??$Prepend@E@NETMESSAGE@@QAEXABE@Z,35,
+0x613090,??$Prepend@C@NETMESSAGE@@QAEXABC@Z,35,
 0x006130c0,??$Prepend@F@NETMESSAGE@@QAEXABF@Z,59,
-0x613100,?Write16@NETMESSAGE@@QAEXABF@Z,59,
-0x613140,?ReadI16Copy@NETMESSAGE@@QAEXAAF@Z,55,
-0x613180,?ReadI8Copy@NETMESSAGE@@QAEXAAC@Z,39,
-0x6131b0,?ReadU32@NETMESSAGE@@QAEXAAI@Z,55,
+0x613100,??$Write@F@NETMESSAGE@@QAEXABF@Z,59,
+0x613140,??$ReadCopy@F@NETMESSAGE@@QAEXAAF@Z,55,
+0x613180,??$ReadCopy@C@NETMESSAGE@@QAEXAAC@Z,39,
+0x6131b0,??$ReadCopy@I@NETMESSAGE@@QAEXAAI@Z,55,
 0x6131f0,??_EEdInputStream@@UAEPAXI@Z,,COFF weak alias of ??_GEdInputStream@@UAEPAXI@Z; no independent body
 0x6131f0,??_GEdInputStream@@UAEPAXI@Z,31,
 0x613210,??_EEdOutputStream@@UAEPAXI@Z,,COFF weak alias of ??_GEdOutputStream@@UAEPAXI@Z; no independent body
@@ -9570,7 +9570,7 @@ address,symbol,size,ctype
 0x617290,?Send@NetFtpManager@@QAEHPBDPBXHABUNetAddress@@@Z,5,
 0x6172a0,?Get@NetFtpManager@@QAEHPBDPAXHABUNetAddress@@@Z,5,
 0x6172b0,?Abort@NetFtpManager@@QAEHPBDABUNetAddress@@HH@Z,5,
-0x6172c0,?GetTransfers@NetFtpManager@@QBEPBUFtpFileSlot@@XZ,4,
+0x6172c0,?GetTransfers@NetFtpManager@@QBEPBU?$TSlot@UFtpFile@@@@XZ,4,
 0x6172d0,?Update@NetFtpManager@@QAEXXZ,1,
 0x6172e0,?Init@FtpFile@@QAEXHPBDHABUNetAddress@@PAXH@Z,86,
 0x617340,?Term@FtpFile@@QAEXXZ,1,
@@ -9580,29 +9580,29 @@ address,symbol,size,ctype
 0x617400,_fun_00617400,1,
 0x617410,?RecvData@FtpFile@@QAEXAAUNETMESSAGE@@@Z,3,
 0x617420,?GetReferences@CSlot@?$TPool@U?$TData@$0ELA@@@$0CAA@@@QBEIXZ,7,
-0x617430,?InUse@FtpFileSlot@@QBE_NXZ,13,
-0x617440,?GetFile@FtpFileSlot@@QAEPAUFtpFile@@XZ,3,
-0x617450,?ItemsBegin@FtpFileArray@@QAEPAUFtpFileSlot@@XZ,3,
-0x617460,?ItemsBeginConst@FtpFileArray@@QBEPBUFtpFileSlot@@XZ,3,
-0x617470,?GetFile@FtpFileSlot@@QBEPBUFtpFile@@XZ,3,
-0x617480,?ItemsEnd@FtpFileArray@@QAEPAUFtpFileSlot@@XZ,7,
-0x617490,?ItemsEndConst@FtpFileArray@@QBEPBUFtpFileSlot@@XZ,7,
-0x6174a0,??0FtpFileSlot@@QAE@XZ,13,
-0x6174b0,_fun_006174b0,1,
+0x617430,?InUse@?$TSlot@UFtpFile@@@@QBE_NXZ,13,
+0x617440,?GetItem@?$TSlot@UFtpFile@@@@QAEPAUFtpFile@@XZ,3,
+0x617450,?GetItem@?$TSlot@UFtpFile@@@@QBEPBUFtpFile@@XZ,3,
+0x617460,?Begin@?$TSlotArray@U?$TSlot@UFtpFile@@@@$0CA@@@QAEPAU?$TSlot@UFtpFile@@@@XZ,3,
+0x617470,?Begin@?$TSlotArray@U?$TSlot@UFtpFile@@@@$0CA@@@QBEPBU?$TSlot@UFtpFile@@@@XZ,3,
+0x617480,?End@?$TSlotArray@U?$TSlot@UFtpFile@@@@$0CA@@@QAEPAU?$TSlot@UFtpFile@@@@XZ,7,
+0x617490,?End@?$TSlotArray@U?$TSlot@UFtpFile@@@@$0CA@@@QBEPBU?$TSlot@UFtpFile@@@@XZ,7,
+0x6174a0,??0?$TSlot@UFtpFile@@@@QAE@XZ,13,
+0x6174b0,??1?$TSlot@UFtpFile@@@@QAE@XZ,1,
 0x6174c0,?GetReferenceCount@NETMESSAGE@@QBEIXZ,15,
 0x6174d0,?FindTransfer@NetFtpManager@@QAEPAUFtpFile@@PBDABUNetAddress@@H@Z,111,
 0x617540,?FindTransfer@NetFtpManager@@QBEPBUFtpFile@@PBDABUNetAddress@@H@Z,111,
-0x6175b0,??0FtpFileArray@@QAE@XZ,35,FtpFileArray::FtpFileArray(void)
+0x6175b0,??0?$TSlotArray@U?$TSlot@UFtpFile@@@@$0CA@@@QAE@XZ,35,
 0x6175e0,??4NETMESSAGE@@QAEAAU0@ABU0@@Z,80,NETMESSAGE &__thiscall NETMESSAGE::operator=(const NETMESSAGE &)
 0x617630,?Receive@NetFtpManager@@UAEXUNETMESSAGE@@EABUNetAddress@@@Z,44,
 0x617660,?Update@FtpFile@@QAEXXZ,108,void __thiscall FtpFile::Update(void)
 0x6176d0,??1FtpFile@@QAE@XZ,42,
 0x617700,??_GFtpFile@@QAEPAXI@Z,67,
-0x617750,?Close@FtpFileSlot@@QAEXXZ,63,
-0x617790,?Clear@FtpFileArray@@QAEXXZ,85,void __thiscall FtpFileArray::Clear(void)
+0x617750,?Close@?$TSlot@UFtpFile@@@@QAEXXZ,63,
+0x617790,?Clear@?$TSlotArray@U?$TSlot@UFtpFile@@@@$0CA@@@QAEXXZ,85,
 0x6177f0,?Reset@NetFtpManager@@QAEXXZ,108,
 0x617860,?PeerLeft@NetFtpManager@@UAEXABUNetAddress@@H@Z,128,
-0x6178e0,??1FtpFileArray@@QAE@XZ,5,FtpFileArray::~FtpFileArray(void)
+0x6178e0,??1?$TSlotArray@U?$TSlot@UFtpFile@@@@$0CA@@@QAE@XZ,5,
 0x6178f0,??0NetFtpManager@@QAE@XZ,61,
 0x617930,??1NetFtpManager@@UAE@XZ,25,
 0x617950,?Term@NetFtpManager@@QAEXXZ,23,
@@ -10199,9 +10199,8 @@ address,symbol,size,ctype
 0x633dc0,?edTimingRender@ThingManager@@SAXXZ,13,
 0x633dd0,??_EBaseThing@@UAEPAXI@Z,,COFF weak alias of ??_GBaseThing@@UAEPAXI@Z; no independent body
 0x633dd0,??_GBaseThing@@UAEPAXI@Z,31,native scalar-deleting dtor exactVTidentity
-0x633df0,_rtlSwapSetEndianess,1,void __cdecl rtlSwapSetEndianess(void *)
-0x633df0,_RtlUiCreateFailed,1,void __cdecl(void)
-0x633e00,_RtlNuError,1,
+0x633df0,gameapi/rtl.cpp:?NuError@@YAXPBDZZ,1,void __cdecl(void)
+0x633e00,gameapi/rtl.cpp:?NuWarning@@YAXPBDZZ,1,
 0x633e10,gameapi/rtl.cpp:?NuFabs@@YAMM@Z,18,static f32 __cdecl(f32)
 0x633e30,gameapi/rtl.cpp:?NuVecZero@@YAXPAUnuvec_s@@@Z,11,void __cdecl(NUVEC *)
 0x633e40,gameapi/rtl.cpp:?NuSetDirectionalLights@@YAXPAUnuvec_s@@00000@Z,183,
@@ -11761,9 +11760,9 @@ address,symbol,size,ctype
 0x696a40,_NuSoundLog10,18,
 0x696a60,_NuSoundAbs,10,
 0x696a70,_NuSoundLog10b,18,
-0x00696a90,_PCSoundAlreadyPlayingHook,1,void __cdecl (void)
-0x696aa0,_fun_00696aa0,1,
-0x00696ab0,_PCSoundFailure,1,PC RET-only diagnostic hook; observed varying cdecl arguments
+0x00696a90,nu2api/nusound3/pc/nusound.cpp:?NuError@@YAXPBDZZ,1,void __cdecl (void)
+0x696aa0,nu2api/nusound3/pc/nusound.cpp:?NuWarning@@YAXPBDZZ,1,
+0x00696ab0,nu2api/nusound3/pc/nusound.cpp:?NuDebugMsg@@YAXPBDZZ,1,PC RET-only diagnostic hook; observed varying cdecl arguments
 0x696ac0,nu2api/nusound3/pc/nusound.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x696ae0,nu2api/nusound3/pc/nusound.cpp:__ov_header_fseek_wrap,32,
 0x696b00,_NuSound3ResumeAfterFocus,32,void __cdecl(void)
@@ -15602,7 +15601,7 @@ address,symbol,size,ctype
 0x007427b0,?SetFloat3@PC_SHADER_PARAMETER_LOCAL@@QAEXPBM@Z,48,void __thiscall PC_SHADER_PARAMETER_LOCAL::SetFloat3(const f32*)
 0x007427e0,_PCShaderSetMaterialParameters,4472,"void __cdecl(PC_SHADER_OBJECT_FULL_VIEW *,NUMTL *)"
 0x743960,nu2api/nushaderobjectbase.cpp:?ClearKey@@YAXPAI@Z,7,
-0x743970,_fun_00743970,1,
+0x743970,nu2api/nushaderobjectbase.cpp:?PCShaderObjectBeginHLSLPc@@YAXPAVNuShaderObject@@@Z,1,
 0x743980,nu2api/nushaderobjectbase.cpp:?NuShaderObjectHasUniform@@YAHPBVNuShaderObject@@H@Z,16,
 0x743990,_NuShaderObjectBaseCreate,22,void __cdecl NuShaderObjectBaseCreate(PC_SHADER_OBJECT_FULL_VIEW *)
 0x7439b0,_NuShaderObjectBaseDestroy,12,void __cdecl NuShaderObjectBaseDestroy(PC_SHADER_OBJECT_FULL_VIEW *)
@@ -15617,10 +15616,10 @@ address,symbol,size,ctype
 0x743d30,_PCShaderObjectDestroyHLSLPc,5,void __cdecl PCShaderObjectDestroyHLSLPc(PC_SHADER_OBJECT_FULL_VIEW *)
 0x743d40,_PCShaderAllocateParameter,16,"PC_SHADER_PARAMETER_LOCAL* __cdecl(PC_SHADER_OBJECT_FULL_VIEW*,i32)"
 0x743d50,_fun_00743d50,3,
-0x743d60,??$SafeRelease@UID3DXBuffer@@@@YAXAAPAUID3DXBuffer@@@Z,21,
-0x743d80,??$SafeRelease@UID3DXConstantTable@@@@YAXAAPAUID3DXConstantTable@@@Z,21,
-0x743da0,??$SafeRelease@UIDirect3DVertexShader9@@@@YAXAAPAUIDirect3DVertexShader9@@@Z,21,
-0x743dc0,??$SafeRelease@UIDirect3DPixelShader9@@@@YAXAAPAUIDirect3DPixelShader9@@@Z,21,
+0x743d60,?SafeRelease@@YAXAAPAUID3DXBuffer@@@Z,21,
+0x743d80,?SafeRelease@@YAXAAPAUID3DXConstantTable@@@Z,21,
+0x743da0,?SafeRelease@@YAXAAPAUIDirect3DVertexShader9@@@Z,21,
+0x743dc0,?SafeRelease@@YAXAAPAUIDirect3DPixelShader9@@@Z,21,
 0x743de0,_NushaderobjectbaseNuError,1,
 0x743df0,nu2api/nushaderobject_pc.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x743e10,?SetClassValues@PC_SHADER_PARAMETER_LOCAL@@QAEXHHPBM@Z,60,
@@ -15663,8 +15662,8 @@ address,symbol,size,ctype
 0x7448f0,?HasNormalLayer0@PC_SHADER_MATERIAL_FILTER@@QBEEXZ,34,
 0x744920,?HasLayerFlag14@PC_SHADER_MATERIAL_FILTER@@QBEEXZ,24,
 0x744940,?HasLayerFlag13@PC_SHADER_MATERIAL_FILTER@@QBEEXZ,24,
-0x744960,?HasFlag31With23@PC_SHADER_MATERIAL_FILTER@@QBEHXZ,30,
-0x744980,?HasFlag31Without23@PC_SHADER_MATERIAL_FILTER@@QBEHXZ,30,
+0x744960,?HasFlag31With23@PC_SHADER_MATERIAL_FILTER@@QBE_NXZ,30,
+0x744980,?HasFlag31Without23@PC_SHADER_MATERIAL_FILTER@@QBE_NXZ,30,
 0x7449a0,?HasSecondPath@PC_SHADER_MATERIAL_FILTER@@QBEHXZ,9,
 0x7449b0,?HasExtraTexture@PC_SHADER_MATERIAL_FILTER@@QBE_NXZ,16,
 0x7449c0,?HasEnvironmentTexture@PC_SHADER_MATERIAL_FILTER@@QBE_NXZ,16,
@@ -15748,7 +15747,7 @@ address,symbol,size,ctype
 0x746360,?hash@CRC16@@SAIPBEH@Z,61,"u32 __cdecl CRC16::hash(const u8*,i32)"
 0x7463a0,?hashInverse@CRC16@@SAIPBEH@Z,64,"u32 __cdecl CRC16::hashInverse(const u8*,i32)"
 0x7463e0,nu2api/CRC16.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
-0x746400,_ShaderBufferReserve,17,
+0x746400,??2@YAPAXIPAUVirtualStackAllocator@@@Z,17,
 0x746420,??0ShaderLexicalReader@@QAE@XZ,12,
 0x746430,?IsDigitChar@ShaderLexicalReader@@QAE_ND@Z,20,
 0x746450,?AppendChar@ShaderCompilerBufferAllocator@@QAEXD@Z,51,
@@ -15854,7 +15853,7 @@ address,symbol,size,ctype
 0x0074a890,?CompileEffect@ShaderBuilderGen@@QAEHPBDHPAXH@Z,149,
 0x74a930,?Prepare@HLSLShaderBuilder@@UAEXPBUnushadermtldesc_s@@PAUShaderCompilerDictionary@@@Z,52,"void __thiscall HLSLShaderBuilder::Prepare(const NUSHADERMTLDESC *, ShaderCompilerDictionary *)"
 0x74a970,?Configure@HLSLShaderBuilder@@UAEXPAUPC_SHADER_MATERIAL_FILTER@@PAUShaderCompilerDictionary@@@Z,87,"void __thiscall HLSLShaderBuilder::Configure(PC_SHADER_MATERIAL_FILTER *, ShaderCompilerDictionary *)"
-0x74a9d0,nu2api/shader_lexical.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
+0x74a9d0,nu2api/HLSLShaderBuilder.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x0074a9f0,?IsWordChar@ShaderLexicalReader@@QAEHE@Z,18,
 0x0074aa10,?IsTokenChar@ShaderLexicalReader@@QAEHE@Z,22,
 0x0074aa30,?GetBegin@ShaderLexicalSlice@@QAEPBDXZ,3,
@@ -15866,7 +15865,7 @@ address,symbol,size,ctype
 0x74ab30,?AsInteger@ShaderLexicalSlice@@QAEHH@Z,61,i32 __thiscall ShaderLexicalSlice::AsInteger(i32 skipped_prefix)
 0x74ab70,?Next@ShaderLexicalReader@@QAE_NPAUShaderCompilerBufferAllocator@@PAHPAUShaderLexicalSlice@@@Z,614,"bool __thiscall ShaderLexicalReader::Next(ShaderCompilerBufferAllocator *input, i32 *cursor, ShaderLexicalSlice *slice)"
 0x74ade0,_ShaderLexicalClassesInit,409,
-0x74af80,nu2api/shader_parser_util.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
+0x74af80,nu2api/shader_lexical.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x0074afa0,?AppendSlice@ShaderCompilerBufferAllocator@@QAEXABUShaderLexicalSlice@@@Z,19,
 0x0074afc0,??6ShaderCompilerBufferAllocator@@QAEAAU0@ABUShaderLexicalSlice@@@Z,27,
 0x74afe0,_ShaderDeclarationFlags,49,
@@ -41576,18 +41575,18 @@ address,symbol,size,ctype
 0x854540,nu2api/shader_compiler.cpp:_VuVec_Up,16,const VuVec
 0x854550,nu2api/shader_compiler.cpp:_VuVec_Down,16,const VuVec
 0x854560,nu2api/shader_compiler.cpp:_VuVec_Zero,16,const VuVec
-0x854570,nu2api/shader_lexical.cpp:_VuVec_X,16,const VuVec
-0x854580,nu2api/shader_lexical.cpp:_VuVec_Y,16,const VuVec
-0x854590,nu2api/shader_lexical.cpp:_VuVec_Z,16,const VuVec
-0x8545a0,nu2api/shader_lexical.cpp:_VuVec_Up,16,const VuVec
-0x8545b0,nu2api/shader_lexical.cpp:_VuVec_Down,16,const VuVec
-0x8545c0,nu2api/shader_lexical.cpp:_VuVec_Zero,16,const VuVec
-0x8545d0,nu2api/shader_parser_util.cpp:_VuVec_X,16,const VuVec
-0x8545e0,nu2api/shader_parser_util.cpp:_VuVec_Y,16,const VuVec
-0x8545f0,nu2api/shader_parser_util.cpp:_VuVec_Z,16,const VuVec
-0x854600,nu2api/shader_parser_util.cpp:_VuVec_Up,16,const VuVec
-0x854610,nu2api/shader_parser_util.cpp:_VuVec_Down,16,const VuVec
-0x854620,nu2api/shader_parser_util.cpp:_VuVec_Zero,16,const VuVec
+0x854570,nu2api/HLSLShaderBuilder.cpp:_VuVec_X,16,const VuVec
+0x854580,nu2api/HLSLShaderBuilder.cpp:_VuVec_Y,16,const VuVec
+0x854590,nu2api/HLSLShaderBuilder.cpp:_VuVec_Z,16,const VuVec
+0x8545a0,nu2api/HLSLShaderBuilder.cpp:_VuVec_Up,16,const VuVec
+0x8545b0,nu2api/HLSLShaderBuilder.cpp:_VuVec_Down,16,const VuVec
+0x8545c0,nu2api/HLSLShaderBuilder.cpp:_VuVec_Zero,16,const VuVec
+0x8545d0,nu2api/shader_lexical.cpp:_VuVec_X,16,const VuVec
+0x8545e0,nu2api/shader_lexical.cpp:_VuVec_Y,16,const VuVec
+0x8545f0,nu2api/shader_lexical.cpp:_VuVec_Z,16,const VuVec
+0x854600,nu2api/shader_lexical.cpp:_VuVec_Up,16,const VuVec
+0x854610,nu2api/shader_lexical.cpp:_VuVec_Down,16,const VuVec
+0x854620,nu2api/shader_lexical.cpp:_VuVec_Zero,16,const VuVec
 0x854630,nu2api/shader_parser.cpp:__bad_alloc_Message,4,const char *
 0x854640,nu2api/shader_parser.cpp:_VuVec_X,16,const VuVec
 0x854650,nu2api/shader_parser.cpp:_VuVec_Y,16,const VuVec

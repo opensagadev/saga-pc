@@ -1,3 +1,4 @@
+#include "nu2api/numath/nuinline.h"
 #include <new>
 #include "gameapi/ai/aisys/aiscript_types.h"
 #include "gameapi/ai/aisys/aisys.h"
@@ -11,8 +12,29 @@
 #include "nu2api/nucore/nustring.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
+
+/* Writes the string with a leading length byte. */
+void NETMESSAGE::WriteString(char *text) {
+    if (data != NULL) {
+        i32 length = NuStrLen(text);
+        u8 *destination = data->GetItem()->GetBytes() + write_offset;
+        *destination++ = (u8)length;
+        PCByteCopy(destination, text, length);
+        write_offset += length + 1;
+    }
+}
+
+/* Reads a string written by WriteString into a cleared buffer. */
+void NETMESSAGE::ReadString(char *text, i32 size) {
+    if (data != NULL) {
+        i32 length = (i8)data->GetItem()->GetBytes()[read_offset];
+        read_offset++;
+        memset(text, 0, size);
+        PCByteCopy(text, data->GetItem()->GetBytes() + read_offset, length);
+        read_offset += length;
+    }
+}
 
 /* AI script network replication. AINet is abstract: the game derives from it
  * to map AI packets to network ids. No class derives from it, so
@@ -39,50 +61,6 @@ AINet::AINet() {
     sm_instance = this;
 }
 
-void NETMESSAGE::ReadI16Copy(i16 &value) {
-    if (data != NULL) {
-        PCByteCopy(&value, data->GetItem()->GetBytes() + read_offset, 2);
-        if (swap_endianness) {
-            EdFileSwapEndianess16(&value);
-        }
-        read_offset += 2;
-    }
-}
-
-void NETMESSAGE::ReadI8Copy(i8 &value) {
-    if (data != NULL) {
-        PCByteCopy(&value, data->GetItem()->GetBytes() + read_offset, 1);
-        read_offset++;
-    }
-}
-
-void NETMESSAGE::ReadU32(u32 &value) {
-    if (data != NULL) {
-        PCByteCopy(&value, data->GetItem()->GetBytes() + read_offset, 4);
-        if (swap_endianness) {
-            EdFileSwapEndianess32(&value);
-        }
-        read_offset += 4;
-    }
-}
-
-void NETMESSAGE::ReadI8(i8 &value) {
-    if (data != NULL) {
-        PCByteCopy(&value, data->GetItem()->GetBytes() + read_offset, 1);
-        read_offset++;
-    }
-}
-
-void NETMESSAGE::ReadI16(i16 &value) {
-    if (data != NULL) {
-        PCByteCopy(&value, data->GetItem()->GetBytes() + read_offset, 2);
-        if (swap_endianness) {
-            EdFileSwapEndianess16(&value);
-        }
-        read_offset += 2;
-    }
-}
-
 void AINet::operator delete(void *memory) {
     theMemoryManager.FreePool(memory, sizeof(AINet));
 }
@@ -99,9 +77,9 @@ void AINet::Receive(NETMESSAGE message, u8 channel, const V2Peer &peer) {
     char param_text[16][256];
     char *params[16];
     u8 type;
-    u8 is_game_action;
+    bool is_game_action;
     u8 param_count;
-    i16 index;
+    u16 index;
     u16 id;
     AISYS *system;
     AIPACKET *packet;
@@ -111,15 +89,15 @@ void AINet::Receive(NETMESSAGE message, u8 channel, const V2Peer &peer) {
         return;
     }
     do {
-        message.Read8(type);
+        message.ReadCopy(type);
         switch (type) {
             case 1:
                 memset(param_text, 0, sizeof(param_text));
                 memset(params, 0, sizeof(params));
-                message.Read8(is_game_action);
-                message.Read16(index);
-                message.Read16(id);
-                message.Read8(param_count);
+                message.ReadCopy(is_game_action);
+                message.ReadCopy(index);
+                message.ReadCopy(id);
+                message.ReadCopy(param_count);
                 system = GetSystem();
                 packet = GetPacket(id);
                 if (param_count < 16) {
@@ -127,10 +105,10 @@ void AINet::Receive(NETMESSAGE message, u8 channel, const V2Peer &peer) {
                         message.ReadString(param_text[i], sizeof(param_text[i]));
                         params[i] = param_text[i];
                     }
-                    definitions = is_game_action != 0 ? game_aiactiondefs : api_aiactiondefs;
+                    definitions = is_game_action ? game_aiactiondefs : api_aiactiondefs;
                     i32 result = 1;
                     if (system != NULL) {
-                        result = definitions[(u16)index].eval_fn(system, NULL, packet, params, param_count, 1, 0.0f);
+                        result = definitions[index].eval_fn(system, NULL, packet, params, param_count, 1, 0.0f);
                     }
                     if (result != 1) {
                         AINetTrace(definitions->name);
@@ -143,8 +121,8 @@ void AINet::Receive(NETMESSAGE message, u8 channel, const V2Peer &peer) {
 
 void AINet::ReplicateAction(AIACTION *action, AIPACKET *packet) {
     NETMESSAGE message(0x20);
-    i16 id;
-    i16 index;
+    u16 id;
+    u16 index;
     u8 is_game_action;
     u8 param_count;
 
@@ -155,11 +133,11 @@ void AINet::ReplicateAction(AIACTION *action, AIPACKET *packet) {
     index = action->definition->index;
     is_game_action = action->definition->is_game_action;
     param_count = (u8)action->param_count;
-    message.Write8(1);
-    message.Write8(is_game_action);
-    message.Write16(index);
-    message.Write16(id);
-    message.Write8(param_count);
+    message.Write((u8)1);
+    message.Write(is_game_action);
+    message.Write(index);
+    message.Write(id);
+    message.Write(param_count);
     for (i32 i = 0; i < action->param_count; i++) {
         message.WriteString(action->params[i]);
     }
@@ -169,27 +147,5 @@ void AINet::ReplicateAction(AIACTION *action, AIPACKET *packet) {
 extern "C" void AINetReplicateAction(AIACTION *action, AIPACKET *packet) {
     if (AINet::sm_instance != NULL) {
         AINet::sm_instance->ReplicateAction(action, packet);
-    }
-}
-
-/* Writes the string with a leading length byte. */
-void NETMESSAGE::WriteString(char *text) {
-    if (data != NULL) {
-        i32 length = NuStrLen(text);
-        u8 *destination = data->GetItem()->GetBytes() + write_offset;
-        *destination++ = (u8)length;
-        PCByteCopy(destination, text, length);
-        write_offset += length + 1;
-    }
-}
-
-/* Reads a string written by WriteString into a cleared buffer. */
-void NETMESSAGE::ReadString(char *text, i32 size) {
-    if (data != NULL) {
-        i32 length = (i8)data->GetItem()->GetBytes()[read_offset];
-        read_offset++;
-        memset(text, 0, size);
-        PCByteCopy(text, data->GetItem()->GetBytes() + read_offset, length);
-        read_offset += length;
     }
 }

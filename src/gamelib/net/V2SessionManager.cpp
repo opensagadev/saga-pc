@@ -1,6 +1,6 @@
 #include <new>
-#include "gamelib/util/V2SessionManager.h"
 #include "gamelib/util/gamelib_util_types.h"
+#include "gamelib/util/V2SessionManager.h"
 #include "nu2api/nucore/bgproc.h"
 #include "nu2api/nucore/nustring.h"
 #include <stdarg.h>
@@ -109,15 +109,9 @@ i32 V2SessionManager::VerifyStrings(u8 **source, u8 **destination, i32 count, u8
 }
 
 V2PendingList::V2PendingList() {
-    head = NULL;
-    tail = NULL;
-    count = 0;
 }
 
 V2ClosingList::V2ClosingList() {
-    head = NULL;
-    tail = NULL;
-    count = 0;
 }
 
 void V2SessionManager::Reset() {

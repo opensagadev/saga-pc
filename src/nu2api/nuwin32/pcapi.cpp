@@ -50,6 +50,7 @@
 extern "C" void PcapiNuError(void) {
 }
 
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 u32 PC_DEVICE_BACKEND::GetShaderFlags() {

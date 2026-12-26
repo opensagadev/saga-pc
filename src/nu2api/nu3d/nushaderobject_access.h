@@ -1,6 +1,7 @@
 #pragma once
 
 #include "nu2api/nu3d/ShaderManager.h"
+#include "nu2api/nu3d/ShaderObjectKey.h"
 #include "nu2api/nu3d/nushader.h"
 #include "nu2api/nuwin32/d3dCalls.h"
 
@@ -138,6 +139,70 @@ inline u32 *NuShaderObject::GetKeyAddress() {
     return NuShaderObjectGetKeyAddress(this);
 }
 
+extern "C" f32 PCShaderShininessFactorStorage;
+
+template <class T> void ShaderManagerTemplate<T>::LoadCompiledShaders(char *, VARIPTR *, VARIPTR) {
+}
+
+template <class T> void ShaderManagerTemplate<T>::ReleaseShader(T *slot) {
+    slot->DecRefCount();
+}
+
+template <class T> void ShaderManagerTemplate<T>::DestroyShaders() {
+    T *slot = slots;
+    for (i32 i = 0; i < 400; ++i, ++slot) {
+        if (slot->HasMarker()) {
+            slot->ShaderUnInit();
+        }
+    }
+}
+
+template <class T> void ShaderManagerTemplate<T>::SetCurrentShader(T *slot) {
+    bound_slot = slot;
+}
+
+template <class T> T *ShaderManagerTemplate<T>::GetCurrentShader() {
+    return bound_slot;
+}
+
+/* Lets index 400 through, one past the last slot. */
+template <class T> T *ShaderManagerTemplate<T>::GetShader(u32 index) {
+    if (index <= 400) {
+        return &slots[index];
+    }
+    return NULL;
+}
+
+template <class T> void ShaderManagerTemplate<T>::BindShader(T *slot) {
+    if (bound_slot == slot) {
+        return;
+    }
+    if (bound_slot != NULL) {
+        bound_slot->UnbindShaders();
+    }
+    bound_slot = slot;
+    if (slot != NULL) {
+        slot->BindShaders();
+    }
+}
+
+template <class T> void ShaderManagerTemplate<T>::SetShininessFactor(f32 shininess) {
+    PCShaderShininessFactorStorage = shininess;
+}
+
+template <class T> f32 ShaderManagerTemplate<T>::GetShininessFactor() {
+    return PCShaderShininessFactorStorage;
+}
+
+template <class T> T *ShaderManagerTemplate<T>::FindShader(const ShaderObjectKey &key) {
+    for (i32 i = 0; i < 400; ++i) {
+        if (key == *reinterpret_cast<const ShaderObjectKey *>(slots[i].GetKeyAddress())) {
+            return &slots[i];
+        }
+    }
+    return NULL;
+}
+
 /* Takes the next slot without users after the last one given out, else the first one before it. */
 template <class T> NuShaderObject *ShaderManagerTemplate<T>::AllocateSlot(i32 *index) {
     i32 i;
@@ -156,6 +221,26 @@ template <class T> NuShaderObject *ShaderManagerTemplate<T>::AllocateSlot(i32 *i
             *index = i;
             return &slots[i];
         }
+    }
+    return NULL;
+}
+
+template <class T>
+NuShaderObject *ShaderManagerTemplate<T>::Retrieve(const NUSHADERMTLDESC *desc, const NUMTL *material, i32 variant, i32 flags,
+                                                   bool pixel_stage) {
+    AdaptDescriptor(desc, material);
+    PC_SHADER_MATERIAL_FILTER filter(desc, material, variant, flags);
+    ShaderObjectKey key(filter, pixel_stage);
+    NuShaderObject *shader = FindShader(key);
+    if (shader != NULL) {
+        shader->IncRefCount();
+        return shader;
+    }
+    i32 index;
+    shader = AllocateSlot(&index);
+    if (CreateShader(&filter, pixel_stage, shader, index)) {
+        shader->IncRefCount();
+        return shader;
     }
     return NULL;
 }

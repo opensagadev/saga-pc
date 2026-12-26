@@ -18,6 +18,7 @@
 #include "legoapi/menus/core/panel.h"
 #include "legoapi/menus/core/text.h"
 #include "legoapi/menus/screens/gamemenuall.h"
+#include "legoapi/menus/screens/gamestatus_lsw.h"
 #include "legoapi/menus/screens/gamestructure.h"
 #include "legoapi/menus/screens/menu.h"
 #include "legoapi/menus/screens/shop.h"
@@ -46,6 +47,25 @@
 #include <stdio.h>
 #include "legoapi/world/levels.h"
 #include "nu2api/nucore/nuvuvec.h"
+
+extern "C" void LoadShelfSplines(void);
+extern "C" void InitExtraList(void);
+extern "C" void InitAlphaList(void);
+extern "C" void UpdateCharacterIDs(void);
+extern "C" i32 CheckCash(shopitem_s *items, i32 item);
+extern "C" void SelectSubItem(void);
+extern "C" i32 SubItemMenu(void *menu);
+extern "C" i32 DoShopMenu(void *menu);
+extern "C" i32 CodeMenu(void *menu);
+extern "C" void DrawCodeMenu(void);
+extern "C" void DrawItem(nuhspecial_s *special, NUVEC *position, float scale_value, float unused3, float y_push, u16 x_rot, u16 y_rot,
+                         u16 z_rot);
+extern "C" void DrawArrow(nuhspecial_s *special, float scale_value);
+extern "C" void DrawSubItemMenu2D(void);
+extern "C" void DrawSubItemMenu3D(void);
+extern "C" void Shop_CollectAllCharacters(i32 mode);
+extern "C" i32 ItemMenu(void *menu);
+extern "C" void DrawQuestion(NUVEC *position, f32 scale_value, f32 y_push);
 
 /* Same-unit matrix helpers, also kept as standalone copies (source in EAX, destination in ECX). */
 static void ShopMtxSetRotateXYZ(NUMTX *matrix, NUANG x, NUANG y, NUANG z) {

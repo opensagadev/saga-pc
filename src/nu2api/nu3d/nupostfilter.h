@@ -3,7 +3,6 @@
 #include "nu2api/nucore/common.h"
 
 #include "nu2api/nu3d/nu3d_includes.h"
-#include "nu2api/nucore/NuDynamicLight.h"
 #include "nu2api/numath/numtx.h"
 
 struct NU_POST_BLOOM_PARAMETERS;
@@ -29,7 +28,7 @@ extern "C" {
     void NuPostEffectReset(void);
     void NuPostEffectEnable(i32);
     void NuPostEffectDisable(u32);
-    void NuPostEffectAddDynamicLight(NuDynamicLight *);
+    void NuPostEffectAddDynamicLight(struct NuDynamicLight *);
     i32 NuPostEffectGetActiveDynamicLightCount(void);
     void NuPostEffectDepthOfField(const NU_POST_DOF_PARAMETERS *);
     void NuPostEffectDeferredShading(const f32 *);

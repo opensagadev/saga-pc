@@ -82,7 +82,7 @@ start,end,unit,inner_files,area,evidence,confidence,marker,functions,bytes,imple
 0x508f30,0x512832,src/gameapi/gamemenuall.cpp,apimenu.c apisave.c apitext.c ?,gameapi,code+file+marker+review,medium,ret ret 28,220,37370,37370,37370,0,0,gameapi/gamemenuall.cpp:37370
 0x512850,0x53d129,src/gameapi/aisysall.cpp,aiscript.c ? aisys.c aiterr.cpp ? AIBugPit.cpp,gameapi,marker+review,high,ret ret ret fabs 54 22,567,170206,170206,170206,0,0,gameapi/aisysall.cpp:170206
 0x53d130,0x53d1a9,src/gamelib/net/?0x53d130,,gamelib,marker+review+android,none,ret ret 28,7,67,67,67,0,0,gameapi/message.cpp:60 editor/edlevelall.cpp:5 gameapi/aisysall.cpp:2
-0x53d1b0,0x53db4a,src/gamelib/net/?0x53d1b0,,gamelib,code+review+android,none,,42,2093,2048,2048,0,0,gameapi/message.cpp:1989 legoapi/bolts.cpp:59
+0x53d1b0,0x53db4a,src/gamelib/net/?0x53d1b0,,gamelib,code+review+android,none,,42,2093,2048,2048,0,0,gameapi/message.cpp:2048
 0x53db50,0x543ed0,src/nu2api/socksysall.c,utilities.cpp socksys.c saveload.cpp,nu2api,marker+review,high,ret ret fabs 54,133,24512,24512,24512,0,0,nu2api/socksysall.c:24512
 0x543ed0,0x545531,src/nu2api/nubridge.c,,nu2api,marker+review,medium,ret ret fabs,13,5616,5616,5616,0,0,nu2api/nubridge.c:5615 nu2api/nuobject.c:1
 0x545540,0x545e01,src/nu2api/nuobject.c,,nu2api,batman,medium,,15,2119,2119,2119,0,0,nu2api/nuobject.c:2119
@@ -128,7 +128,7 @@ start,end,unit,inner_files,area,evidence,confidence,marker,functions,bytes,imple
 0x578720,0x57888f,src/legoapi/netplay.cpp,,legoapi,batman+marker,high,,9,301,301,301,0,0,legoapi/netplay.cpp:301
 0x578890,0x57a80c,src/legoapi/levels.cpp,,legoapi,batman+code+marker,high,ret ret 28,83,7489,7489,7489,0,0,legoapi/levels.cpp:7489
 0x57a810,0x57f647,src/legoapi/cutscenes.cpp,,legoapi,batman+code+marker,high,ret ret fabs 28,88,19393,19393,19393,0,0,legoapi/cutscenes.cpp:19393
-0x57f650,0x584592,src/legoapi/bolts.cpp,,legoapi,batman+code+marker,high,ret 54,74,19751,19751,19751,0,0,legoapi/bolts.cpp:19290 gamelib/net/NetworkObjectManager.cpp:351 gameapi/message.cpp:110
+0x57f650,0x584592,src/legoapi/bolts.cpp,,legoapi,batman+code+marker,high,ret 54,74,19751,19751,19751,0,0,legoapi/bolts.cpp:19400 gamelib/net/NetworkObjectManager.cpp:351
 0x5845a0,0x589f33,src/legoapi/charconfig.cpp,,legoapi,batman+marker,high,ret ret fabs 54 28,225,21256,21256,21256,0,0,legoapi/charconfig.cpp:21256
 0x589f40,0x58a504,src/legoapi/charshadows.cpp,,legoapi,batman+marker,high,,4,1456,1456,1456,0,0,legoapi/charshadows.cpp:1456
 0x58a510,0x58aadc,src/legoapi/missions.cpp,,legoapi,batman+marker,high,ret 28,10,1420,1420,1420,0,0,legoapi/missions.cpp:1420
@@ -183,11 +183,11 @@ start,end,unit,inner_files,area,evidence,confidence,marker,functions,bytes,imple
 0x5b2da0,0x5c0212,src/nu2api/numath_includes.cpp,nuvec_gen.cpp ? nuvec4_gen.cpp ? nufloat_gen.cpp ? nuquat_gen.cpp ? nuplane_gen.cpp nurand_gen.cpp ? nupatch_gen.cpp ? nugraph.c nutrig.c,nu2api,file+marker+review,high,ret ret fabs 54,293,52161,52161,52161,0,0,nu2api/numath_includes.cpp:52161
 0x5c0220,0x5c0301,src/nu2api/nufloat_pc.cpp,,nu2api,review,low,,6,187,187,187,0,0,nu2api/nufloat_pc.cpp:187
 0x5c0310,0x5c12d3,src/nu2api/numaths.c,,nu2api,review,low,,42,3638,3638,3638,0,0,nu2api/numaths.c:3602 nu2api/nu3d_includes.cpp:36
-0x5c12e0,0x5f748e,src/nu2api/nu3d_includes.cpp,nuvisi_gen.cpp ? numotionfilter_gen.cpp nuposteffect_gen.cpp numotionaccumfilter_gen.cpp nupostfilter_gen.cpp ? nuspeedblurfilter_gen.cpp ? nuqfnt_gen.cpp nuinstsurfgeom_gen.cpp ? nudynamiclight_gen.cpp nudynamiclight_renderset_gen.cpp ? nuanim.c ? nuanimation_gen.cpp nuspline_gen.cpp ? numtl_gen.cpp nutexanm.c NuHGobjEval_gen.cpp ? nuvport_gen.cpp nucamera_gen.c ? nupostproc_gen.cpp nutimebar.c ? nutimebar.c ? nuportal_gen.cpp nugscn_gen.cpp ? nuprim_gen.cpp numainfilter_gen.cpp ? nushadermtldesc_gen.cpp ? nustencilshadow_gen.cpp ? nurndrframelights.cpp ? nuoctree_gen.cpp ? nuinstsurfgeom_gen.cpp ? nuanim.c ? nuanim.c ?,nu2api,code+file+marker+review,high,,1182,212555,212555,212555,0,0,nu2api/nu3d_includes.cpp:212274 editor/edlevelall.cpp:193 gamelib/net/NetMessagePc.cpp:50 nu2api/nu3d_pc_includes.cpp:38
+0x5c12e0,0x5f748e,src/nu2api/nu3d_includes.cpp,nuvisi_gen.cpp ? numotionfilter_gen.cpp nuposteffect_gen.cpp numotionaccumfilter_gen.cpp nupostfilter_gen.cpp ? nuspeedblurfilter_gen.cpp ? nuqfnt_gen.cpp nuinstsurfgeom_gen.cpp ? nudynamiclight_gen.cpp nudynamiclight_renderset_gen.cpp ? nuanim.c ? nuanimation_gen.cpp nuspline_gen.cpp ? numtl_gen.cpp nutexanm.c NuHGobjEval_gen.cpp ? nuvport_gen.cpp nucamera_gen.c ? nupostproc_gen.cpp nutimebar.c ? nutimebar.c ? nuportal_gen.cpp nugscn_gen.cpp ? nuprim_gen.cpp numainfilter_gen.cpp ? nushadermtldesc_gen.cpp ? nustencilshadow_gen.cpp ? nurndrframelights.cpp ? nuoctree_gen.cpp ? nuinstsurfgeom_gen.cpp ? nuanim.c ? nuanim.c ?,nu2api,code+file+marker+review,high,,1182,212555,212555,212555,0,0,nu2api/nu3d_includes.cpp:212274 editor/edlevelall.cpp:193 gamelib/net/Ftp.cpp:50 nu2api/nu3d_pc_includes.cpp:38
 0x5f7490,0x60ded5,src/nu2api/nu3d_pc_includes.cpp,NuEffectTex_pc.cpp nutex_pc.cpp nuwater_PC.cpp nustencilshadows_PC.cpp nupostfilter_gen.cpp ? NuSpeedBlurFilter.cpp ? nustream.c nurndr_pc.cpp nurndr.cpp ? NuMotionAccumFilter.cpp nurndr_dlist.cpp ? nuptl_dlist.cpp ? nudlistPC.cpp ? nuprim_dlist.cpp ? nuportal_pc.cpp numainfilter_gen.cpp nugscn_dlist.c nugobj.c ? nugamma.cpp nucamera.cpp nuhgo_dlist.cpp ? nuoctree_gen.cpp nugobj.c ? nucamera_dlist.cpp ? numtl_dlist.c ?,nu2api,batman+code+file+marker+review,medium,ret ret ret 28,789,85772,85772,85772,0,0,nu2api/nu3d_pc_includes.cpp:85772
 0x60dee0,0x60e64c,src/gamelib/net/Transporter.cpp,,gamelib,marker+review+android,medium,ret 28,32,1629,1629,1629,0,0,gamelib/net/Transporter.cpp:1606 gamelib/net/NetStats.cpp:16 gamelib/net/TTNetwork.cpp:6 nu2api/nu3d_platform.cpp:1
 0x60e650,0x60e82f,src/gamelib/net/?0x60e650,,gamelib,marker+android,none,ret 28 ret,19,323,323,323,0,0,gamelib/net/TTNetwork.cpp:323
-0x60e830,0x60ed2c,src/gamelib/net/?0x60e830,,gamelib,android,none,,23,1110,1048,1048,0,0,gamelib/net/TTNetwork.cpp:1048
+0x60e830,0x60ed2c,src/gamelib/net/?0x60e830,,gamelib,android,none,,23,1110,1048,1048,0,0,gamelib/net/TTNetwork.cpp:1013 gamelib/net/NetworkObjectManager.cpp:35
 0x60ed30,0x60eda3,src/gamelib/net/?0x60ed30,,gamelib,review+android,none,,8,29,29,29,0,0,editor/edlevelall.cpp:29
 0x60edb0,0x60f39b,src/gamelib/net/?0x60edb0,,gamelib,android,none,,18,1379,1294,1294,0,0,gamelib/net/TTNetwork.cpp:1109 gamelib/net/NetMessagePc.cpp:185
 0x60f3a0,0x60ffcc,src/gamelib/net/NetStats.cpp,,gamelib,marker+review,medium,,14,3031,3031,3031,0,0,gamelib/net/NetStats.cpp:3003 gamelib/net/V2SessionManager.cpp:28
@@ -197,10 +197,10 @@ start,end,unit,inner_files,area,evidence,confidence,marker,functions,bytes,imple
 0x610a30,0x610aa2,src/gamelib/net/?0x610a30,,gamelib,marker+android,none,,4,89,89,89,0,0,nu2api/nunetemu.cpp:89
 0x610ab0,0x610ab9,src/gamelib/net/?0x610ab0,,gamelib,android,none,,1,9,9,9,0,0,nu2api/nunetemu.cpp:9
 0x610ac0,0x611889,src/gamelib/net/?0x610ac0,,gamelib,code+android,none,,21,3393,3393,3393,0,0,nu2api/nunetemu.cpp:3393
-0x611890,0x611c5c,src/gamelib/net/?0x611890,,gamelib,code+marker+android,none,ret ret 22 28 ret,45,581,581,581,0,0,gamelib/net/NetworkObjectManager.cpp:474 editor/edlevelall.cpp:107
+0x611890,0x611c5c,src/gamelib/net/?0x611890,,gamelib,code+marker+android,none,ret ret 22 28 ret,45,581,581,581,0,0,gamelib/net/NetworkObjectManager.cpp:504 editor/edlevelall.cpp:77
 0x611c60,0x612703,src/gamelib/net/?0x611c60,,gamelib,android,none,,23,2551,2551,2551,0,0,gamelib/net/NetworkObjectManager.cpp:2551
 0x612710,0x612748,src/gamelib/net/?0x612710,,gamelib,android,none,,3,30,30,30,0,0,gamelib/net/NetworkObjectManager.cpp:30
-0x612750,0x61326f,src/gamelib/net/?0x612750,,gamelib,android,none,,51,2411,2380,2380,0,0,gamelib/net/NetworkObjectManager.cpp:2072 gameapi/message.cpp:208 editor/edlevelall.cpp:100
+0x612750,0x61326f,src/gamelib/net/?0x612750,,gamelib,android,none,,51,2411,2380,2380,0,0,gamelib/net/NetworkObjectManager.cpp:2280 editor/edlevelall.cpp:100
 0x613270,0x6133d5,src/gamelib/net/?0x613270,,gamelib,android,none,,4,330,299,299,0,0,gamelib/net/NetworkObjectManager.cpp:299
 0x6133e0,0x61726d,src/gamelib/net/?0x6133e0,,gamelib,code+android,none,,65,15560,15512,15512,0,0,gamelib/net/NetworkObjectManager.cpp:15297 gamelib/net/Ftp.cpp:215
 0x617270,0x6179bc,src/gamelib/net/?0x617270,,gamelib,code+android,none,,42,1530,1530,1530,0,0,gamelib/net/Ftp.cpp:1502 gamelib/util/Utilities.cpp:28
@@ -242,24 +242,24 @@ start,end,unit,inner_files,area,evidence,confidence,marker,functions,bytes,imple
 0x6e1820,0x6e4530,src/nu2api/nuwin32/d3dCore.cpp,,nu2api,file+marker+review,high,ret 28,69,10997,10997,10997,0,0,nu2api/nuwin32/d3dCore.cpp:10997
 0x6e4530,0x6e4fe5,src/nu2api/?0x6e4530,,nu2api,code+marker+android,none,,72,2295,2295,2295,0,0,nu2api/pc_device.cpp:2295
 0x6e4ff0,0x6e6734,src/nu2api/nuwin32/d3dCalls.cpp,,nu2api,file+review,medium,,101,5442,5442,5442,0,0,nu2api/nuwin32/d3dCalls.cpp:5442
-0x740f00,0x7412d4,src/gamelib/util/VirtualStackAllocator.cpp,,gamelib,review,medium,,40,592,592,592,0,0,gamelib/util/VirtualStackAllocator.cpp:299 nu2api/nushadermanager_gen.cpp:221 nu2api/ShaderObjectKey_pc.cpp:43 nu2api/ShaderManagerHLSL.cpp:29
+0x740f00,0x7412d4,src/gamelib/util/VirtualStackAllocator.cpp,,gamelib,review,medium,,40,592,592,592,0,0,gamelib/util/VirtualStackAllocator.cpp:299 nu2api/nushadermanager_gen.cpp:228 nu2api/HLSLShaderBuilder.cpp:36 nu2api/ShaderManagerHLSL.cpp:29
 0x7412e0,0x7418ef,src/nu2api/nushadermanager_gen.cpp,,nu2api,batman+code,medium,,39,1317,1317,1317,0,0,nu2api/nushadermanager_gen.cpp:1087 nu2api/ShaderManagerHLSL.cpp:128 nu2api/VertexDeclarations.cpp:102
 0x7418f0,0x741962,src/nu2api/?0x7418f0,,nu2api,marker+android,none,,2,110,110,110,0,0,nu2api/VertexDeclarations.cpp:110
 0x741970,0x742003,src/nu2api/VertexDeclarations.cpp,,nu2api,batman,medium,,1,1684,1684,1684,0,0,nu2api/VertexDeclarations.cpp:1684
-0x742010,0x743990,src/nu2api/nushaderobject.cpp,,nu2api,batman+code,low,,34,6257,6257,6257,0,0,nu2api/nushaderobject.cpp:6234 nu2api/nushaderobjectbase.cpp:23
+0x742010,0x743990,src/nu2api/nushaderobject.cpp,,nu2api,batman+code,low,,34,6257,6257,6257,0,0,nu2api/nushaderobject.cpp:6233 nu2api/nushaderobjectbase.cpp:24
 0x743990,0x743dd5,src/nu2api/nushaderobjectbase.cpp,,nu2api,batman,medium,,17,958,958,958,0,0,nu2api/nushaderobjectbase.cpp:874 nu2api/nushaderobject_pc.cpp:84
 0x743de0,0x744210,src/nu2api/nushaderobject_pc.cpp,,nu2api,batman+code+marker,low,ret 28,7,1029,1029,1029,0,0,nu2api/nushaderobject_pc.cpp:1029
 0x744210,0x7443c6,src/nu2api/shaderSemantics.cpp,,nu2api,batman,medium,,13,397,397,397,0,0,nu2api/ShaderObjectKey.cpp:215 nu2api/shaderSemantics.cpp:182
-0x7443d0,0x744b96,src/nu2api/ShaderObjectKey.cpp,,nu2api,batman,low,,33,1744,1744,1744,0,0,nu2api/ShaderObjectKey.cpp:1533 nu2api/ShaderObjectKey_pc.cpp:188 nu2api/shader_compiler.cpp:23
-0x744ba0,0x745919,src/nu2api/ShaderObjectKey_pc.cpp,,nu2api,batman+code+marker,low,,50,3019,3019,3019,0,0,nu2api/ShaderObjectKey_pc.cpp:2680 nu2api/ShaderManagerHLSL.cpp:339
-0x745920,0x74635f,src/nu2api/ShaderManagerHLSL.cpp,,nu2api,batman+marker,high,ret 28,17,2491,2491,2491,0,0,nu2api/ShaderManagerHLSL.cpp:2236 nu2api/CRC16.cpp:255
+0x7443d0,0x7447d4,src/nu2api/ShaderObjectKey.cpp,,nu2api,batman,low,,8,1008,1008,1008,0,0,nu2api/ShaderObjectKey.cpp:1008
+0x7447e0,0x7450a8,src/nu2api/ShaderObjectKey_pc.cpp,,nu2api,batman+code+marker+review,medium,,30,1991,1991,1991,0,0,nu2api/ShaderObjectKey_pc.cpp:1991
+0x7450b0,0x74635f,src/nu2api/ShaderManagerHLSL.cpp,,nu2api,batman+marker+review,medium,,62,4255,4255,4255,0,0,nu2api/ShaderManagerHLSL.cpp:4000 nu2api/CRC16.cpp:255
 0x746360,0x746e3c,src/nu2api/CRC16.cpp,,nu2api,batman+code,medium,,36,2508,2508,2508,0,0,nu2api/shader_dictionary.cpp:2355 nu2api/CRC16.cpp:153
 0x746e40,0x74873c,src/nu2api/?0x746e40,,nu2api,marker+android,none,,21,6280,6280,6280,0,0,nu2api/shader_dictionary.cpp:5731 nu2api/shader_buffer_allocator.cpp:549
 0x748740,0x7493d8,src/nu2api/?0x748740,,nu2api,code+marker+android,none,,42,2902,2902,2902,0,0,nu2api/shader_compiler.cpp:2745 nu2api/shader_buffer_allocator.cpp:157
-0x7493e0,0x74a9c7,src/nu2api/?0x7493e0,,nu2api,marker+android,none,ret 28,10,5522,5522,5522,0,0,nu2api/shader_compiler.cpp:5522
-0x74a9d0,0x74af79,src/nu2api/?0x74a9d0,,nu2api,marker+android,none,,12,1362,1362,1362,0,0,nu2api/shader_lexical.cpp:1362
-0x74af80,0x74bade,src/nu2api/shader_parser_util.cpp,,nu2api,code+marker+review,low,,53,2459,2459,2459,0,0,nu2api/shader_parser.cpp:1437 nu2api/shader_parser_util.cpp:1022
-0x74bae0,0x74e168,src/nu2api/?0x74bae0,,nu2api,code+marker+android,none,ret 28,66,9327,9327,9327,0,0,nu2api/shader_parser.cpp:9327
+0x7493e0,0x74a925,src/nu2api/?0x7493e0,,nu2api,marker+android,none,ret 28,8,5383,5383,5383,0,0,nu2api/shader_compiler.cpp:5383
+0x74a930,0x74a9ec,src/nu2api/HLSLShaderBuilder.cpp,,nu2api,marker+review,low,,3,167,167,167,0,0,nu2api/HLSLShaderBuilder.cpp:167
+0x74a9f0,0x74af9c,src/nu2api/shader_lexical.cpp,,nu2api,marker+review,medium,,12,1362,1362,1362,0,0,nu2api/shader_lexical.cpp:1362
+0x74afa0,0x74e168,src/nu2api/shader_parser.cpp,,nu2api,code+review,medium,,118,11758,11758,11758,0,0,nu2api/shader_parser.cpp:11758
 0x74e170,0x74ed75,src/nu2api/nurain.c,,nu2api,batman+marker,high,fabs,13,2959,2959,2959,0,0,nu2api/nurain.c:2959
 0x74fd70,0x74fd7c,src/nu2api/?0x74fd70,,nu2api,android,none,,0,0,0,0,0,0,
 0x74fd90,0x74fdfc,src/nu2api/?0x74fd90,,nu2api,android,none,,0,0,0,0,0,0,

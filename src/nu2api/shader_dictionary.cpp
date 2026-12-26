@@ -12,61 +12,6 @@
 
 static __forceinline void ShaderAddDefinition(ShaderCompilerDictionary *dictionary, const char *name, const char *value, i32 emit);
 
-extern "C" i32 ShaderBufferReserve(i32 count, ShaderCompilerBufferAllocator *buffer) {
-    i32 offset = buffer->length;
-    buffer->length = offset + count;
-    return offset;
-}
-
-void ShaderCompilerBufferAllocator::AppendChar(char value) {
-    if (length + 1 > capacity) {
-        Resize((3 * (length + 1)) / 2);
-    }
-    data[length] = value;
-    ++length;
-}
-
-char *ShaderCompilerBufferAllocator::TerminatedText() {
-    if (length > 0 && data[length - 1] != 0) {
-        AppendChar(0);
-    }
-    return data;
-}
-
-ShaderCompilerBufferAllocator &ShaderCompilerBufferAllocator::operator<<(const char *source) {
-    AppendText(source);
-    return *this;
-}
-
-ShaderCompilerBufferAllocator &ShaderCompilerBufferAllocator::operator<<(i32 value) {
-    AppendInt(value);
-    return *this;
-}
-
-extern "C" i32 fun_00746520(u32 flags) {
-    return (flags >> 5) & 1;
-}
-
-extern "C" bool fun_00746530(u32 flags) {
-    return (flags & 0x4020) == 0x4020;
-}
-
-extern "C" i32 fun_00746550(u32 flags) {
-    return (flags >> 13) & 1;
-}
-
-extern "C" i32 fun_00746560(u32 flags) {
-    return (flags >> 12) & 1;
-}
-
-char *ShaderCloneArenaString(const char *source, VirtualStackAllocator *arena) {
-    i32 length = (i32)strlen(source);
-    char *result = reinterpret_cast<char *>(arena->cursor);
-    arena->cursor += length + 1;
-    memcpy(result, source, length + 1);
-    return result;
-}
-
 ShaderMacroDefinition::ShaderMacroDefinition(const char *name, const char *value, u8 emit) : name(name), value(value), emit(emit) {
 }
 
@@ -94,16 +39,7 @@ static __forceinline void ShaderAddDefinition(ShaderCompilerDictionary *dictiona
         } else {
             stored_value = NULL;
         }
-        ShaderMacroDefinition *storage = reinterpret_cast<ShaderMacroDefinition *>(dictionary->scratch.cursor);
-        dictionary->scratch.cursor += sizeof(ShaderMacroDefinition);
-        if (storage != NULL) {
-            storage->name = stored_name;
-            storage->value = stored_value;
-            storage->emit = (u8)emit;
-            definition = storage;
-        } else {
-            definition = NULL;
-        }
+        definition = new (&dictionary->scratch) ShaderMacroDefinition(stored_name, stored_value, (u8)emit);
         dictionary->programs[dictionary->program_count++] = definition;
     }
 }
@@ -312,6 +248,37 @@ const char *ShaderRegisterComponents(i32 first, i32 count) {
     }
 }
 
+ShaderCompilerDictionary::ShaderCompilerDictionary(VirtualStackAllocator &parent, i32 input_mode)
+    : scratch(parent, 0x3000), output_memory(parent, 0x4000), register_buffer(parent, 0x100), active_output(NULL) {
+    mode = input_mode;
+    program_count = 0;
+    definition_count = 0;
+    register_block_count = 0;
+    emit_definitions = 1;
+    output_suppressed = 0;
+    emit_comments = 0;
+    profile = PC_SHADER_MODEL_3_0;
+    first_version = 8;
+    second_version = 2;
+    force_mode = false;
+    switch (mode) {
+        case 1:
+            emit_semantics = 0;
+            emit_registers = 0;
+            emit_centroid = 0;
+            register_format = ": c%d";
+            profile_name = "";
+            break;
+        default:
+            emit_semantics = 1;
+            emit_registers = 1;
+            emit_centroid = 1;
+            register_format = ": register(c%d)";
+            profile_name = "_centroid";
+            break;
+    }
+}
+
 bool ShaderCompilerDictionary::EvaluateCondition(ShaderConditionNode *node, i32 *result) {
     for (;;) {
         if (strcmp(node->token, "defined") == 0) {
@@ -424,13 +391,13 @@ __declspec(noinline) void ShaderCompilerDictionary::AddDefinition(const char *na
 void ShaderCompilerDictionary::EmitProgram(ShaderCompilerBufferAllocator *output) {
     for (i32 i = 0; i < definition_count; ++i) {
         ShaderSourceNode *node = definitions[i];
-        if (!(emit_centroid != 0 && (node->flags & 0x4020) == 0x4020)) {
-            bool uniform = (node->flags >> 5) & 1;
+        if (!(emit_centroid != 0 && fun_00746530(node->flags))) {
+            bool uniform = fun_00746520(node->flags);
             if (!uniform || node->expansion_state <= 0 || FindDefinition(node->name) != NULL) {
                 continue;
             }
         }
-        bool unavailable = output_stage == 0 ? (node->flags & 0x2000) == 0 : (node->flags & 0x1000) == 0;
+        bool unavailable = output_stage == 0 ? !fun_00746550(node->flags) : !fun_00746560(node->flags);
         const char *alias = RenderASTName(node);
         output->AppendText("#define ");
         output->AppendText(alias);
@@ -439,7 +406,7 @@ void ShaderCompilerDictionary::EmitProgram(ShaderCompilerBufferAllocator *output
         if (node->type == 21) {
             continue;
         }
-        const char *shared = !unavailable && emit_semantics != 0 && (node->flags & 0x4020) == 0x4020 ? "shared " : "";
+        const char *shared = !unavailable && emit_semantics != 0 && fun_00746530(node->flags) ? "shared " : "";
         char array_suffix[64];
         if (node->array_count >= 0) {
             sprintf(array_suffix, "[%d] ", node->array_count);
@@ -458,7 +425,7 @@ void ShaderCompilerDictionary::EmitProgram(ShaderCompilerBufferAllocator *output
             semantic_name = "";
         }
         char register_suffix[64];
-        bool uniform = (node->flags >> 5) & 1;
+        bool uniform = fun_00746520(node->flags);
         if (!unavailable && uniform) {
             i32 index = output_stage == 0 ? node->vertex_register : node->pixel_register;
             ShaderUniformRecord *record = NuShaderUniformGetByString(node->name);
@@ -563,7 +530,7 @@ void ShaderCompilerDictionary::EmitAttribute(ShaderCompilerBufferAllocator *outp
                     output->AppendText(" _");
                     output->AppendText(node->name);
                     output->AppendText(": COLOR");
-                    output->AppendInt(colors++);
+                    *output << colors++;
                     output->AppendText(";\r\n");
                     AddDefinition(node->name, node->name, 0);
                     ++allocated;
@@ -672,9 +639,9 @@ void ShaderCompilerDictionary::EmitAttribute(ShaderCompilerBufferAllocator *outp
             output->AppendText("\t");
             output->AppendText(type_names[count - 1]);
             output->AppendText(" texcoord");
-            output->AppendInt(i);
+            *output << i;
             output->AppendText(": TEXCOORD");
-            output->AppendInt(i);
+            *output << i;
             output->AppendText(profile_name);
             output->AppendText(";\r\n");
         }
@@ -766,9 +733,7 @@ void ShaderCompilerDictionary::Expand(void *input, ShaderCompilerBufferAllocator
                     const char *custom = node->data.declaration.custom_semantic != NULL
                                              ? ShaderCloneArenaString(node->data.declaration.custom_semantic, arena)
                                              : NULL;
-                    ShaderSourceNode *storage = reinterpret_cast<ShaderSourceNode *>(arena->cursor);
-                    arena->cursor += sizeof(ShaderSourceNode);
-                    AddASTDefinition(new (storage)
+                    AddASTDefinition(new (arena)
                                          ShaderSourceNode(node->data.declaration.flags, node->data.declaration.type,
                                                           node->data.declaration.array_count, name, node->data.declaration.semantic, custom,
                                                           node->data.declaration.vertex_register, node->data.declaration.pixel_register));
@@ -780,7 +745,7 @@ void ShaderCompilerDictionary::Expand(void *input, ShaderCompilerBufferAllocator
                     name = FindDefinition(name)->value;
                 }
                 ShaderSourceNode *definition = FindASTExact(name, node->data.reference.flags);
-                bool uniform = (node->data.reference.flags >> 5) & 1;
+                bool uniform = fun_00746520(node->data.reference.flags);
                 if (definition == NULL && uniform) {
                     definition = FindASTUniform(name);
                 }
@@ -797,7 +762,7 @@ void ShaderCompilerDictionary::Expand(void *input, ShaderCompilerBufferAllocator
             case SHADER_NODE_EMIT:
                 if (output != NULL) {
                     u32 flags = node->data.emit.flags;
-                    bool program = (flags >> 5) & 1;
+                    bool program = fun_00746520(flags);
                     if (program) {
                         EmitProgram(output);
                     } else if (flags == 0x2010) {
@@ -851,14 +816,7 @@ const char *ShaderCompilerDictionary::RenderASTName(ShaderSourceNode *node) {
             register_buffer.AppendText(node->name);
             break;
     }
-    ShaderCompilerBufferAllocator *buffer = &register_buffer;
-    if (buffer->length > 0 && buffer->data[buffer->length - 1] != 0) {
-        if (buffer->length + 1 > buffer->capacity) {
-            buffer->Resize((3 * (buffer->length + 1)) / 2);
-        }
-        buffer->data[buffer->length++] = 0;
-    }
-    return buffer->data;
+    return register_buffer.TerminatedText();
 }
 
 void ShaderCompilerDictionary::RemoveProgram(const char *name) {
@@ -915,7 +873,7 @@ ShaderSourceNode *ShaderCompilerDictionary::FindASTUniform(const char *name) {
     i32 count = definition_count;
     for (i32 i = 0; i < count; ++i) {
         ShaderSourceNode *node = definitions[i];
-        if ((node->flags & 0x4020) == 0x4020 && strcmp(node->name, name) == 0) {
+        if (fun_00746530(node->flags) && strcmp(node->name, name) == 0) {
             return node;
         }
     }
@@ -924,34 +882,3 @@ ShaderSourceNode *ShaderCompilerDictionary::FindASTUniform(const char *name) {
 
 SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
-
-ShaderCompilerDictionary::ShaderCompilerDictionary(VirtualStackAllocator &parent, i32 input_mode)
-    : scratch(parent, 0x3000), output_memory(parent, 0x4000), register_buffer(parent, 0x100), active_output(NULL) {
-    mode = input_mode;
-    program_count = 0;
-    definition_count = 0;
-    register_block_count = 0;
-    emit_definitions = 1;
-    output_suppressed = 0;
-    emit_comments = 0;
-    profile = PC_SHADER_MODEL_3_0;
-    first_version = 8;
-    second_version = 2;
-    force_mode = false;
-    switch (mode) {
-        case 1:
-            emit_semantics = 0;
-            emit_registers = 0;
-            emit_centroid = 0;
-            register_format = ": c%d";
-            profile_name = "";
-            break;
-        default:
-            emit_semantics = 1;
-            emit_registers = 1;
-            emit_centroid = 1;
-            register_format = ": register(c%d)";
-            profile_name = "_centroid";
-            break;
-    }
-}

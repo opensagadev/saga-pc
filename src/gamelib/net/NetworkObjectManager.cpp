@@ -1,7 +1,9 @@
+#include "nu2api/numath/nuinline.h"
+#include "gamelib/net/NetMessagePc.h"
+#include "gamelib/util/Utilities.h"
 #include <new>
 #include "editor/edlevelall.h"
 #include "gamelib/util/Refpack.h"
-#include "gamelib/util/Utilities.h"
 #include "gamelib/util/gamelib_util_types.h"
 #include "globals.h"
 #include "legoapi/items/collect/bolts.h"
@@ -96,6 +98,14 @@ i32 NETMESSAGE::FreeSpace() {
     return data->GetItem()->GetCapacity() - write_offset - 1;
 }
 
+i32 EdStream::HasFlags(i32 mask) {
+    return (flags & mask) != 0;
+}
+
+void EdStream::SetMemoryBuffer(MemoryBuffer *buffer) {
+    memory_buffer = buffer;
+}
+
 inline void *NETMESSAGE::operator new(size_t size) {
     return theMemoryManager.AllocPool(size, 1);
 }
@@ -135,31 +145,7 @@ i32 V2Peer::ToLocalTime(i32 time) const {
     return time_offset + time;
 }
 
-/* Empty trace hooks of the network object system. */
-/* Network object system: replicates editor objects between peers on
- * listener channel 3. */
-void NetTrace(...) {
-}
-
-extern "C" void NetworkObjectManagerNuError() {
-}
-
-extern "C" {
-    /* The engine's VuAngleDifference: signed difference of two 16-bit angles, in -0x8000..0x7fff. */
-    static i32 SequenceDifference(i32 from, i32 to) {
-        i32 difference = (from - to) & 0xffff;
-        if (difference >= 0x8000) {
-            difference -= 0x10000;
-        }
-        return difference;
-    }
-}
-
-SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
-
-void NOSTrace(...) {
-}
 
 /* Reads replicated members back out of a NETMESSAGE. */
 class NetInputStream : public EdInputStream { // size 0x24
@@ -311,10 +297,6 @@ NetReplicator::NetReplicator(i32 group, f32 minimum_seconds, f32 maximum_seconds
     message_size = 0;
 }
 
-i32 NetReplicator::DoPrediction(const EdClass *, void *, ReplicatorData &, i32) {
-    return 0;
-}
-
 i32 NetReplicator::SerialiseObject(EdStream &stream, V2Peer *peer, const EdClass *object_class, void *object, ReplicatorData &data,
                                    i16 *class_mapping) {
     u8 member_data[256];
@@ -333,11 +315,11 @@ i32 NetReplicator::SerialiseObject(EdStream &stream, V2Peer *peer, const EdClass
             EdType *type = theRegistry.GetType(member->type_id);
             i32 size = member->size > 0 ? member->size : type->size;
             if (object != NULL) {
-                if (stream.mode == 2) {
+                if (stream.GetMode() == 2) {
                     member->GetMemberData(object, member->type_id, member_data, sizeof(member_data));
                 }
                 type->serialise(stream, member_data, size);
-                if (stream.mode == 1) {
+                if (stream.GetMode() == 1) {
                     member->SetMemberData(object, member->type_id, member_data, sizeof(member_data), class_mapping);
                 }
             } else {
@@ -436,6 +418,54 @@ i32 NetPredictor::AllowPush(const EdClass *object_class, const void *object, Rep
 }
 
 i32 NetPredictor::SerialiseObject(EdStream &stream, V2Peer *peer, const EdClass *object_class, void *object, ReplicatorData &data,
+                                  i16 *class_mapping) {
+    PredictorTime *time = data.Allocate<PredictorTime>(4);
+    u8 continuity_break = (replication_group >> 3) & 1;
+    UtilGetFrameStartTime();
+    stream.Serialise(continuity_break);
+    if (continuity_break != 0) {
+        time->sample_count = 0;
+    }
+    time->values[0] = time->values[1];
+    time->values[1] = time->values[2];
+    if (stream.GetMode() == 2) {
+        time->values[2] = (f32)UtilGetFrameStartTime();
+    }
+    stream.Serialise(time->values[2]);
+    if (stream.GetMode() == 1) {
+        UtilGetFrameStartTime();
+        time->values[2] = (i32)((u32)time->values[2] + peer->time_offset);
+    }
+    if (time->values[1] >= time->values[2]) {
+        time->sample_count = 0;
+    }
+    if (time->sample_count < 3) {
+        time->sample_count++;
+    }
+    if (time->sample_count >= 3) {
+        time->factors[0] = 1.0f / ((time->values[0] - time->values[2]) * (time->values[0] - time->values[1]));
+        time->factors[1] = 1.0f / ((time->values[1] - time->values[0]) * (time->values[1] - time->values[2]));
+        time->factors[2] = 1.0f / ((time->values[2] - time->values[0]) * (time->values[2] - time->values[1]));
+    }
+    SerialiseObject(stream, peer, object_class, object, data, time, class_mapping);
+    if (continuity_break != 0) {
+        replication_group &= ~8;
+    }
+    return 1;
+}
+
+i32 NetPredictor::DoPrediction(const EdClass *object_class, void *object, ReplicatorData &data, i32 check_only) {
+    PredictorTime *time = data.Allocate<PredictorTime>(4);
+    if (time->sample_count < 3) {
+        return 1;
+    }
+    if (check_only == 0 && (time->values[0] >= time->values[1] || time->values[1] >= time->values[2])) {
+        return 1;
+    }
+    return DoPrediction(object_class, object, data, time, check_only);
+}
+
+i32 NetPredictor::SerialiseObject(EdStream &stream, V2Peer *peer, const EdClass *object_class, void *object, ReplicatorData &data,
                                   PredictorTime *time, i16 *class_mapping) {
     /* One member value as GetMemberData writes it, read back by its type. */
     union {
@@ -461,11 +491,11 @@ i32 NetPredictor::SerialiseObject(EdStream &stream, V2Peer *peer, const EdClass 
             EdType *type = theRegistry.GetType(member->type_id);
             i32 size = member->size > 0 ? member->size : type->size;
             if (object != NULL) {
-                if (stream.mode == 2) {
+                if (stream.GetMode() == 2) {
                     member->GetMemberData(object, member->type_id, member_data.bytes, sizeof(member_data.bytes));
                 }
                 type->serialise(stream, member_data.bytes, size);
-                if (stream.mode == 1 && time->sample_count < 3 && continuity_break == 0) {
+                if (stream.GetMode() == 1 && time->sample_count < 3 && continuity_break == 0) {
                     member->SetMemberData(object, member->type_id, member_data.bytes, sizeof(member_data.bytes), class_mapping);
                 }
             } else {
@@ -489,7 +519,7 @@ i32 NetPredictor::SerialiseObject(EdStream &stream, V2Peer *peer, const EdClass 
                 converted[0] = member_data.int_value;
                 values = converted;
             } else {
-                NetTrace();
+                NuError(__FUNCTION__);
             }
             PredictorData *samples[3];
             for (i32 i = 0; i < count; i++) {
@@ -538,7 +568,7 @@ i32 NetPredictor::DoPrediction(const EdClass *object_class, void *object, Replic
                 converted[0] = member_data.int_value;
                 values = converted;
             } else {
-                NetTrace();
+                NuError(__FUNCTION__);
             }
             f32 actual[4];
             PCByteCopy(actual, values, count * sizeof(f32));
@@ -568,207 +598,6 @@ i32 NOSGetGuid() {
     return theNos->GetNextGuid();
 }
 
-inline NetworkObjectManager::ReplicatorList::ReplicatorList() {
-}
-
-void NetworkObjectManager::Term() {
-    Reset();
-    theTTNetwork.RemoveListener(this, 3);
-}
-
-void NetworkObjectManager::ReceiveConstructorMessage(NETMESSAGE &message, const V2Peer &peer) {
-    i16 guid;
-    i16 class_id;
-    i16 size;
-    u8 constructor_data[256];
-    message.Read16(guid);
-    message.Read16(class_id);
-    message.Read16(size);
-    if (size > 0) {
-        message.Read(constructor_data, 1, size);
-    }
-    EdClass *object_class = theRegistry.GetClass(class_id);
-    NetworkObject *network_object = &objects[guid];
-    if (network_object->object == NULL) {
-        void *object = theRegistry.CreateObject(object_class->object_interface, constructor_data, size, guid, 1);
-        network_object->Initialise(guid, object, object_class, peer, 0);
-    }
-}
-
-void NetworkObjectManager::ReceiveReplicaMessage(NETMESSAGE &message, const V2Peer &peer) {
-    NetInputStream stream;
-    i16 guid;
-    i16 class_id;
-    i16 replicator_id;
-    i16 flags;
-    ReplicatorData data;
-    i32 offset = 0;
-    message.Read16(guid);
-    message.Read16(class_id);
-    message.Read16(replicator_id);
-    message.Read16(flags);
-    EdClass *object_class = theRegistry.GetClass(class_id);
-    NetworkObject *object = &objects[guid];
-    object->flags = flags | 8;
-    NetReplicator *replicator;
-    for (replicator = replicators[class_id].First(); replicator != NULL; replicator = replicator->Next()) {
-        if (replicator->id == replicator_id) {
-            break;
-        }
-        offset += replicator->data_size;
-    }
-    if (object->object != NULL && object->object_class == object_class) {
-        if (object->flags & 2) {
-            replicator->replication_group |= 8;
-        }
-        data.SetMemory(object->replicator_data + offset, replicator->data_size);
-        replicator->AllowPush(object->object_class, object->object, data, 1, 0);
-        stream.SetMessage(&message);
-        replicator->SerialiseObject(stream, (V2Peer *)&peer, object->object_class, object->object, data, (i16 *)&object->flags);
-    } else {
-        message.SkipRead(replicator->message_size);
-    }
-}
-
-void NetworkObjectManager::ReceiveAdoptedMessage(NETMESSAGE &message, const V2Peer &peer) {
-    i16 id;
-    message.Read16(id);
-    objects[id].flags &= ~0x20u;
-    if (objects[id].owner != &peer) {
-        objects[id].owner = &peer;
-        theTTNetwork.NosAdopted(&objects[id], peer);
-    }
-}
-
-void NetworkObjectManager::ReceiveReleaseMessage(NETMESSAGE &message, const V2Peer &) {
-    i16 id;
-    i16 class_id;
-    message.Read16(id);
-    message.Read16(class_id);
-    NetworkObject *object = &objects[id];
-    if (id == object->id && class_id == theRegistry.GetClassId(object->object_class) && object->object != NULL) {
-        theRegistry.DestroyObject(object->object_class->object_interface, object->object, id, 1);
-        RemoveFromLocalObjectList(object);
-        object->Destroy();
-    }
-}
-
-void NetworkObjectManager::ReceiveRemoteCallMessage(NETMESSAGE &message, const V2Peer &) {
-    i8 call_id;
-    message.Read8((u8 &)call_id);
-    if (call_id > 0) {
-        call_id--;
-        if (registered_calls[call_id].type == 0) {
-            ((void (*)(NETMESSAGE &))registered_calls[call_id].callback)(message);
-        }
-    }
-}
-
-void NetworkObjectManager::ReceiveObjectCallMessage(NETMESSAGE &message, const V2Peer &peer) {
-    i8 call_id;
-    message.Read8((u8 &)call_id);
-    if (call_id > 0) {
-        call_id--;
-        if (registered_calls[call_id].type == 1) {
-            i16 id;
-            i16 class_id;
-            message.Read16(id);
-            message.Read16(class_id);
-            EdClass *object_class = theRegistry.GetClass(class_id);
-            NetworkObject *object = &objects[id];
-            if (object->object == NULL && (registered_calls[call_id].flags & 1)) {
-                object->Initialise(id, theRegistry.CreateObject(object_class->object_interface, NULL, 0, id, 1), object_class, peer, 0);
-            }
-            if (object->object != NULL) {
-                if (object->object_class != object_class) {
-                    NetTrace(object->object_class->name, object_class->name, id);
-                }
-                ((void (*)(void *, NETMESSAGE &))registered_calls[call_id].callback)(object->object, message);
-            }
-        }
-    }
-}
-
-void NetworkObjectManager::ReceiveContinuityBreak(NETMESSAGE &message, const V2Peer &) {
-    i16 id;
-    i16 class_id;
-    message.Read16(id);
-    message.Read16(class_id);
-    EdClass *object_class = theRegistry.GetClass(class_id);
-    NetworkObject *object = &objects[id];
-    if (object->object_class == object_class) {
-        object->flags &= 2;
-    }
-}
-
-void NetworkObjectManager::ReceiveStatusMessage(NETMESSAGE &message, const V2Peer &peer) {
-    NOSContext received_context;
-    i32 accepted;
-    message.Read32(accepted);
-    message.Read(&received_context, 1, sizeof(received_context));
-    i32 matching = accepted && received_context == context;
-    for (i32 i = 0; i < 8; i++) {
-        if (peer_push[i].peer != NULL && peer_push[i].peer == &peer) {
-            if (matching) {
-                if (!peer_push[i].IsReady() && !peer_push[i].IsSyncing()) {
-                    peer_push[i].Sync();
-                }
-            } else {
-                peer_push[i].Stop();
-            }
-            return;
-        }
-    }
-}
-
-i32 NetPredictor::SerialiseObject(EdStream &stream, V2Peer *peer, const EdClass *object_class, void *object, ReplicatorData &data,
-                                  i16 *class_mapping) {
-    PredictorTime *time = data.Allocate<PredictorTime>(4);
-    u8 continuity_break = (replication_group >> 3) & 1;
-    UtilGetFrameStartTime();
-    stream.Serialise(continuity_break);
-    if (continuity_break != 0) {
-        time->sample_count = 0;
-    }
-    time->values[0] = time->values[1];
-    time->values[1] = time->values[2];
-    if (stream.mode == 2) {
-        time->values[2] = (f32)UtilGetFrameStartTime();
-    }
-    stream.Serialise(time->values[2]);
-    if (stream.mode == 1) {
-        UtilGetFrameStartTime();
-        time->values[2] = (i32)((u32)time->values[2] + peer->time_offset);
-    }
-    if (time->values[1] >= time->values[2]) {
-        time->sample_count = 0;
-    }
-    if (time->sample_count < 3) {
-        time->sample_count++;
-    }
-    if (time->sample_count >= 3) {
-        time->factors[0] = 1.0f / ((time->values[0] - time->values[2]) * (time->values[0] - time->values[1]));
-        time->factors[1] = 1.0f / ((time->values[1] - time->values[0]) * (time->values[1] - time->values[2]));
-        time->factors[2] = 1.0f / ((time->values[2] - time->values[0]) * (time->values[2] - time->values[1]));
-    }
-    SerialiseObject(stream, peer, object_class, object, data, time, class_mapping);
-    if (continuity_break != 0) {
-        replication_group &= ~8;
-    }
-    return 1;
-}
-
-i32 NetPredictor::DoPrediction(const EdClass *object_class, void *object, ReplicatorData &data, i32 check_only) {
-    PredictorTime *time = data.Allocate<PredictorTime>(4);
-    if (time->sample_count < 3) {
-        return 1;
-    }
-    if (check_only == 0 && (time->values[0] >= time->values[1] || time->values[1] >= time->values[2])) {
-        return 1;
-    }
-    return DoPrediction(object_class, object, data, time, check_only);
-}
-
 NetworkObjectManager::NetworkObjectManager() {
     active = 0;
     guid_group = -1;
@@ -777,17 +606,21 @@ NetworkObjectManager::NetworkObjectManager() {
     theRegistry.create_object_guid = NOSGetGuid;
 }
 
-i32 NetworkObjectManager::NetPeerPush::IsReady() const {
-    return stage == 3;
+inline NetworkObjectManager::ReplicatorList::ReplicatorList() {
+}
+
+void NetworkObjectManager::Term() {
+    Reset();
+    theTTNetwork.RemoveListener(this, 3);
 }
 
 i32 NetworkObjectManager::RemoteCall(i32 call_id, NETMESSAGE message, const V2Peer *peer) {
     NETMESSAGE outgoing(message);
     /* The two header bytes go in front of the message. */
     if (outgoing.read_offset < 2) {
-        NetworkObjectManagerNuError();
+        NuDebugMsg(__FUNCTION__);
     }
-    u8 header = call_id;
+    i8 header = call_id;
     outgoing.Prepend(header);
     header = 7;
     outgoing.Prepend(header);
@@ -813,11 +646,11 @@ i32 NetworkObjectManager::ObjectCall(void *instance, i32 call_id, NETMESSAGE mes
         NETMESSAGE outgoing(message);
         /* The six header bytes go in front of the message. */
         if (outgoing.read_offset < 6) {
-            NetworkObjectManagerNuError();
+            NuDebugMsg(__FUNCTION__);
         }
         outgoing.Prepend(class_id);
         outgoing.Prepend(object_id);
-        outgoing.Prepend<u8>(call_id);
+        outgoing.Prepend<i8>(call_id);
         outgoing.Prepend<u8>(8);
         if (peer != NULL) {
             if (peer->local) {
@@ -846,11 +679,11 @@ i32 NetworkObjectManager::ObjectOwnerCall(void *instance, i32 call_id, NETMESSAG
             NETMESSAGE outgoing(message);
             /* The six header bytes go in front of the message. */
             if (outgoing.read_offset < 6) {
-                NetworkObjectManagerNuError();
+                NuDebugMsg(__FUNCTION__);
             }
             outgoing.Prepend(class_id);
             outgoing.Prepend(object_id);
-            outgoing.Prepend<u8>(call_id);
+            outgoing.Prepend<i8>(call_id);
             outgoing.Prepend<u8>(8);
             /* Passes the address of the owner field, not the owner. */
             theTTNetwork.SendEx(outgoing, 3, (V2Peer *)&object->owner, 0, 0);
@@ -870,7 +703,7 @@ i32 NetworkObjectManager::ObjectOtherCall(void *instance, i32 call_id, NETMESSAG
             NETMESSAGE outgoing(message);
             outgoing.Prepend(class_id);
             outgoing.Prepend(object_id);
-            outgoing.Prepend<u8>(call_id);
+            outgoing.Prepend<i8>(call_id);
             outgoing.Prepend<u8>(8);
             theTTNetwork.BroadcastEx(outgoing, 3);
         }
@@ -884,7 +717,7 @@ void NetworkObjectManager::Start(const NOSContext &new_context) {
         active = 1;
         PCByteCopy(&context, &new_context, sizeof(context));
         NETMESSAGE message(0x20);
-        message.Write8(NETOBJ_MSG_START);
+        message.Write((u8)NETOBJ_MSG_START);
         message.Write(&context, 1, sizeof(context));
         theTTNetwork.BroadcastEx(message, 3);
     }
@@ -894,7 +727,7 @@ void NetworkObjectManager::Stop() {
     if (active) {
         active = 0;
         NETMESSAGE message(0x20);
-        message.Write8(NETOBJ_MSG_STOP);
+        message.Write((u8)NETOBJ_MSG_STOP);
         theTTNetwork.BroadcastEx(message, 3);
         i32 i = 0;
         do {
@@ -923,9 +756,9 @@ i32 NetworkObjectManager::ReleaseObject(void *object, EdClass *, i32 guid) {
         i16 id = network_object->id;
         i16 class_id = theRegistry.GetClassId(network_object->object_class);
         NETMESSAGE message(0x20);
-        message.Write8(NETOBJ_MSG_RELEASE);
-        message.Write16(id);
-        message.Write16(class_id);
+        message.Write((u8)NETOBJ_MSG_RELEASE);
+        message.Write(id);
+        message.Write(class_id);
         theTTNetwork.BroadcastEx(message, 3);
     }
     network_object->Destroy();
@@ -945,11 +778,160 @@ void NetworkObjectManager::ContinuityBreak(i32 id, f32) {
         NETMESSAGE message(0x20);
         i16 object_id = object->id;
         i16 class_id = theRegistry.GetClassId(object->object_class);
-        message.Write8(NETOBJ_MSG_CONTINUITY_BREAK);
-        message.Write16(object_id);
-        message.Write16(class_id);
+        message.Write((u8)NETOBJ_MSG_CONTINUITY_BREAK);
+        message.Write(object_id);
+        message.Write(class_id);
         theTTNetwork.BroadcastEx(message, 3);
     }
+}
+
+void NetworkObjectManager::ReceiveConstructorMessage(NETMESSAGE &message, const V2Peer &peer) {
+    i16 guid;
+    i16 class_id;
+    i16 size;
+    u8 constructor_data[256];
+    message.ReadCopy(guid);
+    message.ReadCopy(class_id);
+    message.ReadCopy(size);
+    if (size > 0) {
+        message.Read(constructor_data, 1, size);
+    }
+    EdClass *object_class = theRegistry.GetClass(class_id);
+    NetworkObject *network_object = &objects[guid];
+    if (network_object->object == NULL) {
+        void *object = theRegistry.CreateObject(object_class->object_interface, constructor_data, size, guid, 1);
+        network_object->Initialise(guid, object, object_class, peer, 0);
+    }
+}
+
+void NetworkObjectManager::ReceiveReplicaMessage(NETMESSAGE &message, const V2Peer &peer) {
+    NetInputStream stream;
+    i16 guid;
+    i16 class_id;
+    i16 replicator_id;
+    i16 flags;
+    ReplicatorData data;
+    i32 offset = 0;
+    message.ReadCopy(guid);
+    message.ReadCopy(class_id);
+    message.ReadCopy(replicator_id);
+    message.ReadCopy(flags);
+    EdClass *object_class = theRegistry.GetClass(class_id);
+    NetworkObject *object = &objects[guid];
+    object->flags = flags | 8;
+    NetReplicator *replicator;
+    for (replicator = replicators[class_id].First(); replicator != NULL; replicator = replicator->Next()) {
+        if (replicator->id == replicator_id) {
+            break;
+        }
+        offset += replicator->data_size;
+    }
+    if (object->object != NULL && object->object_class == object_class) {
+        if (object->flags & 2) {
+            replicator->replication_group |= 8;
+        }
+        data.SetMemory(object->replicator_data + offset, replicator->data_size);
+        replicator->AllowPush(object->object_class, object->object, data, 1, 0);
+        stream.SetMessage(&message);
+        replicator->SerialiseObject(stream, (V2Peer *)&peer, object->object_class, object->object, data, (i16 *)&object->flags);
+    } else {
+        message.SkipRead(replicator->message_size);
+    }
+}
+
+void NetworkObjectManager::ReceiveAdoptedMessage(NETMESSAGE &message, const V2Peer &peer) {
+    i16 id;
+    message.ReadCopy(id);
+    objects[id].flags &= ~0x20u;
+    if (objects[id].owner != &peer) {
+        objects[id].owner = &peer;
+        theTTNetwork.NosAdopted(&objects[id], peer);
+    }
+}
+
+void NetworkObjectManager::ReceiveReleaseMessage(NETMESSAGE &message, const V2Peer &) {
+    i16 id;
+    i16 class_id;
+    message.ReadCopy(id);
+    message.ReadCopy(class_id);
+    NetworkObject *object = &objects[id];
+    if (id == object->id && class_id == theRegistry.GetClassId(object->object_class) && object->object != NULL) {
+        theRegistry.DestroyObject(object->object_class->object_interface, object->object, id, 1);
+        RemoveFromLocalObjectList(object);
+        object->Destroy();
+    }
+}
+
+void NetworkObjectManager::ReceiveRemoteCallMessage(NETMESSAGE &message, const V2Peer &) {
+    i8 call_id;
+    message.ReadCopy(call_id);
+    if (call_id > 0) {
+        call_id--;
+        if (registered_calls[call_id].type == 0) {
+            ((void (*)(NETMESSAGE &))registered_calls[call_id].callback)(message);
+        }
+    }
+}
+
+void NetworkObjectManager::ReceiveObjectCallMessage(NETMESSAGE &message, const V2Peer &peer) {
+    i8 call_id;
+    message.ReadCopy(call_id);
+    if (call_id > 0) {
+        call_id--;
+        if (registered_calls[call_id].type == 1) {
+            i16 id;
+            i16 class_id;
+            message.ReadCopy(id);
+            message.ReadCopy(class_id);
+            EdClass *object_class = theRegistry.GetClass(class_id);
+            NetworkObject *object = &objects[id];
+            if (object->object == NULL && (registered_calls[call_id].flags & 1)) {
+                object->Initialise(id, theRegistry.CreateObject(object_class->object_interface, NULL, 0, id, 1), object_class, peer, 0);
+            }
+            if (object->object != NULL) {
+                if (object->object_class != object_class) {
+                    NuError("%s %s %d", object->object_class->name, object_class->name, id);
+                }
+                ((void (*)(void *, NETMESSAGE &))registered_calls[call_id].callback)(object->object, message);
+            }
+        }
+    }
+}
+
+void NetworkObjectManager::ReceiveContinuityBreak(NETMESSAGE &message, const V2Peer &) {
+    i16 id;
+    i16 class_id;
+    message.ReadCopy(id);
+    message.ReadCopy(class_id);
+    EdClass *object_class = theRegistry.GetClass(class_id);
+    NetworkObject *object = &objects[id];
+    if (object->object_class == object_class) {
+        object->flags &= 2;
+    }
+}
+
+void NetworkObjectManager::ReceiveStatusMessage(NETMESSAGE &message, const V2Peer &peer) {
+    NOSContext received_context;
+    u32 accepted;
+    message.ReadCopy(accepted);
+    message.Read(&received_context, 1, sizeof(received_context));
+    i32 matching = accepted && received_context == context;
+    for (i32 i = 0; i < 8; i++) {
+        if (peer_push[i].peer != NULL && peer_push[i].peer == &peer) {
+            if (matching) {
+                if (!peer_push[i].IsReady() && !peer_push[i].IsSyncing()) {
+                    peer_push[i].Sync();
+                }
+            } else {
+                peer_push[i].Stop();
+            }
+            return;
+        }
+    }
+}
+
+i32 NetworkObjectManager::NetPeerPush::IsReady() const {
+    return stage == 3;
 }
 
 void NetworkObjectManager::BindReplicator(NetReplicator *replicator, const EdClass *object_class) {
@@ -1062,7 +1044,7 @@ void NetworkObjectManager::ConstructObject(NetworkObject *object, NetPeerPush *p
     size = object_interface->GetConstructorData(object->object, constructor_data, sizeof(constructor_data));
     i16 class_id = theRegistry.GetClassId(object->object_class);
     NETMESSAGE *message = push->GetReliableMessage(size + 10);
-    message->Write8(NETOBJ_MSG_CONSTRUCTOR);
+    message->Write((u8)NETOBJ_MSG_CONSTRUCTOR);
     message->Write(&object->id, sizeof(object->id), 1);
     message->Write(&class_id, sizeof(class_id), 1);
     message->Write(&size, sizeof(size), 1);
@@ -1087,7 +1069,7 @@ i32 NetworkObjectManager::Push(const NetworkObject *object, NetReplicator *repli
     i16 class_id = (i16)theRegistry.GetClassId(object->object_class);
     i16 replicator_id = replicator->id;
     i16 flags = object->flags;
-    message->Write8(NETOBJ_MSG_REPLICA);
+    message->Write((u8)NETOBJ_MSG_REPLICA);
     message->Write(&object_id, sizeof(object_id), 1);
     message->Write(&class_id, sizeof(class_id), 1);
     message->Write(&replicator_id, sizeof(replicator_id), 1);
@@ -1105,7 +1087,7 @@ i32 NetworkObjectManager::Push(const NetworkObject *object, NetReplicator *repli
 
 void NetworkObjectManager::ReceiveAcquireMessage(NETMESSAGE &message, const V2Peer &peer) {
     i16 id;
-    message.Read16(id);
+    message.ReadCopy(id);
     NetworkObject *object = &objects[id];
     if (object->id == id && object->owner->local && theTTNetwork.NosAcquire(object, peer) == 1) {
         RemoveFromLocalObjectList(object);
@@ -1118,7 +1100,7 @@ void NetworkObjectManager::ReceiveAcquireMessage(NETMESSAGE &message, const V2Pe
 
 void NetworkObjectManager::ReceiveAcquiredMessage(NETMESSAGE &message, const V2Peer &) {
     i16 id;
-    message.Read16(id);
+    message.ReadCopy(id);
     objects[id].owner = theNetSessionManager->local_peer;
     AddToLocalObjectList(&objects[id]);
     SendAdoptedMessage(id);
@@ -1132,7 +1114,7 @@ void NetworkObjectManager::Receive(NETMESSAGE message, u8, const V2Peer &peer) {
     u8 *last = history;
     do {
         u8 type;
-        message.Read8(type);
+        message.ReadCopy(type);
         *last++ = type;
         switch (type) {
             case NETOBJ_MSG_START:
@@ -1146,7 +1128,7 @@ void NetworkObjectManager::Receive(NETMESSAGE message, u8, const V2Peer &peer) {
                 break;
             case NETOBJ_MSG_GUID_GROUP:
                 if (active && IsPeerReady(peer)) {
-                    message.Read32(guid_group);
+                    message.Read(guid_group);
                 } else {
                     error = 1;
                 }
@@ -1254,7 +1236,7 @@ i32 NetworkObjectManager::RegisterObject(void *object, EdClass *object_class, i3
             if (!allow_duplicates) {
                 return 0;
             }
-            NetTrace();
+            NuError(__FUNCTION__);
         }
     }
     NetworkObject *network_object = &objects[guid];
@@ -1593,7 +1575,7 @@ void NetRotator2::PredictValue(const EdClass *, void *, PredictorTime *time, Pre
     f32 interval_scale = 1.0f / (time->values[2] - time->values[1]);
     f32 elapsed = now - time->values[2];
     for (i32 i = 0; i < count; i++) {
-        i32 delta = SequenceDifference((i32)samples[i]->values[2], (i32)samples[i]->values[1]);
+        i32 delta = NuAngDifference((i32)samples[i]->values[2], (i32)samples[i]->values[1]);
         f32 velocity = delta * interval_scale;
         f32 predicted = velocity * elapsed + samples[i]->values[2];
         if (replication_group & 0x10) {
@@ -1823,7 +1805,7 @@ i32 NetworkObjectManager::GetGuid(void *object) {
             return network_object->id;
         }
         if (allow_duplicates) {
-            NetTrace(object);
+            NuError("%x", object);
         }
     }
     return 0;
@@ -1927,22 +1909,22 @@ void NetworkObjectManager::ImportObjects() {
 
 void NetworkObjectManager::SendAcquireMessage(NetworkObject *object) {
     NETMESSAGE message(0x20);
-    message.Write8(NETOBJ_MSG_ACQUIRE);
-    message.Write16(object->id);
+    message.Write((u8)NETOBJ_MSG_ACQUIRE);
+    message.Write(object->id);
     theTTNetwork.Send(message, 3, (V2Peer *)object->owner);
 }
 
 void NetworkObjectManager::SendAcquiredMessage(i16 id, const V2Peer &peer) {
     NETMESSAGE message(0x20);
-    message.Write8(NETOBJ_MSG_ACQUIRED);
-    message.Write16(id);
+    message.Write((u8)NETOBJ_MSG_ACQUIRED);
+    message.Write(id);
     theTTNetwork.SendEx(message, 3, (V2Peer *)&peer, 0, 0);
 }
 
 void NetworkObjectManager::SendAdoptedMessage(i16 id) {
     NETMESSAGE message(0x20);
-    message.Write8(NETOBJ_MSG_ADOPTED);
-    message.Write16(id);
+    message.Write((u8)NETOBJ_MSG_ADOPTED);
+    message.Write(id);
     theTTNetwork.BroadcastEx(message, 3);
 }
 
@@ -1963,8 +1945,8 @@ void NetworkObjectManager::ReceiveStartMessage(NETMESSAGE &message, const V2Peer
                 peer_push[i].Stop();
             }
             NETMESSAGE reply(0x20);
-            reply.Write8(NETOBJ_MSG_STATUS);
-            reply.Write32(accepted);
+            reply.Write((u8)NETOBJ_MSG_STATUS);
+            reply.Write(accepted);
             reply.Write(&context, 1, sizeof(context));
             theTTNetwork.SendEx(reply, 3, (V2Peer *)&peer, 0, 0);
             return;
@@ -1984,11 +1966,11 @@ void NetworkObjectManager::PeerJoined(const V2Peer &peer) {
             if (i < 2) {
                 guid_peers[i] = &peer;
                 NETMESSAGE message(0x20);
-                message.Write8(NETOBJ_MSG_GUID_GROUP);
-                message.Write32(i);
+                message.Write((u8)NETOBJ_MSG_GUID_GROUP);
+                message.Write(i);
                 theTTNetwork.SendEx(message, 3, (V2Peer *)&peer, 0, 0);
             } else {
-                NetTrace();
+                NuError(__FUNCTION__);
             }
         }
     }
@@ -1997,7 +1979,7 @@ void NetworkObjectManager::PeerJoined(const V2Peer &peer) {
     }
     if (active) {
         NETMESSAGE message(0x20);
-        message.Write8(NETOBJ_MSG_START);
+        message.Write((u8)NETOBJ_MSG_START);
         message.Write(&context, 1, sizeof(context));
         theTTNetwork.SendEx(message, 3, (V2Peer *)&peer, 0, 0);
     }
@@ -2022,30 +2004,6 @@ template <class T> T *ReplicatorData::Allocate(u32 alignment) {
     T *block = (T *)cursor;
     cursor += sizeof(T);
     return block;
-}
-
-template <class T> void NETMESSAGE::Prepend(const T &value) {
-    if (data != NULL) {
-        i32 size = sizeof(T);
-        i32 count = 1;
-        i32 bytes = size * count;
-        read_offset -= bytes;
-        PCByteCopy(data->GetItem()->GetBytes() + read_offset, &value, bytes);
-        if (swap_endianness && size > 1) {
-            u8 *element = data->GetItem()->GetBytes() + read_offset;
-            for (i32 i = 0; i < count; i++) {
-                switch (size) {
-                    case 2:
-                        EdFileSwapEndianess16(element);
-                        break;
-                    case 4:
-                        EdFileSwapEndianess32(element);
-                        break;
-                }
-                element += size;
-            }
-        }
-    }
 }
 
 i32 NetReplicator::smNextId = 1;

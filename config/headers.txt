@@ -11,6 +11,7 @@ editor/edclass.h
 editor/edcommon.h
 editor/edcontrols.h
 editor/edfilestream.h
+editor/edgameref.h
 editor/edlevelall.h
 editor/edmembuffer.h
 editor/edpath.h
@@ -377,6 +378,7 @@ nu2api/nucore/nustring.h
 nu2api/nucore/nuthread.h
 nu2api/nucore/nutime.h
 nu2api/nucore/nuvideo.h
+nu2api/nucore/nuvumtx.h
 nu2api/nucore/nuvuvec.h
 nu2api/nucore/nuvuvectype.h
 nu2api/nucore_pc_includes.h

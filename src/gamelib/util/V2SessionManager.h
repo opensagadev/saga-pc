@@ -4,23 +4,17 @@
 
 #ifdef __cplusplus
 
+#include "editor/edcommon.h"
+
 class V2Peer;
 
-class V2PendingList {
+class V2PendingList : public CSList<V2Peer> {
   public:
     V2PendingList();
-
-    V2Peer *head;
-    V2Peer *tail;
-    i32 count;
 };
 
-class V2ClosingList {
+class V2ClosingList : public CSList<V2Peer> {
   public:
     V2ClosingList();
-
-    V2Peer *head;
-    V2Peer *tail;
-    i32 count;
 };
 #endif

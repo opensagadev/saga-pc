@@ -559,6 +559,10 @@ extern "C" {
     i32 dat_0297c194 = 0;
 }
 
+PC_DEVICE_STATE_CACHE::PC_DEVICE_STATE_CACHE() {
+    Invalidate();
+}
+
 /* Detects the CPU with a hand-written inline assembly block; the shifts by
    zero come from its uniform field-extraction pattern. */
 extern "C" void CpuDetectFeatures(void) {

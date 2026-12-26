@@ -323,13 +323,20 @@ REVIEW = {
     0x743de0: dict(name="nushaderobject_pc", conf="low",
                    why="RET marker after nushaderobjectbase; Batman names it nushaderobject like 0x742010, but a second "
                    "compiland of one name is not possible, and its code (HLSL init, native uninit) is PC-only"),
-    0x744ba0: dict(name="ShaderObjectKey_pc", conf="low",
-                   why="RET marker after the ShaderObjectKey block, and its code calls PC_SHADER_MATERIAL_FILTER::Initialize "
-                   "(0x7443d0) with the full thiscall register save, so Initialize was not compiled in this unit; Batman "
-                   "names both ranges ShaderObjectKey, and the HLSL builder code here is PC-only"),
-    0x74af80: dict(name="shader_parser_util", conf="low",
-                   why="descriptive name: a vector-set copy whose .data is one constant set without a bad_alloc "
-                   "pointer, then the small lexer and parser members and the shader parser header's inline copies"),
+    0x7447e0: dict(name="ShaderObjectKey_pc", conf="medium",
+                   why="the small filter and key members from here on are the header's inline copies in front of this unit's "
+                   "vector-set copy (0x744ba0); its code calls PC_SHADER_MATERIAL_FILTER::Initialize (0x7443d0) with the "
+                   "full thiscall register save, so Initialize was not compiled in this unit; Batman names both ranges "
+                   "ShaderObjectKey, and the HLSL builder code here is PC-only"),
+    0x7450b0: dict(name="ShaderManagerHLSL", conf="medium",
+                   why="the inline copies of the key, dictionary, builder and shader object headers in front of the unit's "
+                   "RET marker (0x745920)"),
+    0x74a930: dict(name="HLSLShaderBuilder", conf="low",
+                   why="descriptive name: two members of the HLSL builder, then a vector-set copy with its own constant set"),
+    0x74a9f0: dict(name="shader_lexical", conf="medium",
+                   why="the lexical members up to the next vector-set copy (0x74af80), which has its own constant set"),
+    0x74afa0: dict(name="shader_parser", conf="medium",
+                   why="the parser's inline copies come in the order of its functions, without a unit start in between"),
 }
 
 # ------------------------------------------------------------------ inputs

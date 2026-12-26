@@ -41,7 +41,10 @@ class EdStream { // size 0x20
     }
 
     EdStream(MemoryBuffer *buffer);
-    i32 GetMode();
+
+    i32 GetMode() {
+        return mode;
+    }
 
     i32 GetVersion() {
         return version;

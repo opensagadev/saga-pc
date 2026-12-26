@@ -19,6 +19,21 @@ static void PCVertexElementFill(PC_VERTEX_ELEMENT *element, u16 stream, u16 offs
     element->usage_index = usage_index;
 }
 
+inline PC_VERTEX_DECL_ENTRY::PC_VERTEX_DECL_ENTRY() {
+}
+
+inline PC_VERTEX_DECL_ENTRY::PC_VERTEX_DECL_ENTRY(const u32 &new_key, PC_TEXTURE_RESOURCE *const &new_resource)
+    : key(new_key), resource(new_resource) {
+}
+
+inline bool PC_VERTEX_DECL_ENTRY::operator<(const PC_VERTEX_DECL_ENTRY &other) const {
+    return key < other.key;
+}
+
+inline bool PC_VERTEX_DECL_ENTRY::operator>(const PC_VERTEX_DECL_ENTRY &other) const {
+    return key > other.key;
+}
+
 SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 

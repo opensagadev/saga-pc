@@ -324,18 +324,6 @@ EdEnumControl::Item EdEnumControl::YesNoItems[] = {{"Yes", 1}, {"No", 0}, {NULL,
 EdEnumControl::Item OnOffItems[] = {{"On", 1}, {"Off", 0}, {NULL, 0}};
 EdEnumControl::Item OpenClosedItems[] = {{"Open", 1}, {"Closed", 0}, {NULL, 0}};
 
-i32 EdStream::GetMode() {
-    return mode;
-}
-
-i32 EdStream::HasFlags(i32 mask) {
-    return (flags & mask) != 0;
-}
-
-void EdStream::SetMemoryBuffer(MemoryBuffer *buffer) {
-    memory_buffer = buffer;
-}
-
 void BaseEditor::Initialise(variptr_u &, variptr_u &, i32 id) {
     this->id = id;
 }

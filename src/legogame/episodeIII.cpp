@@ -15,6 +15,7 @@
 #include "legoapi/characters/motion/move.h"
 #include "legoapi/core/input/gamepads.h"
 #include "legoapi/core/input/timer.h"
+#include "legoapi/gizmo/base/GizBlowupObjectInterface.h"
 #include "legoapi/gizmo/base/gizmessage.h"
 #include "legoapi/gizmo/base/gizmo.h"
 #include "legoapi/gizmo/object/gizmoblowups.h"

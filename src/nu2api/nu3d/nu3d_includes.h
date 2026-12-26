@@ -1109,8 +1109,6 @@ typedef struct nurndrlibscene_s { // size 0x218
 #ifdef __cplusplus
 extern "C" {
 #endif
-    extern PC_GLOBAL_LIGHTING_STATE PCGlobalLightingState;
-
     /* Everything the display list code keeps between calls: the scenes, the material queues and stream, the 2D list,
      * the sorted priorities, the captured frames and the effect items. */
     typedef struct nudisplaylistmanager_s {             // size 0x5f4

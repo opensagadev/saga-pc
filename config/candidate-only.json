@@ -7,11 +7,6 @@
    "kind": "data"
   },
   {
-   "unit": "src/nu2api/shader_parser_util.cpp",
-   "symbol": "__bad_alloc_Message",
-   "kind": "data"
-  },
-  {
    "unit": "src/nu2api/nu3d_includes.cpp",
    "symbol": "__bad_alloc_Message",
    "kind": "data"
@@ -20,16 +15,6 @@
    "unit": "src/nu2api/posteffect_shader_pc.cpp",
    "symbol": "__bad_alloc_Message",
    "kind": "data"
-  },
-  {
-   "unit": "src/nu2api/nu3d_includes.cpp",
-   "symbol": "_NuAnimRebaseChar",
-   "kind": "function"
-  },
-  {
-   "unit": "src/nu2api/nu3d_pc_includes.cpp",
-   "symbol": "_PCGraphicsAllocRenderTexture",
-   "kind": "function"
   },
   {
    "unit": "src/nu2api/shader_dictionary.cpp",
@@ -42,28 +27,8 @@
    "kind": "function"
   },
   {
-   "unit": "src/nu2api/PCInput.cpp",
-   "symbol": "?EndFrame@PC_INPUT_RUNTIME@@QAEXXZ",
-   "kind": "function"
-  },
-  {
    "unit": "src/nu2api/nucore_includes.c",
    "symbol": "_NuPPGetBit",
-   "kind": "function"
-  },
-  {
-   "unit": "src/nu2api/ShaderObjectKey_pc.cpp",
-   "symbol": "?IsAlternateType@PC_SHADER_MATERIAL_FILTER@@QBE_NXZ",
-   "kind": "function"
-  },
-  {
-   "unit": "src/nu2api/ShaderObjectKey_pc.cpp",
-   "symbol": "?IsPlainType@PC_SHADER_MATERIAL_FILTER@@QBE_NXZ",
-   "kind": "function"
-  },
-  {
-   "unit": "src/nu2api/shader_parser.cpp",
-   "symbol": "?CopyToArena@ShaderCompilerParser@@QAEPADPBD@Z",
    "kind": "function"
   },
   {
@@ -94,21 +59,6 @@
   {
    "unit": "src/editor/edlevelall.cpp",
    "symbol": "??4VuMtx@@QAEAAU0@ABU0@@Z",
-   "kind": "function"
-  },
-  {
-   "unit": "src/nu2api/nustream.cpp",
-   "symbol": "?DecompValuesUsed@@YAXPBXZZ",
-   "kind": "function"
-  },
-  {
-   "unit": "src/nu2api/nu3d_pc_includes.cpp",
-   "symbol": "?DecompValuesUsed@@YAXPBXZZ",
-   "kind": "function"
-  },
-  {
-   "unit": "src/nu2api/nu3d_pc_includes.cpp",
-   "symbol": "_PcGeometryBasisTrace",
    "kind": "function"
   }
  ]

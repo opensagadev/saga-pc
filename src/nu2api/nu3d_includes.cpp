@@ -691,7 +691,6 @@ static void TextureAnimationUntilPrivate(NUFPAR *parser);
 static void TextureAnimationWaitPrivate(NUFPAR *parser);
 
 extern "C" {
-    static void *NuAnimRebaseChar(void *pointer, i32 amount);
     static void NuShaderProgramMakeCurrent(POST_SHADER_PROGRAM *program);
     void PostShadowBuildBasis(NUVEC *direction, NUVEC *up, NUMTX *basis, NUMTX *inverse);
     void *NuAnimDataFixPtrs(void *animation, i32 delta);
@@ -781,9 +780,6 @@ extern "C" {
     }
 }
 NUVPCURRENT vpDevice = {0};
-
-extern "C" {}
-static NuObjectPool<PC_SPECIAL_SHADOW_LIGHT, 8> dynamicLightPool;
 
 extern "C" {
     i32 NuRndrDoingScreenGrab = 0;
@@ -4068,6 +4064,8 @@ extern "C" void NuDynamicLightResetGeometry(NuDynamicLight *light) {
     light->resetGeometry();
 }
 
+static NuObjectPool<PC_SPECIAL_SHADOW_LIGHT, 8> dynamicLightPool;
+
 extern "C" void PCSpecialShadowLightFree(PC_SPECIAL_SHADOW_LIGHT *light) {
     light->~PC_SPECIAL_SHADOW_LIGHT();
     dynamicLightPool.Free(light);
@@ -5210,34 +5208,34 @@ extern "C" void *NuAnimDataFixPtrs(void *animation, i32 delta) {
     if (NuAnimDataBitCountInitialized == 0) {
         buildBitCountTable();
     }
-    animation = NuAnimRebaseChar(animation, delta);
+    animation = NUANIM_REBASE_POINTER(animation, delta);
     data = (NuAnimReadData *)animation;
-    data->name = (char *)NuAnimRebaseChar(data->name, delta);
-    data->chunks = (NuAnimReadChunk **)NuAnimRebaseChar(data->chunks, delta);
+    data->name = (char *)NUANIM_REBASE_POINTER(data->name, delta);
+    data->chunks = (NuAnimReadChunk **)NUANIM_REBASE_POINTER(data->chunks, delta);
     if (data->chunks != NULL) {
         for (chunk_index = 0; chunk_index < data->chunk_count; ++chunk_index) {
             NuAnimReadChunk *chunk;
-            data->chunks[chunk_index] = (NuAnimReadChunk *)NuAnimRebaseChar(data->chunks[chunk_index], delta);
+            data->chunks[chunk_index] = (NuAnimReadChunk *)NUANIM_REBASE_POINTER(data->chunks[chunk_index], delta);
             if (data->chunks[chunk_index] != NULL) {
                 chunk = data->chunks[chunk_index];
-                chunk->curve_sets = (NuAnimReadCurveSet **)NuAnimRebaseChar(chunk->curve_sets, delta);
+                chunk->curve_sets = (NuAnimReadCurveSet **)NUANIM_REBASE_POINTER(chunk->curve_sets, delta);
                 if (chunk->curve_sets != NULL) {
                     i32 set_index;
                     for (set_index = 0; set_index < chunk->curve_set_count; ++set_index) {
                         NuAnimReadCurveSet *set;
-                        chunk->curve_sets[set_index] = (NuAnimReadCurveSet *)NuAnimRebaseChar(chunk->curve_sets[set_index], delta);
+                        chunk->curve_sets[set_index] = (NuAnimReadCurveSet *)NUANIM_REBASE_POINTER(chunk->curve_sets[set_index], delta);
                         if (chunk->curve_sets[set_index] != NULL) {
                             set = chunk->curve_sets[set_index];
-                            set->constants = (f32 *)NuAnimRebaseChar(set->constants, delta);
-                            set->curves = (void **)NuAnimRebaseChar(set->curves, delta);
+                            set->constants = (f32 *)NUANIM_REBASE_POINTER(set->constants, delta);
+                            set->curves = (void **)NUANIM_REBASE_POINTER(set->curves, delta);
                             if (set->curves != NULL) {
                                 i32 curve_index;
                                 for (curve_index = 0; curve_index < set->curve_count; ++curve_index) {
                                     NUANIM_LEGACY_CURVE *curve;
-                                    set->curves[curve_index] = NuAnimRebaseChar(set->curves[curve_index], delta);
+                                    set->curves[curve_index] = NUANIM_REBASE_POINTER(set->curves[curve_index], delta);
                                     if (set->curves[curve_index] != NULL) {
                                         curve = (NUANIM_LEGACY_CURVE *)set->curves[curve_index];
-                                        curve->keys = (NUANIM_LEGACY_KEY *)NuAnimRebaseChar(curve->keys, delta);
+                                        curve->keys = (NUANIM_LEGACY_KEY *)NUANIM_REBASE_POINTER(curve->keys, delta);
                                     }
                                 }
                             }
@@ -23566,11 +23564,6 @@ extern "C" {
 extern "C" {
 
     /* Cubic Hermite coefficient; the value difference is spelled twice so VC8 keeps it in a register. */
-
-    /* Pointer-typed rebase; selects between the moved pointer and NULL. */
-    static void *NuAnimRebaseChar(void *pointer, i32 amount) {
-        return pointer != NULL ? (char *)pointer + amount : NULL;
-    }
 
     /* Retains original scratch slot255. This path requires the additional
      * initialized physical backing in the handoff. */
