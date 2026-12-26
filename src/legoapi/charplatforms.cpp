@@ -22,19 +22,6 @@
 SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
-GAMEOBJECT *CharPlatform_FindObjFromPlatID(CHARPLATFORMSYS_s *platforms, i32 id) {
-    i32 i;
-    if (platforms == NULL) {
-        return NULL;
-    }
-    for (i = 0; i < platforms->platform_count; ++i) {
-        if (platforms->platforms[i].object != NULL && platforms->platforms[i].platform_id == id) {
-            return platforms->platforms[i].object;
-        }
-    }
-    return NULL;
-}
-
 void CharPlatforms_Configure(WORLDINFO *world, char *config) {
     CHARPLATFORMSYS_s *system;
     NUFPAR *parser;
@@ -143,4 +130,17 @@ void CharPlatforms_Update(CHARPLATFORMSYS_s *system) {
         }
         NuSpecialSetVisibility(&system->platforms[i].special, visible);
     }
+}
+
+GAMEOBJECT *CharPlatform_FindObjFromPlatID(CHARPLATFORMSYS_s *platforms, i32 id) {
+    i32 i;
+    if (platforms == NULL) {
+        return NULL;
+    }
+    for (i = 0; i < platforms->platform_count; ++i) {
+        if (platforms->platforms[i].object != NULL && platforms->platforms[i].platform_id == id) {
+            return platforms->platforms[i].object;
+        }
+    }
+    return NULL;
 }

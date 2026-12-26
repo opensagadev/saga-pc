@@ -31,6 +31,8 @@ class EdClassObjectNameControl : public EdStringControl { // size 0x1c
 /* Property menu of the objects that share one editor class. */
 class PropertyMenu : public CSListLink<PropertyMenu> { // size 0x78
   public:
+    PropertyMenu();
+
     static void *operator new(size_t size) {
         return theMemoryManager.AllocPool(size, 1);
     }
@@ -45,9 +47,7 @@ class PropertyMenu : public CSListLink<PropertyMenu> { // size 0x78
     i32 object_count;       // 0x70
     i32 order;              // 0x74
 
-    ~PropertyMenu() {
-        Destroy();
-    }
+    ~PropertyMenu();
 
     void Destroy();
     i32 ContainsObject(ClassObject &object);
@@ -62,17 +62,7 @@ class PropertyMenuList : public CSList<PropertyMenu> {
     PropertyMenuList();
 
     /* Keeps the list ordered by PropertyMenu::order. */
-    void InsertSorted(PropertyMenu *menu) {
-        PropertyMenu *position = first;
-        while (position != NULL && menu->order >= position->order) {
-            position = position->Next();
-        }
-        if (position != NULL) {
-            InsertBefore(menu, position);
-        } else {
-            InsertAfter(menu, NULL);
-        }
-    }
+    void InsertSorted(PropertyMenu *menu);
 };
 
 struct PropertyMenuMetrics {

@@ -153,6 +153,10 @@ static f32 PCInputFabs(f32 f) {
 SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
+inline PC_DI_FACTORY *NuKeyboardOwner::GetFactory() {
+    return factory;
+}
+
 void PC_INPUT_RUNTIME::SetSuppressKey(u8 value) {
     suppress_key_1 = value;
 }
@@ -1908,6 +1912,44 @@ extern "C" u32 PcMouseButtonPressed(i32 button) {
     return 0;
 }
 
+void NuKeyboardOwner::Shutdown() {
+    if (nu_input_state == NULL) {
+        return;
+    }
+    PC_INPUT_DEVICE *devices = nu_input_state->devices;
+    if (device != NULL) {
+        device->Unacquire();
+        if (device != NULL) {
+            device->Release();
+            device = NULL;
+        }
+    }
+    for (u16 index = 10; index < 14; ++index) {
+        devices[index].device = NULL;
+    }
+    for (i32 index = 4; index < 14; ++index) {
+        if (devices[index].device != NULL) {
+            devices[index].device->Unacquire();
+            if (devices[index].device != NULL) {
+                devices[index].device->Release();
+                devices[index].device = NULL;
+            }
+        }
+        devices[index].kind = PC_INPUT_DEVICE_NONE;
+        devices[index].capabilities_valid = 0;
+    }
+    if (mouse != NULL) {
+        mouse->Unacquire();
+        mouse->Release();
+        mouse = NULL;
+    }
+    if (factory != NULL) {
+        factory->Release();
+        factory = NULL;
+    }
+    delete nu_input_state;
+}
+
 void NuKeyboardOwner::fun_006d5940() {
 }
 
@@ -3064,6 +3106,14 @@ i32 PC_INPUT_RUNTIME::SampleDevice(i32 port, PC_INPUT_RAW_SAMPLE *sample) {
     return 1;
 }
 
+inline i32 PC_INPUT_RUNTIME::PollKeyboard() {
+    if (!keyboard_polled) {
+        keyboard_polled = 1;
+        keyboard_state = nu_keyboard_owner.PollKeyboard();
+    }
+    return 1;
+}
+
 i32 PC_INPUT_RUNTIME::UpdateMouse() {
     if (!(nu_keyboard_device_flags & 1) && !mouse_polled) {
         i32 button_count = nu_keyboard_owner.mouse_axes && nu_keyboard_owner.mouse_buttons ? nu_keyboard_owner.mouse_buttons : 0;
@@ -3839,44 +3889,6 @@ void PC_INPUT_RUNTIME::AssignBinding(i32 action, i32 port, i32 kind, i32 value, 
     }
 }
 
-void NuKeyboardOwner::Shutdown() {
-    if (nu_input_state == NULL) {
-        return;
-    }
-    PC_INPUT_DEVICE *devices = nu_input_state->devices;
-    if (device != NULL) {
-        device->Unacquire();
-        if (device != NULL) {
-            device->Release();
-            device = NULL;
-        }
-    }
-    for (u16 index = 10; index < 14; ++index) {
-        devices[index].device = NULL;
-    }
-    for (i32 index = 4; index < 14; ++index) {
-        if (devices[index].device != NULL) {
-            devices[index].device->Unacquire();
-            if (devices[index].device != NULL) {
-                devices[index].device->Release();
-                devices[index].device = NULL;
-            }
-        }
-        devices[index].kind = PC_INPUT_DEVICE_NONE;
-        devices[index].capabilities_valid = 0;
-    }
-    if (mouse != NULL) {
-        mouse->Unacquire();
-        mouse->Release();
-        mouse = NULL;
-    }
-    if (factory != NULL) {
-        factory->Release();
-        factory = NULL;
-    }
-    delete nu_input_state;
-}
-
 extern "C" i32 PcInput_ScanForAnyInput(u32 excluded, u8 kinds, i32 *kind, i32 *value, i32 skip_active) {
     PC_INPUT_RUNTIME *runtime = nu_input_state;
     runtime->action_mask = (u32)-1;
@@ -4064,6 +4076,10 @@ void PcInput_EnableKeyboards(const i16 *keys, i32 count) {
     }
 }
 
+extern "C" void PcInputEndFrame(void) {
+    nu_input_state->EndFrame();
+}
+
 extern "C" u8 PcInput_SafeGetMapping(i32 port, i32 key, i32 auxiliary_index) {
     return nu_input_state->SelectConfiguration(port, key, auxiliary_index);
 }
@@ -4074,10 +4090,6 @@ extern "C" u8 PcInput_MappingIsGood(i32 port, i32 player_index) {
 
 extern "C" i32 PcInputBindingAvailable(i32 bank, i32 bank_count, i32 kind, i32 value) {
     return nu_input_state->BindingAvailable(bank, bank_count, kind, value);
-}
-
-extern "C" void PcInputEndFrame(void) {
-    nu_input_state->EndFrame();
 }
 
 extern "C" i32 PcInputResolveAuxiliaryConflicts(i32 bank, i32 bank_count) {

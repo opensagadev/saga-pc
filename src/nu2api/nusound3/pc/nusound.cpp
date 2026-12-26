@@ -150,6 +150,11 @@ extern "C" NUMTX *NuSound3GetListener(void) {
     return NuSound3Listener != NULL ? NuSound3Listener : &global_camera.mtx;
 }
 
+extern "C" void NuSound3DestroyStereoStreams(void) {
+    NuSound3StereoStreams[0]->~SoundQueue();
+    NuSound3StereoStreams[1]->~SoundQueue();
+}
+
 /* A voice's playback frequency: the pitch parameter is 4.12 fixed point, scaled from the sample rate to 48 kHz. */
 static i32 PCSoundVoiceFrequency(i32 parameter, i32 sample_frequency) {
     return abs(parameter) * sample_frequency / 4096 * 48 / (sample_frequency / 1000);
@@ -1283,11 +1288,6 @@ extern "C" i32 fun_00698b40(void) {
 
 extern "C" i32 fun_00698b50(void) {
     return 0;
-}
-
-extern "C" void NuSound3DestroyStereoStreams(void) {
-    NuSound3StereoStreams[0]->~SoundQueue();
-    NuSound3StereoStreams[1]->~SoundQueue();
 }
 
 void SoundVoiceManagerPC::Release(void) {

@@ -441,10 +441,6 @@ f32 NuVecDot(NUVEC *left, NUVEC *right) {
     return left->x * right->x + left->y * right->y + left->z * right->z;
 }
 
-f32 NuVecMag(NUVEC *v0) {
-    return NuFsqrt(NuVecMagSqr(v0));
-}
-
 f32 NuVecMagXZ(NUVEC *vector) {
     return NuFsqrt(vector->x * vector->x + vector->z * vector->z);
 }
@@ -524,18 +520,6 @@ void NuVecSurfaceNormal(NUVEC *out, NUVEC *p0, NUVEC *p1, NUVEC *p2) {
     NuVecNorm(out, out);
 }
 
-f32 NuVecDist(NUVEC *v0, NUVEC *v1, NUVEC *d) {
-    NUVEC dist;
-
-    if (d != NULL) {
-        NuVecSub(d, v0, v1);
-        return NuVecMag(d);
-    } else {
-        NuVecSub(&dist, v0, v1);
-        return NuVecMag(&dist);
-    }
-}
-
 f32 NuVecDistSqr(NUVEC *v0, NUVEC *v1, NUVEC *d) {
     NUVEC dist;
 
@@ -545,22 +529,6 @@ f32 NuVecDistSqr(NUVEC *v0, NUVEC *v1, NUVEC *d) {
     } else {
         NuVecSub(&dist, v0, v1);
         return NuVecMagSqr(&dist);
-    }
-}
-
-f32 NuVecXZDist(NUVEC *v0, NUVEC *v1, NUVEC *d) {
-    NUVEC dist;
-
-    if (d != NULL) {
-        d->x = v0->x - v1->x;
-        d->y = 0.0f;
-        d->z = v0->z - v1->z;
-        return NuVecMag(d);
-    } else {
-        dist.x = v0->x - v1->x;
-        dist.y = 0.0f;
-        dist.z = v0->z - v1->z;
-        return NuVecMag(&dist);
     }
 }
 
@@ -584,149 +552,6 @@ void NuVecLerp(NUVEC *out, NUVEC *left, NUVEC *right, f32 t) {
     out->x = ((left->x - right->x) * t) + right->x;
     out->y = ((left->y - right->y) * t) + right->y;
     out->z = ((left->z - right->z) * t) + right->z;
-}
-
-i32 NuLineLineIntersect(NUVEC *pnt0, NUVEC *v0, NUVEC *pnt1, NUVEC *v1, f32 *s, f32 *t) {
-    NUVEC cross;
-    f32 len;
-    f32 inv_len;
-    NUMTX m;
-
-    NuVecCross(&cross, v0, v1);
-    len = NuVecMag(&cross);
-
-    if (len == 0.0f) {
-        inv_len = 0.0f;
-    } else {
-        inv_len = 1.0f / len;
-    }
-
-    inv_len *= inv_len;
-
-    m.m00 = pnt1->x - pnt0->x;
-    m.m01 = pnt1->y - pnt0->y;
-    m.m02 = pnt1->z - pnt0->z;
-
-    m.m10 = v1->x;
-    m.m11 = v1->y;
-    m.m12 = v1->z;
-
-    m.m20 = cross.x;
-    m.m21 = cross.y;
-    m.m22 = cross.z;
-
-    *s = NuMtxDet3(&m) * inv_len;
-
-    m.m10 = v0->x;
-    m.m11 = v0->y;
-    m.m12 = v0->z;
-
-    *t = NuMtxDet3(&m) * inv_len;
-
-    if (inv_len != 0.0f) {
-        return 1;
-    }
-
-    return 0;
-}
-
-i32 BoundingBoxToLine(NUVEC *minimum, NUVEC *maximum, NUMTX *matrix, NUVEC *start, NUVEC *end, f32 expansion, NUVEC *intersection) {
-    NUVEC a;
-    NUVEC b;
-    NUVEC direction;
-    NUVEC hit;
-    NUVEC lo;
-    NUVEC hi;
-    i32 ca;
-    i32 cb;
-    lo.x = minimum->x - expansion;
-    lo.y = minimum->y - expansion;
-    lo.z = minimum->z - expansion;
-    hi.x = maximum->x + expansion;
-    hi.y = maximum->y + expansion;
-    hi.z = maximum->z + expansion;
-    NuVecInvMtxTransform(&a, start, matrix);
-    ca = NuPointRelToBoundingBox(&a, &hi, &lo);
-    if (!ca && !intersection) {
-        return 1;
-    }
-    NuVecInvMtxTransform(&b, end, matrix);
-    cb = NuPointRelToBoundingBox(&b, &hi, &lo);
-    if (!cb && !intersection) {
-        return 1;
-    }
-    if (!ca && !cb) {
-        if (intersection) {
-            intersection->z = intersection->y = intersection->x = 0.0f;
-        }
-        return 1;
-    }
-    if (ca & cb) {
-        return 0;
-    }
-    NuVecSub(&direction, &b, &a);
-    NuVecNorm(&direction, &direction);
-    if (ca & 1) {
-        NuClipXPlane(&hit, &a, &direction, &hi.x);
-        if (hit.y < hi.y && hit.y > lo.y && hit.z < hi.z && hit.z > lo.z) {
-            if (intersection) {
-                *intersection = hit;
-            }
-            return 1;
-        }
-    } else if (ca & 8) {
-        NuClipXPlane(&hit, &a, &direction, &lo.x);
-        if (hit.y < hi.y && hit.y > lo.y && hit.z < hi.z && hit.z > lo.z) {
-            if (intersection) {
-                *intersection = hit;
-            }
-            return 1;
-        }
-    }
-    if (ca & 2) {
-        NuClipYPlane(&hit, &a, &direction, &hi.y);
-        if (hit.x < hi.x && hit.x > lo.x && hit.z < hi.z && hit.z > lo.z) {
-            if (intersection) {
-                *intersection = hit;
-            }
-            return 1;
-        }
-    } else if (ca & 16) {
-        NuClipYPlane(&hit, &a, &direction, &lo.y);
-        if (hit.x < hi.x && hit.x > lo.x && hit.z < hi.z && hit.z > lo.z) {
-            if (intersection) {
-                *intersection = hit;
-            }
-            return 1;
-        }
-    }
-    if (ca & 4) {
-        NuClipZPlane(&hit, &a, &direction, &hi.z);
-        if (hit.x < hi.x && hit.x > lo.x && hit.y < hi.y && hit.y > lo.y) {
-            if (intersection) {
-                *intersection = hit;
-            }
-            return 1;
-        }
-    } else if (ca & 32) {
-        NuClipZPlane(&hit, &a, &direction, &lo.z);
-        if (hit.x < hi.x && hit.x > lo.x && hit.y < hi.y && hit.y > lo.y) {
-            if (intersection) {
-                *intersection = hit;
-            }
-            return 1;
-        }
-    }
-    return 0;
-}
-
-extern "C" i32 NuVecCompareTolerance(NUVEC *a, NUVEC *b, f32 tolerance) {
-    NUVEC diff;
-    NuVecSub(&diff, a, b);
-    if (NuVecMag(&diff) > tolerance) {
-        return 0;
-    }
-    return 1;
 }
 
 void NuVec4Add(NUVEC4 *out, NUVEC4 *left, NUVEC4 *right) {
@@ -1837,32 +1662,6 @@ void NuMtxRotateAng(NUANG angle, f32 x, f32 z, f32 *rx, f32 *rz) {
     *rz = x * sine + z * cosine;
 }
 
-void NuMtxVecToEulerXYZ(NUVEC *XVec, NUVEC *ZVec, NUANG *x, NUANG *y, NUANG *z) {
-    NUVEC XVec2;
-    NUVEC ZVec2;
-
-    *z = NuAtan2D(XVec->y, XVec->x);
-    NuMtxRotateAng(-*z, XVec->x, XVec->y, &XVec2.x, &XVec2.y);
-    XVec2.z = XVec->z;
-    NuMtxRotateAng(-*z, ZVec->x, ZVec->y, &ZVec2.x, &ZVec2.y);
-    ZVec2.z = ZVec->z;
-    *y = -NuAtan2D(XVec2.z, XVec2.x);
-    NuMtxRotateAng(*y, ZVec2.x, ZVec2.z, &ZVec2.x, &ZVec2.z);
-    *x = -NuAtan2D(ZVec2.y, ZVec2.z);
-}
-
-void NuMtxGetEulerXYZ(NUMTX *matrix, NUANG *x, NUANG *y, NUANG *z) {
-    NUVEC x_vector;
-    NUVEC z_vector;
-    x_vector.x = matrix->m00;
-    x_vector.y = matrix->m01;
-    x_vector.z = matrix->m02;
-    z_vector.x = matrix->m20;
-    z_vector.y = matrix->m21;
-    z_vector.z = matrix->m22;
-    NuMtxVecToEulerXYZ(&x_vector, &z_vector, x, y, z);
-}
-
 f32 NuMtxDet3(NUMTX *m) {
     return m->m00 * (m->m11 * m->m22 - m->m12 * m->m21) - m->m01 * (m->m10 * m->m22 - m->m12 * m->m20) +
            m->m02 * (m->m10 * m->m21 - m->m11 * m->m20);
@@ -2321,21 +2120,6 @@ void NuQuatFromEulerXYZ(NUQUAT *out, NUANG psi, NUANG theta, NUANG phi) {
 
     out->y = cos_phi_times_sin_theta * cos_psi_over_2 + sin_phi_times_cos_theta * sin_psi_over_2;
     out->z = sin_phi_times_cos_theta * cos_psi_over_2 - cos_phi_times_sin_theta * sin_psi_over_2;
-}
-
-extern "C" void NuEulerXYZFromQuat(NUANG *x, NUANG *y, NUANG *z, NUQUAT *input) {
-    NUQUAT q = *input;
-    f32 sin_y = -2.0f * (q.x * q.z - q.w * q.y);
-    if (sin_y < -1.0f) {
-        sin_y = -1.0f;
-    }
-    if (sin_y > 1.0f) {
-        sin_y = 1.0f;
-    }
-
-    *y = NuASin(sin_y);
-    *x = NuAtan2D(2.0f * (q.y * q.z + q.w * q.x), q.w * q.w - q.x * q.x - q.y * q.y + q.z * q.z);
-    *z = NuAtan2D(2.0f * (q.x * q.y + q.w * q.z), q.w * q.w + q.x * q.x - q.y * q.y - q.z * q.z);
 }
 
 void NuMtxToQuat(NUMTX *m, NUQUAT *out) {
@@ -2825,48 +2609,6 @@ f32 NuPlnLine3(NUPLANE *plane, NUVEC *pnt, NUVEC *v, NUVEC *out) {
     return dist;
 }
 
-i32 NuPtInPoly(NUVEC *pnt, NUVEC *t0, NUVEC *t1, NUVEC *t2, NUPLANE *plane) {
-    union {
-        f32 value;
-        u32 bits;
-    } magnitude;
-
-    f32 abs_a;
-    f32 abs_b;
-    f32 abs_c;
-    magnitude.value = plane->a;
-    magnitude.bits &= 0x7fffffff;
-    abs_a = magnitude.value;
-    magnitude.value = plane->b;
-    magnitude.bits &= 0x7fffffff;
-    abs_b = magnitude.value;
-    magnitude.value = plane->c;
-    magnitude.bits &= 0x7fffffff;
-    abs_c = magnitude.value;
-    if (abs_a > abs_b) {
-        if (abs_a > abs_c) {
-            if (plane->a <= 0.0f) {
-                return NuPtInPolyYZ(pnt, t0, t1, t2);
-            }
-            return NuPtInPolyZY(pnt, t0, t1, t2);
-        }
-        if (plane->c <= 0.0f) {
-            return NuPtInPolyXY(pnt, t0, t1, t2);
-        }
-        return NuPtInPolyYX(pnt, t0, t1, t2);
-    }
-    if (abs_b > abs_c) {
-        if (plane->b <= 0.0f) {
-            return NuPtInPolyZX(pnt, t0, t1, t2);
-        }
-        return NuPtInPolyXZ(pnt, t0, t1, t2);
-    }
-    if (plane->c <= 0.0f) {
-        return NuPtInPolyXY(pnt, t0, t1, t2);
-    }
-    return NuPtInPolyYX(pnt, t0, t1, t2);
-}
-
 i32 NuPtInPolyXY(NUVEC *pnt, NUVEC *t0, NUVEC *t1, NUVEC *t2) {
     if ((t1->x - t0->x) * (pnt->y - t1->y) - (pnt->x - t1->x) * (t1->y - t0->y) <= 0.0f &&
         (t2->x - t1->x) * (pnt->y - t2->y) - (pnt->x - t2->x) * (t2->y - t1->y) <= 0.0f &&
@@ -2987,88 +2729,6 @@ i32 NuPlnPlnIntersect(NUPLANE *first, NUPLANE *second, NUVEC *point, NUVEC *dire
         return 0;
     }
     return 0;
-}
-
-f32 NuLineToPointDistSqrEx(NUVEC *s, NUVEC *e, NUVEC *pnt, NUVEC *out) {
-    NUVEC s_to_e;
-    f32 len;
-    NUVEC pnt_to_s;
-    f32 dot;
-    NUVEC nearest;
-    f32 dist;
-    NUVEC dir;
-
-    NuVecSub(&s_to_e, e, s);
-    len = NuVecMag(&s_to_e);
-
-    NuVecScale(&s_to_e, &s_to_e, 1.0f / len);
-
-    NuVecSub(&pnt_to_s, pnt, s);
-    dot = NuVecDot(&s_to_e, &pnt_to_s);
-
-    if (dot <= 0.0f) {
-        nearest = *s;
-    } else if (dot >= len) {
-        nearest = *e;
-    } else {
-        NuVecScale(&nearest, &s_to_e, dot);
-        NuVecAdd(&nearest, &nearest, s);
-    }
-
-    dist = NuVecDistSqr(&nearest, pnt, &dir);
-
-    if (out != NULL) {
-        *out = nearest;
-    }
-
-    return dist;
-}
-
-extern "C" f32 NuLineToPointDistSqr(NUVEC *start, NUVEC *end, NUVEC *point) {
-    return NuLineToPointDistSqrEx(start, end, point, NULL);
-}
-
-f32 NuInfiniteLineToPointDistSqrEx(NUVEC *start, NUVEC *end, NUVEC *point, NUVEC *closest) {
-    f32 length;
-    f32 projection;
-    f32 distance;
-    NUVEC direction;
-    NUVEC relative;
-    NUVEC projected;
-    NUVEC delta;
-    NuVecSub(&direction, end, start);
-    length = NuVecMag(&direction);
-    NuVecScale(&direction, &direction, 1.0f / length);
-    NuVecSub(&relative, point, start);
-    projection = NuVecDot(&direction, &relative);
-    NuVecScale(&projected, &direction, projection);
-    NuVecAdd(&projected, &projected, start);
-    distance = NuVecDistSqr(&projected, point, &delta);
-    if (closest != NULL) {
-        *closest = projected;
-    }
-    return distance;
-}
-
-f32 NuInfiniteLineToPointDistSqr(NUVEC *start, NUVEC *end, NUVEC *point) {
-    return NuInfiniteLineToPointDistSqrEx(start, end, point, NULL);
-}
-
-extern "C" f32 NuLineToLineDist(NUVEC *a, NUVEC *b, NUVEC *c, NUVEC *d) {
-    f32 distance;
-    NUVEC offset;
-    NUVEC first;
-    NUVEC second;
-    NUVEC between;
-    NUVEC normal;
-    NuVecSub(&offset, c, a);
-    NuVecSub(&first, b, a);
-    NuVecSub(&second, d, c);
-    NuVecSub(&between, b, c);
-    NuVecCross(&normal, &first, &second);
-    distance = NuVecDot(&offset, &normal);
-    distance /= NuVecMag(&normal);
-    return distance;
 }
 
 i32 NuPointRelToBoundingBox(NUVEC *point, NUVEC *maximum, NUVEC *minimum) {
@@ -4175,26 +3835,6 @@ extern "C" i32 nugraphFileLoadTable(char *filename, VARIPTR *buffer, VARIPTR *bu
     return 0;
 }
 
-extern "C" i32 nugraphFileSaveGraphOnly(nugraph_s *graph, char *filename) {
-    i32 result = 0;
-    NUFILE file = NuFileOpen(filename, 1);
-    if (file != 0) {
-        result = nugraphFileSaveGraphOnlyToFile(graph, file);
-        NuFileClose(file);
-    }
-    return result;
-}
-
-extern "C" i32 nugraphFileLoadGraphOnly(nugraph_s *graph, char *filename) {
-    i32 result = 0;
-    NUFILE file = NuFileOpen(filename, 0);
-    if (file != 0) {
-        result = nugraphFileLoadGraphOnlyToFile(graph, file);
-        NuFileClose(file);
-    }
-    return result;
-}
-
 void NuTrigInit(void) {
     const f32 interval = (f32)(2.0 * 3.141592653589793 / 32768);
     i32 i;
@@ -4293,10 +3933,6 @@ f32 NuAtanf(i32 dx, i32 dy) {
         return (f32)(3.1415927410125732 - NuAngAtanQuadrantRadI((u32)dx, 0U - (u32)dy));
     }
     return NuAngAtanQuadrantRadI((u32)dx, (u32)dy);
-}
-
-f32 NuAtan2(f32 x, f32 y) {
-    return (f32)(NuAtan2D(x, y) * 9.58738019107841e-05);
 }
 
 static u16 NuAngAtanQuadrant(f32 dx, f32 dy) {
@@ -4476,79 +4112,6 @@ f32 NuPow(f32 base, f32 exponent) {
     return result;
 }
 
-f32 NuPowFast(f32 base, f32 exponent) {
-    f32 result;
-    if (base == 0.0) {
-        return 0.0;
-    }
-    result = NuExp10(RenderPostLog(base) * exponent);
-    return result;
-}
-
-void NuMtxGetPerspectiveD3D(NUMTX *mtx, f32 *fovy, f32 *aspect, f32 *zNear, f32 *zFar) {
-    f32 Q = mtx->m22;
-    *zNear = -mtx->m32 / Q;
-    *zFar = (*zNear * Q) / (Q - 1.0f);
-    *aspect = mtx->m11 / mtx->m00;
-    *fovy = NuAtan2(1.0f / mtx->m11, 1.0f) * 360.0f / (f32)3.141592653589793;
-}
-
-extern "C" void NuMtxGetPerspectivePS3(NUMTX *mtx, f32 *fovy, f32 *aspect, f32 *zNear, f32 *zFar) {
-    f32 Q = mtx->m22;
-    f32 B = mtx->m32;
-
-    *zNear = -B / (Q + 1.0f);
-    *zFar = (*zNear * B) / (*zNear * 2.0f + B);
-    *aspect = mtx->m11 / mtx->m00;
-    *fovy = NuAtan2(1.0f / mtx->m11, 1.0f) * 360.0f / (f32)3.141592653589793;
-}
-
-extern "C" void NuMtxGetPerspectiveOGL(NUMTX *mtx, f32 *fovy, f32 *aspect, f32 *zNear, f32 *zFar) {
-    f32 depth = mtx->m22;
-    *zNear = 2.0f * depth / mtx->m32 - 1.0f;
-    *zFar = (*zNear * depth) / (depth - 1.0f);
-    *aspect = mtx->m11 / mtx->m00;
-    *fovy = NuAtan2(1.0f / mtx->m11, 1.0f) * 360.0f / (f32)3.141592653589793;
-}
-
-extern "C" void NuMtxGetPerspectiveBlend(NUMTX *mtx, f32 *fovy, f32 *aspect, f32 *zNear, f32 *zFar) {
-    f32 Q = (mtx->m22 + 1.0f) * 0.5f;
-    *zNear = -(mtx->m32 * 0.5f) / Q;
-    *zFar = (*zNear * Q) / (Q - 1.0f);
-    *aspect = mtx->m11 / mtx->m00;
-    *fovy = NuAtan2(1.0f / mtx->m11, 1.0f) * 360.0f / (f32)3.141592653589793;
-}
-
-extern "C" i32 NuPlnLine2(NUPLANE *plane, NUVEC *a, NUVEC *b, NUVEC *c, NUVEC *start, NUVEC *end, NUVEC *out, f32 *distance,
-                          f32 *fraction) {
-    if (NuPlnLine(plane, start, end, out)) {
-        if (NuPtInPoly(out, a, b, c, plane)) {
-            if (distance != NULL || fraction != NULL) {
-                f32 hit_distance;
-                f32 line_length;
-                NUVEC delta;
-                NUVEC line;
-                NuVecSub(&delta, out, start);
-                hit_distance = NuVecMag(&delta);
-                if (distance != NULL) {
-                    *distance = hit_distance;
-                }
-                if (fraction != NULL) {
-                    NuVecSub(&line, end, start);
-                    line_length = NuVecMag(&line);
-                    *fraction = hit_distance / line_length;
-                }
-            }
-            return 1;
-        }
-    }
-    return 0;
-}
-
-extern "C" f32 NuFsqrtf(f32 value) {
-    return static_cast<f32>(sqrt(static_cast<f64>(value)));
-}
-
 f32 RenderPostLog(f32 value) {
     f32 exponent;
     f32 counter;
@@ -4660,4 +4223,441 @@ extern "C" i32 NuMiscNextPow2Exp(i32 value) {
         ++shift;
     }
     return shift;
+}
+
+f32 NuVecMag(NUVEC *v0) {
+    return NuFsqrt(NuVecMagSqr(v0));
+}
+
+f32 NuVecDist(NUVEC *v0, NUVEC *v1, NUVEC *d) {
+    NUVEC dist;
+
+    if (d != NULL) {
+        NuVecSub(d, v0, v1);
+        return NuVecMag(d);
+    } else {
+        NuVecSub(&dist, v0, v1);
+        return NuVecMag(&dist);
+    }
+}
+
+f32 NuVecXZDist(NUVEC *v0, NUVEC *v1, NUVEC *d) {
+    NUVEC dist;
+
+    if (d != NULL) {
+        d->x = v0->x - v1->x;
+        d->y = 0.0f;
+        d->z = v0->z - v1->z;
+        return NuVecMag(d);
+    } else {
+        dist.x = v0->x - v1->x;
+        dist.y = 0.0f;
+        dist.z = v0->z - v1->z;
+        return NuVecMag(&dist);
+    }
+}
+
+i32 NuLineLineIntersect(NUVEC *pnt0, NUVEC *v0, NUVEC *pnt1, NUVEC *v1, f32 *s, f32 *t) {
+    NUVEC cross;
+    f32 len;
+    f32 inv_len;
+    NUMTX m;
+
+    NuVecCross(&cross, v0, v1);
+    len = NuVecMag(&cross);
+
+    if (len == 0.0f) {
+        inv_len = 0.0f;
+    } else {
+        inv_len = 1.0f / len;
+    }
+
+    inv_len *= inv_len;
+
+    m.m00 = pnt1->x - pnt0->x;
+    m.m01 = pnt1->y - pnt0->y;
+    m.m02 = pnt1->z - pnt0->z;
+
+    m.m10 = v1->x;
+    m.m11 = v1->y;
+    m.m12 = v1->z;
+
+    m.m20 = cross.x;
+    m.m21 = cross.y;
+    m.m22 = cross.z;
+
+    *s = NuMtxDet3(&m) * inv_len;
+
+    m.m10 = v0->x;
+    m.m11 = v0->y;
+    m.m12 = v0->z;
+
+    *t = NuMtxDet3(&m) * inv_len;
+
+    if (inv_len != 0.0f) {
+        return 1;
+    }
+
+    return 0;
+}
+
+i32 BoundingBoxToLine(NUVEC *minimum, NUVEC *maximum, NUMTX *matrix, NUVEC *start, NUVEC *end, f32 expansion, NUVEC *intersection) {
+    NUVEC a;
+    NUVEC b;
+    NUVEC direction;
+    NUVEC hit;
+    NUVEC lo;
+    NUVEC hi;
+    i32 ca;
+    i32 cb;
+    lo.x = minimum->x - expansion;
+    lo.y = minimum->y - expansion;
+    lo.z = minimum->z - expansion;
+    hi.x = maximum->x + expansion;
+    hi.y = maximum->y + expansion;
+    hi.z = maximum->z + expansion;
+    NuVecInvMtxTransform(&a, start, matrix);
+    ca = NuPointRelToBoundingBox(&a, &hi, &lo);
+    if (!ca && !intersection) {
+        return 1;
+    }
+    NuVecInvMtxTransform(&b, end, matrix);
+    cb = NuPointRelToBoundingBox(&b, &hi, &lo);
+    if (!cb && !intersection) {
+        return 1;
+    }
+    if (!ca && !cb) {
+        if (intersection) {
+            intersection->z = intersection->y = intersection->x = 0.0f;
+        }
+        return 1;
+    }
+    if (ca & cb) {
+        return 0;
+    }
+    NuVecSub(&direction, &b, &a);
+    NuVecNorm(&direction, &direction);
+    if (ca & 1) {
+        NuClipXPlane(&hit, &a, &direction, &hi.x);
+        if (hit.y < hi.y && hit.y > lo.y && hit.z < hi.z && hit.z > lo.z) {
+            if (intersection) {
+                *intersection = hit;
+            }
+            return 1;
+        }
+    } else if (ca & 8) {
+        NuClipXPlane(&hit, &a, &direction, &lo.x);
+        if (hit.y < hi.y && hit.y > lo.y && hit.z < hi.z && hit.z > lo.z) {
+            if (intersection) {
+                *intersection = hit;
+            }
+            return 1;
+        }
+    }
+    if (ca & 2) {
+        NuClipYPlane(&hit, &a, &direction, &hi.y);
+        if (hit.x < hi.x && hit.x > lo.x && hit.z < hi.z && hit.z > lo.z) {
+            if (intersection) {
+                *intersection = hit;
+            }
+            return 1;
+        }
+    } else if (ca & 16) {
+        NuClipYPlane(&hit, &a, &direction, &lo.y);
+        if (hit.x < hi.x && hit.x > lo.x && hit.z < hi.z && hit.z > lo.z) {
+            if (intersection) {
+                *intersection = hit;
+            }
+            return 1;
+        }
+    }
+    if (ca & 4) {
+        NuClipZPlane(&hit, &a, &direction, &hi.z);
+        if (hit.x < hi.x && hit.x > lo.x && hit.y < hi.y && hit.y > lo.y) {
+            if (intersection) {
+                *intersection = hit;
+            }
+            return 1;
+        }
+    } else if (ca & 32) {
+        NuClipZPlane(&hit, &a, &direction, &lo.z);
+        if (hit.x < hi.x && hit.x > lo.x && hit.y < hi.y && hit.y > lo.y) {
+            if (intersection) {
+                *intersection = hit;
+            }
+            return 1;
+        }
+    }
+    return 0;
+}
+
+extern "C" i32 NuVecCompareTolerance(NUVEC *a, NUVEC *b, f32 tolerance) {
+    NUVEC diff;
+    NuVecSub(&diff, a, b);
+    if (NuVecMag(&diff) > tolerance) {
+        return 0;
+    }
+    return 1;
+}
+
+void NuMtxVecToEulerXYZ(NUVEC *XVec, NUVEC *ZVec, NUANG *x, NUANG *y, NUANG *z) {
+    NUVEC XVec2;
+    NUVEC ZVec2;
+
+    *z = NuAtan2D(XVec->y, XVec->x);
+    NuMtxRotateAng(-*z, XVec->x, XVec->y, &XVec2.x, &XVec2.y);
+    XVec2.z = XVec->z;
+    NuMtxRotateAng(-*z, ZVec->x, ZVec->y, &ZVec2.x, &ZVec2.y);
+    ZVec2.z = ZVec->z;
+    *y = -NuAtan2D(XVec2.z, XVec2.x);
+    NuMtxRotateAng(*y, ZVec2.x, ZVec2.z, &ZVec2.x, &ZVec2.z);
+    *x = -NuAtan2D(ZVec2.y, ZVec2.z);
+}
+
+void NuMtxGetEulerXYZ(NUMTX *matrix, NUANG *x, NUANG *y, NUANG *z) {
+    NUVEC x_vector;
+    NUVEC z_vector;
+    x_vector.x = matrix->m00;
+    x_vector.y = matrix->m01;
+    x_vector.z = matrix->m02;
+    z_vector.x = matrix->m20;
+    z_vector.y = matrix->m21;
+    z_vector.z = matrix->m22;
+    NuMtxVecToEulerXYZ(&x_vector, &z_vector, x, y, z);
+}
+
+extern "C" void NuEulerXYZFromQuat(NUANG *x, NUANG *y, NUANG *z, NUQUAT *input) {
+    NUQUAT q = *input;
+    f32 sin_y = -2.0f * (q.x * q.z - q.w * q.y);
+    if (sin_y < -1.0f) {
+        sin_y = -1.0f;
+    }
+    if (sin_y > 1.0f) {
+        sin_y = 1.0f;
+    }
+
+    *y = NuASin(sin_y);
+    *x = NuAtan2D(2.0f * (q.y * q.z + q.w * q.x), q.w * q.w - q.x * q.x - q.y * q.y + q.z * q.z);
+    *z = NuAtan2D(2.0f * (q.x * q.y + q.w * q.z), q.w * q.w + q.x * q.x - q.y * q.y - q.z * q.z);
+}
+
+i32 NuPtInPoly(NUVEC *pnt, NUVEC *t0, NUVEC *t1, NUVEC *t2, NUPLANE *plane) {
+    union {
+        f32 value;
+        u32 bits;
+    } magnitude;
+
+    f32 abs_a;
+    f32 abs_b;
+    f32 abs_c;
+    magnitude.value = plane->a;
+    magnitude.bits &= 0x7fffffff;
+    abs_a = magnitude.value;
+    magnitude.value = plane->b;
+    magnitude.bits &= 0x7fffffff;
+    abs_b = magnitude.value;
+    magnitude.value = plane->c;
+    magnitude.bits &= 0x7fffffff;
+    abs_c = magnitude.value;
+    if (abs_a > abs_b) {
+        if (abs_a > abs_c) {
+            if (plane->a <= 0.0f) {
+                return NuPtInPolyYZ(pnt, t0, t1, t2);
+            }
+            return NuPtInPolyZY(pnt, t0, t1, t2);
+        }
+        if (plane->c <= 0.0f) {
+            return NuPtInPolyXY(pnt, t0, t1, t2);
+        }
+        return NuPtInPolyYX(pnt, t0, t1, t2);
+    }
+    if (abs_b > abs_c) {
+        if (plane->b <= 0.0f) {
+            return NuPtInPolyZX(pnt, t0, t1, t2);
+        }
+        return NuPtInPolyXZ(pnt, t0, t1, t2);
+    }
+    if (plane->c <= 0.0f) {
+        return NuPtInPolyXY(pnt, t0, t1, t2);
+    }
+    return NuPtInPolyYX(pnt, t0, t1, t2);
+}
+
+f32 NuLineToPointDistSqrEx(NUVEC *s, NUVEC *e, NUVEC *pnt, NUVEC *out) {
+    NUVEC s_to_e;
+    f32 len;
+    NUVEC pnt_to_s;
+    f32 dot;
+    NUVEC nearest;
+    f32 dist;
+    NUVEC dir;
+
+    NuVecSub(&s_to_e, e, s);
+    len = NuVecMag(&s_to_e);
+
+    NuVecScale(&s_to_e, &s_to_e, 1.0f / len);
+
+    NuVecSub(&pnt_to_s, pnt, s);
+    dot = NuVecDot(&s_to_e, &pnt_to_s);
+
+    if (dot <= 0.0f) {
+        nearest = *s;
+    } else if (dot >= len) {
+        nearest = *e;
+    } else {
+        NuVecScale(&nearest, &s_to_e, dot);
+        NuVecAdd(&nearest, &nearest, s);
+    }
+
+    dist = NuVecDistSqr(&nearest, pnt, &dir);
+
+    if (out != NULL) {
+        *out = nearest;
+    }
+
+    return dist;
+}
+
+extern "C" f32 NuLineToPointDistSqr(NUVEC *start, NUVEC *end, NUVEC *point) {
+    return NuLineToPointDistSqrEx(start, end, point, NULL);
+}
+
+f32 NuInfiniteLineToPointDistSqrEx(NUVEC *start, NUVEC *end, NUVEC *point, NUVEC *closest) {
+    f32 length;
+    f32 projection;
+    f32 distance;
+    NUVEC direction;
+    NUVEC relative;
+    NUVEC projected;
+    NUVEC delta;
+    NuVecSub(&direction, end, start);
+    length = NuVecMag(&direction);
+    NuVecScale(&direction, &direction, 1.0f / length);
+    NuVecSub(&relative, point, start);
+    projection = NuVecDot(&direction, &relative);
+    NuVecScale(&projected, &direction, projection);
+    NuVecAdd(&projected, &projected, start);
+    distance = NuVecDistSqr(&projected, point, &delta);
+    if (closest != NULL) {
+        *closest = projected;
+    }
+    return distance;
+}
+
+f32 NuInfiniteLineToPointDistSqr(NUVEC *start, NUVEC *end, NUVEC *point) {
+    return NuInfiniteLineToPointDistSqrEx(start, end, point, NULL);
+}
+
+extern "C" f32 NuLineToLineDist(NUVEC *a, NUVEC *b, NUVEC *c, NUVEC *d) {
+    f32 distance;
+    NUVEC offset;
+    NUVEC first;
+    NUVEC second;
+    NUVEC between;
+    NUVEC normal;
+    NuVecSub(&offset, c, a);
+    NuVecSub(&first, b, a);
+    NuVecSub(&second, d, c);
+    NuVecSub(&between, b, c);
+    NuVecCross(&normal, &first, &second);
+    distance = NuVecDot(&offset, &normal);
+    distance /= NuVecMag(&normal);
+    return distance;
+}
+
+extern "C" i32 nugraphFileSaveGraphOnly(nugraph_s *graph, char *filename) {
+    i32 result = 0;
+    NUFILE file = NuFileOpen(filename, 1);
+    if (file != 0) {
+        result = nugraphFileSaveGraphOnlyToFile(graph, file);
+        NuFileClose(file);
+    }
+    return result;
+}
+
+extern "C" i32 nugraphFileLoadGraphOnly(nugraph_s *graph, char *filename) {
+    i32 result = 0;
+    NUFILE file = NuFileOpen(filename, 0);
+    if (file != 0) {
+        result = nugraphFileLoadGraphOnlyToFile(graph, file);
+        NuFileClose(file);
+    }
+    return result;
+}
+
+f32 NuAtan2(f32 x, f32 y) {
+    return (f32)(NuAtan2D(x, y) * 9.58738019107841e-05);
+}
+
+f32 NuPowFast(f32 base, f32 exponent) {
+    f32 result;
+    if (base == 0.0) {
+        return 0.0;
+    }
+    result = NuExp10(RenderPostLog(base) * exponent);
+    return result;
+}
+
+void NuMtxGetPerspectiveD3D(NUMTX *mtx, f32 *fovy, f32 *aspect, f32 *zNear, f32 *zFar) {
+    f32 Q = mtx->m22;
+    *zNear = -mtx->m32 / Q;
+    *zFar = (*zNear * Q) / (Q - 1.0f);
+    *aspect = mtx->m11 / mtx->m00;
+    *fovy = NuAtan2(1.0f / mtx->m11, 1.0f) * 360.0f / (f32)3.141592653589793;
+}
+
+extern "C" void NuMtxGetPerspectivePS3(NUMTX *mtx, f32 *fovy, f32 *aspect, f32 *zNear, f32 *zFar) {
+    f32 Q = mtx->m22;
+    f32 B = mtx->m32;
+
+    *zNear = -B / (Q + 1.0f);
+    *zFar = (*zNear * B) / (*zNear * 2.0f + B);
+    *aspect = mtx->m11 / mtx->m00;
+    *fovy = NuAtan2(1.0f / mtx->m11, 1.0f) * 360.0f / (f32)3.141592653589793;
+}
+
+extern "C" void NuMtxGetPerspectiveOGL(NUMTX *mtx, f32 *fovy, f32 *aspect, f32 *zNear, f32 *zFar) {
+    f32 depth = mtx->m22;
+    *zNear = 2.0f * depth / mtx->m32 - 1.0f;
+    *zFar = (*zNear * depth) / (depth - 1.0f);
+    *aspect = mtx->m11 / mtx->m00;
+    *fovy = NuAtan2(1.0f / mtx->m11, 1.0f) * 360.0f / (f32)3.141592653589793;
+}
+
+extern "C" void NuMtxGetPerspectiveBlend(NUMTX *mtx, f32 *fovy, f32 *aspect, f32 *zNear, f32 *zFar) {
+    f32 Q = (mtx->m22 + 1.0f) * 0.5f;
+    *zNear = -(mtx->m32 * 0.5f) / Q;
+    *zFar = (*zNear * Q) / (Q - 1.0f);
+    *aspect = mtx->m11 / mtx->m00;
+    *fovy = NuAtan2(1.0f / mtx->m11, 1.0f) * 360.0f / (f32)3.141592653589793;
+}
+
+extern "C" i32 NuPlnLine2(NUPLANE *plane, NUVEC *a, NUVEC *b, NUVEC *c, NUVEC *start, NUVEC *end, NUVEC *out, f32 *distance,
+                          f32 *fraction) {
+    if (NuPlnLine(plane, start, end, out)) {
+        if (NuPtInPoly(out, a, b, c, plane)) {
+            if (distance != NULL || fraction != NULL) {
+                f32 hit_distance;
+                f32 line_length;
+                NUVEC delta;
+                NUVEC line;
+                NuVecSub(&delta, out, start);
+                hit_distance = NuVecMag(&delta);
+                if (distance != NULL) {
+                    *distance = hit_distance;
+                }
+                if (fraction != NULL) {
+                    NuVecSub(&line, end, start);
+                    line_length = NuVecMag(&line);
+                    *fraction = hit_distance / line_length;
+                }
+            }
+            return 1;
+        }
+    }
+    return 0;
+}
+
+extern "C" f32 NuFsqrtf(f32 value) {
+    return static_cast<f32>(sqrt(static_cast<f64>(value)));
 }

@@ -89,6 +89,57 @@ static f32 ***distance_tables = NULL;
 NUVEC edpath_addoffset = {0};
 void (*AiEditorMovePlayersCallback)(NUVEC *) = NULL;
 
+void AIFormationFollow(AIPACKET *packet) {
+    NUVEC offset;
+    u8 column;
+    i32 half;
+    i32 mode;
+    NUVEC destination;
+    AIGROUP *group;
+    AIROW *row;
+    group = packet->group;
+    if (packet->group_row < group->row_count) {
+        row = &group->rows[packet->group_row];
+        column = packet->group_column;
+        half = (column + 1) / 2;
+        if ((packet->priority_flags & 1) != 0) {
+            if ((group->count_across & 1) != 0) {
+                offset.x = 0.0f;
+            } else {
+                offset.x = -(group->x_spacing * 0.5);
+            }
+        } else {
+            offset.x = group->x_spacing * half;
+            if ((column & 1) != 0) {
+                offset.x = -offset.x;
+            }
+        }
+        if ((group->flags & AIGROUP_REVERSED)) {
+            offset.x = -offset.x;
+        }
+        offset.y = 0.0f;
+        offset.z = 0.0f;
+        NuVecRotateY(&offset, &offset, row->rotation);
+        NuVecAdd(&destination, &offset, &row->position);
+        packet->flags |= AIPACKET_FOLLOWING_FORMATION;
+        mode = 5;
+        if (packet->group != NULL && (packet->group->flags & AIGROUP_FORMATION)) {
+            mode = 1;
+        }
+        packet->fallback_destination = destination;
+        packet->fallback_path_info = row->path_info;
+        packet->fallback_stopping_distance = 0.0f;
+        packet->flags = (packet->flags & ~AIPACKET_MOVE_MODE) | (mode & AIPACKET_MOVE_MODE);
+        packet->movement_parameter = 0.0f;
+        packet->script_action_position.x = 0.0f;
+        packet->script_action_position.y = 0.0f;
+        packet->script_action_position.z = 100.0f;
+        NuVecRotateY(&packet->script_action_position, &packet->script_action_position, row->rotation);
+        NuVecAdd(&packet->script_action_position, &packet->script_action_position, &row->position);
+        packet->movement_look_target = &packet->script_action_position;
+    }
+}
+
 /* Script diagnostics, compiled empty in the shipped build. They take a format and its arguments; callers pass
  * anything from nothing to two values. Defined variadic after their last argument-less caller, so
  * the calls stay out of line while callers still know they preserve every register. The first is plainly
@@ -13027,57 +13078,6 @@ void AIMoveInstruction(AIPACKET *packet, NUVEC *destination, f32 stopping_distan
     packet->fallback_stopping_distance = stopping_distance;
     packet->flags = (packet->flags & ~AIPACKET_MOVE_MODE) | (mode & AIPACKET_MOVE_MODE);
     packet->movement_parameter = movement_parameter;
-}
-
-void AIFormationFollow(AIPACKET *packet) {
-    NUVEC offset;
-    u8 column;
-    i32 half;
-    i32 mode;
-    NUVEC destination;
-    AIGROUP *group;
-    AIROW *row;
-    group = packet->group;
-    if (packet->group_row < group->row_count) {
-        row = &group->rows[packet->group_row];
-        column = packet->group_column;
-        half = (column + 1) / 2;
-        if ((packet->priority_flags & 1) != 0) {
-            if ((group->count_across & 1) != 0) {
-                offset.x = 0.0f;
-            } else {
-                offset.x = -(group->x_spacing * 0.5);
-            }
-        } else {
-            offset.x = group->x_spacing * half;
-            if ((column & 1) != 0) {
-                offset.x = -offset.x;
-            }
-        }
-        if ((group->flags & AIGROUP_REVERSED)) {
-            offset.x = -offset.x;
-        }
-        offset.y = 0.0f;
-        offset.z = 0.0f;
-        NuVecRotateY(&offset, &offset, row->rotation);
-        NuVecAdd(&destination, &offset, &row->position);
-        packet->flags |= AIPACKET_FOLLOWING_FORMATION;
-        mode = 5;
-        if (packet->group != NULL && (packet->group->flags & AIGROUP_FORMATION)) {
-            mode = 1;
-        }
-        packet->fallback_destination = destination;
-        packet->fallback_path_info = row->path_info;
-        packet->fallback_stopping_distance = 0.0f;
-        packet->flags = (packet->flags & ~AIPACKET_MOVE_MODE) | (mode & AIPACKET_MOVE_MODE);
-        packet->movement_parameter = 0.0f;
-        packet->script_action_position.x = 0.0f;
-        packet->script_action_position.y = 0.0f;
-        packet->script_action_position.z = 100.0f;
-        NuVecRotateY(&packet->script_action_position, &packet->script_action_position, row->rotation);
-        NuVecAdd(&packet->script_action_position, &packet->script_action_position, &row->position);
-        packet->movement_look_target = &packet->script_action_position;
-    }
 }
 
 void AIRetreatFromDestination2(AISYS *system, AIPACKET *packet, APIOBJECT *object, i32 checks) {

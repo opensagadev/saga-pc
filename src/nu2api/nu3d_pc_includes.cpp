@@ -13,7 +13,6 @@
 #include "batman.h"
 #include "decomp.h"
 #include "editor/edcommon.h"
-#include "gameapi/edtools/edrender.h"
 #include "gameapi/edtools/edui.h"
 #include "legoapi/characters/motion/move.h"
 #include "legoapi/cutscenes/gcutscn.h"
@@ -118,6 +117,16 @@
 SAGA_DEFINE_VUVEC_SET()
 
 extern "C" {
+    inline D3DXVECTOR3::D3DXVECTOR3() {
+    }
+
+    inline D3DXMATRIX::D3DXMATRIX() {
+    }
+
+    inline void NUTEXCHECKSUM::Clear() {
+        memset(bytes, 0, sizeof(bytes));
+    }
+
     // @@PREAMBLE
     /* The unit's two error reports. Their prints are compiled out of the shipped build. The first is called with
      * arguments in one place, which keeps every call of the empty function. */
@@ -206,8 +215,7 @@ extern "C" {
 
         f32 w; // 0xc
 
-        PC_GEOMETRY_BASIS_VECTOR() {
-        }
+        PC_GEOMETRY_BASIS_VECTOR();
 
         PC_GEOMETRY_BASIS_VECTOR(const NUVEC4 &vector);
     } PC_GEOMETRY_BASIS_VECTOR;
@@ -778,18 +786,11 @@ extern "C" f32 NuSpeedBlurVertexScale;
 
 struct POST_VERTEX_SHADER_CACHE_ENTRY { // size 0x8
 
-    POST_VERTEX_SHADER_CACHE_ENTRY(const DWORD *new_tokens, IDirect3DVertexShader9 *new_shader) : shader(new_shader), tokens(new_tokens) {
-    }
+    POST_VERTEX_SHADER_CACHE_ENTRY(const DWORD *new_tokens, IDirect3DVertexShader9 *new_shader);
 
-    bool operator==(const POST_VERTEX_SHADER_CACHE_ENTRY &other) const {
-        return tokens == other.tokens;
-    }
+    bool operator==(const POST_VERTEX_SHADER_CACHE_ENTRY &other) const;
 
-    POST_VERTEX_SHADER_CACHE_ENTRY &operator=(const POST_VERTEX_SHADER_CACHE_ENTRY &other) {
-        shader = other.shader;
-        tokens = other.tokens;
-        return *this;
-    }
+    POST_VERTEX_SHADER_CACHE_ENTRY &operator=(const POST_VERTEX_SHADER_CACHE_ENTRY &other);
 
     IDirect3DVertexShader9 *shader; // 0x0
     const DWORD *tokens;            // 0x4
@@ -797,18 +798,11 @@ struct POST_VERTEX_SHADER_CACHE_ENTRY { // size 0x8
 
 struct POST_PIXEL_SHADER_CACHE_ENTRY { // size 0x8
 
-    POST_PIXEL_SHADER_CACHE_ENTRY(const DWORD *new_tokens, IDirect3DPixelShader9 *new_shader) : shader(new_shader), tokens(new_tokens) {
-    }
+    POST_PIXEL_SHADER_CACHE_ENTRY(const DWORD *new_tokens, IDirect3DPixelShader9 *new_shader);
 
-    bool operator==(const POST_PIXEL_SHADER_CACHE_ENTRY &other) const {
-        return tokens == other.tokens;
-    }
+    bool operator==(const POST_PIXEL_SHADER_CACHE_ENTRY &other) const;
 
-    POST_PIXEL_SHADER_CACHE_ENTRY &operator=(const POST_PIXEL_SHADER_CACHE_ENTRY &other) {
-        shader = other.shader;
-        tokens = other.tokens;
-        return *this;
-    }
+    POST_PIXEL_SHADER_CACHE_ENTRY &operator=(const POST_PIXEL_SHADER_CACHE_ENTRY &other);
 
     IDirect3DPixelShader9 *shader; // 0x0
     const DWORD *tokens;           // 0x4
@@ -823,22 +817,6 @@ struct POST_SHADER_PROGRAM_POOL {     // size 0x40c
     i32 IsProgramOccupied(i32 index);
     void SetProgramOccupied(i32 index, bool set);
 };
-
-extern "C" {
-    /* Nonzero when any texel of the 32-bit column at (x, y) has a nonzero alpha. */
-    // forceinline: the original inlines this into NuQFntColumnOpaque32, which VC8's own heuristics do not.
-    /* Claims a free render-texture slot; inlined into each creator. */
-    static GRAPHICS_RENDER_TEXTURE *PCGraphicsAllocRenderTexture(void) {
-        for (i32 i = 0; i != 32; ++i) {
-            if (PCGraphicsRenderTextureActive[i] == 0) {
-                PCGraphicsRenderTextureActive[i] = 1;
-                return &PCGraphicsRenderTextures[i];
-            }
-        }
-        PCGraphicsError();
-        return NULL;
-    }
-}
 
 extern "C" {
 
@@ -869,18 +847,6 @@ static void fun_005f7520(VuVec &product, const VuVec &a, f32 scale) {
     product.x = a.x * scale;
     product.y = a.y * scale;
     product.z = a.z * scale;
-}
-
-inline VuVec VuVec::operator+(const VuVec &other) const {
-    VuVec sum;
-    fun_005f74e0(sum, *this, other);
-    return sum;
-}
-
-inline VuVec VuVec::operator*(f32 scale) const {
-    VuVec product;
-    fun_005f7520(product, *this, scale);
-    return product;
 }
 
 static void fun_005f7540(PC_GEOMETRY_BASIS_VECTOR &output, PC_GEOMETRY_BASIS_VECTOR &input) {
@@ -966,6 +932,9 @@ extern "C" {
 
     VARIPTR *NuPrimStreamBufferPointer = 0;
     u8 NuPrimNeedsOverbrightening = 0;
+
+    inline PC_GEOMETRY_BASIS_VECTOR::PC_GEOMETRY_BASIS_VECTOR() {
+    }
 
     static void NuLgtSetVertexColor(i32 colour) {
         i32 converted;
@@ -1396,6 +1365,40 @@ extern "C" {
             }
         }
     }
+
+    void NuGobjRegistryInit(void) {
+        if (NuGobjRegistryInitialized != 0) {
+            NuGobjRegistryCleanup();
+        }
+        NuGobjRegistryFirst = NULL;
+        NuGobjRegistryInitialized = 1;
+    }
+
+    /* Nonzero when any texel of the 32-bit column at (x, y) has a nonzero alpha. */
+    // forceinline: the original inlines this into NuQFntColumnOpaque32, which VC8's own heuristics do not.
+    /* Claims a free render-texture slot; inlined into each creator. */
+    static GRAPHICS_RENDER_TEXTURE *PCGraphicsAllocRenderTexture(void) {
+        for (i32 i = 0; i != 32; ++i) {
+            if (PCGraphicsRenderTextureActive[i] == 0) {
+                PCGraphicsRenderTextureActive[i] = 1;
+                return &PCGraphicsRenderTextures[i];
+            }
+        }
+        PCGraphicsError();
+        return NULL;
+    }
+}
+
+inline VuVec VuVec::operator+(const VuVec &other) const {
+    VuVec sum;
+    fun_005f74e0(sum, *this, other);
+    return sum;
+}
+
+inline VuVec VuVec::operator*(f32 scale) const {
+    VuVec product;
+    fun_005f7520(product, *this, scale);
+    return product;
 }
 
 extern "C" {
@@ -8135,6 +8138,34 @@ inline FRAME_NATIVE_TEXTURE *FRAME_NATIVE_TEXTURE_POOL::GetRecord(i32 index) {
     return &records[index];
 }
 
+inline POST_VERTEX_SHADER_CACHE_ENTRY::POST_VERTEX_SHADER_CACHE_ENTRY(const DWORD *new_tokens, IDirect3DVertexShader9 *new_shader)
+    : shader(new_shader), tokens(new_tokens) {
+}
+
+inline bool POST_VERTEX_SHADER_CACHE_ENTRY::operator==(const POST_VERTEX_SHADER_CACHE_ENTRY &other) const {
+    return tokens == other.tokens;
+}
+
+inline POST_VERTEX_SHADER_CACHE_ENTRY &POST_VERTEX_SHADER_CACHE_ENTRY::operator=(const POST_VERTEX_SHADER_CACHE_ENTRY &other) {
+    shader = other.shader;
+    tokens = other.tokens;
+    return *this;
+}
+
+inline POST_PIXEL_SHADER_CACHE_ENTRY::POST_PIXEL_SHADER_CACHE_ENTRY(const DWORD *new_tokens, IDirect3DPixelShader9 *new_shader)
+    : shader(new_shader), tokens(new_tokens) {
+}
+
+inline bool POST_PIXEL_SHADER_CACHE_ENTRY::operator==(const POST_PIXEL_SHADER_CACHE_ENTRY &other) const {
+    return tokens == other.tokens;
+}
+
+inline POST_PIXEL_SHADER_CACHE_ENTRY &POST_PIXEL_SHADER_CACHE_ENTRY::operator=(const POST_PIXEL_SHADER_CACHE_ENTRY &other) {
+    shader = other.shader;
+    tokens = other.tokens;
+    return *this;
+}
+
 FRAME_NATIVE_TEXTURE_POOL *FRAME_NATIVE_TEXTURE_POOL::ResetTextures() {
     memset(occupied, 0, sizeof(occupied));
     cursor = 0;
@@ -10597,21 +10628,7 @@ extern "C" {
     }
 }
 
-extern "C" void fun_0060c970(void) {
-}
-
-extern "C" void fun_0060c9c0(void) {
-}
-
 extern "C" {
-
-    void NuGobjRegistryInit(void) {
-        if (NuGobjRegistryInitialized != 0) {
-            NuGobjRegistryCleanup();
-        }
-        NuGobjRegistryFirst = NULL;
-        NuGobjRegistryInitialized = 1;
-    }
 
     POST_SHADER_PROGRAM_POOL PostShaderProgramPool = {0};
     std::vector<POST_VERTEX_SHADER_CACHE_ENTRY> PostVertexShaderCache;
@@ -10650,6 +10667,12 @@ extern "C" POST_SHADER_PROGRAM *PostShaderProgramCreate(i32 mode, const DWORD *v
         return program;
     }
     return NULL;
+}
+
+extern "C" void fun_0060c970(void) {
+}
+
+extern "C" void fun_0060c9c0(void) {
 }
 
 extern "C" void PostFilterInitPrograms(i32 width, i32 height) {

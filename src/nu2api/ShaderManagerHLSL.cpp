@@ -18,6 +18,9 @@
 #include <new>
 #include "nu2api/nucore/nuvuvec.h"
 
+template <> ShaderManagerTemplate<NuShaderObject>::ShaderManagerTemplate();
+template <> ShaderManagerTemplate<NuShaderObject>::~ShaderManagerTemplate();
+
 SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
@@ -42,6 +45,48 @@ void ShaderManagerHLSL::BuildPrecompiledShader(PC_SHADER_LAYER_WORD layers, cons
         shader = AllocateSlot(&index);
     }
     PCShaderObjectInitHLSLPc(shader, &key, index, vertex_text, vertex_length, pixel_text, pixel_length, compiler->dictionary.profile);
+}
+
+ShaderManagerHLSL::ShaderManagerHLSL(VirtualStackAllocator &allocator) : vertex_source(0x10000, true), pixel_source(0x10000, true) {
+    void *memory = allocator.cursor;
+    allocator.cursor += sizeof(HLSLShaderBuilder);
+    compiler = new (memory) HLSLShaderBuilder(allocator);
+    compiler->SetSaveDirectory("\\genShaders");
+    compiler->SetIncludeDirectories("./shaders;../nu2api/shaderBuilder;C:\\projects\\nu2api\\shaderBuilder");
+    compiler->LoadSource(uberShader2, sizeof(uberShader2) - 1);
+    compiler->SetProfile(PCDeviceHardwareVertexProcessingPC, 8, 2);
+    compiler->dictionary.AddRegisterBlock("skinMatrix", 8);
+    compiler->dictionary.AddRegisterBlock("blendShapes", 8);
+    compiler->SetForceMode(PcIntelShaderFallback != 0);
+}
+
+inline NuShaderObject::NuShaderObject() {
+    PCShaderObjectCreateHLSLPc(this);
+}
+
+inline NuShaderObject::~NuShaderObject() {
+    PCShaderObjectDestroyHLSLPc(this);
+}
+
+inline i32 NuShaderObject::GetMarker() {
+    return NuShaderObjectGetMarker(this);
+}
+
+CRC16::CRC16() {
+    for (i32 i = 0; i < 256; ++i) {
+        i32 value = 0;
+        u32 input = i << 8;
+        for (i32 bit = 0; bit < 8; ++bit) {
+            if ((value ^ input) & 0x8000) {
+                value = (value << 1) ^ 0x1021;
+            } else {
+                value <<= 1;
+            }
+            input <<= 1;
+            value &= 0xffff;
+        }
+        CRC16TablePC[i] = value;
+    }
 }
 
 void ShaderManagerHLSL::SetUniformValues(i32 semantic, const f32 *values) {
@@ -168,6 +213,14 @@ void ShaderManagerHLSL::setElementsfv(i32 semantic, i32 first_element, i32 count
     }
 }
 
+ShaderManagerHLSL::~ShaderManagerHLSL() {
+    for (i32 i = 0; i < 400; ++i) {
+        if (slots[i].HasMarker()) {
+            slots[i].ShaderUnInit();
+        }
+    }
+}
+
 void ShaderManagerHLSL::setElementsfv_transpose(i32 semantic, i32 first_element, i32 count, const f32 *values) {
     ShaderUniformRecord *uniform = &ShaderUniformRecords[semantic];
     if (compiler->dictionary.profile != PC_SHADER_MODEL_3_0) {
@@ -200,13 +253,6 @@ void ShaderManagerHLSL::setElementsfv_transpose(i32 semantic, i32 first_element,
     }
 }
 
-template <> ShaderManagerTemplate<NuShaderObject>::ShaderManagerTemplate() {
-    bound_slot = NULL;
-    last_allocated = -1;
-    NuShaderObject *first = slots;
-    first->IncRefCount();
-}
-
 template <> bool ShaderManagerTemplate<NuShaderObject>::CreateShader(const PC_SHADER_MATERIAL_FILTER *, bool, NuShaderObject *, i32) {
     return false;
 }
@@ -214,43 +260,12 @@ template <> bool ShaderManagerTemplate<NuShaderObject>::CreateShader(const PC_SH
 template <> void ShaderManagerTemplate<NuShaderObject>::AdaptDescriptor(const NUSHADERMTLDESC *, const NUMTL *) {
 }
 
+template <> ShaderManagerTemplate<NuShaderObject>::ShaderManagerTemplate() {
+    bound_slot = NULL;
+    last_allocated = -1;
+    NuShaderObject *first = slots;
+    first->IncRefCount();
+}
+
 template <> ShaderManagerTemplate<NuShaderObject>::~ShaderManagerTemplate() {
-}
-
-ShaderManagerHLSL::ShaderManagerHLSL(VirtualStackAllocator &allocator) : vertex_source(0x10000, true), pixel_source(0x10000, true) {
-    void *memory = allocator.cursor;
-    allocator.cursor += sizeof(HLSLShaderBuilder);
-    compiler = new (memory) HLSLShaderBuilder(allocator);
-    compiler->SetSaveDirectory("\\genShaders");
-    compiler->SetIncludeDirectories("./shaders;../nu2api/shaderBuilder;C:\\projects\\nu2api\\shaderBuilder");
-    compiler->LoadSource(uberShader2, sizeof(uberShader2) - 1);
-    compiler->SetProfile(PCDeviceHardwareVertexProcessingPC, 8, 2);
-    compiler->dictionary.AddRegisterBlock("skinMatrix", 8);
-    compiler->dictionary.AddRegisterBlock("blendShapes", 8);
-    compiler->SetForceMode(PcIntelShaderFallback != 0);
-}
-
-ShaderManagerHLSL::~ShaderManagerHLSL() {
-    for (i32 i = 0; i < 400; ++i) {
-        if (slots[i].HasMarker()) {
-            slots[i].ShaderUnInit();
-        }
-    }
-}
-
-CRC16::CRC16() {
-    for (i32 i = 0; i < 256; ++i) {
-        i32 value = 0;
-        u32 input = i << 8;
-        for (i32 bit = 0; bit < 8; ++bit) {
-            if ((value ^ input) & 0x8000) {
-                value = (value << 1) ^ 0x1021;
-            } else {
-                value <<= 1;
-            }
-            input <<= 1;
-            value &= 0xffff;
-        }
-        CRC16TablePC[i] = value;
-    }
 }

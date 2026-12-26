@@ -102,15 +102,24 @@ score changed):
 times: a function that refers to a function of the same unit (a call, also one that is inlined, or its address)
 which is not written yet waits for the next walk, and within one walk the source order holds. Virtual calls
 do not count. So a unit reproduces the original's order when its functions stand in retail address order within
-each walk (`gizflow.cpp` came out completely in order this way). Class members follow the same rule from another place:
+each walk (`gizflow.cpp` came out completely in order this way). A reference that closes a circle of functions does not
+make anything wait. Class members follow the same rule from another place:
 
 - A member defined in its class stands where the class stands, and is written only when something refers to it.
   An original function among the class members that nobody calls was therefore defined outside.
 - A virtual member defined in its class, and the deleting destructor, follow the function that first refers to
   the vtable, usually the constructor. When the class has no written destructor, the deleting one waits for the
   next walk; `NetInputStream`'s and `NetOutputStream`'s do.
+- A constructor or destructor the compiler makes itself, and its helpers for arrays of objects, follow the first
+  function that needs them. When the original has a trivial constructor, the destructor, a virtual member and the
+  deleting destructor one after the other, the class had both written out in its body, even if empty: `FadeWipe`
+  and its siblings in `screen.cpp`.
 - Members of class templates stand behind the first walk, in the order the templates are first instantiated;
   function templates follow them.
+
+A function whose place contradicts its calls was written differently. When it stands in an earlier walk than a
+function it calls, it has the code of that function written out (`NuTimeBarSlotLastValue`). When it stands in a
+later walk although it calls nothing, it calls a helper that VC8 inlined (`NuStrIStr`).
 
 So a block of small members at the front of a unit gives the order of its class definitions: `edlevelall.cpp`
 includes one header per group of classes for that reason. The copies of the

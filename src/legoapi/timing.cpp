@@ -23,33 +23,7 @@
 SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
-void ResetFrameCounters(void) {
-    MainFrameCounters.warmup_frame = 0;
-    MainFrameCounters.every_frame = -1;
-    MainFrameCounters.alternate_frame = -1;
-    MainFrameCounters.third_frame = -1;
-    MainFrameCounters.fourth_frame = -1;
-}
-
 i32 do_multiframe_update = 0;
-
-void UpdateFrameCounters(void) {
-    if (do_multiframe_update != 0) {
-        if (MainFrameCounters.warmup_frame > 0) {
-            MainFrameCounters.every_frame = 1;
-            MainFrameCounters.alternate_frame = (MainFrameCounters.alternate_frame + 1) & 1;
-            if (++MainFrameCounters.third_frame == 3) {
-                MainFrameCounters.third_frame = 0;
-            }
-            MainFrameCounters.fourth_frame = (MainFrameCounters.fourth_frame + 1) & 3;
-        } else {
-            ++MainFrameCounters.warmup_frame;
-        }
-        return;
-    }
-
-    ResetFrameCounters();
-}
 
 void ResetTimer(TIMER *timer, f32 reset_time) {
     timer->last_time_elapsed = reset_time;
@@ -178,4 +152,30 @@ void GameTiming(WORLDINFO *world, f32 *game_time) {
     global_pulse = NuTrigTable[(u16)(NuFmod(GlobalTimer.time_elapsed_mod_seconds, 0.5f) * 2.0f * 65536.0) >> 1];
     MainRenderTime = SeekLinearF(MainRenderTime, MainRenderTargetTime, FRAMETIME);
     qrand();
+}
+
+void ResetFrameCounters(void) {
+    MainFrameCounters.warmup_frame = 0;
+    MainFrameCounters.every_frame = -1;
+    MainFrameCounters.alternate_frame = -1;
+    MainFrameCounters.third_frame = -1;
+    MainFrameCounters.fourth_frame = -1;
+}
+
+void UpdateFrameCounters(void) {
+    if (do_multiframe_update != 0) {
+        if (MainFrameCounters.warmup_frame > 0) {
+            MainFrameCounters.every_frame = 1;
+            MainFrameCounters.alternate_frame = (MainFrameCounters.alternate_frame + 1) & 1;
+            if (++MainFrameCounters.third_frame == 3) {
+                MainFrameCounters.third_frame = 0;
+            }
+            MainFrameCounters.fourth_frame = (MainFrameCounters.fourth_frame + 1) & 3;
+        } else {
+            ++MainFrameCounters.warmup_frame;
+        }
+        return;
+    }
+
+    ResetFrameCounters();
 }

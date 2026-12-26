@@ -11,19 +11,19 @@
 #include <string.h>
 #include "nu2api/nucore/nuvuvec.h"
 
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
+
+/* ThingManager's unit. */
+
 extern "C" void fun_00633390(void) {
 }
 
 extern "C" void SupportallNuError(void) {
 }
 
-SAGA_DEFINE_VUVEC_SET()
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 memorymanager_s::memorymanager_s() : start_anchor(NULL), end_anchor(NULL), allocated_bytes(0), size(0) {
 }
-
-/* ThingManager's unit. */
 
 /* A set flag bit switches the action off. */
 i32 BaseThing::IsActionEnabled(i32 action) {

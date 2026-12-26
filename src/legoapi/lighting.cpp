@@ -45,20 +45,6 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 extern "C" {
-    /* PC_SPECIAL_SHADOW_LIGHT::SetEnabled, inlined here. */
-    static void EnableShadowLight(struct PC_SPECIAL_SHADOW_LIGHT *light, i32 enabled) {
-        if (enabled != 0 && light->enabled == 0) {
-            i32 i;
-            for (i = 0; i < light->render_set_count; ++i) {
-                light->render_sets[i].shadow_lists[0].mtl_last = light->render_sets[i].shadow_lists[0].first;
-                light->render_sets[i].shadow_lists[1].mtl_last = light->render_sets[i].shadow_lists[1].first;
-            }
-        }
-        light->enabled = enabled;
-    }
-}
-
-extern "C" {
 
     void fun_005950e0() {
     }
@@ -73,16 +59,14 @@ extern "C" {
         PCGlobalLightingState.intensity[2] = *colour2;
         NuRndrSetDirectionalLightsPS(direction0, colour0, direction1, colour1, direction2, colour2);
     }
-
-    /* The ambient colour both in the PC lighting state and in the pixel shader constants. */
-    static i32 LightingSetAmbientLight(NUVEC *ambient) {
-        PCGlobalLightingState.ambient = *ambient;
-        return NuRndrSetAmbientLightPS(ambient);
-    }
 }
 
 SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
+
+inline NUVEC *VuVec::GetXYZ() {
+    return &xyz;
+}
 
 void VuVec::NormaliseXYZ() {
     NuVecNorm(GetXYZ(), GetXYZ());
@@ -97,6 +81,28 @@ VuVec &VuVec::SetPoint(const NUVEC &v) {
     z = new_z;
     w = 1.0f;
     return *this;
+}
+
+extern "C" {
+    /* The ambient colour both in the PC lighting state and in the pixel shader constants. */
+    static i32 LightingSetAmbientLight(NUVEC *ambient) {
+        PCGlobalLightingState.ambient = *ambient;
+        return NuRndrSetAmbientLightPS(ambient);
+    }
+}
+
+extern "C" {
+    /* PC_SPECIAL_SHADOW_LIGHT::SetEnabled, inlined here. */
+    static void EnableShadowLight(struct PC_SPECIAL_SHADOW_LIGHT *light, i32 enabled) {
+        if (enabled != 0 && light->enabled == 0) {
+            i32 i;
+            for (i = 0; i < light->render_set_count; ++i) {
+                light->render_sets[i].shadow_lists[0].mtl_last = light->render_sets[i].shadow_lists[0].first;
+                light->render_sets[i].shadow_lists[1].mtl_last = light->render_sets[i].shadow_lists[1].first;
+            }
+        }
+        light->enabled = enabled;
+    }
 }
 
 void PC_SPECIAL_SHADOW_LIGHT::SetOrthoProjection(f32 left, f32 right, f32 bottom, f32 top, f32 near_plane, f32 far_plane) {

@@ -57,23 +57,10 @@ struct ShaderConditionNode {    // size 0xc
     ShaderConditionNode *right; // 0x4
     const char *token;          // 0x8
 
-    ShaderConditionNode(const char *token, ShaderConditionNode *left, ShaderConditionNode *right) : left(left), right(right), token(token) {
-    }
+    ShaderConditionNode(const char *token, ShaderConditionNode *left, ShaderConditionNode *right);
 
     ShaderConditionNode *AppendOperand(ShaderConditionNode *operand);
 };
-
-inline ShaderConditionNode *ShaderConditionNode::AppendOperand(ShaderConditionNode *operand) {
-    if (left != NULL) {
-        if (right != NULL) {
-            return NULL;
-        }
-        right = operand;
-        return operand;
-    }
-    left = operand;
-    return operand;
-}
 
 struct ShaderSourceNode {        // size 0x24
     u32 flags;                   // 0x00
@@ -95,10 +82,7 @@ struct ShaderRegisterBlock { // size 0x14
     char name[16];           // 0x00
     i32 register_count;      // 0x10
 
-    ShaderRegisterBlock() {
-        name[0] = 0;
-        register_count = 0;
-    }
+    ShaderRegisterBlock();
 
     void SetRegisterBlock(const char *block_name, i32 count);
 };
@@ -247,24 +231,15 @@ struct ShaderCompilerBufferAllocator { // size 0x10
     void AppendChar(char value);
     char *TerminatedText();
 
-    i32 GetLength() {
-        return length;
-    }
+    i32 GetLength();
 
-    char *GetData() {
-        return data;
-    }
+    char *GetData();
 
     void Clear() {
         length = 0;
     }
 
-    void SetLength(i32 new_length) {
-        if (capacity < new_length) {
-            Resize(new_length);
-        }
-        length = new_length;
-    }
+    void SetLength(i32 new_length);
 };
 
 #endif
@@ -282,10 +257,6 @@ struct ShaderLexicalReader { // size 0x1
     i32 IsTokenChar(u8 c);
     i32 IsSpecialToken(const char *token);
 };
-
-inline i32 ShaderLexicalReader::IsSpecialToken(const char *token) {
-    return (ShaderLexicalClasses[(u8)token[0]] & SHADER_CHAR_OPERATOR) != 0 || strcmp(token, "defined") == 0;
-}
 
 struct ShaderCompilerDictionary {                  // size 0x9a4
     ShaderMacroDefinition *programs[300];          // 0x000
@@ -321,13 +292,9 @@ struct ShaderCompilerDictionary {                  // size 0x9a4
     ~ShaderCompilerDictionary();
     void SetProfile(i32, i32, i32);
 
-    bool GetForceMode() const {
-        return force_mode;
-    }
+    bool GetForceMode() const;
 
-    i32 GetProfile() const {
-        return profile;
-    }
+    i32 GetProfile() const;
 
     void AddRegisterBlock(const char *, i32);
     i32 FindRegisterBlock(const char *);
@@ -363,8 +330,7 @@ struct ShaderLexicalSlice { // size 0x8
     const char *begin;      // 0x0
     i32 length;             // 0x4
 
-    ShaderLexicalSlice(const char *text, i32 size) : begin(text), length(size) {
-    }
+    ShaderLexicalSlice(const char *text, i32 size);
 
     bool Equals(const char *text);
     bool StartsWith(const char *text);

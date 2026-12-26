@@ -19,6 +19,7 @@ extern "C" {
     u32 ImplodeDecodeC(void);
     u32 ImplodeDecodeOffset(void);
     u32 ImplodeGetBits(i32 count);
+    u32 ImplodeGetI(void *buf, i32 size);
     u8 ImplodeGetByteFromMem(void);
     void ImplodeError(char *msg, ...);
     void ImplodeFillBuf(i32 count);

@@ -15,7 +15,21 @@
 #include <string.h>
 #include "nu2api/nucore/nuvuvec.h"
 
+bool ShaderNextDirectory(const char *list, i32 *position, char *entry);
+static void ShaderBuilderTrace(...);
+
+inline u8 PC_SHADER_MATERIAL_FILTER::HasSpecular() const {
+    return variant != 0 ? 0 : descriptor->specular_map_tid > parameter;
+}
+
 extern "C" void ShaderManagerHLSLNuError(void) {
+}
+
+inline void ShaderCompilerBufferAllocator::SetLength(i32 new_length) {
+    if (capacity < new_length) {
+        Resize(new_length);
+    }
+    length = new_length;
 }
 
 void ShaderCompilerDictionary::SetOutputStage(i32 stage) {
@@ -31,6 +45,14 @@ void ShaderCompilerDictionary::ResetDefinitionExpansion() {
     for (i32 i = 0; i < definition_count; ++i) {
         definitions[i]->expansion_state = 0;
     }
+}
+
+inline bool PC_SHADER_MATERIAL_FILTER::IsVariant() const {
+    return variant != 0;
+}
+
+inline i32 PC_SHADER_MATERIAL_FILTER::GetLayerCount() const {
+    return layer_count;
 }
 
 u8 PC_SHADER_MATERIAL_FILTER::HasAnisoFlip() const {
@@ -123,6 +145,237 @@ u8 PC_SHADER_MATERIAL_FILTER::HasSelector0() const {
 
 u8 PC_SHADER_MATERIAL_FILTER::HasSelector1() const {
     return descriptor->selector.wind_only;
+}
+
+void *ShaderCompilerBase::ParseSource(const char *source, i32 length, ShaderCompilerBufferAllocator *buffer, i32 prefix,
+                                      VirtualStackAllocator *memory) {
+    i32 source_length = length < 0 ? (i32)strlen(source) : length;
+    i32 size = prefix + source_length;
+    buffer->Clear();
+    buffer->SetLength(size);
+    strncpy(buffer->data + prefix, source, source_length);
+    memset(buffer->data, ' ', prefix);
+    for (i32 i = 0; i < prefix; i += 100) {
+        buffer->data[i] = '\n';
+    }
+    ShaderCompilerParser parser;
+    parser.SetIncludeDirectories(include_directories);
+    return parser.Parse(buffer, prefix, 1, memory);
+}
+
+void ShaderCompilerBase::Generate(PC_SHADER_MATERIAL_FILTER *filter, ShaderCompilerBufferAllocator *vertex,
+                                  ShaderCompilerBufferAllocator *pixel) {
+    dictionary.ResetDefinitionExpansion();
+    dictionary.ResetScratch();
+    Configure(filter, &dictionary);
+    dictionary.Expand(parsed_source, NULL);
+    dictionary.Expand(parsed_source, NULL);
+    dictionary.AddDefinition("_SHADERBUILDER_DEBUG", NULL, 0);
+    if (vertex != NULL) {
+        vertex->length = 0;
+        dictionary.SetOutputStage(0);
+        dictionary.BindOutputBuffer(vertex);
+        dictionary.Expand(parsed_source, vertex);
+        if (vertex->length > 0 && vertex->data[vertex->length - 1] != 0) {
+            if (vertex->length + 1 > vertex->capacity) {
+                vertex->Resize((3 * (vertex->length + 1)) / 2);
+            }
+            vertex->data[vertex->length] = 0;
+            ++vertex->length;
+        }
+    }
+    if (pixel != NULL) {
+        pixel->length = 0;
+        dictionary.SetOutputStage(1);
+        dictionary.BindOutputBuffer(pixel);
+        dictionary.Expand(parsed_source, pixel);
+        if (pixel->length > 0 && pixel->data[pixel->length - 1] != 0) {
+            if (pixel->length + 1 > pixel->capacity) {
+                pixel->Resize((3 * (pixel->length + 1)) / 2);
+            }
+            pixel->data[pixel->length] = 0;
+            ++pixel->length;
+        }
+    }
+}
+
+static void FormatFloat(char *out, f32 value) {
+    sprintf(out, "%f", value);
+}
+
+static void FormatFloat2(char *out, const f32 *value) {
+    sprintf(out, "float2(%f, %f)", value[0], value[1]);
+}
+
+static void FormatFloat4(char *out, f32 x, f32 y, f32 z, f32 w) {
+    sprintf(out, "float4(%f, %f, %f, %f)", x, y, z, w);
+}
+
+static void FormatColour(i32 colour, char *out) {
+    sprintf(out, "float4(%f, %f, %f, %f)", (f32)(colour & 0xff) / 255.0f, (f32)((colour >> 8) & 0xff) / 255.0f,
+            (f32)((colour >> 16) & 0xff) / 255.0f, (f32)((colour >> 24) & 0xff) / 255.0f);
+}
+
+/* Writes data to "<save directory>\<name><suffix>"; no caller. */
+void ShaderCompilerBase::SaveFile(const char *suffix, const char *name, const void *data, i32 size) {
+    char path[0x100];
+    NUFILE file;
+    sprintf(path, "%s\\%s%s", save_directory, name, suffix);
+    file = NuFileOpen(path, 1);
+    if (file != 0) {
+        NuFileWrite(file, data, size);
+        NuFileClose(file);
+    }
+}
+
+ShaderBuilderGen::ShaderBuilderGen(VirtualStackAllocator &parent, i32 mode)
+    : build_flags(0), parsed_source(NULL), dictionary(parent, mode), source_buffer(parent, 0x2d000), parser_memory(parent, 0x32000) {
+    save_directory[0] = 0;
+}
+
+/* Copies the next ';'-separated entry of list from *position into entry. */
+bool ShaderNextDirectory(const char *list, i32 *position, char *entry) {
+    if (*position >= (i32)strlen(list)) {
+        return false;
+    }
+    list += *position;
+    while (*list != 0 && *list != ';') {
+        *entry++ = *list++;
+        ++*position;
+    }
+    *entry = 0;
+    if (*list == ';') {
+        ++*position;
+    }
+    return true;
+}
+
+/* The default value of shader parameter id as an HLSL literal; ids without one leave out untouched. */
+void __stdcall ShaderParameterDefault(const NUSHADERMTLDESC *material, i32 id, char *out, i32 unused) {
+    switch (id) {
+        case SHADER_UNIFORM_AMBIENT_COLOR:
+            FormatColour(material->diffuse_colour, out);
+            break;
+        case SHADER_UNIFORM_INCANDESCENT_GLOW: {
+            i32 colour = material->specular_colour;
+            FormatFloat4(out, (f32)(colour & 0xff) / 255.0f, (f32)((colour >> 8) & 0xff) / 255.0f, (f32)((colour >> 16) & 0xff) / 255.0f,
+                         material->parameter_100);
+            break;
+        }
+        case SHADER_UNIFORM_BITANGENT_FLIP:
+            FormatFloat(out, material->flip_sign ? 1.0f : 0.0f);
+            break;
+        case SHADER_UNIFORM_SURFACE_PARAMS:
+            FormatFloat4(out, material->parameter_080, 0.0f, material->parameter_084, material->parameter_098);
+            break;
+        case SHADER_UNIFORM_SURFACE_PARAMS2:
+            FormatFloat4(out, material->texture_lerp, 0.0f, 0.0f, 0.0f);
+            break;
+        case SHADER_UNIFORM_SPECULAR_PARAMS:
+            FormatFloat4(out, material->parameter_07c, material->parameter_078, material->parameter_090, material->parameter_094);
+            break;
+        case SHADER_UNIFORM_ENVMAP_PARAMS:
+            FormatFloat4(out, material->shininess, material->parameter_08c, 0.0f, 0.0f);
+            break;
+        case SHADER_UNIFORM_VTF_K_NORMAL:
+            FormatFloat(out, material->parameter_064);
+            break;
+        case SHADER_UNIFORM_LAYER0_DIFFUSE:
+            FormatColour(material->diffuse_colours[0], out);
+            break;
+        case SHADER_UNIFORM_LAYER1_DIFFUSE:
+            FormatColour(material->diffuse_colours[1], out);
+            break;
+        case SHADER_UNIFORM_LAYER2_DIFFUSE:
+            FormatColour(material->diffuse_colours[2], out);
+            break;
+        case SHADER_UNIFORM_LAYER3_DIFFUSE:
+            FormatColour(material->diffuse_colours[3], out);
+            break;
+        case SHADER_UNIFORM_LAYER_K_OPACITIES:
+            FormatFloat4(out, material->default_scale, material->parameter_028, material->parameter_02c, material->parameter_030);
+            break;
+        case SHADER_UNIFORM_SPECULAR_SPECULAR:
+            FormatColour(material->shadow_colour, out);
+            break;
+        case SHADER_UNIFORM_REFRACTION_COLOR:
+            FormatColour(material->tint_colour, out);
+            break;
+        case SHADER_UNIFORM_REFRACTION_K_INDEX:
+            FormatFloat(out, (material->parameter_09c - 1.0) * (f64)0.1f);
+            break;
+        case SHADER_UNIFORM_UV_OFFSET0:
+            FormatFloat2(out, material->animation_offsets[0]);
+            break;
+        case SHADER_UNIFORM_UV_OFFSET1:
+            FormatFloat2(out, material->animation_offsets[1]);
+            break;
+        case SHADER_UNIFORM_UV_OFFSET2:
+            FormatFloat2(out, material->animation_offsets[2]);
+            break;
+        case SHADER_UNIFORM_UV_OFFSET3:
+            FormatFloat2(out, material->animation_offsets[3]);
+            break;
+        case SHADER_UNIFORM_GOOCH_PARAMS:
+            FormatFloat4(out, material->parameter_104, material->parameter_108, 0.0f, 0.0f);
+            break;
+    }
+}
+
+/* Diagnostics compiled out; varargs keeps the calls. */
+static void ShaderBuilderTrace(...) {
+}
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
+
+/* No caller. */
+bool PC_SHADER_MATERIAL_FILTER::LacksVariantAndLayerFlag12() const {
+    i32 flagged = variant != 0 || (descriptor->layer_flags & 0x1000) != 0;
+    // MATCH-EXCEPTION: the u8 cast gives a byte test of the 0/1 value; flagged is 0 or 1 anyway.
+    return (u8)flagged == 0;
+}
+
+bool ShaderCompilerBase::LoadSource(const char *source, i32 length) {
+    parsed_source = ParseSource(source, length, &source_buffer, 0x5000, &parser_memory);
+    return parsed_source != NULL;
+}
+
+void *ShaderCompilerBase::ParseFile(const char *name, ShaderCompilerBufferAllocator *buffer, i32 prefix, VirtualStackAllocator *memory) {
+    char directory[0x100];
+    char path[0x100];
+    i32 position = 0;
+    NUFILE file = 0;
+    NUDATHDR *dat = NuDatGet();
+    i32 size;
+    NuDatSet(NULL);
+    do {
+        if (!ShaderNextDirectory(include_directories, &position, directory)) {
+            break;
+        }
+        sprintf(path, "%s\\%s", directory, name);
+        file = NuFileOpen(path, 0);
+    } while (file == 0);
+    NuDatSet(dat);
+    if (file == 0) {
+        ShaderBuilderTrace(path, include_directories);
+    }
+    size = (i32)NuFileOpenSize(file);
+    if (size <= 0) {
+        ShaderBuilderTrace();
+        return NULL;
+    }
+    buffer->Clear();
+    buffer->SetLength(prefix + size);
+    NuFileRead(file, buffer->data + prefix, size);
+    NuFileClose(file);
+    memset(buffer->data, ' ', prefix);
+    for (i32 i = 0; i < prefix; i += 100) {
+        buffer->data[i] = '\n';
+    }
+    ShaderCompilerParser parser;
+    parser.SetIncludeDirectories(directory);
+    return parser.Parse(buffer, prefix, 1, memory);
 }
 
 void ShaderCompilerBase::Configure(PC_SHADER_MATERIAL_FILTER *filter, ShaderCompilerDictionary *definitions) {
@@ -468,129 +721,6 @@ void ShaderCompilerBase::Configure(PC_SHADER_MATERIAL_FILTER *filter, ShaderComp
     definitions->AddDefinition("SKIN_WORLD", NULL, 0);
 }
 
-void ShaderCompilerHLSLPc::Prepare(const NUSHADERMTLDESC *descriptor, ShaderCompilerDictionary *dictionary) {
-    PC_SHADER_MATERIAL_FILTER filter;
-    filter.Initialize(descriptor, NULL, 0, 0);
-    Configure(&filter, dictionary);
-}
-
-void ShaderCompilerHLSLPc::Configure(PC_SHADER_MATERIAL_FILTER *filter, ShaderCompilerDictionary *dictionary) {
-    ShaderCompilerBase::Configure(filter, dictionary);
-    dictionary->AddDefinition("BUILD_VERTEX_SHADER", NULL, 0);
-    dictionary->AddDefinition("BUILD_PIXEL_SHADER", NULL, 0);
-    dictionary->AddDefinition("HLSL_LANGUAGE", NULL, 0);
-    dictionary->AddDefinition("COLOR_FACTOR", "2.0", 1);
-}
-
-void *ShaderCompilerBase::ParseSource(const char *source, i32 length, ShaderCompilerBufferAllocator *buffer, i32 prefix,
-                                      VirtualStackAllocator *memory) {
-    i32 source_length = length < 0 ? (i32)strlen(source) : length;
-    i32 size = prefix + source_length;
-    buffer->Clear();
-    buffer->SetLength(size);
-    strncpy(buffer->data + prefix, source, source_length);
-    memset(buffer->data, ' ', prefix);
-    for (i32 i = 0; i < prefix; i += 100) {
-        buffer->data[i] = '\n';
-    }
-    ShaderCompilerParser parser;
-    parser.SetIncludeDirectories(include_directories);
-    return parser.Parse(buffer, prefix, 1, memory);
-}
-
-bool ShaderCompilerBase::LoadSource(const char *source, i32 length) {
-    parsed_source = ParseSource(source, length, &source_buffer, 0x5000, &parser_memory);
-    return parsed_source != NULL;
-}
-
-void ShaderCompilerBase::Generate(PC_SHADER_MATERIAL_FILTER *filter, ShaderCompilerBufferAllocator *vertex,
-                                  ShaderCompilerBufferAllocator *pixel) {
-    dictionary.ResetDefinitionExpansion();
-    dictionary.ResetScratch();
-    Configure(filter, &dictionary);
-    dictionary.Expand(parsed_source, NULL);
-    dictionary.Expand(parsed_source, NULL);
-    dictionary.AddDefinition("_SHADERBUILDER_DEBUG", NULL, 0);
-    if (vertex != NULL) {
-        vertex->length = 0;
-        dictionary.SetOutputStage(0);
-        dictionary.BindOutputBuffer(vertex);
-        dictionary.Expand(parsed_source, vertex);
-        if (vertex->length > 0 && vertex->data[vertex->length - 1] != 0) {
-            if (vertex->length + 1 > vertex->capacity) {
-                vertex->Resize((3 * (vertex->length + 1)) / 2);
-            }
-            vertex->data[vertex->length] = 0;
-            ++vertex->length;
-        }
-    }
-    if (pixel != NULL) {
-        pixel->length = 0;
-        dictionary.SetOutputStage(1);
-        dictionary.BindOutputBuffer(pixel);
-        dictionary.Expand(parsed_source, pixel);
-        if (pixel->length > 0 && pixel->data[pixel->length - 1] != 0) {
-            if (pixel->length + 1 > pixel->capacity) {
-                pixel->Resize((3 * (pixel->length + 1)) / 2);
-            }
-            pixel->data[pixel->length] = 0;
-            ++pixel->length;
-        }
-    }
-}
-
-/* Writes data to "<save directory>\<name><suffix>"; no caller. */
-void ShaderCompilerBase::SaveFile(const char *suffix, const char *name, const void *data, i32 size) {
-    char path[0x100];
-    NUFILE file;
-    sprintf(path, "%s\\%s%s", save_directory, name, suffix);
-    file = NuFileOpen(path, 1);
-    if (file != 0) {
-        NuFileWrite(file, data, size);
-        NuFileClose(file);
-    }
-}
-
-bool ShaderNextDirectory(const char *list, i32 *position, char *entry);
-static void ShaderBuilderTrace(...);
-
-void *ShaderCompilerBase::ParseFile(const char *name, ShaderCompilerBufferAllocator *buffer, i32 prefix, VirtualStackAllocator *memory) {
-    char directory[0x100];
-    char path[0x100];
-    i32 position = 0;
-    NUFILE file = 0;
-    NUDATHDR *dat = NuDatGet();
-    i32 size;
-    NuDatSet(NULL);
-    do {
-        if (!ShaderNextDirectory(include_directories, &position, directory)) {
-            break;
-        }
-        sprintf(path, "%s\\%s", directory, name);
-        file = NuFileOpen(path, 0);
-    } while (file == 0);
-    NuDatSet(dat);
-    if (file == 0) {
-        ShaderBuilderTrace(path, include_directories);
-    }
-    size = (i32)NuFileOpenSize(file);
-    if (size <= 0) {
-        ShaderBuilderTrace();
-        return NULL;
-    }
-    buffer->Clear();
-    buffer->SetLength(prefix + size);
-    NuFileRead(file, buffer->data + prefix, size);
-    NuFileClose(file);
-    memset(buffer->data, ' ', prefix);
-    for (i32 i = 0; i < prefix; i += 100) {
-        buffer->data[i] = '\n';
-    }
-    ShaderCompilerParser parser;
-    parser.SetIncludeDirectories(directory);
-    return parser.Parse(buffer, prefix, 1, memory);
-}
-
 bool ShaderCompilerBase::LoadFile(const char *name) {
     parsed_source = ParseFile(name, &source_buffer, 0x5000, &parser_memory);
     return parsed_source != NULL;
@@ -613,127 +743,16 @@ i32 ShaderCompilerBase::CompileEffect(const char *source, i32 length, void *outp
     return size;
 }
 
-static void FormatFloat(char *out, f32 value) {
-    sprintf(out, "%f", value);
+void ShaderCompilerHLSLPc::Prepare(const NUSHADERMTLDESC *descriptor, ShaderCompilerDictionary *dictionary) {
+    PC_SHADER_MATERIAL_FILTER filter;
+    filter.Initialize(descriptor, NULL, 0, 0);
+    Configure(&filter, dictionary);
 }
 
-static void FormatFloat2(char *out, const f32 *value) {
-    sprintf(out, "float2(%f, %f)", value[0], value[1]);
-}
-
-static void FormatFloat4(char *out, f32 x, f32 y, f32 z, f32 w) {
-    sprintf(out, "float4(%f, %f, %f, %f)", x, y, z, w);
-}
-
-static void FormatColour(i32 colour, char *out) {
-    sprintf(out, "float4(%f, %f, %f, %f)", (f32)(colour & 0xff) / 255.0f, (f32)((colour >> 8) & 0xff) / 255.0f,
-            (f32)((colour >> 16) & 0xff) / 255.0f, (f32)((colour >> 24) & 0xff) / 255.0f);
-}
-
-ShaderBuilderGen::ShaderBuilderGen(VirtualStackAllocator &parent, i32 mode)
-    : build_flags(0), parsed_source(NULL), dictionary(parent, mode), source_buffer(parent, 0x2d000), parser_memory(parent, 0x32000) {
-    save_directory[0] = 0;
-}
-
-/* Copies the next ';'-separated entry of list from *position into entry. */
-bool ShaderNextDirectory(const char *list, i32 *position, char *entry) {
-    if (*position >= (i32)strlen(list)) {
-        return false;
-    }
-    list += *position;
-    while (*list != 0 && *list != ';') {
-        *entry++ = *list++;
-        ++*position;
-    }
-    *entry = 0;
-    if (*list == ';') {
-        ++*position;
-    }
-    return true;
-}
-
-/* The default value of shader parameter id as an HLSL literal; ids without one leave out untouched. */
-void __stdcall ShaderParameterDefault(const NUSHADERMTLDESC *material, i32 id, char *out, i32 unused) {
-    switch (id) {
-        case SHADER_UNIFORM_AMBIENT_COLOR:
-            FormatColour(material->diffuse_colour, out);
-            break;
-        case SHADER_UNIFORM_INCANDESCENT_GLOW: {
-            i32 colour = material->specular_colour;
-            FormatFloat4(out, (f32)(colour & 0xff) / 255.0f, (f32)((colour >> 8) & 0xff) / 255.0f, (f32)((colour >> 16) & 0xff) / 255.0f,
-                         material->parameter_100);
-            break;
-        }
-        case SHADER_UNIFORM_BITANGENT_FLIP:
-            FormatFloat(out, material->flip_sign ? 1.0f : 0.0f);
-            break;
-        case SHADER_UNIFORM_SURFACE_PARAMS:
-            FormatFloat4(out, material->parameter_080, 0.0f, material->parameter_084, material->parameter_098);
-            break;
-        case SHADER_UNIFORM_SURFACE_PARAMS2:
-            FormatFloat4(out, material->texture_lerp, 0.0f, 0.0f, 0.0f);
-            break;
-        case SHADER_UNIFORM_SPECULAR_PARAMS:
-            FormatFloat4(out, material->parameter_07c, material->parameter_078, material->parameter_090, material->parameter_094);
-            break;
-        case SHADER_UNIFORM_ENVMAP_PARAMS:
-            FormatFloat4(out, material->shininess, material->parameter_08c, 0.0f, 0.0f);
-            break;
-        case SHADER_UNIFORM_VTF_K_NORMAL:
-            FormatFloat(out, material->parameter_064);
-            break;
-        case SHADER_UNIFORM_LAYER0_DIFFUSE:
-            FormatColour(material->diffuse_colours[0], out);
-            break;
-        case SHADER_UNIFORM_LAYER1_DIFFUSE:
-            FormatColour(material->diffuse_colours[1], out);
-            break;
-        case SHADER_UNIFORM_LAYER2_DIFFUSE:
-            FormatColour(material->diffuse_colours[2], out);
-            break;
-        case SHADER_UNIFORM_LAYER3_DIFFUSE:
-            FormatColour(material->diffuse_colours[3], out);
-            break;
-        case SHADER_UNIFORM_LAYER_K_OPACITIES:
-            FormatFloat4(out, material->default_scale, material->parameter_028, material->parameter_02c, material->parameter_030);
-            break;
-        case SHADER_UNIFORM_SPECULAR_SPECULAR:
-            FormatColour(material->shadow_colour, out);
-            break;
-        case SHADER_UNIFORM_REFRACTION_COLOR:
-            FormatColour(material->tint_colour, out);
-            break;
-        case SHADER_UNIFORM_REFRACTION_K_INDEX:
-            FormatFloat(out, (material->parameter_09c - 1.0) * (f64)0.1f);
-            break;
-        case SHADER_UNIFORM_UV_OFFSET0:
-            FormatFloat2(out, material->animation_offsets[0]);
-            break;
-        case SHADER_UNIFORM_UV_OFFSET1:
-            FormatFloat2(out, material->animation_offsets[1]);
-            break;
-        case SHADER_UNIFORM_UV_OFFSET2:
-            FormatFloat2(out, material->animation_offsets[2]);
-            break;
-        case SHADER_UNIFORM_UV_OFFSET3:
-            FormatFloat2(out, material->animation_offsets[3]);
-            break;
-        case SHADER_UNIFORM_GOOCH_PARAMS:
-            FormatFloat4(out, material->parameter_104, material->parameter_108, 0.0f, 0.0f);
-            break;
-    }
-}
-
-/* Diagnostics compiled out; varargs keeps the calls. */
-static void ShaderBuilderTrace(...) {
-}
-
-SAGA_DEFINE_VUVEC_SET()
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
-/* No caller. */
-bool PC_SHADER_MATERIAL_FILTER::LacksVariantAndLayerFlag12() const {
-    i32 flagged = variant != 0 || (descriptor->layer_flags & 0x1000) != 0;
-    // MATCH-EXCEPTION: the u8 cast gives a byte test of the 0/1 value; flagged is 0 or 1 anyway.
-    return (u8)flagged == 0;
+void ShaderCompilerHLSLPc::Configure(PC_SHADER_MATERIAL_FILTER *filter, ShaderCompilerDictionary *dictionary) {
+    ShaderCompilerBase::Configure(filter, dictionary);
+    dictionary->AddDefinition("BUILD_VERTEX_SHADER", NULL, 0);
+    dictionary->AddDefinition("BUILD_PIXEL_SHADER", NULL, 0);
+    dictionary->AddDefinition("HLSL_LANGUAGE", NULL, 0);
+    dictionary->AddDefinition("COLOR_FACTOR", "2.0", 1);
 }

@@ -478,9 +478,7 @@ extern "C" {
 typedef struct NUTEXCHECKSUM { // size 0x10
     u8 bytes[0x10];            // 0x0
 #ifdef __cplusplus
-    void Clear() {
-        memset(bytes, 0, sizeof(bytes));
-    }
+    void Clear();
 #endif
 } NUTEXCHECKSUM;
 
@@ -1228,12 +1226,7 @@ typedef struct PC_POST_BUFFER_PROXY { // size 0xc
     u8 resolved;                      // 0x9
     u8 unknown_0a[2];                 // 0xa
 #ifdef __cplusplus
-    PC_POST_BUFFER_PROXY() {
-        texture = NULL;
-        kind = 0;
-        enabled = true;
-        resolved = true;
-    }
+    PC_POST_BUFFER_PROXY();
 
     void SetProxy(GRAPHICS_RENDER_TEXTURE *texture, i32 kind, u8 enabled, u8 resolved);
     u8 IsResolved();
@@ -1291,8 +1284,7 @@ struct PC_SPECIAL_SHADOW_LIGHT {      // size 0x830
 #ifdef __cplusplus
     PC_SPECIAL_SHADOW_LIGHT();
 
-    ~PC_SPECIAL_SHADOW_LIGHT() {
-    }
+    ~PC_SPECIAL_SHADOW_LIGHT();
 
     void LookAt(NUVEC *, NUVEC *, NUVEC *);
     void SetupCustomCameraFrustum(NUCAMERA *, const f32 *, i32);

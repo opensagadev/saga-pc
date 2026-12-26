@@ -19,6 +19,10 @@
 #include "nu2api/nucore/nuapi.h"
 #include "nu2api/nucore/nuvuvec.h"
 
+inline bool shader_uniform_record_s::HasRegister() const {
+    return register_index >= 0;
+}
+
 /* Original caller/helper cohort required; these are logical signatures only.
  * Physical register ABI remains a compiler proof hold until the real dispatcher
  * is compiled in its original TU. No public stack adapters are authorized.
@@ -73,16 +77,18 @@ void PC_SHADER_PARAMETER_LOCAL::SetNext(PC_SHADER_PARAMETER_LOCAL *parameter) {
     next = parameter;
 }
 
-extern "C" i32 NuShaderObjectGetHardwareVertexProcessing(void) {
-    return PCDeviceHardwareVertexProcessingPC;
-}
-
 // The constructor lets a returned colour be built in the local of the caller.
 struct PCShaderColour : NUVEC4 { // size 0x10
 
-    PCShaderColour() {
-    }
+    PCShaderColour();
 };
+
+inline PCShaderColour::PCShaderColour() {
+}
+
+extern "C" i32 NuShaderObjectGetHardwareVertexProcessing(void) {
+    return PCDeviceHardwareVertexProcessingPC;
+}
 
 static PCShaderColour PCShaderUnpackColour(i32 colour) {
     PCShaderColour result;

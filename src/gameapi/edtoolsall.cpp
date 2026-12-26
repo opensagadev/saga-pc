@@ -5,7 +5,6 @@
 #include "gameapi/edtools/edanim_internal.h"
 #include "gameapi/edtools/edcam.h"
 #include "gameapi/edtools/edfile.h"
-#include "gameapi/edtools/edrender.h"
 #include "gameapi/edtools/edtoolsall.h"
 #include "legoapi/core/config/fileselect.h"
 #include "legoapi/items/collect/bolts.h"

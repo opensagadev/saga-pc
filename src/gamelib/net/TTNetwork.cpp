@@ -18,27 +18,22 @@ NetSessionManager *theNetSessionManager;
 
 /* TTNetwork object: the TTNetwork singleton. */
 
-extern "C" void TtNetworkNuError() {
+inline NetStats *NetTransportEntry::GetStats() {
+    return &stats;
 }
 
-SAGA_DEFINE_VUVEC_SET()
-SAGA_DEFINE_VUVEC_CONSTANTS()
+extern "C" void TtNetworkNuError() {
+}
 
 extern "C" void fun_0060e680() {
 }
 
-void NETMESSAGE::MakeUnique() {
-    MessagePool::CSlot *entry = sm_poolMessageData.Allocate();
-    if (data != NULL && entry != NULL) {
-        PCByteCopy(entry->GetItem()->GetBytes() + read_offset, data->GetItem()->GetBytes() + read_offset, GetSize());
-    } else {
-        NetMessagePoolError();
-    }
-    if (data != NULL) {
-        data->DropReference();
-    }
-    data = entry;
+inline i32 EdRegistry::GetClassCount() {
+    return class_count;
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 void TTNetwork::Send(NETMESSAGE message, u8 channel, V2Peer *peer) {
     if (message.GetSize() > 0) {
@@ -78,12 +73,119 @@ void TTNetwork::BroadcastEx(NETMESSAGE message, u8 channel) {
     }
 }
 
+void NETMESSAGE::UnreadU8Copy(const u8 &value) {
+    if (data != NULL) {
+        read_offset--;
+        PCByteCopy(data->GetItem()->GetBytes() + read_offset, &value, 1);
+    }
+}
+
+inline NetTransportList::NetTransportList() {
+}
+
+inline V2Peer *V2SessionManager::GetFirstPeer() {
+    return peer_list.First();
+}
+
+TTNetwork::~TTNetwork() {
+}
+
+void TTNetwork::Shutdown() {
+    if (state != 0) {
+        nos.Term();
+        ftp.Term();
+        session_manager->Close();
+        state = 0;
+    }
+}
+
+void TTNetwork::Display(ThingRenderData *data) {
+    if (display_page == 0) {
+        return;
+    }
+    NetSmallStats *stats = NULL;
+    if (display_page == 1) {
+        stats = &theNuNetEmu.packet_stats;
+    }
+    if (display_page == 2) {
+        stats = &theNuNetEmu.raw_stats;
+    }
+    i32 page = 4;
+    if (display_page == 3) {
+        stats = session_manager->GetStats();
+    }
+    if (stats == NULL) {
+        for (V2Peer *peer = session_manager->GetFirstPeer(); peer != NULL; peer = peer->Next()) {
+            if (display_page == page++) {
+                stats = peer->GetStats();
+                break;
+            }
+        }
+    }
+    if (stats == NULL) {
+        for (i32 i = 0; i < theRegistry.GetClassCount(); i++) {
+            EdClass *cls = theRegistry.GetClass(i);
+            if (cls->object_interface != NULL && display_page == page++) {
+                stats = nos.class_stats[i];
+                break;
+            }
+        }
+    }
+    if (stats == NULL) {
+        for (NetTransportEntry *entry = clients.First(); entry != NULL; entry = entry->Next()) {
+            if (display_page == page++) {
+                stats = entry->GetStats();
+                break;
+            }
+        }
+    }
+    if (stats != NULL) {
+        stats->Draw(display_x, display_y, display_width, display_height, NetSmallStats::INFO_BYTES);
+    } else {
+        display_page = 1;
+    }
+}
+
+char const *TTNetwork::GetName() {
+    return "Network";
+}
+
+NetLogFile::~NetLogFile() {
+    Flush();
+}
+
+TTNetwork::TTNetwork() : state(0) {
+    display_x = 0.3f;
+    display_y = -0.3f;
+    has_my_host_address = 0;
+    connect_attempts = 0;
+    display_page = 0;
+    display_width = 0.5f;
+    display_height = 0.3f;
+}
+
 NetAddress::NetAddress() {
     address = 0;
 }
 
 void NetFtpManager::SetTransferId(i32 value) {
     transfer_id = value;
+}
+
+inline NetStats *V2Peer::GetStats() {
+    return &stats;
+}
+
+inline V2SessionManager *V2SessionManager::GetInstance() {
+    return mpSessionManager;
+}
+
+inline NetStats *V2SessionManager::GetStats() {
+    return &stats;
+}
+
+inline void NetworkObjectManager::SetPushOwner(i32 value) {
+    push_owner = value;
 }
 
 NetStats *NetworkObjectManager::GetClassStats(i32 class_id) {
@@ -209,88 +311,17 @@ i32 NetLogFile::Flush() {
     return 0;
 }
 
-void NETMESSAGE::UnreadU8Copy(const u8 &value) {
-    if (data != NULL) {
-        read_offset--;
-        PCByteCopy(data->GetItem()->GetBytes() + read_offset, &value, 1);
-    }
-}
-
-void TTNetwork::Shutdown() {
-    if (state != 0) {
-        nos.Term();
-        ftp.Term();
-        session_manager->Close();
-        state = 0;
-    }
-}
-
-void TTNetwork::Display(ThingRenderData *data) {
-    if (display_page == 0) {
-        return;
-    }
-    NetSmallStats *stats = NULL;
-    if (display_page == 1) {
-        stats = &theNuNetEmu.packet_stats;
-    }
-    if (display_page == 2) {
-        stats = &theNuNetEmu.raw_stats;
-    }
-    i32 page = 4;
-    if (display_page == 3) {
-        stats = session_manager->GetStats();
-    }
-    if (stats == NULL) {
-        for (V2Peer *peer = session_manager->GetFirstPeer(); peer != NULL; peer = peer->Next()) {
-            if (display_page == page++) {
-                stats = peer->GetStats();
-                break;
-            }
-        }
-    }
-    if (stats == NULL) {
-        for (i32 i = 0; i < theRegistry.GetClassCount(); i++) {
-            EdClass *cls = theRegistry.GetClass(i);
-            if (cls->object_interface != NULL && display_page == page++) {
-                stats = nos.class_stats[i];
-                break;
-            }
-        }
-    }
-    if (stats == NULL) {
-        for (NetTransportEntry *entry = clients.First(); entry != NULL; entry = entry->Next()) {
-            if (display_page == page++) {
-                stats = entry->GetStats();
-                break;
-            }
-        }
-    }
-    if (stats != NULL) {
-        stats->Draw(display_x, display_y, display_width, display_height, NetSmallStats::INFO_BYTES);
+void NETMESSAGE::MakeUnique() {
+    MessagePool::CSlot *entry = sm_poolMessageData.Allocate();
+    if (data != NULL && entry != NULL) {
+        PCByteCopy(entry->GetItem()->GetBytes() + read_offset, data->GetItem()->GetBytes() + read_offset, GetSize());
     } else {
-        display_page = 1;
+        NetMessagePoolError();
     }
-}
-
-NetLogFile::~NetLogFile() {
-    Flush();
-}
-
-TTNetwork::TTNetwork() : state(0) {
-    display_x = 0.3f;
-    display_y = -0.3f;
-    has_my_host_address = 0;
-    connect_attempts = 0;
-    display_page = 0;
-    display_width = 0.5f;
-    display_height = 0.3f;
-}
-
-char const *TTNetwork::GetName() {
-    return "Network";
-}
-
-TTNetwork::~TTNetwork() {
+    if (data != NULL) {
+        data->DropReference();
+    }
+    data = entry;
 }
 
 TTNetwork theTTNetwork;

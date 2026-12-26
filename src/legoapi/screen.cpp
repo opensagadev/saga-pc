@@ -1,4 +1,5 @@
 #include <new>
+#include "nu2api/nucore/vuvecset.h"
 #include "batman.h"
 #include "gameapi/edtools/edgra.h"
 #include "gameapi/edtools/edui.h"
@@ -48,27 +49,7 @@
 #include <stdio.h>
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
-
-inline FadeBase::~FadeBase() {
-}
-
-inline FADETYPE_VALUE Fade::GetFadeType() const {
-    return FADE_TYPE_SCREEN;
-}
-
-inline FADETYPE_VALUE FadeWipe::GetFadeType() const {
-    return FADE_TYPE_WIPE;
-}
-
-inline FADETYPE_VALUE FadeStillWipe::GetFadeType() const {
-    return FADE_TYPE_STILL_WIPE;
-}
-
-inline FADETYPE_VALUE FadeStill::GetFadeType() const {
-    return FADE_TYPE_STILL;
-}
 
 extern "C" {
     FadeSystem FadeSys;

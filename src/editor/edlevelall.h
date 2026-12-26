@@ -13,12 +13,14 @@ struct EdDefunctList : public CSList<EdDefunctListEntry> { // size 0xc
 };
 
 struct EdDefunctListEntry : public CSListLink<EdDefunctListEntry> { // size 0x10
-    EdClass *object_class;                                          // 0x8
-    void *object;                                                   // 0xc
+    EdDefunctListEntry();
+    EdClass *object_class; // 0x8
+    void *object;          // 0xc
 };
 
 /* The editor's type/class registry, theRegistry. */
 struct EdRegistry { // size 0x44
+    EdRegistry();
 
     struct NameMapping {
         char *source;
@@ -59,9 +61,7 @@ struct EdRegistry { // size 0x44
     EdClass *GetClass(char *name);
     EdClass *GetClass(i32 index);
 
-    i32 GetClassCount() {
-        return class_count;
-    }
+    i32 GetClassCount();
 
     void ClassIFaceProcess(i32 class_id, void *object, EdInputContext &context);
     void ClassIFaceProcess(EdClass *object_class, void *object, EdInputContext &context);

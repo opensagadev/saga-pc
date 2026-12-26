@@ -159,13 +159,9 @@ struct PC_SHADER_MATERIAL_FILTER {
     PC_SHADER_MATERIAL_FILTER() {
     }
 
-    bool IsVariant() const {
-        return variant != 0;
-    }
+    bool IsVariant() const;
 
-    i32 GetLayerCount() const {
-        return layer_count;
-    }
+    i32 GetLayerCount() const;
 
     PC_SHADER_MATERIAL_FILTER(const NUSHADERMTLDESC *descriptor, i32 flags, i32 parameter);
 
@@ -299,37 +295,6 @@ inline const NUMTL *PC_SHADER_MATERIAL_FILTER::GetMaterial() const {
     return material;
 }
 
-inline u8 PC_SHADER_MATERIAL_FILTER::HasLayerFlag0() const {
-    return variant != 0 ? 0 : descriptor->layer.normal_map;
-}
-
-inline u8 PC_SHADER_MATERIAL_FILTER::HasLayerFlag1() const {
-    return variant != 0 ? 0 : descriptor->layer.parallax_map;
-}
-
-inline u8 PC_SHADER_MATERIAL_FILTER::HasLayerFlag20() const {
-    return variant != 0 ? 0 : descriptor->layer.reflectivity2;
-}
-
-inline u8 PC_SHADER_MATERIAL_FILTER::HasNormalLayer0() const {
-    return variant == 0 && descriptor->layer.normal_map && descriptor->lightmap_tids[1] > parameter ? 1 : 0;
-}
-
-inline u8 PC_SHADER_MATERIAL_FILTER::HasNormalLayer1() const {
-    return variant == 0 && descriptor->layer.parallax_map && descriptor->lightmap_tids[1] > parameter ? 1 : 0;
-}
-
-inline u8 PC_SHADER_MATERIAL_FILTER::HasSurfaceLayerAbove() const {
-    return HasLayerFlag20() && descriptor->lightmap_tids[0] > parameter ? 1 : 0;
-}
-
-inline u8 PC_SHADER_MATERIAL_FILTER::HasSurfaceLayerAtOrBelow() const {
-    return HasLayerFlag20() && descriptor->lightmap_tids[0] <= parameter ? 1 : 0;
-}
-
-inline u8 PC_SHADER_MATERIAL_FILTER::HasSpecular() const {
-    return variant != 0 ? 0 : descriptor->specular_map_tid > parameter;
-}
 #endif
 typedef struct PC_SHADER_MATERIAL_FILTER PC_SHADER_MATERIAL_FILTER;
 
@@ -369,13 +334,9 @@ extern "C" {
 
 class NuShaderObject { // size 0x4d8
   public:
-    NuShaderObject() {
-        PCShaderObjectCreateHLSLPc(this);
-    }
+    NuShaderObject();
 
-    ~NuShaderObject() {
-        PCShaderObjectDestroyHLSLPc(this);
-    }
+    ~NuShaderObject();
 
     i32 marker;                                   // 0x000
     i32 ref_count;                                // 0x004

@@ -39,6 +39,7 @@
 #include "legoapi/misc/gamemain.h"
 #include "legoapi/render/core/gameliball.h"
 #include "legoapi/render/core/screen.h"
+#include "legoapi/render/light/fade.h"
 #include "legoapi/world/area.h"
 #include "legoapi/world/level.h"
 #include "legoapi/world/levels.h"

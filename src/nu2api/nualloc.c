@@ -52,98 +52,6 @@ static NUALLOC_ARENA NuAllocArenaStorage;
 NUALLOC_RECORD *NuAllocRecordHead = 0;
 static u32 NuAllocTrackedBytes = 0;
 
-void NuAllocSetManager(void *manager) {
-    NuAllocManager = manager;
-}
-
-/* Installs a bump pool and returns the previous one. */
-NUALLOC_POOL *NuAllocSetPool(NUALLOC_POOL *pool) {
-    NUALLOC_POOL *previous = NuAllocPool;
-    NuAllocPool = pool;
-    return previous;
-}
-
-/* Resets a pool so its storage starts right after the header. */
-void NuAllocPoolReset(NUALLOC_POOL *pool) {
-    if (pool != NULL) {
-        pool->cursor = (u32)(pool + 1);
-        pool->remaining = pool->capacity;
-    }
-}
-
-/* Routes allocations through a caller-owned cursor until it is cleared with NULL. */
-void NuAllocSetArena(u32 *cursor, u32 *end) {
-    if (cursor != NULL) {
-        NuAllocArenaStorage.cursor = cursor;
-        NuAllocArena = &NuAllocArenaStorage;
-        if (end != NULL) {
-            NuAllocArenaStorage.end = *end;
-        }
-    } else {
-        NuAllocArena = NULL;
-    }
-}
-
-void *NuAllocGetPeakEnd(void) {
-    return NuAllocPeakEnd1;
-}
-
-/* Allocates zeroed storage without a tracking record. */
-void *NuAllocUntracked(u32 size) {
-    void *user_data;
-    void *allocation_end;
-    NUALLOC_ARENA *arena;
-    NUALLOC_POOL *pool;
-
-    arena = NuAllocArena;
-    if (arena != NULL) {
-        *arena->cursor = (*arena->cursor + 15) & 0xfffffff0U;
-        if (arena->end - *arena->cursor >= size) {
-            user_data = (void *)*arena->cursor;
-            *arena->cursor += size;
-            return user_data;
-        }
-        return NULL;
-    }
-    pool = NuAllocPool;
-    if (pool != NULL) {
-        u32 aligned_size = (size + 15) & 0xfffffff0U;
-        if ((i32)aligned_size < (i32)pool->remaining) {
-            user_data = (void *)pool->cursor;
-            pool->cursor += aligned_size;
-            pool->remaining -= aligned_size;
-            return user_data;
-        }
-        return NULL;
-    }
-    NuAllocTrackedBytes += size;
-    if (NuAllocManager != NULL) {
-        user_data = NuAllocManagerAllocateAligned(NuAllocManager, size, 4);
-    } else {
-        user_data = malloc(size);
-    }
-    memset(user_data, 0, size);
-    allocation_end = (u8 *)user_data + size;
-    if ((i32)allocation_end > (i32)NuAllocPeakEnd0) {
-        NuAllocPeakEnd0 = allocation_end;
-    }
-    if ((i32)allocation_end > (i32)NuAllocPeakEnd1) {
-        NuAllocPeakEnd1 = allocation_end;
-    }
-    return user_data;
-}
-
-void NuFreeUntracked(void *memory) {
-    if (NuAllocManager != NULL) {
-        NuAllocManagerFree(NuAllocManager, memory);
-        return;
-    }
-    free(memory);
-}
-
-u32 NuAllocHeaderMetadata[4] = {0x424d454d, 0x45484b4c, 0x52454441};
-u32 NuAllocTailMetadata[4] = {0x424d454d, 0x41544b4c, 0x31304c49};
-
 void *NuAlloc(i32 size, const char *file, i32 line) {
     NUALLOC_ARENA *arena;
     NUALLOC_POOL *pool;
@@ -416,16 +324,108 @@ void NuAllocFreeRecords(void) {
     }
 }
 
-/* The allocator's two reports; the bad pointer report is called without its format. Their prints are compiled out
- * of the shipped build; what is left stores through a pointer to its own local, which emits nothing but keeps every
- * call. */
-void NuAllocBadPointer(const char *format) {
+void NuAllocReport(const void *message, ...) {
     i32 length;
     i32 *out = &length;
     *out = 0;
 }
 
-void NuAllocReport(const void *message, ...) {
+void NuAllocSetManager(void *manager) {
+    NuAllocManager = manager;
+}
+
+/* Installs a bump pool and returns the previous one. */
+NUALLOC_POOL *NuAllocSetPool(NUALLOC_POOL *pool) {
+    NUALLOC_POOL *previous = NuAllocPool;
+    NuAllocPool = pool;
+    return previous;
+}
+
+/* Resets a pool so its storage starts right after the header. */
+void NuAllocPoolReset(NUALLOC_POOL *pool) {
+    if (pool != NULL) {
+        pool->cursor = (u32)(pool + 1);
+        pool->remaining = pool->capacity;
+    }
+}
+
+/* Routes allocations through a caller-owned cursor until it is cleared with NULL. */
+void NuAllocSetArena(u32 *cursor, u32 *end) {
+    if (cursor != NULL) {
+        NuAllocArenaStorage.cursor = cursor;
+        NuAllocArena = &NuAllocArenaStorage;
+        if (end != NULL) {
+            NuAllocArenaStorage.end = *end;
+        }
+    } else {
+        NuAllocArena = NULL;
+    }
+}
+
+void *NuAllocGetPeakEnd(void) {
+    return NuAllocPeakEnd1;
+}
+
+/* Allocates zeroed storage without a tracking record. */
+void *NuAllocUntracked(u32 size) {
+    void *user_data;
+    void *allocation_end;
+    NUALLOC_ARENA *arena;
+    NUALLOC_POOL *pool;
+
+    arena = NuAllocArena;
+    if (arena != NULL) {
+        *arena->cursor = (*arena->cursor + 15) & 0xfffffff0U;
+        if (arena->end - *arena->cursor >= size) {
+            user_data = (void *)*arena->cursor;
+            *arena->cursor += size;
+            return user_data;
+        }
+        return NULL;
+    }
+    pool = NuAllocPool;
+    if (pool != NULL) {
+        u32 aligned_size = (size + 15) & 0xfffffff0U;
+        if ((i32)aligned_size < (i32)pool->remaining) {
+            user_data = (void *)pool->cursor;
+            pool->cursor += aligned_size;
+            pool->remaining -= aligned_size;
+            return user_data;
+        }
+        return NULL;
+    }
+    NuAllocTrackedBytes += size;
+    if (NuAllocManager != NULL) {
+        user_data = NuAllocManagerAllocateAligned(NuAllocManager, size, 4);
+    } else {
+        user_data = malloc(size);
+    }
+    memset(user_data, 0, size);
+    allocation_end = (u8 *)user_data + size;
+    if ((i32)allocation_end > (i32)NuAllocPeakEnd0) {
+        NuAllocPeakEnd0 = allocation_end;
+    }
+    if ((i32)allocation_end > (i32)NuAllocPeakEnd1) {
+        NuAllocPeakEnd1 = allocation_end;
+    }
+    return user_data;
+}
+
+void NuFreeUntracked(void *memory) {
+    if (NuAllocManager != NULL) {
+        NuAllocManagerFree(NuAllocManager, memory);
+        return;
+    }
+    free(memory);
+}
+
+u32 NuAllocHeaderMetadata[4] = {0x424d454d, 0x45484b4c, 0x52454441};
+u32 NuAllocTailMetadata[4] = {0x424d454d, 0x41544b4c, 0x31304c49};
+
+/* The allocator's two reports; the bad pointer report is called without its format. Their prints are compiled out
+ * of the shipped build; what is left stores through a pointer to its own local, which emits nothing but keeps every
+ * call. */
+void NuAllocBadPointer(const char *format) {
     i32 length;
     i32 *out = &length;
     *out = 0;

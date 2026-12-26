@@ -1,4 +1,5 @@
 #include <new>
+#include "legoapi/render/light/fade.h"
 #include "nu2api/nucore/vuvecset.h"
 #include "gameapi/edptl.h"
 #include "globals.h"

@@ -224,18 +224,6 @@ void Credits_Init(WORLDINFO *world) {
     }
 }
 
-void Credits_GetInfo(f32 *duration, i32 *flag, f32 *alpha) {
-    if (duration != NULL) {
-        *duration = Credits_Duration;
-    }
-    if (flag != NULL) {
-        *flag = CreditsFlag;
-    }
-    if (alpha != NULL) {
-        *alpha = CreditsAlpha;
-    }
-}
-
 static void CreditsDrawList(CREDIT_RECORD *credit, f32 time) {
     char percentage[32];
     f32 x;
@@ -335,5 +323,17 @@ extern "C" void Credits_UpdateMenu(MENU *menu) {
             CreditsFinishedTime = 0.001f;
         }
         legoSetMusicVolume(CreditsAlpha * volume);
+    }
+}
+
+void Credits_GetInfo(f32 *duration, i32 *flag, f32 *alpha) {
+    if (duration != NULL) {
+        *duration = Credits_Duration;
+    }
+    if (flag != NULL) {
+        *flag = CreditsFlag;
+    }
+    if (alpha != NULL) {
+        *alpha = CreditsAlpha;
     }
 }

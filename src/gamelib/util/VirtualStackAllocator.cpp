@@ -8,6 +8,31 @@
 SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
+ShaderObjectKey::ShaderObjectKey(const PC_SHADER_MATERIAL_FILTER &filter, bool pixel_stage) {
+    ClearKey(&key);
+    NuShaderObjectKeyGenerate3(&key, &filter, pixel_stage != 0);
+}
+
+bool ShaderObjectKey::operator==(const ShaderObjectKey &other) const {
+    return KeysEqual(&key, &other.key);
+}
+
+i32 VirtualStackAllocator::GetUsed2() const {
+    return cursor - base;
+}
+
+extern "C" void fun_00741170() {
+}
+
+extern "C" void fun_00741180() {
+}
+
+extern "C" void fun_00741200() {
+}
+
+extern "C" void fun_00741290() {
+}
+
 VirtualStackAllocator::VirtualStackAllocator() {
     owns_memory = 0;
     cursor = NULL;
@@ -20,23 +45,6 @@ VirtualStackAllocator::VirtualStackAllocator(i32 size) {
     cursor = new u8[size];
     base = cursor;
     end = cursor + size;
-}
-
-VirtualStackAllocator::VirtualStackAllocator(void *memory, u32 size) {
-    owns_memory = 0;
-    cursor = static_cast<u8 *>(memory);
-    base = cursor;
-    end = cursor + size;
-}
-
-VirtualStackAllocator::VirtualStackAllocator(VirtualStackAllocator &parent, u32 size) {
-    owns_memory = 0;
-    cursor = NULL;
-    base = NULL;
-    end = NULL;
-    u8 *memory = parent.cursor;
-    parent.cursor += size;
-    setExternalMemoryPool(memory, size);
 }
 
 VirtualStackAllocator::~VirtualStackAllocator() {
@@ -61,31 +69,23 @@ void VirtualStackAllocator::TakeFrom(VirtualStackAllocator &parent, u32 size) {
     setExternalMemoryPool(memory, size);
 }
 
+VirtualStackAllocator::VirtualStackAllocator(void *memory, u32 size) {
+    owns_memory = 0;
+    cursor = static_cast<u8 *>(memory);
+    base = cursor;
+    end = cursor + size;
+}
+
+VirtualStackAllocator::VirtualStackAllocator(VirtualStackAllocator &parent, u32 size) {
+    owns_memory = 0;
+    cursor = NULL;
+    base = NULL;
+    end = NULL;
+    u8 *memory = parent.cursor;
+    parent.cursor += size;
+    setExternalMemoryPool(memory, size);
+}
+
 PC_SHADER_MATERIAL_FILTER::PC_SHADER_MATERIAL_FILTER(const NUSHADERMTLDESC *desc, const NUMTL *material, i32 flags, i32 variant) {
     Initialize(desc, material, flags, variant);
-}
-
-ShaderObjectKey::ShaderObjectKey(const PC_SHADER_MATERIAL_FILTER &filter, bool pixel_stage) {
-    ClearKey(&key);
-    NuShaderObjectKeyGenerate3(&key, &filter, pixel_stage != 0);
-}
-
-bool ShaderObjectKey::operator==(const ShaderObjectKey &other) const {
-    return KeysEqual(&key, &other.key);
-}
-
-i32 VirtualStackAllocator::GetUsed2() const {
-    return cursor - base;
-}
-
-extern "C" void fun_00741170() {
-}
-
-extern "C" void fun_00741180() {
-}
-
-extern "C" void fun_00741200() {
-}
-
-extern "C" void fun_00741290() {
 }

@@ -24,11 +24,24 @@
 
 template <> bool ShaderManagerTemplate<NuShaderObject>::CreateShader(const PC_SHADER_MATERIAL_FILTER *, bool, NuShaderObject *, i32);
 template <> void ShaderManagerTemplate<NuShaderObject>::AdaptDescriptor(const NUSHADERMTLDESC *, const NUMTL *);
+template <> NuShaderObject *ShaderManagerTemplate<NuShaderObject>::Retrieve(const NUSHADERMTLDESC *, const NUMTL *, i32, i32, bool);
 
 extern "C" f32 PCShaderShininessFactorStorage;
 
 extern "C" {
     static ShaderManagerHLSL *PCShaderSlots = 0;
+}
+
+extern "C" i32 NuShaderManagerGenGetHardwareVertexProcessing(void) {
+    return PCDeviceHardwareVertexProcessingPC;
+}
+
+inline void NuShaderObject::BindShaders() {
+    NuShaderObjectBindShaders(this);
+}
+
+inline void NuShaderObject::DecRefCount() {
+    NuShaderObjectDecRefCount(this);
 }
 
 extern "C" void NuShaderManagerInit(VARIPTR *arena, VARIPTR arena_end) {
@@ -71,6 +84,14 @@ extern "C" {
 
 extern "C" void NuShaderManagerSetShaderSaveFolder(const char *folder) {
     strcpy(g_shaderSaveFolder, folder);
+}
+
+extern "C" NuShaderObject *NuShaderManagerRetrieveShader(const NUSHADERMTLDESC *desc, const NUMTL *material) {
+    return PCShaderSlots->Retrieve(desc, material, 0, 0, false);
+}
+
+extern "C" NuShaderObject *NuShaderManagerRetrieveShaderVariant(const NUSHADERMTLDESC *desc, const NUMTL *material, i32 variant) {
+    return PCShaderSlots->Retrieve(desc, material, variant, 0, false);
 }
 
 SAGA_DEFINE_VUVEC_SET()
@@ -217,16 +238,4 @@ NuShaderObject *ShaderManagerTemplate<NuShaderObject>::Retrieve(const NUSHADERMT
         return shader;
     }
     return NULL;
-}
-
-extern "C" NuShaderObject *NuShaderManagerRetrieveShader(const NUSHADERMTLDESC *desc, const NUMTL *material) {
-    return PCShaderSlots->Retrieve(desc, material, 0, 0, false);
-}
-
-extern "C" NuShaderObject *NuShaderManagerRetrieveShaderVariant(const NUSHADERMTLDESC *desc, const NUMTL *material, i32 variant) {
-    return PCShaderSlots->Retrieve(desc, material, variant, 0, false);
-}
-
-extern "C" i32 NuShaderManagerGenGetHardwareVertexProcessing(void) {
-    return PCDeviceHardwareVertexProcessingPC;
 }

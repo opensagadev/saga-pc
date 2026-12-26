@@ -7251,6 +7251,34 @@ extern "C" {
     u32 ShaderProgramHashPC[4] = {1482109315U, 2845988928U, 4140572740U, 1211123114U};
 }
 
+inline u8 PC_SHADER_MATERIAL_FILTER::HasLayerFlag20() const {
+    return variant != 0 ? 0 : descriptor->layer.reflectivity2;
+}
+
+inline u8 PC_SHADER_MATERIAL_FILTER::HasLayerFlag1() const {
+    return variant != 0 ? 0 : descriptor->layer.parallax_map;
+}
+
+inline u8 PC_SHADER_MATERIAL_FILTER::HasNormalLayer1() const {
+    return variant == 0 && descriptor->layer.parallax_map && descriptor->lightmap_tids[1] > parameter ? 1 : 0;
+}
+
+inline u8 PC_SHADER_MATERIAL_FILTER::HasLayerFlag0() const {
+    return variant != 0 ? 0 : descriptor->layer.normal_map;
+}
+
+inline u8 PC_SHADER_MATERIAL_FILTER::HasNormalLayer0() const {
+    return variant == 0 && descriptor->layer.normal_map && descriptor->lightmap_tids[1] > parameter ? 1 : 0;
+}
+
+inline u8 PC_SHADER_MATERIAL_FILTER::HasSurfaceLayerAbove() const {
+    return HasLayerFlag20() && descriptor->lightmap_tids[0] > parameter ? 1 : 0;
+}
+
+inline u8 PC_SHADER_MATERIAL_FILTER::HasSurfaceLayerAtOrBelow() const {
+    return HasLayerFlag20() && descriptor->lightmap_tids[0] <= parameter ? 1 : 0;
+}
+
 extern "C" void NuShaderObjectKeyGenerate3(u32 *key, const PC_SHADER_MATERIAL_FILTER *filter, i32 pixel_stage) {
     const NUSHADERMTLDESC *desc = filter->descriptor;
     PC_SHADER_KEY_BLOCK block;
@@ -7346,6 +7374,22 @@ extern "C" void NuShaderObjectKeyGenerate(u32 *key, const NUSHADERMTLDESC *desc,
 ShaderObjectKey::ShaderObjectKey(PC_SHADER_LAYER_WORD layers) {
     ClearKey(&key);
     NuShaderObjectKeyGenerate4(&key, layers);
+}
+
+inline i32 ShaderCompilerBufferAllocator::GetLength() {
+    return length;
+}
+
+inline char *ShaderCompilerBufferAllocator::GetData() {
+    return data;
+}
+
+inline bool ShaderCompilerDictionary::GetForceMode() const {
+    return force_mode;
+}
+
+inline i32 ShaderCompilerDictionary::GetProfile() const {
+    return profile;
 }
 
 PC_SHADER_MATERIAL_FILTER::PC_SHADER_MATERIAL_FILTER(const NUSHADERMTLDESC *descriptor, i32 flags, i32 parameter) {

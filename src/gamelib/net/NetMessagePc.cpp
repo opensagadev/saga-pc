@@ -8,6 +8,10 @@ SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* The network message pool. */
 
+inline void V2SessionManager::SetMessagePoolError() {
+    error = (i32)0xa0001000;
+}
+
 void NetMessagePoolError(void) {
     theNetSessionManager->SetMessagePoolError();
 }

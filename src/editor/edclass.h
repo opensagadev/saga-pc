@@ -81,8 +81,7 @@ class EdRef : public CSListLink<EdRef> { // size 0x28
 
     EdRef(char *type_name, char *member_name, i32 offset, i32 member_size, i32 member_attributes, EdControl *member_control, i32 group);
 
-    EdRef() {
-    }
+    EdRef();
 
     virtual void *GetMemberObject(void *object) const;
     virtual void GetMemberData(void *object, i32 requested_type, void *data, i32 data_size) const;
@@ -108,13 +107,9 @@ struct EdMember {     // size 0x8
     void *object;     // 0x0
     EdRef *reference; // 0x4
 
-    i32 GetAttributeValue(i32 attribute, i32 requested_type, void *data, i32 data_size) {
-        return reference->GetAttributeData(object, attribute, requested_type, data, data_size);
-    }
+    i32 GetAttributeValue(i32 attribute, i32 requested_type, void *data, i32 data_size);
 
-    i32 SetAttributeValue(i32 attribute, i32 requested_type, void *data, i32 data_size) {
-        return reference->SetAttributeData(object, attribute, requested_type, data, data_size);
-    }
+    i32 SetAttributeValue(i32 attribute, i32 requested_type, void *data, i32 data_size);
 };
 
 /* The editor's per-frame input state: the camera
@@ -141,9 +136,7 @@ struct EdInputContext {    // size 0x260
     EdInputContext();
     void Set(i32 input, f32 value, f32 repeat_delay);
 
-    void SetInput(i32 input, i32 value, f32 repeat_delay) {
-        Set(input, value, repeat_delay);
-    }
+    void SetInput(i32 input, i32 value, f32 repeat_delay);
 
     void Clear(i32 input);
     f32 Get(i32 input);

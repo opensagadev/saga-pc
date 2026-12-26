@@ -78,16 +78,9 @@ class PlaceableNameControl : public EdStringControl { // size 0x14
 };
 
 struct SplinePointList : public CSList<SplinePointBlock> {
-    SplinePointList() {
-    }
+    SplinePointList();
 
-    ~SplinePointList() {
-        SplinePointBlock *block;
-        while ((block = First()) != NULL) {
-            Remove(block);
-            delete block;
-        }
-    }
+    ~SplinePointList();
 
     i32 GetNumPoints();
     i32 GetPoint(i32 index, VuVec &point);
@@ -113,24 +106,15 @@ struct SplineKnot : public CSListLink<SplineKnot> { // size 0x50
     SplineObject *spline; // 0x40
     i16 led_file;         // 0x44
 
-    SplineKnot() {
-        led_file = Placeable::CurrentLedFile;
-    }
+    SplineKnot();
 
     void Smooth();
 };
 
 struct SplineKnotList : public CSList<SplineKnot> {
-    SplineKnotList() {
-    }
+    SplineKnotList();
 
-    ~SplineKnotList() {
-        SplineKnot *knot;
-        while ((knot = first) != NULL) {
-            Remove(knot);
-            delete knot;
-        }
-    }
+    ~SplineKnotList();
 
     i32 GetPoint(i32 index, VuVec &point);
 };
@@ -189,8 +173,7 @@ class SplineObject : public CSListLink<SplineObject> { // size 0x58
 
 /* The splines of the level, in creation order. */
 struct SplineObjectList : public CSList<SplineObject> {
-    SplineObjectList() {
-    }
+    SplineObjectList();
 };
 
 /* The spline object class, theSplineHelper. */

@@ -18,9 +18,7 @@ struct __declspec(align(16)) VuVec : NUVEC4 { // size 0x10
     VuVec(f32 x, f32 y, f32 z, f32 w);
 
     /* The vector part, for the functions that take three floats. */
-    NUVEC *GetXYZ() {
-        return &xyz;
-    }
+    NUVEC *GetXYZ();
 
     VuVec(const VuVec *v);
 

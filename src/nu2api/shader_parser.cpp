@@ -9,248 +9,6 @@
 #include <stdlib.h>
 #include "nu2api/nucore/nuvuvec.h"
 
-// Copies a NUL-terminated string into the parse arena.
-inline char *ShaderCompilerParser::CopyToArena(const char *string) {
-    VirtualStackAllocator *stack = arena;
-    i32 length = (i32)strlen(string);
-    char *copy = reinterpret_cast<char *>(stack->cursor);
-    stack->cursor += length + 1;
-    memcpy(copy, string, length + 1);
-    return copy;
-}
-
-extern "C" void ShaderParserNuError(void) {
-}
-
-SAGA_DEFINE_VUVEC_SET()
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
-void ShaderCompilerParser::LoadSourceLines(ShaderCompilerBufferAllocator *input, i32 offset) {
-    char line_memory[512];
-    VirtualStackAllocator memory(line_memory, sizeof(line_memory));
-    ShaderCompilerBufferAllocator line(memory, sizeof(line_memory));
-    while (ReadLine(input, &offset, &line)) {
-        i32 cursor = 0;
-        if (ShaderLineIsDirective(&line, &cursor)) {
-            ++cursor;
-            ProcessDirective(&line, &cursor);
-        } else if (emit_text != 0) {
-            AppendTextLine(line);
-        }
-        line.length = 0;
-    }
-}
-
-void ShaderCompilerParser::FlushText() {
-    i32 count = text.length;
-    if (count > 0) {
-        char *bytes = reinterpret_cast<char *>(arena->cursor);
-        arena->cursor += count;
-        memcpy(bytes, text.data, count);
-        void *memory = arena->cursor;
-        arena->cursor += sizeof(ShaderParserTextNode);
-        ShaderParserTextNode *node = new (memory) ShaderParserTextNode(bytes, count);
-        AppendNode(node);
-        text.length = 0;
-    }
-}
-
-extern "C" bool ShaderConditionHigherPrecedence(const char *left, const char *right) {
-    return ShaderConditionPrecedence(left) > ShaderConditionPrecedence(right);
-}
-
-ShaderParserNode *ShaderCompilerParser::Parse(ShaderCompilerBufferAllocator *input, i32 offset, u8 emit, VirtualStackAllocator *memory) {
-    arena = memory;
-    emit_text = emit;
-    head = NULL;
-    tail = NULL;
-    branch_count = 0;
-    scope_count = 0;
-    LoadSourceLines(input, offset);
-    FlushText();
-    ShaderParserNode *result = head;
-    arena = NULL;
-    emit_text = 0;
-    return result;
-}
-
-void ShaderCompilerParser::DefineMacro(const char *name, const char *value) {
-    FlushText();
-    char *copy_name;
-    copy_name = CopyToArena(name);
-    char *copy_value;
-    if (value != NULL) {
-        copy_value = CopyToArena(value);
-    } else {
-        copy_value = NULL;
-    }
-    void *memory = arena->cursor;
-    arena->cursor += sizeof(ShaderParserMacroNode);
-    ShaderParserMacroNode *node = new (memory) ShaderParserMacroNode(copy_name, copy_value);
-    AppendNode(node);
-}
-
-void ShaderCompilerParser::UndefineMacro(const char *name) {
-    FlushText();
-    char *copy;
-    copy = CopyToArena(name);
-    void *memory = arena->cursor;
-    arena->cursor += sizeof(ShaderParserUndefNode);
-    ShaderParserUndefNode *node = new (memory) ShaderParserUndefNode(copy);
-    AppendNode(node);
-}
-
-void ShaderCompilerParser::BeginIf(ShaderConditionNode *condition) {
-    FlushText();
-    void *memory = arena->cursor;
-    arena->cursor += sizeof(ShaderParserBranchNode);
-    ShaderParserBranchNode *node = new (memory) ShaderParserBranchNode(condition);
-    AppendNode(node);
-    branches[branch_count++] = node;
-    scopes[scope_count++] = node;
-    tail = &node->if_true;
-}
-
-void ShaderCompilerParser::BeginElse() {
-    FlushText();
-    tail = &branches[branch_count - 1]->if_false;
-}
-
-void ShaderCompilerParser::BeginElseIf(ShaderConditionNode *condition) {
-    FlushText();
-    tail = &branches[branch_count - 1]->if_false;
-    void *memory = arena->cursor;
-    arena->cursor += sizeof(ShaderParserBranchNode);
-    ShaderParserBranchNode *node = new (memory) ShaderParserBranchNode(condition);
-    AppendNode(node);
-    branches[branch_count++] = node;
-    tail = &node->if_true;
-}
-
-void ShaderCompilerParser::EndIf() {
-    FlushText();
-    while (branches[branch_count - 1] != scopes[scope_count - 1]) {
-        --branch_count;
-    }
-    --branch_count;
-    tail = &branches[branch_count]->next;
-    --scope_count;
-}
-
-void ShaderCompilerParser::SetShowDefinitions(u8 enabled) {
-    FlushText();
-    void *memory = arena->cursor;
-    arena->cursor += sizeof(ShaderParserToggle);
-    ShaderParserToggle *node = new (memory) ShaderParserToggle(enabled);
-    AppendNode(node);
-}
-
-void ShaderCompilerParser::UseDeclaration(u32 flags, i32 depth, const char *name) {
-    FlushText();
-    char *copy;
-    copy = CopyToArena(name);
-    void *memory = arena->cursor;
-    arena->cursor += sizeof(ShaderParserReference);
-    ShaderParserReference *node = new (memory) ShaderParserReference(flags, depth, copy);
-    AppendNode(node);
-}
-
-void ShaderCompilerParser::AddDeclaration(u32 flags, i32 type, i32 count, const char *name, i32 semantic, const char *custom, i32 vertex,
-                                          i32 pixel) {
-    FlushText();
-    char *copy;
-    copy = CopyToArena(name);
-    char *custom_copy;
-    if (custom != NULL) {
-        custom_copy = CopyToArena(custom);
-    } else {
-        custom_copy = NULL;
-    }
-    void *memory = arena->cursor;
-    arena->cursor += sizeof(ShaderParserDeclaration);
-    ShaderParserDeclaration *node = new (memory) ShaderParserDeclaration(flags, type, count, copy, semantic, custom_copy, vertex, pixel);
-    AppendNode(node);
-}
-
-void ShaderCompilerParser::EmitDeclarations(u32 flags) {
-    FlushText();
-    void *memory = arena->cursor;
-    arena->cursor += sizeof(ShaderParserEmit);
-    ShaderParserEmit *node = new (memory) ShaderParserEmit(flags);
-    AppendNode(node);
-}
-
-ShaderConditionNode *ShaderCompilerParser::ParseExpression(ShaderCompilerBufferAllocator *input, i32 *cursor) {
-    ShaderConditionNode *stack[100];
-    i32 count = 0;
-    ShaderConditionNode *current = NULL;
-    ShaderLexicalSlice slice(NULL, 0);
-    while (lexer.Next(input, cursor, &slice)) {
-        char *token = slice.ArenaCopy(arena);
-        void *memory = arena->cursor;
-        arena->cursor += sizeof(ShaderConditionNode);
-        ShaderConditionNode *node = new (memory) ShaderConditionNode(token, NULL, NULL);
-        if (current == NULL) {
-            current = node;
-        } else if (strcmp(token, "(") == 0) {
-            stack[count++] = current;
-            current = current->AppendOperand(node);
-        } else if (strcmp(token, ")") == 0) {
-            do {
-                if (strcmp(current->token, "(") == 0) {
-                    break;
-                }
-                if (count == 0) {
-                    current = NULL;
-                    break;
-                }
-                current = stack[--count];
-            } while (current != NULL);
-            const_cast<char *>(current->token)[0] = '\x80';
-        } else if (lexer.IsSpecialToken(token)) {
-            if (strcmp(current->token, "(") == 0) {
-                stack[count++] = current;
-            } else if (lexer.IsSpecialToken(current->token) &&
-                       ShaderConditionPrecedence(token) > ShaderConditionPrecedence(current->token)) {
-                stack[count++] = current;
-                current = current->AppendOperand(node);
-            } else {
-                bool attached = false;
-                while (count != 0) {
-                    ShaderConditionNode *parent = stack[count - 1];
-                    if (strcmp(parent->token, "(") == 0) {
-                        node->left = current;
-                        parent->left = node;
-                        current = node;
-                        attached = true;
-                        break;
-                    }
-                    if (ShaderConditionPrecedence(token) > ShaderConditionPrecedence(parent->token)) {
-                        node->left = current;
-                        parent->right = node;
-                        current = node;
-                        attached = true;
-                        break;
-                    }
-                    current = stack[--count];
-                }
-                if (!attached) {
-                    node->left = current;
-                    current = node;
-                }
-            }
-        } else if (strcmp(current->token, "(") == 0 || lexer.IsSpecialToken(current->token)) {
-            stack[count++] = current;
-            current = current->AppendOperand(node);
-        }
-    }
-    return stack[0];
-}
-
-/* #pragma nu2_debug: accepted, but does nothing in this build. */
-inline void ShaderCompilerParser::ParseDebug(ShaderCompilerBufferAllocator *input, i32 *cursor) {
-}
-
 void ShaderCompilerParser::ParseDeclaration(ShaderCompilerBufferAllocator *input, i32 *cursor) {
     char temporary[200];
     VirtualStackAllocator memory(temporary, sizeof(temporary));
@@ -548,67 +306,129 @@ void ShaderCompilerParser::ParseDeclaration(ShaderCompilerBufferAllocator *input
     }
 }
 
-ShaderCompilerParser::ShaderCompilerParser() : text(0x1000, true) {
-    include_directories[0] = 0;
-    head = NULL;
-    tail = NULL;
-    emit_text = 0;
-    arena = NULL;
-    memset(branches, 0, sizeof(branches));
-    branch_count = 0;
-    memset(scopes, 0, sizeof(scopes));
-    scope_count = 0;
+inline void ShaderCompilerParser::AppendTextLine(const ShaderCompilerBufferAllocator &line) {
+    text.AppendBytes(line.data, line.length);
 }
 
-void ShaderCompilerParser::ClearIncludes() {
-    for (std::vector<ShaderParserInclude *>::iterator i = includes.begin(); i < includes.end(); i++) {
-        delete *i;
+// Links a new node at the current insertion point.
+inline void ShaderCompilerParser::AppendNode(ShaderParserNode *node) {
+    if (tail == NULL) {
+        head = node;
+        tail = &node->next;
+    } else {
+        *tail = node;
+        tail = &node->next;
     }
-    includes.clear();
 }
 
-/* An out-of-line copy of the include-list member the parser's loops inline. */
-template void std::vector<ShaderParserInclude *>::clear();
-
-ShaderCompilerParser::~ShaderCompilerParser() {
-    ClearIncludes();
+inline bool ShaderCompilerParser::NextIncludeDirectory(const char *paths, i32 *cursor, char *directory) {
+    if (*cursor >= (i32)strlen(paths)) {
+        return false;
+    }
+    paths += *cursor;
+    while (*paths != 0 && *paths != ';') {
+        *directory++ = *paths++;
+        ++*cursor;
+    }
+    *directory = 0;
+    if (*paths == ';') {
+        ++*cursor;
+    }
+    return true;
 }
 
-ShaderCompilerBufferAllocator *ShaderCompilerParser::LoadInclude(const char *name) {
-    for (std::vector<ShaderParserInclude *>::iterator i = includes.begin(); i < includes.end(); i++) {
-        ShaderParserInclude *include = *i;
-        if (strcmp(include->name, name) == 0) {
-            return &include->buffer;
+// Copies a NUL-terminated string into the parse arena.
+inline char *ShaderCompilerParser::CopyToArena(const char *string) {
+    VirtualStackAllocator *stack = arena;
+    i32 length = (i32)strlen(string);
+    char *copy = reinterpret_cast<char *>(stack->cursor);
+    stack->cursor += length + 1;
+    memcpy(copy, string, length + 1);
+    return copy;
+}
+
+inline i32 ShaderLexicalReader::IsSpecialToken(const char *token) {
+    return (ShaderLexicalClasses[(u8)token[0]] & SHADER_CHAR_OPERATOR) != 0 || strcmp(token, "defined") == 0;
+}
+
+inline ShaderLexicalSlice::ShaderLexicalSlice(const char *text, i32 size) : begin(text), length(size) {
+}
+
+inline ShaderConditionNode::ShaderConditionNode(const char *token, ShaderConditionNode *left, ShaderConditionNode *right)
+    : left(left), right(right), token(token) {
+}
+
+inline ShaderParserInclude::~ShaderParserInclude() {
+    SafeDeleteArray(name);
+}
+
+inline ShaderConditionNode *ShaderConditionNode::AppendOperand(ShaderConditionNode *operand) {
+    if (left != NULL) {
+        if (right != NULL) {
+            return NULL;
         }
+        right = operand;
+        return operand;
     }
-    char directory[256];
-    char path[256];
-    NUFILE file = 0;
-    i32 cursor = 0;
+    left = operand;
+    return operand;
+}
 
-    bool more = NextIncludeDirectory(include_directories, &cursor, directory);
-    while (more) {
-        if (file != 0) {
+inline ShaderParserNode::ShaderParserNode(i32 kind) : kind(kind), next(NULL) {
+}
+
+inline ShaderParserBranchNode::ShaderParserBranchNode(ShaderConditionNode *condition)
+    : ShaderParserNode(0), if_true(NULL), if_false(NULL), condition(condition) {
+}
+
+inline ShaderParserMacroNode::ShaderParserMacroNode(char *name, char *value) : ShaderParserNode(1), name(name), value(value) {
+}
+
+inline ShaderParserUndefNode::ShaderParserUndefNode(char *name) : ShaderParserNode(2), name(name) {
+}
+
+inline ShaderParserDeclaration::ShaderParserDeclaration(u32 flags, i32 type, i32 array_count, char *name, i32 semantic,
+                                                        char *custom_semantic, i32 vertex_register, i32 pixel_register)
+    : ShaderParserNode(3), flags(flags), type(type), array_count(array_count), name(name), semantic(semantic),
+      custom_semantic(custom_semantic), vertex_register(vertex_register), pixel_register(pixel_register) {
+}
+
+inline ShaderParserReference::ShaderParserReference(u32 flags, i32 alias_depth, char *name)
+    : ShaderParserNode(4), flags(flags), alias_depth(alias_depth), name(name) {
+}
+
+inline ShaderParserEmit::ShaderParserEmit(u32 flags) : ShaderParserNode(6), flags(flags) {
+}
+
+inline ShaderParserToggle::ShaderParserToggle(u8 enabled) : ShaderParserNode(5), enabled(enabled) {
+}
+
+inline ShaderParserTextNode::ShaderParserTextNode(char *bytes, i32 count) : ShaderParserNode(7), bytes(bytes), count(count) {
+}
+
+inline ShaderParserInclude::ShaderParserInclude(const char *name, i32 size) : name(name), buffer(size, true) {
+}
+
+inline bool ShaderCompilerParser::ReadLine(const ShaderCompilerBufferAllocator *text, i32 *position, ShaderCompilerBufferAllocator *line) {
+    if (*position >= text->length) {
+        return false;
+    }
+    const char *c = text->data + *position;
+    const char *end = text->data + text->length;
+    i32 count = 0;
+    while (c < end) {
+        ++count;
+        if (*c == '\n') {
             break;
         }
-        sprintf(path, "%s\\%s", directory, name);
-        file = NuFileOpen(path, 0);
-        more = NextIncludeDirectory(include_directories, &cursor, directory);
+        ++c;
     }
-    i32 size = (i32)NuFileOpenSize(file);
-    if (size <= 0) {
-        return NULL;
-    }
-    ShaderParserInclude *include = new ShaderParserInclude(_strdup(name), size);
-    ShaderCompilerBufferAllocator *buffer = &include->buffer;
-    if (buffer->capacity < size) {
-        buffer->Resize(size);
-    }
-    buffer->length = size;
-    includes.push_back(include);
-    NuFileRead(file, buffer->data, include->buffer.length);
-    NuFileClose(file);
-    return buffer;
+    line->AppendBytes(text->data + *position, count);
+    *position += count;
+    return true;
+}
+
+extern "C" void ShaderParserNuError(void) {
 }
 
 void ShaderCompilerParser::ProcessDirective(ShaderCompilerBufferAllocator *input, i32 *cursor) {
@@ -676,4 +496,296 @@ void ShaderCompilerParser::ProcessDirective(ShaderCompilerBufferAllocator *input
     if (state == SHADER_DIRECTIVE_DEFINE_VALUE) {
         DefineMacro(name, NULL);
     }
+}
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
+
+void ShaderCompilerParser::LoadSourceLines(ShaderCompilerBufferAllocator *input, i32 offset) {
+    char line_memory[512];
+    VirtualStackAllocator memory(line_memory, sizeof(line_memory));
+    ShaderCompilerBufferAllocator line(memory, sizeof(line_memory));
+    while (ReadLine(input, &offset, &line)) {
+        i32 cursor = 0;
+        if (ShaderLineIsDirective(&line, &cursor)) {
+            ++cursor;
+            ProcessDirective(&line, &cursor);
+        } else if (emit_text != 0) {
+            AppendTextLine(line);
+        }
+        line.length = 0;
+    }
+}
+
+void ShaderCompilerParser::FlushText() {
+    i32 count = text.length;
+    if (count > 0) {
+        char *bytes = reinterpret_cast<char *>(arena->cursor);
+        arena->cursor += count;
+        memcpy(bytes, text.data, count);
+        void *memory = arena->cursor;
+        arena->cursor += sizeof(ShaderParserTextNode);
+        ShaderParserTextNode *node = new (memory) ShaderParserTextNode(bytes, count);
+        AppendNode(node);
+        text.length = 0;
+    }
+}
+
+extern "C" bool ShaderConditionHigherPrecedence(const char *left, const char *right) {
+    return ShaderConditionPrecedence(left) > ShaderConditionPrecedence(right);
+}
+
+ShaderParserNode *ShaderCompilerParser::Parse(ShaderCompilerBufferAllocator *input, i32 offset, u8 emit, VirtualStackAllocator *memory) {
+    arena = memory;
+    emit_text = emit;
+    head = NULL;
+    tail = NULL;
+    branch_count = 0;
+    scope_count = 0;
+    LoadSourceLines(input, offset);
+    FlushText();
+    ShaderParserNode *result = head;
+    arena = NULL;
+    emit_text = 0;
+    return result;
+}
+
+void ShaderCompilerParser::DefineMacro(const char *name, const char *value) {
+    FlushText();
+    char *copy_name;
+    copy_name = CopyToArena(name);
+    char *copy_value;
+    if (value != NULL) {
+        copy_value = CopyToArena(value);
+    } else {
+        copy_value = NULL;
+    }
+    void *memory = arena->cursor;
+    arena->cursor += sizeof(ShaderParserMacroNode);
+    ShaderParserMacroNode *node = new (memory) ShaderParserMacroNode(copy_name, copy_value);
+    AppendNode(node);
+}
+
+void ShaderCompilerParser::UndefineMacro(const char *name) {
+    FlushText();
+    char *copy;
+    copy = CopyToArena(name);
+    void *memory = arena->cursor;
+    arena->cursor += sizeof(ShaderParserUndefNode);
+    ShaderParserUndefNode *node = new (memory) ShaderParserUndefNode(copy);
+    AppendNode(node);
+}
+
+void ShaderCompilerParser::BeginIf(ShaderConditionNode *condition) {
+    FlushText();
+    void *memory = arena->cursor;
+    arena->cursor += sizeof(ShaderParserBranchNode);
+    ShaderParserBranchNode *node = new (memory) ShaderParserBranchNode(condition);
+    AppendNode(node);
+    branches[branch_count++] = node;
+    scopes[scope_count++] = node;
+    tail = &node->if_true;
+}
+
+void ShaderCompilerParser::BeginElse() {
+    FlushText();
+    tail = &branches[branch_count - 1]->if_false;
+}
+
+void ShaderCompilerParser::BeginElseIf(ShaderConditionNode *condition) {
+    FlushText();
+    tail = &branches[branch_count - 1]->if_false;
+    void *memory = arena->cursor;
+    arena->cursor += sizeof(ShaderParserBranchNode);
+    ShaderParserBranchNode *node = new (memory) ShaderParserBranchNode(condition);
+    AppendNode(node);
+    branches[branch_count++] = node;
+    tail = &node->if_true;
+}
+
+void ShaderCompilerParser::EndIf() {
+    FlushText();
+    while (branches[branch_count - 1] != scopes[scope_count - 1]) {
+        --branch_count;
+    }
+    --branch_count;
+    tail = &branches[branch_count]->next;
+    --scope_count;
+}
+
+void ShaderCompilerParser::SetShowDefinitions(u8 enabled) {
+    FlushText();
+    void *memory = arena->cursor;
+    arena->cursor += sizeof(ShaderParserToggle);
+    ShaderParserToggle *node = new (memory) ShaderParserToggle(enabled);
+    AppendNode(node);
+}
+
+void ShaderCompilerParser::UseDeclaration(u32 flags, i32 depth, const char *name) {
+    FlushText();
+    char *copy;
+    copy = CopyToArena(name);
+    void *memory = arena->cursor;
+    arena->cursor += sizeof(ShaderParserReference);
+    ShaderParserReference *node = new (memory) ShaderParserReference(flags, depth, copy);
+    AppendNode(node);
+}
+
+void ShaderCompilerParser::AddDeclaration(u32 flags, i32 type, i32 count, const char *name, i32 semantic, const char *custom, i32 vertex,
+                                          i32 pixel) {
+    FlushText();
+    char *copy;
+    copy = CopyToArena(name);
+    char *custom_copy;
+    if (custom != NULL) {
+        custom_copy = CopyToArena(custom);
+    } else {
+        custom_copy = NULL;
+    }
+    void *memory = arena->cursor;
+    arena->cursor += sizeof(ShaderParserDeclaration);
+    ShaderParserDeclaration *node = new (memory) ShaderParserDeclaration(flags, type, count, copy, semantic, custom_copy, vertex, pixel);
+    AppendNode(node);
+}
+
+void ShaderCompilerParser::EmitDeclarations(u32 flags) {
+    FlushText();
+    void *memory = arena->cursor;
+    arena->cursor += sizeof(ShaderParserEmit);
+    ShaderParserEmit *node = new (memory) ShaderParserEmit(flags);
+    AppendNode(node);
+}
+
+ShaderConditionNode *ShaderCompilerParser::ParseExpression(ShaderCompilerBufferAllocator *input, i32 *cursor) {
+    ShaderConditionNode *stack[100];
+    i32 count = 0;
+    ShaderConditionNode *current = NULL;
+    ShaderLexicalSlice slice(NULL, 0);
+    while (lexer.Next(input, cursor, &slice)) {
+        char *token = slice.ArenaCopy(arena);
+        void *memory = arena->cursor;
+        arena->cursor += sizeof(ShaderConditionNode);
+        ShaderConditionNode *node = new (memory) ShaderConditionNode(token, NULL, NULL);
+        if (current == NULL) {
+            current = node;
+        } else if (strcmp(token, "(") == 0) {
+            stack[count++] = current;
+            current = current->AppendOperand(node);
+        } else if (strcmp(token, ")") == 0) {
+            do {
+                if (strcmp(current->token, "(") == 0) {
+                    break;
+                }
+                if (count == 0) {
+                    current = NULL;
+                    break;
+                }
+                current = stack[--count];
+            } while (current != NULL);
+            const_cast<char *>(current->token)[0] = '\x80';
+        } else if (lexer.IsSpecialToken(token)) {
+            if (strcmp(current->token, "(") == 0) {
+                stack[count++] = current;
+            } else if (lexer.IsSpecialToken(current->token) &&
+                       ShaderConditionPrecedence(token) > ShaderConditionPrecedence(current->token)) {
+                stack[count++] = current;
+                current = current->AppendOperand(node);
+            } else {
+                bool attached = false;
+                while (count != 0) {
+                    ShaderConditionNode *parent = stack[count - 1];
+                    if (strcmp(parent->token, "(") == 0) {
+                        node->left = current;
+                        parent->left = node;
+                        current = node;
+                        attached = true;
+                        break;
+                    }
+                    if (ShaderConditionPrecedence(token) > ShaderConditionPrecedence(parent->token)) {
+                        node->left = current;
+                        parent->right = node;
+                        current = node;
+                        attached = true;
+                        break;
+                    }
+                    current = stack[--count];
+                }
+                if (!attached) {
+                    node->left = current;
+                    current = node;
+                }
+            }
+        } else if (strcmp(current->token, "(") == 0 || lexer.IsSpecialToken(current->token)) {
+            stack[count++] = current;
+            current = current->AppendOperand(node);
+        }
+    }
+    return stack[0];
+}
+
+/* #pragma nu2_debug: accepted, but does nothing in this build. */
+inline void ShaderCompilerParser::ParseDebug(ShaderCompilerBufferAllocator *input, i32 *cursor) {
+}
+
+ShaderCompilerParser::ShaderCompilerParser() : text(0x1000, true) {
+    include_directories[0] = 0;
+    head = NULL;
+    tail = NULL;
+    emit_text = 0;
+    arena = NULL;
+    memset(branches, 0, sizeof(branches));
+    branch_count = 0;
+    memset(scopes, 0, sizeof(scopes));
+    scope_count = 0;
+}
+
+void ShaderCompilerParser::ClearIncludes() {
+    for (std::vector<ShaderParserInclude *>::iterator i = includes.begin(); i < includes.end(); i++) {
+        delete *i;
+    }
+    includes.clear();
+}
+
+/* An out-of-line copy of the include-list member the parser's loops inline. */
+template void std::vector<ShaderParserInclude *>::clear();
+
+ShaderCompilerParser::~ShaderCompilerParser() {
+    ClearIncludes();
+}
+
+ShaderCompilerBufferAllocator *ShaderCompilerParser::LoadInclude(const char *name) {
+    for (std::vector<ShaderParserInclude *>::iterator i = includes.begin(); i < includes.end(); i++) {
+        ShaderParserInclude *include = *i;
+        if (strcmp(include->name, name) == 0) {
+            return &include->buffer;
+        }
+    }
+    char directory[256];
+    char path[256];
+    NUFILE file = 0;
+    i32 cursor = 0;
+
+    bool more = NextIncludeDirectory(include_directories, &cursor, directory);
+    while (more) {
+        if (file != 0) {
+            break;
+        }
+        sprintf(path, "%s\\%s", directory, name);
+        file = NuFileOpen(path, 0);
+        more = NextIncludeDirectory(include_directories, &cursor, directory);
+    }
+    i32 size = (i32)NuFileOpenSize(file);
+    if (size <= 0) {
+        return NULL;
+    }
+    ShaderParserInclude *include = new ShaderParserInclude(_strdup(name), size);
+    ShaderCompilerBufferAllocator *buffer = &include->buffer;
+    if (buffer->capacity < size) {
+        buffer->Resize(size);
+    }
+    buffer->length = size;
+    includes.push_back(include);
+    NuFileRead(file, buffer->data, include->buffer.length);
+    NuFileClose(file);
+    return buffer;
 }

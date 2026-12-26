@@ -102,20 +102,8 @@ inline bool NuShaderObject::HasMarker() const {
     return NuShaderObjectHasMarker(this);
 }
 
-inline void NuShaderObject::BindShaders() {
-    NuShaderObjectBindShaders(this);
-}
-
-inline i32 NuShaderObject::GetMarker() {
-    return NuShaderObjectGetMarker(this);
-}
-
 inline void NuShaderObject::IncRefCount() {
     NuShaderObjectIncRefCount(this);
-}
-
-inline void NuShaderObject::DecRefCount() {
-    NuShaderObjectDecRefCount(this);
 }
 
 inline i32 NuShaderObject::GetRefCount() const {

@@ -136,6 +136,17 @@
 #include <string.h>
 #include "nu2api/nucore/nuvuvec.h"
 
+static void PCPerfBeginEvent(i32 stage);
+static void PostFilterSetDepthMode(i32 mode);
+static void PostSetPixelShaderFloats(i32 reg, const f32 *values, i32 count);
+extern "C" void PostShadowCopyVectors(NUVEC4 *out, const NUVEC4 *in, i32 count);
+extern "C" {
+    static void PostShadowProjectBounds(const NUVEC4 *vertices, i32 count, NUVEC *offset, f32 scale, f32 *xmin_out, f32 *xmax_out,
+                                        f32 *ymin_out, f32 *ymax_out);
+}
+
+extern "C" void NuDisplayListResetMaterialCursor(NUDISPLAYLIST *list);
+
 SAGA_DEFINE_VUVEC_SET()
 
 extern "C" i32 NuWindDlistValue;
@@ -659,13 +670,6 @@ typedef struct NULINEVERTEX2D { // size 0x1c
     f32 v;                      // 0x18
 } NULINEVERTEX2D;
 
-// Writes the texture coordinates of the current primitive vertex.
-static void NuRndrPrimUV(f32 u, f32 v) {
-    NULGTVERTEX *uv_vertex = NuPrimStreamBufferPointer->vertex_ptr;
-    uv_vertex->u = u;
-    uv_vertex->v = v;
-}
-
 static void TextureAnimationBranchPrivate(NUFPAR *parser);
 static void TextureAnimationEndPrivate(NUFPAR *parser);
 static void TextureAnimationExternalDefinitionPrivate(NUFPAR *parser);
@@ -736,6 +740,9 @@ extern "C" {
     }
 }
 NUVPCURRENT vpDevice = {0};
+
+OcclusionManager::~OcclusionManager() {
+}
 
 /* Whether two textures carry the same content checksum. */
 static i32 Nu3dIncludesChecksumEqual(const u8 *a, const u8 *b) {
@@ -914,11 +921,6 @@ static void Nu3dIncludesVecNeg(NUVEC *destination, const NUVEC *source) {
     destination->z = -source->z;
 }
 
-inline VuVec &VuVec::operator=(const VuVec &other) {
-    Nu3dIncludesVuVecCopy(*this, other);
-    return *this;
-}
-
 static inline void OccluderCross(NUVEC *dst, const NUVEC4 &a, const NUVEC4 &b) {
     NuVecCross(dst, &a.xyz, &b.xyz);
 }
@@ -1089,6 +1091,648 @@ inline VuVec::VuVec(const NUVEC4 &v) {
     w = v.w;
 }
 
+extern "C" bool fun_005c2280(void) {
+    return false;
+}
+
+void NuPostFilterGen::initTextureResources(i32, i32) {
+}
+
+void NuPostFilterGen::destroyTextureResources() {
+}
+
+void NuPostFilterGen::render() {
+}
+
+extern "C" {
+    f32 NuMainFilterDofWeight = 1.0f;
+}
+
+void NuMainFilterGen::render() {
+    PCPerfBeginEvent(6);
+    PC_FRAMEBUFFER *output = PostPortOutFramebuffer.Get();
+    PC_POST_BUFFER_PROXY *color = PostPortColorBuffer.Get();
+    PC_POST_BUFFER_PROXY *normal = PostPortNormalBuffer.Get();
+    PC_POST_BUFFER_PROXY *depth = PostPortDepthBuffer.Get();
+    if (!color->resolved) {
+        PCGraphicsFramebufferBarrier(color->kind, color->enabled);
+        color->resolved = true;
+    }
+    if (normal->texture != NULL && !normal->resolved) {
+        PCGraphicsFramebufferBarrier(normal->kind, normal->enabled);
+        normal->resolved = true;
+    }
+    GRAPHICS_RENDER_TEXTURE *color_texture = color->texture;
+    GRAPHICS_RENDER_TEXTURE *depth_texture = depth->texture;
+    GRAPHICS_RENDER_TEXTURE *normal_texture = normal->texture;
+    GRAPHICS_RENDER_TEXTURE *destination = NuFramebufferGetAttachedTex(output, 0, NULL, NULL);
+    GRAPHICS_RENDER_TEXTURE *depth_destination = NuFramebufferGetAttachedTex(output, 4, NULL, NULL);
+    if (bloom_enabled || dof_enabled) {
+        preprocessBlurTextures(color_texture, normal_texture);
+    }
+    if (dof_enabled || motion_blur_enabled) {
+        preprocessDofMotionBlur(depth_texture);
+    }
+    POST_SHADER_PROGRAM *program = NULL;
+    i32 selection = (bloom_enabled && bloom->directional ? 1 : 0) | (bloom_enabled && !bloom->directional ? 2 : 0) | (dof_enabled ? 4 : 0);
+    switch (selection) {
+        case 1:
+            program = programs[8];
+            break;
+        case 2:
+            program = programs[6];
+            break;
+        case 4:
+            program = programs[5];
+            break;
+        case 5:
+            program = programs[9];
+            break;
+        case 6:
+            program = programs[7];
+            break;
+        case 9:
+            program = programs[13];
+            break;
+        case 10:
+            program = programs[11];
+            break;
+        case 12:
+            program = programs[10];
+            break;
+        case 13:
+            program = programs[14];
+            break;
+        case 14:
+            program = programs[12];
+            break;
+        default:
+            AnimationDiagnosticNoOp();
+            break;
+    }
+    NuShaderProgramMakeCurrent(program);
+    if (dof_enabled) {
+        PCGraphicsEffectTextureWidth(color_texture);
+        PCGraphicsEffectTextureHeight(color_texture);
+        f32 params[4] = {dof_blur, NuMainFilterDofWeight, 0.0f, 0.0f};
+        f32 jitter[4] = {rand() / 32767.0, (f32)(rand() / 32767.0), 0.0f, 0.0f};
+        PCDeviceSetVertexShaderConstantsF(0x80, params, 1);
+        PCDeviceSetVertexShaderConstantsF(0x81, jitter, 1);
+        PCGraphicsEffectTextureSetFilterFields(blur_texture, 2, 2, 2);
+        PCGraphicsEffectTextureSetWrapFields(blur_texture, 2, 2);
+        PCGraphicsEffectTextureSetLowNibbles(blur_texture, 0, 13);
+        POST_FILTER_BIND_TEXTURE(1, blur_texture);
+    }
+    if (bloom_enabled) {
+        f32 blend = bloom->blend;
+        f32 params[4] = {bloom->intensity * blur_gain, blend, 0.0f, 0.0f};
+        PCDeviceSetVertexShaderConstantsF(0x82, params, 1);
+        f32 scale_range = (bloom->far_scale - bloom->near_scale) * bloom->intensity;
+        f32 angle_start = bloom->near_angle / 180.0;
+        f32 angle_range = 180.0 / (bloom->far_angle - bloom->near_angle);
+        f32 angle[4] = {bloom->near_scale * bloom->intensity, scale_range, angle_start, angle_range};
+        PCDeviceSetVertexShaderConstantsF(0x88, angle, 1);
+        if (bloom->directional) {
+            f32 direction_scale_range = (bloom->direction_far_scale - bloom->direction_near_scale) * bloom->intensity;
+            f32 direction_angle_start = bloom->direction_near_angle * 3.1415927410125732 / 180.0;
+            f32 direction_angle_range = 180.0 / ((bloom->direction_far_angle - bloom->direction_near_angle) * 3.1415927410125732);
+            f32 directional[4] = {bloom->direction_near_scale * bloom->intensity, direction_scale_range, direction_angle_start,
+                                  direction_angle_range};
+            PCDeviceSetVertexShaderConstantsF(0x89, directional, 1);
+            const NUVEC *source = &bloom->direction;
+            f32 direction_y = source->y;
+            f32 direction_z = source->z;
+            __declspec(align(16)) NUVEC4 direction = {source->x, direction_y, direction_z, 1.0f};
+            Vec4NormaliseXYZ(direction, direction);
+            direction.w = bloom->direction_bias;
+            PCDeviceSetVertexShaderConstantsF(0x8a, &direction.x, 1);
+        }
+        PCGraphicsEffectTextureSetFilterFields(downsample_texture, 2, 2, 0);
+        PCGraphicsEffectTextureSetWrapFields(downsample_texture, 2, 2);
+        POST_FILTER_BIND_TEXTURE(3, downsample_texture);
+    }
+    PCGraphicsEffectTextureSetFilterFields(color_texture, 2, 2, 2);
+    PCGraphicsEffectTextureSetWrapFields(color_texture, 2, 2);
+    PCGraphicsEffectTextureSetLowNibbles(color_texture, 0, 13);
+    POST_FILTER_BIND_TEXTURE(0, color_texture);
+    if (depth_destination != NULL) {
+        PCGraphicsEffectTextureSetFilterFields(depth_texture, 2, 2, 0);
+        POST_FILTER_BIND_TEXTURE(2, depth_texture);
+        PostFilterSetDepthMode(1);
+    } else {
+        PostFilterSetDepthMode(0);
+    }
+    PCGraphicsBindFramebuffer(output);
+    PCGraphicsSubmitViewport(0, 0, PCGraphicsEffectTextureWidth(destination), PCGraphicsEffectTextureHeight(destination));
+    PCGraphicsDrawPostEffectIndexed();
+    color->texture = destination;
+    color->kind = 0;
+    color->enabled = true;
+    color->resolved = false;
+    PostPortColorBuffer.Set(color);
+    if (depth_destination != NULL) {
+        depth->texture = depth_destination;
+        depth->kind = 4;
+        depth->enabled = true;
+        depth->resolved = false;
+        PostPortDepthBuffer.Set(depth);
+    }
+    D3DPERF_EndEvent();
+}
+
+static void NuPostEffectGetSize(i32 *width, i32 *height) {
+    *width = PS2_REZ_W;
+    *height = PS2_REZ_H;
+}
+
+extern "C" void fun_005c2ea0(void) {
+}
+
+struct PC_SPECIAL_SHADOW_LIGHT *PCSpecialShadowLights[4] = {0};
+
+i32 PC_SPECIAL_SHADOW_LIGHT::GetUsedOnSpecials() {
+    return used_on_specials;
+}
+
+void PC_SPECIAL_SHADOW_LIGHT::SetUsedOnSpecials(i32 used) {
+    used_on_specials = used;
+}
+
+extern "C" void fun_005c2ed0(void) {
+}
+
+NUDISPLAYLIST *PC_SPECIAL_SHADOW_LIGHT::GetShadowList(i32 set, NUMTL *material) {
+    if (material->shader.shadow_set > 0) {
+        return &render_sets[set].shadow_lists[1];
+    }
+    return &render_sets[set].shadow_lists[0];
+}
+
+i32 PC_SPECIAL_SHADOW_LIGHT::GetActiveRenderSetCount() {
+    return active_render_set_count;
+}
+
+NUMTX *PC_SPECIAL_SHADOW_LIGHT::GetView() {
+    return &view;
+}
+
+NUMTX *PC_SPECIAL_SHADOW_LIGHT::GetProjection() {
+    return &projection;
+}
+
+f32 PC_SPECIAL_SHADOW_LIGHT::GetParameterf(i32 parameter) {
+    switch (parameter) {
+        case 0:
+            return parameter_0;
+        case 1:
+            return parameter_1;
+        case 2:
+            return parameter_2;
+        case 3:
+            return parameter_3;
+        case 6:
+        case 7:
+            return render_sets[0].parameter_110;
+        case 8:
+            return render_sets[1].parameter_110;
+        case 9:
+        case 10:
+        case 11:
+        case 15:
+        case 16:
+            return render_sets[1].parameter_104;
+        case 12:
+        case 13:
+        case 14:
+        case 17:
+        case 18:
+            return render_sets[0].parameter_100;
+        case 19:
+            return parameter_19;
+        case 20:
+            return parameter_20;
+    }
+    return 0.0f;
+}
+
+void PC_SPECIAL_SHADOW_LIGHT::SetParameteri(i32 parameter, i32 value) {
+    switch (parameter) {
+        case 4:
+            parameter_4 = value;
+            break;
+        case 5:
+            parameter_5 = value;
+            break;
+    }
+}
+
+i32 PC_SPECIAL_SHADOW_LIGHT::GetParameteri(i32 parameter) {
+    switch (parameter) {
+        case 4:
+            return parameter_4;
+        case 5:
+            return parameter_5;
+    }
+    return 0;
+}
+
+void PC_SPECIAL_SHADOW_LIGHT::QueueScene(i32 set, i32 scene) {
+    NURNDRLIGHTRECORD *record = &render_sets[set];
+    record->pending[record->count] = scene;
+    ++record->count;
+}
+
+void NuDeferredFilterGen::setEnabled(bool enable) {
+    enabled = enable;
+}
+
+void NuDeferredFilterGen::AddDynamicLight(NuDynamicLight *light) {
+    dynamic_lights[dynamic_light_count++] = light;
+}
+
+i32 NuDeferredFilterGen::getDynamicLightCount() {
+    return dynamic_light_count;
+}
+
+void NuDeferredFilterGen::SetParameters(const f32 *parameters) {
+    memcpy(this->parameters, parameters, sizeof(this->parameters));
+}
+
+void NuMotionAccumFilterGen::setEnabled(bool enable) {
+    enabled = enable;
+}
+
+void NuMotionAccumFilterGen::SetAccumulation(i32 frames, f32 blend, f32 mode) {
+    weight_exponent = mode;
+    this->frames = frames;
+    this->blend = blend;
+}
+
+void NuSpeedBlurFilterGen::setEnabled(bool enable) {
+    enabled = enable;
+}
+
+void NuSpeedBlurFilterGen::setParameters(const NU_POST_SPEED_PARAMETERS *parameters) {
+    this->parameters = parameters;
+}
+
+void NuMotionFilterGen::render() {
+    PC_FRAMEBUFFER *output = PostPortOutFramebuffer.Get();
+    PC_POST_BUFFER_PROXY *color = PostPortColorBuffer.Get();
+    PC_POST_BUFFER_PROXY *velocity = PostPortVelocityBuffer.Get();
+    if (!color->resolved) {
+        PCGraphicsFramebufferBarrier(color->kind, color->enabled);
+        color->resolved = true;
+    }
+    if (!velocity->resolved) {
+        PCGraphicsFramebufferBarrier(velocity->kind, velocity->enabled);
+        velocity->resolved = true;
+    }
+    GRAPHICS_RENDER_TEXTURE *color_texture = color->texture;
+    GRAPHICS_RENDER_TEXTURE *velocity_texture = velocity->texture;
+    GRAPHICS_RENDER_TEXTURE *destination = NuFramebufferGetAttachedTex(output, 0, NULL, NULL);
+    NuShaderProgramMakeCurrent(programs[0]);
+    f32 ratio = maximum / scale;
+    f32 params[4];
+    __declspec(align(16)) f32 weights[7][4];
+    for (i32 i = 0; i < 7; ++i) {
+        f32 *weight = weights[i];
+        weight[0] = (NuPow((f32)((i + 1.0) / 7.0), falloff) - 0.5) * ratio;
+        weight[1] = weight[0];
+        weight[3] = weight[2] = 0.0f;
+    }
+    params[0] = ratio;
+    params[1] = NuMotionFilterCentre;
+    params[3] = params[2] = 0.0f;
+    PCDeviceSetPixelShaderConstantsF(0x8a, params, 1);
+    PostSetPixelShaderFloats(0x8b, &weights[0][0], sizeof(weights) / sizeof(f32));
+    PCGraphicsEffectTextureSetFilterFields(color_texture, 2, 2, 2);
+    PCGraphicsEffectTextureSetWrapFields(color_texture, 2, 2);
+    POST_FILTER_BIND_TEXTURE(0, color_texture);
+    PCGraphicsEffectTextureSetFilterFields(velocity_texture, 2, 2, 0);
+    PCGraphicsEffectTextureSetWrapFields(velocity_texture, 2, 2);
+    POST_FILTER_BIND_TEXTURE(2, velocity_texture);
+    PostFilterSetDepthMode(0);
+    PCGraphicsBindFramebuffer(output);
+    PCGraphicsDrawPostEffectQuad();
+    color->texture = destination;
+    color->kind = 4;
+    color->enabled = true;
+    color->resolved = false;
+    PostPortColorBuffer.Set(color);
+}
+
+void NuPostFilterGen::releaseAllResources() {
+    destroyTextureResources();
+    destroyResources();
+}
+
+void NuPostFilterGen::reset() {
+    enabled = false;
+}
+
+void NuPostFilterGen::resetAll() {
+}
+
+bool NuPostFilterGen::isEnabled() {
+    return enabled;
+}
+
+PC_FRAMEBUFFER *NuPostFilterGen::getInputFbo() {
+    return input_fbo;
+}
+
+void NuMainFilterGen::SetFilterEnabled(i32 filter, bool enable) {
+    bool &flag = (&dof_enabled)[filter];
+    if (enable) {
+        if (!flag) {
+            ++active_filter_count;
+            flag = true;
+        }
+    } else if (flag) {
+        --active_filter_count;
+        flag = false;
+    }
+}
+
+bool NuMainFilterGen::isFilterEnabled(i32 filter) {
+    bool *flags = &dof_enabled;
+    return flags[filter];
+}
+
+void NuMainFilterGen::SetDofParameters(const NU_POST_DOF_PARAMETERS *parameters) {
+    dof_strength = parameters->strength;
+    dof_near = parameters->near_distance;
+    dof_far = parameters->far_distance;
+    dof_bias = parameters->bias;
+    dof_mode = parameters->mode;
+}
+
+void NuMainFilterGen::setBloomParameters(const NU_POST_BLOOM_PARAMETERS *parameters) {
+    bloom = parameters;
+}
+
+void NuMainFilterGen::SetMotionBlur(const NUMTX *previous, const NUMTX *current, f32 scale, f32 maximum, f32 falloff) {
+    motion_previous = *previous;
+    motion_current = *current;
+    motion_scale = scale;
+    motion_maximum = maximum;
+    motion_falloff = falloff;
+}
+
+void NuMainFilterGen::setAccumulationParameters(i32 frames, f32 blend, f32 mode) {
+    accumulation_blend = blend;
+    accumulation_frames = frames;
+    accumulation_weight_exponent = mode;
+}
+
+inline void *VirtualStackAllocator::Alloc(u32 size) {
+    u8 *memory = cursor;
+    cursor += size;
+    return memory;
+}
+
+inline void VirtualStackAllocator::Reset() {
+    cursor = base;
+}
+
+/* Original nudynamiclight/nucore helper; proposed named fields are documented
+ * in light-reset-field-contract.json. No byte-cast/unknown-layout bypass. */
+void NuDynamicLight::resetGeometry() {
+    for (i32 i = 0; i < render_set_count; ++i) {
+        NURNDRLIGHTRECORD &set = render_sets[i];
+        set.count = 0;
+        for (i32 j = 0; j < 2; ++j) {
+            NuDisplayListResetMaterialCursor(&set.shadow_lists[j]);
+            NUDISPLAYLISTITEM *item = set.shadow_lists[j].mtl_last;
+            item->type = NUDLIST_NEXT;
+            item->next = NULL;
+            item->id = NUDLISTITEM_JUMP;
+        }
+    }
+}
+
+extern "C" {
+    extern "C" void PostShadowBuildBasis(NUVEC *direction, NUVEC *up, NUMTX *basis, NUMTX *inverse) {
+        NUVEC a;
+        NUVEC b;
+        NUVEC *side;
+        NUVEC *forward;
+        NUVEC *upward;
+        NuMtxSetIdentity(inverse);
+        side = &inverse->rows[0].xyz;
+        forward = &inverse->rows[1].xyz;
+        upward = &inverse->rows[2].xyz;
+        Nu3dIncludesVecNeg(&a, direction);
+        *forward = a;
+        a.x = forward->z * up->y - forward->y * up->z;
+        a.y = up->z * forward->x - forward->z * up->x;
+        a.z = forward->y * up->x - forward->x * up->y;
+        b.x = forward->y * a.z - forward->z * a.y;
+        b.y = forward->z * a.x - forward->x * a.z;
+        b.z = forward->x * a.y - forward->y * a.x;
+        *upward = *static_cast<PC_POST_SHADOW_VECTOR *>(&b)->Normalize(&a);
+        a.x = forward->y * upward->z - upward->y * forward->z;
+        a.y = upward->x * forward->z - forward->x * upward->z;
+        a.z = forward->x * upward->y - upward->x * forward->y;
+        *side = a;
+        NuMtxInv(basis, inverse);
+    }
+}
+
+PC_SPECIAL_SHADOW_LIGHT &PC_SPECIAL_SHADOW_LIGHT::operator=(const PC_SPECIAL_SHADOW_LIGHT &other) {
+    for (i32 i = 0; i < 2; ++i) {
+        render_sets[i] = other.render_sets[i];
+    }
+    split_distances[0] = other.split_distances[0];
+    split_distances[1] = other.split_distances[1];
+    split_distances[2] = other.split_distances[2];
+    render_set_count = other.render_set_count;
+    active_render_set_count = other.active_render_set_count;
+    split_planes[0].x = other.split_planes[0].x;
+    split_planes[0].y = other.split_planes[0].y;
+    split_planes[0].z = other.split_planes[0].z;
+    split_planes[0].w = other.split_planes[0].w;
+    split_planes[1].x = other.split_planes[1].x;
+    split_planes[1].y = other.split_planes[1].y;
+    split_planes[1].z = other.split_planes[1].z;
+    split_planes[1].w = other.split_planes[1].w;
+    eye_position.x = other.eye_position.x;
+    eye_position.y = other.eye_position.y;
+    eye_position.z = other.eye_position.z;
+    eye_position.w = other.eye_position.w;
+    camera_forward.x = other.camera_forward.x;
+    camera_forward.y = other.camera_forward.y;
+    camera_forward.z = other.camera_forward.z;
+    camera_forward.w = other.camera_forward.w;
+    light_position.x = other.light_position.x;
+    light_position.y = other.light_position.y;
+    light_position.z = other.light_position.z;
+    light_position.w = other.light_position.w;
+    light_direction4.x = other.light_direction4.x;
+    light_direction4.y = other.light_direction4.y;
+    light_direction4.z = other.light_direction4.z;
+    light_direction4.w = other.light_direction4.w;
+    view = other.view;
+    projection = other.projection;
+    parameter_4 = other.parameter_4;
+    parameter_5 = other.parameter_5;
+    enabled = other.enabled;
+    parameter_0 = other.parameter_0;
+    parameter_1 = other.parameter_1;
+    parameter_2 = other.parameter_2;
+    parameter_3 = other.parameter_3;
+    parameter_19 = other.parameter_19;
+    parameter_20 = other.parameter_20;
+    used_on_specials = other.used_on_specials;
+    return *this;
+}
+
+void NuDeferredFilterGen::resetAll() {
+    for (i32 i = 0; i < dynamic_light_count; ++i) {
+        dynamic_lights[i]->resetGeometry();
+    }
+    dynamic_light_count = 0;
+    deferred_geometry_count = 0;
+}
+
+extern "C" {
+    /* NuAnimInit and its original inline buffer-initialization operations from
+     * nu2api/nucore/nuanim.cpp and nucore_plain.cpp. No separate helper outline
+     * or allocation provider is invented. */
+    extern "C" void NuAnimInit(i32 max_joints, VARIPTR *buffer, VARIPTR end) {
+        ANI3_BUFFER *header;
+        buildBitCountTable();
+        MaxAnimJoints = max_joints;
+
+        header = (ANI3_BUFFER *)((buffer->addr + 15u) & ~15u);
+        buffer->addr = ((buffer->addr + 15u) & ~15u) + sizeof(ANI3_BUFFER);
+        header->joints = (ANI3_JOINT *)((buffer->addr + 15u) & ~15u);
+        buffer->addr = ((buffer->addr + 15u) & ~15u) + (u32)max_joints * sizeof(ANI3_JOINT);
+        header->joint_flags = buffer->u8_ptr;
+        buffer->addr += (u32)max_joints;
+        header->max_joints = (i16)max_joints;
+        header->joint_count = 0;
+        globalbuffer = header;
+    }
+
+    extern "C" void *NuAnimDataFixPtrs(void *animation, i32 delta) {
+        NuAnimReadData *data;
+        i32 chunk_index;
+        if (NuAnimDataBitCountInitialized == 0) {
+            buildBitCountTable();
+        }
+        animation = NuAnimRebaseChar(animation, delta);
+        data = (NuAnimReadData *)animation;
+        data->name = (char *)NuAnimRebaseChar(data->name, delta);
+        data->chunks = (NuAnimReadChunk **)NuAnimRebaseChar(data->chunks, delta);
+        if (data->chunks != NULL) {
+            for (chunk_index = 0; chunk_index < data->chunk_count; ++chunk_index) {
+                NuAnimReadChunk *chunk;
+                data->chunks[chunk_index] = (NuAnimReadChunk *)NuAnimRebaseChar(data->chunks[chunk_index], delta);
+                if (data->chunks[chunk_index] != NULL) {
+                    chunk = data->chunks[chunk_index];
+                    chunk->curve_sets = (NuAnimReadCurveSet **)NuAnimRebaseChar(chunk->curve_sets, delta);
+                    if (chunk->curve_sets != NULL) {
+                        i32 set_index;
+                        for (set_index = 0; set_index < chunk->curve_set_count; ++set_index) {
+                            NuAnimReadCurveSet *set;
+                            chunk->curve_sets[set_index] = (NuAnimReadCurveSet *)NuAnimRebaseChar(chunk->curve_sets[set_index], delta);
+                            if (chunk->curve_sets[set_index] != NULL) {
+                                set = chunk->curve_sets[set_index];
+                                set->constants = (f32 *)NuAnimRebaseChar(set->constants, delta);
+                                set->curves = (void **)NuAnimRebaseChar(set->curves, delta);
+                                if (set->curves != NULL) {
+                                    i32 curve_index;
+                                    for (curve_index = 0; curve_index < set->curve_count; ++curve_index) {
+                                        NUANIM_LEGACY_CURVE *curve;
+                                        set->curves[curve_index] = NuAnimRebaseChar(set->curves[curve_index], delta);
+                                        if (set->curves[curve_index] != NULL) {
+                                            curve = (NUANIM_LEGACY_CURVE *)set->curves[curve_index];
+                                            curve->keys = (NUANIM_LEGACY_KEY *)NuAnimRebaseChar(curve->keys, delta);
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return data;
+    }
+}
+
+// Writes the texture coordinates of the current primitive vertex.
+static void NuRndrPrimUV(f32 u, f32 v) {
+    NULGTVERTEX *uv_vertex = NuPrimStreamBufferPointer->vertex_ptr;
+    uv_vertex->u = u;
+    uv_vertex->v = v;
+}
+
+inline void VuVec::Cross(const VuVec &a, const VuVec &b) {
+    OccluderCross(&xyz, a, b);
+}
+
+inline f32 VuVec::Dot(const VuVec &other) const {
+    return Nu3dIncludesVuVecDot(*this, other);
+}
+
+inline VuVec &VuVec::operator=(const VuVec &other) {
+    Nu3dIncludesVuVecCopy(*this, other);
+    return *this;
+}
+
+inline VuVec VuVec::operator-() const {
+    VuVec result;
+    Nu3dIncludesVecNeg(&result.xyz, &xyz);
+    result.w = 1.0f;
+    return result;
+}
+
+inline VuVec &VuVec::operator*=(f32 scale) {
+    Nu3dIncludesVecScale(xyz, xyz, scale);
+    return *this;
+}
+
+inline VuVec &VuVec::operator/=(f32 scale) {
+    return *this *= 1.0f / scale;
+}
+
+inline VuVec VuVec::operator*(f32 scale) const {
+    VuVec product;
+    Nu3dIncludesVecScale(product.xyz, xyz, scale);
+    return product;
+}
+
+inline VuVec VuVec::operator*(i32 scale) const {
+    VuVec product;
+    Nu3dIncludesVecScale(product.xyz, xyz, scale);
+    return product;
+}
+
+inline VuVec &VuVec::operator+=(const VuVec &other) {
+    Nu3dIncludesVecAdd(xyz, xyz, other.xyz);
+    return *this;
+}
+
+inline VuVec &VuVec::operator-=(const VuVec &other) {
+    Nu3dIncludesVecSub(xyz, xyz, other.xyz);
+    return *this;
+}
+
+inline VuVec VuVec::operator+(const VuVec &other) const {
+    VuVec sum;
+    Nu3dIncludesVecAdd(sum.xyz, xyz, other.xyz);
+    return sum;
+}
+
+inline VuVec VuVec::operator-(const VuVec &other) const {
+    VuVec difference;
+    Nu3dIncludesVecSub(difference.xyz, xyz, other.xyz);
+    return difference;
+}
+
 inline VuVec &VuVec::SetPoint(const NUVEC *v) {
     f32 new_y = v->y;
     f32 new_z = v->z;
@@ -1108,14 +1752,6 @@ inline f32 VuVec::LengthSq() const {
     return Dot(*this);
 }
 
-inline void VuVec::Cross(const VuVec &a, const VuVec &b) {
-    OccluderCross(&xyz, a, b);
-}
-
-inline f32 VuVec::Dot(const VuVec &other) const {
-    return Nu3dIncludesVuVecDot(*this, other);
-}
-
 inline VuMtx &VuMtx::Set(const NUMTX *other) {
     NuAnimMtxCopyPrivate(&matrix, other);
     return *this;
@@ -1128,63 +1764,16 @@ VuVec VuMtx::fun_005c1eb0(i32 column) const {
     return VuVec(elements[column], elements[column + row_width], elements[column + 2 * row_width], 0.0f);
 }
 
-inline void VuVec::Transform(VuVec *out, const struct numtx_s *matrix) const {
-    NuVecMtxTransform(&out->xyz, &xyz, matrix);
-}
-
 inline VuMtx &VuMtx::operator=(const NUMTX &other) {
     NuAnimMtxCopyPrivate(&matrix, &other);
     return *this;
 }
 
-inline VuVec VuVec::operator*(f32 scale) const {
-    VuVec product;
-    Nu3dIncludesVecScale(product.xyz, xyz, scale);
-    return product;
+inline VuMtx::VuMtx(const NUMTX &other) : matrix(other) {
 }
 
-inline VuVec VuVec::operator*(i32 scale) const {
-    VuVec product;
-    Nu3dIncludesVecScale(product.xyz, xyz, scale);
-    return product;
-}
-
-inline VuVec VuVec::operator+(const VuVec &other) const {
-    VuVec sum;
-    Nu3dIncludesVecAdd(sum.xyz, xyz, other.xyz);
-    return sum;
-}
-
-inline VuVec VuVec::operator-(const VuVec &other) const {
-    VuVec difference;
-    Nu3dIncludesVecSub(difference.xyz, xyz, other.xyz);
-    return difference;
-}
-
-inline VuVec &VuVec::operator+=(const VuVec &other) {
-    Nu3dIncludesVecAdd(xyz, xyz, other.xyz);
-    return *this;
-}
-
-inline VuVec &VuVec::operator*=(f32 scale) {
-    Nu3dIncludesVecScale(xyz, xyz, scale);
-    return *this;
-}
-
-inline VuVec &VuVec::operator/=(f32 scale) {
-    return *this *= 1.0f / scale;
-}
-
-inline VuVec &VuVec::operator-=(const VuVec &other) {
-    Nu3dIncludesVecSub(xyz, xyz, other.xyz);
-    return *this;
-}
-
-inline VuVec VuVec::operator-() const {
-    VuVec result;
-    Nu3dIncludesVecNeg(&result.xyz, &xyz);
-    result.w = 1.0f;
-    return result;
+inline void VuVec::Transform(VuVec *out, const struct numtx_s *matrix) const {
+    NuVecMtxTransform(&out->xyz, &xyz, matrix);
 }
 
 inline VuVec operator*(f32 scale, const VuVec &v) {
@@ -1195,10 +1784,10 @@ inline VuVec operator*(f32 scale, const VuVec &v) {
     return result;
 }
 
-extern "C" {
-    void fun_005c1f60(void) {
-    }
+extern "C" void fun_005c1f60(void) {
+}
 
+extern "C" {
     // noinline: the original calls NuRndrPrimSetColourPrivate out of line from NuQFntPrintCharW; VC8 would inline it
     // there.
     static __declspec(noinline) void NuRndrPrimSetColourPrivate(i32 colour) {
@@ -1224,13 +1813,10 @@ static void NuRndrPrimSetColourLocal(i32 colour) {
     }
 }
 
-extern "C" {
-
-    void NuPrimSetUV(f32 u, f32 v) {
-        NULGTVERTEX *vertex = NuPrimStreamBufferPointer->vertex_ptr;
-        vertex->u = u;
-        vertex->v = v;
-    }
+extern "C" void NuPrimSetUV(f32 u, f32 v) {
+    NULGTVERTEX *vertex = NuPrimStreamBufferPointer->vertex_ptr;
+    vertex->u = u;
+    vertex->v = v;
 }
 
 // Writes the position of the current primitive vertex and advances to the next one.
@@ -1308,6 +1894,13 @@ GRAPHICS_RENDER_TEXTURE *PC_DEVICE_BACKEND::GetTargetTexture(u16 index) {
     return textures[index];
 }
 
+inline PC_POST_BUFFER_PROXY::PC_POST_BUFFER_PROXY() {
+    texture = NULL;
+    kind = 0;
+    enabled = true;
+    resolved = true;
+}
+
 void PC_POST_BUFFER_PROXY::SetProxy(GRAPHICS_RENDER_TEXTURE *texture, i32 kind, u8 enabled, u8 resolved) {
     this->texture = texture;
     this->kind = kind;
@@ -1326,83 +1919,6 @@ void PC_POST_BUFFER_PROXY::Resolve() {
 
 GRAPHICS_RENDER_TEXTURE *PC_POST_BUFFER_PROXY::GetBufferTexture() {
     return texture;
-}
-
-void NuPostFilterGen::initTextureResources(i32, i32) {
-}
-
-void NuPostFilterGen::destroyTextureResources() {
-}
-
-void NuPostFilterGen::render() {
-}
-
-extern "C" bool fun_005c2280(void) {
-    return false;
-}
-
-void NuPostFilterGen::releaseAllResources() {
-    destroyTextureResources();
-    destroyResources();
-}
-
-void NuPostFilterGen::reset() {
-    enabled = false;
-}
-
-void NuPostFilterGen::resetAll() {
-}
-
-bool NuPostFilterGen::isEnabled() {
-    return enabled;
-}
-
-PC_FRAMEBUFFER *NuPostFilterGen::getInputFbo() {
-    return input_fbo;
-}
-
-void NuMainFilterGen::SetFilterEnabled(i32 filter, bool enable) {
-    bool &flag = (&dof_enabled)[filter];
-    if (enable) {
-        if (!flag) {
-            ++active_filter_count;
-            flag = true;
-        }
-    } else if (flag) {
-        --active_filter_count;
-        flag = false;
-    }
-}
-
-bool NuMainFilterGen::isFilterEnabled(i32 filter) {
-    bool *flags = &dof_enabled;
-    return flags[filter];
-}
-
-void NuMainFilterGen::SetDofParameters(const NU_POST_DOF_PARAMETERS *parameters) {
-    dof_strength = parameters->strength;
-    dof_near = parameters->near_distance;
-    dof_far = parameters->far_distance;
-    dof_bias = parameters->bias;
-    dof_mode = parameters->mode;
-}
-
-void NuMainFilterGen::setBloomParameters(const NU_POST_BLOOM_PARAMETERS *parameters) {
-    bloom = parameters;
-}
-
-void NuMainFilterGen::SetMotionBlur(const NUMTX *previous, const NUMTX *current, f32 scale, f32 maximum, f32 falloff) {
-    motion_previous = *previous;
-    motion_current = *current;
-    motion_scale = scale;
-    motion_maximum = maximum;
-    motion_falloff = falloff;
-}
-
-void NuMainFilterGen::setAccumulationParameters(i32 frames, f32 blend, f32 mode) {
-    accumulation_blend = blend;
-    accumulation_frames = frames;
-    accumulation_weight_exponent = mode;
 }
 
 extern "C" i32 PCDeviceGetVertexProcessing(void) {
@@ -1700,149 +2216,18 @@ void NuMotionFilterGen::SetMotion(const NUMTX *previous, const NUMTX *current, f
     this->falloff = falloff;
 }
 
-static void NuPostEffectGetSize(i32 *width, i32 *height) {
-    *width = PS2_REZ_W;
-    *height = PS2_REZ_H;
-}
-
-extern "C" void fun_005c2ea0(void) {
-}
-
-i32 PC_SPECIAL_SHADOW_LIGHT::GetUsedOnSpecials() {
-    return used_on_specials;
-}
-
-void PC_SPECIAL_SHADOW_LIGHT::SetUsedOnSpecials(i32 used) {
-    used_on_specials = used;
-}
-
-extern "C" void fun_005c2ed0(void) {
-}
-
-NUDISPLAYLIST *PC_SPECIAL_SHADOW_LIGHT::GetShadowList(i32 set, NUMTL *material) {
-    if (material->shader.shadow_set > 0) {
-        return &render_sets[set].shadow_lists[1];
-    }
-    return &render_sets[set].shadow_lists[0];
-}
-
-i32 PC_SPECIAL_SHADOW_LIGHT::GetActiveRenderSetCount() {
-    return active_render_set_count;
-}
-
-NUMTX *PC_SPECIAL_SHADOW_LIGHT::GetView() {
-    return &view;
-}
-
-NUMTX *PC_SPECIAL_SHADOW_LIGHT::GetProjection() {
-    return &projection;
-}
-
-f32 PC_SPECIAL_SHADOW_LIGHT::GetParameterf(i32 parameter) {
-    switch (parameter) {
-        case 0:
-            return parameter_0;
-        case 1:
-            return parameter_1;
-        case 2:
-            return parameter_2;
-        case 3:
-            return parameter_3;
-        case 6:
-        case 7:
-            return render_sets[0].parameter_110;
-        case 8:
-            return render_sets[1].parameter_110;
-        case 9:
-        case 10:
-        case 11:
-        case 15:
-        case 16:
-            return render_sets[1].parameter_104;
-        case 12:
-        case 13:
-        case 14:
-        case 17:
-        case 18:
-            return render_sets[0].parameter_100;
-        case 19:
-            return parameter_19;
-        case 20:
-            return parameter_20;
-    }
-    return 0.0f;
-}
-
-void PC_SPECIAL_SHADOW_LIGHT::SetParameteri(i32 parameter, i32 value) {
-    switch (parameter) {
-        case 4:
-            parameter_4 = value;
-            break;
-        case 5:
-            parameter_5 = value;
-            break;
-    }
-}
-
-i32 PC_SPECIAL_SHADOW_LIGHT::GetParameteri(i32 parameter) {
-    switch (parameter) {
-        case 4:
-            return parameter_4;
-        case 5:
-            return parameter_5;
-    }
-    return 0;
-}
-
-void PC_SPECIAL_SHADOW_LIGHT::QueueScene(i32 set, i32 scene) {
-    NURNDRLIGHTRECORD *record = &render_sets[set];
-    record->pending[record->count] = scene;
-    ++record->count;
-}
-
-void NuDeferredFilterGen::setEnabled(bool enable) {
-    enabled = enable;
-}
-
-void NuDeferredFilterGen::AddDynamicLight(NuDynamicLight *light) {
-    dynamic_lights[dynamic_light_count++] = light;
-}
-
-i32 NuDeferredFilterGen::getDynamicLightCount() {
-    return dynamic_light_count;
-}
-
-void NuDeferredFilterGen::SetParameters(const f32 *parameters) {
-    memcpy(this->parameters, parameters, sizeof(this->parameters));
-}
-
-void NuMotionAccumFilterGen::setEnabled(bool enable) {
-    enabled = enable;
-}
-
-void NuMotionAccumFilterGen::SetAccumulation(i32 frames, f32 blend, f32 mode) {
-    weight_exponent = mode;
-    this->frames = frames;
-    this->blend = blend;
-}
-
-void NuSpeedBlurFilterGen::setEnabled(bool enable) {
-    enabled = enable;
-}
-
-void NuSpeedBlurFilterGen::setParameters(const NU_POST_SPEED_PARAMETERS *parameters) {
-    this->parameters = parameters;
-}
-
 extern "C" {
     i32 NuPostEffectsRan = 0;
     u8 NuPostLastFrameEffect = 0;
 }
 
-void NuPostEffectReset(void) {
-    NuPostEffectsRan = 0;
-    NuPostLastFrameEffect = 0;
-}
+static VirtualStackAllocator NuPostFilterAllocator(NuPostFilterMemory, sizeof(NuPostFilterMemory));
+
+static NU_POST_MOTION_VIEW *motionFilter = NULL;
+
+static NU_POST_ACCUM_VIEW *motionAccumFilter = NULL;
+
+static NU_POST_SPEED_VIEW *speedBlurFilter = NULL;
 
 extern "C" {
     PC_POST_BUFFER_PROXY PostProxyColorBuffer;
@@ -1852,215 +2237,10 @@ extern "C" {
     PC_POST_BUFFER_PROXY PostProxyDepthBuffer;
     NU_POST_MAIN_VIEW *mainFilter = NULL;
     NU_POST_DEFERRED_VIEW *deferredFilter = NULL;
-    static NU_POST_MOTION_VIEW *motionFilter = NULL;
-    static NU_POST_ACCUM_VIEW *motionAccumFilter = NULL;
-}
-
-extern "C" void NuPostEffectEnd(void) {
-    if (deferredFilter != NULL) {
-        ((NuPostFilterGen *)deferredFilter)->resetAll();
-    }
-    if (mainFilter != NULL) {
-        ((NuPostFilterGen *)mainFilter)->resetAll();
-    }
-    if (motionFilter != NULL) {
-        ((NuPostFilterGen *)motionFilter)->resetAll();
-    }
-    if (motionAccumFilter != NULL) {
-        ((NuPostFilterGen *)motionAccumFilter)->resetAll();
-    }
-    PostProxyColorBuffer.texture = NULL;
-    PostProxyColorBuffer.kind = 0;
-    PostProxyColorBuffer.resolved = false;
-    PostProxyNormalBuffer.texture = NULL;
-    PostProxyNormalBuffer.resolved = false;
-    PostProxyVelocityBuffer.texture = NULL;
-    PostProxyVelocityBuffer.resolved = false;
-    PostProxyDepthBuffer.texture = NULL;
-    PostProxyDepthBuffer.resolved = false;
-    PostProxyColorBuffer.enabled = true;
-    PostProxyNormalBuffer.kind = 1;
-    PostProxyNormalBuffer.enabled = true;
-    PostProxyVelocityBuffer.kind = 2;
-    PostProxyVelocityBuffer.enabled = true;
-    PostProxyDepthBuffer.kind = 4;
-    PostProxyDepthBuffer.enabled = true;
 }
 
 extern "C" {
     u32 NuPostEffectInitialisedFlags = 0;
-}
-
-i32 NuPostEffectIsInitialised(u32 mask) {
-    return (NuPostEffectInitialisedFlags & mask) != 0;
-}
-
-extern "C" {
-    static NU_POST_SPEED_VIEW *speedBlurFilter = NULL;
-}
-
-void NuPostEffectEnable(i32 mask) {
-    u8 *flag;
-    if ((NuPostEffectInitialisedFlags & mask) == 0) {
-        return;
-    }
-    switch (mask) {
-        case NUPOSTEFFECT_BLOOM:
-            flag = &mainFilter->bloom_enabled;
-            if (!*flag) {
-                ++mainFilter->active_filter_count;
-                *flag = 1;
-            }
-            break;
-        case NUPOSTEFFECT_DOF:
-            flag = &mainFilter->dof_enabled;
-            if (!*flag) {
-                ++mainFilter->active_filter_count;
-                *flag = 1;
-            }
-            break;
-        case NUPOSTEFFECT_DEFERRED:
-            deferredFilter->enabled = 1;
-            break;
-        case NUPOSTEFFECT_MOTION:
-            motionFilter->enabled = 1;
-            break;
-        case NUPOSTEFFECT_MOTION_ACCUM:
-            motionAccumFilter->enabled = 1;
-            break;
-        case NUPOSTEFFECT_SPEED_BLUR:
-            speedBlurFilter->enabled = 1;
-            break;
-    }
-}
-
-void NuPostEffectDisable(u32 mask) {
-    u8 *flag;
-    switch (mask) {
-        case NUPOSTEFFECT_BLOOM:
-            flag = &mainFilter->bloom_enabled;
-            if (*flag) {
-                --mainFilter->active_filter_count;
-                *flag = 0;
-            }
-            break;
-        case NUPOSTEFFECT_DOF:
-            flag = &mainFilter->dof_enabled;
-            if (*flag) {
-                --mainFilter->active_filter_count;
-                *flag = 0;
-            }
-            break;
-        case NUPOSTEFFECT_DEFERRED:
-            deferredFilter->enabled = 0;
-            break;
-        case NUPOSTEFFECT_MOTION:
-            motionFilter->enabled = 0;
-            break;
-        case NUPOSTEFFECT_MOTION_ACCUM:
-            motionFilter->enabled = 0;
-            break;
-        case NUPOSTEFFECT_SPEED_BLUR:
-            speedBlurFilter->enabled = 0;
-            break;
-    }
-}
-
-extern "C" i32 NuPostEffectIsEnabled(i32 mask) {
-    if ((NuPostEffectInitialisedFlags & mask) == 0) {
-        return 0;
-    }
-    switch (mask) {
-        case NUPOSTEFFECT_BLOOM:
-            return mainFilter->bloom_enabled != 0;
-        case NUPOSTEFFECT_DOF:
-            return mainFilter->dof_enabled != 0;
-        case NUPOSTEFFECT_DEFERRED:
-            return ((NuPostFilterGen *)deferredFilter)->isEnabled() ? 1 : 0;
-        case NUPOSTEFFECT_MOTION:
-            return ((NuPostFilterGen *)motionFilter)->isEnabled() ? 1 : 0;
-        case NUPOSTEFFECT_MOTION_ACCUM:
-            return ((NuPostFilterGen *)motionAccumFilter)->isEnabled() ? 1 : 0;
-        case NUPOSTEFFECT_SPEED_BLUR:
-            return ((NuPostFilterGen *)speedBlurFilter)->isEnabled() ? 1 : 0;
-    }
-    return 0;
-}
-
-void NuPostEffectAddDynamicLight(NuDynamicLight *light) {
-    if (deferredFilter != NULL) {
-        i32 &count = deferredFilter->dynamic_light_count;
-        deferredFilter->dynamic_lights[count++] = light;
-    }
-}
-
-i32 NuPostEffectGetActiveDynamicLightCount(void) {
-    return deferredFilter != NULL ? deferredFilter->dynamic_light_count : 0;
-}
-
-void NuPostEffectDepthOfField(const NU_POST_DOF_PARAMETERS *parameters) {
-    NU_POST_MAIN_VIEW *main = mainFilter;
-    if (main == NULL) {
-        return;
-    }
-    main->dof_strength = parameters->strength;
-    main->dof_near = parameters->near_distance;
-    main->dof_far = parameters->far_distance;
-    main->dof_bias = parameters->bias;
-    main->dof_mode = parameters->mode;
-}
-
-void NuPostEffectDeferredShading(const f32 *parameters) {
-    if (deferredFilter == NULL) {
-        return;
-    }
-    memcpy(deferredFilter->parameters, parameters, sizeof(deferredFilter->parameters));
-}
-
-void NuPostEffectBloom(const NU_POST_BLOOM_PARAMETERS *parameters) {
-    if (mainFilter != NULL) {
-        mainFilter->bloom = parameters;
-    }
-}
-
-void NuPostEffectMotionBlur(const NUMTX *previous, const NUMTX *current, f32 scale, f32 maximum, f32 falloff) {
-    NU_POST_MAIN_VIEW *main = mainFilter;
-    if (main == NULL) {
-        return;
-    }
-    main->motion_previous = *previous;
-    main->motion_current = *current;
-    main->motion_scale = scale;
-    main->motion_maximum = maximum;
-    main->motion_falloff = falloff;
-    NU_POST_MOTION_VIEW *motion = motionFilter;
-    motion->previous = *previous;
-    motion->current = *current;
-    motion->scale = scale;
-    motion->maximum = maximum;
-    motion->falloff = falloff;
-}
-
-void NuPostEffectAccumulationMotionBlur(i32 frames, f32 blend, f32 weight_exponent) {
-    NU_POST_MAIN_VIEW *main = mainFilter;
-    if (main == NULL) {
-        return;
-    }
-    main->accumulation_frames = frames;
-    main->accumulation_blend = blend;
-    main->accumulation_weight_exponent = weight_exponent;
-    NU_POST_ACCUM_VIEW *accum = motionAccumFilter;
-    if (accum != NULL) {
-        accum->weight_exponent = weight_exponent;
-        accum->frames = frames;
-        accum->blend = blend;
-    }
-}
-
-void NuPostEffectSpeedBlur(const NU_POST_SPEED_PARAMETERS *parameters) {
-    if (speedBlurFilter != NULL) {
-        speedBlurFilter->parameters = parameters;
-    }
 }
 
 extern "C" {
@@ -2069,68 +2249,14 @@ extern "C" {
     GRAPHICS_RENDER_TEXTURE *NuPostEffectBackBufferCopy = NULL;
 }
 
-GRAPHICS_RENDER_TEXTURE *NuPostEffectGetBackBuffer(i32 frame) {
-    NuPostEffectBackBufferCopy = NuPostEffectBackBufferTexture;
-    if (NuPostEffectBackBufferFrame != frame || frame == -1) {
-        if (frame != -1) {
-            NuPostEffectBackBufferFrame = frame;
-        }
-        PC_FRAMEBUFFER *bound = PCGraphicsGetBoundFramebuffer();
-        NuPostEffectBackBufferCopy = NuPostEffectBackBufferTexture;
-        PCGraphicsEnableFramebufferGuards(bound, 1);
-        PCGraphicsCopyFramebufferTex2D(0, NuPostEffectBackBufferCopy, 0, 0, 0, PCGraphicsEffectTextureWidth(NuPostEffectBackBufferCopy),
-                                       PCGraphicsEffectTextureHeight(NuPostEffectBackBufferCopy));
-        PCGraphicsEnableFramebufferGuards(bound, 0);
-    }
-    return NuPostEffectBackBufferCopy;
-}
-
 extern "C" {
     i32 NuPostDepthBufferFrame = -1;
     GRAPHICS_RENDER_TEXTURE *NuPostDepthBuffer = NULL;
 }
 
-extern "C" GRAPHICS_RENDER_TEXTURE *NuPostEffectGetDepthBuffer(i32 frame) {
-    if (NuPostDepthBufferFrame != frame) {
-        NuPostDepthBufferFrame = frame;
-        PC_POST_BUFFER_PROXY *depth = &PostProxyDepthBuffer;
-        GRAPHICS_RENDER_TEXTURE *texture;
-        if (depth->texture != NULL) {
-            if (!depth->resolved) {
-                PCGraphicsFramebufferBarrier(depth->kind, depth->enabled);
-                depth->resolved = 1;
-            }
-            texture = depth->texture;
-        } else {
-            PCGraphicsFramebufferBarrier(4, 0);
-            PC_FRAMEBUFFER *bound = PCGraphicsGetBoundFramebuffer();
-            texture = NuFramebufferGetAttachedTex(bound, 4, NULL, NULL);
-        }
-        NuPostDepthBuffer = texture;
-    }
-    return NuPostDepthBuffer;
-}
-
 extern "C" {
     i32 PS2_REZ_W = 0;
     i32 PS2_REZ_H = 0;
-}
-
-/* Re-creates the size-dependent filter textures after a device reset. */
-extern "C" void NuPostEffectResize(void) {
-    i32 width;
-    i32 height;
-    NuPostEffectGetSize(&width, &height);
-    if (mainFilter != NULL) {
-        ((NuMainFilter *)mainFilter)->ResizeTextures(width, height);
-    }
-    if (speedBlurFilter != NULL) {
-        ((NuSpeedBlurFilter *)speedBlurFilter)->ResizeTextures(width, height);
-    }
-    if (deferredFilter != NULL) {
-        ((NuDeferredFilter *)deferredFilter)->ResizeTextures(width, height);
-    }
-    PCGraphicsResizePostEffectTextures(width, height);
 }
 
 extern "C" {
@@ -2463,147 +2589,10 @@ void NuCopyFilter::reset() {
     copy_texture = NULL;
 }
 
-void NuMotionAccumFilterGen::initResources() {
-    input_fbo = PCGraphicsCreateFramebuffer();
-    accumulation_fbo = PCGraphicsCreateFramebuffer();
-    PCGraphicsAttachFramebuffer(accumulation_fbo, 0, accumulation_texture, 0);
-}
-
-void NuMotionAccumFilterGen::destroyResources() {
-    PCGraphicsDestroyFramebuffer(accumulation_fbo);
-    accumulation_fbo = NULL;
-    NuPostFilterGen::destroyResources();
-}
-
-void NuMotionAccumFilterGen::initTextureResources(i32 width, i32 height) {
-    accumulation_texture = PCGraphicsCreateEffectTexture(width, height, 1, 1, 2);
-}
-
-void NuMotionAccumFilterGen::destroyTextureResources() {
-    PCGraphicsDestroyRenderTexture(accumulation_texture);
-}
-
-f32 NuMotionAccumFilterGen::GetTiming(i32 *last_frame) {
-    i32 count = frames;
-    if (count != 0 && nuapi.forced_frame_time != 0.0f) {
-        if (blend > 1.0f) {
-            blend = 1.0f;
-        }
-        if (blend < 0.0f) {
-            blend = 0.0f;
-        }
-        f32 timing = nuapi.forced_frame_time / count;
-        *last_frame = current_frame == count - 1;
-        return timing;
-    }
-    *last_frame = 1;
-    return 0.0f;
-}
-
-void NuSpeedBlurFilterGen::initTextureResources(i32 width, i32 height) {
-    texture = PCGraphicsCreateEffectTexture(width / 2, height / 2, 1, 1, 2);
-    PCGraphicsEffectTextureSetFilterFields(texture, 2, 2, 0);
-    PCGraphicsEffectTextureSetWrapFields(texture, 2, 2);
-}
-
-void NuSpeedBlurFilterGen::destroyTextureResources() {
-    PCGraphicsDestroyRenderTexture(texture);
-}
-
 static f32 motionFactorPan = 0.01f;
 static f32 motionFactorPull = -0.024f;
 extern "C" i32 dat_00806b80 = 1;
 static f32 motionFactorPanClamp = 0.02f;
-
-void NuSpeedBlurFilterGen::computeSpeedBlur(NUVEC4 *result) {
-    NUMTX previous_inverse;
-    NUMTX current_inverse;
-    NUVEC4 motion;
-    NuMtxInvH(&previous_inverse, &parameters->previous);
-    NuMtxInvH(&current_inverse, &parameters->current);
-    NuVec4MtxTransformH(&motion, &previous_inverse.rows[3], &parameters->current);
-    if (motion.z < 0.0f) {
-        NuVec4MtxTransformH(&motion, &current_inverse.rows[3], &parameters->previous);
-        motion.x = motion.x * -1.0;
-        motion.y = motion.y * -1.0;
-        motion.z = motion.z * -1.0;
-    }
-    NuVec4Scale(&motion, &motion, 1.0f / motion.w);
-    motion.x *= motionFactorPan;
-    motion.y *= motionFactorPan;
-    motion.z *= motionFactorPull;
-    NuVec4Scale(&motion, &motion, parameters->scale);
-    motion.x =
-        motion.x < -motionFactorPanClamp ? -motionFactorPanClamp : (motion.x > motionFactorPanClamp ? motionFactorPanClamp : motion.x);
-    motion.y =
-        motion.y < -motionFactorPanClamp ? -motionFactorPanClamp : (motion.y > motionFactorPanClamp ? motionFactorPanClamp : motion.y);
-    *result = motion;
-    result->w = 0.0f;
-}
-
-void NuSpeedBlurSetMotionFactors(f32 pan, f32 pull, f32 clamp) {
-    motionFactorPan = pan;
-    motionFactorPull = pull;
-    motionFactorPanClamp = clamp;
-}
-
-i32 PC_POST_DATA_PORT_MANAGER::Register(const char *name, void *data) {
-    PC_POST_DATA_PORT_ENTRY *entry;
-    for (entry = entries; entry < entries + 256; ++entry) {
-        if (NuStrCmp(entry->name, name) == 0) {
-            entry->data = data;
-            return entry - entries;
-        }
-    }
-    for (entry = entries; entry < entries + 256; ++entry) {
-        if (entry->references == 0) {
-            PCByteCopy(entry->name, name, NuStrLen(name) + 1);
-            entry->data = data;
-            ++entry->references;
-            return entry - entries;
-        }
-    }
-    return -1;
-}
-
-u32 OccluderSet::GetCount() {
-    return count;
-}
-
-u32 OccluderSet::GetCapacity() {
-    return capacity;
-}
-
-bool OccluderSet::QueriesPrepared() {
-    return queries_prepared;
-}
-
-bool OcclusionManager::IsInitialized() {
-    return initialized;
-}
-
-bool OcclusionManager::IsActive() {
-    return initialized && enabled;
-}
-
-void OcclusionManager::SetOccluderDotThreshold(f32 threshold) {
-    occluder_dot_threshold = threshold;
-}
-
-void OcclusionManager::SetOccluderScreenThreshold(f32 threshold) {
-    occluder_screen_threshold = threshold;
-}
-
-OccluderSet *OcclusionManager::GetCurrentSet() {
-    return current_set;
-}
-
-void OcclusionManager::SetEnabled(bool value) {
-    enabled = value;
-}
-
-OcclusionManager::~OcclusionManager() {
-}
 
 OccluderSet::OccluderSet() : occluders(NULL), indices(NULL), capacity(0), count(0) {
 }
@@ -3206,6 +3195,9 @@ static void Nu3dIncludesAddLightState(NUDISPLAYLISTITEM *item, NUMTL *material) 
     Nu3dIncludesItemSetSkip(item);
 }
 
+inline PC_SPECIAL_SHADOW_LIGHT::~PC_SPECIAL_SHADOW_LIGHT() {
+}
+
 NuVec::NuVec() {
 }
 
@@ -3384,6 +3376,19 @@ extern "C" void NuDynamicLightSetUsedOnSpecials(PC_SPECIAL_SHADOW_LIGHT *light, 
     light->used_on_specials = enabled;
 }
 
+extern "C" void NuDynamicLightResetGeometry(NuDynamicLight *light) {
+    light->resetGeometry();
+}
+
+static LightObjectPool<PC_SPECIAL_SHADOW_LIGHT> dynamicLightPool;
+
+extern "C" void PCSpecialShadowLightFree(PC_SPECIAL_SHADOW_LIGHT *light) {
+    light->~PC_SPECIAL_SHADOW_LIGHT();
+    i32 index = (LightObjectPool<PC_SPECIAL_SHADOW_LIGHT>::Slot *)light - dynamicLightPool.slots;
+    dynamicLightPool.occupied[index >> 3] &= ~(1 << (index & 7));
+    dynamicLightPool.next = index;
+}
+
 extern "C" __declspec(align(16)) NUMTX PostShadowView = {0};
 extern "C" NUMTX PostShadowProjection = {0};
 
@@ -3505,6 +3510,138 @@ void PC_SPECIAL_SHADOW_LIGHT::RenderConstants(void *) {
         f32 shadow[4] = {set.parameter_100, 1.0f - set.parameter_104, parameter_19, parameter_20 - parameter_19};
         PCDeviceSetPixelShaderConstantsF(i * 7 + 0x8f, shadow, 1);
     }
+}
+
+void PC_SPECIAL_SHADOW_LIGHT::ComputeShadowMatrix(NURNDRLIGHTRECORD *set) {
+    NUMTX *shadow_matrix = &set->shadow_matrix;
+    VuMtx original(set->view);
+    VuMtx captured(PostShadowView);
+    NuMtx combined;
+    NuMtx combined_inverse;
+    NUMTX original_inverse;
+    NUMTX captured_inverse;
+    NuMtx basis;
+    NUMTX basis_inverse;
+    __declspec(align(16)) NUMTX basis_copy;
+    NUMTX translation;
+    NUMTX frustum;
+    VuVec corners[10];
+    NUVEC4 projected[10];
+    NUVEC light_direction;
+    NUVEC camera_direction;
+    NuMtxMulH(&combined, &original.matrix, &set->projection);
+    combined_inverse = combined.Inverse();
+    NuMtxInv(&original_inverse, &original.matrix);
+    NuMtxInv(&captured_inverse, &captured.matrix);
+    light_direction = original_inverse.rows[2].xyz;
+    camera_direction = captured_inverse.rows[2].xyz;
+    PostShadowBuildBasis(&light_direction, &camera_direction, &basis, &basis_inverse);
+    PostShadowCopyVectors(corners, set->corners, 8);
+    corners[8].Set(corners[0] + light_direction4 * 200);
+    corners[9].Set(corners[0] - light_direction4 * 200);
+    VuVec minimum;
+    VuVec maximum;
+    minimum.x = 3.402823466e38f;
+    minimum.y = 3.402823466e38f;
+    minimum.z = 3.402823466e38f;
+    maximum.x = -3.402823466e38f;
+    maximum.y = -3.402823466e38f;
+    maximum.z = -3.402823466e38f;
+    for (i32 i = 0; i < 10; ++i) {
+        PostShadowMtxCopy(&basis_copy, &basis);
+        VuVec result = PostShadowVecTransformH(corners[i], basis_copy);
+        projected[i].x = result.x;
+        projected[i].y = result.y;
+        projected[i].z = result.z;
+        projected[i].w = result.w;
+        minimum.xyz = PostShadowVecMin(result, minimum).xyz;
+        maximum.xyz = PostShadowVecMax(result, maximum).xyz;
+    }
+    f32 fovy;
+    f32 aspect;
+    f32 near_plane;
+    f32 far_plane;
+    NuMtxGetPerspectiveD3D(&PostShadowProjection, &fovy, &aspect, &near_plane, &far_plane);
+    far_plane = maximum.z - minimum.z;
+    f32 dot = NuGeometryVecDot(&camera_direction, &light_direction);
+
+    union {
+        f32 f;
+        u32 u;
+    } absolute;
+
+    absolute.u = *(u32 *)&dot & 0x7fffffff;
+    f32 range = NuFsqrt(near_plane * far_plane) + near_plane;
+    f32 distance = set->parameter_110 * range / (f32)(1.0f - absolute.f);
+    NuVec camera_position(captured_inverse.m30, captured_inverse.m31, captured_inverse.m32);
+    NuVec transformed_position = camera_position.TransformH(basis);
+    NuVec shift(transformed_position.x, (minimum.y + maximum.y) * 0.5, minimum.z - distance);
+    NuVec offset = -shift;
+    f32 xmin;
+    f32 xmax;
+    f32 ymin;
+    f32 ymax;
+    PostShadowProjectBounds(projected, 10, &offset, distance, &xmin, &xmax, &ymin, &ymax);
+    NuMtxSetTranslation(&translation, &offset);
+    f32 far_distance = maximum.z - minimum.z + distance;
+    NuMtxSetFrustumBlend(&frustum, xmin, xmax, ymin, ymax, distance, far_distance);
+    NuMtx axis;
+    axis.m00 = 1.0f;
+    axis.m01 = 0.0f;
+    axis.m02 = 0.0f;
+    axis.m03 = 0.0f;
+    axis.m10 = 0.0f;
+    axis.m11 = 0.0f;
+    axis.m12 = -1.0f;
+    axis.m13 = 0.0f;
+    axis.m20 = 0.0f;
+    axis.m21 = 1.0f;
+    axis.m22 = 0.0f;
+    axis.m23 = 0.0f;
+    axis.m30 = 0.0f;
+    axis.m31 = 0.0f;
+    axis.m32 = 0.0f;
+    axis.m33 = 1.0f;
+    NuMtxMulH(&basis_copy, &basis, &translation);
+    NuMtx translated_basis;
+    NuMtxMulH(&translated_basis, &basis_copy, &frustum);
+    *shadow_matrix = translated_basis.Multiply(axis);
+}
+
+PC_SPECIAL_SHADOW_LIGHT *PC_SPECIAL_SHADOW_LIGHT::Clone(VARIPTR *arena, VARIPTR) {
+    PC_SPECIAL_SHADOW_LIGHT *copy = reinterpret_cast<PC_SPECIAL_SHADOW_LIGHT *>((arena->addr + 31) & ~31);
+    arena->addr = ((arena->addr + 31) & ~31) + 0x830;
+    *copy = *this;
+    for (i32 i = 0; i < render_set_count; ++i) {
+        NURNDRLIGHTRECORD &set = render_sets[i];
+        set.count = 0;
+        for (i32 j = 0; j < 2; ++j) {
+            NuDisplayListResetMaterialCursor(&set.shadow_lists[j]);
+            NUDISPLAYLISTITEM *item = set.shadow_lists[j].mtl_last;
+            item->type = NUDLIST_NEXT;
+            item->next = NULL;
+            item->id = NUDLISTITEM_JUMP;
+        }
+    }
+    return copy;
+}
+
+extern "C" void *NuAnimData2Load(char *path, VARIPTR *buffer, VARIPTR *buffer_end) {
+    buffer->addr = (buffer->addr + 15) & ~15u;
+    i32 size = NuFileLoadBuffer(path, buffer->void_ptr, (i32)(buffer_end->addr - buffer->addr));
+    if (size == 0) {
+        // The folded diagnostic stub returns its caller's EAX (0 here); the original reuses that result as the
+        // size.
+        size = reinterpret_cast<i32 (*)(char *)>(AnimationDiagnosticNoOp)(path);
+    }
+    NuAnimData2FileHeader *header = (NuAnimData2FileHeader *)buffer->void_ptr;
+    buffer->addr += size;
+    if (header->size != 1) {
+        reinterpret_cast<void (*)(char *)>(AnimationDiagnosticNoOp)(path);
+    }
+    header->relocation_base = (u32)header - header->relocation_base;
+    header->animation = NuAnimDataFixPtrs(header->animation, (i32)header->relocation_base);
+    return header->animation;
 }
 
 extern "C" {
@@ -3866,6 +4003,264 @@ NuDeferredFilterGen::NuDeferredFilterGen() {
     enabled = false;
     sample_count = 4;
     memset(parameters, 0, sizeof(parameters[0]));
+}
+
+void NuPostEffectReset(void) {
+    NuPostEffectsRan = 0;
+    NuPostLastFrameEffect = 0;
+}
+
+extern "C" void NuPostEffectEnd(void) {
+    if (deferredFilter != NULL) {
+        ((NuPostFilterGen *)deferredFilter)->resetAll();
+    }
+    if (mainFilter != NULL) {
+        ((NuPostFilterGen *)mainFilter)->resetAll();
+    }
+    if (motionFilter != NULL) {
+        ((NuPostFilterGen *)motionFilter)->resetAll();
+    }
+    if (motionAccumFilter != NULL) {
+        ((NuPostFilterGen *)motionAccumFilter)->resetAll();
+    }
+    PostProxyColorBuffer.texture = NULL;
+    PostProxyColorBuffer.kind = 0;
+    PostProxyColorBuffer.resolved = false;
+    PostProxyNormalBuffer.texture = NULL;
+    PostProxyNormalBuffer.resolved = false;
+    PostProxyVelocityBuffer.texture = NULL;
+    PostProxyVelocityBuffer.resolved = false;
+    PostProxyDepthBuffer.texture = NULL;
+    PostProxyDepthBuffer.resolved = false;
+    PostProxyColorBuffer.enabled = true;
+    PostProxyNormalBuffer.kind = 1;
+    PostProxyNormalBuffer.enabled = true;
+    PostProxyVelocityBuffer.kind = 2;
+    PostProxyVelocityBuffer.enabled = true;
+    PostProxyDepthBuffer.kind = 4;
+    PostProxyDepthBuffer.enabled = true;
+}
+
+i32 NuPostEffectIsInitialised(u32 mask) {
+    return (NuPostEffectInitialisedFlags & mask) != 0;
+}
+
+void NuPostEffectEnable(i32 mask) {
+    u8 *flag;
+    if ((NuPostEffectInitialisedFlags & mask) == 0) {
+        return;
+    }
+    switch (mask) {
+        case NUPOSTEFFECT_BLOOM:
+            flag = &mainFilter->bloom_enabled;
+            if (!*flag) {
+                ++mainFilter->active_filter_count;
+                *flag = 1;
+            }
+            break;
+        case NUPOSTEFFECT_DOF:
+            flag = &mainFilter->dof_enabled;
+            if (!*flag) {
+                ++mainFilter->active_filter_count;
+                *flag = 1;
+            }
+            break;
+        case NUPOSTEFFECT_DEFERRED:
+            deferredFilter->enabled = 1;
+            break;
+        case NUPOSTEFFECT_MOTION:
+            motionFilter->enabled = 1;
+            break;
+        case NUPOSTEFFECT_MOTION_ACCUM:
+            motionAccumFilter->enabled = 1;
+            break;
+        case NUPOSTEFFECT_SPEED_BLUR:
+            speedBlurFilter->enabled = 1;
+            break;
+    }
+}
+
+void NuPostEffectDisable(u32 mask) {
+    u8 *flag;
+    switch (mask) {
+        case NUPOSTEFFECT_BLOOM:
+            flag = &mainFilter->bloom_enabled;
+            if (*flag) {
+                --mainFilter->active_filter_count;
+                *flag = 0;
+            }
+            break;
+        case NUPOSTEFFECT_DOF:
+            flag = &mainFilter->dof_enabled;
+            if (*flag) {
+                --mainFilter->active_filter_count;
+                *flag = 0;
+            }
+            break;
+        case NUPOSTEFFECT_DEFERRED:
+            deferredFilter->enabled = 0;
+            break;
+        case NUPOSTEFFECT_MOTION:
+            motionFilter->enabled = 0;
+            break;
+        case NUPOSTEFFECT_MOTION_ACCUM:
+            motionFilter->enabled = 0;
+            break;
+        case NUPOSTEFFECT_SPEED_BLUR:
+            speedBlurFilter->enabled = 0;
+            break;
+    }
+}
+
+extern "C" i32 NuPostEffectIsEnabled(i32 mask) {
+    if ((NuPostEffectInitialisedFlags & mask) == 0) {
+        return 0;
+    }
+    switch (mask) {
+        case NUPOSTEFFECT_BLOOM:
+            return mainFilter->bloom_enabled != 0;
+        case NUPOSTEFFECT_DOF:
+            return mainFilter->dof_enabled != 0;
+        case NUPOSTEFFECT_DEFERRED:
+            return ((NuPostFilterGen *)deferredFilter)->isEnabled() ? 1 : 0;
+        case NUPOSTEFFECT_MOTION:
+            return ((NuPostFilterGen *)motionFilter)->isEnabled() ? 1 : 0;
+        case NUPOSTEFFECT_MOTION_ACCUM:
+            return ((NuPostFilterGen *)motionAccumFilter)->isEnabled() ? 1 : 0;
+        case NUPOSTEFFECT_SPEED_BLUR:
+            return ((NuPostFilterGen *)speedBlurFilter)->isEnabled() ? 1 : 0;
+    }
+    return 0;
+}
+
+void NuPostEffectAddDynamicLight(NuDynamicLight *light) {
+    if (deferredFilter != NULL) {
+        i32 &count = deferredFilter->dynamic_light_count;
+        deferredFilter->dynamic_lights[count++] = light;
+    }
+}
+
+i32 NuPostEffectGetActiveDynamicLightCount(void) {
+    return deferredFilter != NULL ? deferredFilter->dynamic_light_count : 0;
+}
+
+void NuPostEffectDepthOfField(const NU_POST_DOF_PARAMETERS *parameters) {
+    NU_POST_MAIN_VIEW *main = mainFilter;
+    if (main == NULL) {
+        return;
+    }
+    main->dof_strength = parameters->strength;
+    main->dof_near = parameters->near_distance;
+    main->dof_far = parameters->far_distance;
+    main->dof_bias = parameters->bias;
+    main->dof_mode = parameters->mode;
+}
+
+void NuPostEffectDeferredShading(const f32 *parameters) {
+    if (deferredFilter == NULL) {
+        return;
+    }
+    memcpy(deferredFilter->parameters, parameters, sizeof(deferredFilter->parameters));
+}
+
+void NuPostEffectBloom(const NU_POST_BLOOM_PARAMETERS *parameters) {
+    if (mainFilter != NULL) {
+        mainFilter->bloom = parameters;
+    }
+}
+
+void NuPostEffectMotionBlur(const NUMTX *previous, const NUMTX *current, f32 scale, f32 maximum, f32 falloff) {
+    NU_POST_MAIN_VIEW *main = mainFilter;
+    if (main == NULL) {
+        return;
+    }
+    main->motion_previous = *previous;
+    main->motion_current = *current;
+    main->motion_scale = scale;
+    main->motion_maximum = maximum;
+    main->motion_falloff = falloff;
+    NU_POST_MOTION_VIEW *motion = motionFilter;
+    motion->previous = *previous;
+    motion->current = *current;
+    motion->scale = scale;
+    motion->maximum = maximum;
+    motion->falloff = falloff;
+}
+
+void NuPostEffectAccumulationMotionBlur(i32 frames, f32 blend, f32 weight_exponent) {
+    NU_POST_MAIN_VIEW *main = mainFilter;
+    if (main == NULL) {
+        return;
+    }
+    main->accumulation_frames = frames;
+    main->accumulation_blend = blend;
+    main->accumulation_weight_exponent = weight_exponent;
+    NU_POST_ACCUM_VIEW *accum = motionAccumFilter;
+    if (accum != NULL) {
+        accum->weight_exponent = weight_exponent;
+        accum->frames = frames;
+        accum->blend = blend;
+    }
+}
+
+void NuPostEffectSpeedBlur(const NU_POST_SPEED_PARAMETERS *parameters) {
+    if (speedBlurFilter != NULL) {
+        speedBlurFilter->parameters = parameters;
+    }
+}
+
+GRAPHICS_RENDER_TEXTURE *NuPostEffectGetBackBuffer(i32 frame) {
+    NuPostEffectBackBufferCopy = NuPostEffectBackBufferTexture;
+    if (NuPostEffectBackBufferFrame != frame || frame == -1) {
+        if (frame != -1) {
+            NuPostEffectBackBufferFrame = frame;
+        }
+        PC_FRAMEBUFFER *bound = PCGraphicsGetBoundFramebuffer();
+        NuPostEffectBackBufferCopy = NuPostEffectBackBufferTexture;
+        PCGraphicsEnableFramebufferGuards(bound, 1);
+        PCGraphicsCopyFramebufferTex2D(0, NuPostEffectBackBufferCopy, 0, 0, 0, PCGraphicsEffectTextureWidth(NuPostEffectBackBufferCopy),
+                                       PCGraphicsEffectTextureHeight(NuPostEffectBackBufferCopy));
+        PCGraphicsEnableFramebufferGuards(bound, 0);
+    }
+    return NuPostEffectBackBufferCopy;
+}
+
+extern "C" GRAPHICS_RENDER_TEXTURE *NuPostEffectGetDepthBuffer(i32 frame) {
+    if (NuPostDepthBufferFrame != frame) {
+        NuPostDepthBufferFrame = frame;
+        PC_POST_BUFFER_PROXY *depth = &PostProxyDepthBuffer;
+        GRAPHICS_RENDER_TEXTURE *texture;
+        if (depth->texture != NULL) {
+            if (!depth->resolved) {
+                PCGraphicsFramebufferBarrier(depth->kind, depth->enabled);
+                depth->resolved = 1;
+            }
+            texture = depth->texture;
+        } else {
+            PCGraphicsFramebufferBarrier(4, 0);
+            PC_FRAMEBUFFER *bound = PCGraphicsGetBoundFramebuffer();
+            texture = NuFramebufferGetAttachedTex(bound, 4, NULL, NULL);
+        }
+        NuPostDepthBuffer = texture;
+    }
+    return NuPostDepthBuffer;
+}
+
+/* Re-creates the size-dependent filter textures after a device reset. */
+extern "C" void NuPostEffectResize(void) {
+    i32 width;
+    i32 height;
+    NuPostEffectGetSize(&width, &height);
+    if (mainFilter != NULL) {
+        ((NuMainFilter *)mainFilter)->ResizeTextures(width, height);
+    }
+    if (speedBlurFilter != NULL) {
+        ((NuSpeedBlurFilter *)speedBlurFilter)->ResizeTextures(width, height);
+    }
+    if (deferredFilter != NULL) {
+        ((NuDeferredFilter *)deferredFilter)->ResizeTextures(width, height);
+    }
+    PCGraphicsResizePostEffectTextures(width, height);
 }
 
 /* nucore */
@@ -7415,7 +7810,6 @@ extern "C" {
     i32 PCSpecialShadowClipResultsPresent = 0;
     i32 PCSpecialActiveShadowLights = 0;
 }
-struct PC_SPECIAL_SHADOW_LIGHT *PCSpecialShadowLights[4] = {0};
 extern "C" {
 
     void ShadowMapEnable(struct PC_SPECIAL_SHADOW_LIGHT *light) {
@@ -11593,7 +11987,8 @@ extern "C" {
     }
 
     i32 NuTimeBarSlotLastValue(i32 set, i32 slot) {
-        u32 elapsed = (u32)NuTimeBarSlotLastValueMicroseconds(set, slot);
+        TimeBarSet *timebar = NuTimeBar_SetList[set + 1];
+        u32 elapsed = timebar->accumulators[timebar->toggle_flags[slot]][slot];
         f32 frames = NuTimeBarMicrosecondsToFrames(elapsed);
         return (i32)((f64)frames * 262.5);
     }
@@ -16828,8 +17223,73 @@ void NuMainFilterGen::destroyResources() {
     NuPostFilterGen::destroyResources();
 }
 
+extern "C" void NuPostEffectInit(u32 flags, VARIPTR *buffer, VARIPTR end) {
+    i32 width;
+    i32 height;
+    NuPostEffectGetSize(&width, &height);
+    NuPostEffectInitialisedFlags = flags;
+    if (flags & (NUPOSTEFFECT_BLOOM | NUPOSTEFFECT_DOF)) {
+        mainFilter = (NU_POST_MAIN_VIEW *)new (NuPostFilterAllocator) NuMainFilter;
+    }
+    if (flags & NUPOSTEFFECT_MOTION) {
+        motionFilter = (NU_POST_MOTION_VIEW *)new (NuPostFilterAllocator) NuMotionFilter;
+        NuPostShaderEngineFlags |= 0x20;
+    }
+    if (flags & NUPOSTEFFECT_MOTION_ACCUM) {
+        motionAccumFilter = (NU_POST_ACCUM_VIEW *)new (NuPostFilterAllocator) NuMotionAccumFilter;
+    }
+    if (flags & NUPOSTEFFECT_SPEED_BLUR) {
+        speedBlurFilter = (NU_POST_SPEED_VIEW *)new (NuPostFilterAllocator) NuSpeedBlurFilter;
+    }
+    if (flags & NUPOSTEFFECT_DEFERRED) {
+        deferredFilter = (NU_POST_DEFERRED_VIEW *)new (NuPostFilterAllocator) NuDeferredFilter;
+        NuPostShaderEngineFlags |= 0x10;
+    }
+    NuPostCopyFilter = new (NuPostFilterAllocator) NuCopyFilter;
+    NuEffectTexLockVP(buffer, end);
+    PCGraphicsCreatePostEffectTextures(width, height);
+    if (flags & (NUPOSTEFFECT_BLOOM | NUPOSTEFFECT_DOF)) {
+        ((NuPostFilterGen *)mainFilter)->initTextureResources(width, height);
+    }
+    if (flags & NUPOSTEFFECT_MOTION) {
+        ((NuPostFilterGen *)motionFilter)->initTextureResources(width, height);
+    }
+    if (flags & NUPOSTEFFECT_MOTION_ACCUM) {
+        ((NuPostFilterGen *)motionAccumFilter)->initTextureResources(width, height);
+    }
+    if (flags & NUPOSTEFFECT_SPEED_BLUR) {
+        ((NuPostFilterGen *)speedBlurFilter)->initTextureResources(width, height);
+    }
+    if (flags & NUPOSTEFFECT_DEFERRED) {
+        ((NuPostFilterGen *)deferredFilter)->initTextureResources(width, height);
+    }
+    if (flags & 1) {
+        NuPostEffectBackBufferTexture = PCGraphicsPostEffectBackBufferTexture;
+    }
+    NuPostCopyFilter->initTextureResources(width, height);
+    NuEffectTexUnlockVP();
+    PostFilterInitPrograms(width, height);
+    if (flags & (NUPOSTEFFECT_BLOOM | NUPOSTEFFECT_DOF)) {
+        ((NuPostFilterGen *)mainFilter)->initResources();
+    }
+    if (flags & NUPOSTEFFECT_MOTION) {
+        ((NuPostFilterGen *)motionFilter)->initResources();
+    }
+    if (flags & NUPOSTEFFECT_MOTION_ACCUM) {
+        ((NuPostFilterGen *)motionAccumFilter)->initResources();
+    }
+    if (flags & NUPOSTEFFECT_SPEED_BLUR) {
+        ((NuPostFilterGen *)speedBlurFilter)->initResources();
+    }
+    if (flags & NUPOSTEFFECT_DEFERRED) {
+        ((NuPostFilterGen *)deferredFilter)->initResources();
+    }
+    NuPostCopyFilter->initResources();
+    NuPostEffectsRan = 0;
+    NuPostLastFrameEffect = 0;
+}
+
 extern "C" {
-    f32 NuMainFilterDofWeight = 1.0f;
     i32 dat_0080bba4[3] = {0, 0, 0x101};
     PC_POST_DATA_PORT<PC_FRAMEBUFFER *> PostPortOutFramebuffer;
     PC_POST_DATA_PORT<PC_POST_BUFFER_PROXY *> PostPortColorBuffer;
@@ -16837,187 +17297,9 @@ extern "C" {
     PC_POST_DATA_PORT<PC_POST_BUFFER_PROXY *> PostPortDepthBuffer;
 }
 
-void NuMainFilterGen::render() {
-    PCPerfBeginEvent(6);
-    PC_FRAMEBUFFER *output = PostPortOutFramebuffer.Get();
-    PC_POST_BUFFER_PROXY *color = PostPortColorBuffer.Get();
-    PC_POST_BUFFER_PROXY *normal = PostPortNormalBuffer.Get();
-    PC_POST_BUFFER_PROXY *depth = PostPortDepthBuffer.Get();
-    if (!color->resolved) {
-        PCGraphicsFramebufferBarrier(color->kind, color->enabled);
-        color->resolved = true;
-    }
-    if (normal->texture != NULL && !normal->resolved) {
-        PCGraphicsFramebufferBarrier(normal->kind, normal->enabled);
-        normal->resolved = true;
-    }
-    GRAPHICS_RENDER_TEXTURE *color_texture = color->texture;
-    GRAPHICS_RENDER_TEXTURE *depth_texture = depth->texture;
-    GRAPHICS_RENDER_TEXTURE *normal_texture = normal->texture;
-    GRAPHICS_RENDER_TEXTURE *destination = NuFramebufferGetAttachedTex(output, 0, NULL, NULL);
-    GRAPHICS_RENDER_TEXTURE *depth_destination = NuFramebufferGetAttachedTex(output, 4, NULL, NULL);
-    if (bloom_enabled || dof_enabled) {
-        preprocessBlurTextures(color_texture, normal_texture);
-    }
-    if (dof_enabled || motion_blur_enabled) {
-        preprocessDofMotionBlur(depth_texture);
-    }
-    POST_SHADER_PROGRAM *program = NULL;
-    i32 selection = (bloom_enabled && bloom->directional ? 1 : 0) | (bloom_enabled && !bloom->directional ? 2 : 0) | (dof_enabled ? 4 : 0);
-    switch (selection) {
-        case 1:
-            program = programs[8];
-            break;
-        case 2:
-            program = programs[6];
-            break;
-        case 4:
-            program = programs[5];
-            break;
-        case 5:
-            program = programs[9];
-            break;
-        case 6:
-            program = programs[7];
-            break;
-        case 9:
-            program = programs[13];
-            break;
-        case 10:
-            program = programs[11];
-            break;
-        case 12:
-            program = programs[10];
-            break;
-        case 13:
-            program = programs[14];
-            break;
-        case 14:
-            program = programs[12];
-            break;
-        default:
-            AnimationDiagnosticNoOp();
-            break;
-    }
-    NuShaderProgramMakeCurrent(program);
-    if (dof_enabled) {
-        PCGraphicsEffectTextureWidth(color_texture);
-        PCGraphicsEffectTextureHeight(color_texture);
-        f32 params[4] = {dof_blur, NuMainFilterDofWeight, 0.0f, 0.0f};
-        f32 jitter[4] = {rand() / 32767.0, (f32)(rand() / 32767.0), 0.0f, 0.0f};
-        PCDeviceSetVertexShaderConstantsF(0x80, params, 1);
-        PCDeviceSetVertexShaderConstantsF(0x81, jitter, 1);
-        PCGraphicsEffectTextureSetFilterFields(blur_texture, 2, 2, 2);
-        PCGraphicsEffectTextureSetWrapFields(blur_texture, 2, 2);
-        PCGraphicsEffectTextureSetLowNibbles(blur_texture, 0, 13);
-        POST_FILTER_BIND_TEXTURE(1, blur_texture);
-    }
-    if (bloom_enabled) {
-        f32 blend = bloom->blend;
-        f32 params[4] = {bloom->intensity * blur_gain, blend, 0.0f, 0.0f};
-        PCDeviceSetVertexShaderConstantsF(0x82, params, 1);
-        f32 scale_range = (bloom->far_scale - bloom->near_scale) * bloom->intensity;
-        f32 angle_start = bloom->near_angle / 180.0;
-        f32 angle_range = 180.0 / (bloom->far_angle - bloom->near_angle);
-        f32 angle[4] = {bloom->near_scale * bloom->intensity, scale_range, angle_start, angle_range};
-        PCDeviceSetVertexShaderConstantsF(0x88, angle, 1);
-        if (bloom->directional) {
-            f32 direction_scale_range = (bloom->direction_far_scale - bloom->direction_near_scale) * bloom->intensity;
-            f32 direction_angle_start = bloom->direction_near_angle * 3.1415927410125732 / 180.0;
-            f32 direction_angle_range = 180.0 / ((bloom->direction_far_angle - bloom->direction_near_angle) * 3.1415927410125732);
-            f32 directional[4] = {bloom->direction_near_scale * bloom->intensity, direction_scale_range, direction_angle_start,
-                                  direction_angle_range};
-            PCDeviceSetVertexShaderConstantsF(0x89, directional, 1);
-            const NUVEC *source = &bloom->direction;
-            f32 direction_y = source->y;
-            f32 direction_z = source->z;
-            __declspec(align(16)) NUVEC4 direction = {source->x, direction_y, direction_z, 1.0f};
-            Vec4NormaliseXYZ(direction, direction);
-            direction.w = bloom->direction_bias;
-            PCDeviceSetVertexShaderConstantsF(0x8a, &direction.x, 1);
-        }
-        PCGraphicsEffectTextureSetFilterFields(downsample_texture, 2, 2, 0);
-        PCGraphicsEffectTextureSetWrapFields(downsample_texture, 2, 2);
-        POST_FILTER_BIND_TEXTURE(3, downsample_texture);
-    }
-    PCGraphicsEffectTextureSetFilterFields(color_texture, 2, 2, 2);
-    PCGraphicsEffectTextureSetWrapFields(color_texture, 2, 2);
-    PCGraphicsEffectTextureSetLowNibbles(color_texture, 0, 13);
-    POST_FILTER_BIND_TEXTURE(0, color_texture);
-    if (depth_destination != NULL) {
-        PCGraphicsEffectTextureSetFilterFields(depth_texture, 2, 2, 0);
-        POST_FILTER_BIND_TEXTURE(2, depth_texture);
-        PostFilterSetDepthMode(1);
-    } else {
-        PostFilterSetDepthMode(0);
-    }
-    PCGraphicsBindFramebuffer(output);
-    PCGraphicsSubmitViewport(0, 0, PCGraphicsEffectTextureWidth(destination), PCGraphicsEffectTextureHeight(destination));
-    PCGraphicsDrawPostEffectIndexed();
-    color->texture = destination;
-    color->kind = 0;
-    color->enabled = true;
-    color->resolved = false;
-    PostPortColorBuffer.Set(color);
-    if (depth_destination != NULL) {
-        depth->texture = depth_destination;
-        depth->kind = 4;
-        depth->enabled = true;
-        depth->resolved = false;
-        PostPortDepthBuffer.Set(depth);
-    }
-    D3DPERF_EndEvent();
-}
-
 f32 NuMotionFilterCentre = 0.5f;
 extern "C" {
     PC_POST_DATA_PORT<PC_POST_BUFFER_PROXY *> PostPortVelocityBuffer;
-}
-
-void NuMotionFilterGen::render() {
-    PC_FRAMEBUFFER *output = PostPortOutFramebuffer.Get();
-    PC_POST_BUFFER_PROXY *color = PostPortColorBuffer.Get();
-    PC_POST_BUFFER_PROXY *velocity = PostPortVelocityBuffer.Get();
-    if (!color->resolved) {
-        PCGraphicsFramebufferBarrier(color->kind, color->enabled);
-        color->resolved = true;
-    }
-    if (!velocity->resolved) {
-        PCGraphicsFramebufferBarrier(velocity->kind, velocity->enabled);
-        velocity->resolved = true;
-    }
-    GRAPHICS_RENDER_TEXTURE *color_texture = color->texture;
-    GRAPHICS_RENDER_TEXTURE *velocity_texture = velocity->texture;
-    GRAPHICS_RENDER_TEXTURE *destination = NuFramebufferGetAttachedTex(output, 0, NULL, NULL);
-    NuShaderProgramMakeCurrent(programs[0]);
-    f32 ratio = maximum / scale;
-    f32 params[4];
-    __declspec(align(16)) f32 weights[7][4];
-    for (i32 i = 0; i < 7; ++i) {
-        f32 *weight = weights[i];
-        weight[0] = (NuPow((f32)((i + 1.0) / 7.0), falloff) - 0.5) * ratio;
-        weight[1] = weight[0];
-        weight[3] = weight[2] = 0.0f;
-    }
-    params[0] = ratio;
-    params[1] = NuMotionFilterCentre;
-    params[3] = params[2] = 0.0f;
-    PCDeviceSetPixelShaderConstantsF(0x8a, params, 1);
-    PostSetPixelShaderFloats(0x8b, &weights[0][0], sizeof(weights) / sizeof(f32));
-    PCGraphicsEffectTextureSetFilterFields(color_texture, 2, 2, 2);
-    PCGraphicsEffectTextureSetWrapFields(color_texture, 2, 2);
-    POST_FILTER_BIND_TEXTURE(0, color_texture);
-    PCGraphicsEffectTextureSetFilterFields(velocity_texture, 2, 2, 0);
-    PCGraphicsEffectTextureSetWrapFields(velocity_texture, 2, 2);
-    POST_FILTER_BIND_TEXTURE(2, velocity_texture);
-    PostFilterSetDepthMode(0);
-    PCGraphicsBindFramebuffer(output);
-    PCGraphicsDrawPostEffectQuad();
-    color->texture = destination;
-    color->kind = 4;
-    color->enabled = true;
-    color->resolved = false;
-    PostPortColorBuffer.Set(color);
 }
 
 i32 PCFrustumClipSet::TestSpecial(nuhspecial_s *special, NUMTX *matrix) {
@@ -17053,7 +17335,6 @@ i32 PCFrustumClipSet::TestCenterExtentBoxes(const NUVEC *center, const NUVEC *ex
     return TestBoxes(&minimum, &maximum);
 }
 
-static VirtualStackAllocator NuPostFilterAllocator(NuPostFilterMemory, sizeof(NuPostFilterMemory));
 NuCopyFilter *NuPostCopyFilter = NULL;
 
 /* Tears every post filter down, frees the shared targets and rewinds the filter arena. */
@@ -17758,170 +18039,7 @@ void PC_SPECIAL_SHADOW_LIGHT::SetupCustomCameraFrustum(NUCAMERA *camera, const f
     camera->far_clip = far_clip;
 }
 
-/* Original nudynamiclight/nucore helper; proposed named fields are documented
- * in light-reset-field-contract.json. No byte-cast/unknown-layout bypass. */
-void NuDynamicLight::resetGeometry() {
-    for (i32 i = 0; i < render_set_count; ++i) {
-        NURNDRLIGHTRECORD &set = render_sets[i];
-        set.count = 0;
-        for (i32 j = 0; j < 2; ++j) {
-            NuDisplayListResetMaterialCursor(&set.shadow_lists[j]);
-            NUDISPLAYLISTITEM *item = set.shadow_lists[j].mtl_last;
-            item->type = NUDLIST_NEXT;
-            item->next = NULL;
-            item->id = NUDLISTITEM_JUMP;
-        }
-    }
-}
-
-extern "C" void PostShadowBuildBasis(NUVEC *direction, NUVEC *up, NUMTX *basis, NUMTX *inverse) {
-    NUVEC a;
-    NUVEC b;
-    NUVEC *side;
-    NUVEC *forward;
-    NUVEC *upward;
-    NuMtxSetIdentity(inverse);
-    side = &inverse->rows[0].xyz;
-    forward = &inverse->rows[1].xyz;
-    upward = &inverse->rows[2].xyz;
-    Nu3dIncludesVecNeg(&a, direction);
-    *forward = a;
-    a.x = forward->z * up->y - forward->y * up->z;
-    a.y = up->z * forward->x - forward->z * up->x;
-    a.z = forward->y * up->x - forward->x * up->y;
-    b.x = forward->y * a.z - forward->z * a.y;
-    b.y = forward->z * a.x - forward->x * a.z;
-    b.z = forward->x * a.y - forward->y * a.x;
-    *upward = *static_cast<PC_POST_SHADOW_VECTOR *>(&b)->Normalize(&a);
-    a.x = forward->y * upward->z - upward->y * forward->z;
-    a.y = upward->x * forward->z - forward->x * upward->z;
-    a.z = forward->x * upward->y - upward->x * forward->y;
-    *side = a;
-    NuMtxInv(basis, inverse);
-}
-
-PC_SPECIAL_SHADOW_LIGHT &PC_SPECIAL_SHADOW_LIGHT::operator=(const PC_SPECIAL_SHADOW_LIGHT &other) {
-    for (i32 i = 0; i < 2; ++i) {
-        render_sets[i] = other.render_sets[i];
-    }
-    split_distances[0] = other.split_distances[0];
-    split_distances[1] = other.split_distances[1];
-    split_distances[2] = other.split_distances[2];
-    render_set_count = other.render_set_count;
-    active_render_set_count = other.active_render_set_count;
-    split_planes[0].x = other.split_planes[0].x;
-    split_planes[0].y = other.split_planes[0].y;
-    split_planes[0].z = other.split_planes[0].z;
-    split_planes[0].w = other.split_planes[0].w;
-    split_planes[1].x = other.split_planes[1].x;
-    split_planes[1].y = other.split_planes[1].y;
-    split_planes[1].z = other.split_planes[1].z;
-    split_planes[1].w = other.split_planes[1].w;
-    eye_position.x = other.eye_position.x;
-    eye_position.y = other.eye_position.y;
-    eye_position.z = other.eye_position.z;
-    eye_position.w = other.eye_position.w;
-    camera_forward.x = other.camera_forward.x;
-    camera_forward.y = other.camera_forward.y;
-    camera_forward.z = other.camera_forward.z;
-    camera_forward.w = other.camera_forward.w;
-    light_position.x = other.light_position.x;
-    light_position.y = other.light_position.y;
-    light_position.z = other.light_position.z;
-    light_position.w = other.light_position.w;
-    light_direction4.x = other.light_direction4.x;
-    light_direction4.y = other.light_direction4.y;
-    light_direction4.z = other.light_direction4.z;
-    light_direction4.w = other.light_direction4.w;
-    view = other.view;
-    projection = other.projection;
-    parameter_4 = other.parameter_4;
-    parameter_5 = other.parameter_5;
-    enabled = other.enabled;
-    parameter_0 = other.parameter_0;
-    parameter_1 = other.parameter_1;
-    parameter_2 = other.parameter_2;
-    parameter_3 = other.parameter_3;
-    parameter_19 = other.parameter_19;
-    parameter_20 = other.parameter_20;
-    used_on_specials = other.used_on_specials;
-    return *this;
-}
-
-void NuDeferredFilterGen::resetAll() {
-    for (i32 i = 0; i < dynamic_light_count; ++i) {
-        dynamic_lights[i]->resetGeometry();
-    }
-    dynamic_light_count = 0;
-    deferred_geometry_count = 0;
-}
-
 extern "C" {
-
-    /* NuAnimInit and its original inline buffer-initialization operations from
-     * nu2api/nucore/nuanim.cpp and nucore_plain.cpp. No separate helper outline
-     * or allocation provider is invented. */
-    void NuAnimInit(i32 max_joints, VARIPTR *buffer, VARIPTR end) {
-        ANI3_BUFFER *header;
-        buildBitCountTable();
-        MaxAnimJoints = max_joints;
-
-        header = (ANI3_BUFFER *)((buffer->addr + 15u) & ~15u);
-        buffer->addr = ((buffer->addr + 15u) & ~15u) + sizeof(ANI3_BUFFER);
-        header->joints = (ANI3_JOINT *)((buffer->addr + 15u) & ~15u);
-        buffer->addr = ((buffer->addr + 15u) & ~15u) + (u32)max_joints * sizeof(ANI3_JOINT);
-        header->joint_flags = buffer->u8_ptr;
-        buffer->addr += (u32)max_joints;
-        header->max_joints = (i16)max_joints;
-        header->joint_count = 0;
-        globalbuffer = header;
-    }
-
-    void *NuAnimDataFixPtrs(void *animation, i32 delta) {
-        NuAnimReadData *data;
-        i32 chunk_index;
-        if (NuAnimDataBitCountInitialized == 0) {
-            buildBitCountTable();
-        }
-        animation = NuAnimRebaseChar(animation, delta);
-        data = (NuAnimReadData *)animation;
-        data->name = (char *)NuAnimRebaseChar(data->name, delta);
-        data->chunks = (NuAnimReadChunk **)NuAnimRebaseChar(data->chunks, delta);
-        if (data->chunks != NULL) {
-            for (chunk_index = 0; chunk_index < data->chunk_count; ++chunk_index) {
-                NuAnimReadChunk *chunk;
-                data->chunks[chunk_index] = (NuAnimReadChunk *)NuAnimRebaseChar(data->chunks[chunk_index], delta);
-                if (data->chunks[chunk_index] != NULL) {
-                    chunk = data->chunks[chunk_index];
-                    chunk->curve_sets = (NuAnimReadCurveSet **)NuAnimRebaseChar(chunk->curve_sets, delta);
-                    if (chunk->curve_sets != NULL) {
-                        i32 set_index;
-                        for (set_index = 0; set_index < chunk->curve_set_count; ++set_index) {
-                            NuAnimReadCurveSet *set;
-                            chunk->curve_sets[set_index] = (NuAnimReadCurveSet *)NuAnimRebaseChar(chunk->curve_sets[set_index], delta);
-                            if (chunk->curve_sets[set_index] != NULL) {
-                                set = chunk->curve_sets[set_index];
-                                set->constants = (f32 *)NuAnimRebaseChar(set->constants, delta);
-                                set->curves = (void **)NuAnimRebaseChar(set->curves, delta);
-                                if (set->curves != NULL) {
-                                    i32 curve_index;
-                                    for (curve_index = 0; curve_index < set->curve_count; ++curve_index) {
-                                        NUANIM_LEGACY_CURVE *curve;
-                                        set->curves[curve_index] = NuAnimRebaseChar(set->curves[curve_index], delta);
-                                        if (set->curves[curve_index] != NULL) {
-                                            curve = (NUANIM_LEGACY_CURVE *)set->curves[curve_index];
-                                            curve->keys = (NUANIM_LEGACY_KEY *)NuAnimRebaseChar(curve->keys, delta);
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        return data;
-    }
 
     void *NuAnimData2FixPtrs(void *data, i32 delta, i32 external_delta, i32 flags) {
         NuAnimData2RelocHeader *anim;
@@ -22384,72 +22502,6 @@ extern "C" {
     i32 dat_0097391c = 0;
 }
 
-extern "C" void NuPostEffectInit(u32 flags, VARIPTR *buffer, VARIPTR end) {
-    i32 width;
-    i32 height;
-    NuPostEffectGetSize(&width, &height);
-    NuPostEffectInitialisedFlags = flags;
-    if (flags & (NUPOSTEFFECT_BLOOM | NUPOSTEFFECT_DOF)) {
-        mainFilter = (NU_POST_MAIN_VIEW *)new (NuPostFilterAllocator) NuMainFilter;
-    }
-    if (flags & NUPOSTEFFECT_MOTION) {
-        motionFilter = (NU_POST_MOTION_VIEW *)new (NuPostFilterAllocator) NuMotionFilter;
-        NuPostShaderEngineFlags |= 0x20;
-    }
-    if (flags & NUPOSTEFFECT_MOTION_ACCUM) {
-        motionAccumFilter = (NU_POST_ACCUM_VIEW *)new (NuPostFilterAllocator) NuMotionAccumFilter;
-    }
-    if (flags & NUPOSTEFFECT_SPEED_BLUR) {
-        speedBlurFilter = (NU_POST_SPEED_VIEW *)new (NuPostFilterAllocator) NuSpeedBlurFilter;
-    }
-    if (flags & NUPOSTEFFECT_DEFERRED) {
-        deferredFilter = (NU_POST_DEFERRED_VIEW *)new (NuPostFilterAllocator) NuDeferredFilter;
-        NuPostShaderEngineFlags |= 0x10;
-    }
-    NuPostCopyFilter = new (NuPostFilterAllocator) NuCopyFilter;
-    NuEffectTexLockVP(buffer, end);
-    PCGraphicsCreatePostEffectTextures(width, height);
-    if (flags & (NUPOSTEFFECT_BLOOM | NUPOSTEFFECT_DOF)) {
-        ((NuPostFilterGen *)mainFilter)->initTextureResources(width, height);
-    }
-    if (flags & NUPOSTEFFECT_MOTION) {
-        ((NuPostFilterGen *)motionFilter)->initTextureResources(width, height);
-    }
-    if (flags & NUPOSTEFFECT_MOTION_ACCUM) {
-        ((NuPostFilterGen *)motionAccumFilter)->initTextureResources(width, height);
-    }
-    if (flags & NUPOSTEFFECT_SPEED_BLUR) {
-        ((NuPostFilterGen *)speedBlurFilter)->initTextureResources(width, height);
-    }
-    if (flags & NUPOSTEFFECT_DEFERRED) {
-        ((NuPostFilterGen *)deferredFilter)->initTextureResources(width, height);
-    }
-    if (flags & 1) {
-        NuPostEffectBackBufferTexture = PCGraphicsPostEffectBackBufferTexture;
-    }
-    NuPostCopyFilter->initTextureResources(width, height);
-    NuEffectTexUnlockVP();
-    PostFilterInitPrograms(width, height);
-    if (flags & (NUPOSTEFFECT_BLOOM | NUPOSTEFFECT_DOF)) {
-        ((NuPostFilterGen *)mainFilter)->initResources();
-    }
-    if (flags & NUPOSTEFFECT_MOTION) {
-        ((NuPostFilterGen *)motionFilter)->initResources();
-    }
-    if (flags & NUPOSTEFFECT_MOTION_ACCUM) {
-        ((NuPostFilterGen *)motionAccumFilter)->initResources();
-    }
-    if (flags & NUPOSTEFFECT_SPEED_BLUR) {
-        ((NuPostFilterGen *)speedBlurFilter)->initResources();
-    }
-    if (flags & NUPOSTEFFECT_DEFERRED) {
-        ((NuPostFilterGen *)deferredFilter)->initResources();
-    }
-    NuPostCopyFilter->initResources();
-    NuPostEffectsRan = 0;
-    NuPostLastFrameEffect = 0;
-}
-
 extern "C" {
     PC_POST_DATA_PORT_MANAGER PostResourceManager;
 }
@@ -22524,152 +22576,7 @@ extern "C" void PCSpecialShadowLightSetupFrustum(PC_SPECIAL_SHADOW_LIGHT *light,
     light->SetupCustomCameraFrustum(camera, splits, count);
 }
 
-extern "C" void NuDynamicLightResetGeometry(NuDynamicLight *light) {
-    light->resetGeometry();
-}
-
-static LightObjectPool<PC_SPECIAL_SHADOW_LIGHT> dynamicLightPool;
-
-extern "C" void PCSpecialShadowLightFree(PC_SPECIAL_SHADOW_LIGHT *light) {
-    light->~PC_SPECIAL_SHADOW_LIGHT();
-    i32 index = (LightObjectPool<PC_SPECIAL_SHADOW_LIGHT>::Slot *)light - dynamicLightPool.slots;
-    dynamicLightPool.occupied[index >> 3] &= ~(1 << (index & 7));
-    dynamicLightPool.next = index;
-}
-
-void PC_SPECIAL_SHADOW_LIGHT::ComputeShadowMatrix(NURNDRLIGHTRECORD *set) {
-    NUMTX *shadow_matrix = &set->shadow_matrix;
-    VuMtx original(set->view);
-    VuMtx captured(PostShadowView);
-    NuMtx combined;
-    NuMtx combined_inverse;
-    NUMTX original_inverse;
-    NUMTX captured_inverse;
-    NuMtx basis;
-    NUMTX basis_inverse;
-    __declspec(align(16)) NUMTX basis_copy;
-    NUMTX translation;
-    NUMTX frustum;
-    VuVec corners[10];
-    NUVEC4 projected[10];
-    NUVEC light_direction;
-    NUVEC camera_direction;
-    NuMtxMulH(&combined, &original.matrix, &set->projection);
-    combined_inverse = combined.Inverse();
-    NuMtxInv(&original_inverse, &original.matrix);
-    NuMtxInv(&captured_inverse, &captured.matrix);
-    light_direction = original_inverse.rows[2].xyz;
-    camera_direction = captured_inverse.rows[2].xyz;
-    PostShadowBuildBasis(&light_direction, &camera_direction, &basis, &basis_inverse);
-    PostShadowCopyVectors(corners, set->corners, 8);
-    corners[8].Set(corners[0] + light_direction4 * 200);
-    corners[9].Set(corners[0] - light_direction4 * 200);
-    VuVec minimum;
-    VuVec maximum;
-    minimum.x = 3.402823466e38f;
-    minimum.y = 3.402823466e38f;
-    minimum.z = 3.402823466e38f;
-    maximum.x = -3.402823466e38f;
-    maximum.y = -3.402823466e38f;
-    maximum.z = -3.402823466e38f;
-    for (i32 i = 0; i < 10; ++i) {
-        PostShadowMtxCopy(&basis_copy, &basis);
-        VuVec result = PostShadowVecTransformH(corners[i], basis_copy);
-        projected[i].x = result.x;
-        projected[i].y = result.y;
-        projected[i].z = result.z;
-        projected[i].w = result.w;
-        minimum.xyz = PostShadowVecMin(result, minimum).xyz;
-        maximum.xyz = PostShadowVecMax(result, maximum).xyz;
-    }
-    f32 fovy;
-    f32 aspect;
-    f32 near_plane;
-    f32 far_plane;
-    NuMtxGetPerspectiveD3D(&PostShadowProjection, &fovy, &aspect, &near_plane, &far_plane);
-    far_plane = maximum.z - minimum.z;
-    f32 dot = NuGeometryVecDot(&camera_direction, &light_direction);
-
-    union {
-        f32 f;
-        u32 u;
-    } absolute;
-
-    absolute.u = *(u32 *)&dot & 0x7fffffff;
-    f32 range = NuFsqrt(near_plane * far_plane) + near_plane;
-    f32 distance = set->parameter_110 * range / (f32)(1.0f - absolute.f);
-    NuVec camera_position(captured_inverse.m30, captured_inverse.m31, captured_inverse.m32);
-    NuVec transformed_position = camera_position.TransformH(basis);
-    NuVec shift(transformed_position.x, (minimum.y + maximum.y) * 0.5, minimum.z - distance);
-    NuVec offset = -shift;
-    f32 xmin;
-    f32 xmax;
-    f32 ymin;
-    f32 ymax;
-    PostShadowProjectBounds(projected, 10, &offset, distance, &xmin, &xmax, &ymin, &ymax);
-    NuMtxSetTranslation(&translation, &offset);
-    f32 far_distance = maximum.z - minimum.z + distance;
-    NuMtxSetFrustumBlend(&frustum, xmin, xmax, ymin, ymax, distance, far_distance);
-    NuMtx axis;
-    axis.m00 = 1.0f;
-    axis.m01 = 0.0f;
-    axis.m02 = 0.0f;
-    axis.m03 = 0.0f;
-    axis.m10 = 0.0f;
-    axis.m11 = 0.0f;
-    axis.m12 = -1.0f;
-    axis.m13 = 0.0f;
-    axis.m20 = 0.0f;
-    axis.m21 = 1.0f;
-    axis.m22 = 0.0f;
-    axis.m23 = 0.0f;
-    axis.m30 = 0.0f;
-    axis.m31 = 0.0f;
-    axis.m32 = 0.0f;
-    axis.m33 = 1.0f;
-    NuMtxMulH(&basis_copy, &basis, &translation);
-    NuMtx translated_basis;
-    NuMtxMulH(&translated_basis, &basis_copy, &frustum);
-    *shadow_matrix = translated_basis.Multiply(axis);
-}
-
-PC_SPECIAL_SHADOW_LIGHT *PC_SPECIAL_SHADOW_LIGHT::Clone(VARIPTR *arena, VARIPTR) {
-    PC_SPECIAL_SHADOW_LIGHT *copy = reinterpret_cast<PC_SPECIAL_SHADOW_LIGHT *>((arena->addr + 31) & ~31);
-    arena->addr = ((arena->addr + 31) & ~31) + 0x830;
-    *copy = *this;
-    for (i32 i = 0; i < render_set_count; ++i) {
-        NURNDRLIGHTRECORD &set = render_sets[i];
-        set.count = 0;
-        for (i32 j = 0; j < 2; ++j) {
-            NuDisplayListResetMaterialCursor(&set.shadow_lists[j]);
-            NUDISPLAYLISTITEM *item = set.shadow_lists[j].mtl_last;
-            item->type = NUDLIST_NEXT;
-            item->next = NULL;
-            item->id = NUDLISTITEM_JUMP;
-        }
-    }
-    return copy;
-}
-
 extern "C" {
-
-    void *NuAnimData2Load(char *path, VARIPTR *buffer, VARIPTR *buffer_end) {
-        buffer->addr = (buffer->addr + 15) & ~15u;
-        i32 size = NuFileLoadBuffer(path, buffer->void_ptr, (i32)(buffer_end->addr - buffer->addr));
-        if (size == 0) {
-            // The folded diagnostic stub returns its caller's EAX (0 here); the original reuses that result as the
-            // size.
-            size = reinterpret_cast<i32 (*)(char *)>(AnimationDiagnosticNoOp)(path);
-        }
-        NuAnimData2FileHeader *header = (NuAnimData2FileHeader *)buffer->void_ptr;
-        buffer->addr += size;
-        if (header->size != 1) {
-            reinterpret_cast<void (*)(char *)>(AnimationDiagnosticNoOp)(path);
-        }
-        header->relocation_base = (u32)header - header->relocation_base;
-        header->animation = NuAnimDataFixPtrs(header->animation, (i32)header->relocation_base);
-        return header->animation;
-    }
 
     void *NuAnimData2Fixup(i32 file_size, void **data) {
         u32 *header = (u32 *)*data;
@@ -24402,10 +24309,144 @@ template <typename T> void LightObjectPool<T>::SetOccupied(i32 index, bool used)
     }
 }
 
+void NuMotionAccumFilterGen::initResources() {
+    input_fbo = PCGraphicsCreateFramebuffer();
+    accumulation_fbo = PCGraphicsCreateFramebuffer();
+    PCGraphicsAttachFramebuffer(accumulation_fbo, 0, accumulation_texture, 0);
+}
+
 template <typename T> void LightObjectPool<T>::Free(T *object) {
     i32 index = reinterpret_cast<Slot *>(object) - slots;
     occupied[index >> 3] &= ~(1 << (index & 7));
     next = index;
+}
+
+void NuMotionAccumFilterGen::destroyResources() {
+    PCGraphicsDestroyFramebuffer(accumulation_fbo);
+    accumulation_fbo = NULL;
+    NuPostFilterGen::destroyResources();
+}
+
+void NuMotionAccumFilterGen::initTextureResources(i32 width, i32 height) {
+    accumulation_texture = PCGraphicsCreateEffectTexture(width, height, 1, 1, 2);
+}
+
+void NuMotionAccumFilterGen::destroyTextureResources() {
+    PCGraphicsDestroyRenderTexture(accumulation_texture);
+}
+
+f32 NuMotionAccumFilterGen::GetTiming(i32 *last_frame) {
+    i32 count = frames;
+    if (count != 0 && nuapi.forced_frame_time != 0.0f) {
+        if (blend > 1.0f) {
+            blend = 1.0f;
+        }
+        if (blend < 0.0f) {
+            blend = 0.0f;
+        }
+        f32 timing = nuapi.forced_frame_time / count;
+        *last_frame = current_frame == count - 1;
+        return timing;
+    }
+    *last_frame = 1;
+    return 0.0f;
+}
+
+void NuSpeedBlurFilterGen::initTextureResources(i32 width, i32 height) {
+    texture = PCGraphicsCreateEffectTexture(width / 2, height / 2, 1, 1, 2);
+    PCGraphicsEffectTextureSetFilterFields(texture, 2, 2, 0);
+    PCGraphicsEffectTextureSetWrapFields(texture, 2, 2);
+}
+
+void NuSpeedBlurFilterGen::destroyTextureResources() {
+    PCGraphicsDestroyRenderTexture(texture);
+}
+
+void NuSpeedBlurFilterGen::computeSpeedBlur(NUVEC4 *result) {
+    NUMTX previous_inverse;
+    NUMTX current_inverse;
+    NUVEC4 motion;
+    NuMtxInvH(&previous_inverse, &parameters->previous);
+    NuMtxInvH(&current_inverse, &parameters->current);
+    NuVec4MtxTransformH(&motion, &previous_inverse.rows[3], &parameters->current);
+    if (motion.z < 0.0f) {
+        NuVec4MtxTransformH(&motion, &current_inverse.rows[3], &parameters->previous);
+        motion.x = motion.x * -1.0;
+        motion.y = motion.y * -1.0;
+        motion.z = motion.z * -1.0;
+    }
+    NuVec4Scale(&motion, &motion, 1.0f / motion.w);
+    motion.x *= motionFactorPan;
+    motion.y *= motionFactorPan;
+    motion.z *= motionFactorPull;
+    NuVec4Scale(&motion, &motion, parameters->scale);
+    motion.x =
+        motion.x < -motionFactorPanClamp ? -motionFactorPanClamp : (motion.x > motionFactorPanClamp ? motionFactorPanClamp : motion.x);
+    motion.y =
+        motion.y < -motionFactorPanClamp ? -motionFactorPanClamp : (motion.y > motionFactorPanClamp ? motionFactorPanClamp : motion.y);
+    *result = motion;
+    result->w = 0.0f;
+}
+
+void NuSpeedBlurSetMotionFactors(f32 pan, f32 pull, f32 clamp) {
+    motionFactorPan = pan;
+    motionFactorPull = pull;
+    motionFactorPanClamp = clamp;
+}
+
+i32 PC_POST_DATA_PORT_MANAGER::Register(const char *name, void *data) {
+    PC_POST_DATA_PORT_ENTRY *entry;
+    for (entry = entries; entry < entries + 256; ++entry) {
+        if (NuStrCmp(entry->name, name) == 0) {
+            entry->data = data;
+            return entry - entries;
+        }
+    }
+    for (entry = entries; entry < entries + 256; ++entry) {
+        if (entry->references == 0) {
+            PCByteCopy(entry->name, name, NuStrLen(name) + 1);
+            entry->data = data;
+            ++entry->references;
+            return entry - entries;
+        }
+    }
+    return -1;
+}
+
+u32 OccluderSet::GetCount() {
+    return count;
+}
+
+u32 OccluderSet::GetCapacity() {
+    return capacity;
+}
+
+bool OccluderSet::QueriesPrepared() {
+    return queries_prepared;
+}
+
+bool OcclusionManager::IsInitialized() {
+    return initialized;
+}
+
+bool OcclusionManager::IsActive() {
+    return initialized && enabled;
+}
+
+void OcclusionManager::SetOccluderDotThreshold(f32 threshold) {
+    occluder_dot_threshold = threshold;
+}
+
+void OcclusionManager::SetOccluderScreenThreshold(f32 threshold) {
+    occluder_screen_threshold = threshold;
+}
+
+OccluderSet *OcclusionManager::GetCurrentSet() {
+    return current_set;
+}
+
+void OcclusionManager::SetEnabled(bool value) {
+    enabled = value;
 }
 
 template void LightObjectPool<PC_SPECIAL_SHADOW_LIGHT>::SetOccupied(i32, bool);

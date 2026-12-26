@@ -29,8 +29,7 @@ struct D3DXVECTOR3 { // size 0xc
     FLOAT y;         // 0x4
     FLOAT z;         // 0x8
 
-    D3DXVECTOR3() {
-    }
+    D3DXVECTOR3();
 
     D3DXVECTOR3(const FLOAT *values) {
         x = values[0];
@@ -87,8 +86,7 @@ struct D3DXMATRIX { // size 0x40
     FLOAT m43;      // 0x38
     FLOAT m44;      // 0x3c
 
-    D3DXMATRIX() {
-    }
+    D3DXMATRIX();
 
     D3DXMATRIX(const FLOAT *values) {
         m11 = values[0];

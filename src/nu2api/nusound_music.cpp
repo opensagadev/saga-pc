@@ -22,17 +22,6 @@ SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static NuMusic *the_music_player = 0;
 
-i32 NuMusic::SetAlbum(i32 handle) {
-    if (this != NULL && the_music_player != NULL && handle >= 0x12345678) {
-        i32 index = handle - 0x12345678;
-        if (index < album_count) {
-            album = &albums[index];
-            return 1;
-        }
-    }
-    return 0;
-}
-
 extern "C" void PCStereoUnknownToken(...) {
 }
 
@@ -679,6 +668,17 @@ i32 NuMusic::GetAlbumHandle(const char *name) {
     for (i = 0; i < album_count; i++) {
         if (NuStrICmp(albums[i].name, name) == 0) {
             return i + 0x12345678;
+        }
+    }
+    return 0;
+}
+
+i32 NuMusic::SetAlbum(i32 handle) {
+    if (this != NULL && the_music_player != NULL && handle >= 0x12345678) {
+        i32 index = handle - 0x12345678;
+        if (index < album_count) {
+            album = &albums[index];
+            return 1;
         }
     }
     return 0;
@@ -1517,6 +1517,25 @@ void NuMusic::xGlobalAttenuation(NUFPAR *parser) {
     }
 }
 
+i32 NuMusic::SetAlbum(const char *name) {
+    i32 handle;
+    if (this == NULL) {
+        return 0;
+    }
+    if (the_music_player == NULL) {
+        return 0;
+    }
+    handle = GetAlbumHandle(name);
+    if (handle != 0) {
+        SetAlbum(handle);
+    }
+    return handle;
+}
+
+i32 NuMusic::PlayTrack(u32 class_mask, u32 prepare_only) {
+    return PlayTrackI(class_mask, prepare_only);
+}
+
 void NuMusic::xsIdent(NUFPAR *p, void *ctx) {
     ((NuMusic *)ctx)->xIdent(p);
 }
@@ -1531,21 +1550,6 @@ void NuMusic::xsDuck(NUFPAR *p, void *ctx) {
 
 void NuMusic::xsAttenuation(NUFPAR *p, void *ctx) {
     ((NuMusic *)ctx)->xAttenuation(p);
-}
-
-i32 NuMusic::SetAlbum(const char *name) {
-    i32 handle;
-    if (this == NULL) {
-        return 0;
-    }
-    if (the_music_player == NULL) {
-        return 0;
-    }
-    handle = GetAlbumHandle(name);
-    if (handle != 0) {
-        SetAlbum(handle);
-    }
-    return handle;
 }
 
 void NuMusic::xsAlbum(NUFPAR *p, void *ctx) {
@@ -1606,10 +1610,6 @@ NUFPCOMJMPCTX NuMusic::track_jmp_tab[15] = {{"IDENT", xsIdent},
                                             {"NOLOOP", xsNonLooping},
                                             {"ATTENUATION", xsAttenuation},
                                             {NULL, NULL}};
-
-i32 NuMusic::PlayTrack(u32 class_mask, u32 prepare_only) {
-    return PlayTrackI(class_mask, prepare_only);
-}
 
 i32 NuMusic::PlayTrack(u32 class_mask) {
     return PlayTrack(class_mask, 0);

@@ -25,9 +25,7 @@ typedef struct shader_uniform_record_s { // size 0x5c
     i32 binding_scope;                   // 0x18
     f32 values[16];                      // 0x1c
 #ifdef __cplusplus
-    bool HasRegister() const {
-        return register_index >= 0;
-    }
+    bool HasRegister() const;
 #endif
 } ShaderUniformRecord;
 

@@ -42,9 +42,7 @@ typedef struct NuKeyboardOwner { // size 0x44
     i32 HasDevice();
     u8 *PollKeyboard();
 
-    PC_DI_FACTORY *GetFactory() {
-        return factory;
-    }
+    PC_DI_FACTORY *GetFactory();
 #endif
 } NuKeyboardOwner;
 
@@ -507,13 +505,7 @@ struct PC_INPUT_RUNTIME {          // size 0x68b4
                    char *delimiters);
     i32 ButtonNameDefault(i32 device, i32 button, char *destination, i32 custom, i32 custom_index);
 
-    i32 PollKeyboard() {
-        if (!keyboard_polled) {
-            keyboard_polled = 1;
-            keyboard_state = nu_keyboard_owner.PollKeyboard();
-        }
-        return 1;
-    }
+    i32 PollKeyboard();
 
     void InitConfiguration();
     void ReadConfiguration(PC_INPUT_CONFIG *, const char *);

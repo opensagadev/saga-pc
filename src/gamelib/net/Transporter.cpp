@@ -20,15 +20,6 @@ SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* Network transport: the per-channel listener entries, their statistics and the TTNetwork listener callbacks. */
 
-NetSmallStats::NetSmallStats(const char *stats_name) : name(stats_name) {
-}
-
-void NetSmallStats::Update() {
-}
-
-NetStats::NetStats(const char *stats_name) : NetSmallStats(stats_name), history_index(0), last_time(0) {
-}
-
 void *NetTransportEntry::operator new(u32 size) {
     return theMemoryManager.AllocPool(size, 1);
 }
@@ -48,6 +39,15 @@ i32 NetTransportEntry::operator==(const NetTransportEntry &other) {
         return 1;
     }
     return 0;
+}
+
+NetSmallStats::NetSmallStats(const char *stats_name) : name(stats_name) {
+}
+
+void NetSmallStats::Update() {
+}
+
+NetStats::NetStats(const char *stats_name) : NetSmallStats(stats_name), history_index(0), last_time(0) {
 }
 
 NetTransportEntry::NetTransportEntry(NetListenerInterface *entry_client, u8 entry_channel, const char *entry_name)
