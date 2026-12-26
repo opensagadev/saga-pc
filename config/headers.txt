@@ -17,7 +17,6 @@ editor/edpath.h
 editor/edpath_types.h
 editor/edplaceable.h
 editor/edproptool.h
-editor/edsplineblock.h
 editor/edstream.h
 editor/edtool.h
 editor/edvubase.h
