@@ -70,8 +70,7 @@
 #define EDSTREAM_STATE 0x400000 /* a state stream (SaveState, LoadState), not a .led file */
 
 /* A class's members, in declaration order. */
-struct EdRefList : public CSList<EdRef> { // size 0xc
-};
+struct EdRefList : public CSList<EdRef> {}; // size 0xc
 
 class EdRef : public CSListLink<EdRef> { // size 0x28
   public:
@@ -116,6 +115,17 @@ struct EdMember {     // size 0x8
     i32 SetAttributeValue(i32 attribute, i32 requested_type, void *data, i32 data_size);
 };
 
+inline EdRef::EdRef() {
+}
+
+inline i32 EdMember::GetAttributeValue(i32 attribute, i32 requested_type, void *data, i32 data_size) {
+    return reference->GetAttributeData(object, attribute, requested_type, data, data_size);
+}
+
+inline i32 EdMember::SetAttributeValue(i32 attribute, i32 requested_type, void *data, i32 data_size) {
+    return reference->SetAttributeData(object, attribute, requested_type, data, data_size);
+}
+
 /* The editor's per-frame input state: the camera
  * view, the cursor ray and 40 logical inputs with press/release/repeat
  * edges. */
@@ -150,6 +160,10 @@ struct EdInputContext {    // size 0x260
     f32 GetRepeat(i32 input);
     void Update(struct nucamera_s *camera, struct FRAME_PAD *new_pad, f32 elapsed, bool menu_active);
 };
+
+inline void EdInputContext::SetInput(i32 input, i32 value, f32 repeat_delay) {
+    Set(input, value, repeat_delay);
+}
 
 /* A registered editor value type. */
 struct EdType {                                 // size 0xc

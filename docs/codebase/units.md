@@ -111,7 +111,9 @@ make anything wait. Class members follow the same rule from another place:
   the vtable, usually the constructor. When the class has no written destructor, the deleting one waits for the
   next walk; `NetInputStream`'s and `NetOutputStream`'s do.
 - A constructor or destructor the compiler makes itself, and its helpers for arrays of objects, follow the first
-  function that needs them. When the original has a trivial constructor, the destructor, a virtual member and the
+  function that needs them, and that function then waits for the next walk. So a trivial list constructor of
+  the original marks the place of the constructor that builds the list (`EdDefunctList` for `EdRegistry`).
+  When the original has a trivial constructor, the destructor, a virtual member and the
   deleting destructor one after the other, the class had both written out in its body, even if empty: `FadeWipe`
   and its siblings in `screen.cpp`.
 - Members of class templates stand behind the first walk, in the order the templates are first instantiated;
@@ -125,6 +127,12 @@ make anything wait. Class members follow the same rule from another place:
 A function whose place contradicts its calls was written differently. When it stands in an earlier walk than a
 function it calls, it has the code of that function written out (`NuTimeBarSlotLastValue`). When it stands in a
 later walk although it calls nothing, it calls a helper that VC8 inlined (`NuStrIStr`).
+
+The walks give the original source order back: cut the retail order where a walk ends and the classes start over,
+then merge the pieces class by class. A function of a later walk belongs in front of a function it waits
+for. In `edlevelall.cpp` five walks merged into one run of whole classes this way, and the few functions that then came
+out too early named the calls that were missing: `ReadStream` calls `EditorSettings::Serialise`, and
+`SplineKnot::Smooth` calls `DropPoint`, which calls `EdTerrRay`.
 
 So a block of small members at the front of a unit gives the order of its class definitions: `edlevelall.cpp`
 includes one header per group of classes for that reason. The copies of the

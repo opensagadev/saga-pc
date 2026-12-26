@@ -6,10 +6,7 @@
 
 #ifdef __cplusplus
 /* LevelEditor's editors, in registration order. */
-class BaseEditorList : public CSList<BaseEditor> { // size 0xc
-  public:
-    BaseEditorList();
-};
+class BaseEditorList : public CSList<BaseEditor> {}; // size 0xc
 
 class BaseEditor : public CSListLink<BaseEditor> { // size 0x10
   public:
@@ -69,6 +66,43 @@ class BaseEditor : public CSListLink<BaseEditor> { // size 0x10
     static i32 blockDepth;
 };
 
+/* Transform gizmo of the class editor. */
+class EdManipulator { // size 0x80
+  public:
+    EdManipulator();
+    virtual i32 Process(EdInputContext &input, ClassObjectList &objects);
+    virtual void Render(ClassObjectList &objects);
+
+    i32 selected_attribute; // 0x10
+    i32 attribute_selected; // 0x14
+    i32 selected_axis;      // 0x18
+    VuVec first_axis;       // 0x20
+    VuVec second_axis;      // 0x30
+    VuVec last_point;       // 0x40
+    VuVec delta;            // 0x50
+    VuVec cursor;           // 0x60
+    i32 start_angle;        // 0x70
+    i32 last_angle;         // 0x74
+    i32 angle_delta;        // 0x78
+
+    static f32 Scale;
+    static i32 AxisColour[8];
+
+    i32 GetSelectedAttribute() {
+        return selected_attribute;
+    }
+
+    VuVec &GetCursor() {
+        return cursor;
+    }
+
+    void GetAxisLocators(VuVec &origin, VuVec *points, VuMtx *matrix);
+    void DrawAxis(VuVec &origin, VuMtx *matrix);
+    void DrawRotator(VuVec &origin);
+    i32 SelectAxis(EdInputContext &input, VuVec &origin, VuVec &first, VuVec &second, VuMtx *matrix);
+    i32 SelectRotator(EdInputContext &input, VuVec &center, VuVec &plane);
+};
+
 /* The class/object editor, theClassEditor. */
 class ClassEditor : public BaseEditor { // size 0x70
   public:
@@ -78,7 +112,11 @@ class ClassEditor : public BaseEditor { // size 0x70
     }
 
     virtual void Initialise(variptr_u &, variptr_u &, i32);
-    virtual char const *GetName();
+
+    virtual char const *GetName() {
+        return "Class Editor";
+    }
+
     virtual i32 ReadBlock(DATAPTR *);
     virtual void WriteBlock(i32);
     virtual void Serialise(EdStream &);
@@ -105,8 +143,6 @@ class ClassEditor : public BaseEditor { // size 0x70
     i32 class_filter;                 // 0x6c
 
     void DrawObjectSphere(struct ClassObject &selected, i32 colour);
-    EdTool *GetFirstTool();
-    f32 &SnapDistance();
     static void cbEdFilterLED(struct eduimenu_s *menu, struct eduiitem_s *item, u32 buttons);
     static void cbEdLevelSelectAll(struct eduimenu_s *menu, struct eduiitem_s *item, u32 buttons);
     static void cbEdLevelDeselectAll(struct eduimenu_s *menu, struct eduiitem_s *item, u32 buttons);
@@ -165,7 +201,7 @@ class ClassEditor : public BaseEditor { // size 0x70
 
     i32 GetSelectedAttribute() {
         if (manipulator != NULL) {
-            return manipulator->selected_attribute;
+            return manipulator->GetSelectedAttribute();
         }
         return 0;
     }

@@ -23,9 +23,6 @@ class PlaceableInterface : public EdClassInterface { // size 0xc
         return scene_id == object->GetSceneId();
     }
 
-    virtual ~PlaceableInterface() {
-    }
-
     Placeable *Find(char *name);
     i32 Find(char *name, Placeable **objects, i32 capacity);
     i32 DebugOutputObjects();
@@ -44,6 +41,7 @@ class PlaceableNameControl : public EdStringControl { // size 0x14
     static void operator delete(void *memory);
 
     PlaceableNameControl();
+    virtual ~PlaceableNameControl();
     virtual void AddMenuItem(eduimenu_s *menu, EdRef *reference, void *object);
     virtual void Process(EdInputContext &input);
     virtual void Render();
@@ -114,10 +112,34 @@ struct SplineKnotList : public CSList<SplineKnot> {
     i32 GetPoint(i32 index, VuVec &point);
 };
 
+inline SplinePointList::SplinePointList() {
+}
+
+inline SplinePointList::~SplinePointList() {
+    SplinePointBlock *block;
+    while ((block = First()) != NULL) {
+        Remove(block);
+        delete block;
+    }
+}
+
+inline SplineKnot::SplineKnot() {
+    led_file = Placeable::CurrentLedFile;
+}
+
+inline SplineKnotList::SplineKnotList() {
+}
+
+inline SplineKnotList::~SplineKnotList() {
+    SplineKnot *knot;
+    while ((knot = first) != NULL) {
+        Remove(knot);
+        delete knot;
+    }
+}
+
 /* The splines of the level, in creation order. */
-struct SplineObjectList : public CSList<SplineObject> {
-    SplineObjectList();
-};
+struct SplineObjectList : public CSList<SplineObject> {};
 
 /* A named editor spline; the knot list is followed by its generated points. */
 class SplineObject : public CSListLink<SplineObject> { // size 0x58
@@ -158,13 +180,7 @@ class SplineObject : public CSListLink<SplineObject> { // size 0x58
     void GenBezierPoints();
     void GenLinearPoints();
 
-    void GenPoints() {
-        if (step < SplineMinStep) {
-            GenLinearPoints();
-        } else {
-            GenBezierPoints();
-        }
-    }
+    void GenPoints();
 
     void ReverseKnots();
     void SmoothKnots();
@@ -174,10 +190,9 @@ class SplineObject : public CSListLink<SplineObject> { // size 0x58
 /* The spline object class, theSplineHelper. */
 class SplineHelper : public EdClassInterface { // size 0x18
   public:
-    virtual ~SplineHelper() {
+    SplineHelper() : auto_generate_points(1) {
     }
 
-    SplineHelper();
     virtual void ClearLevel(i32 level);
 
     virtual void Flush() {
@@ -219,9 +234,6 @@ class KnotHelper : public EdClassInterface { // size 0x14
     virtual void Flush() {
     }
 
-    virtual ~KnotHelper() {
-    }
-
     virtual i32 GetNumObjects();
     virtual void *GetNextObject(void *object);
     virtual void *CreateObject(void *data, i32 guid, i32 flags);
@@ -239,9 +251,7 @@ class KnotHelper : public EdClassInterface { // size 0x14
 struct MemBufferAllocator {};
 
 /* The registered editor subsystems, in registration order. */
-struct EdSubSystemList : public CSList<EdSubSystem> {
-    EdSubSystemList();
-};
+struct EdSubSystemList : public CSList<EdSubSystem> {};
 
 /* Editor subsystem; storage is owned by the level editor buffer, so the
  * deleting destructor never frees. */
@@ -319,9 +329,7 @@ class SceneObject : public SpecialObject { // size 0x2c
 };
 
 /* The scene instances the editor owns, in creation order. */
-struct SceneInstanceList : public CSList<SceneInstance> {
-    SceneInstanceList();
-};
+struct SceneInstanceList : public CSList<SceneInstance> {};
 
 /* Editor-created copy of a scene object with its own transforms. */
 class SceneInstance : public SceneObject, public CSListLink<SceneInstance> { // size 0xd0
