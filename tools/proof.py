@@ -234,6 +234,19 @@ def merged(row, rows):
                             for r in rows)
 
 
+def divided(row, rows):
+    """Whether smaller exact rows replace a row: they cover all of it but the fill in front of an aligned one."""
+    place = int(row["address"], 16)
+    end = place + (row.get("target_size") or 0)
+    parts = sorted((int(r["address"], 16), r.get("target_size") or 0) for r in rows)
+    inside = [(start, size) for start, size in parts if place <= start and size and start + size <= end]
+    for start, size in inside:
+        if start - place and (start % 16 or start - place >= 16):
+            return False
+        place = start + size
+    return bool(inside) and place == end
+
+
 def verdict(before, after):
     """(lost, fragile lost, summary): losses that fail, and lost functions on the fragile list."""
     fragile = fragile_names()
@@ -245,6 +258,9 @@ def verdict(before, after):
             for a in [a for a in lost if merged(old[a], new.values())]:
                 lost.remove(a)
                 print(f"  merged data {a} {old[a]['name']}")
+            for a in [a for a in lost if divided(old[a], new.values())]:
+                lost.remove(a)
+                print(f"  divided data {a} {old[a]['name']}")
         flips = [a for a in lost if kind == "functions" and {old[a]["name"], old[a].get("symbol")} & fragile]
         real = [a for a in lost if a not in flips]
         lost_real += len(real)
@@ -262,9 +278,11 @@ def verdict(before, after):
         old, new = before.get("progress", {}).get(key), after.get("progress", {}).get(key)
         if old is not None:
             parts.append(f"{label} {old}->{new} bytes")
-            if new is not None and new < old:
+            total = key.replace("_bytes", "_total_bytes")
+            newly_fill = max(0, before["progress"].get(total, 0) - after.get("progress", {}).get(total, 0))
+            if new is not None and new + newly_fill < old:
                 lost_real += 1
-                print(f"  LOST {label}: {old - new} bytes")
+                print(f"  LOST {label}: {old - new - newly_fill} bytes")
     return lost_real, lost_fragile, "; ".join(parts)
 
 

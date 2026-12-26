@@ -28,7 +28,6 @@ extern "C" {
     void Batarangs_Update(void);
     void Batarangs_Draw(void);
     extern AI_MID_SPECIAL_MOVE batman_midspecialmovefns[8];
-    f32 NuFdiv(f32 a, f32 b);
     i32 Batman_MidSpecialMove_BigJump(struct AISYS *system, AIPACKET *packet, APIOBJECT *object);
     i32 Batman_MidSpecialMove_ClimbDown(struct AISYS *system, AIPACKET *packet, APIOBJECT *object);
     i32 Batman_MidSpecialMove_ClimbUp(struct AISYS *system, AIPACKET *packet, APIOBJECT *object);

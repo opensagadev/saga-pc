@@ -1,7 +1,7 @@
 #include <new>
+#include "nu2api/numath/nuinline.h"
 #include "batman.h"
 #include "decomp.h"
-#include "nu2api/nucore/vuvecset.h"
 #include "gameapi/ai/aisys/aiscript_types.h"
 #include "gameapi/ai/aisys/aisys.h"
 #include "gameapi/apitext.h"
@@ -141,9 +141,6 @@
 #include "legoapi/gizmos/door/securitydoors.h"
 #include "legoapi/props/objects/legoapi_signal.h"
 #include "legoapi/characters/motion/chris.h"
-
-extern "C" void LevelsNuError(void) {
-}
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
@@ -1570,6 +1567,7 @@ extern "C" SCENESPECIALPROGRESS *FindSceneStateObj(NUGSCN *scene, SCENEPROGRESS 
     if (scene != NULL && progress != NULL && target != NULL) {
         count = NuSpecialGetNumSpecials(scene);
         if (count == 0) {
+            NuError(__FUNCTION__);
             return NULL;
         }
         for (i = 0; i < count; ++i) {

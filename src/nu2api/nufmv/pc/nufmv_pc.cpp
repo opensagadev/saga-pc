@@ -1,13 +1,10 @@
+#include "nu2api/numath/nuinline.h"
 #include "nu2api/PCInput.h"
 #include "nu2api/nufmv/pc/Bink/dsplay_bink.h"
 #include "nu2api/nuwin32/d3dCore.h"
 #include "nu2api/pc_fmv_native.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-extern "C" void DsplayBinkNuError(void) {
-}
-
-SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 extern "C" {
     u8 dat_02913174[0x24] = {0};
@@ -37,6 +34,7 @@ extern "C" i32 FmvStart(const char *path, f32 volume, i32 option) {
         PC_D3D9_DEVICE *device = PCDeviceBackend.GetDevice();
         GRAPHICS_FACTORY *factory = PCDeviceBackend.GetFactory();
         if (FmvInitialize(PCInputInstance, factory, device, NuFmvGetSoundFactory()) == 0) {
+            NuError(__FUNCTION__);
             FmvClose(&FmvMovie);
             return 0;
         }

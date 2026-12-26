@@ -1,4 +1,5 @@
 #include <new>
+#include "nu2api/numath/nuinline.h"
 #include "batman.h"
 #include "gameapi/apitext.h"
 #include "gameapi/edptl.h"
@@ -78,15 +79,6 @@ extern "C" {
     extern f32 MenuSaveSlotsStepY;
 }
 
-/* The SDK's inline NuFabs (nufloat.h): a masked copy of the float bits. */
-static f32 MenuFabs(f32 f) {
-    f32 rv;
-
-    *(i32 *)&rv = *(i32 *)&f & 0x7fffffff;
-    return rv;
-}
-
-SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" {
@@ -440,7 +432,7 @@ extern "C" void MenuDrawExtras(MENU *menu) {
             dme_b = 0;
         }
 
-        f32 magnitude = MenuFabs(menu->draw_y);
+        f32 magnitude = NuFabs(menu->draw_y);
         if (magnitude > ExtrasFadeStart) {
             if (magnitude > ExtrasFadeEnd) {
                 alpha = 0.0f;

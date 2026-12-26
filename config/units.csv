@@ -34,7 +34,7 @@ start,end,unit,inner_files,area,evidence,confidence,marker,functions,bytes,imple
 0x470010,0x47276c,src/legogame/grabber.cpp,,legogame,marker+review,medium,,24,9927,9927,9927,0,0,legogame/grabber.cpp:9927
 0x472770,0x47482a,src/legogame/hatmachine.cpp,,legogame,marker+review,medium,ret fabs 54 28,28,8156,8156,8156,0,0,legogame/hatmachine.cpp:8156
 0x474830,0x47f5f5,src/legogame/hub.cpp,,legogame,batman+code+marker,high,ret fabs 23 28,92,43769,43769,43769,0,0,legogame/hub.cpp:43766 legoapi/collection.cpp:3
-0x47f600,0x481a6f,src/legogame/?0x47f600,,legogame,marker+android,none,,27,9162,9162,9162,0,0,legogame/hub.cpp:9162
+0x47f600,0x481a6f,src/legogame/indy_gameai.cpp,,legogame,marker+review,medium,,27,9162,9162,9162,0,0,legogame/indy_gameai.cpp:9162
 0x481a70,0x482bf1,src/legogame/ledge.cpp,,legogame,batman+marker,high,ret fabs 28,24,4301,4301,4301,0,0,legogame/ledge.cpp:4301
 0x482c00,0x486f1a,src/legogame/legoapi_status.cpp,,legogame,batman+code+marker,high,ret 54 28,32,16927,16927,16927,0,0,legogame/legoapi_status.cpp:16927
 0x486f20,0x488e82,src/legogame/legoapi_tag.cpp,,legogame,batman+marker,high,ret 28,18,7886,7886,7886,0,0,legogame/legoapi_tag.cpp:7886
@@ -212,7 +212,7 @@ start,end,unit,inner_files,area,evidence,confidence,marker,functions,bytes,imple
 0x6310c0,0x6312c8,src/nu2api/nufmv/pc/nufmv_pc.cpp,,nu2api,marker+review,low,ret 28,12,426,426,426,0,0,nu2api/nufmv/pc/nufmv_pc.cpp:426
 0x6312d0,0x631e5c,src/nu2api/nufmv/pc/Bink/dsplay_bink.cpp,,nu2api,file+marker+review,high,,14,2855,2855,2855,0,0,nu2api/nufmv/pc/Bink/dsplay_bink.cpp:2855
 0x631e60,0x633386,src/nu2api/nufmv/pc/Bink/d3d9rad.cpp,,nu2api,review,low,,31,5214,5214,5214,0,0,nu2api/nufmv/pc/Bink/d3d9rad.cpp:5214
-0x633390,0x633def,src/gameapi/supportall.cpp,,gameapi,marker+review,medium,ret ret 28,34,2385,2385,2385,0,0,gameapi/supportall.cpp:2200 legoapi/memorymanager.cpp:169 editor/edlevelall.cpp:16
+0x633390,0x633def,src/gameapi/supportall.cpp,,gameapi,marker+review,medium,ret ret 28,34,2385,2385,2385,0,0,gameapi/supportall.cpp:2369 editor/edlevelall.cpp:16
 0x633df0,0x64233d,src/gameapi/rtl.c,,gameapi,batman+file+marker+review,high,ret ret fabs 11,330,55879,55739,55739,0,0,gameapi/rtl.cpp:55060 editor/edlevelall.cpp:679
 0x642340,0x64fd8c,src/gameapi/objectsall.cpp,partterr.cpp edpart.cpp part.cpp ?,gameapi,marker+review,high,ret fabs 54,223,54161,54161,54161,0,0,gameapi/objectsall.cpp:54161
 0x64fd90,0x693b57,src/gameapi/gameliball.cpp,? audio.c ? debris.c ? edanim.c edbits.c edgra.c ? terrain.c ? edptl.c,gameapi,file+marker+review,high,ret ret ret fabs 54,894,271266,271266,271266,0,0,gameapi/gameliball.cpp:271266

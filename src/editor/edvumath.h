@@ -6,7 +6,7 @@
 #include "editor/edvubase.h"
 #include "nu2api/nu3d/nuprim.h"
 #include "nu2api/nucore/NuDynamicLight.h"
-#include "nu2api/nucore/vuvecset.h"
+#include "nu2api/numath/nuinline.h"
 #include "nu2api/numath/nutrig.h"
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/numath/numtx.h"

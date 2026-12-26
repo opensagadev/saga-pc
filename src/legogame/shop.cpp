@@ -11,7 +11,6 @@
 #include "legoapi/core/input/gamepads.h"
 #include "legoapi/core/input/qrand.h"
 #include "legoapi/core/save_values.h"
-#include "legoapi/cutscenes/cutscenes.h"
 #include "legoapi/items/base/collection.h"
 #include "legoapi/legoapi_types.h"
 #include "legoapi/lib/hub.h"

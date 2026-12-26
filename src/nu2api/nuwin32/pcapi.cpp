@@ -31,7 +31,6 @@
 #include "nu2api/numainfilter_gen.h"
 #include "nu2api/numath/nutrig.h"
 #include "nu2api/nuoctree_gen.h"
-#include "nu2api/nuonline_gen.h"
 #include "nu2api/nusound/nusound.h"
 #include "nu2api/nustencilshadows_PC.h"
 #include "nu2api/nuwin32/d3dCalls.h"

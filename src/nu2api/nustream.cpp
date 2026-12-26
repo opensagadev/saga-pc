@@ -1,3 +1,4 @@
+#include "nu2api/numath/nuinline.h"
 #include "nu2api/nualloc.h"
 #include "nu2api/nucore/nustring.h"
 #include "nu2api/nufile/nufile.h"
@@ -10,13 +11,6 @@
 #include "nu2api/nucore/nuvuvec.h"
 #include "decomp.h"
 
-extern "C" void fun_00698fe0(void) {
-}
-
-extern "C" void NuStreamNuError(void) {
-}
-
-SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 i32 SoundQueue::FormatDiffers(const WAVEFORMATEX *format) {
@@ -50,6 +44,8 @@ i32 SoundQueue::SetFormat(const WAVEFORMATEX *format) {
                 applied_volume = requested_volume;
             }
             temporary->Release();
+        } else {
+            NuError(__FUNCTION__);
         }
         LeaveCriticalSection(&volume_lock);
     }
@@ -108,6 +104,7 @@ i32 SoundQueue::FillBuffer(i32 bytes, u32 flags) {
         return 0;
     }
     if (volume_sink == NULL) {
+        NuWarning(__FUNCTION__);
         return 0;
     }
     char text[64];

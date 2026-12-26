@@ -125,8 +125,8 @@ address,symbol,size,ctype
 0x408af0,_UpdateCables,3725,void __cdecl(void)
 0x409980,_DrawCables,2326,void __cdecl(void)
 0x40a2a0,_CableTargetGameObject,517,"GAMEOBJECT *__cdecl(GAMEOBJECT*,NUVEC*,f32)"
-0x40a4b0,?CameraFabs@@YAMM@Z,18,
-0x40a4d0,?CameraVuAngleDifference@@YAHHH@Z,22,
+0x40a4b0,legogame/camera.cpp:?NuFabs@@YAMM@Z,18,
+0x40a4d0,legogame/camera.cpp:?NuAngDifference@@YAHHH@Z,22,
 0x40a4f0,legogame/camera.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x40a510,?GetAspectMode@PC_WINDOW_OPTIONS@@QAEHXZ,7,i32 __thiscall(void)
 0x40a520,?GetActiveAspect@PC_DEVICE_BACKEND@@QAEMXZ,64,f32 __thiscall(void)
@@ -244,15 +244,15 @@ address,symbol,size,ctype
 0x413b10,_ChrisDogFightADraw,64,void __cdecl (WORLDINFO *)
 0x413b50,legogame/config.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x413b70,?CC_variant@@YAXPAUnufpar_s@@@Z,910,
-0x413f00,?PlayersFabs@@YAMM@Z,18,static f32 __cdecl(f32)
-0x413f20,?CreatureMtxSetRotationXY@@YAXPAUnumtx_s@@HH@Z,28,
-0x413f40,?CreatureVuVecCopy@@YAXPAUNUVEC4@@PBU1@@Z,23,
+0x413f00,legogame/creature.cpp:?NuFabs@@YAMM@Z,18,static f32 __cdecl(f32)
+0x413f20,legogame/creature.cpp:?NuMtxSetRotationXYInline@@YAXPAUnumtx_s@@HH@Z,28,
+0x413f40,legogame/creature.cpp:?NuVec4Copy@@YAXPAUNUVEC4@@PBU1@@Z,23,
 0x413f60,legogame/creature.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
-0x413f80,?GameDrawMtxCopy@@YAXPAUnumtx_s@@PBU1@@Z,95,
-0x413fe0,?GameDrawMtxSetYRotation@@YAXPAUnumtx_s@@H@Z,162,
-0x414090,?GameDrawMtxRotateX@@YAXPAUnumtx_s@@H@Z,217,
-0x414170,?GameDrawMtxRotateY@@YAXPAUnumtx_s@@H@Z,219,
-0x414250,?GameDrawMtxRotateZ@@YAXPAUnumtx_s@@H@Z,215,
+0x413f80,legogame/creature.cpp:?NuMtxCopyInline@@YAXPAUnumtx_s@@PBU1@@Z,95,
+0x413fe0,legogame/creature.cpp:?NuMtxSetRotationYInline@@YAXPAUnumtx_s@@H@Z,162,
+0x414090,legogame/creature.cpp:?NuMtxRotateXInline@@YAXPAUnumtx_s@@H@Z,217,
+0x414170,legogame/creature.cpp:?NuMtxRotateYInline@@YAXPAUnumtx_s@@H@Z,219,
+0x414250,legogame/creature.cpp:?NuMtxRotateZInline@@YAXPAUnumtx_s@@H@Z,215,
 0x414330,?GetShadowMethod@PC_WINDOW_OPTIONS@@QAEHXZ,7,
 0x414340,_FixUpCharacters,178,void __cdecl(CHARFIXUP *)
 0x414400,_ExtraCharacterFixUpAfterConfig,1174,void __cdecl(void)
@@ -1312,7 +1312,7 @@ address,symbol,size,ctype
 0x46a6d0,_GizmoSys_BoltHit,287,"i32 __cdecl(void*,WORLDINFO*,BOLT*,NUVEC*,NUVEC*,NUVEC*,f32,u8*)"
 0x46a7f0,_GizObstacle_CheckExcludeFlagsFn_LSW,69,"i32 __cdecl(GIZOBSTACLE*,GAMEOBJECT*)"
 0x46a840,_GizmoSysSetGame,40,
-0x46a870,?GizmopickupFdiv@@YAMMM@Z,54,
+0x46a870,legogame/gizmopickup.cpp:?NuFdiv@@YAMMM@Z,54,
 0x46a8b0,legogame/gizmopickup.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x46a8d0,_PowerUp_Particles,101,"void __cdecl(WORLDINFO*,NUVEC*)"
 0x46a940,_Pup_UpdatePowerUp,35,"void __cdecl (WORLDINFO *, GIZMOPICKUP *)"
@@ -1464,15 +1464,15 @@ address,symbol,size,ctype
 0x474070,_HatMachine_MoveCode,1618,"void __cdecl (WORLDINFO *, GAMEOBJECT *, i32)"
 0x4746d0,_HatMachine_Activate,50,
 0x474710,_HatMachine_RegisterGizmo,282,ADD_GIZMO_CONFIG_TYPE_PC * __cdecl (i32)
-0x474830,_HubNuError,1,
-0x474840,?HubFabs@@YAMM@Z,18,
-0x474860,?HubVuVecCopy@@YAXAAUNUVEC4@@ABU1@@Z,23,"void __cdecl (NUVEC4 &, const NUVEC4 &)"
-0x474880,?HubVuVecMake@@YA?AUNUVEC4@@MMMM@Z,28,"NUVEC4 __cdecl (f32, f32, f32, f32)"
-0x4748a0,?MiniKitSetRotationX@@YAXPAUnumtx_s@@H@Z,160,
-0x474940,?HubStatsTextMatrix@@YAPAUnumtx_s@@PAU1@H@Z,162,
-0x4749f0,?MiniKitRotateX@@YAXPAUnumtx_s@@H@Z,217,
-0x474ad0,?MiniKitRotateY@@YAXPAUnumtx_s@@H@Z,219,
-0x474bb0,?MiniKitRotateZ@@YAXPAUnumtx_s@@H@Z,215,
+0x474830,legogame/hub.cpp:?NuError@@YAXPBDZZ,1,
+0x474840,legogame/hub.cpp:?NuFabs@@YAMM@Z,18,
+0x474860,legogame/hub.cpp:?NuVec4Copy@@YAXPAUNUVEC4@@PBU1@@Z,23,"void __cdecl (NUVEC4 &, const NUVEC4 &)"
+0x474880,legogame/hub.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
+0x4748a0,legogame/hub.cpp:?NuMtxSetRotationXInline@@YAXPAUnumtx_s@@H@Z,160,
+0x474940,legogame/hub.cpp:?NuMtxSetRotationYInline@@YAXPAUnumtx_s@@H@Z,162,
+0x4749f0,legogame/hub.cpp:?NuMtxRotateXInline@@YAXPAUnumtx_s@@H@Z,217,
+0x474ad0,legogame/hub.cpp:?NuMtxRotateYInline@@YAXPAUnumtx_s@@H@Z,219,
+0x474bb0,legogame/hub.cpp:?NuMtxRotateZInline@@YAXPAUnumtx_s@@H@Z,215,
 0x474c90,?SetFade@FadeSystem@@QAEXM@Z,10,void __thiscall(f32)
 0x474ca0,?GetInfo@FadeSystem@@QAEPAUFADEINFO_s@@XZ,3,
 0x474cb0,?HubResolveAreaInfo@@YAXPAUhub_area_info_s@@PAUWORLDINFO_s@@@Z,127,
@@ -1556,7 +1556,7 @@ address,symbol,size,ctype
 0x47ecb0,?HubUpdateBonusMode@@YAXXZ,2344,
 0x47f5e0,_MenuUpdateSelectMode,5,
 0x47f5f0,_MenuUpdateBonusMode,5,
-0x47f600,legogame/hub.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
+0x47f600,legogame/indy_gameai.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x47f620,_IndyConnectionHelperIsType,58,"i32 __cdecl(GAMEOBJECT *, u8)"
 0x47f660,_Indy_MidSpecialMove_Default,647,"i32 __cdecl(AISYS *, AIPACKET *, APIOBJECT *)"
 0x47f8f0,_Indy_PrepareClimb,238,"i32 __cdecl(AIPACKET *, APIOBJECT *, i32)"
@@ -1657,7 +1657,7 @@ address,symbol,size,ctype
 0x00488660,_TakeOverGameObject2,197,void __cdecl (GAMEOBJECT *; GAMEOBJECT *; i32)
 0x00488730,_TakeOverGameObject,50,void __cdecl (GAMEOBJECT *; GAMEOBJECT *; i32; i32)
 0x00488770,_TakeOverCode,1810,void __cdecl (GAMEOBJECT *; i32)
-0x488e90,_LevelsNuError,1,
+0x488e90,legogame/levels.cpp:?NuError@@YAXPBDZZ,1,
 0x488ea0,legogame/levels.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x488ec0,?GetPendingType@FadeSystem@@QAE?AW4FADETYPE_VALUE@@XZ,4,FADETYPE_VALUE __thiscall(void)
 0x488ed0,?World_HasImperialPrivate@@YAHPAUapicharactermodellist_s@@@Z,133,
@@ -1802,7 +1802,7 @@ address,symbol,size,ctype
 0x491d50,?NuMainUpdateFrame@@YAXPAUWORLDINFO_s@@PAH@Z,2715,"void __cdecl (WORLDINFO *, i32 *)"
 0x4927f0,?NuMainRenderWorld@@YAXPAUWORLDINFO_s@@@Z,845,void __cdecl (WORLDINFO *)
 0x00492b40,_NuMain,4332,"i32 __cdecl (i32, char **)"
-0x493c30,?MenuFabs@@YAMM@Z,18,
+0x493c30,legogame/menu.cpp:?NuFabs@@YAMM@Z,18,
 0x493c50,legogame/menu.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x493c70,?GetAspectMode@PC_DEVICE_BACKEND@@QAEHXZ,17,
 0x493c90,_MenuSettingsString,22,
@@ -1850,7 +1850,7 @@ address,symbol,size,ctype
 0x496ca0,_MenuDrawBonusWin,146,
 0x496d40,_MenuUpdateBonusComplete,83,void __cdecl(MENU *)
 0x496da0,_MenuDrawBonusComplete,113,void __cdecl(MENU *)
-0x496e20,?MissionsFabs@@YAMM@Z,18,
+0x496e20,legogame/missions.cpp:?NuFabs@@YAMM@Z,18,
 0x496e40,legogame/missions.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x496e60,_EndMissionsMenu,65,void __cdecl(void)
 0x496eb0,?UpdateMissionIconX@@YAXPAUmission_sys_s@@H@Z,214,
@@ -2287,11 +2287,11 @@ address,symbol,size,ctype
 0x4c9290,_Action_SpeederBeingChased,1812,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
 0x004c99b0,_SpeederChaseATATInOutMul,85,f32 __cdecl (GAMEOBJECT *)
 0x4c9a10,legogame/startup.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
-0x4c9a30,_fun_004c9a30,1,
-0x004c9a40,_NuPrim2DSetColor,108,void __cdecl (i32)
-0x4c9ab0,_NuPrim2DSetUV,22,"void __cdecl (f32, f32)"
-0x4c9ad0,_StartupPushCoordinateSystem,15,
-0x4c9ae0,_StartupPopCoordinateSystem,28,
+0x4c9a30,legogame/startup.cpp:?NuPrimCheckVertex@@YAXXZ,1,
+0x004c9a40,legogame/startup.cpp:?NuPrimSetColour@@YAXH@Z,108,void __cdecl (i32)
+0x4c9ab0,legogame/startup.cpp:?NuPrimSetVertexUV@@YAXMM@Z,22,"void __cdecl (f32, f32)"
+0x4c9ad0,legogame/startup.cpp:?NuPrimPushCoordinateSystem@@YAXH@Z,15,
+0x4c9ae0,legogame/startup.cpp:?NuPrimPopCoordinateSystem@@YAXXZ,28,
 0x4c9b00,?ClearFreeLists@memorymanager_s@@QAEXXZ,20,"void __thiscall(void)"
 0x004c9b20,_LoadPermBuildLegalTextureName,169,void (char *)
 0x004c9bd0,_LoadPermLoadLegalTexture,309,void (void)
@@ -7195,7 +7195,7 @@ address,symbol,size,ctype
 0x5c1330,?Nu3dIncludesMtxGetPerspective@@YAXPAUnumtx_s@@PAM111@Z,26,
 0x5c1350,_NuRndrIsScreenGrabbing,6,
 0x5c1360,?Nu3dIncludesFabs@@YAMM@Z,18,
-0x5c1380,_NuFdiv,54,"f32 __cdecl(f32,f32)"
+0x5c1380,nu2api/nu3d_includes.cpp:?NuFdiv@@YAMMM@Z,54,"f32 __cdecl(f32,f32)"
 0x5c13c0,_RenderPostASin,320,i16 __cdecl(f32)
 0x5c1500,?Nu3dIncludesACos@@YAFM@Z,27,
 0x5c1520,?Nu3dIncludesVecZero@@YAXPAUnuvec_s@@@Z,11,
@@ -10108,7 +10108,7 @@ address,symbol,size,ctype
 0x630de0,_fun_00630de0,20,
 0x630e00,_NuFmvPlayV,612,
 0x631070,_NuFmvPlay,70,
-0x6310c0,_DsplayBinkNuError,1,
+0x6310c0,nu2api/nufmv/pc/nufmv_pc.cpp:?NuError@@YAXPBDZZ,1,
 0x6310d0,nu2api/nufmv/pc/nufmv_pc.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x6310f0,?GetDevice@PC_DEVICE_BACKEND@@QAEPAUPC_D3D9_DEVICE@@XZ,4,
 0x631100,?GetFactory@PC_DEVICE_BACKEND@@QAEPAUGRAPHICS_FACTORY@@XZ,3,
@@ -10165,8 +10165,8 @@ address,symbol,size,ctype
 0x6332c0,_RadFmvUnlockImage,47,
 0x6332f0,_RadFmvCreateImage,93,
 0x633350,_RadFmvDestroyImage,54,
-0x633390,_fun_00633390,1,
-0x6333a0,_SupportallNuError,1,
+0x633390,gameapi/supportall.cpp:?NuError@@YAXPBDZZ,1,
+0x6333a0,gameapi/supportall.cpp:?NuWarning@@YAXPBDZZ,1,
 0x6333b0,gameapi/supportall.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x6333d0,??0memorymanager_s@@QAE@XZ,17,
 0x6333f0,??0MemoryBuffer@@QAE@XZ,16,
@@ -11658,8 +11658,8 @@ address,symbol,size,ctype
 0x693180,_cbPtlEmitMenu,880,
 0x6934f0,_edppInit,1558,void __cdecl (void)
 0x693b10,_NewTerrain,71,
-0x693b60,_PCStereoUnknownToken,1,void __cdecl(...) [C++ logical prototype; true retail RET no arguments consumed]
-0x00693b70,_PCMusicTrackNotFound,1,void __cdecl(...) [C++ logical prototype; retail passes the track name]
+0x693b60,nu2api/nusound_music.cpp:?NuError@@YAXPBDZZ,1,void __cdecl(...) [C++ logical prototype; true retail RET no arguments consumed]
+0x00693b70,nu2api/nusound_music.cpp:?NuWarning@@YAXPBDZZ,1,void __cdecl(...) [C++ logical prototype; retail passes the track name]
 0x693b80,nu2api/nusound_music.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x693ba0,?GetDuck@NuMusic@@QAEMXZ,14,
 0x00693bb0,?GetPlayer@NuMusic@@SAPAV1@XZ,6,NuMusic *__cdecl (void)
@@ -11896,8 +11896,8 @@ address,symbol,size,ctype
 0x698f20,_NuFmvStopSound,118,void __cdecl(i32)
 0x698fa0,_NuSound3SuspendForFocus,42,void __cdecl(void)
 0x698fd0,??1SoundVoiceManagerPC@@QAE@XZ,5,
-0x698fe0,_fun_00698fe0,1,
-0x698ff0,_NuStreamNuError,1,
+0x698fe0,nu2api/nustream.cpp:?NuError@@YAXPBDZZ,1,
+0x698ff0,nu2api/nustream.cpp:?NuWarning@@YAXPBDZZ,1,
 0x699000,nu2api/nustream.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x699020,nu2api/nustream.cpp:__ov_header_fseek_wrap,32,
 0x699040,?FormatDiffers@SoundQueue@@QAEHPBUtWAVEFORMATEX@@@Z,38,
@@ -11940,8 +11940,8 @@ address,symbol,size,ctype
 0x69a680,?Read@WavReader@@UAEJPAXIPAI@Z,291,"HRESULT __thiscall(WavReader *,void *,u32,u32 *)"
 0x69a7b0,??_EWavReader@@UAEPAXI@Z,,Natural weak vector-delete alias to emitted scalar deleting destructor; no separate sourcecredit
 0x69a7b0,??_GWavReader@@UAEPAXI@Z,52,"void *__thiscall(WavReader *,u32)"
-0x69a7f0,_fun_0069a7f0,1,
-0x69a800,_OggreaderNuError,1,
+0x69a7f0,nu2api/oggreader.cpp:?NuError@@YAXPBDZZ,1,
+0x69a800,nu2api/oggreader.cpp:?NuWarning@@YAXPBDZZ,1,
 0x69a810,nu2api/oggreader.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x69a830,nu2api/oggreader.cpp:__ov_header_fseek_wrap,32,
 0x69a850,??0OggReader@@QAE@XZ,139,OggReader::OggReader(void)
@@ -13227,9 +13227,9 @@ address,symbol,size,ctype
 0x6d2830,?AddMenuItems@ClassEditor@@UAEXPAUeduimenu_s@@@Z,489,
 0x6d2a20,?Process@CursorTool@@UAEHAAUEdInputContext@@@Z,673,
 0x6d2cd0,?Process@ClassEditor@@UAEXAAUEdInputContext@@@Z,927,
-0x6d3070,_fun_006d3070,1,
-0x6d3080,_fun_006d3080,1,
-0x6d3090,_EdLevelAllNuError,1,
+0x6d3070,nu2api/input_runtime.cpp:?NuError@@YAXPBDZZ,1,
+0x6d3080,nu2api/input_runtime.cpp:?NuWarning@@YAXPBDZZ,1,
+0x6d3090,nu2api/input_runtime.cpp:?NuDebugMsg@@YAXPBDZZ,1,
 0x6d30a0,nu2api/input_runtime.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x6d30c0,?GetForceShaderModel@PC_WINDOW_OPTIONS@@QAEHXZ,7,
 0x6d30d0,?GetIdentifier@PC_DEVICE_BACKEND@@QAEPAUGRAPHICS_ADAPTER_IDENTIFIER@@XZ,7,
@@ -38162,20 +38162,25 @@ address,symbol,size,ctype
 0x7fa21c,_HubStatsBobAmplitude,4,f32
 0x7fa220,_HubStatsMiddleColour,4,u32
 0x7fa224,_HubStatsHighColour,4,u32
-0x7fa228,_dat_007fa228,104,f32[26]
-0x7fa290,_dat_007fa290,4,const char *
+0x7fa230,legogame/hub.cpp:_VuVec_X,16,const VuVec
+0x7fa240,legogame/hub.cpp:_VuVec_Y,16,const VuVec
+0x7fa250,legogame/hub.cpp:_VuVec_Z,16,const VuVec
+0x7fa260,legogame/hub.cpp:_VuVec_Up,16,const VuVec
+0x7fa270,legogame/hub.cpp:_VuVec_Down,16,const VuVec
+0x7fa280,legogame/hub.cpp:_VuVec_Zero,16,const VuVec
+0x7fa290,legogame/indy_gameai.cpp:__bad_alloc_Message,4,const char *
 0x7fa294,_IndyGrappleHeightTolerance,4,f32
 0x7fa298,_IndyGrappleReleaseRadius,4,f32
 0x7fa29c,_IndyGrappleTimeout,4,f32
 0x7fa2a0,_IndyJumpDistance,8,f32[2]
 0x7fa2a8,_IndyMidSpecialMoveFns,40,AI_MID_SPECIAL_MOVE[10]
 0x7fa2d0,_IndyPrepareSpecialMove,56,INDY_PREPARE_SPECIAL_MOVE[7]
-0x7fa310,legogame/hub.cpp:_VuVec_X,16,const VuVec
-0x7fa320,legogame/hub.cpp:_VuVec_Y,16,const VuVec
-0x7fa330,legogame/hub.cpp:_VuVec_Z,16,const VuVec
-0x7fa340,legogame/hub.cpp:_VuVec_Up,16,const VuVec
-0x7fa350,legogame/hub.cpp:_VuVec_Down,16,const VuVec
-0x7fa360,legogame/hub.cpp:_VuVec_Zero,16,const VuVec
+0x7fa310,legogame/indy_gameai.cpp:_VuVec_X,16,const VuVec
+0x7fa320,legogame/indy_gameai.cpp:_VuVec_Y,16,const VuVec
+0x7fa330,legogame/indy_gameai.cpp:_VuVec_Z,16,const VuVec
+0x7fa340,legogame/indy_gameai.cpp:_VuVec_Up,16,const VuVec
+0x7fa350,legogame/indy_gameai.cpp:_VuVec_Down,16,const VuVec
+0x7fa360,legogame/indy_gameai.cpp:_VuVec_Zero,16,const VuVec
 0x7fa370,legogame/ledge.cpp:__bad_alloc_Message,4,const char *
 0x7fa374,_LedgeOutputName,4,char *
 0x7fa378,_LedgePiece,192,LEDGEPIECE[6]
@@ -45149,7 +45154,7 @@ address,symbol,size,ctype
 0x2913250,?MemoryManagerTraceFailures@@3HA,4,i32
 0x2913254,_theThingManager,4,ThingManager *
 0x2913258,_edTimingMenu,4,eduimenu_s *
-0x291325c,_dat_0291325c,20,u8[0x14]
+0x291325c,?dat_0291325c@@3UMemoryBuffer@@A,16,MemoryBuffer
 0x002913270,_theMemoryManager,584,MEMORYMANAGER
 0x29134b8,_rt_low_item,4,eduiitem_s *
 0x29134bc,_modifierid_item,4,eduiitem_s *

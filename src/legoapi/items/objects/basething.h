@@ -49,7 +49,10 @@ class BaseThing {
     virtual void Effects(ThingRenderData *) {
     }
 
-    i32 IsActionEnabled(i32 action);
+    /* A set flag bit switches the action off. */
+    i32 IsActionEnabled(i32 action) {
+        return (flags & (1 << action)) == 0;
+    }
 
     i32 IsProfiling() {
         return profiling;

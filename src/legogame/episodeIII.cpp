@@ -34,7 +34,7 @@
 #include "legoapi/render/fx.h"
 #include "legoapi/render/fx/parts.h"
 #include "legoapi/render/light/surfaces.h"
-#include "nu2api/nucore/vuvecset.h"
+#include "nu2api/numath/nuinline.h"
 #include "legoapi/world/areas.h"
 #include "legoapi/world/level.h"
 #include "legoapi/world/levels.h"

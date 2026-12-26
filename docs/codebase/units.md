@@ -139,7 +139,11 @@ out too early named the calls that were missing: `ReadStream` calls `EditorSetti
 So a block of small members at the front of a unit gives the order of its class definitions: `edlevelall.cpp`
 includes one header per group of classes for that reason. The copies of the
 header helpers open a unit in the order of their headers: the small float and angle helpers, `NuFdiv`, then the
-matrix helpers, then `VuVecSet`, which is why units write `SAGA_DEFINE_VUVEC_SET()` after their own copies of the others.
+matrix helpers, then `VuVecSet`. `nu2api/numath/nuinline.h` holds them in that order, starting with the reporting
+functions `NuError`, `NuWarning` and `NuDebugMsg`. Those are empty in the release build, so a call to one leaves
+nothing in the code, not even its text, except that VC8 writes the empty function at the front of the unit.
+`NuError(__FUNCTION__)` marks a place where the original reported something and the text is lost. A unit without the header
+writes `SAGA_DEFINE_VUVEC_SET()` after its own copies of the others.
 
 **A helper the original does not have.** A small function that our object emits and the original's code does not
 contain was a macro or was written out there, since `/Gy /OPT:NOREF` keeps every compiled function (`StatusLerp`
@@ -176,8 +180,7 @@ Open:
 
 - The split compilands (`--progress --verbose` lists them). Moves that lost an exact function and wait: `ResetPlayer` (needs
   `Player_StartPos` in view), `LoadPartFile` (after the `parts` split), `StreakBezierPointPrivate` (the
-  pulses/streaks boundary), `memorymanager.cpp` into
-  `supportall`, the register-ABI statics of `VertexDeclarations`, and C++ pieces of C compilands (the FMV texture functions into `nurain.c`).
+  pulses/streaks boundary), the register-ABI statics of `VertexDeclarations`, and C++ pieces of C compilands (the FMV texture functions into `nurain.c`).
 - Undetermined compilands: the network library (0x60dee0-0x617c10), the shader compiler and parser
   (0x7493e0, 0x74bae0), nusound3 PC (0x698fe0-0x69a180), input and options (0x6d3070, 0x6dafa0-0x6dbab0),
   0x401810, 0x458470, 0x4200c0 and 0x491b90.

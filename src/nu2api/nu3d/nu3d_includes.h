@@ -29,12 +29,6 @@
 struct NuDynamicLight;
 struct PC_TEXTURE_RESOURCE;
 
-typedef struct NUANGVEC { // size 0xc
-    NUANG x;              // 0x0
-    NUANG y;              // 0x4
-    NUANG z;              // 0x8
-} NUANGVEC;
-
 typedef struct nurnd_vertex2d_s { // size 0x1c
     f32 x;                        // 0x00
     f32 y;                        // 0x04
