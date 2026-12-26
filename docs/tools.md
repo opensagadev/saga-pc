@@ -24,7 +24,10 @@ The Makefile, CI and `make proof` call most of these.
 - `debug_identity.py`: build identity of the Debug kind, including uncommitted inputs. Called by `make Debug`.
 - `check.py`: project checks without the retail executable; `--objects`, `--format`, `--tidy`. `make check-core`.
 - `msvcwarn.py`: counts the distinct MSVC warnings of a build. `make check-warnings`.
-- `match.py`: compares every mapped symbol with retail and writes `matching.json` and the badges. `make match`, `make diff`.
+- `match.py`: compares every mapped symbol with retail and writes `matching.json`, the badges and the
+  hashes of the original's bytes (`config/retail-hashes.csv`). `make match`, `make diff`.
+- `matchcheck.py`: checks with those hashes, without the original, that `matching.json` is true of the current build.
+  `make check-matches`, run by CI.
 - `decomp.py`: runs the shared tools on this repository ([below](#toolsdecomp-tools-tools-shared-with-other-games)).
 - `proof.py`: build, object identity, match, scans and tests in one verdict line. `make proof`.
 - `sse_align.py`: fails when a global that an aligned SSE instruction touches is not 16-aligned. Run by `make proof`.

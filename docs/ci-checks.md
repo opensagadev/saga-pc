@@ -1,7 +1,7 @@
 # House rules enforced by CI
 
 CI runs everything that needs no original files: `make check-core` (project checks, the scans and the
-tool tests), `make lint` in four shards, the Matching and Debug builds with `check-objects` and
+tool tests), `make lint` in four shards, the Matching and Debug builds with `check-objects`, `check-matches` and
 `check-warnings`, and `make stats`.
 
 | rule | checked by | run locally |
@@ -19,9 +19,10 @@ tool tests), `make lint` in four shards, the Matching and Debug builds with `che
 | Every module header compiles on its own, as C and as C++ ([headers.md](codebase/headers.md)) | standalone | `python3 tools/decomp.py standalone HEADER` |
 | Struct layouts are stated in [layout comments](codebase/layout-comments.md) | layoutcheck | `python3 tools/decomp.py layoutcheck` |
 | No new MSVC warning codes, Matching and Debug | `make check-warnings` | `make build check-warnings` |
+| `matching.json` says which symbols of this build are exact, and no recorded hash of the original changes ([workflow.md](workflow.md#the-matching-report-on-pull-requests)) | `make check-matches` | `make check-matches` |
 | Every object builds and the tool tests pass | `make check-objects`, `make check-core` | `make test` |
 
-`make proof` adds what needs the original executable, so CI does not run it: no exact function or data may be lost,
+`make proof` adds what needs the original executable, so CI does not run it: no exact function or data may be lost (in CI, the matching report lists losses),
 and a differing function whose structural distance rose fails unless `ALLOW_STRUCTURE=1`.
 
 ## Ceilings and report counters
