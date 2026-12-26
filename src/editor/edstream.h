@@ -70,9 +70,6 @@ class EdInputStream : public EdStream {
         mode = 1;
     }
 
-    virtual ~EdInputStream() {
-    }
-
     virtual i32 SerialiseString(char *text, i32 count);
     virtual i32 SerialiseString(char **text);
     virtual i32 SerialiseString(char **text, i32 count);
@@ -83,9 +80,6 @@ class EdOutputStream : public EdStream {
   public:
     EdOutputStream() {
         mode = 2;
-    }
-
-    virtual ~EdOutputStream() {
     }
 
     virtual i32 SerialiseString(char *text, i32 count);
