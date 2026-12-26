@@ -287,7 +287,7 @@ def main():
             dlltool = (shutil.which(os.environ["LLVM_DLLTOOL"]) if "LLVM_DLLTOOL" in os.environ
                        else shutil.which("llvm-dlltool-18") or shutil.which("llvm-dlltool"))
             if dlltool is None:
-                raise ValueError("llvm-dlltool is required; see the prerequisites in CONTRIBUTING.md")
+                raise ValueError("llvm-dlltool is required; see the prerequisites in docs/setup.md")
             command = import_library_command(dlltool, source, output, args.decorated_exports)
             env = dict(os.environ)
         else:

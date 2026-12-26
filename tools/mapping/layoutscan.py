@@ -17,8 +17,8 @@ from the evidence below, strongest first:
            block: EH frames, operator new/delete, vtables, calls of thiscall
            members (retail_cxx)
   review   a decision recorded in REVIEW below, with its reason (alphabetical
-           order of the game library, the PS2 sibling-game dump of
-           docs/mapping/reference-symbols.md, C++-only constructs, ...)
+           order of the game library, the PS2 symbol dump of
+           a sibling game, C++-only constructs, ...)
   android  the unit name of the Android port, frozen in
            config/layout-android-units.csv (a hint only)
 

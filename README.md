@@ -35,13 +35,29 @@ compiler (MSVC 2005) into the same x86 code as the retail executable. Most game
 code comes from the [Android decompilation](https://github.com/opensagadev/saga)
 and is adapted to the PC build.
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for setup and the workflow, and
-[docs/README.md](docs/README.md) for the documentation and the tools.
+## Quick start
+
+```sh
+make setup                                   # pinned compilers, SDK libraries and objdiff (no game files needed)
+make                                         # build the matching executable
+mkdir -p res/orig
+cp /path/to/LEGOStarWarsSaga.exe res/orig/   # your copy of the original executable, for comparing
+make diff FUNC=NuRand                        # compare one function
+make proof                                   # build, comparison, scans and tests in one verdict
+```
+
+The system packages are listed in [setup and toolchain](docs/setup.md).
 
 `make Matching` (the default) builds the matching executable. `make Debug`
 builds a separate executable with diagnostics and symbols. Both share the same
 game behavior; build-kind differences are strictly diagnostics only. See
 [build kinds and logging](docs/build-kinds.md).
+
+## Contributing
+
+Work on a branch and open a pull request. Read the [source rules](docs/source-rules.md) before your first change
+and the [workflow](docs/workflow.md) for how a change is proven; CI runs the [checks](docs/ci-checks.md).
+All pages are listed in [docs/README.md](docs/README.md). AI agents start at [AGENTS.md](AGENTS.md).
 
 ## License
 
@@ -50,4 +66,4 @@ project does not distribute the original game or its assets, which remain the
 property of their respective owners.
 
 Ogg/Vorbis sources are fetched into ignored `lib/ogg-vorbis/` during the build;
-see [dependency setup and provenance](DEPENDENCIES.md).
+see [where they come from](docs/setup.md#ogg-and-vorbis).

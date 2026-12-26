@@ -615,7 +615,7 @@ def print_diff(diff, symbol_name):
 def input_hashes(config):
     """Hashes of every file a report depends on (summary.json "inputs")."""
     inputs = [ROOT / "Makefile", *sorted((ROOT / "src").rglob("*.h")),
-              *sorted(p for p in (ROOT / "config").glob("*") if p != fingerprint.OPEN),  # agents' notes
+              *sorted((ROOT / "config").glob("*")),
               *sorted((ROOT / "tools").rglob("*.py")), *sorted((ROOT / "tools").rglob("*.def")),
               *sorted((ROOT / "src").rglob("*.cpp")),
               *sorted((ROOT / "src").rglob("*.c"))]
@@ -689,7 +689,7 @@ def refresh(path=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--update", action="store_true", help="Update matching.json, the README badges and config/functions-open.csv")
+    parser.add_argument("--update", action="store_true", help="Update matching.json and the README badges")
     parser.add_argument("--function", help="Show one function by linker name, C shorthand or original VA")
     parser.add_argument("--require-match", action="store_true", help="Fail if any selected implemented symbol differs")
     args = parser.parse_args()
@@ -949,7 +949,6 @@ def main():
     if args.update:
         update_badge(result["progress"])
         write_committed(ROOT / "matching.json", result)
-        fingerprint.write_open(functions)  # config/functions-open.csv: one row per differing function
         stats = result["progress"]
         print(f"Objdiff fuzzy: {stats['objdiff_fuzzy_percent']:.3f}% across "
               f"{stats['objdiff_total_code']} compared original code bytes")

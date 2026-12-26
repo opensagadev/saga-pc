@@ -2,7 +2,6 @@
 """Check project inputs and compiled symbol coverage without the retail EXE."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
-import csv
 import json
 import os
 from pathlib import Path
@@ -297,11 +296,6 @@ def source_files(headers=False):
                   if path.suffix in suffixes and (path.is_file() or path in dependency_files(ROOT)))
 
 
-# The pinned vendored sources cannot change (config/ogg-vorbis.json holds their checksums): they keep the style
-# they were adapted in.
-VENDORED_FORMAT = "config/clang-format-vendored"
-
-
 FORMAT_CACHE = "build/lint/format-cache.json"
 
 
@@ -319,19 +313,17 @@ def style_files(name):
 
 
 def check_format(fix=False, jobs=8, cache=True):
-    """Check (or, with `fix`, apply) .clang-format on src/; the vendored files are checked against their own style.
+    """Check (or, with `fix`, apply) .clang-format on src/.
 
     The check runs in parallel batches; a file whose content, style and tool are unchanged since it
     last passed (build/lint/format-cache.json) is not checked again."""
     tool = clang_tool("clang-format")
     if not (ROOT / ".clang-format").is_file():
         raise ValueError("Missing .clang-format policy")
-    files = source_files(headers=True)
-    own = [name for name in files if not name.startswith("lib/")]
-    vendored = [name for name in files if name.startswith("lib/")]
-    own_style, vendored_style = ["--style=file", "--fallback-style=none"], ["--style=file:" + str(ROOT / VENDORED_FORMAT)]
+    own = [name for name in source_files(headers=True) if not name.startswith("lib/")]
+    style = ["--style=file", "--fallback-style=none"]
     if fix:
-        subprocess.run([tool, *own_style, "-i", *own], cwd=ROOT, check=True, timeout=300)
+        subprocess.run([tool, *style, "-i", *own], cwd=ROOT, check=True, timeout=300)
         print(f"Formatting applied to {len(own)} source/header files.")
         return
     from tools.decomp import lintcache  # noqa: PLC0415
@@ -339,38 +331,32 @@ def check_format(fix=False, jobs=8, cache=True):
     fingerprint = lintcache.tool_fingerprint(tool) if cache else None
     store = None
     if fingerprint:
-        style = {name: digests.get(ROOT / name) for name in (".clang-format", VENDORED_FORMAT)}
-        store = lintcache.FormatCache(ROOT / FORMAT_CACHE, lintcache.text_digest(fingerprint, style))
+        policy = {".clang-format": digests.get(ROOT / ".clang-format")}
+        store = lintcache.FormatCache(ROOT / FORMAT_CACHE, lintcache.text_digest(fingerprint, policy))
 
     def format_key(name, started=None):
         """Cache key of a file's current content and style files; with `started`, None unless all of
         them were last written well before that time (so a batch started then read this content)."""
         read = digests.get if started is None else (lambda path: digests.settled(path, started))
         content = read(ROOT / name)
-        styles = [] if name.startswith("lib/") else [
-            (path.relative_to(ROOT).as_posix(), read(path)) for path in style_files(name)]
+        styles = [(path.relative_to(ROOT).as_posix(), read(path)) for path in style_files(name)]
         if content is None or any(value is None for _, value in styles):
             return None
         return store.key(name, [content, styles])
 
     pending, keys, reused = [], {}, 0
-    for names, style in ((vendored, vendored_style), (own, own_style)):
-        for name in names:
-            if store is not None:
-                keys[name] = format_key(name)
-                if keys[name] is not None and store.hit(keys[name]):
-                    reused += 1
-                    continue
-            pending.append((style, name))
+    for name in own:
+        if store is not None:
+            keys[name] = format_key(name)
+            if keys[name] is not None and store.hit(keys[name]):
+                reused += 1
+                continue
+        pending.append(name)
     workers = max(1, min(jobs, os.cpu_count() or 1))
-    batches = []
-    for style in (vendored_style, own_style):
-        names = [name for chosen, name in pending if chosen is style]
-        size = max(16, -(-len(names) // workers))
-        batches += [(style, names[start:start + size]) for start in range(0, len(names), size)]
+    size = max(16, -(-len(pending) // workers))
+    batches = [pending[start:start + size] for start in range(0, len(pending), size)]
 
-    def run(batch):
-        style, names = batch
+    def run(names):
         started = time.time_ns()
         try:
             subprocess.run([tool, *style, "--dry-run", "--Werror", *names], cwd=ROOT, check=True,
@@ -382,7 +368,7 @@ def check_format(fix=False, jobs=8, cache=True):
     with ThreadPoolExecutor(max_workers=workers) as executor:
         results = list(executor.map(run, batches))
     failure = None
-    for (_, names), (started, error) in zip(batches, results):
+    for names, (started, error) in zip(batches, results):
         if error is not None:
             sys.stdout.write(error.stdout or "")
             sys.stderr.write(error.stderr or "")
@@ -396,7 +382,7 @@ def check_format(fix=False, jobs=8, cache=True):
         store.save()
     if failure is not None:
         raise failure
-    print(f"Formatting checked for {len(own)} source/header files and {len(vendored)} vendored files"
+    print(f"Formatting checked for {len(own)} source/header files"
           + (f" ({reused} unchanged since they passed)." if reused else "."))
 
 
@@ -691,21 +677,6 @@ def check_badges():
                          "m.update_badge(json.load(open('matching.json'))['progress'])\"): " + ", ".join(stale))
 
 
-def check_open_functions():
-    """config/functions-open.csv has one row per differing function of matching.json and short cells."""
-    if __package__:
-        from .matching.fingerprint import open_errors, read_open
-    else:
-        from tools.matching.fingerprint import open_errors, read_open
-    report = ROOT / "matching.json"
-    if not report.is_file():
-        return  # synthetic trees
-    errors = open_errors(load_json(report).get("functions", []), read_open(ROOT / "config/functions-open.csv"))
-    if errors:
-        raise ValueError("config/functions-open.csv disagrees with matching.json (make match rewrites the "
-                         "rows; keep each tried and lead cell short):\n  - " + "\n  - ".join(errors[:20]))
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
@@ -753,14 +724,12 @@ def main():
     check_diagnostic_boundaries()
     check_unit_table()
     check_badges()
-    check_open_functions()
     files = subprocess.check_output(
         ["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"], cwd=ROOT).decode().split("\0")
     forbidden = {".exe", ".dll", ".obj", ".o", ".pdb", ".lib", ".zip", ".7z", ".dat", ".obb", ".apk"}
     for name in filter(None, files):
         path = Path(name)
-        if (path.parts[0] in {"build", "lib"} or path.suffix.lower() in forbidden
-                or (path.parts[0] == "res" and name not in {"res/README.md", "res/.gitignore"})):
+        if path.parts[0] in {"build", "lib", "res"} or path.suffix.lower() in forbidden:
             raise ValueError(f"Generated/proprietary input would enter Git: {name}")
         full = ROOT / path
         if full.is_file():

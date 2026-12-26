@@ -1,9 +1,4 @@
 """Structural differences of a function that register allocation and instruction order cannot change."""
-import contextlib
-import io
-import json
-from pathlib import Path
-import tempfile
 import unittest
 
 from tools.matching import fingerprint
@@ -111,65 +106,6 @@ class FingerprintTests(unittest.TestCase):
         rows = [{"target_size": 10, "structure": {"group": "A", "distance": 2}},
                 {"target_size": 5, "structure": {"group": "A", "distance": 1}}, {"target_size": 7}]
         self.assertEqual(fingerprint.summary(rows), {"A": [2, 15], "B": [0, 0], "C": [0, 0], "D": [0, 0]})
-
-
-def row(address, name, status="different", size=100, group="A", distance=1):
-    found = {"address": address, "name": name, "status": status, "target_size": size}
-    if status == "different":
-        found.update({"structure": {"group": group, "distance": distance}, "objdiff_percent": 90.0})
-    return found
-
-
-class OpenFunctionsTests(unittest.TestCase):
-    """config/functions-open.csv: one row per differing function, agents' text kept."""
-
-    def test_sync_adds_removes_renames_and_keeps_the_text(self):
-        rows = [row("0x00402000", "Later"), row("0x00401000", "Renamed"), row("0x00403000", "Done", "exact")]
-        current = fingerprint.parse_open("address,name,tried,lead\n"
-                                         "0x00401000,Old,\"a, b; c\",parked: needs the real type\n"
-                                         "0x00403000,Done,x,y\n0x00409000,Gone,,\n")
-        text = fingerprint.format_open(fingerprint.sync_open(rows, current))
-        self.assertEqual(text, "address,name,tried,lead\n"
-                               "0x00401000,Renamed,\"a, b; c\",parked: needs the real type\n"
-                               "0x00402000,Later,,\n")
-        self.assertEqual(fingerprint.format_open(fingerprint.sync_open(rows, fingerprint.parse_open(text))), text)
-
-    def test_errors(self):
-        rows = [row("0x1", "A"), row("0x2", "B"), row("0x3", "C", "exact")]
-        current = {"0x1": {"address": "0x1", "tried": "x" * 601, "lead": ""},
-                   "0x3": {"address": "0x3", "tried": "", "lead": ""}}
-        self.assertEqual(fingerprint.open_errors(rows, current),
-                         ["0x2: differing function has no row", "0x3: not a differing function",
-                          "0x1: tried is 601 characters (at most 600)"])
-        current["0x1"]["tried"] = "x" * 600
-        current["0x2"] = current.pop("0x3")
-        self.assertEqual(fingerprint.open_errors(rows, current), [])
-
-    def test_next_lists_the_largest_open_functions_of_a_group(self):
-        rows = [row("0x1", "Small", size=50), row("0x2", "Big", size=500), row("0x3", "Parked", size=900),
-                row("0x4", "OtherGroup", size=800, group="B"), row("0x5", "Exact", "exact", size=1000)]
-        with tempfile.TemporaryDirectory() as temp:
-            report, csv = Path(temp) / "matching.json", Path(temp) / "open.csv"
-            report.write_text(json.dumps({"functions": rows}))
-            csv.write_text("address,name,tried,lead\n0x1,Small,,\n0x2,Big,moved the store: distance 3,"
-                           "try the Android type\n0x3,Parked,,parked: waits for the camera struct\n0x4,OtherGroup,,\n")
-            with contextlib.redirect_stdout(io.StringIO()) as out:
-                fingerprint.main(["--next", "--group", "A", "--report", str(report), "--open", str(csv)])
-            self.assertEqual(out.getvalue(), "0x2 Big size 500 group A distance 1 objdiff 90.00%\n"
-                                             "  tried: moved the store: distance 3\n"
-                                             "  lead:  try the Android type\n"
-                                             "0x1 Small size 50 group A distance 1 objdiff 90.00%\n"
-                                             "  tried: -\n  lead:  -\n")
-            with contextlib.redirect_stdout(io.StringIO()) as out:
-                fingerprint.main(["--next", "--min-size", "100", "-n", "1", "--report", str(report),
-                                  "--open", str(csv)])
-            self.assertTrue(out.getvalue().startswith("0x4 OtherGroup size 800 group B"))
-            self.assertEqual(out.getvalue().count("size"), 1)
-
-    def test_seeded_file_follows_the_report(self):
-        root = Path(fingerprint.__file__).resolve().parents[2]
-        rows = json.loads((root / "matching.json").read_text())["functions"]
-        self.assertEqual(fingerprint.open_errors(rows, fingerprint.read_open()), [])
 
 
 if __name__ == "__main__":

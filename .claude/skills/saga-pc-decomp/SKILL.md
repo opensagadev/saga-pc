@@ -1,6 +1,6 @@
 ---
 name: saga-pc-decomp
-description: "How to make a saga-pc function match retail: pick a function, find why its code differs, fix the source, prove it, record it. Use it for any matching work in this repository: a function that is not exact, a batch of functions, 'continue matching', 'get closer to 100%', reading a fingerprint, whyline or c2trace result, a make proof failure, a lost exact function, or briefing a matching worker."
+description: "How to make a saga-pc function match the original: find why its code differs, fix the source, prove it. Use it for any matching work in this repository: a lost exact function, a function that is not exact, a make proof failure, or reading a fingerprint, whyline or c2trace result."
 ---
 
 # Matching a saga-pc function
@@ -18,19 +18,14 @@ Matching needs `res/orig/LEGOStarWarsSaga.exe` and the toolchain in `build/tools
 ([setup](../../../docs/setup.md)). If one is missing and you cannot supply it, say so and stop. Do not write
 "should match" changes that nobody measured.
 
-## Pick a function
+## Find the functions that differ
 
-Take the one you were given. Otherwise `python3 tools/matching/fingerprint.py --next --group A -n 200` lists
-the open functions, largest first and parked rows left out. Choose from it:
+`make proof` names each lost function. `python3 tools/decomp.py diffclass` lists every function that differs in the
+last build. `python3 tools/matching/fingerprint.py NAME` shows what registers and order cannot change (calls, branches,
+accesses, frame) and the structural distance.
 
-- 0.5 to 2 KB with a low distance first. Over 2 KB, a function has several defects and costs many times more
-  per match; take one only when its row holds a concrete lead.
-- Group A (wrong calls, branches or returns) before B (access counts), C (frame, instruction mix) and D
-  (only order and registers).
-
-Then read its row: `python3 tools/matching/fingerprint.py NAME` prints `tried` and `lead`. Do not repeat a
-`tried` entry unless something relevant changed since, and say what in the row. Treat a `lead` as a guess to
-check: rows that blamed "register choice" have turned out to be a wrong branch target.
+If your change did not touch the lost function, first check whether an unrelated declaration shifted it:
+[symbol-ids.md](https://github.com/opensagadev/decomp-tools/blob/main/notes/symbol-ids.md).
 
 ## Find the cause, then fix it
 
@@ -60,8 +55,7 @@ The compiler pages are in `tools/decomp-tools/notes/` and are long. Search them,
 [idioms.md](https://github.com/opensagadev/decomp-tools/blob/main/notes/idioms.md), for the symptom and read that section;
 [their README.md](https://github.com/opensagadev/decomp-tools/blob/main/notes/README.md) maps each diff class to its section.
 
-Never run `permute2.py`, `idiomfix.py` or your own search over source variants. They find spellings that
-steer the compiler, not the original.
+Do not search over random source variants. That finds spellings that steer the compiler, not the original.
 
 ## Work fast without false readings
 
@@ -75,33 +69,13 @@ steer the compiler, not the original.
 - `make proof` takes minutes. Run it once for a finished change, not after each compile, and give the command
   a time limit that lets it finish.
 
-## Know when to stop
+## Finish
 
-- **A function:** stop at the budget your task gives, or after about ten compiles without a lower distance.
-  Write the row, then take the next function.
-- **A finished row:** when the cause is one compiler decision with no natural source form, start `lead` with
-  `parked:` and the reason. That takes it out of the queue.
-- **A pool:** when the last twenty functions closed fewer than three, stop drawing from that group or size
-  and move to another pool or a new lead. Say so in your next report.
-- **The task:** low yield does not end it. It ends when the owner's budget or request does, or when no pool is
-  left. If the owner asked for continuous work, go on without waiting for an answer.
-
-## Record the result
-
-Update the function's row in `config/functions-open.csv`, also when nothing helped: `tried` holds each change
-with its result as distance or percent, `lead` the best next idea. At most 600 characters per cell; no dates,
-round numbers or container paths. An exact function loses its row by itself.
+After about ten compiles without a lower distance, stop and report what you tried and what the first difference is.
 
 A rule that will help on other functions goes into [idioms.md](https://github.com/opensagadev/decomp-tools/blob/main/notes/idioms.md) or the page
 of its symptom, with the function it was measured on. Those pages are in
 [decomp-tools](https://github.com/opensagadev/decomp-tools): change them there in a pull request.
 
-Then prove and commit as [AGENTS.md](../../../AGENTS.md) says. Report the exact count before and after from
-the proof's verdict line, the functions gained and lost by name, and anything skipped or failed.
-
-## With several workers
-
-Use workers only when the owner asked for them. Give each its own git worktree and its own source directory,
-and point it at this skill. Workers commit source and `config/functions-open.csv` rows only; they do not push,
-run `make proof` or commit `matching.json`. The lead applies each commit with `git cherry-pick -n`, runs one
-`make proof`, and commits. Split the cores between workers (`make -j2` each on four cores).
+Then prove and commit as [AGENTS.md](../../../AGENTS.md) says. Report the functions gained and lost by name, and
+anything skipped or failed.

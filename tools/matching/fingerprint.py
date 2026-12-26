@@ -3,14 +3,6 @@
 
     python3 tools/matching/fingerprint.py ResetPlayer DrawPanel   # C name, linker name or 0xVA
     python3 tools/matching/fingerprint.py --summary               # functions and bytes per group
-    python3 tools/matching/fingerprint.py --next --group A -n 5   # work queue: largest open functions
-
-A function's report is followed by its row of config/functions-open.csv: `tried` (approaches that did not
-help, with their result) and `lead` (the best current idea, or `parked:` and the reason). The file has one
-row per function with status "different"; tools/match.py --update adds and removes rows and never changes
-the text, tools/check.py checks the addresses and the cell cap, and tools/proof.py requires new text when a
-function's row in matching.json changed. `--next` lists the largest differing functions whose lead does not
-start with `parked:`, from matching.json.
 
 The objdiff percent can fall when one of several defects is fixed, because registers shift. These
 facts do not shift, so they say better what is still wrong:
@@ -45,8 +37,6 @@ reads the "structure" fields that tools/match.py records in matching.json.
 import argparse
 import bisect
 import collections
-import csv
-import io
 import json
 from pathlib import Path
 import sys
@@ -60,10 +50,6 @@ else:
     from tools.lib import source_name
 
 ROOT = Path(__file__).resolve().parents[2]
-OPEN = ROOT / "config/functions-open.csv"
-OPEN_COLUMNS = ("address", "name", "tried", "lead")
-CELL_LIMIT = 600
-PARKED = "parked:"
 GROUPS = "ABCD"
 HINTS = 8
 SIZES = {1: "byte", 2: "word", 4: "dword", 6: "fword", 8: "qword", 10: "tword", 16: "xmmword"}
@@ -300,95 +286,12 @@ def summary(rows):
     return result
 
 
-def parse_open(text):
-    """{address: row} of the text of config/functions-open.csv."""
-    return {row["address"]: row for row in csv.DictReader(io.StringIO(text))}
-
-
-def read_open(path=None):
-    path = Path(path or OPEN)
-    return parse_open(path.read_text()) if path.is_file() else {}
-
-
-def different(rows):
-    return [row for row in rows if row.get("status") == "different"]
-
-
-def sync_open(rows, current):
-    """The open-function rows for the report's function rows: one per differing function, sorted by
-    address, with the report's name and the `tried` and `lead` text of `current` ({address: row})."""
-    result = []
-    for row in sorted(different(rows), key=lambda row: int(row["address"], 16)):
-        old = current.get(row["address"], {})
-        result.append({"address": row["address"], "name": row["name"],
-                       "tried": old.get("tried") or "", "lead": old.get("lead") or ""})
-    return result
-
-
-def format_open(rows):
-    out = io.StringIO()
-    writer = csv.DictWriter(out, OPEN_COLUMNS, lineterminator="\n")
-    writer.writeheader()
-    writer.writerows(rows)
-    return out.getvalue()
-
-
-def write_open(rows, path=None):
-    """Rewrite config/functions-open.csv for the report's function rows (tools/match.py --update)."""
-    path = Path(path or OPEN)
-    path.write_text(format_open(sync_open(rows, read_open(path))))
-
-
-def open_errors(rows, current):
-    """Problems of config/functions-open.csv ({address: row}) against the report's function rows."""
-    expected = {row["address"] for row in different(rows)}
-    errors = [f"{a}: differing function has no row" for a in sorted(expected - set(current))]
-    errors += [f"{a}: not a differing function" for a in sorted(set(current) - expected)]
-    for address, row in sorted(current.items()):
-        for column in ("tried", "lead"):
-            if len(row.get(column) or "") > CELL_LIMIT:
-                errors.append(f"{address}: {column} is {len(row[column])} characters (at most {CELL_LIMIT})")
-    return errors
-
-
-def queue(rows, current, group=None, min_size=0):
-    """Differing functions by size, largest first, without the parked ones."""
-    found = [row for row in different(rows) if "structure" in row
-             and (group is None or row["structure"]["group"] == group)
-             and (row["target_size"] or 0) >= min_size
-             and not (current.get(row["address"], {}).get("lead") or "").startswith(PARKED)]
-    return sorted(found, key=lambda row: (-(row["target_size"] or 0), row["address"]))
-
-
-def print_record(row):
-    """The `tried` and `lead` text of a config/functions-open.csv row."""
-    if row is not None:
-        print(f"  tried: {row.get('tried') or '-'}")
-        print(f"  lead:  {row.get('lead') or '-'}")
-
-
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("functions", nargs="*", help="C name, linker name or original VA (0x...)")
     parser.add_argument("--summary", action="store_true", help="functions and bytes per group in matching.json")
-    parser.add_argument("--next", action="store_true",
-                        help="the largest differing functions that are not parked (config/functions-open.csv)")
-    parser.add_argument("--group", choices=list(GROUPS), help="with --next: only this group")
-    parser.add_argument("--min-size", type=int, default=0, help="with --next: at least this many retail bytes")
-    parser.add_argument("-n", type=int, default=10, dest="count", help="with --next: how many (default 10)")
     parser.add_argument("--report", type=Path, default=ROOT / "matching.json")
-    parser.add_argument("--open", type=Path, default=OPEN, help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
-    if args.next:
-        current = read_open(args.open)
-        for row in queue(json.loads(args.report.read_text())["functions"], current, args.group,
-                         args.min_size)[:args.count]:
-            percent = row.get("objdiff_percent")
-            print(f"{row['address']} {row['name']} size {row['target_size']} group {row['structure']['group']} "
-                  f"distance {row['structure']['distance']}"
-                  + (f" objdiff {percent:.2f}%" if percent is not None else ""))
-            print_record(current.get(row["address"]))
-        return 0
     if args.summary:
         rows = json.loads(args.report.read_text())["functions"]
         counts = summary(rows)
@@ -399,10 +302,9 @@ def main(argv=None):
             print(f"{group} {counts[group][0]:6} functions {counts[group][1]:9} bytes")
         print(f"  {sum(c for c, _ in counts.values()):6} functions {sum(b for _, b in counts.values()):9} bytes")
     if not args.functions and not args.summary:
-        parser.error("name a function or pass --summary or --next")
+        parser.error("name a function or pass --summary")
     from tools.lib import load_symbols
     name = namer(load_symbols()) if args.functions else None
-    current = read_open(args.open)
     for function in args.functions:
         try:
             found = project.one_function(function)
@@ -414,7 +316,6 @@ def main(argv=None):
             print(f"{label}: exact")
             continue
         print_report(label, compare(original, base, found.address, name))
-        print_record(current.get(f"0x{found.address:08x}"))
     return 0
 
 

@@ -75,8 +75,7 @@ is that number.
 ## Code rows by evidence class
 
 Every row that bounded or named a previously unmapped `.text` range is recorded with its evidence in
-[`config/code-evidence.csv`](../../config/code-evidence.csv) (`tools/mapping/codemap.py`;
-`codemap.py --worklist` summarises it per compiland). The classes, strongest evidence first:
+[`config/code-evidence.csv`](../../config/code-evidence.csv). The classes, strongest evidence first:
 
 | Class | Evidence |
 | --- | --- |

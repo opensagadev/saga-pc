@@ -467,22 +467,6 @@ class HeaderLayoutTests(unittest.TestCase):
             self.assertNotIn("lib/ogg-vorbis/vorbis/lookup.inc", check_module.source_files())
 
 
-class OpenFunctionsCheckTests(unittest.TestCase):
-    def test_rows_follow_the_differing_functions(self):
-        with tempfile.TemporaryDirectory() as temp, patch.object(check_module, "ROOT", Path(temp)):
-            root = Path(temp)
-            (root / "config").mkdir()
-            (root / "matching.json").write_text(json.dumps({"functions": [
-                {"address": "0x00401000", "name": "F", "status": "different"},
-                {"address": "0x00402000", "name": "G", "status": "exact"}]}))
-            csv = root / "config/functions-open.csv"
-            csv.write_text("address,name,tried,lead\n0x00401000,F,,\n")
-            check_module.check_open_functions()
-            csv.write_text("address,name,tried,lead\n0x00402000,G,,\n")
-            with self.assertRaisesRegex(ValueError, "0x00401000: differing function has no row"):
-                check_module.check_open_functions()
-
-
 class ClangFixture(unittest.TestCase):
     """A tree with two units, saga.h and a pinned SDK fixture under a temporary ROOT."""
 

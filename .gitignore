@@ -1,8 +1,6 @@
 build/
 /lib/
-res/*
-!res/.gitignore
-!res/README.md
+/res/
 __pycache__/
 *.pyc
 *.obj

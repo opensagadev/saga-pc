@@ -1,14 +1,14 @@
 # Documentation
 
-[CONTRIBUTING.md](../CONTRIBUTING.md) is the entry point; AI agents also follow
+[The README](../README.md) is the entry point; AI agents also follow
 [AGENTS.md](../AGENTS.md) and, for matching,
 [the matching skill](../.claude/skills/saga-pc-decomp/SKILL.md). [source-rules.md](source-rules.md) owns the
 rules for how source is written.
 
 ## Getting started
 
-- [setup.md](setup.md): system packages, `make setup`, the retail executable you supply, the pinned toolchain
-  and the repository layout.
+- [setup.md](setup.md): system packages, `make setup`, the retail executable you supply, the pinned toolchain,
+  the repository layout and the fetched Ogg/Vorbis sources.
 - [build-kinds.md](build-kinds.md): the Matching and Debug builds, logging, and resolving crash addresses.
 - [workflow.md](workflow.md): the steps for one function, proving a change with `make proof`, the matching
   comment on pull requests and what the README numbers measure.
@@ -51,7 +51,3 @@ Read these before matching work. They are shared with other games built with the
 - [mapping/status.md](mapping/status.md): what the README numbers count, and how the uncovered bytes are
   classified.
 - [mapping/symbols.md](mapping/symbols.md): the format and naming rules of `config/symbols.csv`.
-- [mapping/reference-symbols.md](mapping/reference-symbols.md): the private sibling references in
-  `build/reference/` and the tools that read them.
-
-[DEPENDENCIES.md](../DEPENDENCIES.md) describes the fetched Ogg/Vorbis sources.
