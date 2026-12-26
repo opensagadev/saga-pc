@@ -1,5 +1,5 @@
 # Module headers under src/, one per line (docs/codebase/headers.md). tools/check.py accepts no other
-# project header; tools/scan/standalone.py compiles each of them on its own.
+# project header; standalone in decomp-tools compiles each of them on its own.
 MechInputTouch/MechInputTouch_types.h
 batman.h
 debug/log_copier.h

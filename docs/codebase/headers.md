@@ -6,10 +6,10 @@ other units' functions and data themselves ([declarations.md](declarations.md)).
 ## Current state
 
 - Every unit includes the module headers it uses, and nothing else. There is no compatibility header.
-- Every module header compiles on its own, as C and as C++ (`tools/scan/standalone.py`), and starts with
+- Every module header compiles on its own, as C and as C++ (`tools/decomp.py standalone`), and starts with
   `#pragma once`.
 - `config/headers.txt` lists the module headers, one path per line relative to `src/`. `tools/check.py`
-  accepts no other project header, and `tools/scan/standalone.py` compiles each of them alone. Add a new
+  accepts no other project header, and `tools/decomp.py standalone` compiles each of them alone. Add a new
   header to it.
 - `nu2api/nucore/common.h`, the Android tree's prelude header, holds the platform headers, `externals.h`,
   the scaffolding macros, the fixed-width types and the engine's basic types (`f32`, `VARIPTR`,

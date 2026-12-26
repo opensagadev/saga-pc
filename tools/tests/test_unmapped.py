@@ -7,17 +7,18 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from tools import unmapped
+from tools.decomp import literals
 
 
 class LiteralNameTests(unittest.TestCase):
     def test_narrow_name_carries_length_and_crc(self):
         data = b"bad allocation\0"
-        self.assertEqual(unmapped.literal_name(data, False), "??_C@_0P@GHFPNOJB@bad?5allocation?$AA@")
+        self.assertEqual(literals.literal_name(data, False), "??_C@_0P@GHFPNOJB@bad?5allocation?$AA@")
         self.assertEqual(unmapped.parse_literal_name("??_C@_0P@GHFPNOJB@bad?5allocation?$AA@"),
-                         (False, 15, unmapped.literal_crc(data)))
+                         (False, 15, literals.literal_crc(data)))
 
     def test_short_lengths_use_one_digit(self):
-        name = unmapped.literal_name(b"\n\0", False)
+        name = literals.literal_name(b"\n\0", False)
         self.assertTrue(name.startswith("??_C@_01"), name)
         self.assertEqual(unmapped.derived_size(name), 2)
 
@@ -29,29 +30,29 @@ class LiteralNameTests(unittest.TestCase):
 
     def test_narrow_prefix_truncates_at_32_bytes(self):
         data = b" [over 512 unique chars - too many]\0"
-        name = unmapped.literal_name(data, False)
+        name = literals.literal_name(data, False)
         self.assertTrue(name.endswith("?5too?5ma@"), name)
         self.assertEqual(unmapped.derived_size(name), len(data))
 
     def test_wide_prefix_shows_twenty_characters_high_byte_first(self):
         data = "bloom/dof\0".encode("utf-16-le")
-        self.assertEqual(unmapped.literal_name(data, True),
+        self.assertEqual(literals.literal_name(data, True),
                          "??_C@_1BE@DINFAMHB@?$AAb?$AAl?$AAo?$AAo?$AAm?$AA?1?$AAd?$AAo?$AAf?$AA?$AA@")
         long = ("DMUS_S_STRING_TRUNCATED" + "\0").encode("utf-16-le")
-        self.assertEqual(unmapped.literal_name(long, True),
+        self.assertEqual(literals.literal_name(long, True),
                          "??_C@_1DA@IOHEMNIN@?$AAD?$AAM?$AAU?$AAS?$AA_?$AAS?$AA_?$AAS?$AAT?$AAR"
                          "?$AAI?$AAN?$AAG?$AA_?$AAT?$AAR?$AAU?$AAN?$AAC?$AAA@")
 
     def test_mismatch_reports_crc_and_terminator(self):
-        name = unmapped.literal_name(b"abc\0", False)
+        name = literals.literal_name(b"abc\0", False)
         self.assertIsNone(unmapped.derived_mismatch(name, b"abc\0"))
         self.assertIn("CRC", unmapped.derived_mismatch(name, b"abd\0"))
 
 
 class ConstantNameTests(unittest.TestCase):
     def test_real_names_are_big_endian_hex(self):
-        self.assertEqual(unmapped.real_name(struct.pack("<f", 1.0)), "__real@3f800000")
-        self.assertEqual(unmapped.real_name(struct.pack("<d", 1.0)), "__real@3ff0000000000000")
+        self.assertEqual(literals.real_name(struct.pack("<f", 1.0)), "__real@3f800000")
+        self.assertEqual(literals.real_name(struct.pack("<d", 1.0)), "__real@3ff0000000000000")
         self.assertEqual(unmapped.derived_size("__real@3ff0000000000000"), 8)
         self.assertEqual(unmapped.derived_size("__xmm@" + "0" * 32), 16)
         self.assertIsNone(unmapped.derived_size("_NuRand"))
@@ -59,7 +60,7 @@ class ConstantNameTests(unittest.TestCase):
     def test_float_widened_to_double_is_not_the_double_constant(self):
         data = struct.pack("<d", float(struct.unpack("<f", struct.pack("<f", 0.1))[0]))
         self.assertIsNotNone(unmapped.derived_mismatch("__real@3fb999999999999a", data))
-        self.assertIsNone(unmapped.derived_mismatch(unmapped.real_name(data), data))
+        self.assertIsNone(unmapped.derived_mismatch(literals.real_name(data), data))
 
 
 class FakeContext(unmapped.Context):

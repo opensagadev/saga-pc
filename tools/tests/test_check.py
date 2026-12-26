@@ -13,6 +13,7 @@ import unittest
 from unittest.mock import patch
 
 from tools import check as check_module, match as match_module
+from tools.decomp import lintcache
 from tools.binary import COFF, PE
 from tools.check import check_objects, map_errors
 from tools.lib import tree_digest
@@ -742,14 +743,14 @@ class ClangChecksTests(ClangFixture):
 
 
 class LintCacheTests(ClangFixture):
-    """Cached clang-tidy and clang-format results (tools/lintcache.py) through check.py."""
+    """Cached clang-tidy and clang-format results (lintcache in decomp-tools) through check.py."""
 
     def setUp(self):
         super().setUp()
         (self.root / "src/a.c").write_text('#include "saga.h"\n')
         (self.root / "src/b.cpp").write_text('#include "saga.h"\n')
         (self.root / "src/saga.h").write_text("// clean\n")
-        fingerprint = patch.object(check_module.lintcache, "tool_fingerprint", return_value="tool-1")
+        fingerprint = patch.object(lintcache, "tool_fingerprint", return_value="tool-1")
         self.fingerprint = fingerprint.start()
         self.addCleanup(fingerprint.stop)
         self.calls = []
@@ -813,12 +814,12 @@ class LintCacheTests(ClangFixture):
             self.tidy(debug=False)
         self.assertFalse(list((self.root / check_module.TIDY_CACHE).glob("*.json")))
         # A stored entry that is not a pass, or has no recorded inputs, is ignored.
-        store = check_module.lintcache.TidyCache(self.root / "cache", self.root, "common")
+        store = lintcache.TidyCache(self.root / "cache", self.root, "common")
         key = store.key(["x"])
         (self.root / "cache").mkdir()
         (self.root / "cache" / (key + ".json")).write_text(json.dumps({"entries": [
             {"pass": False, "deps": {"src/saga.h": "0"}}, {"pass": "yes", "deps": {}}, {"pass": True, "deps": {}}]}))
-        self.assertIsNone(store.lookup(key, check_module.lintcache.Digests()))
+        self.assertIsNone(store.lookup(key, lintcache.Digests()))
 
     def test_tidy_key_covers_policy_flags_tool_and_new_headers(self):
         self.tidy(debug=False)
@@ -886,7 +887,7 @@ class LintCacheTests(ClangFixture):
         self.assertEqual(manifests(), {"src/a.c", "src/b.cpp", "src/a.c -DSAGA_DEBUG", "src/b.cpp -DSAGA_DEBUG"})
         (self.root / ".clang-tidy").write_text("Checks: -*,google-runtime-int\n")  # every key changes
         self.settle()
-        owned = {name for name in manifests() if check_module.lintcache.shard_of(name, 2) == 0}
+        owned = {name for name in manifests() if lintcache.shard_of(name, 2) == 0}
         self.tidy(shard=(1, 2))
         self.assertEqual(len(self.calls), len(owned))
         self.assertEqual(len(list((self.root / check_module.TIDY_CACHE).glob("*.json"))), 4,

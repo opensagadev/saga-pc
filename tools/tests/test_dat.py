@@ -10,7 +10,7 @@ import unittest
 
 from tools import cc
 from tools.lib import ROOT
-from tools.scan.standalone import all_headers_source
+from tools.decomp import standalone
 
 
 VALID_CASES = (
@@ -120,7 +120,7 @@ def write_file_constants(directory):
     if len(image_name) != 1:
         raise ValueError("DAT fixture needs the production IOP image-name pointer")
     source = directory / "file_constants.c"
-    source.write_text(all_headers_source() + writer_state[0].strip() + "\n" + image_name[0].strip() + "\n")
+    source.write_text(standalone.all_headers_source() + writer_state[0].strip() + "\n" + image_name[0].strip() + "\n")
     return source
 
 
@@ -139,7 +139,7 @@ def write_implode_state(directory):
             raise ValueError(f"DAT fixture needs exactly one production definition of {name}")
         definitions.append(matches[0].strip())
     source = directory / "implode_state.c"
-    source.write_text(all_headers_source() + "\n".join(definitions) + "\n")
+    source.write_text(standalone.all_headers_source() + "\n".join(definitions) + "\n")
     return source
 
 
@@ -187,7 +187,7 @@ class DatParserTests(unittest.TestCase):
                         "nufile_mc.c")]
             fixture = directory / "test_dat_fixture.c"
             defined = production_globals(sources)
-            fixture.write_text(all_headers_source() +
+            fixture.write_text(standalone.all_headers_source() +
                                without_definitions((ROOT / "tools/tests/test_dat_fixture.c").read_text(), defined))
             sources.append(fixture)
             for generated in (write_file_constants(directory), write_implode_state(directory)):

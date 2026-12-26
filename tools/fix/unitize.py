@@ -85,7 +85,7 @@ COMMENT_OR_STRING = re.compile(r'/\*.*?\*/|//[^\n]*|"(?:\\.|[^"\\\n])*"|\'(?:\\.
 
 def headers_text():
     """The text of every module header (what a unit can see declared)."""
-    from tools.scan import standalone
+    from tools.decomp import standalone
     return "\n".join((ROOT / "src" / header).read_text(encoding="latin-1") for header in standalone.module_headers())
 
 def strip_comments(text):

@@ -55,11 +55,11 @@ from pathlib import Path
 import re
 import struct
 import sys
-import zlib
 
 if __package__:
     from .binary import COFF, PE, BinaryError
     from .linkorder import MAP_SYMBOL
+    from .decomp import literals
     from .match import PADDING_ALIGNMENT, is_padding, pads_to
     from .lib import (ROOT, archive_members, archive_path, bindings_for, derived_size, parse_literal_name, library_entries, library_member_path, load_symbols,
                       prepare_member, project, retail)
@@ -67,62 +67,13 @@ else:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     from tools.binary import COFF, PE, BinaryError
     from tools.linkorder import MAP_SYMBOL
+    from tools.decomp import literals
     from tools.match import PADDING_ALIGNMENT, is_padding, pads_to
     from tools.lib import (ROOT, archive_members, archive_path, bindings_for, derived_size, parse_literal_name, library_entries, library_member_path, load_symbols,
                            prepare_member, project, retail)
 
 
 # ---------------------------------------------------------------- MSVC names
-
-_LITERAL_SPECIAL = {ord(","): "?0", ord("/"): "?1", ord("\\"): "?2", ord(":"): "?3", ord("."): "?4",
-                    ord(" "): "?5", 0x0a: "?6", 0x09: "?7", ord("'"): "?8", ord("-"): "?9"}
-NARROW_PREFIX, WIDE_PREFIX_CHARS = 32, 20
-
-
-def _letters(value):
-    """MSVC hex number in A..P digits, no leading zeros (zero is empty)."""
-    text = ""
-    while value:
-        text = chr(65 + (value & 15)) + text
-        value >>= 4
-    return text
-
-
-def _encode_number(value):
-    return str(value - 1) if 1 <= value <= 10 else _letters(value) + "@"
-
-
-def _encode_byte(byte):
-    char = chr(byte)
-    if char.isascii() and (char.isalnum() or char in "_$"):
-        return char
-    if byte in _LITERAL_SPECIAL:
-        return _LITERAL_SPECIAL[byte]
-    if 0xe1 <= byte <= 0xfa:
-        return "?" + chr(byte - 0xe1 + ord("a"))
-    if 0xc1 <= byte <= 0xda:
-        return "?" + chr(byte - 0xc1 + ord("A"))
-    return "?$" + chr(65 + (byte >> 4)) + chr(65 + (byte & 15))
-
-
-def literal_crc(data):
-    return zlib.crc32(data) ^ 0xffffffff
-
-
-def literal_name(data, wide):
-    """The COMDAT name MSVC gives the string literal whose bytes (terminator included) are `data`."""
-    if wide:
-        units = data[:2 * WIDE_PREFIX_CHARS]
-        shown = b"".join(bytes((units[i + 1], units[i])) for i in range(0, len(units) - 1, 2))
-    else:
-        shown = data[:NARROW_PREFIX]
-    body = "".join(_encode_byte(b) for b in shown)
-    return f"??_C@_{int(wide)}{_encode_number(len(data))}{_letters(literal_crc(data))}@{body}@"
-
-
-def real_name(data):
-    return "__real@" + data[::-1].hex()
-
 
 def derived_mismatch(symbol, data):
     """Why `data` (the retail bytes at the row, `derived_size` long) is not `symbol`, or None."""
@@ -131,7 +82,7 @@ def derived_mismatch(symbol, data):
         wide, length, crc = literal
         if len(data) != length:
             return "outside the image"
-        if literal_crc(data) != crc:
+        if literals.literal_crc(data) != crc:
             return "CRC differs from the retail bytes"
         terminator = data[-2:] if wide else data[-1:]
         if terminator != bytes(len(terminator)) or (wide and length % 2):
@@ -971,9 +922,9 @@ def derive(ctx, kind, library=None):
                     continue
                 data = ctx.read(a, b - a)
                 if kind == "literals":
-                    symbol = literal_name(data, len(data) >= 2 and data[1] == 0 and _wide_string(data, 0) == len(data))
+                    symbol = literals.literal_name(data, len(data) >= 2 and data[1] == 0 and _wide_string(data, 0) == len(data))
                 else:
-                    symbol = real_name(data)
+                    symbol = literals.real_name(data)
                 proven = any(ctx.is_mapped(source) for source, _ in ctx.references().get(a, ()))
                 if not proven or symbol in by_name or symbol in seen or derived_mismatch(symbol, data):
                     continue
@@ -1388,7 +1339,7 @@ def verify(ctx):
             problem = derived_mismatch(r["symbol"], data)
             # A wrong constant name may alias the correctly named one: it binds a
             # source constant that does not match yet (matching reports it).
-            if problem and not (r["symbol"].startswith("__real@") and real_name(data) in names_at[r["address"]]):
+            if problem and not (r["symbol"].startswith("__real@") and literals.real_name(data) in names_at[r["address"]]):
                 errors.append(f"{r['symbol']} at {r['address']:#x}: {problem}")
         if r["symbol"].startswith(("saga_import_", "saga_debug_", "__IMPORT_DESCRIPTOR_")) \
                 or r["symbol"] in ("__NULL_IMPORT_DESCRIPTOR", "___safe_se_handler_table", "__load_config_used"):

@@ -131,8 +131,8 @@ def android_unit(root):
 
 
 def pc_unit(text=None):
-    """A C++ parse of `text` (default: every module header, tools/scan/standalone.py) read as src/saga.h."""
-    from tools.scan import standalone
+    """A C++ parse of `text` (default: every module header, standalone in decomp-tools) read as src/saga.h."""
+    from tools.decomp import standalone
     _, overlay, flags = analysis_configuration()
     args = [*flags, "-ivfsoverlay", str(overlay), "-x", "c++", "-std=c++98"]
     text = standalone.all_headers_source() if text is None else text

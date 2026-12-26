@@ -11,7 +11,7 @@ import unittest
 
 from tools import cc
 from tools.lib import ROOT
-from tools.scan.standalone import all_headers_source
+from tools.decomp import standalone
 
 
 def write_provider(directory):
@@ -26,7 +26,7 @@ def write_provider(directory):
     helpers_end = production.index("\n}\n", production.index("static void Nu3dIncludesAddLightState(")) + len("\n}\n")
     body = production[helpers_start:helpers_end] + "\n" + body
     source = directory / "primitive_fixture.c"
-    source.write_text(all_headers_source() + body +
+    source.write_text(standalone.all_headers_source() + body +
                       (ROOT / "tools/tests/test_primitive_fixture.c").read_text())
     return source
 

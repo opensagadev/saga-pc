@@ -7,7 +7,7 @@ thing (a descriptive name now). A name invented for PC-only code may carry a `Pc
 ([source rules](../source-rules.md)).
 
 oddscan's `pc-suffix` class counts the markers in code identifiers (strings and comments are not counted):
-`python3 tools/scan/oddscan.py --list --class pc-suffix`. The names kept by the cleanup are below.
+`python3 tools/decomp.py oddscan --list --class pc-suffix`. The names kept by the cleanup are below.
 
 ## Kept
 

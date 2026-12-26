@@ -14,12 +14,10 @@ import tempfile
 import time
 
 if __package__:
-    from . import lintcache
     from .binary import _COFFAnalysis, _PreparedBindings, relocate_data, relocate_function
     from .lib import ROOT, bindings_for, changed_trees, compiled_objects, dependency_files, load_code_groups, prepare_code_group_objects, load_json, load_symbols, map_errors, number, project, retail, clang_jobs
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-    from tools import lintcache
     from tools.binary import _COFFAnalysis, _PreparedBindings, relocate_data, relocate_function
     from tools.lib import ROOT, bindings_for, changed_trees, compiled_objects, dependency_files, load_code_groups, prepare_code_group_objects, load_json, load_symbols, map_errors, number, project, retail, clang_jobs
 
@@ -336,6 +334,7 @@ def check_format(fix=False, jobs=8, cache=True):
         subprocess.run([tool, *own_style, "-i", *own], cwd=ROOT, check=True, timeout=300)
         print(f"Formatting applied to {len(own)} source/header files.")
         return
+    from tools.decomp import lintcache  # noqa: PLC0415
     digests = lintcache.Digests()
     fingerprint = lintcache.tool_fingerprint(tool) if cache else None
     store = None
@@ -510,7 +509,7 @@ TIDY_CACHE = "build/lint/tidy-cache"
 
 
 def tidy_cache_directory():
-    """build/lint/tidy-cache, or the tidy part of the cache all worktrees share (SAGA_CACHE_DIR, tools/unitcache.py):
+    """build/lint/tidy-cache, or the tidy part of the cache all worktrees share (SAGA_CACHE_DIR, unitcache in decomp-tools):
     keys hold no worktree path, so one worktree's passes serve the others."""
     shared = os.environ.get("SAGA_CACHE_DIR")
     return Path(shared) / "tidy" if shared else ROOT / TIDY_CACHE
@@ -519,7 +518,7 @@ def tidy_cache_directory():
 def includable_names():
     """{lower-case base name: the project files of that name a unit could include}: a new file of a name a
     unit read may be found by its #include instead, so each pass records the names of the files it read
-    (tools/lintcache.py)."""
+    (lintcache in decomp-tools)."""
     names = {}
     for top in ("src", "lib/ogg-vorbis"):
         for path in sorted((ROOT / top).rglob("*")):
@@ -537,7 +536,7 @@ def tidy_cache_common(tool, overlay, include_dirs, env):
     """Key parts shared by every unit: tool binaries, policy, SDK pin and overlay, and the environment
     Clang reads, with the worktree's own path left out. (A new header that an #include could find
     instead is caught per pass: includable_names.)"""
-    from tools import unitcache  # noqa: PLC0415
+    from tools.decomp import lintcache, unitcache  # noqa: PLC0415
     fingerprint = lintcache.tool_fingerprint(tool)
     if fingerprint is None:
         return None
@@ -552,11 +551,12 @@ def check_tidy(jobs=8, debug=True, shard=None, cache=True):
 
     `shard` = (index, count), 1-based: analyse only that stable part of the jobs (CI splits the work
     over several runners). With `cache`, a unit whose previous pass read exactly the same files
-    (build/lint/tidy-cache, see tools/lintcache.py) is not analysed again; failures are never stored."""
+    (build/lint/tidy-cache, see lintcache in decomp-tools) is not analysed again; failures are never stored."""
     if jobs < 1:
         raise ValueError("clang-tidy jobs must be at least 1")
     if shard is not None and not 1 <= shard[0] <= shard[1]:
         raise ValueError("clang-tidy shard must be INDEX/COUNT with 1 <= INDEX <= COUNT")
+    from tools.decomp import lintcache, unitcache  # noqa: PLC0415
     tool = clang_tool("clang-tidy")
     if not (ROOT / ".clang-tidy").is_file():
         raise ValueError("Missing .clang-tidy policy")
@@ -582,7 +582,6 @@ def check_tidy(jobs=8, debug=True, shard=None, cache=True):
             command.append("--checks=" + ",".join("-" + check for check in VENDORED_TIDY_EXCLUDED))
         return command + [source, "--", *flags, *analysis_language(source), *extra]
 
-    from tools import unitcache  # noqa: PLC0415
     keys = [store.key(json.loads(unitcache.portable(command_for(job), ROOT))) if store else None for job in files]
     cached = [store.lookup(key, digests) if store else None for key in keys]
     (ROOT / "build/lint").mkdir(parents=True, exist_ok=True)

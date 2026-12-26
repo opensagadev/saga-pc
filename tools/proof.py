@@ -104,13 +104,13 @@ def matching_digest():
     return hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None
 CHECKS = [
     ("format", ["tools/check.py", "--format"]),
-    ("oddscan", ["tools/scan/oddscan.py", "--check"]),
-    ("declscan", ["tools/scan/declscan.py", "--check"]),
-    ("castscan", ["tools/scan/castscan.py", "--check"]),
-    ("literalscan", ["tools/scan/literalscan.py", "--check"]),
-    ("floatlit", ["tools/scan/floatlit.py", "--check"]),
-    ("layoutcheck", ["tools/scan/layoutcheck.py"]),
-    ("standalone", ["tools/scan/standalone.py", "--check"]),
+    ("oddscan", ["tools/decomp.py", "oddscan", "--check"]),
+    ("declscan", ["tools/decomp.py", "declscan", "--check"]),
+    ("castscan", ["tools/decomp.py", "castscan", "--check"]),
+    ("literalscan", ["tools/decomp.py", "literalscan", "--check"]),
+    ("floatlit", ["tools/decomp.py", "floatlit", "--check"]),
+    ("layoutcheck", ["tools/decomp.py", "layoutcheck"]),
+    ("standalone", ["tools/decomp.py", "standalone", "--check"]),
 ]
 # The scans read sources through libclang; SAGA_CLANG_PYTHON names an interpreter whose libclang is the
 # pinned version when the default one has another.
