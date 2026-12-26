@@ -464,14 +464,19 @@ class COFF:
         return self._region(symbol, section, start, size, data, "function", size_source)
 
     def extract_data(self, name):
-        """Extract a full initializer through the next data symbol or section end."""
+        """Extract a full initializer through the next data symbol or section end.
+
+        A static of an archive member (localize_statics) may also be data in a code section without a function:
+        dinput8.lib keeps its object tables in .text.
+        """
         symbol, section = self._definition(name)
         if section is None:
             size = symbol["value"]
             return {"bytes": bytes(size), "size": size, "size_source": "COFF common Value",
                     "offset": 0, "section": None, "symbol": symbol, "relocations": []}
         flags = section["characteristics"]
-        if flags & 0x20 or not flags & 0xc0 or symbol["type"] & 0x20:
+        table = "local_name" in symbol and not self._function_starts(symbol["section"])
+        if not flags & 0xe0 or symbol["type"] & 0x20 or flags & 0x20 and not table:
             raise BinaryError(f"Symbol {name!r} is not a named COFF data object")
         if flags & 0xc0 == 0xc0:
             raise BinaryError("Mixed initialized/uninitialized COFF data is unsupported")

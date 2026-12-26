@@ -34,10 +34,20 @@
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" void TeleportNuError(void) {
 }
+
+extern "C" {
+    static f32 TeleportFabs(f32 f) {
+        f32 rv;
+
+        *(i32 *)&rv = *(i32 *)&f & 0x7fffffff;
+        return rv;
+    }
+}
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 typedef struct TELEPORT_KEYWORDS { // size 0x64
     char *name_prefix;             // 0x00
@@ -227,14 +237,6 @@ extern "C" {
 static i32 FindTeleport_Direction = 0;
 
 /* The SDK's inline NuFabs (nufloat.h): a masked copy of the float bits. */
-extern "C" {
-    static f32 TeleportFabs(f32 f) {
-        f32 rv;
-
-        *(i32 *)&rv = *(i32 *)&f & 0x7fffffff;
-        return rv;
-    }
-}
 
 extern "C" TELEPORT_CONFIG *Teleport_Find(GAMEOBJECT *object, f32 range_squared) {
     TELEPORT_CONFIG *teleport = WORLD->teleports;

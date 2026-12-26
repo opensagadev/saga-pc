@@ -9,6 +9,7 @@
 #include <float.h>
 #include "nu2api/nucore/nuvuvec.h"
 
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 void *AIPathCnxHelperSysCreate(VARIPTR *buffer, VARIPTR *end, i32 count) {

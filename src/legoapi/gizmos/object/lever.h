@@ -96,6 +96,7 @@ extern "C" {
     extern char *LeverOutputDownNamePtr;
     extern char *LeverTypeNamePtr;
     extern char *LeverOutputDownNamePtr;
+    extern i16 TechnoDefaultObject;
 #ifdef __cplusplus
 }
 #endif

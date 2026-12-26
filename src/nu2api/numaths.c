@@ -56,7 +56,6 @@
 #include "nu2api/nucore/NuDynamicLight.h"
 #include "nu2api/nucore/NuMainFilter.h"
 #include "nu2api/nucore/NuMainFilterGen.h"
-#include "nu2api/nucore/NuMotionAccumFilter.h"
 #include "nu2api/nucore/NuMotionAccumFilterGen.h"
 #include "nu2api/nucore/NuMotionFilter.h"
 #include "nu2api/nucore/NuMotionFilterGen.h"
@@ -309,6 +308,7 @@ void NuVecInvMtxTransformVU0(NUVEC *out, NUVEC *v, NUMTX *m) {
 }
 
 static NUVEC tempvec = {0};
+i32 dat_029899ac = 0;
 
 NUVEC *makenuvec(f32 x, f32 y, f32 z) {
     tempvec.x = x;

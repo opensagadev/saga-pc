@@ -36,11 +36,8 @@ extern "C" {
     BGPROCINFO *bgPostRequest(bgprocdofn *do_fn, bgprocdofn *ack_fn, void *data, i32 data_size);
     void PcDebugPrintLock(void);
     void PcDebugPrintUnlock(void);
-    extern const char GetSfxSwPPadName[7];
     extern volatile i32 bgproc_frozen;
     extern volatile i32 bgproc_freeze;
-    extern const char bgproc_resume_event_name[9];
-    extern const char bgproc_work_event_name[11];
     void bgProcInit(void);
     i32 bgProcIsBgThread(void);
     BGPROCINFO *bgGetProcActive(void);

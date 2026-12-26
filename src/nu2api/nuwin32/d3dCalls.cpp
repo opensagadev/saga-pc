@@ -27,9 +27,8 @@
 #include <stdlib.h>
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" {
+    PC_DEVICE_STATE_CACHE PCDeviceStateCache;
     CPU_VENDOR_WORDS CpuVendorAmd = {0x68747541u, 0x69746e65u, 0x444d4163u, {0}};
     CPU_VENDOR_WORDS CpuVendorCyrix = {0x69727943u, 0x736e4978u, 0x64616574u, {0}};
     CPU_VENDOR_WORDS CpuVendorNoCpuid = {0x6f4e5f5fu, 0x5550435fu, 0x5f5f4449u, {0}};
@@ -94,10 +93,6 @@ extern "C" void PCDeviceSetFVFPc(u32 fvf) {
     PCDeviceStateCache.vertex_declaration = NULL;
     PC_D3D9_DEVICE *device = PCDeviceBackend.device;
     PCDeviceLastResult = device->SetFVF(fvf);
-}
-
-extern "C" {
-    u8 PCDeviceStateCacheEnabled = 1;
 }
 
 extern "C" void PCDeviceSetIndices(PC_BUFFER_RESOURCE *buffer) {
@@ -561,6 +556,7 @@ extern "C" {
     u32 CpuHasPat = 0;
     u32 CpuHasMmx = 0;
     u32 CpuInitialized = 0;
+    i32 dat_0297c194 = 0;
 }
 
 /* Detects the CPU with a hand-written inline assembly block; the shifts by
@@ -1000,6 +996,7 @@ extern "C" u32 CpuGetUnsetFeature2(void) {
 
 extern "C" {
     u32 CpuUnsetFeature3 = 0;
+    u8 dat_0297c170[0x20] = {0};
 }
 
 extern "C" u32 CpuGetUnsetFeature3(void) {
@@ -1033,6 +1030,9 @@ extern "C" u32 CpuGetHasSse2(void) {
     }
     return CpuHasSse2;
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" {
     PC_GRAPHICS_QUERIED_GPU PCGraphicsQueriedGpu = {0xffffffffu, 0xffffffffu};

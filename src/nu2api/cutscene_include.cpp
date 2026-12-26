@@ -20,7 +20,6 @@
 #include "nu2api/nu3d/nugscn.h"
 #include "nu2api/nu3d/nuhspecial.h"
 #include "nu2api/nuanimation_gen.h"
-#include "nu2api/nucore/NuMotionAccumFilter.h"
 #include "nu2api/nucore/nucore_includes.h"
 #include "nu2api/nucore/nustring.h"
 #include "nu2api/nucore/nuthread.h"
@@ -47,8 +46,6 @@
 #include "nu2api/numath/nuvec4.h"
 #include "nu2api/nucore/NuDynamicLight.h"
 #include "nu2api/nucore/nuvuvec.h"
-
-SAGA_DEFINE_VUVEC_CONSTANTS()
 
 typedef struct CUT_LOOKAT_LOCATOR_INFO { // size 0x60
     u8 unknown_00[0x5b];                 // 0x00
@@ -230,6 +227,12 @@ extern "C" {
         }
         return a / b;
     }
+}
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
+
+extern "C" {
 
     static void CutMatrixAssignPrivate(NUMTX *destination, const NUMTX *source) {
         destination->m00 = source->m00;
@@ -819,9 +822,9 @@ extern "C" {
             rotation.x = values[3];
             rotation.y = values[4];
             rotation.z = values[5];
-            angle.x = (i32)(rotation.x * AIPathAngularScale);
-            angle.y = (i32)(rotation.y * AIPathAngularScale);
-            angle.z = (i32)(rotation.z * AIPathAngularScale);
+            angle.x = (i32)(rotation.x * 10430.3779296875);
+            angle.y = (i32)(rotation.y * 10430.3779296875);
+            angle.z = (i32)(rotation.z * 10430.3779296875);
             NuMtxSetRotateXYZ(matrix, &angle);
         } else {
             NuMtxSetIdentity(matrix);
@@ -856,9 +859,9 @@ extern "C" {
                 rotation.x = types[3] == 0 ? curves[3].constant : NuAnimCurve2CalcValEx(&curves[3], time, (types)[3]);
                 rotation.y = types[4] == 0 ? curves[4].constant : NuAnimCurve2CalcValEx(&curves[4], time, (types)[4]);
                 rotation.z = types[5] == 0 ? curves[5].constant : NuAnimCurve2CalcValEx(&curves[5], time, (types)[5]);
-                angle.x = (i32)(rotation.x * AIPathAngularScale);
-                angle.y = (i32)(rotation.y * AIPathAngularScale);
-                angle.z = (i32)(rotation.z * AIPathAngularScale);
+                angle.x = (i32)(rotation.x * 10430.3779296875);
+                angle.y = (i32)(rotation.y * 10430.3779296875);
+                angle.z = (i32)(rotation.z * 10430.3779296875);
                 NuMtxSetRotateXYZ(matrix, &angle);
             } else {
                 NuMtxSetIdentity(matrix);
@@ -883,6 +886,7 @@ extern "C" {
     static char CutLocatorSfxFilter[] = {3, -1};
     static char CutLocatorFilter[] = {6, 7, -1};
     static char CutLocatorScaleFilter[] = {6, 7, 8, -1};
+    f32 dat_008008c0[8] = {0.0f, 0.5f, 0.0f, 0.5f, 0.0f, 0.0f, 0.5f, 0.5f};
 
     i32 NuGCutLocatorIsVisble_3(CUT_LOAD_LOCATOR *locator, f32 frame, f32 *scale, f32 *rate) {
         char *filter;
@@ -1108,6 +1112,7 @@ extern "C" {
         }
     }
 
+    i32 dat_00921368 = 0;
     i32 CutSceneLookupAllDebrisPages = 0;
     i32 (*NuCutSceneRequestSFX)(char *) = 0;
 
@@ -1515,9 +1520,9 @@ extern "C" {
             rotation.x = values[3];
             rotation.y = values[4];
             rotation.z = values[5];
-            angle.x = (i32)(rotation.x * AIPathAngularScale);
-            angle.y = (i32)(rotation.y * AIPathAngularScale);
-            angle.z = (i32)(rotation.z * AIPathAngularScale);
+            angle.x = (i32)(rotation.x * 10430.3779296875);
+            angle.y = (i32)(rotation.y * 10430.3779296875);
+            angle.z = (i32)(rotation.z * 10430.3779296875);
             NuMtxSetRotateXYZ(matrix, &angle);
         } else {
             NuMtxSetIdentity(matrix);
@@ -1562,9 +1567,9 @@ extern "C" {
                 f32 ry = types[4] == 0 ? curves[4].constant : NuAnimCurve2CalcValEx(&curves[4], &time, (types)[4]);
                 f32 rz = types[5] == 0 ? curves[5].constant : NuAnimCurve2CalcValEx(&curves[5], &time, (types)[5]);
                 NUANGVEC angle;
-                angle.x = (i32)(rx * AIPathAngularScale);
-                angle.y = (i32)(ry * AIPathAngularScale);
-                angle.z = (i32)(rz * AIPathAngularScale);
+                angle.x = (i32)(rx * 10430.3779296875);
+                angle.y = (i32)(ry * 10430.3779296875);
+                angle.z = (i32)(rz * 10430.3779296875);
                 NuMtxSetRotateXYZ(matrix, &angle);
             } else {
                 NuMtxSetIdentity(matrix);
@@ -1876,7 +1881,7 @@ extern "C" {
     i32 PCCutAni3CurveInteger(ANI3_HEADER *animation, f32 *values, i32 index) {
         i32 raw;
         if (animation->curve_types[index] != 10) {
-            return (i32)(values[index] < 0.0f ? values[index] - NuQFntHalfScale : values[index] + NuQFntHalfScale);
+            return (i32)(values[index] < 0.0f ? values[index] - 0.5 : values[index] + 0.5);
         }
         memcpy(&raw, &values[index], sizeof(raw));
         return raw;
@@ -1926,9 +1931,9 @@ extern "C" {
             }
         }
         if (flags & 1) {
-            angle.x = (i32)(values[3] * AIPathAngularScale);
-            angle.y = (i32)(values[4] * AIPathAngularScale);
-            angle.z = (i32)(values[5] * AIPathAngularScale);
+            angle.x = (i32)(values[3] * 10430.3779296875);
+            angle.y = (i32)(values[4] * 10430.3779296875);
+            angle.z = (i32)(values[5] * 10430.3779296875);
             NuMtxSetRotateXYZ(matrix, &angle);
         } else {
             NuMtxSetIdentity(matrix);
@@ -2023,9 +2028,9 @@ extern "C" {
                 rotation.x = types[3] == 0 ? curves[3].constant : NuAnimCurve2CalcValEx(&curves[3], &time, (types)[3]);
                 rotation.y = types[4] == 0 ? curves[4].constant : NuAnimCurve2CalcValEx(&curves[4], &time, (types)[4]);
                 rotation.z = types[5] == 0 ? curves[5].constant : NuAnimCurve2CalcValEx(&curves[5], &time, (types)[5]);
-                angle.x = (i32)(rotation.x * AIPathAngularScale);
-                angle.y = (i32)(rotation.y * AIPathAngularScale);
-                angle.z = (i32)(rotation.z * AIPathAngularScale);
+                angle.x = (i32)(rotation.x * 10430.3779296875);
+                angle.y = (i32)(rotation.y * 10430.3779296875);
+                angle.z = (i32)(rotation.z * 10430.3779296875);
                 NuMtxSetRotateXYZ(matrix, &angle);
             } else {
                 NuMtxSetIdentity(matrix);
@@ -2713,6 +2718,7 @@ extern "C" {
     }
 
     static CUT_TRIGGER_SET *CutTriggerSetList = NULL;
+    u8 dat_00921300[0x20] = {0};
 
     void CutTriggerClearLists(void) {
         CutTriggerPendingSetList = NULL;
@@ -4800,6 +4806,7 @@ extern "C" {
     }
 
     i32 CutSceneRenderLocators = 1;
+    i32 dat_008008a4 = 2;
 
     static void CutSceneInstanceRender(INSTNUGCUTSCENE *instance, i32 paused) {
         INSTNUGCUTSCENE *owner = instance;

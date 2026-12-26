@@ -26,7 +26,7 @@ materializes the adapted Ogg/Vorbis sources in the ignored `lib/ogg-vorbis/`
 
 The compiler and the linker run in [wibo](https://github.com/decompals/wibo),
 which `make setup` installs. Install Wine too for what wibo cannot do: PDB files,
-running the game, and the few tests that `make test` skips without it.
+the resource section, running the game, and the few tests that `make test` skips without it.
 
 ```sh
 sudo dpkg --add-architecture i386 && sudo apt-get update
@@ -36,6 +36,8 @@ sudo apt-get install --no-install-recommends wine wine64 wine32:i386 winbind
 Without Wine every link leaves the PDB out, as in CI: `mspdb80.dll` sends the PDB
 to a server process (`mspdbsrv.exe`) by RPC, where wibo 1.3.0 crashes. In Wine 9
 that server needs `ntlm_auth` (the `winbind` package).
+The resource compiler `rc.exe` calls `CharNextW`, which wibo 1.3.0 does not have,
+so without Wine the executable has no resource section either.
 
 Set `SAGA_CLANG_PYTHON` to an interpreter whose libclang is the pinned 18 when
 the default one has another. The libclang tools run 4 workers of about 1 GB
@@ -70,6 +72,12 @@ unmodified into `build/tools/dxsdk/Lib/x86`. `tools/mapping/libmatch.py` maps
 the functions of both archives in retail and records their members in
 `config/library-objects.json`; `match.py` compares them like compiled sources.
 
+The icon, the box picture and the Games Explorer texts are not ours to publish, so the build takes them from your
+executable (`tools/resources.py`, into `build/resources/`) and compiles `src/resources/saga.rc` with the SDK's resource
+compiler. The finished resource section is equal to the original's byte by byte. Without the original
+executable or without Wine the build works and leaves the resources out; `make SAMPLE_RESOURCES=1` puts blank files of the same
+sizes in their place, so the section keeps its size and layout.
+
 ```text
 config/          target and tool pins, symbol map, layout and unit tables, scan limits
 src/nu2api/      engine, resources, rendering and Windows platform services
@@ -79,6 +87,7 @@ src/gameapi/     objects, AI, scripts and collision
 src/gamelib/, src/gameframework/, src/editor/  shared game library, framework and level editor
 src/debug/       Debug-only diagnostics
 src/externals/   the native Bink ABI declarations
+src/resources/   resource script and manifest
 src/MechInputTouch/  the packet types of the per-frame thing processing
 lib/ogg-vorbis/  fetched adapted Ogg/Vorbis sources (DEPENDENCIES.md)
 tools/           build, checks and matching (docs/tools.md)

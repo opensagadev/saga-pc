@@ -24,7 +24,6 @@ extern "C" void PCShaderObjectDestroyHLSLPc(NuShaderObject *);
 #ifdef __cplusplus
 extern "C" {
 #endif
-    extern const f64 PCSamplerBiasMaximumComparison;
     extern f32 PCShaderWaterThetaStep;
     extern f32 PCShaderWaterAmplitudeScale;
     extern f32 PCShaderWaterTheta;

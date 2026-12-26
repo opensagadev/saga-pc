@@ -9,10 +9,11 @@
 #include <stdio.h>
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" void GizportalNuError(void) {
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 char *PortalRegistrationPrefix = "portal_";
 static char portal_output_name[64] = "Active";
@@ -55,12 +56,12 @@ static i32 Portal_GetOutput(GIZMO *gizmo, i32 output, i32 include_inactive) {
     return 0;
 }
 
-static char *Portal_GetOutputName(GIZMO *gizmo, i32 output) {
-    return portal_output_name;
-}
-
 static i32 Portal_GetNumOutputs(GIZMO *gizmo) {
     return 1;
+}
+
+static char *Portal_GetOutputName(GIZMO *gizmo, i32 output) {
+    return portal_output_name;
 }
 
 static void Portal_Activate(GIZMO *gizmo, i32 active) {
@@ -84,6 +85,31 @@ static i32 Portal_ActivateRev(GIZMO *gizmo, i32 inactive, i32 check) {
     }
     NuPortalSetActiveDirect(portal, inactive == 0);
     return 1;
+}
+
+static void Portals_Reset(void *world_ptr, void *data, void *progress_ptr) {
+    WORLDINFO *world = (WORLDINFO *)world_ptr;
+    u32 *progress = (u32 *)progress_ptr;
+    i32 index;
+    i32 bit_index;
+    if (world == NULL || world->current_gscn == NULL) {
+        return;
+    }
+    PortalDoors_Reset(world);
+    bit_index = 0;
+    for (index = 0; index < world->current_gscn->portal_info.max_portals; ++index) {
+        if (world->current_gscn->portal_info.portals[index].id == 0) {
+            continue;
+        }
+        NuPortalSetActiveDirect(&world->current_gscn->portal_info.portals[index], 1);
+        if (progress != NULL && bit_index < 32) {
+            i32 word = bit_index / 32;
+            if ((world->current_gscn->portal_info.portals[index].flags & NUPORTAL_FLAG_ACTIVE) != 0) {
+                progress[word] |= 1u << (bit_index & 31);
+            }
+        }
+        ++bit_index;
+    }
 }
 
 static void *Portals_AllocateProgressData(VARIPTR *buffer, VARIPTR *end) {
@@ -116,31 +142,6 @@ static void Portals_StoreProgress(void *world_ptr, void *data, void *progress_pt
             }
             ++bit_index;
         }
-    }
-}
-
-static void Portals_Reset(void *world_ptr, void *data, void *progress_ptr) {
-    WORLDINFO *world = (WORLDINFO *)world_ptr;
-    u32 *progress = (u32 *)progress_ptr;
-    i32 index;
-    i32 bit_index;
-    if (world == NULL || world->current_gscn == NULL) {
-        return;
-    }
-    PortalDoors_Reset(world);
-    bit_index = 0;
-    for (index = 0; index < world->current_gscn->portal_info.max_portals; ++index) {
-        if (world->current_gscn->portal_info.portals[index].id == 0) {
-            continue;
-        }
-        NuPortalSetActiveDirect(&world->current_gscn->portal_info.portals[index], 1);
-        if (progress != NULL && bit_index < 32) {
-            i32 word = bit_index / 32;
-            if ((world->current_gscn->portal_info.portals[index].flags & NUPORTAL_FLAG_ACTIVE) != 0) {
-                progress[word] |= 1u << (bit_index & 31);
-            }
-        }
-        ++bit_index;
     }
 }
 

@@ -5,7 +5,7 @@
 
 typedef struct VuVec VuVec;
 #ifdef __cplusplus
-static void VuVecSet(VuVec *output, f32 x, f32 y, f32 z, f32 w);
+static void VuVecSet(VuVec *output, f32 x, f32 y, f32 z, f32 w); // nuvuvec.h
 #endif
 
 /* The C++ vector class over the plain four floats, as NuVec is over NUVEC. */
@@ -15,14 +15,10 @@ struct __declspec(align(16)) VuVec : NUVEC4 { // size 0x10
     VuVec() {
     }
 
-    VuVec(f32 x, f32 y, f32 z, f32 w) {
-        VuVecSet(this, x, y, z, w);
-    }
+    VuVec(f32 x, f32 y, f32 z, f32 w);
 
     /* The vector part, for the functions that take three floats. */
-    NUVEC *GetXYZ() {
-        return &xyz;
-    }
+    NUVEC *GetXYZ();
 
     VuVec(const VuVec *v);
 
@@ -56,13 +52,6 @@ struct __declspec(align(16)) VuVec : NUVEC4 { // size 0x10
     VuVec operator*(f32 scale) const;
     VuVec operator*(i32 scale) const;
 };
-
-static void VuVecSet(VuVec *output, f32 x, f32 y, f32 z, f32 w) {
-    output->x = x;
-    output->y = y;
-    output->z = z;
-    output->w = w;
-}
 #else
 struct __declspec(align(16)) VuVec { // size 0x10
 

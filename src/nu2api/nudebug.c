@@ -12,7 +12,7 @@
 #include "nu2api/nuwin32/Stubs.h"
 #include <math.h>
 
-void NuFileRetry(void) {
+void fun_004eedb0(void) {
 }
 
 /* Empty release diagnostics with an argument; the linker folds them into
@@ -20,17 +20,8 @@ void NuFileRetry(void) {
 void NuRDPIVariableError(char *name) {
 }
 
+void NuFileRetry(void) {
+}
+
 void NuDatFileMissing(char *filepath) {
-}
-
-void fun_004eedb0(void) {
-}
-
-/* Two uncalled copies of the SDK's NuFabs (nufloat.h). */
-f32 PCNativeDebugFabs(f32 value) {
-    return fabs(value);
-}
-
-f32 PCNativeDebugNuFabs(f32 value) {
-    return fabs(value);
 }

@@ -47,6 +47,7 @@
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/nucore/nuvuvec.h"
 
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static i32 TightRopes_Load(void *world_info, void *unused1) {
@@ -235,8 +236,6 @@ void PartKill_ThermalDetonator(PART *part, i32 unused1) {
         explosion->player_index = part->owner->player_slot;
     }
 }
-
-PC_SURFACE_MASK GetSurfaceInfoDefaultMask = {0x20};
 
 void ThermalDetonator_Throw(GAMEOBJECT *object) {
     NUVEC movement;

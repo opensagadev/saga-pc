@@ -27,7 +27,6 @@ extern "C" {
 #undef DrawStatusText
 #endif
     void DrawStatusText(char *, u16, f32, f32, f32, u32, i32);
-    extern const char RenderSplineBountyStart[13];
     extern f32 DrawStatusScaleX;
     extern f32 DrawStatusScaleY;
 

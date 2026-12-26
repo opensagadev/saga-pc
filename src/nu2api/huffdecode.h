@@ -153,9 +153,6 @@ typedef struct FRAME_PAD_RECORD { // size 0x28
 extern "C" {
 #endif
     extern NUDATHDR *curr_dat;
-    extern const f64 NuTime_LowScale;
-    extern const f64 NuTime_MicroScale;
-    extern const f64 NuTime_ScanlineScale;
     extern f32 NuVideoFrameRate;
     extern char NuFParBuffers[4][0x1000];
     i32 GetLineW(u16 *buffer, NUFILE file);
@@ -176,7 +173,6 @@ extern "C" {
     extern void *NuAllocManager;
     extern void *NuAllocPeakEnd0;
     extern char *NuBlankString;
-    extern const f64 BoltRayAccelerationTimeSquared;
     extern u16 bad_fluff[26];
     extern NUSTRINGBANK StringBank[3];
     extern i16 CurrentStringBank;
@@ -186,31 +182,12 @@ extern "C" {
     extern u32 ImplodeMask[5];
     extern i32 SoundVoiceEnabledGate;
     extern i32 nufile_lsn_allowed;
-    extern const char NuFileExt_gcm[5];
-    extern const char NuFileExt_dsp[5];
-    extern const char NuFileExt_ctx[5];
-    extern const char NuFileExt_csc[5];
-    extern const char NuFileExt_chg[5];
-    extern const char NuFileExt_pc_ghg[8];
-    extern const char NuFileExt_lr_pc_ghg[11];
-    extern const char NuFileExt_pc_gsc[8];
-    extern const char NuFileExt_bik[5];
-    extern const char NuFileExt_pc_dds[8];
-    extern const char NuFileExt_pam[5];
-    extern const char NuFileExt_msf[5];
-    extern const char NuFileExt_ps3_tex[9];
-    extern const char NuFileExt_ps3_gsc[9];
-    extern const char NuFileExt_ps3_ghg[9];
-    extern const char NuFileExt_360_tex[9];
-    extern const char NuFileExt_360_gsc[9];
-    extern const char NuFileExt_360_ghg[9];
     extern PC_FILEEXTINFO extensions[64];
     extern i32 num_extensions;
     extern PC_FILEEXTINFO extensions[64];
     extern i32 num_extensions;
     i32 NuFileUseHiresPC(void);
     extern void (*NuApiEndFrameCallback)(void);
-    extern const char NuTextureDdsExtension[4];
     extern i32 gExplodeInitialised;
     extern i32 FramePadProfilePort;
     extern char *iop_image_name;

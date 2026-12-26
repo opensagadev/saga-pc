@@ -5,6 +5,9 @@
 #include "nu2api/nudynamiclight_gen.h"
 #include "nu2api/numath/nuvec.h"
 
+i32 PS2_VCNTR_X = 320;
+i32 PS2_VCNTR_Y = 240;
+
 NUMTL *CreateAlphaBlendTexture(VARIPTR *buffer, VARIPTR buffer_end, char *name, i32 disable_depth_write, i32 alpha_mode, i32 sort_priority,
                                i32 depth_mode) {
     i32 texture_id = NuTexRead(name, buffer, buffer_end);

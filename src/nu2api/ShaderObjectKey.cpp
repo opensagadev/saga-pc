@@ -18,8 +18,6 @@
 #include <new>
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" u8 NuShaderKeyHash[16];
 
 i32 PC_SHADER_MATERIAL_FILTER::HasShadowSetLayer(i32 layer) const {
@@ -102,6 +100,9 @@ bool PC_SHADER_MATERIAL_FILTER::HasDiffuse(i32 which) const {
             return false;
     }
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 bool PC_SHADER_MATERIAL_FILTER::HasLayer(i32 which) const {
     if (variant != 0) {

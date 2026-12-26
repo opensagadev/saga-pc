@@ -24,10 +24,10 @@ extern "C" {
 #endif
 /* The arcsine series of NuASin, which several units write out in place: x + x^3 (-1/6) + ... in NUANG units. */
 #define PI_OVER_4 0.785398f
-#define NEG_1_OVER_6 PCPathArcSineCoefficient3
-#define NEG_3_OVER_40 PCPathArcSineCoefficient5
-#define NEG_5_OVER_112 PCPathArcSineCoefficient7
-#define NEG_35_OVER_1152 PCPathArcSineCoefficient9
+#define NEG_1_OVER_6 -0.166667f
+#define NEG_3_OVER_40 -0.075f
+#define NEG_5_OVER_112 -0.0446429f
+#define NEG_35_OVER_1152 -0.0303819f
 #define MAX_SHORT_OVER_PI 10430.4f
 #define POW2(x) ((x) * (x))
 #define POW3(x) ((x) * POW2(x))

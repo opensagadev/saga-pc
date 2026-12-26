@@ -16,11 +16,54 @@
 #include <stdio.h>
 #include "nu2api/nucore/nuvuvec.h"
 
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 i32 DEBPAGE_GENERAL = -1;
 i32 DEBPAGE_CHARACTER = -1;
 i32 DEBPAGE_AREA = -1;
+
+extern "C" {
+    i32 LegoGameDebrisSplash = -1;
+}
+
+void Particles_Load(WORLDINFO *world, char **names, i32 count, i32 named_count) {
+    char path[256];
+    world->page_pp = -1;
+    sprintf(path, "%s.ptl", world->config_file);
+    if (NuFileExists(path)) {
+        world->page_pp = edppLoadPage(path, 1, world->current_gscn);
+    }
+    world->game_debris_sys = InitGameDebris(&world->giz_buffer, &world->buffer_end, count, named_count, names, world->page_pp);
+}
+
+void Particles_LoadAreaPage(char *path) {
+    DEBPAGE_AREA = -1;
+    if (NuFileExists(path) != 0) {
+        DEBPAGE_AREA = edppLoadPage(path, 1, 0);
+    }
+}
+
+void Particles_DumpAreaPage() {
+    if (DEBPAGE_AREA != -1) {
+        edppStopPage((i8)(DEBPAGE_AREA));
+        edppClearPage((i8)(DEBPAGE_AREA));
+        DEBPAGE_AREA = -1;
+    }
+}
+
+void Particles_Start(WORLDINFO *world) {
+    if (DEBPAGE_AREA != -1) {
+        edppStartPage(DEBPAGE_AREA);
+    }
+    if (world->page_pp != -1) {
+        edppStartPage((u8)world->page_pp);
+    }
+    DebrisSetRenderGroup(1);
+    if (world->page_anim >= 0) {
+        edanimStartPage(world->page_anim);
+    }
+}
 
 void Particles_Stop(WORLDINFO *world) {
     if (world->page_anim != -1) {
@@ -62,43 +105,5 @@ void AddCameraRain(WORLDINFO *world, i32 mode) {
         position.y += GameCam->dir.y * 2.0;
         position.z += GameCam->dir.z * 2.0;
         AddVariableShotDebrisEffectTimed1(world->game_debris_sys->entries[mode].effect, &position, 0x3c, FRAMETIME, 0, 0, NULL);
-    }
-}
-
-void Particles_Start(WORLDINFO *world) {
-    if (DEBPAGE_AREA != -1) {
-        edppStartPage(DEBPAGE_AREA);
-    }
-    if (world->page_pp != -1) {
-        edppStartPage((u8)world->page_pp);
-    }
-    DebrisSetRenderGroup(1);
-    if (world->page_anim >= 0) {
-        edanimStartPage(world->page_anim);
-    }
-}
-
-void Particles_Load(WORLDINFO *world, char **names, i32 count, i32 named_count) {
-    char path[256];
-    world->page_pp = -1;
-    sprintf(path, "%s.ptl", world->config_file);
-    if (NuFileExists(path)) {
-        world->page_pp = edppLoadPage(path, 1, world->current_gscn);
-    }
-    world->game_debris_sys = InitGameDebris(&world->giz_buffer, &world->buffer_end, count, named_count, names, world->page_pp);
-}
-
-void Particles_LoadAreaPage(char *path) {
-    DEBPAGE_AREA = -1;
-    if (NuFileExists(path) != 0) {
-        DEBPAGE_AREA = edppLoadPage(path, 1, 0);
-    }
-}
-
-void Particles_DumpAreaPage() {
-    if (DEBPAGE_AREA != -1) {
-        edppStopPage((i8)(DEBPAGE_AREA));
-        edppClearPage((i8)(DEBPAGE_AREA));
-        DEBPAGE_AREA = -1;
     }
 }

@@ -78,4 +78,5 @@ extern "C" PC_POST_DATA_PORT<PC_POST_BUFFER_PROXY *> PostPortNormalBuffer;
 extern "C" PC_POST_DATA_PORT<PC_POST_BUFFER_PROXY *> PostPortVelocityBuffer;
 extern "C" PC_POST_DATA_PORT<PC_POST_BUFFER_PROXY *> PostPortDepthRTBuffer;
 extern "C" PC_POST_DATA_PORT<PC_POST_BUFFER_PROXY *> PostPortDepthBuffer;
+extern "C" POST_SHADER_PROGRAM *PostCopyTexLodProgram;
 #endif

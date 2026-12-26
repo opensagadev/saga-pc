@@ -71,13 +71,11 @@
 #include "gameapi/edbits.h"
 #include "nu2api/nucore/nuvuvec.h"
 
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
+i32 PARTPAGE_GENERAL = -1;
 static i32 PartVectorSpreadDegrees = 30;
-i32 MAXPARTS = 32;
-
-PARTTYPE_LOOKUP part_types[128] = {0};
-PART *Part = 0;
 
 void InitPartTable(char **names) {
     i32 count = 0;

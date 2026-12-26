@@ -68,8 +68,6 @@
 #include <stdio.h>
 #include <string.h>
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 static VARIPTR *aiscript_load_end_buffer = 0;
 AISCRIPT *aiscript_load_script = 0;
 AISTATE *aiscript_load_state = 0;
@@ -84,16 +82,82 @@ extern void (*AiEditorMovePlayersCallback)(NUVEC *);
 
 extern i32 ai_onlyusepackfile;
 
-const char AIScriptFalse[6] = "false";
-const char NoText[3] = "No";
-const char YesText[4] = "Yes";
 static const u32 iAISysPathColoursG[5] = {0xffff0000, 0xff00ff00, 0xff00ffff, 0xffff00ff, 0xffffff00};
-const f64 NuAnimDataFloatMax = 3.4028234663852886e38;
 
 static i32 iterator_count = 0;
 static f32 ***distance_tables = NULL;
 NUVEC edpath_addoffset = {0};
 void (*AiEditorMovePlayersCallback)(NUVEC *) = NULL;
+
+void AIFormationFollow(AIPACKET *packet) {
+    NUVEC offset;
+    u8 column;
+    i32 half;
+    i32 mode;
+    NUVEC destination;
+    AIGROUP *group;
+    AIROW *row;
+    group = packet->group;
+    if (packet->group_row < group->row_count) {
+        row = &group->rows[packet->group_row];
+        column = packet->group_column;
+        half = (column + 1) / 2;
+        if ((packet->priority_flags & 1) != 0) {
+            if ((group->count_across & 1) != 0) {
+                offset.x = 0.0f;
+            } else {
+                offset.x = -(group->x_spacing * 0.5);
+            }
+        } else {
+            offset.x = group->x_spacing * half;
+            if ((column & 1) != 0) {
+                offset.x = -offset.x;
+            }
+        }
+        if ((group->flags & AIGROUP_REVERSED)) {
+            offset.x = -offset.x;
+        }
+        offset.y = 0.0f;
+        offset.z = 0.0f;
+        NuVecRotateY(&offset, &offset, row->rotation);
+        NuVecAdd(&destination, &offset, &row->position);
+        packet->flags |= AIPACKET_FOLLOWING_FORMATION;
+        mode = 5;
+        if (packet->group != NULL && (packet->group->flags & AIGROUP_FORMATION)) {
+            mode = 1;
+        }
+        packet->fallback_destination = destination;
+        packet->fallback_path_info = row->path_info;
+        packet->fallback_stopping_distance = 0.0f;
+        packet->flags = (packet->flags & ~AIPACKET_MOVE_MODE) | (mode & AIPACKET_MOVE_MODE);
+        packet->movement_parameter = 0.0f;
+        packet->script_action_position.x = 0.0f;
+        packet->script_action_position.y = 0.0f;
+        packet->script_action_position.z = 100.0f;
+        NuVecRotateY(&packet->script_action_position, &packet->script_action_position, row->rotation);
+        NuVecAdd(&packet->script_action_position, &packet->script_action_position, &row->position);
+        packet->movement_look_target = &packet->script_action_position;
+    }
+}
+
+/* Script diagnostics, compiled empty in the shipped build. They take a format and its arguments; callers pass
+ * anything from nothing to two values. Defined variadic after their last argument-less caller, so
+ * the calls stay out of line while callers still know they preserve every register. The first is plainly
+ * empty: with the stand-in store below, VC8 would stop inlining AIScriptBufferAlloc into its callers. */
+void AIScriptMissingStateDiagnostic(...) {
+}
+
+void AIScriptMissingStateDiagnosticAlternate(...) {
+    i32 length;
+    i32 *out = &length;
+    *out = 0;
+}
+
+void AIScriptMissingConditionDiagnostic(...) {
+    i32 length;
+    i32 *out = &length;
+    *out = 0;
+}
 
 /* The SDK's inline NuFabs (nufloat.h): a masked copy of the float bits. */
 static f32 AIPathFabs(f32 f) {
@@ -230,6 +294,7 @@ extern i32 AIPathConnectionTypeCount;
 extern AI_PATH_CONNECTION_TYPE AIPathConnectionTypes[32];
 
 static i16 disable_cylinder_check = 0;
+extern "C" i32 dat_00923930 = 0;
 i32 AIPathConnectionTypeCount = 0;
 AI_PATH_CONNECTION_TYPE AIPathConnectionTypes[32] = {0};
 f32 AiEditorUpperHeightOverride = 0;
@@ -293,8 +358,21 @@ static AISCRIPT *AIScriptLoadPakFile(void *pak, char *filename, char *path, VARI
 /* Set by AiSysOnlyUsePakFile; warns when a package lacks a script file. */
 i32 ai_onlyusepackfile = 0;
 AISCRIPTPROCESS *AiSysStateDebugee = 0;
+i32 active_goody_count = 0;
+
+extern "C" {
+    i32 active_baddy_count = 0;
+}
 AI_LEVEL_CHARACTER_TYPE_ID LevelCharacterTypeIDFn = 0;
 AI_LEVEL_CHARACTER_TYPE_ID SpecialRouteCharacterTypeIDFn = 0;
+AI_CHARACTER_NAME LevelCharacterNameFn = 0;
+AI_CHARACTER_NAME SpecialRouteCharacterNameFn = 0;
+AI_LEVEL_CHARACTER_GLOBAL_ID LevelCharacterGlobalIDFn = 0;
+i32 (*GlobalCharacterTypeIDFn)(char *) = NULL;
+AI_GLOBAL_CHARACTER_NAME GlobalCharacterNameFn = 0;
+AI_GLOBAL_CHARACTER_RENDER GlobalCharacterRenderFn = 0;
+AI_GLOBAL_CHARACTER_HGOBJ GlobalCharacterHGobjFn = 0;
+AI_CLEAR_CREATURES ClearAICreaturesFn = 0;
 AI_SCRIPT_FIRST_ACTION ScriptProcessFirstTimeActionFn = 0;
 AI_PARSE_SPEED AIActionParseSpeedFn = 0;
 AI_RESPAWN_ON_PATH AIRespawnOnPathFn = 0;
@@ -308,6 +386,7 @@ AI_CHARACTER_DISTANCE GetMaxViewHeightFn = 0;
 AI_CHARACTER_DISTANCE GetMinViewHeightFn = 0;
 AISYS_SPECIAL_NODE_CALLBACK AISysSpecialNodeCallback = 0;
 APIOBJECT_FROM_ID APIOBJECTFromObjIDFn = 0;
+extern "C" i32 dat_00923900 = 0;
 struct AIEDITOR_RENDER_STATE *aieditor = 0;
 void (*GameAISYSRebuildFromEditorDataFn)(AISYS *, VARIPTR *, VARIPTR *) = NULL;
 void (*GameAISaveFn)(AIPATHSYS *) = NULL;
@@ -346,6 +425,7 @@ static i32 ExpressionRequiredNameLookup = 0;
 static i32 ExpressionNameLookupFailed = 0;
 
 i32 AiParseExpressionFailed = 0;
+extern "C" i32 dat_00922278 = 0;
 AIPACKET *current_packet = 0;
 AISCRIPTPROCESS *current_processor = 0;
 i8 AiLoadMinimumRespawnCount = 0;
@@ -356,7 +436,7 @@ f32 AiLoadMaximumRespawnTime = 0.0f;
 
 enum { EQ = 0, LT = 1, GT = 2, LT_EQ = 3, GT_EQ = 4, NEQ = 5 };
 
-extern IMAGE_DOS_HEADER __ImageBase;
+extern "C" IMAGE_DOS_HEADER __ImageBase;
 
 /* Game-side AI callback registration; kept in the AI script unit so
    GameAISysInit calls them out of line. */
@@ -407,11 +487,11 @@ i16 PCPathArcSine(f32 sin) {
 
     quadrant = upper_step * sign + sign;
 
-    return (NEG_3_OVER_40 * POW2(upper_step * sign * reduced) * POW3(upper_step * sign * reduced) +
+    return ((f64)(NEG_3_OVER_40 * POW2(upper_step * sign * reduced) * POW3(upper_step * sign * reduced)) +
             (quadrant * PI_OVER_4 + (-1.0f * (upper_step * sign * reduced)) +
-             NEG_1_OVER_6 * (upper_step * sign * reduced) * POW2(upper_step * sign * reduced)) +
-            NEG_5_OVER_112 * POW3(upper_step * sign * reduced) * POW4(upper_step * sign * reduced) +
-            NEG_35_OVER_1152 * POW4(upper_step * sign * reduced) * POW5(upper_step * sign * reduced)) *
+             (f64)(NEG_1_OVER_6 * (upper_step * sign * reduced) * POW2(upper_step * sign * reduced))) +
+            (f64)(NEG_5_OVER_112 * POW3(upper_step * sign * reduced) * POW4(upper_step * sign * reduced)) +
+            (f64)(NEG_35_OVER_1152 * POW4(upper_step * sign * reduced) * POW5(upper_step * sign * reduced))) *
            MAX_SHORT_OVER_PI;
 }
 
@@ -419,6 +499,13 @@ i16 PCPathArcSine(f32 sin) {
 static i16 PCPathArcCos(f32 cos) {
     return 0x4000 - PCPathArcSine(cos);
 }
+
+static void AisysallVecZero(NUVEC *v) {
+    v->x = v->y = v->z = 0.0f;
+}
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static void AiVecSub(NUVEC *dst, NUVEC *a, NUVEC *b) {
     dst->x = a->x - b->x;
@@ -1383,7 +1470,7 @@ static i32 AiEvalExpressionNameLoopup(char *expression, f32 *float_out, i32 *int
     if (NuStrICmp(expression, "Rand") == 0) {
         got_value = 1;
         value = NuRandFloat();
-    } else if (NuStrICmp(expression, AIScriptFalse) == 0) {
+    } else if (NuStrICmp(expression, "false") == 0) {
         got_value = 1;
         value = 0.0f;
     } else if (NuStrICmp(expression, "true") == 0) {
@@ -2247,7 +2334,7 @@ i32 Action_IgnoreWallSplines(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET
     }
     packet->flags |= AIPACKET_IGNORE_WALL_SPLINES;
     for (i = 0; i < count; i++) {
-        if (NuStrICmp(params[i], AIScriptFalse) == 0) {
+        if (NuStrICmp(params[i], "false") == 0) {
             packet->flags &= ~AIPACKET_IGNORE_WALL_SPLINES;
         }
     }
@@ -2261,7 +2348,7 @@ i32 Action_CheckWallSplines(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET 
     if (packet != NULL && first_time != 0) {
         packet->flags |= AIPACKET_CHECK_WALL_SPLINES;
         for (i = 0; i < count; i++) {
-            if (NuStrICmp(params[i], AIScriptFalse) == 0) {
+            if (NuStrICmp(params[i], "false") == 0) {
                 packet->flags &= ~AIPACKET_CHECK_WALL_SPLINES;
             }
         }
@@ -2296,7 +2383,7 @@ i32 Action_ShadowTerrain(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *pa
     }
     packet->owner->flags_1fc_word |= APIOBJECT_FLAG_SHADOW_TERRAIN;
     for (i = 0; i < param_count; i++) {
-        if (NuStrICmp(params[i], AIScriptFalse) == 0) {
+        if (NuStrICmp(params[i], "false") == 0) {
             packet->owner->flags_1fc_word &= ~APIOBJECT_FLAG_SHADOW_TERRAIN;
         }
     }
@@ -2328,7 +2415,7 @@ i32 Action_RequiresLOS(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet,
         }
         packet->flags |= 0x20000u;
         for (i = 0; i < count; i++) {
-            if (NuStrICmp(params[i], AIScriptFalse) == 0) {
+            if (NuStrICmp(params[i], "false") == 0) {
                 packet->flags &= ~0x20000u;
             }
         }
@@ -2512,7 +2599,7 @@ i32 Action_NoShadows(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, c
     }
     packet->owner->flags_1f8 |= APIOBJECT_NO_SHADOWS;
     for (i = 0; i < count; i++) {
-        if (NuStrICmp(params[i], AIScriptFalse) == 0) {
+        if (NuStrICmp(params[i], "false") == 0) {
             packet->owner->flags_1f8 &= ~APIOBJECT_NO_SHADOWS;
         }
     }
@@ -3070,8 +3157,7 @@ void AddToAIGroup(AIGROUP *group, APIOBJECT *object) {
         group->leader = object;
         if (group->x_spacing > 0.0f) {
             group->radius = ((f32)group->count_across - 1.0f) * group->x_spacing * 0.5f;
-            group->rotation_speed =
-                (i32)(AIPathAngularScale * AIPathSafeDivide(group->max_speed, (f32)(group->radius * NuTime_RefreshRate)));
+            group->rotation_speed = (i32)(10430.3779296875 * AIPathSafeDivide(group->max_speed, (f32)(group->radius * 60.0)));
         } else {
             group->radius = 0.0f;
             group->rotation_speed = 100;
@@ -3162,7 +3248,7 @@ void AISysProcess(AISYS *system, APIOBJECT *player_1, APIOBJECT *player_2) {
             NuVecAdd(&locator->position, &locator->position, &offset);
             NuVecScale(&offset, &direction, locator->path_info.width);
             NuVecAdd(&locator->position, &locator->position, &offset);
-            path_angle = (i32)(NuAtan2(delta.x, delta.z) * AIPathAngularScale);
+            path_angle = (i32)(NuAtan2(delta.x, delta.z) * 10430.3779296875);
             locator->rotation = NuAngAdd(path_angle, locator->rotation_offset);
         }
     }
@@ -3278,7 +3364,7 @@ static void AISysCheckAntinode_Circle(APIOBJECT *object, AIANTINODE *antinode, N
             object->ai->antinode_timer = antinode_time;
         }
         turn_fraction = ai_moveradius / radius;
-        max_turn = (i32)((f64)turn_fraction * AIPathAngularScale);
+        max_turn = (i32)((f64)turn_fraction * 10430.3779296875);
         if (turn > max_turn) {
             turn = max_turn;
         } else if (turn < -max_turn) {
@@ -4254,11 +4340,11 @@ void AIPathNodeUpdatePos(void *context, AIPATH *path, AIPATHNODE *node) {
         if (connection->node_indices[0] == node_index) {
             other = &path->nodes[connection->node_indices[1]];
             connection->horizontal_distance = NuVecXZDist(&other->position, &node->position, &direction);
-            connection->rotation = (i16)(NuAtan2(direction.x, direction.z) * AIPathAngularScale);
+            connection->rotation = (i16)(NuAtan2(direction.x, direction.z) * 10430.3779296875);
         } else {
             other = &path->nodes[connection->node_indices[0]];
             connection->horizontal_distance = NuVecXZDist(&node->position, &other->position, &direction);
-            connection->rotation = (i16)(NuAtan2(direction.x, direction.z) * AIPathAngularScale);
+            connection->rotation = (i16)(NuAtan2(direction.x, direction.z) * 10430.3779296875);
         }
 
         if (connection->max_horizontal_distance != 0.0f) {
@@ -4898,10 +4984,6 @@ static u32 CalculateIntersection(AISYS *system, AIPACKET *packet, APIOBJECT *obj
                                       &packet->left_diversion);
     packet->flags = (packet->flags & ~AIPACKET_LEFT_DIVERSION) | ((left & 1) << 6);
     return ((packet->flags & AIPACKET_RIGHT_DIVERSION) != 0) | ((packet->flags & AIPACKET_LEFT_DIVERSION) != 0);
-}
-
-static void AisysallVecZero(NUVEC *v) {
-    v->x = v->y = v->z = 0.0f;
 }
 
 static i32 RowMoveWander(AIGROUP *group, AIROW *row, AIROW *previous, APIOBJECT *leader) {
@@ -6651,20 +6733,6 @@ void AiEditorChangeMode(i32 mode) {
     }
 }
 
-/* Moves the editor camera to a position, keeping the cursor height unless
- * asked to go to the exact point. */
-static void AiEditorSetCameraPos(NUVEC *position, i32 exact) {
-    NUVEC target;
-    if (exact) {
-        edcamSetPos(position);
-    } else {
-        target.x = position->x;
-        target.y = aieditor->cursor_position.y;
-        target.z = position->z;
-        edcamSetPos(&target);
-    }
-}
-
 void aieditor_Enter(AISYS *system, NUVEC *camera_position, void *context, void *owner, char *level_directory, char *level_file,
                     char *level_subdirectory) {
     i32 index;
@@ -7102,22 +7170,6 @@ static i32 AiEditorRemoveLocatorFromSet(EDLOCATORSET_s *set, EDLOCATOR_s *locato
     return 0;
 }
 
-/* Whether a locator is already in the set; the set ends at its first empty slot. */
-static i32 AiEditorLocatorInSet(EDLOCATORSET_s *set, EDLOCATOR_s *locator) {
-    i32 index;
-    if (set != NULL && locator != NULL) {
-        for (index = 0; index < 64; ++index) {
-            if (set->locators[index] == locator) {
-                return 1;
-            }
-            if (set->locators[index] == NULL) {
-                break;
-            }
-        }
-    }
-    return 0;
-}
-
 static i32 AiEditorAddLocatorToSet(EDLOCATORSET_s *set, EDLOCATOR_s *locator, EDLOCATOR_s *before) {
     i32 index;
     i32 move;
@@ -7152,6 +7204,22 @@ static i32 AiEditorAddLocatorToSet(EDLOCATORSET_s *set, EDLOCATOR_s *locator, ED
                     set->locators[index + 1] = NULL;
                 }
                 return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+/* Whether a locator is already in the set; the set ends at its first empty slot. */
+static i32 AiEditorLocatorInSet(EDLOCATORSET_s *set, EDLOCATOR_s *locator) {
+    i32 index;
+    if (set != NULL && locator != NULL) {
+        for (index = 0; index < 64; ++index) {
+            if (set->locators[index] == locator) {
+                return 1;
+            }
+            if (set->locators[index] == NULL) {
+                break;
             }
         }
     }
@@ -7576,6 +7644,20 @@ static EDAIPATHNODE_s *pathEditor_GetNearestNode(EDAIPATH_s *path, i32 require_r
         }
     }
     return nearest;
+}
+
+/* Moves the editor camera to a position, keeping the cursor height unless
+ * asked to go to the exact point. */
+static void AiEditorSetCameraPos(NUVEC *position, i32 exact) {
+    NUVEC target;
+    if (exact) {
+        edcamSetPos(position);
+    } else {
+        target.x = position->x;
+        target.y = aieditor->cursor_position.y;
+        target.z = position->z;
+        edcamSetPos(&target);
+    }
 }
 
 static EDAIPATHNODE_s *pathEditor_GetNearestPathNode(EDAIPATH_s **nearest_path, i32 require_radius, EDAIPATH_s *exclude) {
@@ -8149,7 +8231,7 @@ static void TestPointPathCheck(NUVEC *point, EDAIPATHNODE_s *first, EDAIPATHNODE
     }
     distance_squared = NuVecXZDistSqr(&nearest, point, &radial);
     radius += tolerance;
-    *angle = (i32)(NuAtan2(direction.x, direction.z) * AIPathAngularScale);
+    *angle = (i32)(NuAtan2(direction.x, direction.z) * 10430.3779296875);
     NuVecRotateY(&relative, &relative, (i32)(0u - (u32)*angle));
     if (*fraction <= 0.0f) {
         beyond = -*fraction * distance;
@@ -8197,7 +8279,7 @@ static i32 TestPointWithinPathCheck(NUVEC *point, EDAIPATHNODE_s *first, EDAIPAT
     if (connection.horizontal_distance == 0.0f) {
         connection.horizontal_distance = 0.0001f;
     }
-    connection.rotation = (i16)(NuAtan2(horizontal.x, horizontal.z) * AIPathAngularScale);
+    connection.rotation = (i16)(NuAtan2(horizontal.x, horizontal.z) * 10430.3779296875);
     if (WithinConnection(NULL, point, &path, &connection, 1, NULL, AIPACKET_NO_ROUTE, 0xff, &info, 0.0f, 0)) {
         TestPointPathCheck(point, first, second, fraction, width, angle, tolerance);
         return 1;
@@ -9571,8 +9653,8 @@ eduimenu_s *antinodeEditor_DeleteAntinodeMenu(void) {
     if (aieditor->selected_antinode != NULL && aieditor->selected_antinode == aieditor->nearest_antinode) {
         menu = eduiMenuCreate(200, 70, 240, 270, ed_fnt, AiEditorDeleteAntinodeCancel, "Delete Antinode??");
         if (menu != NULL) {
-            eduiMenuAddItem(menu, eduiItemSelCreate(0, &AiEditorSaveMessageColours, 0, 0, AiEditorDeleteAntinodeAnswer, (char *)NoText));
-            eduiMenuAddItem(menu, eduiItemSelCreate(1, &AiEditorSaveMessageColours, 0, 0, AiEditorDeleteAntinodeAnswer, (char *)YesText));
+            eduiMenuAddItem(menu, eduiItemSelCreate(0, &AiEditorSaveMessageColours, 0, 0, AiEditorDeleteAntinodeAnswer, "No"));
+            eduiMenuAddItem(menu, eduiItemSelCreate(1, &AiEditorSaveMessageColours, 0, 0, AiEditorDeleteAntinodeAnswer, "Yes"));
             return menu;
         }
     }
@@ -12132,7 +12214,7 @@ i32 Action_NotifyStateChange(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET
 
     enabled = 1;
     for (i = 0; i < param_count; i++) {
-        if (NuStrICmp(params[i], AIScriptFalse) == 0) {
+        if (NuStrICmp(params[i], "false") == 0) {
             enabled = 0;
         }
     }
@@ -12998,57 +13080,6 @@ void AIMoveInstruction(AIPACKET *packet, NUVEC *destination, f32 stopping_distan
     packet->movement_parameter = movement_parameter;
 }
 
-void AIFormationFollow(AIPACKET *packet) {
-    NUVEC offset;
-    u8 column;
-    i32 half;
-    i32 mode;
-    NUVEC destination;
-    AIGROUP *group;
-    AIROW *row;
-    group = packet->group;
-    if (packet->group_row < group->row_count) {
-        row = &group->rows[packet->group_row];
-        column = packet->group_column;
-        half = (column + 1) / 2;
-        if ((packet->priority_flags & 1) != 0) {
-            if ((group->count_across & 1) != 0) {
-                offset.x = 0.0f;
-            } else {
-                offset.x = -(group->x_spacing * 0.5);
-            }
-        } else {
-            offset.x = group->x_spacing * half;
-            if ((column & 1) != 0) {
-                offset.x = -offset.x;
-            }
-        }
-        if ((group->flags & AIGROUP_REVERSED)) {
-            offset.x = -offset.x;
-        }
-        offset.y = 0.0f;
-        offset.z = 0.0f;
-        NuVecRotateY(&offset, &offset, row->rotation);
-        NuVecAdd(&destination, &offset, &row->position);
-        packet->flags |= AIPACKET_FOLLOWING_FORMATION;
-        mode = 5;
-        if (packet->group != NULL && (packet->group->flags & AIGROUP_FORMATION)) {
-            mode = 1;
-        }
-        packet->fallback_destination = destination;
-        packet->fallback_path_info = row->path_info;
-        packet->fallback_stopping_distance = 0.0f;
-        packet->flags = (packet->flags & ~AIPACKET_MOVE_MODE) | (mode & AIPACKET_MOVE_MODE);
-        packet->movement_parameter = 0.0f;
-        packet->script_action_position.x = 0.0f;
-        packet->script_action_position.y = 0.0f;
-        packet->script_action_position.z = 100.0f;
-        NuVecRotateY(&packet->script_action_position, &packet->script_action_position, row->rotation);
-        NuVecAdd(&packet->script_action_position, &packet->script_action_position, &row->position);
-        packet->movement_look_target = &packet->script_action_position;
-    }
-}
-
 void AIRetreatFromDestination2(AISYS *system, AIPACKET *packet, APIOBJECT *object, i32 checks) {
     NUVEC difference;
     f32 distance;
@@ -13495,10 +13526,8 @@ void locatorEditor_cbDeleteLocatorSet(eduimenu_s *parent, eduiitem_s *item, u32 
         case 0:
             menu = eduiMenuCreate(240, 90, 240, 250, ed_fnt, NULL, "Delete current locator set?");
             if (menu != NULL) {
-                eduiMenuAddItem(menu,
-                                eduiItemSelCreate(2, &AiEditorSaveMessageColours, 0, 0, locatorEditor_cbDeleteLocatorSet, (char *)NoText));
-                eduiMenuAddItem(menu,
-                                eduiItemSelCreate(1, &AiEditorSaveMessageColours, 0, 0, locatorEditor_cbDeleteLocatorSet, (char *)YesText));
+                eduiMenuAddItem(menu, eduiItemSelCreate(2, &AiEditorSaveMessageColours, 0, 0, locatorEditor_cbDeleteLocatorSet, "No"));
+                eduiMenuAddItem(menu, eduiItemSelCreate(1, &AiEditorSaveMessageColours, 0, 0, locatorEditor_cbDeleteLocatorSet, "Yes"));
                 eduiMenuAttach(parent, menu);
             }
             break;
@@ -13525,10 +13554,8 @@ void locatorEditor_cbEmptyLocatorSet(eduimenu_s *parent, eduiitem_s *item, u32 e
         case 0:
             menu = eduiMenuCreate(240, 90, 240, 250, ed_fnt, NULL, "Empty current locator set?");
             if (menu != NULL) {
-                eduiMenuAddItem(menu,
-                                eduiItemSelCreate(2, &AiEditorSaveMessageColours, 0, 0, locatorEditor_cbEmptyLocatorSet, (char *)NoText));
-                eduiMenuAddItem(menu,
-                                eduiItemSelCreate(1, &AiEditorSaveMessageColours, 0, 0, locatorEditor_cbEmptyLocatorSet, (char *)YesText));
+                eduiMenuAddItem(menu, eduiItemSelCreate(2, &AiEditorSaveMessageColours, 0, 0, locatorEditor_cbEmptyLocatorSet, "No"));
+                eduiMenuAddItem(menu, eduiItemSelCreate(1, &AiEditorSaveMessageColours, 0, 0, locatorEditor_cbEmptyLocatorSet, "Yes"));
                 eduiMenuAttach(parent, menu);
             }
             break;
@@ -14032,7 +14059,7 @@ AIPATHSYS *pathEditorCreateData(VARIPTR *cursor, VARIPTR *end, void **scratch_cu
                                                         runtime->connections[next]->horizontal_distance = 0.0001f;
                                                     }
                                                     runtime->connections[next]->rotation =
-                                                        (i16)(NuAtan2(difference.x, difference.z) * AIPathAngularScale);
+                                                        (i16)(NuAtan2(difference.x, difference.z) * 10430.3779296875);
                                                 }
                                                 ++next;
                                             }
@@ -16256,8 +16283,8 @@ eduimenu_s *locatorEditor_DeleteLocatorMenu(void) {
     if (aieditor->current_locator != NULL && aieditor->current_locator == aieditor->nearest_locator) {
         menu = eduiMenuCreate(200, 70, 240, 270, ed_fnt, AiEditorDeleteLocatorCancel, "Delete locator??");
         if (menu != NULL) {
-            eduiMenuAddItem(menu, eduiItemSelCreate(0, &AiEditorSaveMessageColours, 0, 0, AiEditorDeleteLocatorSelection, (char *)NoText));
-            eduiMenuAddItem(menu, eduiItemSelCreate(1, &AiEditorSaveMessageColours, 0, 0, AiEditorDeleteLocatorSelection, (char *)YesText));
+            eduiMenuAddItem(menu, eduiItemSelCreate(0, &AiEditorSaveMessageColours, 0, 0, AiEditorDeleteLocatorSelection, "No"));
+            eduiMenuAddItem(menu, eduiItemSelCreate(1, &AiEditorSaveMessageColours, 0, 0, AiEditorDeleteLocatorSelection, "Yes"));
             return menu;
         }
     }
@@ -17073,10 +17100,10 @@ eduimenu_s *locatorEditor_Process(FRAME_PAD *pad) {
             sprintf(title, "Add locators \"%s\" to set \"%s\"?", aieditor->pending_locator_name, aieditor->current_locator_set->name);
             menu = eduiMenuCreate(100, 70, 440, 270, ed_fnt, AiEditorMessageCloseMenu, title);
             if (menu != NULL) {
-                eduiMenuAddItem(
-                    menu, eduiItemSelCreate(0, &AiEditorSaveMessageColours, 0, 0, locatorEditor_cbAddLocatorsByNameYesNo, (char *)NoText));
-                eduiMenuAddItem(
-                    menu, eduiItemSelCreate(1, &AiEditorSaveMessageColours, 0, 0, locatorEditor_cbAddLocatorsByNameYesNo, (char *)YesText));
+                eduiMenuAddItem(menu,
+                                eduiItemSelCreate(0, &AiEditorSaveMessageColours, 0, 0, locatorEditor_cbAddLocatorsByNameYesNo, "No"));
+                eduiMenuAddItem(menu,
+                                eduiItemSelCreate(1, &AiEditorSaveMessageColours, 0, 0, locatorEditor_cbAddLocatorsByNameYesNo, "Yes"));
                 return menu;
             }
         }
@@ -17791,25 +17818,6 @@ void fun_0053d130(void) {
 
 /* Empty trace hook called from AINet::Receive message.cpp. */
 void AINetTrace(const char *format, ...) {
-}
-
-/* Script diagnostics, compiled empty in the shipped build. They take a format and its arguments; callers pass
- * anything from nothing to two values. Defined variadic after their last argument-less caller, so
- * the calls stay out of line while callers still know they preserve every register. The first is plainly
- * empty: with the stand-in store below, VC8 would stop inlining AIScriptBufferAlloc into its callers. */
-void AIScriptMissingStateDiagnostic(...) {
-}
-
-void AIScriptMissingStateDiagnosticAlternate(...) {
-    i32 length;
-    i32 *out = &length;
-    *out = 0;
-}
-
-void AIScriptMissingConditionDiagnostic(...) {
-    i32 length;
-    i32 *out = &length;
-    *out = 0;
 }
 
 AIACTIONDEF api_aiactiondefs[55] = {

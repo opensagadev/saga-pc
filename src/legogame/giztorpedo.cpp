@@ -19,9 +19,14 @@
 #include "legoapi/misc/utilities.h"
 #include "nu2api/nucore/nuvuvec.h"
 
+extern "C" void GiztorpedoNuError(void) {
+}
+
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
-extern "C" void GiztorpedoNuError(void) {
+extern "C" {
+    f32 TorpedoGrabRangeSquared = 36.0f;
 }
 
 extern "C" i32 GizTorp_Load(void *world_pointer, void *unused) {

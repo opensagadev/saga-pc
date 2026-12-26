@@ -11,11 +11,89 @@
 #include "nu2api/nucore/nuvuvec.h"
 #include "nu2api/numath/nurand.h"
 
+static i32 cbSortSeg(const void *left, const void *right);
+
+SAGA_DEFINE_VUVEC_SET()
+
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* Network condition emulator. */
 
 NuNetEmu theNuNetEmu;
+
+NuNetEmu::NuNetEmu() : raw_stats("EmuRaw"), packet_stats("EmuPack") {
+    enabled = 0;
+    min_latency = 0;
+    max_latency = 0;
+    conditions = 0;
+    loss_mode = 0;
+    burst_min = 0;
+    burst_max = 0;
+    burst_remaining = 0;
+    loss_chance = 0.0f;
+    flush_size = 0x320;
+    flush_delay = 0x32;
+    next_send_time = 0;
+    bandwidth_low = 0x1800;
+    bandwidth_high = 0x2800;
+    max_packets = 0x80;
+    read_offset = 0;
+    unpacked_size = 0;
+    packed_size = 0;
+    SetConditions(CONDITIONS_NORMAL);
+    packet_byte_limit = 0x200;
+}
+
+inline NuNetEmu::EmuPacketList::EmuPacketList() {
+}
+
+/* Payloads larger than one packet are split by size: each 16-bit length
+ * prefixed payload becomes one segment, largest first. */
+struct NuNetEmuSegment {
+    u16 offset;
+    u16 size;
+};
+
+i32 NuNetEmu::SplitSendPacket(EmuPacket *packet) {
+    u32 start_time = UtilGetTime();
+    packed_size = refpack(packet->payload, packet->payload_size, packed_buffer);
+    packet_stats.pack_time[0] += UtilGetTime() - start_time;
+    i32 sent = packed_size;
+
+    if (sent <= 0x4f0) {
+        packet_stats.totals.values[0] += sent;
+        packet_stats.totals.values[2]++;
+        theNetSessionManager->SendTo(packed_buffer, sent, &packet->address);
+    } else {
+        packet_stats.split_packets++;
+        NuNetEmuSegment segments[256];
+        u32 segment_count = 0;
+        u32 offset = 0;
+        while (offset < packet->payload_size && segment_count < 256) {
+            i32 length = packet->payload[offset] | (packet->payload[offset + 1] << 8);
+            segments[segment_count].offset = (u16)offset;
+            segments[segment_count].size = (u16)(length + 2);
+            segment_count++;
+            offset += length + 2;
+        }
+        qsort(segments, segment_count, sizeof(NuNetEmuSegment), cbSortSeg);
+
+        EmuPacket *halves[2];
+        halves[0] = new EmuPacket(&packet->address);
+        halves[1] = new EmuPacket(&packet->address);
+        for (u32 i = 0; i < segment_count; i++) {
+            i32 smaller = halves[1]->payload_size < halves[0]->payload_size;
+            PCByteCopy(&halves[smaller]->payload[halves[smaller]->payload_size], &packet->payload[segments[i].offset], segments[i].size);
+            halves[smaller]->payload_size += segments[i].size;
+        }
+
+        sent = SplitSendPacket(halves[0]);
+        sent += SplitSendPacket(halves[1]);
+        delete halves[0];
+        delete halves[1];
+    }
+    return sent;
+}
 
 NuNetEmu::PackStats::PackStats(const char *name) : NetStats(name) {
 }
@@ -31,13 +109,6 @@ void NuNetEmu::EmuPacket::operator delete(void *memory) {
 i32 NuNetEmu::EmuPacket::GetFreeBytes() {
     return 0xbb8 - payload_size;
 }
-
-/* Payloads larger than one packet are split by size: each 16-bit length
- * prefixed payload becomes one segment, largest first. */
-struct NuNetEmuSegment {
-    u16 offset;
-    u16 size;
-};
 
 static i32 cbSortSeg(const void *left, const void *right) {
     u16 left_size = ((const NuNetEmuSegment *)left)->size;
@@ -176,90 +247,6 @@ void NuNetEmu::PackStats::Draw(f32 x, f32 y, f32 width, f32 height, eInfo info) 
     NuQFntPopCoordinateSystem();
 }
 
-NuNetEmu::EmuPacket *NuNetEmu::FindPacket(u32 *, i32 size) {
-    EmuPacket *packet = packets.First();
-    u32 now = UtilGetFrameStartTime();
-    size += 2;
-    while (packet != NULL) {
-        if (packet->GetFreeBytes() >= size && (packet->flush_time >= packet->send_time || packet->flush_time >= now)) {
-            return packet;
-        }
-        packet = packet->Next();
-    }
-    return NULL;
-}
-
-NuNetEmu::EmuPacket::EmuPacket(u32 *net_address) {
-    payload = (u8 *)theMemoryManager.AllocPool(0xbb8, 1);
-    payload_size = 0;
-    payload_count = 0;
-    address = *net_address;
-}
-
-NuNetEmu::NuNetEmu() : raw_stats("EmuRaw"), packet_stats("EmuPack") {
-    enabled = 0;
-    min_latency = 0;
-    max_latency = 0;
-    conditions = 0;
-    loss_mode = 0;
-    burst_min = 0;
-    burst_max = 0;
-    burst_remaining = 0;
-    loss_chance = 0.0f;
-    flush_size = 0x320;
-    flush_delay = 0x32;
-    next_send_time = 0;
-    bandwidth_low = 0x1800;
-    bandwidth_high = 0x2800;
-    max_packets = 0x80;
-    read_offset = 0;
-    unpacked_size = 0;
-    packed_size = 0;
-    SetConditions(CONDITIONS_NORMAL);
-    packet_byte_limit = 0x200;
-}
-
-i32 NuNetEmu::SplitSendPacket(EmuPacket *packet) {
-    u32 start_time = UtilGetTime();
-    packed_size = refpack(packet->payload, packet->payload_size, packed_buffer);
-    packet_stats.pack_time[0] += UtilGetTime() - start_time;
-    i32 sent = packed_size;
-
-    if (sent <= 0x4f0) {
-        packet_stats.totals.values[0] += sent;
-        packet_stats.totals.values[2]++;
-        theNetSessionManager->SendTo(packed_buffer, sent, &packet->address);
-    } else {
-        packet_stats.split_packets++;
-        NuNetEmuSegment segments[256];
-        u32 segment_count = 0;
-        u32 offset = 0;
-        while (offset < packet->payload_size && segment_count < 256) {
-            i32 length = packet->payload[offset] | (packet->payload[offset + 1] << 8);
-            segments[segment_count].offset = (u16)offset;
-            segments[segment_count].size = (u16)(length + 2);
-            segment_count++;
-            offset += length + 2;
-        }
-        qsort(segments, segment_count, sizeof(NuNetEmuSegment), cbSortSeg);
-
-        EmuPacket *halves[2];
-        halves[0] = new EmuPacket(&packet->address);
-        halves[1] = new EmuPacket(&packet->address);
-        for (u32 i = 0; i < segment_count; i++) {
-            i32 smaller = halves[1]->payload_size < halves[0]->payload_size;
-            PCByteCopy(&halves[smaller]->payload[halves[smaller]->payload_size], &packet->payload[segments[i].offset], segments[i].size);
-            halves[smaller]->payload_size += segments[i].size;
-        }
-
-        sent = SplitSendPacket(halves[0]);
-        sent += SplitSendPacket(halves[1]);
-        delete halves[0];
-        delete halves[1];
-    }
-    return sent;
-}
-
 i32 NuNetEmu::SendTo(void *data, i32 size, u32 *address, i32 flags) {
     if (enabled) {
         i32 sent = size;
@@ -305,6 +292,19 @@ i32 NuNetEmu::SendTo(void *data, i32 size, u32 *address, i32 flags) {
         return sent;
     }
     return theNetSessionManager->SendTo(data, size, address);
+}
+
+NuNetEmu::EmuPacket *NuNetEmu::FindPacket(u32 *, i32 size) {
+    EmuPacket *packet = packets.First();
+    u32 now = UtilGetFrameStartTime();
+    size += 2;
+    while (packet != NULL) {
+        if (packet->GetFreeBytes() >= size && (packet->flush_time >= packet->send_time || packet->flush_time >= now)) {
+            return packet;
+        }
+        packet = packet->Next();
+    }
+    return NULL;
 }
 
 void NuNetEmu::Update() {
@@ -353,4 +353,11 @@ void NuNetEmu::Update() {
         packet_stats.average_packet_size = 0.0f;
     }
     packet_stats.held_packets = packets.Count();
+}
+
+NuNetEmu::EmuPacket::EmuPacket(u32 *net_address) {
+    payload = (u8 *)theMemoryManager.AllocPool(0xbb8, 1);
+    payload_size = 0;
+    payload_count = 0;
+    address = *net_address;
 }

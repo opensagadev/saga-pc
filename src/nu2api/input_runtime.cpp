@@ -1,4 +1,11 @@
 #include "gameapi/edtools/edui.h"
+#include "legoapi/startup_dats.h"
+#include "legogame/pcbatman.h"
+#include "nu2api/nuwin32/nu2api_windows.h"
+#include "nu2api/nufile/nufile.h"
+#include "nu2api/nusound/nusound.h"
+#include "nu2api/pc_fmv_native.h"
+#include "nu2api/nuwin32/d3dCalls.h"
 #include "legoapi/items/collect/bolts.h"
 #include "legoapi/world/levels.h"
 #include "nu2api/PCInput.h"
@@ -18,13 +25,38 @@
 #include <string.h>
 #include "nu2api/nucore/nuvuvec.h"
 
+extern "C" void fun_006d3070(void) {
+}
+
+extern "C" void fun_006d3080(void) {
+}
+
+extern "C" void EdLevelAllNuError(void) {
+}
+
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" {
+    PC_FRAME_STATS PcFrameStats = {0};
+    NUDATHDR *StartupDatList[10] = {0};
+    i32 PCDeviceHardwareVertexProcessingPC = 0;
+    i32 PcIntelShaderFallback = 0;
+    i32 dat_02974d44[2] = {0};
+    i32 StartupDatCount = 0;
     u8 PcCapsConfigured = 0;
 }
-extern "C" {
-    PC_NATIVE_DEBUG_STATE PCNativeWarningDebugState;
+
+extern "C" i32 edLevelGetHardwareVertexProcessing(void) {
+    return PCDeviceHardwareVertexProcessingPC;
+}
+
+/* Clears the frame counters after the stats overlay has shown them. */
+extern "C" void PcFrameStatsReset(void) {
+    memset(&PcFrameStats, 0, sizeof(PcFrameStats));
+}
+
+extern "C" void fun_006d3140(void) {
 }
 
 extern "C" i32 PcConfigureInputGraphicsCaps() {
@@ -144,6 +176,53 @@ extern "C" i32 PcConfigureInputGraphicsCaps() {
     return 1;
 }
 
-// Append to input_runtime.cpp; declarations/mappings in B-contract.json.
+extern "C" i32 NuKeyboardPlatformStartup(void) {
+    PcConfigureInputGraphicsCaps();
+    NuKeyboardCreateWindowState(PCInputInstance, PCInputWindow);
+    SetCursor(NULL);
+    PCDeviceShowCursor(0);
+    PCDeviceSetRenderState(D3DRS_CULLMODE, 1);
+    return 1;
+}
 
-// Append input_runtime.cpp. Native strings/table definitions and mappings in B-save-data.json.
+extern "C" i32 fun_006d3410(void) {
+    return 0;
+}
+
+extern "C" void FmvPlatformUpdate(void) {
+}
+
+extern "C" i32 StartupParseArgument(i32 count, char **arguments) {
+    return 0;
+}
+
+extern "C" void StartupOpenDats(const char **names, i32 count, VARIPTR *arena) {
+    i32 index;
+
+    StartupDatCount = count;
+    if (names != NULL && count > 0) {
+        for (index = 0; index < StartupDatCount; index++) {
+            StartupDatList[index] = NuDatOpen(names[index], arena, NULL);
+        }
+        NuDatSet(StartupDatList[0]);
+        NuSound3SetDat(StartupDatList[0]);
+    }
+}
+
+extern "C" void NuWin32SetDFS(i32 index) {
+    if (StartupDatCount > 0 && StartupDatList[0] != NULL) {
+        NuDatSet(StartupDatList[index]);
+    }
+}
+
+extern "C" void StartupDats_SelectFirst(void) {
+    if (PcWindowOptions.usehires != 0 && StartupDatCount > 0 && StartupDatList[0] != NULL) {
+        NuDatSet(StartupDatList[0]);
+    }
+}
+
+extern "C" void StartupDats_SelectSecond(void) {
+    if (PcWindowOptions.usehires != 0 && StartupDatCount > 0 && StartupDatList[0] != NULL) {
+        NuDatSet(StartupDatList[1]);
+    }
+}

@@ -54,10 +54,11 @@
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" void GizmoblowupsNuError(void) {
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 typedef struct {       // size 0x100
     u32 triggered[16]; // 0x00
@@ -73,11 +74,8 @@ typedef struct {              // size 0x100
     u32 secondary_output[16]; // 0xc0
 } BLOWUP_RESET_PROGRESS;
 
-char SpinnerOutputBuffer[14] = "100% Complete";
 i32 blowup_gizmotype_id = -1;
 i32 MAXBLOWUPRANDSPANG = 60;
-char TurretOutputBuffer[32] = {0};
-char *GizmoRegistryGizTurretsNamePtr = "GizTurret";
 
 void SetLevelExBlowupFlags(u32 flags) {
     EXBLOWUPFLAGS = flags;
@@ -509,6 +507,9 @@ void GizmoSortBlowups(WORLDINFO *world) {
     }
 }
 
+extern "C" void BlowupObjEmit_Stop(struct PART *part) {
+}
+
 void GizmoBlowUp_AddEffects(NUVEC *position, GIZMOBLOWUP *blowup, i32 offset, i32 flags, GAMEOBJECT *object) {
     GIZMOBLOWUPTYPE *type = blowup->type;
     NUVEC effect_position = *position;
@@ -607,8 +608,6 @@ void GizmoBlowUp_AddEffects(NUVEC *position, GIZMOBLOWUP *blowup, i32 offset, i3
         AddExplosion(position, blowup->effect_delay, 0.5f, NULL, -1, explosion_flags);
     }
 }
-
-CHECK_LOST_DATA CheckLostDataFn = 0;
 
 i32 GizmoBlowupBlowup(GIZMOBLOWUP *blowup, i32 effects, i32 hit_type, i32 damage, GAMEOBJECT *object, i32 hit_context) {
     NUINSTANIM *animation;
@@ -1831,8 +1830,6 @@ GIZMOBLOWUP *GizmoBlowUp_FindByName(WORLDINFO *world, char *name) {
     return NULL;
 }
 
-f32 TargetDist_Near2 = 0;
-
 GIZMOBLOWUP *GizmoBlowUp_Target(GAMEOBJECT *object, NUVEC *position, NUVEC *direction, f32 radius, f32 range_squared, i32 directional,
                                 i32 planar, i32 bolt_id) {
     WORLDINFO *world = WorldInfo_CurrentlyActive();
@@ -2379,7 +2376,4 @@ ADDGIZMOTYPE *NewBlowup_RegisterGizmo(i32 type_id) {
     addtype->fns.load_fn = (i32(*)(void *, void *))gizmoblowup_Load;
     blowup_gizmotype_id = type_id;
     return addtype;
-}
-
-extern "C" void BlowupObjEmit_Stop(struct PART *part) {
 }

@@ -11,10 +11,11 @@
 #include "nu2api/nucore/nustring.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" void GizrandomNuError(void) {
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 i32 GizRandom_GetMaxGizmos(void *world_ptr) {
     WORLDINFO *world = (WORLDINFO *)world_ptr;
@@ -63,7 +64,7 @@ void GizRandom_Activate(GIZMO *gizmo, i32 active) {
     if (active != 0) {
         random->flags |= 1;
         random->selected_output = -1;
-        roll = 1 - (i32)((f64)qrand() * PlayerRandomScale * -100.0);
+        roll = 1 - (i32)((f64)(qrand() * (1.0f / 65535.0f)) * -100.0);
         for (i = 0; i < random->output_count; ++i) {
             if (roll >= cumulative_weight && roll <= cumulative_weight + random->output_weights[i]) {
                 random->selected_output = i;

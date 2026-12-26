@@ -6,10 +6,22 @@ debug/log_copier.h
 decomp.h
 editor/aieditor_state.h
 editor/antinode_editor_private.h
+editor/edbaseeditor.h
+editor/edclass.h
+editor/edcommon.h
 editor/edcontrols.h
+editor/edfilestream.h
 editor/edlevelall.h
+editor/edmembuffer.h
 editor/edpath.h
 editor/edpath_types.h
+editor/edplaceable.h
+editor/edproptool.h
+editor/edsplineblock.h
+editor/edstream.h
+editor/edtool.h
+editor/edvubase.h
+editor/edvumath.h
 externals/bink.h
 gameapi/ai/aisys/aipath.h
 gameapi/ai/aisys/aiscript_types.h
@@ -331,6 +343,7 @@ nu2api/nucore/NuMotionAccumFilterGen.h
 nu2api/nucore/NuMotionFilter.h
 nu2api/nucore/NuMotionFilterGen.h
 nu2api/nucore/NuNetEmu.h
+nu2api/nucore/NuObjectPool.h
 nu2api/nucore/NuPostFilter.h
 nu2api/nucore/NuPostFilterGen.h
 nu2api/nucore/NuSpeedBlurFilter.h
@@ -364,6 +377,7 @@ nu2api/nucore/nutime.h
 nu2api/nucore/nuvideo.h
 nu2api/nucore/nuvuvec.h
 nu2api/nucore/nuvuvectype.h
+nu2api/nucore/vuvecset.h
 nu2api/nucore_pc_includes.h
 nu2api/nudebug_pc.h
 nu2api/nudir_gen.h
@@ -374,6 +388,7 @@ nu2api/nufile/nufile.h
 nu2api/nufile/nufilepak.h
 nu2api/nufile/nufpar.h
 nu2api/nufile_pc.h
+nu2api/nufmv/pc/Bink/d3d9rad.h
 nu2api/nufmv/pc/Bink/dsplay_bink.h
 nu2api/nufpar_gen.h
 nu2api/nugamma.h
@@ -421,7 +436,6 @@ nu2api/nuwin32/pcapi.h
 nu2api/oggreader.h
 nu2api/pc_options.h
 nu2api/platform_files.h
-nu2api/platform_policy.h
 nu2api/save_folder.h
 nu2api/shader_parser.h
 nu2api/wavreader.h

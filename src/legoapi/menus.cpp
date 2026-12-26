@@ -27,7 +27,16 @@
 #include <string.h>
 #include "nu2api/nucore/nuvuvec.h"
 
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
+
+extern "C" {
+    i32 LEGOMENU_TITLES = -1;
+    i32 LEGOMENU_NEWGAME = -1;
+    i32 LEGOMENU_PAUSEMAIN = -1;
+    i32 LEGOMENU_PAUSESYNC = -1;
+    i32 LEGOMENU_CREDITS = -1;
+}
 
 extern "C" {
     i32 PauseMenus_Align = 0;
@@ -41,8 +50,6 @@ extern "C" void GameDrawMenuEntry(MENU *menu, char *text) {
     }
     DrawMenuEntryEx(menu, text, (u8)MenuA);
 }
-
-i32 GameMenuLevel = -1;
 
 i32 GetMenuID(void) {
     i16 menu = GameMenu[GameMenuLevel].menu;

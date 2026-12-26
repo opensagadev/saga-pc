@@ -26,7 +26,6 @@ extern "C" {
     extern NUVEC BoltShootPositionScratch;
     extern i32 BoltNoSfx;
     extern i32 BoltNoObjectMomentum;
-    extern i32 addbolt_nosfx;
 #ifdef __cplusplus
 }
 #endif

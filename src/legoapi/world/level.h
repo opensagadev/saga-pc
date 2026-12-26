@@ -52,7 +52,6 @@ extern "C" {
     i32 LevelObject_FindIndexFromName(char *);
     i32 LevelObject_AddExtra(char *, i32);
     i32 Text_StripComments(char *text, char *dest, i32 separators);
-    extern const char LevelConfigKeyword_xspeed[7];
     char *LevelObject_FindNameFromIndex(i32);
     extern i32 LEGOSPL_SPLIT;
 

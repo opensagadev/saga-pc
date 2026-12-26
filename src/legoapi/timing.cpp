@@ -20,35 +20,10 @@
 #include "nu2api/numath/nutrig.h"
 #include "nu2api/nucore/nuvuvec.h"
 
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
-void ResetFrameCounters(void) {
-    MainFrameCounters.warmup_frame = 0;
-    MainFrameCounters.every_frame = -1;
-    MainFrameCounters.alternate_frame = -1;
-    MainFrameCounters.third_frame = -1;
-    MainFrameCounters.fourth_frame = -1;
-}
-
 i32 do_multiframe_update = 0;
-
-void UpdateFrameCounters(void) {
-    if (do_multiframe_update != 0) {
-        if (MainFrameCounters.warmup_frame > 0) {
-            MainFrameCounters.every_frame = 1;
-            MainFrameCounters.alternate_frame = (MainFrameCounters.alternate_frame + 1) & 1;
-            if (++MainFrameCounters.third_frame == 3) {
-                MainFrameCounters.third_frame = 0;
-            }
-            MainFrameCounters.fourth_frame = (MainFrameCounters.fourth_frame + 1) & 3;
-        } else {
-            ++MainFrameCounters.warmup_frame;
-        }
-        return;
-    }
-
-    ResetFrameCounters();
-}
 
 void ResetTimer(TIMER *timer, f32 reset_time) {
     timer->last_time_elapsed = reset_time;
@@ -74,12 +49,35 @@ void UpdateTimer(TIMER *timer) {
 }
 
 TIMER GamePlayTimer = {0};
+i32 app_tbplayerset = 0;
+i32 app_tbaiset = 0;
+i32 app_tbdrawset = 0;
+TIMER PauseTimer = {0};
+TIMER BonusTimer = {0};
+f32 FRAMETIME = 0;
+f32 DEFAULTFRAMETIME = 0;
+i32 app_tbgameset = 0;
+f32 DEFAULTFPS = 0;
+TIMER GlobalTimer = {0};
 MAINFRAMECOUNTERS MainFrameCounters = {0};
+f32 DoubleScoreTime = 0;
+TIMER JoinInTimer = {0};
+f32 MAXFRAMETIME = 0;
+f32 LevelNameMul = 0.0f;
+TIMER GameTimer = {0};
 TIMER SuperStoryTimer = {0};
+TIMER AreaTimer = {0};
+TIMER OverallGamePlayTimer = {0};
+TIMER LevelTimer = {0};
 f32 LevelNameTime = 0.0f;
-f32 global_pulse = 0.0f;
+i32 PAL = 0;
 
-TIMER ChallengeTimer = {0};
+extern "C" {
+    i32 FPSDISPLAY = 0;
+    f32 game_pulse = 0.0f;
+}
+f32 global_pulse = 0.0f;
+extern "C" i32 dat_009250e0[2] = {0};
 
 void GameTiming(WORLDINFO *world, f32 *game_time) {
     f32 target;
@@ -154,4 +152,30 @@ void GameTiming(WORLDINFO *world, f32 *game_time) {
     global_pulse = NuTrigTable[(u16)(NuFmod(GlobalTimer.time_elapsed_mod_seconds, 0.5f) * 2.0f * 65536.0) >> 1];
     MainRenderTime = SeekLinearF(MainRenderTime, MainRenderTargetTime, FRAMETIME);
     qrand();
+}
+
+void ResetFrameCounters(void) {
+    MainFrameCounters.warmup_frame = 0;
+    MainFrameCounters.every_frame = -1;
+    MainFrameCounters.alternate_frame = -1;
+    MainFrameCounters.third_frame = -1;
+    MainFrameCounters.fourth_frame = -1;
+}
+
+void UpdateFrameCounters(void) {
+    if (do_multiframe_update != 0) {
+        if (MainFrameCounters.warmup_frame > 0) {
+            MainFrameCounters.every_frame = 1;
+            MainFrameCounters.alternate_frame = (MainFrameCounters.alternate_frame + 1) & 1;
+            if (++MainFrameCounters.third_frame == 3) {
+                MainFrameCounters.third_frame = 0;
+            }
+            MainFrameCounters.fourth_frame = (MainFrameCounters.fourth_frame + 1) & 3;
+        } else {
+            ++MainFrameCounters.warmup_frame;
+        }
+        return;
+    }
+
+    ResetFrameCounters();
 }

@@ -358,9 +358,6 @@ extern "C" {
     extern i32 no_more_loads;
     extern volatile i32 waiting_for_level;
     extern i32 waiting_for_new_level;
-    extern const char EpisodeConfigKeyword_area[5];
-    extern const char EpisodeConfigKeyword_episode_start[14];
-    extern const char EpisodeConfigKeyword_episode_end[12];
     void WorldInfo_InitOnce(void);
     WORLDINFO *WorldInfo_CurrentlyActive(void);
     WORLDINFO *WorldInfo_CurrentlyLoading(void);

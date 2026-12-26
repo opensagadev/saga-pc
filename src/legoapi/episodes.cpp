@@ -9,8 +9,6 @@
 #include "nu2api/nufile/nufpar.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" {
 
     /* The episode list load report. Its print is compiled out of the shipped build; what is left stores through a pointer to
@@ -20,6 +18,12 @@ extern "C" {
         i32 *out = &length;
         *out = 0;
     }
+}
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
+
+extern "C" {
 
     EPISODEDATA *Episodes_ConfigureList(char *path, VARIPTR *buffer, VARIPTR *buffer_end, i32 max_count, i32 *count_out) {
         NUFPAR *parser = NuFParCreate(path);

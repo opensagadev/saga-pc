@@ -8,6 +8,4 @@ extern "C" {
     extern const char *PcProductName;
 #ifdef __cplusplus
 }
-extern char PcFileDirectory[128];
-extern char PcFilePath[128];
 #endif

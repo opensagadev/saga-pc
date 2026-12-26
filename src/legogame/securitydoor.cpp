@@ -20,7 +20,7 @@
 #include "legoapi/world/world.h"
 #include "legoapi/world/world_shared.h"
 #include "nu2api/nu3d/nu3d_includes.h"
-#include "nu2api/nucore/NuMotionAccumFilter.h"
+#include "nu2api/nu3d/nuhspecial.h"
 #include "nu2api/nucore/nustring.h"
 #include "nu2api/numath/nuang.h"
 #include "nu2api/numath/nufloat.h"
@@ -29,10 +29,11 @@
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" void SecuritydoorNuError(void) {
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 typedef struct security_door_progress_s { // size 0xc
     u32 visible_mask[1];                  // 0x0

@@ -18,9 +18,6 @@ extern "C" {
 #ifdef __cplusplus
 extern "C" {
 #endif
-    extern const char DeathStarEscapeBWindowClean[12];
-    extern const char DeathStarEscapeBWasher2[9];
-    extern const char DeathStarEscapeBWasher1[9];
     void AITriggerSetSysReset(AITRIGGERSETSYS_s *);
     AITRIGGERSET_s *AITriggerSetCreate(AITRIGGERSETSYS_s *, FLOWBOX *);
     void AITriggerSysAutoSetUp(WORLDINFO *, AITRIGGERSETSYS_s *);

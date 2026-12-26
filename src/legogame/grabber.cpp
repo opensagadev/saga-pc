@@ -58,8 +58,6 @@
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 typedef struct grab_config_data_s { // size 0x4c
     f32 level_y_offset;             // 0x00
     NUFPCOMJMP keywords[9];         // 0x04
@@ -71,6 +69,9 @@ static void GrabberVuVecCopy(NUVEC4 *destination, const NUVEC4 *source) {
     destination->z = source->z;
     destination->w = source->w;
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static void GrabberMtxSetRotationZ(NUMTX *m, NUANG a) {
     f32 cosz;
@@ -163,9 +164,6 @@ static void Grab_shadow(NUFPAR *parser) {
     }
 }
 
-i16 GrabMachineId = -1;
-i16 GrabMagnetId = -1;
-i16 RobotBaseId = -1;
 static GRAB_CONFIG_DATA GrabConfigData = {-0.3f,
                                           {{"radius", Grab_radius},
                                            {"speed", Grab_speed},

@@ -174,31 +174,13 @@ typedef struct AICREATURE {   // size 0xa4
 #ifdef __cplusplus
 extern "C" {
 #endif
-    extern const char AIScriptListPathFormat[14];
-    extern const f64 NuAnimDataFloatMax;
     extern i32 new_retreat;
     extern f32 ai_moveradius;
     extern f32 AIMovementInstructionPositiveThreshold;
     extern f32 AIMovementInstructionNegativeThreshold;
-    extern const char AIPathRandomName[7];
-    extern const char AIPathCurrentPositionName[17];
     extern i32 AIActionDiagnosticMode;
-    extern const char AIActionBothWaysName[9];
-    extern const char AIActionLengthName[7];
-    extern const char AIPathMustReachDestinationName[23];
-    extern const char AIPathIgnorePathName[12];
-    extern const char AIPathFaceOpponentName[14];
-    extern const char AIExpressionRandName[5];
     extern i32 AIPathDefaultChecks;
     void AIAntinodeCullSingleFrame(void);
-    extern const char AIScriptKeywordConst[6];
-    extern const char AIScriptKeywordParam[6];
-    extern const char AIScriptKeywordState[6];
-    extern const char AIScriptKeywordActions[8];
-    extern const char AIScriptKeywordConditions[11];
-    extern const char AIScriptKeywordGlobal[7];
-    extern const char AIScriptKeywordSource[7];
-    extern const char AIScriptKeywordScript[7];
     extern NULISTHDR global_aiscripts;
     void *AISysBufferAlloc(VARIPTR *cursor, VARIPTR *end, i32 size);
     extern NULISTHDR *aiscript_load_refs;
@@ -591,8 +573,6 @@ extern "C" {
 #endif
     void locatorEditor_cbCancelSelectLocatorSet(struct eduimenu_s *arg0, struct eduimenu_s *arg1);
     void pathEditor_cbCancelSelectMenu(struct eduimenu_s *arg0, struct eduimenu_s *arg1);
-    extern const char NoText[3];
-    extern const char YesText[4];
 #ifdef __cplusplus
 }
 #endif

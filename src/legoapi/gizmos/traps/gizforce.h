@@ -19,15 +19,7 @@ typedef struct addgizmotype_s *(*REGISTER_GIZMO_CONFIG_TYPE_FN)(i32 type_id);
 extern "C" {
 #endif
 
-    extern const char VehicleSmartBombChargeName[10];
-    extern const char VehicleShieldOnName[10];
     i32 GizForce_UpdateHint(HINT *);
-    extern const char EpisodeVI_electric_off[13];
-    extern const char EpisodeVI_elecpad_zero_format[15];
-    extern const char EpisodeVI_elecpad_format[14];
-    extern const char EpisodeVI_eFloor_AlwaysOn[16];
-    extern const char EpisodeVI_eFloor_AlwaysOf[16];
-    extern const char EpisodeVI_eFloor_OnOff[13];
     extern i32 force_gizmotype_id;
     extern NUVEC ForceThrowMaulPosition;
     extern u32 lightning_col[2];

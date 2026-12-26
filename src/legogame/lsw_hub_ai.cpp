@@ -22,11 +22,13 @@
 #include <string.h>
 #include "nu2api/nucore/nuvuvec.h"
 
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 HUB_AI_STATE HubAiMusicState = {0};
 const char *HubAreaNames[10] = {"MAINROOM", "EPISODE1", "EPISODE2", "EPISODE3", "EPISODE4",
                                 "EPISODE5", "EPISODE6", "JUNKYARD", "BONUS",    "BOUNTY"};
+extern "C" f32 dat_007fab4c = 5.0f;
 
 void LSW_Hub_InitAI(WORLDINFO *world) {
     i32 area;
@@ -91,12 +93,8 @@ extern "C" i32 fun_00491600(void) {
     return 0;
 }
 
-i16 id_WOMPRAT = -1;
-i16 PermanentWeirdo1Id = -1;
-i16 PermanentWeirdo2Id = -1;
-i16 id_BARMAN = -1;
-i16 id_DROIDEKA = -1;
-i16 DefaultAnimationJabbaId = -1;
+extern "C" void fun_00491610(void) {
+}
 
 static void Hub_MakeListCharactersAvailable(i16 *characters) {
     i32 character;
@@ -167,9 +165,6 @@ static i32 HubChooseRandomCharacter(i16 *characters) {
         return candidates[NuRandInt() % count];
     }
     return -1;
-}
-
-extern "C" void fun_00491610(void) {
 }
 
 i32 Hub_GetRandomCharType(void) {

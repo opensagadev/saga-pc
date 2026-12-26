@@ -22,10 +22,11 @@
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" void GizbombgenNuError(void) {
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 typedef struct bomb_generator_progress_s {
     u32 active[3];
@@ -96,18 +97,6 @@ extern "C" NUVEC *GizmoBombGen_GetPos(GIZMO *gizmo) {
     return &gizmo->bomb_generator->position;
 }
 
-extern "C" void GizBombGens_SetResetFlag(void *world_ptr, void *data, void *progress) {
-    WORLDINFO *w = (WORLDINFO *)world_ptr;
-    GIZBOMBGENSYS_s *s = (GIZBOMBGENSYS_s *)data;
-    s->reset = 1;
-    if (come_from_an_editor != 0) {
-        s->reset_saved = 0;
-    } else {
-        s->reset_saved = w->reset_words[1];
-    }
-    s->progress = progress;
-}
-
 /* Back to the generator's start state; the bomb it made goes when the system removes bombs on reset. */
 static void BombGeneratorReset(GIZBOMBGEN_s *generator, GIZBOMBGENSYS_s *system) {
     generator->flags |= 3;
@@ -120,6 +109,18 @@ static void BombGeneratorReset(GIZBOMBGEN_s *generator, GIZBOMBGENSYS_s *system)
         KillGameObject(generator->generated_bomb, KILL_REASON_REMOVED, 0);
     }
     generator->generated_bomb = NULL;
+}
+
+extern "C" void GizBombGens_SetResetFlag(void *world_ptr, void *data, void *progress) {
+    WORLDINFO *w = (WORLDINFO *)world_ptr;
+    GIZBOMBGENSYS_s *s = (GIZBOMBGENSYS_s *)data;
+    s->reset = 1;
+    if (come_from_an_editor != 0) {
+        s->reset_saved = 0;
+    } else {
+        s->reset_saved = w->reset_words[1];
+    }
+    s->progress = progress;
 }
 
 static void BombGeneratorsApplyReset(GIZBOMBGENSYS_s *system, BOMB_GENERATOR_PROGRESS *progress) {

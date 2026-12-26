@@ -111,15 +111,8 @@ extern "C" {
     void ResetForceGlow(struct PLAYERPACKET *packet);
     i32 Dodge_UpdateHint(HINT *);
     extern i16 id_SNAKE;
-    extern const f64 NuTimeBarColumnStep;
-    extern const f64 NuQFntHalfScale;
-    extern const f64 PlayerRandomScale;
-    extern const f32 PlayerPanelVariantZeroX;
-    extern const f32 PlayerPanelVariantZeroZ;
     extern i16 id_MINIATST;
     extern i16 id_MINIATTE;
-    extern const f64 VehicleTurnPhaseScale;
-    extern const f64 VehicleTurnPhaseOffset;
     extern i32 IDLESPEEDINNARROWSOCKSONLY;
     extern f32 VehicleAreaRememberSpeed;
     extern f32 VehicleCollisionDamageSpeedFraction;
@@ -143,12 +136,7 @@ extern "C" {
     extern f32 ForcePushDuration;
     extern f32 ForcePushStrongDuration;
     extern f32 ForcePushMindTrickDuration;
-    extern const f32 ForcePushSeekRate;
-    extern const f32 ForcePushApproachInnerSquare;
-    extern const f64 ApplyGravityVelocityFactor;
-    extern const f64 ApplyGravityFrameScale;
     extern i32 getvehiclehoverheight_hothbattlehack;
-    extern const f64 VehicleHoverHeightSeparationScale;
     void ResetForceBack(void);
 
     void AveragePlayerCurrentSpeedMul(void);

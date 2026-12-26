@@ -44,7 +44,6 @@ extern "C" {
     i32 rtlResetDynamic(void);
     void *GameAntnode_CreateSys(WORLDINFO *, VARIPTR *, VARIPTR *, i32);
     extern i32 CUTCAM;
-    extern const char APIObjectCharsDirectory[7];
     void GameAIScriptAddLevelSfx(WORLDINFO *, NULISTHDR *);
     i32 LoadEditorSplines(char *, VARIPTR *, VARIPTR *);
     void *NuGCutSceneLoad(char *path, VARIPTR *buffer, VARIPTR *end, i32 no_stream_buffers);
@@ -71,7 +70,7 @@ extern "C" {
     void BoltTypes_Init(WORLDINFO *);
     void LevelObjects_InitForLevel(WORLDINFO *);
 
-    extern char *debris_name[147];
+    extern char *debris_name[400];
     extern void *things_scene_terrain;
     AISYS *AISysLoad(VARIPTR *, VARIPTR *, i32, NUGSCN *, char *, char *, char *);
     void *AIPathCnxControlSysCreate(VARIPTR *, VARIPTR *, i32);

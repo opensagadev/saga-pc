@@ -15,8 +15,12 @@ The Makefile, CI and `make proof` call most of these.
 
 - `setup.py`: downloads and verifies the pinned compilers, wibo, runtime update, SDK libraries and objdiff. `make setup`.
 - `dependencies.py`: fetches the pinned Ogg/Vorbis sources ([DEPENDENCIES.md](../DEPENDENCIES.md)). `make dependencies`.
-- `cc.py`: runs the VC8 compiler and linker under wibo (a link with a PDB under Wine) and builds the import libraries. Called by `make`.
-- `linkorder.py`: prints the objects in retail link order (`config/units.csv`). Called by `make`.
+- `cc.py`: runs the VC8 compiler and linker under wibo (a link with a PDB and the resource compiler under Wine) and
+  builds the libraries. Called by `make`.
+- `resources.py`: takes the icon and the Games Explorer files from your executable and finishes the resource section of the
+  linked one as the original's build did. Called by `make`.
+- `linkorder.py`: prints the objects in retail link order (`config/units.csv`), called by `make`, and measures how much of the
+  linked code stands in the original's order (the layout match, in `match.py --update`).
 - `prune_objects.py`: deletes objects that no current source produces. Called by `make build`.
 - `debug_identity.py`: build identity of the Debug kind, including uncommitted inputs. Called by `make Debug`.
 - `check.py`: project checks without the retail executable; `--objects`, `--format`, `--tidy`. `make check-core`.
@@ -105,10 +109,10 @@ stated.
 - `sibling.py`: shows a function as the sibling build compiled it, next to retail and ours. *Reference*.
 - `sibscan.py`: ranks non-exact functions by differences the sibling build suggests. *Reference*.
 - `port.py`: drafts a PC port of an Android function; `--insert` places it in `src/`.
-- `globals.py`: declares, maps and defines the globals a ported unit uses (writes `src/globals.h`, `src/data.cpp`).
+- `globals.py`: declares, maps and defines the globals a ported unit uses (writes `src/globals.h` and the unit).
 - `typexfer.py`: parsing helpers for `port.py` and `globals.py`; its command line stops with a message.
 
 ## tools/imports/
 
-`*.def` files from which `tools/cc.py` builds the import libraries of `binkw32`, `d3d9`, `d3dx9_35`, `dinput8`,
-`dsound` and `xinput1_3` into `build/lib/imports/`.
+`binkw32.def`, from which `tools/cc.py` builds the import library of the video player into `build/lib/imports/`.
+Its `@` numbers are the original's import hints. The other DLLs come from the pinned SDK's own import libraries.

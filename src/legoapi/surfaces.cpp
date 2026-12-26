@@ -22,7 +22,25 @@
 #include <string.h>
 #include "nu2api/nucore/nuvuvec.h"
 
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
+PC_SURFACE_MASK GetSurfaceInfoDefaultMask = {0x20};
+TERRAIN_SURFACE TerSurface[32] = {
+    {1.0f, 0, 0xffff},    {1.0f, 65, 0xffff},   {1.0f, 2, 0xffff},    {1.0f, 8, 0xffff},    {1.0f, 65536, 0xffff}, {1.0f, 66560, 0xffff},
+    {1.0f, 0, 0xffff},    {1.0f, 2048, 0xffff}, {1.0f, 0, 0xffff},    {1.0f, 8192, 0xffff}, {1.0f, 10, 0xffff},    {1.0f, 67, 0xffff},
+    {1.0f, 16, 0xffff},   {1.0f, 16, 0xffff},   {1.0f, 8192, 0xffff}, {1.0f, 8192, 0xffff}, {0.1f, 1088, 0xffff},  {0.2f, 131074, 0xffff},
+    {1.0f, 81, 0xffff},   {1.0f, 512, 0xffff},  {1.0f, 8192, 0xffff}, {1.0f, 514, 0xffff},  {1.0f, 64, 0xffff},    {1.0f, 192, 0xffff},
+    {1.0f, 8192, 0xffff}, {1.0f, 4160, 0xffff}, {1.0f, 0, 0xffff},    {1.0f, 5184, 0xffff}, {1.0f, 256, 0xffff},   {1.0f, 320, 0xffff},
+    {1.0f, 64, 0xffff},   {1.0f, 64, 0xffff},
+};
+TERRAIN_LAYER TerLayer[17] = {
+    {0x00000000, 0x0000ffff, 0x40000000}, {0x00000000, 0x0000ffff, 0x40000000}, {0x00000000, 0x0000ffff, 0x3f800000},
+    {0x00000001, 0x0000ffff, 0x3f800000}, {0x00000000, 0x0000ffff, 0x3f800000}, {0x00000020, 0x0000ffff, 0x3f800000},
+    {0x00000001, 0x0000ffff, 0x3f800000}, {0x00000000, 0x0000ffff, 0x3f800000}, {0x00000000, 0x0000ffff, 0x3f800000},
+    {0x00000000, 0x0000ffff, 0x3f800000}, {0x00000000, 0x0000ffff, 0x3f800000}, {0x00000000, 0x0000ffff, 0x3f800000},
+    {0x00000000, 0x0000ffff, 0x3f800000}, {0x00000000, 0x0000ffff, 0x3f800000}, {0x00000000, 0x0000ffff, 0x3f800000},
+    {0x00000000, 0x0000ffff, 0x3f800000}, {0x00000000, 0x0000ffff, 0x00000000},
+};
 
 void SurfaceMaskOn(u32 *surface_mask) {
     *surface_mask = 0x20;
@@ -61,7 +79,7 @@ void GetSurfaceInfo(GAMEOBJECT *object, i32 update_fields, f32 floor_height) {
     u32 material_mask;
     void (*extra_reflect)(GAMEOBJECT *);
 
-    if (floor_height != GameObjectNearFloorNoFloorHeight) {
+    if (floor_height != 2000000.0) {
         surface_index = ShadowInfo();
         raw_surface = surface_index;
         if (surface_index < 0 || surface_index >= 32) {
@@ -85,7 +103,7 @@ void GetSurfaceInfo(GAMEOBJECT *object, i32 update_fields, f32 floor_height) {
 
     if (update_fields != 0) {
         object->player.raw_surface_id = (u8)raw_surface;
-        if (object->floor_height == GameObjectNearFloorNoFloorHeight) {
+        if (object->floor_height == 2000000.0) {
             object->jump_animation_state = (u8)surface_index;
             object->surface_normal = v010;
         } else {
@@ -95,7 +113,7 @@ void GetSurfaceInfo(GAMEOBJECT *object, i32 update_fields, f32 floor_height) {
     }
 
     object->water_height = EShadY;
-    if (object->water_height != GameObjectNearFloorNoFloorHeight) {
+    if (object->water_height != 2000000.0) {
         material = (i8)EShadowInfo();
         object->ground_layer = material;
         if (VehicleArea != 0 && BonusArea != 0 && (material == 7 || material == 16)) {
@@ -120,7 +138,7 @@ void GetSurfaceInfo(GAMEOBJECT *object, i32 update_fields, f32 floor_height) {
     }
 
     object->roof_height = GetSurfaceInfoRoofHeight;
-    if (object->roof_height != GameObjectNearFloorNoFloorHeight) {
+    if (object->roof_height != 2000000.0) {
         roof_surface = (i8)ShadowRoofInfo();
         object->roof_surface_id = (u8)roof_surface;
         if (roof_surface < 0 || roof_surface >= 32) {
@@ -141,8 +159,7 @@ i32 SetObjOnSurface(GAMEOBJECT *object, i32 mode) {
     i32 placed;
 
     placed = 0;
-    if (object->floor_height != GameObjectNearFloorNoFloorHeight &&
-        (WorldInfo_CurrentlyActive()->current_level->flags & LEVEL_IN_SPACE) == 0) {
+    if (object->floor_height != 2000000.0 && (WorldInfo_CurrentlyActive()->current_level->flags & LEVEL_IN_SPACE) == 0) {
         if (mode == 2) {
             y = (f64)object->collision_min.y - (f64)object->character_bottom * object->origin_scale + 0.10000000149011612;
             object->position.y = y;
@@ -205,7 +222,7 @@ void InitSurfaceInfo(GAMEOBJECT *object) {
     void (*extra_reflect)(GAMEOBJECT *);
 
     object->floor_height = GameShadow(object, &object->position, 5.0f, -1);
-    if (object->floor_height != GameObjectNearFloorNoFloorHeight) {
+    if (object->floor_height != 2000000.0) {
         GetSurfaceInfo(object, 1, object->floor_height);
         if (TerSurface[object->floor_surface].flags & 8) {
             object->player.surface_flag8_scale = 1.0f;
@@ -234,10 +251,10 @@ void InitSurfaceInfo(GAMEOBJECT *object) {
     object->roof_surface_id = 0xff;
     GetSurfaceInfo(object, 1, object->floor_height);
 
-    if (!(object->character_data->game_character->flags_090 & CHARACTER_RUNTIME_GHOST) &&
-        object->reflection_height == GameObjectNearFloorNoFloorHeight && object->terrain_platform_id != -1) {
+    if (!(object->character_data->game_character->flags_090 & CHARACTER_RUNTIME_GHOST) && object->reflection_height == 2000000.0 &&
+        object->terrain_platform_id != -1) {
         f32 reflection = FindReflectionNoPlatforms(&object->position);
-        if (reflection != GameObjectNearFloorNoFloorHeight) {
+        if (reflection != 2000000.0) {
             object->reflection_height = reflection;
             object->reflection_enabled = 2;
         }

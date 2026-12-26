@@ -14,6 +14,7 @@ struct PC_FRAMEBUFFER;
 class NuDeferredFilterGen : public NuPostFilter { // size 0x2f8
   public:
     NuDeferredFilterGen();
+    virtual ~NuDeferredFilterGen();
     void setEnabled(bool enable);
     void AddDynamicLight(NuDynamicLight *light);
     void RemoveDynamicLight(NuDynamicLight *light);

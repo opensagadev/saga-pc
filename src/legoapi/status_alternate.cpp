@@ -47,64 +47,13 @@
 #include "legoapi/core/startup/text.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 /* A second status-screen stage set, registered from the non-LSW branch of
    LoadPermData. The functions below compile to the same code as their LSW
    counterparts; the stage type in each comment comes from its stage table. */
 
 extern "C" {
 
-    i16 id_SLAVE1 = -1;
     /* Install in extern C data section. */
-    CHEAT ExtrasCheats[46] = {
-        {"extratoggle", &tEXTRATOGGLE, 0, {0, 0}, -1, -1, "MZY419", 25000, "shop_tool1", 0x100},
-        {"poo", &tPOO, 0, {0, 0}, -1, -1, "6HUJ56", 8000, "shop_tool2", 0x0},
-        {"disguises", &tDISGUISES, 0, {0, 0}, -1, -1, "BRJ437", 10000, "shop_tool3", 0x0},
-        {"daisychains", &tDAISYCHAINS, 0, {0, 0}, -1, -1, "KAU532", 5000, "shop_tool4", 0x0},
-        {"c3pobits", &tC3POBITS, 0, {0, 0}, -1, -1, "5HD9TY", 10000, "shop_tool5", 0x0},
-        {"towdeathstar", &tTOWDEATHSTAR, 0, {0, 0}, -1, -1, "JNK8J4", 5000, "shop_tool6", 0x0},
-        {"silhouettes", &tSILHOUETTES, 0, {0, 0}, -1, -1, "5HD86H", 10000, "shop_silhouette", 0x1},
-        {"beepbeep", &tBEEPBEEP, 0, {0, 0}, -1, -1, "VXZ3K2", 7500, "shop_beepbeep", 0x0},
-        {"supergonk", &tSUPERGONK, 0, {0, 0}, -1, -1, "SPRGNK", 100000, "shop_supergonk", 0x0},
-        {"poomoney", &tPOOMONEY, 0, {0, 0}, -1, -1, "PMN904", 100000, "shop_poomoney", 0x200000},
-        {"walkietalkiedisable", &tWALKIETALKIEDISABLE, 0, {0, 0}, -1, -1, "JKJ589", 5000, "shop_walkietalkie", 0x0},
-        {"powerbrickdetector", &tPOWERBRICKDETECTOR, 0, {0, 0}, -1, -1, "FBM834", 125000, "shop_powerbrick", 0x40000},
-        {"superslap", &tSUPERSLAP, 0, {0, 0}, -1, -1, "294NMB", 5000, "shop_superslap", 0x0},
-        {"forcezipup", &tFORCEZIPUP, 0, {0, 0}, -1, -1, "CLZ738", 15000, "shop_forcegrapple", 0x0},
-        {"coinmagnet", &tCOINMAGNET, 0, {0, 0}, -1, -1, "VXZ193", 100000, "shop_coinmagnet", 0x238000},
-        {"disarmtroopers", &tDISARMTROOPERS, 0, {0, 0}, -1, -1, "HJU848", 100000, "shop_disarmtroopers", 0x0},
-        {"characterstuds", &tCHARACTERSTUDS, 0, {0, 0}, -1, -1, "DHY782", 100000, "shop_characterstuds", 0x200000},
-        {"perfectdeflect", &tPERFECTDEFLECT, 0, {0, 0}, -1, -1, "PER894", 20000, "shop_perfectdeflect", 0x100000},
-        {"explodingblasterbolts", &tEXPLODINGBLASTERBOLTS, 0, {0, 0}, -1, -1, "EXP912", 20000, "shop_explodingbolts", 0x0},
-        {"forcepull", &tFORCEPULL, 0, {0, 0}, -1, -1, "PUL966", 12000, "shop_forcepull", 0x0},
-        {"vehiclesmartbomb", &tVEHICLESMARTBOMB, 0, {0, 0}, -1, -1, "SMA293", 15000, "shop_vehiclesmart", 0x0},
-        {"superastromech", &tSUPERASTROMECH, 0, {0, 0}, -1, -1, "R2D222", 10000, "shop_superastromech", 0x0},
-        {"superjedislam", &tSUPERJEDISLAM, 0, {0, 0}, -1, -1, "SLM768", 11000, "shop_superjedislam", 0x0},
-        {"superthermaldetonator", &tSUPERTHERMALDETONATOR, 0, {0, 0}, -1, -1, "THE931", 25000, "shop_superthermal", 0x0},
-        {"deflectbolts", &tDEFLECTBOLTS, 0, {0, 0}, -1, -1, "BNL435", 150000, "shop_deflectbolts", 0xb0000},
-        {"darkside", &tDARKSIDE, 0, {0, 0}, -1, -1, "DRK328", 25000, "shop_darkside", 0x0},
-        {"superblasters", &tSUPERBLASTERS, 0, {0, 0}, -1, -1, "HHD647", 15000, "shop_tool7", 0x32002},
-        {"fastforce", &tFASTFORCE, 0, {0, 0}, -1, -1, "BYY492", 40000, "shop_tool8", 0x412000},
-        {"supersabres", &tSUPERSABRES, 0, {0, 0}, -1, -1, "GHL978", 40000, "shop_tool9", 0x12400},
-        {"tractorbeam", &tTRACTORBEAM, 0, {0, 0}, -1, -1, "53NKH3", 15000, "shop_tool10", 0x20000},
-        {"invincibility", &tINVINCIBILITY, 0, {0, 0}, -1, -1, "HS9K44", 1000000, "shop_tool11", 0x32080},
-        {"scorex2", &tSCOREX2, 0, {0, 0}, -1, -1, "HBF899", 1250000, "shop_tool13", 0x230004},
-        {"selfdestruct", &tSELFDESTRUCT, 0, {0, 0}, -1, -1, "DRX444", 25000, "shop_tool12", 0x0},
-        {"fastbuild", &tFASTBUILD, 0, {0, 0}, -1, -1, "KJU233", 30000, "shop_tool14", 0x16000},
-        {"scorex4", &tSCOREX4, 0, {0, 0}, -1, -1, "DQY857", 2500000, "shop_tool15", 0x200008},
-        {"regenerate", &tREGENERATE, 0, {0, 0}, -1, -1, "528HBB", 150000, "shop_tool16", 0x33000},
-        {"minikitdetector", &tMINIKITDETECTOR, 0, {0, 0}, -1, -1, "FBM152", 250000, "shop_tool17", 0x200},
-        {"scorex6", &tSCOREX6, 0, {0, 0}, -1, -1, "NMP499", 5000000, "shop_tool18", 0x200010},
-        {"superzapper", &tSUPERZAPPER, 0, {0, 0}, -1, -1, "DFY111", 14000, "shop_tool19", 0x2000},
-        {"rockets", &tROCKETS, 0, {0, 0}, -1, -1, "BKJ462", 20000, "shop_tool20", 0x2000},
-        {"scorex8", &tSCOREX8, 0, {0, 0}, -1, -1, "XXY99G", 10000000, "shop_tool21", 0x200020},
-        {"superewokcatapult", &tSUPEREWOKCATAPULT, 0, {0, 0}, -1, -1, "ERF893", 25000, "shop_tool22", 0x0},
-        {"infinitetorpedos", &tINFINITETORPEDOS, 0, {0, 0}, -1, -1, "NUJ866", 25000, "shop_tool23", 0x0},
-        {"scorex10", &tSCOREX10, 0, {0, 0}, -1, -1, "VXZ123", 20000000, "shop_tool24", 0x200040},
-        {"adaptivedifficulty", &tADAPTIVEDIFFICULTY, 0, {0, 0}, -1, 0, "------", 0, "shop_tool1", 0x0},
-        {0},
-    };
     static f32 StatusAltCountTextScale = 1.2f;
     static f32 StatusAltScale = 1.0f;
     static f32 StatusAltTitleY = 0.5f;
@@ -202,7 +151,6 @@ extern "C" {
     static f32 StatusAltTrueHeroX;
     static f32 StatusAltMiniKitY;
     static i32 StatusAltCoinsDone;
-    i32 status_prompt = 0;
     static f32 dat_00876df4;
     static u32 StatusAltSuitsShown;
     static i32 StatusAltSuitIndex;
@@ -211,9 +159,6 @@ extern "C" {
     static struct STATUSPACKET_LSW_s StatusPacketAlt;
 
     static f32 StatusAltTextScale = StatusAltScale;
-    static u32 dat_0087b770[15] = {GAMEPAD_TAG,  GAMEPAD_SPECIAL, GAMEPAD_SPECIAL, GAMEPAD_JUMP,   GAMEPAD_JUMP,
-                                   GAMEPAD_JUMP, GAMEPAD_ACTION,  GAMEPAD_ACTION,  GAMEPAD_ACTION, GAMEPAD_ACTION,
-                                   GAMEPAD_TAG,  GAMEPAD_TAG,     GAMEPAD_TAG,     GAMEPAD_TAG,    GAMEPAD_TAG};
 
     /* Kept out of line; the draws inline it. */
     f32 StatusAltFabs(f32 value) {
@@ -231,312 +176,15 @@ extern "C" {
             return result;
         }
     }
+}
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
+
+extern "C" {
 
     void ResetStatusPacket_Alt(STATUSPACKET_s *packet) {
         packet->lsw_packet->flags = 0;
-    }
-
-    /* Stage types 1 and 2. */
-    void TrueHero_Alt_Skip(STATUS_STAGE_s *stage, STATUSPACKET_s *packet) {
-        NextStatusStage(packet);
-    }
-
-    /* Stage type 4. */
-    void MiniKit_Alt_Skip(STATUS_STAGE_s *stage, STATUSPACKET_s *packet) {
-        if ((packet->result_flags & 2) == 0) {
-            currentminikit = (i32)((u32)currentminikit + (u32)StatusNewMinikitCount);
-            if ((packet->result_flags & STATUSPACKET_NEW_MINIKIT_COMPLETE) != 0 &&
-                (stage->step != 6 || !(stage->step_time >= stage->step_duration))) {
-                IncreaseScore(packet->score, 50000, 0);
-            }
-        }
-        NextStatusStage(packet);
-    }
-
-    /* Stage type 17. */
-    void AllMiniKits_Alt_Skip(STATUS_STAGE_s *stage, STATUSPACKET_s *packet) {
-        AddToCollection(id_SLAVE1);
-        NextStatusStage(packet);
-    }
-
-    void AllMiniKits_Alt_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
-        switch (stage->step) {
-            case STATUS_STEP_START:
-                stage->step = STATUS_STEP_RUNNING;
-                stage->step_time = 0.0f;
-                stage->step_duration = 6.5f;
-                break;
-            case STATUS_STEP_RUNNING: {
-                f32 previous = stage->step_time;
-                stage->step_time = stage->step_time + elapsed;
-                if (stage->step_time >= stage->step_duration) {
-                    NextStatusStage(packet);
-                } else if (previous < 0.5f && stage->step_time >= 0.5f) {
-                    PlaySfx("StatusAward", NULL);
-                    NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
-                } else if (previous < 4.0f && stage->step_time >= 4.0f) {
-                    PlaySfx("Char_Icon_App", NULL);
-                }
-                break;
-            }
-        }
-    }
-
-    /* Stage type 18. */
-    void RedBrick_Alt_Skip(STATUS_STAGE_s *stage, STATUSPACKET_s *packet) {
-        NextStatusStage(packet);
-    }
-
-    GAMESAVE Game = {0};
-
-    /* Stage type 19. */
-    void GoldBrick_Alt_Skip(STATUS_STAGE_s *stage, STATUSPACKET_s *packet) {
-        if (Game.gold_bricks <= 60) {
-            NextStatusStage(packet);
-        }
-    }
-
-    /* Stage type 9. */
-    void Prompt_Alt_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
-        i32 selected = 0;
-        i32 moved_up = 0;
-        i32 moved_down = 0;
-        if (stage->step == PROMPT_STEP_CHOOSE) {
-            f32 accumulated = (f64)elapsed + (f64)stage->step_time;
-            stage->step_time = accumulated;
-            if (stage->step_time >= 0.5f) {
-                i32 player;
-                for (player = 0; player < 2 && selected == 0 && moved_up == 0 && moved_down == 0; ++player) {
-                    GAMEPAD *pad = &GamePadStorage[player];
-                    if (packet->player_active[player] != 0) {
-                        if ((pad->buttons_pressed & GAMEPAD_MENUSELECT) != 0) {
-                            selected = 1;
-                        } else if (((packet->flags_word & STATUSPACKET_FREE_PLAY) == 0 &&
-                                    (packet->flags_word & STATUSPACKET_NEXT_AREA_UNLOCKED) != 0 &&
-                                    (packet->next_area == -1 || (packet->area->flags & AREAFLAG_ENDING_AREA) != 0 ||
-                                     Game.area_save[packet->next_area].complete != 0)) ||
-                                   (packet->flags_word & STATUSPACKET_BONUS_MODE) != 0 || packet->challenge_state != CHALLENGE_OFF ||
-                                   packet->mission_state != MISSION_STATE_NONE) {
-                            if (status_prompt > 0 &&
-                                ((pad->left_pressed & GAMEPAD_DUP) != 0 || (pad->buttons_pressed & GAMEPAD_DUP) != 0)) {
-                                GameAudio_PlaySfx(0x2f, NULL, 0, 0);
-                                status_prompt--;
-                                moved_up = 1;
-                            } else if (status_prompt < 1 &&
-                                       ((pad->left_pressed & GAMEPAD_DDOWN) != 0 || (pad->buttons_pressed & GAMEPAD_DDOWN) != 0)) {
-                                GameAudio_PlaySfx(0x2f, NULL, 0, 0);
-                                status_prompt++;
-                                moved_down = 1;
-                            }
-                        }
-                    }
-                }
-                if (selected != 0) {
-                    if ((packet->flags_word & STATUSPACKET_NEXT_AREA_UNLOCKED) != 0 && packet->next_area != -1 &&
-                        (packet->area->flags & AREAFLAG_ENDING_AREA) == 0 && Game.area_save[packet->next_area].complete == 0) {
-                        packet->prompt_choice = 1;
-                    } else {
-                        packet->prompt_choice = (u8)status_prompt;
-                    }
-                    GameAudio_PlaySfx(0x30, NULL, 0, 0);
-                    stage->step_time = 0.0f;
-                    stage->step = PROMPT_STEP_CHOSEN;
-                    stage->step_duration = 0.5f;
-                }
-            }
-        } else if (stage->step == PROMPT_STEP_CHOSEN) {
-            f32 accumulated = (f64)elapsed + (f64)stage->step_time;
-            stage->step_time = accumulated;
-            if (stage->step_time > stage->step_duration) {
-                NextStatusStage(packet);
-            }
-        }
-    }
-
-    /* Stage type 5. */
-    void Stage5_Alt_Skip(STATUS_STAGE_s *stage, STATUSPACKET_s *packet) {
-        NextStatusStage(packet);
-    }
-
-    /* Stage types 8, 13, 14, 23 and 26. */
-    void LevelComplete_Alt_Skip(STATUS_STAGE_s *stage, STATUSPACKET_s *packet) {
-        if (stage->type == STATUS_STAGE_MISSION && packet->mission_state == MISSION_STATE_COMPLETE) {
-            *packet->score = packet->reward_score;
-        }
-        if (stage->type == STATUS_STAGE_CHALLENGE && packet->challenge_state == CHALLENGE_WON) {
-            *packet->score = packet->reward_score;
-        }
-        NextStatusStage(packet);
-    }
-
-    /* Stage type 22. */
-    void BonusComplete_Alt_Skip(STATUS_STAGE_s *stage, STATUSPACKET_s *packet) {
-        NextStatusStage(packet);
-    }
-
-    /* Stage type 10. */
-    void Exit_Alt_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
-        if (stage->step >= STATUS_STEP_START) {
-            stage->step_time = (f64)elapsed + (f64)stage->step_time;
-        }
-        if (stage->step_time >= stage->step_duration) {
-            NextStatusStage(packet);
-            if (packet->current_gold_brick < packet->stage_count - 1) {
-                stage->step_duration = 0.1f;
-            } else {
-                FinishStatusPacket(packet->prompt_choice);
-            }
-        }
-    }
-
-    /* Stage type 6. */
-    void Stage6_Alt_Skip(STATUS_STAGE_s *stage, STATUSPACKET_s *packet) {
-        if (stage->step == STATUS_STEP_START) {
-            stage->step = STATUS_STEP_RUNNING;
-        }
-        NextStatusStage(packet);
-        if (packet->stage->type == 7) {
-            NextStatusStage(packet);
-        }
-    }
-
-    void Stage6_Alt_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
-    }
-
-    void Stage6_Alt_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 player) {
-    }
-
-    /* Stage type 11. Unlike the LSW save stage, a plain level exit finishes the status
-       screen here instead of setting flag 0x1000, and there is no memory-card menu state. */
-    void Save_Alt_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
-        if (packet->save_state == 3) {
-            f32 accumulated = elapsed + stage->step_time;
-            stage->step_time = accumulated;
-            if (stage->step_time >= stage->step_duration) {
-                u32 flags = packet->flags_word;
-                if ((flags & STATUSPACKET_SUPER_STORY_MODE) == 0 && packet->prompt_choice == 0 && (flags & STATUSPACKET_FREE_PLAY) == 0 &&
-                    packet->mission_state == MISSION_STATE_NONE && packet->challenge_state == CHALLENGE_OFF) {
-                    FinishStatusPacket(0);
-                } else {
-                    NextStatusStage(packet);
-                }
-            }
-        } else if (packet->save_state == 0) {
-            packet->save_state = 1;
-            Text_FillInExtendedSaveInfo();
-            if (TriggerAutoSave() == 0) {
-                packet->save_state = 3;
-                NewMenu(MENU_SAVE, -1, -1);
-            }
-        } else if (memcard_autosaveinprogress == 0) {
-            packet->save_state = 3;
-        }
-    }
-
-    /* Stage type 12. */
-    void Fade_Alt_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
-        switch (stage->step) {
-            case STATUS_STEP_START:
-                stage->step = STATUS_STEP_RUNNING;
-                stage->step_time = 0.0f;
-                stage->step_duration = 0.6f;
-                break;
-            case STATUS_STEP_RUNNING: {
-                f32 accumulated = stage->step_time;
-                accumulated += elapsed;
-                stage->step_time = accumulated;
-                if (stage->step_time >= stage->step_duration) {
-                    FinishStatusPacket(packet->prompt_choice);
-                }
-                break;
-            }
-        }
-    }
-
-    /* Stage type 3. */
-    void Coins_Alt_Skip(STATUS_STAGE_s *stage, STATUSPACKET_s *packet) {
-        u32 remaining;
-        remaining = packet->coins_remaining[0] + packet->coins_remaining[1];
-        IncreaseScore(packet->score, remaining, 0);
-        packet->coins_remaining[0] = 0;
-        packet->coins_remaining[1] = 0;
-        NextStatusStage(packet);
-    }
-
-    /* Stage type 22: the LSW update without the gold-brick draw. */
-    void BonusComplete_Alt_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
-        switch (stage->step) {
-            case STATUS_STEP_START: {
-                stage->step_time = 0.0f;
-                stage->step = STATUS_STEP_RUNNING;
-                stage->step_duration = packet->newly_completed != 0 ? 4.0f : 0.5f;
-                StatusDrawPlayerIcons = 1;
-                break;
-            }
-            case STATUS_STEP_RUNNING: {
-                f32 previous = stage->step_time;
-                f32 accumulated = stage->step_time + elapsed;
-                stage->step_time = accumulated;
-                if (stage->step_duration <= accumulated) {
-                    NextStatusStage(packet);
-                } else if (packet->newly_completed != 0 && previous < 0.5f && accumulated >= 0.5f) {
-                    PlaySfx("StatusAward", NULL);
-                    NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
-                }
-            }
-        }
-    }
-
-    i32 FinishStatusPacket_Alt(WORLDINFO *world, STATUSPACKET_s *packet, i32 result) {
-        return 0;
-    }
-
-    /* Stage type 9. */
-    void Prompt_Alt_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 active) {
-        if (active != 0) {
-            switch (stage->step) {
-                case STATUS_STEP_WAITING:
-                    return;
-                case PROMPT_STEP_CHOOSE:
-                    if (stage->step_time < 0.5f) {
-                        i32 angle = (i32)(((f64)stage->step_time + (f64)stage->step_time) * 16384.0);
-                        Status_DrawPromptMenu(packet, 0, NuTrigTable[(angle >> 1) & 0x7fff]);
-                    } else {
-                        Status_DrawPromptMenu(packet, 1, 1.0f);
-                        DrawPlayerIconPrompts(packet->player_active[0], dat_00880888, 1.0f, -1, -1, -1, -1, packet->player_active[1],
-                                              dat_00880888, 1.0f, -1, -1, -1, -1);
-                    }
-                    return;
-                case PROMPT_STEP_CHOSEN:
-                case 2: {
-                    i32 angle = (i32)((f64)(stage->step_time / stage->step_duration) * 16384.0);
-                    f32 alpha = 1.0f - NuTrigTable[(angle >> 1) & 0x7fff];
-                    Status_DrawPromptMenu(packet, 0, alpha);
-                    return;
-                }
-            }
-        }
-    }
-
-    void BonusComplete_Alt_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) {
-        if (current == 0) {
-            return;
-        }
-        if (stage->step > STATUS_STEP_START && packet->newly_completed != 0) {
-            f32 alpha;
-            if (stage->step_time < 0.5f) {
-                alpha = (f64)stage->step_time * 2.0;
-            } else if (stage->step_time < 3.5) {
-                alpha = 1.0f;
-            } else {
-                alpha = 1.0 - ((f64)stage->step_time - 3.5) * 2.0;
-            }
-            if (alpha > 0.0f) {
-                i32 opacity = (i32)((f64)alpha * 128.0);
-                SmartTextEx(TTab[dat_00880728], 0.0f, StatusAltTitleY, 1.0f, StatusAltTextScale, StatusAltTextScale, StatusAltTextScale, 0,
-                            (u8)StatusRed, (u8)StatusGreen, (u8)StatusBlue, 1.7f, 1, NULL, 0, (u32)opacity);
-            }
-        }
     }
 
     i32 InitStatusScreen_Alt(WORLDINFO *world, STATUSPACKET_s *packet) {
@@ -544,6 +192,10 @@ extern "C" {
         StatusAltBgPos.x = -StatusAltGridStepX;
         StatusAltBgPos.y = -StatusAltGridStepY * 2.0f;
         StatusAltBgPos.z = -3.0f;
+        return 0;
+    }
+
+    i32 FinishStatusPacket_Alt(WORLDINFO *world, STATUSPACKET_s *packet, i32 result) {
         return 0;
     }
 
@@ -690,411 +342,9 @@ extern "C" {
         }
     }
 
-    void Alt_registerStatusScreen(void) {
-        REGISTER_STATUS_PACKET registration;
-        memset(&registration, 0, sizeof(registration));
-        registration.lsw_packet = &StatusPacketAlt;
-        registration.init_callback = InitStatusScreen_Alt;
-        registration.reset_callback = ResetStatusPacket_Alt;
-        registration.finish_callback = FinishStatusPacket_Alt;
-        registration.draw_background_callback = DrawStatusBG_Alt;
-        registration.stage_delay = 2.0f;
-        RegisterStatusScreen(StatusStagesAlt, StatusStageOrderAlt, &registration);
-    }
-
-    /* Stage type 19. Draws the gold-brick title, the spinning brick and the brick count. */
-    void GoldBrick_Alt_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) {
-        f32 title_alpha;
-        f32 count_alpha;
-        f32 title_scale;
-        f32 brick_scale;
-        f32 count_scale;
-        u16 title_angle;
-        u16 count_angle;
-        u16 rotation;
-        i32 displayed;
-        if (current == 0 || stage->step <= STATUS_STEP_START) {
-            return;
-        }
-        brick_scale = 0.0f;
-        count_scale = 0.0f;
-        title_scale = 0.0f;
-        count_alpha = 0.0f;
-        title_alpha = 0.0f;
-        count_angle = 0;
-        title_angle = 0;
-        switch (stage->step) {
-            case GOLDBRICK_ALT_STEP_DELAY:
-                brick_scale =
-                    1.0 -
-                    (NuTrigTable[((i32)((f64)(stage->step_time / stage->step_duration) * 32768.0 + 16384.0) >> 1) & 0x7fff] + 1.0f) * 0.5;
-                count_angle = 0;
-                title_angle = 0;
-                title_alpha = 0.0f;
-                title_scale = 0.0f;
-                count_alpha = 0.0f;
-                count_scale = 0.0f;
-                break;
-            case GOLDBRICK_ALT_STEP_TITLE_IN:
-                brick_scale = 1.0f;
-                title_alpha =
-                    1.0 -
-                    (NuTrigTable[((i32)((f64)(stage->step_time / stage->step_duration) * 32768.0 + 16384.0) >> 1) & 0x7fff] + 1.0f) * 0.5;
-                title_angle = StatusAltSpin;
-                count_angle = 0;
-                title_scale = title_alpha;
-                count_alpha = 0.0f;
-                count_scale = 0.0f;
-                break;
-            case GOLDBRICK_ALT_STEP_TITLE:
-                brick_scale = 1.0f;
-                count_angle = 0;
-                title_alpha = 1.0f;
-                title_angle = 0;
-                title_scale = 1.0f;
-                count_alpha = 0.0f;
-                count_scale = 0.0f;
-                break;
-            case GOLDBRICK_ALT_STEP_COUNT_IN:
-                brick_scale = 1.0f;
-                title_alpha = 1.0f;
-                title_scale = 1.0f;
-                count_alpha =
-                    1.0 -
-                    (NuTrigTable[((i32)((f64)(stage->step_time / stage->step_duration) * 32768.0 + 16384.0) >> 1) & 0x7fff] + 1.0f) * 0.5;
-                title_angle = 0;
-                count_angle = (u16)-StatusAltSpin;
-                count_scale = count_alpha;
-                break;
-            case GOLDBRICK_ALT_STEP_COUNT:
-                brick_scale = 1.0f;
-                count_angle = 0;
-                title_alpha = 1.0f;
-                title_angle = 0;
-                title_scale = 1.0f;
-                count_alpha = 1.0f;
-                count_scale = 1.0f;
-                break;
-            case GOLDBRICK_ALT_STEP_AWARD:
-            case GOLDBRICK_ALT_STEP_HOLD:
-                title_alpha = 1.0f;
-                count_angle = 0;
-                title_scale = 1.0f;
-                title_angle = 0;
-                count_alpha = 1.0f;
-                count_scale = 1.0f;
-                if (stage->step_time < StatusAltBrickPulseTime) {
-                    brick_scale =
-                        NuTrigTable[((i32)((f64)(stage->step_time / StatusAltBrickPulseTime) * 32768.0) >> 1) & 0x7fff] * 0.25 + 1.0;
-                } else {
-                    brick_scale = 1.0f;
-                }
-                break;
-            case GOLDBRICK_ALT_STEP_OUT:
-                count_alpha =
-                    1.0f -
-                    (1.0 -
-                     (NuTrigTable[((i32)((f64)(stage->step_time / stage->step_duration) * 32768.0 + 16384.0) >> 1) & 0x7fff] + 1.0f) * 0.5);
-                title_angle = StatusAltSpin;
-                count_angle = (u16)-StatusAltSpin;
-                title_alpha = count_alpha;
-                count_scale = count_alpha;
-                title_scale = count_alpha;
-                brick_scale = count_alpha;
-                break;
-        }
-        displayed = packet->displayed_gold_bricks;
-        if (displayed > 1) {
-            DrawStatusText(TTab[dat_0088077c], title_angle, 0.0f, title_scale * StatusCoinsTitleY, StatusAltScale * title_scale,
-                           ((u32)(title_alpha * 255.0) << 24) | 0xc8ff, 0);
-        } else {
-            DrawStatusText(TTab[dat_00880778], title_angle, 0.0f, title_scale * StatusCoinsTitleY, StatusAltScale * title_scale,
-                           ((u32)(title_alpha * 255.0) << 24) | 0xc8ff, 0);
-        }
-        rotation = (u16)(NuFmod(GlobalTimer.time_elapsed, 4.0f) * 0.25f * 65536.0f);
-        DrawPanel3DObjectNoAlpha(0.0f, 0.0f, 1.0f, brick_scale, brick_scale, brick_scale,
-                                 (u16)(NuTrigTable[((rotation * 2) >> 1) & 0x7fff] * 1820.0f), rotation, 0,
-                                 &WORLD->level_objects[211].special, 2);
-        if (stage->step == GOLDBRICK_ALT_STEP_AWARD && stage->step_time < 1.0f) {
-            DrawStatusTextFraction(displayed, GOLDBRICKPOINTS, 0.0f, -StatusCoinsTitleY * count_scale, count_angle,
-                                   StatusAltScale * count_scale, 0xbf00c8ff, stage->step_time, 1.0f);
-        } else {
-            DrawStatusTextFraction(displayed, GOLDBRICKPOINTS, 0.0f, -StatusCoinsTitleY * count_scale, count_angle,
-                                   StatusAltScale * count_scale, ((u32)(count_alpha * 255.0) << 24) | 0xc8ff, 0.0f, 0.0f);
-        }
-        if (Game.gold_bricks > 60) {
-            CoinTotal_Draw(*packet->score, (STATSPOSY - STATSPOS2Y) * title_alpha + STATSPOS2Y, CoinTotalScale, 1, 1.0f, 0xff, 0xbf, 0);
-        }
-    }
-
-    /* Stage type 19. Awards the level's gold bricks one at a time. */
-    void GoldBrick_Alt_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
-        f32 previous = stage->step_time;
-        char text[256];
-        NUVEC position;
-        f32 accumulated = elapsed + stage->step_time;
-        stage->step_time = accumulated;
-        switch (stage->step) {
-            case STATUS_STEP_START:
-                StatusAltSpin = 0;
-                stage->step_time = pop_timer = 0.0f;
-                stage->step = GOLDBRICK_ALT_STEP_DELAY;
-                stage->step_duration = StatusAltStepDuration;
-                break;
-            case GOLDBRICK_ALT_STEP_DELAY:
-                StatusAltSpin = 0;
-                if (stage->step_duration <= accumulated) {
-                    stage->step_time = 0.0f;
-                    stage->step = GOLDBRICK_ALT_STEP_TITLE_IN;
-                    stage->step_duration = StatusAltStepDuration;
-                }
-                break;
-            case GOLDBRICK_ALT_STEP_TITLE_IN:
-                StatusAltSpin += (i16)((f64)elapsed * 65536.0 * 4.0);
-                if (stage->step_duration <= accumulated) {
-                    PlaySfx("TrueJedi_100pc", NULL);
-                    NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
-                    stage->step_time = 0.0f;
-                    stage->step_duration = StatusAltBrickPulseTime;
-                    stage->step = GOLDBRICK_ALT_STEP_TITLE;
-                }
-                break;
-            case GOLDBRICK_ALT_STEP_TITLE:
-                StatusAltSpin = 0;
-                if (stage->step_duration <= accumulated) {
-                    stage->step_time = 0.0f;
-                    stage->step = GOLDBRICK_ALT_STEP_COUNT_IN;
-                    stage->step_duration = StatusAltStepDuration;
-                }
-                break;
-            case GOLDBRICK_ALT_STEP_COUNT_IN:
-                StatusAltSpin += (i16)((f64)elapsed * 65536.0 * 4.0);
-                if (stage->step_duration <= accumulated) {
-                    stage->step_time = 0.0f;
-                    stage->step = GOLDBRICK_ALT_STEP_COUNT;
-                    stage->step_duration = StatusAltBrickPulseTime;
-                }
-                break;
-            case GOLDBRICK_ALT_STEP_COUNT:
-                StatusAltSpin = 0;
-                if (stage->step_duration <= accumulated) {
-                    stage->step_time = 0.0f;
-                    stage->step = GOLDBRICK_ALT_STEP_AWARD;
-                    stage->step_duration = 2.5f;
-                }
-                break;
-            case GOLDBRICK_ALT_STEP_AWARD:
-                StatusAltSpin = 0;
-                if (stage->step_duration <= accumulated) {
-                    if (packet->displayed_gold_bricks < Game.gold_bricks) {
-                        stage->step_time = 0.0f;
-                        stage->step_duration = 2.5f;
-                        stage->step = GOLDBRICK_ALT_STEP_AWARD;
-                    } else {
-                        stage->step_time = 0.0f;
-                        stage->step_duration = StatusAltBrickPulseTime;
-                        stage->step = GOLDBRICK_ALT_STEP_HOLD;
-                    }
-                } else if (previous == 0.0f) {
-                    i16 message_id;
-                    char *message;
-                    PlaySfx("TrueJedi_100pc", NULL);
-                    NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
-                    packet->displayed_gold_bricks++;
-                    position.x = 0.0f;
-                    position.y = 0.0375f;
-                    position.z = 1.0f;
-                    message_id = packet->gold_brick_messages[packet->displayed_gold_bricks];
-                    if (message_id == dat_00880818) {
-                        NuStrCpy(text, TTab[message_id]);
-                        NuStrCat(text, " - ");
-                        NuStrCat(text, TTab[(packet->result_flags & STATUSPACKET_FREE_PLAY) != 0 ? dat_008808a8 : dat_008808a4]);
-                        message = text;
-                    } else {
-                        message = TTab[message_id];
-                    }
-                    AddGameMessage(message, &position, 0.7f, &position, 0.7f, 255, 0, 127, GAMEMSG_DRAW_SCALE | GAMEMSG_FADE, 2.0f);
-                    if (packet->displayed_gold_bricks > 60) {
-                        IncreaseScore(packet->score, 100000, 0);
-                        CoinTotalScale = 1.5f;
-                        PlaySfx("Shop_BuyCheat", NULL);
-                        Text_MakeScore(100000, text);
-                        AddFancyMessage(text, 0.0f, -STATSPOSY, 0.5f, 1.25f, 0, 0);
-                    }
-                }
-                break;
-            case GOLDBRICK_ALT_STEP_HOLD:
-                StatusAltSpin = 0;
-                if (stage->step_duration <= accumulated) {
-                    stage->step = GOLDBRICK_ALT_STEP_OUT;
-                    stage->step_time = 0.0f;
-                    stage->step_duration = StatusAltStepDuration;
-                }
-            case GOLDBRICK_ALT_STEP_OUT:
-                StatusAltSpin += (i16)((f64)elapsed * 65536.0 * 4.0);
-                if (stage->step_time >= stage->step_duration) {
-                    NextStatusStage(packet);
-                }
-                break;
-        }
-    }
-
-    /* Stage type 3. Counts the remaining coins into the score. */
-    void Coins_Alt_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
-        switch (stage->step) {
-            case STATUS_STEP_START:
-                stage->step_time = 0.0f;
-                stage->step = COINS_ALT_STEP_IN;
-                StatusAltSpin = 0;
-                stage->step_duration = StatusAltStepDuration + StatusAltStepDuration + StatusAltBrickPulseTime;
-                StatusDrawPlayerIcons = 1;
-                break;
-            case COINS_ALT_STEP_IN: {
-                f32 accumulated = elapsed + stage->step_time;
-                stage->step_time = accumulated;
-                if (stage->step_duration <= accumulated) {
-                    stage->step = COINS_ALT_STEP_COUNT;
-                }
-                StatusAltSpin += (i16)((f64)elapsed * 65536.0 * 8.0);
-                break;
-            }
-            case COINS_ALT_STEP_COUNT: {
-                i32 player;
-                StatusAltCoinsDone = 0;
-                StatusAltSpin = 0;
-                for (player = 0; player < 2; ++player) {
-                    u32 remaining = packet->coins_remaining[player];
-                    if (remaining > 0) {
-                        i32 rate = 40;
-                        u32 threshold = 100;
-                        i32 amount;
-                        while (packet->coins_remaining[player] >= threshold) {
-                            threshold *= 10;
-                            rate *= 10;
-                        }
-                        amount = (i32)((f32)rate * elapsed);
-                        if ((u32)amount > remaining) {
-                            amount = remaining;
-                        } else if (amount < 1) {
-                            amount = 1;
-                        }
-                        packet->coins_remaining[player] = remaining - amount;
-                        IncreaseScore(packet->score, amount, 0);
-                        if (packet->coins_remaining[player] == 0) {
-                            StatusAltCoinsDone++;
-                        }
-                    } else {
-                        StatusAltCoinsDone++;
-                    }
-                }
-                PlaySfx("PickupCoin", NULL);
-                if (StatusAltCoinsDone == 2) {
-                    stage->step = COINS_ALT_STEP_HOLD;
-                    stage->step_time = 0.0f;
-                    stage->step_duration = 1.0f;
-                    if (packet->coins_collected[0] + packet->coins_collected[1] == 0) {
-                        GameAudio_PlaySfx(0x32, NULL, 0, 0);
-                        NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
-                    } else {
-                        PlaySfx("Shop_BuyCheat", NULL);
-                        NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
-                    }
-                }
-                break;
-            }
-            case COINS_ALT_STEP_HOLD: {
-                f32 accumulated = elapsed + stage->step_time;
-                stage->step_time = accumulated;
-                if (stage->step_duration <= accumulated) {
-                    stage->step = COINS_ALT_STEP_OUT;
-                    stage->step_time = 0.0f;
-                    stage->step_duration = StatusAltStepDuration;
-                }
-                break;
-            }
-            case COINS_ALT_STEP_OUT: {
-                f32 accumulated = elapsed + stage->step_time;
-                stage->step_time = accumulated;
-                StatusAltSpin += (i16)((f64)elapsed * 65536.0 * 4.0);
-                if (stage->step_duration <= accumulated) {
-                    NextStatusStage(packet);
-                }
-                break;
-            }
-        }
-    }
-
-    /* Stage type 18. */
-    void RedBrick_Alt_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
-        if (stage->step >= STATUS_STEP_START) {
-            stage->step_time = elapsed + stage->step_time;
-        }
-        switch (stage->step) {
-            case STATUS_STEP_START:
-                StatusAltSpin = 0;
-                stage->step_time = 0.0f;
-                stage->step = REDBRICK_ALT_STEP_BRICK_IN;
-                stage->step_duration = StatusAltStepDuration;
-                break;
-            case REDBRICK_ALT_STEP_BRICK_IN:
-                StatusAltSpin = 0;
-                if (stage->step_time >= stage->step_duration) {
-                    stage->step_time = 0.0f;
-                    stage->step = REDBRICK_ALT_STEP_CHEAT_IN;
-                    stage->step_duration = StatusAltStepDuration;
-                }
-                break;
-            case REDBRICK_ALT_STEP_CHEAT_IN:
-                StatusAltSpin += (i16)((f64)elapsed * 65536.0 * 4.0);
-                if (stage->step_time >= stage->step_duration) {
-                    PlaySfx("TrueJedi_100pc", NULL);
-                    NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
-                    stage->step_time = 0.0f;
-                    stage->step_duration = StatusAltBrickPulseTime;
-                    stage->step = REDBRICK_ALT_STEP_CHEAT;
-                }
-                break;
-            case REDBRICK_ALT_STEP_CHEAT:
-                StatusAltSpin = 0;
-                if (stage->step_time >= stage->step_duration) {
-                    stage->step_time = 0.0f;
-                    stage->step = REDBRICK_ALT_STEP_TITLE_IN;
-                    stage->step_duration = StatusAltStepDuration;
-                }
-                break;
-            case REDBRICK_ALT_STEP_TITLE_IN:
-                StatusAltSpin += (i16)((f64)elapsed * 65536.0 * 4.0);
-                if (stage->step_time >= stage->step_duration) {
-                    PlaySfx("TrueJedi_100pc", NULL);
-                    NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
-                    stage->step_time = 0.0f;
-                    stage->step_duration = StatusAltBrickPulseTime;
-                    stage->step = REDBRICK_ALT_STEP_TITLE;
-                }
-                break;
-            case REDBRICK_ALT_STEP_TITLE:
-                StatusAltSpin = 0;
-                if (stage->step_time >= stage->step_duration) {
-                    stage->step_time = 0.0f;
-                    stage->step = REDBRICK_ALT_STEP_PULSE;
-                    stage->step_duration = StatusAltBrickPulseTime;
-                }
-                break;
-            case REDBRICK_ALT_STEP_PULSE:
-                StatusAltSpin = 0;
-                if (stage->step_time >= stage->step_duration) {
-                    stage->step_time = 0.0f;
-                    stage->step = REDBRICK_ALT_STEP_OUT;
-                    stage->step_duration = StatusAltStepDuration;
-                }
-                break;
-            case REDBRICK_ALT_STEP_OUT:
-                StatusAltSpin += (i16)((f64)elapsed * 65536.0 * 4.0);
-                if (stage->step_time >= stage->step_duration) {
-                    NextStatusStage(packet);
-                }
-                break;
-        }
+    /* Stage types 1 and 2. */
+    void TrueHero_Alt_Skip(STATUS_STAGE_s *stage, STATUSPACKET_s *packet) {
+        NextStatusStage(packet);
     }
 
     /* Stage types 1 and 2. Fills the true-hero bar up to the collected percentage. */
@@ -1223,131 +473,6 @@ extern "C" {
                     NextStatusStage(packet);
                 }
                 return;
-            }
-        }
-    }
-
-    /* Stage type 4. */
-    void MiniKit_Alt_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
-        if (pop_timer > 0.0f) {
-            pop_timer -= elapsed;
-        }
-        switch (stage->step) {
-            case STATUS_STEP_START:
-                StatusNewMinikitCount = packet->new_minikits;
-                if (StatusNewMinikitCount <= 0) {
-                    currentminikit = Game.area_save[packet->area->index].minikit_count;
-                } else {
-                    currentminikit = Game.area_save[packet->area->index].minikit_count - StatusNewMinikitCount;
-                }
-                stage->step_time = 0.0f;
-                stage->step = MINIKIT_ALT_STEP_IN;
-                stage->step_duration = 1.0f;
-                StatusAltSpin = 0;
-                break;
-            case MINIKIT_ALT_STEP_IN: {
-                f32 accumulated;
-                StatusAltSpin += (i16)((f64)elapsed * 65536.0 * 4.0);
-                accumulated = elapsed + stage->step_time;
-                stage->step_time = accumulated;
-                if (stage->step_duration <= accumulated) {
-                    stage->step_time = 0.0f;
-                    if (StatusNewMinikitCount == 0 && Game.area_save[packet->area->index].minikit_complete == 0) {
-                        PlaySfx("TrueJedi_NOT", NULL);
-                        stage->step_duration = 1.0f;
-                        stage->step = MINIKIT_ALT_STEP_HOLD;
-                        dat_00876df4 = 0.0f;
-                    } else {
-                        stage->step = MINIKIT_ALT_STEP_NEXT_KIT;
-                        stage->step_duration = 0.5f;
-                        slideseek = 1.0f;
-                    }
-                }
-                break;
-            }
-            case MINIKIT_ALT_STEP_NEXT_KIT: {
-                f32 accumulated = elapsed + stage->step_time;
-                StatusAltSpin = 0;
-                stage->step_time = accumulated;
-                if (stage->step_duration <= accumulated) {
-                    stage->step_time = 0.0f;
-                    stage->step_duration = StatusAltMiniKitStepDuration;
-                    stage->step = MINIKIT_ALT_STEP_KIT_IN;
-                    PlaySfx("Jump", NULL);
-                }
-                break;
-            }
-            case MINIKIT_ALT_STEP_KIT_IN:
-                if (StatusNewMinikitCount > 0) {
-                    f32 previous = stage->step_time;
-                    f32 accumulated = elapsed + stage->step_time;
-                    f32 sound_start;
-                    stage->step_time = accumulated;
-                    sound_start = stage->step_duration - jibberlen;
-                    if (previous < sound_start && accumulated >= sound_start) {
-                        NewStatusRumbleBuzz(-1, 0.0f, 0.1f, 0);
-                        PlaySfx("MK-Panel", NULL);
-                    }
-                    if (UpdateNewMiniKits(packet, stage) == 1) {
-                        if (currentminikit >= packet->minikit_count + packet->new_minikits) {
-                            stage->step_duration = 1.0f;
-                            stage->step_time = 0.0f;
-                            dat_00876df4 = 0.0f;
-                            stage->step = MINIKIT_ALT_STEP_HOLD;
-                        } else {
-                            stage->step = MINIKIT_ALT_STEP_NEXT_KIT;
-                            stage->step_duration = 0.5f;
-                            stage->step_time = 0.0f;
-                        }
-                    }
-                } else {
-                    stage->step_time = 0.0f;
-                    stage->step_duration = 3.0f;
-                    dat_00876df4 = 0.0f;
-                    stage->step = MINIKIT_ALT_STEP_HOLD;
-                }
-                if (stage->step == MINIKIT_ALT_STEP_HOLD) {
-                    if ((packet->result_flags & STATUSPACKET_NEW_MINIKIT_COMPLETE) != 0) {
-                        stage->step_duration = 1.0f;
-                        stage->step = MINIKIT_ALT_STEP_COMPLETE;
-                    } else {
-                        PlaySfx("TrueJedi_NOT", NULL);
-                    }
-                }
-                break;
-            case MINIKIT_ALT_STEP_HOLD: {
-                f32 accumulated;
-                StatusAltSpin = 0;
-                accumulated = elapsed + stage->step_time;
-                stage->step_time = accumulated;
-                if (stage->step_duration <= accumulated) {
-                    NextStatusStage(packet);
-                }
-                break;
-            }
-            case MINIKIT_ALT_STEP_COMPLETE: {
-                f32 previous;
-                f32 accumulated;
-                SetDrawGoldBrick(packet, 5);
-                previous = stage->step_time;
-                accumulated = stage->step_time + elapsed;
-                stage->step_time = accumulated;
-                if (stage->step_duration <= accumulated) {
-                    if (previous < stage->step_duration) {
-                        AddStatusMiniKitParts();
-                        NewStatusRumbleBuzz(-1, 1.0f, 0.1f, 0);
-                        PlaySfx("Explode1", NULL);
-                    } else if (FindGameMsgsWithID(1, 0, -1, NULL) == 0) {
-                        PlaySfx("Shop_BuyCheat", NULL);
-                        NextStatusStage(packet);
-                    }
-                } else {
-                    u32 frame = GameTimer.update_count;
-                    if (frame % 6u < 3u && (frame - 1u) % 6u >= 3u) {
-                        NewStatusRumbleBuzz(-1, 0.0f, 0.0f, 2);
-                    }
-                }
-                break;
             }
         }
     }
@@ -1533,6 +658,602 @@ extern "C" {
                        percent_angle);
     }
 
+    /* Stage type 4. */
+    void MiniKit_Alt_Skip(STATUS_STAGE_s *stage, STATUSPACKET_s *packet) {
+        if ((packet->result_flags & 2) == 0) {
+            currentminikit = (i32)((u32)currentminikit + (u32)StatusNewMinikitCount);
+            if ((packet->result_flags & STATUSPACKET_NEW_MINIKIT_COMPLETE) != 0 &&
+                (stage->step != 6 || !(stage->step_time >= stage->step_duration))) {
+                IncreaseScore(packet->score, 50000, 0);
+            }
+        }
+        NextStatusStage(packet);
+    }
+
+    /* Stage type 4. */
+    void MiniKit_Alt_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
+        if (pop_timer > 0.0f) {
+            pop_timer -= elapsed;
+        }
+        switch (stage->step) {
+            case STATUS_STEP_START:
+                StatusNewMinikitCount = packet->new_minikits;
+                if (StatusNewMinikitCount <= 0) {
+                    currentminikit = Game.area_save[packet->area->index].minikit_count;
+                } else {
+                    currentminikit = Game.area_save[packet->area->index].minikit_count - StatusNewMinikitCount;
+                }
+                stage->step_time = 0.0f;
+                stage->step = MINIKIT_ALT_STEP_IN;
+                stage->step_duration = 1.0f;
+                StatusAltSpin = 0;
+                break;
+            case MINIKIT_ALT_STEP_IN: {
+                f32 accumulated;
+                StatusAltSpin += (i16)((f64)elapsed * 65536.0 * 4.0);
+                accumulated = elapsed + stage->step_time;
+                stage->step_time = accumulated;
+                if (stage->step_duration <= accumulated) {
+                    stage->step_time = 0.0f;
+                    if (StatusNewMinikitCount == 0 && Game.area_save[packet->area->index].minikit_complete == 0) {
+                        PlaySfx("TrueJedi_NOT", NULL);
+                        stage->step_duration = 1.0f;
+                        stage->step = MINIKIT_ALT_STEP_HOLD;
+                        dat_00876df4 = 0.0f;
+                    } else {
+                        stage->step = MINIKIT_ALT_STEP_NEXT_KIT;
+                        stage->step_duration = 0.5f;
+                        slideseek = 1.0f;
+                    }
+                }
+                break;
+            }
+            case MINIKIT_ALT_STEP_NEXT_KIT: {
+                f32 accumulated = elapsed + stage->step_time;
+                StatusAltSpin = 0;
+                stage->step_time = accumulated;
+                if (stage->step_duration <= accumulated) {
+                    stage->step_time = 0.0f;
+                    stage->step_duration = StatusAltMiniKitStepDuration;
+                    stage->step = MINIKIT_ALT_STEP_KIT_IN;
+                    PlaySfx("Jump", NULL);
+                }
+                break;
+            }
+            case MINIKIT_ALT_STEP_KIT_IN:
+                if (StatusNewMinikitCount > 0) {
+                    f32 previous = stage->step_time;
+                    f32 accumulated = elapsed + stage->step_time;
+                    f32 sound_start;
+                    stage->step_time = accumulated;
+                    sound_start = stage->step_duration - jibberlen;
+                    if (previous < sound_start && accumulated >= sound_start) {
+                        NewStatusRumbleBuzz(-1, 0.0f, 0.1f, 0);
+                        PlaySfx("MK-Panel", NULL);
+                    }
+                    if (UpdateNewMiniKits(packet, stage) == 1) {
+                        if (currentminikit >= packet->minikit_count + packet->new_minikits) {
+                            stage->step_duration = 1.0f;
+                            stage->step_time = 0.0f;
+                            dat_00876df4 = 0.0f;
+                            stage->step = MINIKIT_ALT_STEP_HOLD;
+                        } else {
+                            stage->step = MINIKIT_ALT_STEP_NEXT_KIT;
+                            stage->step_duration = 0.5f;
+                            stage->step_time = 0.0f;
+                        }
+                    }
+                } else {
+                    stage->step_time = 0.0f;
+                    stage->step_duration = 3.0f;
+                    dat_00876df4 = 0.0f;
+                    stage->step = MINIKIT_ALT_STEP_HOLD;
+                }
+                if (stage->step == MINIKIT_ALT_STEP_HOLD) {
+                    if ((packet->result_flags & STATUSPACKET_NEW_MINIKIT_COMPLETE) != 0) {
+                        stage->step_duration = 1.0f;
+                        stage->step = MINIKIT_ALT_STEP_COMPLETE;
+                    } else {
+                        PlaySfx("TrueJedi_NOT", NULL);
+                    }
+                }
+                break;
+            case MINIKIT_ALT_STEP_HOLD: {
+                f32 accumulated;
+                StatusAltSpin = 0;
+                accumulated = elapsed + stage->step_time;
+                stage->step_time = accumulated;
+                if (stage->step_duration <= accumulated) {
+                    NextStatusStage(packet);
+                }
+                break;
+            }
+            case MINIKIT_ALT_STEP_COMPLETE: {
+                f32 previous;
+                f32 accumulated;
+                SetDrawGoldBrick(packet, 5);
+                previous = stage->step_time;
+                accumulated = stage->step_time + elapsed;
+                stage->step_time = accumulated;
+                if (stage->step_duration <= accumulated) {
+                    if (previous < stage->step_duration) {
+                        AddStatusMiniKitParts();
+                        NewStatusRumbleBuzz(-1, 1.0f, 0.1f, 0);
+                        PlaySfx("Explode1", NULL);
+                    } else if (FindGameMsgsWithID(1, 0, -1, NULL) == 0) {
+                        PlaySfx("Shop_BuyCheat", NULL);
+                        NextStatusStage(packet);
+                    }
+                } else {
+                    u32 frame = GameTimer.update_count;
+                    if (frame % 6u < 3u && (frame - 1u) % 6u >= 3u) {
+                        NewStatusRumbleBuzz(-1, 0.0f, 0.0f, 2);
+                    }
+                }
+                break;
+            }
+        }
+    }
+
+    /* Stage type 4. Pops the new minikits into the count under the title. */
+    void MiniKit_Alt_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) {
+        f32 title_alpha = 1.0f;
+        f32 count_alpha = 1.0f;
+        f32 size = 0.0f;
+        u32 colour;
+        if (current == 0) {
+            return;
+        }
+        switch (stage->step) {
+            case STATUS_STEP_WAITING:
+                return;
+            case STATUS_STEP_START:
+                title_alpha = 0.0f;
+                dat_007f8244 = 1.3f;
+                StatusAltMiniKitY = 0.0f;
+                dat_007f8270 = 0.7f;
+                StatusAltMiniKitScale = StatusAltMiniKitStartScale;
+                break;
+            case MINIKIT_ALT_STEP_IN:
+                count_alpha = stage->step_time / stage->step_duration;
+                title_alpha = count_alpha;
+                count_alpha = 1.0 - (NuTrigTable[((i32)((f64)count_alpha * 32768.0 + 16384.0) >> 1) & 0x7fff] + 1.0f) * 0.5;
+                size = count_alpha;
+                StatusAltMiniKitScale =
+                    (1.0f -
+                     (1.0 -
+                      (NuTrigTable[((i32)(StatusCoinsRatioAlt(stage->step_time, stage->step_duration) * 32768.0 + 16384.0) >> 1) & 0x7fff] +
+                       1.0f) *
+                          0.5)) *
+                        StatusAltMiniKitStartScale +
+                    1.0f;
+                break;
+            case MINIKIT_ALT_STEP_NEXT_KIT:
+                count_alpha = 1.0f;
+                title_alpha = 1.0f;
+                size = 1.0f;
+                if (stage->step_time < stage->step_duration - 0.25) {
+                    f32 duration = stage->step_duration - 0.25;
+                    StatusAltMiniKitScale =
+                        NuTrigTable[((i32)(StatusCoinsRatioAlt(stage->step_time, duration) * 16384.0 + 49152.0 + 16384.0) >> 1) & 0x7fff] *
+                        StatusAltMiniKitBaseScale;
+                } else {
+                    StatusAltMiniKitScale = StatusAltMiniKitBaseScale;
+                }
+                break;
+            case MINIKIT_ALT_STEP_KIT_IN: {
+                f32 pulse;
+                f32 inverse;
+                size = 1.0f;
+                count_alpha = 1.0f;
+                title_alpha = 1.0f;
+                if (stage->step_time > stage->step_duration - jibberlen) {
+                    StatusAltMiniKitScale = (stage->step_time - (stage->step_duration - jibberlen)) / jibberlen;
+                } else {
+                    StatusAltMiniKitScale = 0.0f;
+                }
+                pulse = StatusAltFabs(NuTrigTable[((i32)((f64)StatusAltMiniKitScale * 32768.0 + 16384.0) >> 1) & 0x7fff]);
+                inverse = 1.0f - pulse;
+                StatusAltMiniKitScale = inverse * 0.25 + 1.0f;
+                break;
+            }
+            case MINIKIT_ALT_STEP_HOLD: {
+                f32 phase;
+                title_alpha = 1.0f;
+                phase = stage->step_time / (stage->step_duration * 0.5);
+                count_alpha = StatusAltFabs(phase - 1.0);
+                size = 1.0f;
+                if (currentminikit == 0) {
+                    StatusAltMiniKitScale = 1.0f;
+                } else {
+                    StatusAltMiniKitScale =
+                        1.0 - (NuTrigTable[((i32)(StatusCoinsRatioAlt(stage->step_time, stage->step_duration) * 32768.0 + 16384.0) >> 1) &
+                                           0x7fff] +
+                               1.0f) *
+                                  0.5;
+                }
+                break;
+            }
+            case MINIKIT_ALT_STEP_COMPLETE:
+                count_alpha = 1.0f;
+                size = 1.0f;
+                title_alpha = 1.0f - stage->step_time / stage->step_duration;
+                StatusAltMiniKitScale = 1.0f;
+                if (stage->step_time < stage->step_duration) {
+                    DrawStatusMiniKit(StatusAltMiniKitX, StatusAltMiniKitY, StatusAltMiniKitZ, StatusAltMiniKitBaseScale, 1.0f,
+                                      Game.area_save[packet->area->index].minikit_count, packet, 0.0f);
+                }
+                break;
+        }
+        if (stage->step <= STATUS_STEP_START) {
+            return;
+        }
+        colour = ((u8)(title_alpha * 255.0) << 24) | 0xffffff;
+        DrawStatusText(TTab[dat_008808d0], StatusAltSpin, 0.0f, size * StatusCoinsTitleY, StatusAltScale * size, colour, 0);
+        if (currentminikit == 0) {
+            DrawStatusText("?", 0, 0.0f, 0.0f, StatusAltCountTextScale * size, ((u8)(count_alpha * 255.0) << 24) | 0xffffff, 0);
+        } else {
+            DrawStatusMiniKit(0.0f, 0.0f, 1.0f, StatusAltMiniKitBaseScale * StatusAltMiniKitScale, 0.0f, currentminikit, packet, 0.0f);
+        }
+        if (pop_timer <= 0.0f) {
+            DrawStatusTextFraction(currentminikit, packet->minikit_max, 0.0f, -StatusCoinsTitleY * size, -StatusAltSpin,
+                                   StatusAltScale * size, colour, 0.0f, 0.0f);
+        } else {
+            DrawStatusTextFraction(currentminikit, packet->minikit_max, 0.0f, -StatusCoinsTitleY * size, -StatusAltSpin,
+                                   StatusAltScale * size, colour, 0.5 - pop_timer, 0.5f);
+        }
+    }
+
+    /* Stage type 17. */
+    void AllMiniKits_Alt_Skip(STATUS_STAGE_s *stage, STATUSPACKET_s *packet) {
+        AddToCollection(id_SLAVE1);
+        NextStatusStage(packet);
+    }
+
+    void AllMiniKits_Alt_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
+        switch (stage->step) {
+            case STATUS_STEP_START:
+                stage->step = STATUS_STEP_RUNNING;
+                stage->step_time = 0.0f;
+                stage->step_duration = 6.5f;
+                break;
+            case STATUS_STEP_RUNNING: {
+                f32 previous = stage->step_time;
+                stage->step_time = stage->step_time + elapsed;
+                if (stage->step_time >= stage->step_duration) {
+                    NextStatusStage(packet);
+                } else if (previous < 0.5f && stage->step_time >= 0.5f) {
+                    PlaySfx("StatusAward", NULL);
+                    NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
+                } else if (previous < 4.0f && stage->step_time >= 4.0f) {
+                    PlaySfx("Char_Icon_App", NULL);
+                }
+                break;
+            }
+        }
+    }
+
+    /* Stage type 17. */
+    void AllMiniKits_Alt_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) {
+        f32 icon_alpha = 0.0f;
+        f32 title_alpha;
+        i32 sliding;
+        if (current == 0 || stage->step <= STATUS_STEP_START) {
+            return;
+        }
+        sliding = 1;
+        if (stage->step_time < 0.5f) {
+            title_alpha = stage->step_time * 2.0f;
+        } else if (stage->step_time < 3.5) {
+            title_alpha = 1.0f;
+        } else if (stage->step_time < 4.0f) {
+            icon_alpha = (stage->step_time - 3.5) * 2.0;
+            title_alpha = 1.0f - icon_alpha;
+        } else {
+            title_alpha = 0.0f;
+            if (stage->step_time < 6.0f) {
+                icon_alpha = 1.0f;
+            } else if (stage->step_time < 6.5) {
+                icon_alpha = 1.0f - (stage->step_time - 6.0) * 2.0;
+                sliding = 0;
+            } else {
+                return;
+            }
+        }
+        if (icon_alpha > 0.0f) {
+            DrawCharIcon(id_SLAVE1, 0.0f,
+                         (sliding ? (1.0f - NuTrigTable[((i32)(icon_alpha * 16384.0f) >> 1) & 0x7fff]) * -0.5f : 0.0f) + 0.225f, 0.0f, 0.4f,
+                         0xa7, icon_alpha, icon_alpha, 1, NULL);
+            SmartTextEx(TTab[CDataList[id_SLAVE1].name_id], 0.0f, -0.1f, 1.0f, StatusAltSuitTextScale, StatusAltSuitTextScale,
+                        StatusAltSuitTextScale, 0, (u8)StatusRed, (u8)StatusGreen, (u8)StatusBlue, 1.7f, 1, NULL, 0,
+                        (i32)(icon_alpha * 128.0f));
+        }
+        if (title_alpha > 0.0f) {
+            DrawStatusText(TTab[dat_00880740], StatusAltSpin, 0.0f, 0.225f, StatusAltLabelScale,
+                           ((u32)(title_alpha * 255.0) << 24) | ((u8)StatusBlue << 16) | ((u8)StatusGreen << 8) | (u8)StatusRed, 0);
+        }
+    }
+
+    /* Stage type 18. */
+    void RedBrick_Alt_Skip(STATUS_STAGE_s *stage, STATUSPACKET_s *packet) {
+        NextStatusStage(packet);
+    }
+
+    /* Stage type 18. */
+    void RedBrick_Alt_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
+        if (stage->step >= STATUS_STEP_START) {
+            stage->step_time = elapsed + stage->step_time;
+        }
+        switch (stage->step) {
+            case STATUS_STEP_START:
+                StatusAltSpin = 0;
+                stage->step_time = 0.0f;
+                stage->step = REDBRICK_ALT_STEP_BRICK_IN;
+                stage->step_duration = StatusAltStepDuration;
+                break;
+            case REDBRICK_ALT_STEP_BRICK_IN:
+                StatusAltSpin = 0;
+                if (stage->step_time >= stage->step_duration) {
+                    stage->step_time = 0.0f;
+                    stage->step = REDBRICK_ALT_STEP_CHEAT_IN;
+                    stage->step_duration = StatusAltStepDuration;
+                }
+                break;
+            case REDBRICK_ALT_STEP_CHEAT_IN:
+                StatusAltSpin += (i16)((f64)elapsed * 65536.0 * 4.0);
+                if (stage->step_time >= stage->step_duration) {
+                    PlaySfx("TrueJedi_100pc", NULL);
+                    NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
+                    stage->step_time = 0.0f;
+                    stage->step_duration = StatusAltBrickPulseTime;
+                    stage->step = REDBRICK_ALT_STEP_CHEAT;
+                }
+                break;
+            case REDBRICK_ALT_STEP_CHEAT:
+                StatusAltSpin = 0;
+                if (stage->step_time >= stage->step_duration) {
+                    stage->step_time = 0.0f;
+                    stage->step = REDBRICK_ALT_STEP_TITLE_IN;
+                    stage->step_duration = StatusAltStepDuration;
+                }
+                break;
+            case REDBRICK_ALT_STEP_TITLE_IN:
+                StatusAltSpin += (i16)((f64)elapsed * 65536.0 * 4.0);
+                if (stage->step_time >= stage->step_duration) {
+                    PlaySfx("TrueJedi_100pc", NULL);
+                    NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
+                    stage->step_time = 0.0f;
+                    stage->step_duration = StatusAltBrickPulseTime;
+                    stage->step = REDBRICK_ALT_STEP_TITLE;
+                }
+                break;
+            case REDBRICK_ALT_STEP_TITLE:
+                StatusAltSpin = 0;
+                if (stage->step_time >= stage->step_duration) {
+                    stage->step_time = 0.0f;
+                    stage->step = REDBRICK_ALT_STEP_PULSE;
+                    stage->step_duration = StatusAltBrickPulseTime;
+                }
+                break;
+            case REDBRICK_ALT_STEP_PULSE:
+                StatusAltSpin = 0;
+                if (stage->step_time >= stage->step_duration) {
+                    stage->step_time = 0.0f;
+                    stage->step = REDBRICK_ALT_STEP_OUT;
+                    stage->step_duration = StatusAltStepDuration;
+                }
+                break;
+            case REDBRICK_ALT_STEP_OUT:
+                StatusAltSpin += (i16)((f64)elapsed * 65536.0 * 4.0);
+                if (stage->step_time >= stage->step_duration) {
+                    NextStatusStage(packet);
+                }
+                break;
+        }
+    }
+
+    /* Stage type 18. Shows the red brick's cheat name, the spinning brick and the title. */
+    void RedBrick_Alt_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) {
+        f32 cheat_alpha;
+        f32 cheat_scale;
+        f32 title_alpha;
+        f32 title_scale;
+        f32 brick_scale;
+        u16 cheat_angle;
+        u16 title_angle;
+        u16 rotation;
+        if (current == 0 || stage->step <= STATUS_STEP_START) {
+            return;
+        }
+        title_scale = 0.0f;
+        cheat_scale = 0.0f;
+        title_alpha = 0.0f;
+        cheat_alpha = 0.0f;
+        title_angle = 0;
+        cheat_angle = 0;
+        brick_scale = 1.0f;
+        switch (stage->step) {
+            case REDBRICK_ALT_STEP_BRICK_IN:
+                brick_scale =
+                    1.0 -
+                    ((f64)NuTrigTable[((i32)((f64)(stage->step_time / stage->step_duration) * 32768.0 + 16384.0) >> 1) & 0x7fff] + 1.0) *
+                        0.5;
+                title_angle = 0;
+                cheat_angle = 0;
+                cheat_alpha = 0.0f;
+                cheat_scale = 0.0f;
+                title_alpha = 0.0f;
+                title_scale = 0.0f;
+                break;
+            case REDBRICK_ALT_STEP_CHEAT_IN:
+                cheat_alpha =
+                    1.0 -
+                    ((f64)NuTrigTable[((i32)((f64)(stage->step_time / stage->step_duration) * 32768.0 + 16384.0) >> 1) & 0x7fff] + 1.0) *
+                        0.5;
+                cheat_angle = StatusAltSpin;
+                title_angle = 0;
+                cheat_scale = cheat_alpha;
+                title_alpha = 0.0f;
+                title_scale = 0.0f;
+                break;
+            case REDBRICK_ALT_STEP_CHEAT:
+                cheat_alpha = 1.0f;
+                title_angle = 0;
+                cheat_scale = 1.0f;
+                cheat_angle = 0;
+                title_alpha = 0.0f;
+                title_scale = 0.0f;
+                break;
+            case REDBRICK_ALT_STEP_TITLE_IN:
+                cheat_alpha = 1.0f;
+                cheat_scale = 1.0f;
+                title_alpha =
+                    1.0 -
+                    ((f64)NuTrigTable[((i32)((f64)(stage->step_time / stage->step_duration) * 32768.0 + 16384.0) >> 1) & 0x7fff] + 1.0) *
+                        0.5;
+                cheat_angle = 0;
+                title_angle = (u16)-StatusAltSpin;
+                title_scale = title_alpha;
+                break;
+            case REDBRICK_ALT_STEP_TITLE:
+                cheat_alpha = 1.0f;
+                title_angle = 0;
+                cheat_scale = 1.0f;
+                cheat_angle = 0;
+                title_alpha = 1.0f;
+                title_scale = 1.0f;
+                break;
+            case REDBRICK_ALT_STEP_PULSE:
+                title_alpha = 1.0f;
+                title_angle = 0;
+                title_scale = 1.0f;
+                cheat_angle = 0;
+                cheat_alpha = 1.0f;
+                cheat_scale = 1.0f;
+                brick_scale =
+                    (f64)NuTrigTable[((i32)((f64)(stage->step_time / stage->step_duration) * 32768.0) >> 1) & 0x7fff] * 0.25 + 1.0;
+                break;
+            case REDBRICK_ALT_STEP_OUT:
+                title_alpha =
+                    1.0 -
+                    (1.0 -
+                     ((f64)NuTrigTable[((i32)((f64)(stage->step_time / stage->step_duration) * 32768.0 + 16384.0) >> 1) & 0x7fff] + 1.0) *
+                         0.5);
+                cheat_angle = StatusAltSpin;
+                title_angle = (u16)-StatusAltSpin;
+                cheat_alpha = title_alpha;
+                title_scale = title_alpha;
+                cheat_scale = title_alpha;
+                brick_scale = title_alpha;
+                break;
+        }
+        cheat_scale = StatusAltScale * cheat_scale;
+        title_scale = StatusAltScale * title_scale;
+        DrawStatusText(TTab[*ExtrasCheats[packet->area->cheat].text_id], cheat_angle, 0.0f, cheat_scale * StatusCoinsTitleY, cheat_scale,
+                       ((u32)(cheat_alpha * 255.0) << 24) | 0xa0af5, 0);
+        rotation = (u16)(NuFmod(GlobalTimer.time_elapsed, 4.0f) * 0.25 * 65536.0);
+        DrawPanel3DObjectNoAlpha(0.0f, 0.0f, 1.0f, brick_scale, brick_scale, brick_scale,
+                                 (u16)(NuTrigTable[((rotation * 2) >> 1) & 0x7fff] * 1820.0), rotation, 0,
+                                 &WORLD->level_objects[210].special, 2);
+        DrawStatusText(TTab[dat_00880748], title_angle, 0.0f, title_scale * -StatusCoinsTitleY, title_scale,
+                       ((u32)(title_alpha * 255.0) << 24) | 0xa0af5, 0);
+    }
+
+    /* Stage type 3. */
+    void Coins_Alt_Skip(STATUS_STAGE_s *stage, STATUSPACKET_s *packet) {
+        u32 remaining;
+        remaining = packet->coins_remaining[0] + packet->coins_remaining[1];
+        IncreaseScore(packet->score, remaining, 0);
+        packet->coins_remaining[0] = 0;
+        packet->coins_remaining[1] = 0;
+        NextStatusStage(packet);
+    }
+
+    /* Stage type 3. Counts the remaining coins into the score. */
+    void Coins_Alt_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
+        switch (stage->step) {
+            case STATUS_STEP_START:
+                stage->step_time = 0.0f;
+                stage->step = COINS_ALT_STEP_IN;
+                StatusAltSpin = 0;
+                stage->step_duration = StatusAltStepDuration + StatusAltStepDuration + StatusAltBrickPulseTime;
+                StatusDrawPlayerIcons = 1;
+                break;
+            case COINS_ALT_STEP_IN: {
+                f32 accumulated = elapsed + stage->step_time;
+                stage->step_time = accumulated;
+                if (stage->step_duration <= accumulated) {
+                    stage->step = COINS_ALT_STEP_COUNT;
+                }
+                StatusAltSpin += (i16)((f64)elapsed * 65536.0 * 8.0);
+                break;
+            }
+            case COINS_ALT_STEP_COUNT: {
+                i32 player;
+                StatusAltCoinsDone = 0;
+                StatusAltSpin = 0;
+                for (player = 0; player < 2; ++player) {
+                    u32 remaining = packet->coins_remaining[player];
+                    if (remaining > 0) {
+                        i32 rate = 40;
+                        u32 threshold = 100;
+                        i32 amount;
+                        while (packet->coins_remaining[player] >= threshold) {
+                            threshold *= 10;
+                            rate *= 10;
+                        }
+                        amount = (i32)((f32)rate * elapsed);
+                        if ((u32)amount > remaining) {
+                            amount = remaining;
+                        } else if (amount < 1) {
+                            amount = 1;
+                        }
+                        packet->coins_remaining[player] = remaining - amount;
+                        IncreaseScore(packet->score, amount, 0);
+                        if (packet->coins_remaining[player] == 0) {
+                            StatusAltCoinsDone++;
+                        }
+                    } else {
+                        StatusAltCoinsDone++;
+                    }
+                }
+                PlaySfx("PickupCoin", NULL);
+                if (StatusAltCoinsDone == 2) {
+                    stage->step = COINS_ALT_STEP_HOLD;
+                    stage->step_time = 0.0f;
+                    stage->step_duration = 1.0f;
+                    if (packet->coins_collected[0] + packet->coins_collected[1] == 0) {
+                        GameAudio_PlaySfx(0x32, NULL, 0, 0);
+                        NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
+                    } else {
+                        PlaySfx("Shop_BuyCheat", NULL);
+                        NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
+                    }
+                }
+                break;
+            }
+            case COINS_ALT_STEP_HOLD: {
+                f32 accumulated = elapsed + stage->step_time;
+                stage->step_time = accumulated;
+                if (stage->step_duration <= accumulated) {
+                    stage->step = COINS_ALT_STEP_OUT;
+                    stage->step_time = 0.0f;
+                    stage->step_duration = StatusAltStepDuration;
+                }
+                break;
+            }
+            case COINS_ALT_STEP_OUT: {
+                f32 accumulated = elapsed + stage->step_time;
+                stage->step_time = accumulated;
+                StatusAltSpin += (i16)((f64)elapsed * 65536.0 * 4.0);
+                if (stage->step_duration <= accumulated) {
+                    NextStatusStage(packet);
+                }
+                break;
+            }
+        }
+    }
+
     /* Stage type 3. Draws both players' coin counts and the score total. */
     void Coins_Alt_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) {
         f32 players_scale = 0.0f;
@@ -1690,112 +1411,400 @@ extern "C" {
                        ((u32)(title_alpha * 255.0) << 24) | 0xffffff, 0);
     }
 
-    /* Stage type 4. Pops the new minikits into the count under the title. */
-    void MiniKit_Alt_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) {
-        f32 title_alpha = 1.0f;
-        f32 count_alpha = 1.0f;
-        f32 size = 0.0f;
-        u32 colour;
-        if (current == 0) {
+    /* Stage type 19. */
+    void GoldBrick_Alt_Skip(STATUS_STAGE_s *stage, STATUSPACKET_s *packet) {
+        if (Game.gold_bricks <= 60) {
+            NextStatusStage(packet);
+        }
+    }
+
+    /* Stage type 19. Awards the level's gold bricks one at a time. */
+    void GoldBrick_Alt_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
+        f32 previous = stage->step_time;
+        char text[256];
+        NUVEC position;
+        f32 accumulated = elapsed + stage->step_time;
+        stage->step_time = accumulated;
+        switch (stage->step) {
+            case STATUS_STEP_START:
+                StatusAltSpin = 0;
+                stage->step_time = pop_timer = 0.0f;
+                stage->step = GOLDBRICK_ALT_STEP_DELAY;
+                stage->step_duration = StatusAltStepDuration;
+                break;
+            case GOLDBRICK_ALT_STEP_DELAY:
+                StatusAltSpin = 0;
+                if (stage->step_duration <= accumulated) {
+                    stage->step_time = 0.0f;
+                    stage->step = GOLDBRICK_ALT_STEP_TITLE_IN;
+                    stage->step_duration = StatusAltStepDuration;
+                }
+                break;
+            case GOLDBRICK_ALT_STEP_TITLE_IN:
+                StatusAltSpin += (i16)((f64)elapsed * 65536.0 * 4.0);
+                if (stage->step_duration <= accumulated) {
+                    PlaySfx("TrueJedi_100pc", NULL);
+                    NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
+                    stage->step_time = 0.0f;
+                    stage->step_duration = StatusAltBrickPulseTime;
+                    stage->step = GOLDBRICK_ALT_STEP_TITLE;
+                }
+                break;
+            case GOLDBRICK_ALT_STEP_TITLE:
+                StatusAltSpin = 0;
+                if (stage->step_duration <= accumulated) {
+                    stage->step_time = 0.0f;
+                    stage->step = GOLDBRICK_ALT_STEP_COUNT_IN;
+                    stage->step_duration = StatusAltStepDuration;
+                }
+                break;
+            case GOLDBRICK_ALT_STEP_COUNT_IN:
+                StatusAltSpin += (i16)((f64)elapsed * 65536.0 * 4.0);
+                if (stage->step_duration <= accumulated) {
+                    stage->step_time = 0.0f;
+                    stage->step = GOLDBRICK_ALT_STEP_COUNT;
+                    stage->step_duration = StatusAltBrickPulseTime;
+                }
+                break;
+            case GOLDBRICK_ALT_STEP_COUNT:
+                StatusAltSpin = 0;
+                if (stage->step_duration <= accumulated) {
+                    stage->step_time = 0.0f;
+                    stage->step = GOLDBRICK_ALT_STEP_AWARD;
+                    stage->step_duration = 2.5f;
+                }
+                break;
+            case GOLDBRICK_ALT_STEP_AWARD:
+                StatusAltSpin = 0;
+                if (stage->step_duration <= accumulated) {
+                    if (packet->displayed_gold_bricks < Game.gold_bricks) {
+                        stage->step_time = 0.0f;
+                        stage->step_duration = 2.5f;
+                        stage->step = GOLDBRICK_ALT_STEP_AWARD;
+                    } else {
+                        stage->step_time = 0.0f;
+                        stage->step_duration = StatusAltBrickPulseTime;
+                        stage->step = GOLDBRICK_ALT_STEP_HOLD;
+                    }
+                } else if (previous == 0.0f) {
+                    i16 message_id;
+                    char *message;
+                    PlaySfx("TrueJedi_100pc", NULL);
+                    NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
+                    packet->displayed_gold_bricks++;
+                    position.x = 0.0f;
+                    position.y = 0.0375f;
+                    position.z = 1.0f;
+                    message_id = packet->gold_brick_messages[packet->displayed_gold_bricks];
+                    if (message_id == dat_00880818) {
+                        NuStrCpy(text, TTab[message_id]);
+                        NuStrCat(text, " - ");
+                        NuStrCat(text, TTab[(packet->result_flags & STATUSPACKET_FREE_PLAY) != 0 ? dat_008808a8 : dat_008808a4]);
+                        message = text;
+                    } else {
+                        message = TTab[message_id];
+                    }
+                    AddGameMessage(message, &position, 0.7f, &position, 0.7f, 255, 0, 127, GAMEMSG_DRAW_SCALE | GAMEMSG_FADE, 2.0f);
+                    if (packet->displayed_gold_bricks > 60) {
+                        IncreaseScore(packet->score, 100000, 0);
+                        CoinTotalScale = 1.5f;
+                        PlaySfx("Shop_BuyCheat", NULL);
+                        Text_MakeScore(100000, text);
+                        AddFancyMessage(text, 0.0f, -STATSPOSY, 0.5f, 1.25f, 0, 0);
+                    }
+                }
+                break;
+            case GOLDBRICK_ALT_STEP_HOLD:
+                StatusAltSpin = 0;
+                if (stage->step_duration <= accumulated) {
+                    stage->step = GOLDBRICK_ALT_STEP_OUT;
+                    stage->step_time = 0.0f;
+                    stage->step_duration = StatusAltStepDuration;
+                }
+            case GOLDBRICK_ALT_STEP_OUT:
+                StatusAltSpin += (i16)((f64)elapsed * 65536.0 * 4.0);
+                if (stage->step_time >= stage->step_duration) {
+                    NextStatusStage(packet);
+                }
+                break;
+        }
+    }
+
+    /* Stage type 19. Draws the gold-brick title, the spinning brick and the brick count. */
+    void GoldBrick_Alt_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) {
+        f32 title_alpha;
+        f32 count_alpha;
+        f32 title_scale;
+        f32 brick_scale;
+        f32 count_scale;
+        u16 title_angle;
+        u16 count_angle;
+        u16 rotation;
+        i32 displayed;
+        if (current == 0 || stage->step <= STATUS_STEP_START) {
             return;
+        }
+        brick_scale = 0.0f;
+        count_scale = 0.0f;
+        title_scale = 0.0f;
+        count_alpha = 0.0f;
+        title_alpha = 0.0f;
+        count_angle = 0;
+        title_angle = 0;
+        switch (stage->step) {
+            case GOLDBRICK_ALT_STEP_DELAY:
+                brick_scale =
+                    1.0 -
+                    (NuTrigTable[((i32)((f64)(stage->step_time / stage->step_duration) * 32768.0 + 16384.0) >> 1) & 0x7fff] + 1.0f) * 0.5;
+                count_angle = 0;
+                title_angle = 0;
+                title_alpha = 0.0f;
+                title_scale = 0.0f;
+                count_alpha = 0.0f;
+                count_scale = 0.0f;
+                break;
+            case GOLDBRICK_ALT_STEP_TITLE_IN:
+                brick_scale = 1.0f;
+                title_alpha =
+                    1.0 -
+                    (NuTrigTable[((i32)((f64)(stage->step_time / stage->step_duration) * 32768.0 + 16384.0) >> 1) & 0x7fff] + 1.0f) * 0.5;
+                title_angle = StatusAltSpin;
+                count_angle = 0;
+                title_scale = title_alpha;
+                count_alpha = 0.0f;
+                count_scale = 0.0f;
+                break;
+            case GOLDBRICK_ALT_STEP_TITLE:
+                brick_scale = 1.0f;
+                count_angle = 0;
+                title_alpha = 1.0f;
+                title_angle = 0;
+                title_scale = 1.0f;
+                count_alpha = 0.0f;
+                count_scale = 0.0f;
+                break;
+            case GOLDBRICK_ALT_STEP_COUNT_IN:
+                brick_scale = 1.0f;
+                title_alpha = 1.0f;
+                title_scale = 1.0f;
+                count_alpha =
+                    1.0 -
+                    (NuTrigTable[((i32)((f64)(stage->step_time / stage->step_duration) * 32768.0 + 16384.0) >> 1) & 0x7fff] + 1.0f) * 0.5;
+                title_angle = 0;
+                count_angle = (u16)-StatusAltSpin;
+                count_scale = count_alpha;
+                break;
+            case GOLDBRICK_ALT_STEP_COUNT:
+                brick_scale = 1.0f;
+                count_angle = 0;
+                title_alpha = 1.0f;
+                title_angle = 0;
+                title_scale = 1.0f;
+                count_alpha = 1.0f;
+                count_scale = 1.0f;
+                break;
+            case GOLDBRICK_ALT_STEP_AWARD:
+            case GOLDBRICK_ALT_STEP_HOLD:
+                title_alpha = 1.0f;
+                count_angle = 0;
+                title_scale = 1.0f;
+                title_angle = 0;
+                count_alpha = 1.0f;
+                count_scale = 1.0f;
+                if (stage->step_time < StatusAltBrickPulseTime) {
+                    brick_scale =
+                        NuTrigTable[((i32)((f64)(stage->step_time / StatusAltBrickPulseTime) * 32768.0) >> 1) & 0x7fff] * 0.25 + 1.0;
+                } else {
+                    brick_scale = 1.0f;
+                }
+                break;
+            case GOLDBRICK_ALT_STEP_OUT:
+                count_alpha =
+                    1.0f -
+                    (1.0 -
+                     (NuTrigTable[((i32)((f64)(stage->step_time / stage->step_duration) * 32768.0 + 16384.0) >> 1) & 0x7fff] + 1.0f) * 0.5);
+                title_angle = StatusAltSpin;
+                count_angle = (u16)-StatusAltSpin;
+                title_alpha = count_alpha;
+                count_scale = count_alpha;
+                title_scale = count_alpha;
+                brick_scale = count_alpha;
+                break;
+        }
+        displayed = packet->displayed_gold_bricks;
+        if (displayed > 1) {
+            DrawStatusText(TTab[dat_0088077c], title_angle, 0.0f, title_scale * StatusCoinsTitleY, StatusAltScale * title_scale,
+                           ((u32)(title_alpha * 255.0) << 24) | 0xc8ff, 0);
+        } else {
+            DrawStatusText(TTab[dat_00880778], title_angle, 0.0f, title_scale * StatusCoinsTitleY, StatusAltScale * title_scale,
+                           ((u32)(title_alpha * 255.0) << 24) | 0xc8ff, 0);
+        }
+        rotation = (u16)(NuFmod(GlobalTimer.time_elapsed, 4.0f) * 0.25f * 65536.0f);
+        DrawPanel3DObjectNoAlpha(0.0f, 0.0f, 1.0f, brick_scale, brick_scale, brick_scale,
+                                 (u16)(NuTrigTable[((rotation * 2) >> 1) & 0x7fff] * 1820.0f), rotation, 0,
+                                 &WORLD->level_objects[211].special, 2);
+        if (stage->step == GOLDBRICK_ALT_STEP_AWARD && stage->step_time < 1.0f) {
+            DrawStatusTextFraction(displayed, GOLDBRICKPOINTS, 0.0f, -StatusCoinsTitleY * count_scale, count_angle,
+                                   StatusAltScale * count_scale, 0xbf00c8ff, stage->step_time, 1.0f);
+        } else {
+            DrawStatusTextFraction(displayed, GOLDBRICKPOINTS, 0.0f, -StatusCoinsTitleY * count_scale, count_angle,
+                                   StatusAltScale * count_scale, ((u32)(count_alpha * 255.0) << 24) | 0xc8ff, 0.0f, 0.0f);
+        }
+        if (Game.gold_bricks > 60) {
+            CoinTotal_Draw(*packet->score, (STATSPOSY - STATSPOS2Y) * title_alpha + STATSPOS2Y, CoinTotalScale, 1, 1.0f, 0xff, 0xbf, 0);
+        }
+    }
+
+    /* Stage type 9. */
+    void Prompt_Alt_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
+        i32 selected = 0;
+        i32 moved_up = 0;
+        i32 moved_down = 0;
+        if (stage->step == PROMPT_STEP_CHOOSE) {
+            f32 accumulated = (f64)elapsed + (f64)stage->step_time;
+            stage->step_time = accumulated;
+            if (stage->step_time >= 0.5f) {
+                i32 player;
+                for (player = 0; player < 2 && selected == 0 && moved_up == 0 && moved_down == 0; ++player) {
+                    GAMEPAD *pad = &GamePadStorage[player];
+                    if (packet->player_active[player] != 0) {
+                        if ((pad->buttons_pressed & GAMEPAD_MENUSELECT) != 0) {
+                            selected = 1;
+                        } else if (((packet->flags_word & STATUSPACKET_FREE_PLAY) == 0 &&
+                                    (packet->flags_word & STATUSPACKET_NEXT_AREA_UNLOCKED) != 0 &&
+                                    (packet->next_area == -1 || (packet->area->flags & AREAFLAG_ENDING_AREA) != 0 ||
+                                     Game.area_save[packet->next_area].complete != 0)) ||
+                                   (packet->flags_word & STATUSPACKET_BONUS_MODE) != 0 || packet->challenge_state != CHALLENGE_OFF ||
+                                   packet->mission_state != MISSION_STATE_NONE) {
+                            if (status_prompt > 0 &&
+                                ((pad->left_pressed & GAMEPAD_DUP) != 0 || (pad->buttons_pressed & GAMEPAD_DUP) != 0)) {
+                                GameAudio_PlaySfx(0x2f, NULL, 0, 0);
+                                status_prompt--;
+                                moved_up = 1;
+                            } else if (status_prompt < 1 &&
+                                       ((pad->left_pressed & GAMEPAD_DDOWN) != 0 || (pad->buttons_pressed & GAMEPAD_DDOWN) != 0)) {
+                                GameAudio_PlaySfx(0x2f, NULL, 0, 0);
+                                status_prompt++;
+                                moved_down = 1;
+                            }
+                        }
+                    }
+                }
+                if (selected != 0) {
+                    if ((packet->flags_word & STATUSPACKET_NEXT_AREA_UNLOCKED) != 0 && packet->next_area != -1 &&
+                        (packet->area->flags & AREAFLAG_ENDING_AREA) == 0 && Game.area_save[packet->next_area].complete == 0) {
+                        packet->prompt_choice = 1;
+                    } else {
+                        packet->prompt_choice = (u8)status_prompt;
+                    }
+                    GameAudio_PlaySfx(0x30, NULL, 0, 0);
+                    stage->step_time = 0.0f;
+                    stage->step = PROMPT_STEP_CHOSEN;
+                    stage->step_duration = 0.5f;
+                }
+            }
+        } else if (stage->step == PROMPT_STEP_CHOSEN) {
+            f32 accumulated = (f64)elapsed + (f64)stage->step_time;
+            stage->step_time = accumulated;
+            if (stage->step_time > stage->step_duration) {
+                NextStatusStage(packet);
+            }
+        }
+    }
+
+    /* Stage type 9. */
+    void Prompt_Alt_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 active) {
+        if (active != 0) {
+            switch (stage->step) {
+                case STATUS_STEP_WAITING:
+                    return;
+                case PROMPT_STEP_CHOOSE:
+                    if (stage->step_time < 0.5f) {
+                        i32 angle = (i32)(((f64)stage->step_time + (f64)stage->step_time) * 16384.0);
+                        Status_DrawPromptMenu(packet, 0, NuTrigTable[(angle >> 1) & 0x7fff]);
+                    } else {
+                        Status_DrawPromptMenu(packet, 1, 1.0f);
+                        DrawPlayerIconPrompts(packet->player_active[0], dat_00880888, 1.0f, -1, -1, -1, -1, packet->player_active[1],
+                                              dat_00880888, 1.0f, -1, -1, -1, -1);
+                    }
+                    return;
+                case PROMPT_STEP_CHOSEN:
+                case 2: {
+                    i32 angle = (i32)((f64)(stage->step_time / stage->step_duration) * 16384.0);
+                    f32 alpha = 1.0f - NuTrigTable[(angle >> 1) & 0x7fff];
+                    Status_DrawPromptMenu(packet, 0, alpha);
+                    return;
+                }
+            }
+        }
+    }
+
+    /* Stage type 5. */
+    void Stage5_Alt_Skip(STATUS_STAGE_s *stage, STATUSPACKET_s *packet) {
+        NextStatusStage(packet);
+    }
+
+    /* Stage type 5. Reveals the suits unlocked in this area one by one. */
+    void Stage5_Alt_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
+        f32 previous = stage->step_time;
+        if (stage->step >= STATUS_STEP_START) {
+            stage->step_time = elapsed + stage->step_time;
         }
         switch (stage->step) {
-            case STATUS_STEP_WAITING:
-                return;
             case STATUS_STEP_START:
-                title_alpha = 0.0f;
-                dat_007f8244 = 1.3f;
-                StatusAltMiniKitY = 0.0f;
-                dat_007f8270 = 0.7f;
-                StatusAltMiniKitScale = StatusAltMiniKitStartScale;
-                break;
-            case MINIKIT_ALT_STEP_IN:
-                count_alpha = stage->step_time / stage->step_duration;
-                title_alpha = count_alpha;
-                count_alpha = 1.0 - (NuTrigTable[((i32)((f64)count_alpha * 32768.0 + 16384.0) >> 1) & 0x7fff] + 1.0f) * 0.5;
-                size = count_alpha;
-                StatusAltMiniKitScale =
-                    (1.0f -
-                     (1.0 -
-                      (NuTrigTable[((i32)(StatusCoinsRatioAlt(stage->step_time, stage->step_duration) * 32768.0 + 16384.0) >> 1) & 0x7fff] +
-                       1.0f) *
-                          0.5)) *
-                        StatusAltMiniKitStartScale +
-                    1.0f;
-                break;
-            case MINIKIT_ALT_STEP_NEXT_KIT:
-                count_alpha = 1.0f;
-                title_alpha = 1.0f;
-                size = 1.0f;
-                if (stage->step_time < stage->step_duration - 0.25) {
-                    f32 duration = stage->step_duration - 0.25;
-                    StatusAltMiniKitScale =
-                        NuTrigTable[((i32)(StatusCoinsRatioAlt(stage->step_time, duration) * 16384.0 + 49152.0 + 16384.0) >> 1) & 0x7fff] *
-                        StatusAltMiniKitBaseScale;
+                stage->step_duration = 0.15f;
+                StatusAltSuitIndex = 0;
+                stage->step = SUITS_ALT_STEP_LIST;
+            case SUITS_ALT_STEP_LIST:
+                if (StatusAltSuitIndex < 10) {
+                    if (stage->step_time >= stage->step_duration) {
+                        stage->step_time = 0.0f;
+                        StatusAltSuitIndex++;
+                    }
                 } else {
-                    StatusAltMiniKitScale = StatusAltMiniKitBaseScale;
+                    stage->step_time = 0.0f;
+                    stage->step_duration = 1.5f;
+                    stage->step = SUITS_ALT_STEP_NEW_SUIT;
+                    StatusAltSuitIndex = 0;
+                    while (1) {
+                        if ((StatusAltSuitsShown & (1 << StatusAltSuitIndex)) == 0 && (areaSuitBits & (1 << StatusAltSuitIndex)) != 0) {
+                            stage->step_time = 0.0f;
+                            PlaySfx("LegoClicks", NULL);
+                            StatusAltSuitAppearSfxPlayed = 0;
+                            break;
+                        }
+                        StatusAltSuitIndex++;
+                        if (StatusAltSuitIndex >= 10) {
+                            break;
+                        }
+                    }
                 }
                 break;
-            case MINIKIT_ALT_STEP_KIT_IN: {
-                f32 pulse;
-                f32 inverse;
-                size = 1.0f;
-                count_alpha = 1.0f;
-                title_alpha = 1.0f;
-                if (stage->step_time > stage->step_duration - jibberlen) {
-                    StatusAltMiniKitScale = (stage->step_time - (stage->step_duration - jibberlen)) / jibberlen;
-                } else {
-                    StatusAltMiniKitScale = 0.0f;
+            case SUITS_ALT_STEP_NEW_SUIT:
+                if (previous < 1.0f && stage->step_time >= 1.0f) {
+                    NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
+                } else if (stage->step_time > stage->step_duration) {
+                    StatusAltSuitsShown |= 1 << StatusAltSuitIndex;
+                    for (StatusAltSuitIndex++; StatusAltSuitIndex < 10; StatusAltSuitIndex++) {
+                        if ((StatusAltSuitsShown & (1 << StatusAltSuitIndex)) == 0 && (areaSuitBits & (1 << StatusAltSuitIndex)) != 0) {
+                            stage->step_time = 0.0f;
+                            PlaySfx("LegoClicks", NULL);
+                            StatusAltSuitAppearSfxPlayed = 0;
+                            break;
+                        }
+                    }
                 }
-                pulse = StatusAltFabs(NuTrigTable[((i32)((f64)StatusAltMiniKitScale * 32768.0 + 16384.0) >> 1) & 0x7fff]);
-                inverse = 1.0f - pulse;
-                StatusAltMiniKitScale = inverse * 0.25 + 1.0f;
-                break;
-            }
-            case MINIKIT_ALT_STEP_HOLD: {
-                f32 phase;
-                title_alpha = 1.0f;
-                phase = stage->step_time / (stage->step_duration * 0.5);
-                count_alpha = StatusAltFabs(phase - 1.0);
-                size = 1.0f;
-                if (currentminikit == 0) {
-                    StatusAltMiniKitScale = 1.0f;
-                } else {
-                    StatusAltMiniKitScale =
-                        1.0 - (NuTrigTable[((i32)(StatusCoinsRatioAlt(stage->step_time, stage->step_duration) * 32768.0 + 16384.0) >> 1) &
-                                           0x7fff] +
-                               1.0f) *
-                                  0.5;
+                if (StatusAltSuitIndex == 10) {
+                    stage->step_duration = 1.0f;
+                    stage->step = SUITS_ALT_STEP_HOLD;
+                    stage->step_time = 0.0f;
                 }
                 break;
-            }
-            case MINIKIT_ALT_STEP_COMPLETE:
-                count_alpha = 1.0f;
-                size = 1.0f;
-                title_alpha = 1.0f - stage->step_time / stage->step_duration;
-                StatusAltMiniKitScale = 1.0f;
-                if (stage->step_time < stage->step_duration) {
-                    DrawStatusMiniKit(StatusAltMiniKitX, StatusAltMiniKitY, StatusAltMiniKitZ, StatusAltMiniKitBaseScale, 1.0f,
-                                      Game.area_save[packet->area->index].minikit_count, packet, 0.0f);
+            case SUITS_ALT_STEP_HOLD:
+                if (stage->step_time > stage->step_duration) {
+                    NextStatusStage(packet);
                 }
                 break;
-        }
-        if (stage->step <= STATUS_STEP_START) {
-            return;
-        }
-        colour = ((u8)(title_alpha * 255.0) << 24) | 0xffffff;
-        DrawStatusText(TTab[dat_008808d0], StatusAltSpin, 0.0f, size * StatusCoinsTitleY, StatusAltScale * size, colour, 0);
-        if (currentminikit == 0) {
-            DrawStatusText("?", 0, 0.0f, 0.0f, StatusAltCountTextScale * size, ((u8)(count_alpha * 255.0) << 24) | 0xffffff, 0);
-        } else {
-            DrawStatusMiniKit(0.0f, 0.0f, 1.0f, StatusAltMiniKitBaseScale * StatusAltMiniKitScale, 0.0f, currentminikit, packet, 0.0f);
-        }
-        if (pop_timer <= 0.0f) {
-            DrawStatusTextFraction(currentminikit, packet->minikit_max, 0.0f, -StatusCoinsTitleY * size, -StatusAltSpin,
-                                   StatusAltScale * size, colour, 0.0f, 0.0f);
-        } else {
-            DrawStatusTextFraction(currentminikit, packet->minikit_max, 0.0f, -StatusCoinsTitleY * size, -StatusAltSpin,
-                                   StatusAltScale * size, colour, 0.5 - pop_timer, 0.5f);
         }
     }
 
@@ -1911,67 +1920,103 @@ extern "C" {
         }
     }
 
-    /* Stage type 5. Reveals the suits unlocked in this area one by one. */
-    void Stage5_Alt_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
-        f32 previous = stage->step_time;
-        if (stage->step >= STATUS_STEP_START) {
-            stage->step_time = elapsed + stage->step_time;
+    /* Stage type 6. */
+    void Stage6_Alt_Skip(STATUS_STAGE_s *stage, STATUSPACKET_s *packet) {
+        if (stage->step == STATUS_STEP_START) {
+            stage->step = STATUS_STEP_RUNNING;
         }
+        NextStatusStage(packet);
+        if (packet->stage->type == 7) {
+            NextStatusStage(packet);
+        }
+    }
+
+    void Stage6_Alt_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
+    }
+
+    void Stage6_Alt_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 player) {
+    }
+
+    /* Stage types 8, 13, 14, 23 and 26. */
+    void LevelComplete_Alt_Skip(STATUS_STAGE_s *stage, STATUSPACKET_s *packet) {
+        if (stage->type == STATUS_STAGE_MISSION && packet->mission_state == MISSION_STATE_COMPLETE) {
+            *packet->score = packet->reward_score;
+        }
+        if (stage->type == STATUS_STAGE_CHALLENGE && packet->challenge_state == CHALLENGE_WON) {
+            *packet->score = packet->reward_score;
+        }
+        NextStatusStage(packet);
+    }
+
+    /* Stage types 8, 13, 14, 23 and 26. */
+    void LevelComplete_Alt_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
         switch (stage->step) {
             case STATUS_STEP_START:
-                stage->step_duration = 0.15f;
-                StatusAltSuitIndex = 0;
-                stage->step = SUITS_ALT_STEP_LIST;
-            case SUITS_ALT_STEP_LIST:
-                if (StatusAltSuitIndex < 10) {
-                    if (stage->step_time >= stage->step_duration) {
-                        stage->step_time = 0.0f;
-                        StatusAltSuitIndex++;
-                    }
+                stage->step = STATUS_STEP_RUNNING;
+                stage->step_time = 0.0f;
+                StatusAltSpin = 0;
+                stage->step_duration = (f64)StatusAltStepDuration * 3.0 + 3.0;
+                break;
+            case STATUS_STEP_RUNNING: {
+                f32 previous;
+                SetDrawGoldBrick(packet, 1);
+                previous = stage->step_time;
+                stage->step_time += elapsed;
+                if (stage->step_time < StatusAltStepDuration) {
+                    StatusAltSpin += (i16)((f64)elapsed * 65536.0 * 4.0);
+                } else if (stage->step_time < StatusAltStepDuration + StatusAltBrickPulseTime) {
+                    StatusAltSpin = 0;
+                } else if (stage->step_time < (f64)StatusAltStepDuration * 2.0 + StatusAltBrickPulseTime) {
+                    StatusAltSpin += (i16)((f64)elapsed * 65536.0 * 4.0);
+                } else if (stage->step_time > stage->step_duration - StatusAltStepDuration) {
+                    StatusAltSpin += (i16)((f64)elapsed * 65536.0 * 4.0);
                 } else {
-                    stage->step_time = 0.0f;
-                    stage->step_duration = 1.5f;
-                    stage->step = SUITS_ALT_STEP_NEW_SUIT;
-                    StatusAltSuitIndex = 0;
-                    while (1) {
-                        if ((StatusAltSuitsShown & (1 << StatusAltSuitIndex)) == 0 && (areaSuitBits & (1 << StatusAltSuitIndex)) != 0) {
-                            stage->step_time = 0.0f;
-                            PlaySfx("LegoClicks", NULL);
-                            StatusAltSuitAppearSfxPlayed = 0;
-                            break;
-                        }
-                        StatusAltSuitIndex++;
-                        if (StatusAltSuitIndex >= 10) {
-                            break;
-                        }
+                    StatusAltSpin = 0;
+                }
+                if (stage->step_time >= stage->step_duration) {
+                    if (packet->stage->type == STATUS_STAGE_MISSION && packet->mission_state == MISSION_STATE_COMPLETE) {
+                        *packet->score = packet->reward_score;
                     }
-                }
-                break;
-            case SUITS_ALT_STEP_NEW_SUIT:
-                if (previous < 1.0f && stage->step_time >= 1.0f) {
-                    NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
-                } else if (stage->step_time > stage->step_duration) {
-                    StatusAltSuitsShown |= 1 << StatusAltSuitIndex;
-                    for (StatusAltSuitIndex++; StatusAltSuitIndex < 10; StatusAltSuitIndex++) {
-                        if ((StatusAltSuitsShown & (1 << StatusAltSuitIndex)) == 0 && (areaSuitBits & (1 << StatusAltSuitIndex)) != 0) {
-                            stage->step_time = 0.0f;
-                            PlaySfx("LegoClicks", NULL);
-                            StatusAltSuitAppearSfxPlayed = 0;
-                            break;
-                        }
+                    if (packet->stage->type == STATUS_STAGE_CHALLENGE && packet->challenge_state == CHALLENGE_WON) {
+                        *packet->score = packet->reward_score;
                     }
-                }
-                if (StatusAltSuitIndex == 10) {
-                    stage->step_duration = 1.0f;
-                    stage->step = SUITS_ALT_STEP_HOLD;
-                    stage->step_time = 0.0f;
-                }
-                break;
-            case SUITS_ALT_STEP_HOLD:
-                if (stage->step_time > stage->step_duration) {
                     NextStatusStage(packet);
+                    return;
+                }
+                if (previous < StatusAltStepDuration && stage->step_time >= StatusAltStepDuration) {
+                    if ((packet->stage->type == STATUS_STAGE_CHALLENGE && packet->challenge_state == CHALLENGE_TIME_UP) ||
+                        (packet->stage->type == STATUS_STAGE_MISSION && packet->mission_state == MISSION_STATE_TIME_UP)) {
+                        GameAudio_PlaySfx(0x32, NULL, 0, 0);
+                    } else {
+                        PlaySfx("StatusAward", NULL);
+                    }
+                    NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
+                    return;
+                }
+                if (previous < (f64)StatusAltStepDuration * 2.0 + StatusAltBrickPulseTime &&
+                    stage->step_time >= (f64)StatusAltStepDuration * 2.0 + StatusAltBrickPulseTime) {
+                    if ((packet->stage->type == STATUS_STAGE_CHALLENGE && packet->challenge_state == CHALLENGE_TIME_UP) ||
+                        (packet->stage->type == STATUS_STAGE_MISSION && packet->mission_state == MISSION_STATE_TIME_UP)) {
+                        GameAudio_PlaySfx(0x32, NULL, 0, 0);
+                    } else {
+                        PlaySfx("StatusAward", NULL);
+                    }
+                    NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
+                    return;
+                }
+                if ((packet->stage->type == STATUS_STAGE_MISSION && packet->mission_state == MISSION_STATE_COMPLETE) ||
+                    (stage->type == STATUS_STAGE_CHALLENGE && packet->challenge_state == CHALLENGE_WON)) {
+                    f32 reward_end = stage->step_duration - 0.75;
+                    if (previous < reward_end && stage->step_time >= reward_end) {
+                        CoinTotalScale = 1.5f;
+                        NewStatusRumbleBuzz(-1, 0.0f, 0.1f, 0);
+                        PlaySfx("Shop_BuyCheat", NULL);
+                    } else if (stage->step_time >= 0.75f && stage->step_time < reward_end) {
+                        PlaySfx("PickupCoin", NULL);
+                    }
                 }
                 break;
+            }
         }
     }
 
@@ -2124,224 +2169,128 @@ extern "C" {
         }
     }
 
-    /* Stage types 8, 13, 14, 23 and 26. */
-    void LevelComplete_Alt_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
+    /* Stage type 22. */
+    void BonusComplete_Alt_Skip(STATUS_STAGE_s *stage, STATUSPACKET_s *packet) {
+        NextStatusStage(packet);
+    }
+
+    /* Stage type 22: the LSW update without the gold-brick draw. */
+    void BonusComplete_Alt_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
+        switch (stage->step) {
+            case STATUS_STEP_START: {
+                stage->step_time = 0.0f;
+                stage->step = STATUS_STEP_RUNNING;
+                stage->step_duration = packet->newly_completed != 0 ? 4.0f : 0.5f;
+                StatusDrawPlayerIcons = 1;
+                break;
+            }
+            case STATUS_STEP_RUNNING: {
+                f32 previous = stage->step_time;
+                f32 accumulated = stage->step_time + elapsed;
+                stage->step_time = accumulated;
+                if (stage->step_duration <= accumulated) {
+                    NextStatusStage(packet);
+                } else if (packet->newly_completed != 0 && previous < 0.5f && accumulated >= 0.5f) {
+                    PlaySfx("StatusAward", NULL);
+                    NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
+                }
+            }
+        }
+    }
+
+    void BonusComplete_Alt_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) {
+        if (current == 0) {
+            return;
+        }
+        if (stage->step > STATUS_STEP_START && packet->newly_completed != 0) {
+            f32 alpha;
+            if (stage->step_time < 0.5f) {
+                alpha = (f64)stage->step_time * 2.0;
+            } else if (stage->step_time < 3.5) {
+                alpha = 1.0f;
+            } else {
+                alpha = 1.0 - ((f64)stage->step_time - 3.5) * 2.0;
+            }
+            if (alpha > 0.0f) {
+                i32 opacity = (i32)((f64)alpha * 128.0);
+                SmartTextEx(TTab[dat_00880728], 0.0f, StatusAltTitleY, 1.0f, StatusAltTextScale, StatusAltTextScale, StatusAltTextScale, 0,
+                            (u8)StatusRed, (u8)StatusGreen, (u8)StatusBlue, 1.7f, 1, NULL, 0, (u32)opacity);
+            }
+        }
+    }
+
+    /* Stage type 10. */
+    void Exit_Alt_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
+        if (stage->step >= STATUS_STEP_START) {
+            stage->step_time = (f64)elapsed + (f64)stage->step_time;
+        }
+        if (stage->step_time >= stage->step_duration) {
+            NextStatusStage(packet);
+            if (packet->current_gold_brick < packet->stage_count - 1) {
+                stage->step_duration = 0.1f;
+            } else {
+                FinishStatusPacket(packet->prompt_choice);
+            }
+        }
+    }
+
+    /* Stage type 11. Unlike the LSW save stage, a plain level exit finishes the status
+       screen here instead of setting flag 0x1000, and there is no memory-card menu state. */
+    void Save_Alt_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
+        if (packet->save_state == 3) {
+            f32 accumulated = elapsed + stage->step_time;
+            stage->step_time = accumulated;
+            if (stage->step_time >= stage->step_duration) {
+                u32 flags = packet->flags_word;
+                if ((flags & STATUSPACKET_SUPER_STORY_MODE) == 0 && packet->prompt_choice == 0 && (flags & STATUSPACKET_FREE_PLAY) == 0 &&
+                    packet->mission_state == MISSION_STATE_NONE && packet->challenge_state == CHALLENGE_OFF) {
+                    FinishStatusPacket(0);
+                } else {
+                    NextStatusStage(packet);
+                }
+            }
+        } else if (packet->save_state == 0) {
+            packet->save_state = 1;
+            Text_FillInExtendedSaveInfo();
+            if (TriggerAutoSave() == 0) {
+                packet->save_state = 3;
+                NewMenu(MENU_SAVE, -1, -1);
+            }
+        } else if (memcard_autosaveinprogress == 0) {
+            packet->save_state = 3;
+        }
+    }
+
+    /* Stage type 12. */
+    void Fade_Alt_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
         switch (stage->step) {
             case STATUS_STEP_START:
                 stage->step = STATUS_STEP_RUNNING;
                 stage->step_time = 0.0f;
-                StatusAltSpin = 0;
-                stage->step_duration = (f64)StatusAltStepDuration * 3.0 + 3.0;
+                stage->step_duration = 0.6f;
                 break;
             case STATUS_STEP_RUNNING: {
-                f32 previous;
-                SetDrawGoldBrick(packet, 1);
-                previous = stage->step_time;
-                stage->step_time += elapsed;
-                if (stage->step_time < StatusAltStepDuration) {
-                    StatusAltSpin += (i16)((f64)elapsed * 65536.0 * 4.0);
-                } else if (stage->step_time < StatusAltStepDuration + StatusAltBrickPulseTime) {
-                    StatusAltSpin = 0;
-                } else if (stage->step_time < (f64)StatusAltStepDuration * 2.0 + StatusAltBrickPulseTime) {
-                    StatusAltSpin += (i16)((f64)elapsed * 65536.0 * 4.0);
-                } else if (stage->step_time > stage->step_duration - StatusAltStepDuration) {
-                    StatusAltSpin += (i16)((f64)elapsed * 65536.0 * 4.0);
-                } else {
-                    StatusAltSpin = 0;
-                }
+                f32 accumulated = stage->step_time;
+                accumulated += elapsed;
+                stage->step_time = accumulated;
                 if (stage->step_time >= stage->step_duration) {
-                    if (packet->stage->type == STATUS_STAGE_MISSION && packet->mission_state == MISSION_STATE_COMPLETE) {
-                        *packet->score = packet->reward_score;
-                    }
-                    if (packet->stage->type == STATUS_STAGE_CHALLENGE && packet->challenge_state == CHALLENGE_WON) {
-                        *packet->score = packet->reward_score;
-                    }
-                    NextStatusStage(packet);
-                    return;
-                }
-                if (previous < StatusAltStepDuration && stage->step_time >= StatusAltStepDuration) {
-                    if ((packet->stage->type == STATUS_STAGE_CHALLENGE && packet->challenge_state == CHALLENGE_TIME_UP) ||
-                        (packet->stage->type == STATUS_STAGE_MISSION && packet->mission_state == MISSION_STATE_TIME_UP)) {
-                        GameAudio_PlaySfx(0x32, NULL, 0, 0);
-                    } else {
-                        PlaySfx("StatusAward", NULL);
-                    }
-                    NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
-                    return;
-                }
-                if (previous < (f64)StatusAltStepDuration * 2.0 + StatusAltBrickPulseTime &&
-                    stage->step_time >= (f64)StatusAltStepDuration * 2.0 + StatusAltBrickPulseTime) {
-                    if ((packet->stage->type == STATUS_STAGE_CHALLENGE && packet->challenge_state == CHALLENGE_TIME_UP) ||
-                        (packet->stage->type == STATUS_STAGE_MISSION && packet->mission_state == MISSION_STATE_TIME_UP)) {
-                        GameAudio_PlaySfx(0x32, NULL, 0, 0);
-                    } else {
-                        PlaySfx("StatusAward", NULL);
-                    }
-                    NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
-                    return;
-                }
-                if ((packet->stage->type == STATUS_STAGE_MISSION && packet->mission_state == MISSION_STATE_COMPLETE) ||
-                    (stage->type == STATUS_STAGE_CHALLENGE && packet->challenge_state == CHALLENGE_WON)) {
-                    f32 reward_end = stage->step_duration - 0.75;
-                    if (previous < reward_end && stage->step_time >= reward_end) {
-                        CoinTotalScale = 1.5f;
-                        NewStatusRumbleBuzz(-1, 0.0f, 0.1f, 0);
-                        PlaySfx("Shop_BuyCheat", NULL);
-                    } else if (stage->step_time >= 0.75f && stage->step_time < reward_end) {
-                        PlaySfx("PickupCoin", NULL);
-                    }
+                    FinishStatusPacket(packet->prompt_choice);
                 }
                 break;
             }
         }
     }
 
-    /* Stage type 17. */
-    void AllMiniKits_Alt_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) {
-        f32 icon_alpha = 0.0f;
-        f32 title_alpha;
-        i32 sliding;
-        if (current == 0 || stage->step <= STATUS_STEP_START) {
-            return;
-        }
-        sliding = 1;
-        if (stage->step_time < 0.5f) {
-            title_alpha = stage->step_time * 2.0f;
-        } else if (stage->step_time < 3.5) {
-            title_alpha = 1.0f;
-        } else if (stage->step_time < 4.0f) {
-            icon_alpha = (stage->step_time - 3.5) * 2.0;
-            title_alpha = 1.0f - icon_alpha;
-        } else {
-            title_alpha = 0.0f;
-            if (stage->step_time < 6.0f) {
-                icon_alpha = 1.0f;
-            } else if (stage->step_time < 6.5) {
-                icon_alpha = 1.0f - (stage->step_time - 6.0) * 2.0;
-                sliding = 0;
-            } else {
-                return;
-            }
-        }
-        if (icon_alpha > 0.0f) {
-            DrawCharIcon(id_SLAVE1, 0.0f,
-                         (sliding ? (1.0f - NuTrigTable[((i32)(icon_alpha * 16384.0f) >> 1) & 0x7fff]) * -0.5f : 0.0f) + 0.225f, 0.0f, 0.4f,
-                         0xa7, icon_alpha, icon_alpha, 1, NULL);
-            SmartTextEx(TTab[CDataList[id_SLAVE1].name_id], 0.0f, -0.1f, 1.0f, StatusAltSuitTextScale, StatusAltSuitTextScale,
-                        StatusAltSuitTextScale, 0, (u8)StatusRed, (u8)StatusGreen, (u8)StatusBlue, 1.7f, 1, NULL, 0,
-                        (i32)(icon_alpha * 128.0f));
-        }
-        if (title_alpha > 0.0f) {
-            DrawStatusText(TTab[dat_00880740], StatusAltSpin, 0.0f, 0.225f, StatusAltLabelScale,
-                           ((u32)(title_alpha * 255.0) << 24) | ((u8)StatusBlue << 16) | ((u8)StatusGreen << 8) | (u8)StatusRed, 0);
-        }
-    }
-
-    /* Stage type 18. Shows the red brick's cheat name, the spinning brick and the title. */
-    void RedBrick_Alt_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) {
-        f32 cheat_alpha;
-        f32 cheat_scale;
-        f32 title_alpha;
-        f32 title_scale;
-        f32 brick_scale;
-        u16 cheat_angle;
-        u16 title_angle;
-        u16 rotation;
-        if (current == 0 || stage->step <= STATUS_STEP_START) {
-            return;
-        }
-        title_scale = 0.0f;
-        cheat_scale = 0.0f;
-        title_alpha = 0.0f;
-        cheat_alpha = 0.0f;
-        title_angle = 0;
-        cheat_angle = 0;
-        brick_scale = 1.0f;
-        switch (stage->step) {
-            case REDBRICK_ALT_STEP_BRICK_IN:
-                brick_scale =
-                    1.0 -
-                    ((f64)NuTrigTable[((i32)((f64)(stage->step_time / stage->step_duration) * 32768.0 + 16384.0) >> 1) & 0x7fff] + 1.0) *
-                        0.5;
-                title_angle = 0;
-                cheat_angle = 0;
-                cheat_alpha = 0.0f;
-                cheat_scale = 0.0f;
-                title_alpha = 0.0f;
-                title_scale = 0.0f;
-                break;
-            case REDBRICK_ALT_STEP_CHEAT_IN:
-                cheat_alpha =
-                    1.0 -
-                    ((f64)NuTrigTable[((i32)((f64)(stage->step_time / stage->step_duration) * 32768.0 + 16384.0) >> 1) & 0x7fff] + 1.0) *
-                        0.5;
-                cheat_angle = StatusAltSpin;
-                title_angle = 0;
-                cheat_scale = cheat_alpha;
-                title_alpha = 0.0f;
-                title_scale = 0.0f;
-                break;
-            case REDBRICK_ALT_STEP_CHEAT:
-                cheat_alpha = 1.0f;
-                title_angle = 0;
-                cheat_scale = 1.0f;
-                cheat_angle = 0;
-                title_alpha = 0.0f;
-                title_scale = 0.0f;
-                break;
-            case REDBRICK_ALT_STEP_TITLE_IN:
-                cheat_alpha = 1.0f;
-                cheat_scale = 1.0f;
-                title_alpha =
-                    1.0 -
-                    ((f64)NuTrigTable[((i32)((f64)(stage->step_time / stage->step_duration) * 32768.0 + 16384.0) >> 1) & 0x7fff] + 1.0) *
-                        0.5;
-                cheat_angle = 0;
-                title_angle = (u16)-StatusAltSpin;
-                title_scale = title_alpha;
-                break;
-            case REDBRICK_ALT_STEP_TITLE:
-                cheat_alpha = 1.0f;
-                title_angle = 0;
-                cheat_scale = 1.0f;
-                cheat_angle = 0;
-                title_alpha = 1.0f;
-                title_scale = 1.0f;
-                break;
-            case REDBRICK_ALT_STEP_PULSE:
-                title_alpha = 1.0f;
-                title_angle = 0;
-                title_scale = 1.0f;
-                cheat_angle = 0;
-                cheat_alpha = 1.0f;
-                cheat_scale = 1.0f;
-                brick_scale =
-                    (f64)NuTrigTable[((i32)((f64)(stage->step_time / stage->step_duration) * 32768.0) >> 1) & 0x7fff] * 0.25 + 1.0;
-                break;
-            case REDBRICK_ALT_STEP_OUT:
-                title_alpha =
-                    1.0 -
-                    (1.0 -
-                     ((f64)NuTrigTable[((i32)((f64)(stage->step_time / stage->step_duration) * 32768.0 + 16384.0) >> 1) & 0x7fff] + 1.0) *
-                         0.5);
-                cheat_angle = StatusAltSpin;
-                title_angle = (u16)-StatusAltSpin;
-                cheat_alpha = title_alpha;
-                title_scale = title_alpha;
-                cheat_scale = title_alpha;
-                brick_scale = title_alpha;
-                break;
-        }
-        cheat_scale = StatusAltScale * cheat_scale;
-        title_scale = StatusAltScale * title_scale;
-        DrawStatusText(TTab[*ExtrasCheats[packet->area->cheat].text_id], cheat_angle, 0.0f, cheat_scale * StatusCoinsTitleY, cheat_scale,
-                       ((u32)(cheat_alpha * 255.0) << 24) | 0xa0af5, 0);
-        rotation = (u16)(NuFmod(GlobalTimer.time_elapsed, 4.0f) * 0.25 * 65536.0);
-        DrawPanel3DObjectNoAlpha(0.0f, 0.0f, 1.0f, brick_scale, brick_scale, brick_scale,
-                                 (u16)(NuTrigTable[((rotation * 2) >> 1) & 0x7fff] * 1820.0), rotation, 0,
-                                 &WORLD->level_objects[210].special, 2);
-        DrawStatusText(TTab[dat_00880748], title_angle, 0.0f, title_scale * -StatusCoinsTitleY, title_scale,
-                       ((u32)(title_alpha * 255.0) << 24) | 0xa0af5, 0);
+    void Alt_registerStatusScreen(void) {
+        REGISTER_STATUS_PACKET registration;
+        memset(&registration, 0, sizeof(registration));
+        registration.lsw_packet = &StatusPacketAlt;
+        registration.init_callback = InitStatusScreen_Alt;
+        registration.reset_callback = ResetStatusPacket_Alt;
+        registration.finish_callback = FinishStatusPacket_Alt;
+        registration.draw_background_callback = DrawStatusBG_Alt;
+        registration.stage_delay = 2.0f;
+        RegisterStatusScreen(StatusStagesAlt, StatusStageOrderAlt, &registration);
     }
 
 } /* extern "C" */

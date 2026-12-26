@@ -3,10 +3,50 @@
 #include "nu2api/nucore/nustring.h"
 #include "nu2api/nucore/nuvuvec.h"
 
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* Network file transfer manager. Only the bookkeeping survives on PC; the
  * transfer bodies are empty. */
+
+inline bool FtpFileSlot::InUse() const {
+    return used > 0;
+}
+
+inline FtpFile *FtpFileSlot::GetFile() {
+    FtpFileAddress address;
+    address.storage = storage;
+    return address.file;
+}
+
+inline FtpFileSlot *FtpFileArray::ItemsBegin() {
+    return items;
+}
+
+inline const FtpFileSlot *FtpFileArray::ItemsBeginConst() const {
+    return items;
+}
+
+inline const FtpFile *FtpFileSlot::GetFile() const {
+    FtpFileAddress address;
+    address.storage = storage;
+    return address.file;
+}
+
+inline FtpFileSlot *FtpFileArray::ItemsEnd() {
+    return items + 32;
+}
+
+inline const FtpFileSlot *FtpFileArray::ItemsEndConst() const {
+    return items + 32;
+}
+
+inline FtpFileSlot::FtpFileSlot() {
+    used = 0;
+}
+
+extern "C" void fun_006174b0() {
+}
 
 i32 FtpFile::CompareAddress(const NetAddress &other) const {
     return memcmp(&other, &address, sizeof(address));
@@ -70,11 +110,23 @@ void FtpFile::Init(i32 new_direction, const char *new_name, i32 new_size, const 
 void FtpFile::Term() {
 }
 
-/* Once an accepted send's message is no longer shared, start a fresh one. */
-void FtpFile::Update() {
-    if (direction == 1 && message.GetReferenceCount() == 1 && accepted == 1) {
-        message = NETMESSAGE(0xc);
+inline FtpFileArray::FtpFileArray() {
+}
+
+inline NETMESSAGE &NETMESSAGE::operator=(const NETMESSAGE &other) {
+    if (data != NULL) {
+        data->DropReference();
     }
+    data = other.data;
+    read_offset = other.read_offset;
+    write_offset = other.write_offset;
+    if (data != NULL) {
+        data->AddReference();
+    }
+    return *this;
+}
+
+void NetFtpManager::Receive(NETMESSAGE message, u8 channel, const NetAddress &address) {
 }
 
 i32 FtpFile::Accept(i32 new_capacity, void *new_buffer) {
@@ -99,22 +151,6 @@ i32 FtpFile::Accept(i32 new_capacity, void *new_buffer) {
     return 0;
 }
 
-extern "C" void fun_00617400() {
-}
-
-void FtpFile::RecvData(NETMESSAGE &message) {
-}
-
-extern "C" void fun_006174b0() {
-}
-
-u32 NETMESSAGE::GetReferenceCount() const {
-    if (data == NULL) {
-        return 0;
-    }
-    return data->GetReferences();
-}
-
 i32 FtpFile::Accept(i32 new_size) {
     if (new_size > capacity) {
         return (i32)0xa0210001;
@@ -127,6 +163,19 @@ i32 FtpFile::Accept(i32 new_size) {
 i32 FtpFile::Accept() {
     accepted = 1;
     return 0;
+}
+
+extern "C" void fun_00617400() {
+}
+
+void FtpFile::RecvData(NETMESSAGE &message) {
+}
+
+u32 NETMESSAGE::GetReferenceCount() const {
+    if (data == NULL) {
+        return 0;
+    }
+    return data->GetReferences();
 }
 
 FtpFile *NetFtpManager::FindTransfer(const char *name, const NetAddress &address, i32 direction) {
@@ -149,10 +198,45 @@ const FtpFile *NetFtpManager::FindTransfer(const char *name, const NetAddress &a
     return NULL;
 }
 
-void NetFtpManager::Receive(NETMESSAGE message, u8 channel, const NetAddress &address) {
+inline FtpFileArray::~FtpFileArray() {
+    Clear();
+}
+
+NetFtpManager::NetFtpManager() {
+    transfer_id = 0;
 }
 
 NetFtpManager::~NetFtpManager() {
+}
+
+/* Once an accepted send's message is no longer shared, start a fresh one. */
+void FtpFile::Update() {
+    if (direction == 1 && message.GetReferenceCount() == 1 && accepted == 1) {
+        message = NETMESSAGE(0xc);
+    }
+}
+
+void NetFtpManager::Term() {
+    Reset();
+    theTTNetwork.RemoveListener(this, 2);
+}
+
+inline FtpFile::~FtpFile() {
+}
+
+inline void FtpFileSlot::Close() {
+    if (InUse()) {
+        GetFile()->~FtpFile();
+    }
+    used = 0;
+}
+
+inline void FtpFileArray::Clear() {
+    for (FtpFileSlot *slot = items; slot != items + 32; ++slot) {
+        if (slot->InUse()) {
+            slot->Close();
+        }
+    }
 }
 
 void NetFtpManager::Reset() {
@@ -173,13 +257,4 @@ void NetFtpManager::PeerLeft(const NetAddress &address, i32 reason) {
             slot->Close();
         }
     }
-}
-
-NetFtpManager::NetFtpManager() {
-    transfer_id = 0;
-}
-
-void NetFtpManager::Term() {
-    Reset();
-    theTTNetwork.RemoveListener(this, 2);
 }

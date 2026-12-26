@@ -5,12 +5,10 @@
 #include "gameapi/edtools/edanim_internal.h"
 #include "gameapi/edtools/edcam.h"
 #include "gameapi/edtools/edfile.h"
-#include "gameapi/edtools/edrender.h"
 #include "gameapi/edtools/edtoolsall.h"
 #include "legoapi/core/config/fileselect.h"
 #include "legoapi/items/collect/bolts.h"
 #include "legoapi/legoapi_types.h"
-#include "legoapi/lib/hub.h"
 #include "legoapi/render/light/lighting.h"
 #include "nu2api/nu3d/nu3d_includes.h"
 #include "nu2api/nu3d/nucamera.h"
@@ -43,8 +41,6 @@
 #include <string.h>
 #include "nu2api/nucore/nuvuvec.h"
 #include "nu2api/nu3d/nuprimcs.h"
-
-SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" void EdtoolsallNuError(void) {
 }
@@ -170,7 +166,6 @@ typedef struct edui_colour_pick_flags_s { // size 0x74
     void (*changed)(eduimenu_s *, eduiitem_s *, u32); // 0x70
 } EDUI_COLOUR_PICK_FLAGS;
 
-extern "C" {}
 extern "C" i32 near_clip_at_cursor;
 
 extern "C" {
@@ -222,6 +217,12 @@ extern "C" {
     static void EdcamVecZero(NUVEC *v) {
         v->x = v->y = v->z = 0.0f;
     }
+}
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
+
+extern "C" {
 
     static void EdtoolsallVecMtxTransform(NUVEC *result, const NUVEC *v, const NUMTX *matrix) {
         NuVecMtxTransform(result, v, matrix);
@@ -3433,6 +3434,7 @@ extern "C" {
     }
 
     static i32 bShowCursor = 1;
+    f32 dat_0080f7b0[14] = {0.0f, 0.0f, 1.0f, 0.5f, 0.5f, 1.0f, 0.0f, 0.0f, 1.5f, 1.35f, 1.35f, 1.5f, 8.0f, 4.0f};
 
     void eduiShowCursor(i32 show) {
         bShowCursor = show;
@@ -3845,7 +3847,7 @@ extern "C" {
         f32 mouse_x;
         f32 mouse_y;
         f32 mouse_z;
-        u32 buttons;
+        u32 buttons = 0;
         f32 minimum;
         NUMTX rotation;
 
@@ -5053,6 +5055,7 @@ extern "C" {
     }
 
     char FileSelVolumeNames[1024] = {0};
+    i32 dat_029110c8 = 0;
     char FS_ParentEntry[8] = "D######";
 
     void FS_GetDirList(char *path, char *filter, char *filter_out) {
@@ -6741,8 +6744,8 @@ extern "C" {
 
     void EduiUpdateCursor(f32 delta_time, FRAME_PAD *pad) {
         if (pad == NULL || !eduiUsedAlgPad(pad) || (pad->digital_buttons & PAD_BUTTON_CROSS)) {
-            edui_cursor_dx = -NuMouseReadXVel() * TerrainScanMargin10;
-            edui_cursor_dy = -NuMouseReadYVel() * TerrainScanMargin10;
+            edui_cursor_dx = -NuMouseReadXVel() * 0.1f;
+            edui_cursor_dy = -NuMouseReadYVel() * 0.1f;
         } else {
             edui_cursor_x = 320.0f;
             edui_cursor_y = 112.0f;
@@ -7732,6 +7735,7 @@ extern "C" {
     f32 EduiColourTempRed = 0.0f;
     f32 EduiColourTempGreen = 0.0f;
     f32 EduiColourTempBlue = 0.0f;
+    i32 dat_02900a88 = 0;
     f32 EduiColourTempAlpha = 0.0f;
 }
 

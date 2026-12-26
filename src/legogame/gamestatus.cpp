@@ -47,13 +47,6 @@
 #include "legoapi/core/startup/text.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
-static f32 StatusLerp(f32 to, f32 from, f32 blend) {
-    f32 result = (to - from) * blend + from;
-    return result;
-}
-
 /* Kept out of line as well; every caller inlines it. */
 static __inline f32 StatusFabs(f32 value) {
     f32 result;
@@ -70,6 +63,9 @@ static f32 StatusCoinsRatio(f32 numerator, f32 denominator) {
     result = numerator / denominator;
     return result;
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 void ResetStatusPacket_LSW(STATUSPACKET_s *packet) {
     packet->lsw_packet->flags = 0;
@@ -201,7 +197,6 @@ void TrueHero_LSW_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elap
 }
 
 f32 StatusCoinsTitleScale = 0.5f;
-f32 StatusCoinsTitleY = 0.5f;
 f32 StatusTrueHeroBarScale = 1.75f;
 f32 StatusTrueHeroBarY = 0.7f;
 f32 StatusTrueHeroTextScale = 0.8f;
@@ -300,9 +295,6 @@ void MiniKit_LSW_Skip(STATUS_STAGE_s *stage, STATUSPACKET_s *packet) {
     NextStatusStage(packet);
 }
 
-f32 slideseek = 0.0f;
-f32 iconalphaoverride = 0;
-f32 jibberlen = 0.1f;
 static f32 StatusMiniKitPieceDuration = 0.4f;
 
 void MiniKit_LSW_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
@@ -452,8 +444,8 @@ void MiniKit_LSW_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current
                 }
                 blend = 1.0 - (NuTrigTable[((i32)(blend * 32768.0 + 16384.0) >> 1) & 0x7fff] + 1.0f) * 0.5;
                 if (stage->step_time <= stage->step_duration) {
-                    DrawStatusMiniKit(StatusMiniKitX, StatusLerp(StatusMiniKitY, StatusMiniKitEntranceHeight, blend), StatusAllMiniKitsZ,
-                                      StatusMiniKitScale, 0.0f, currentminikit, packet, 0.0f);
+                    DrawStatusMiniKit(StatusMiniKitX, (StatusMiniKitY - StatusMiniKitEntranceHeight) * blend + StatusMiniKitEntranceHeight,
+                                      StatusAllMiniKitsZ, StatusMiniKitScale, 0.0f, currentminikit, packet, 0.0f);
                 } else {
                     DrawStatusMiniKit(StatusMiniKitX, StatusMiniKitY, StatusAllMiniKitsZ, StatusMiniKitScale, 0.0f, currentminikit, packet,
                                       0.0f);
@@ -515,9 +507,9 @@ void MiniKit_LSW_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current
                         (NuTrigTable[((i32)(StatusCoinsRatio(stage->step_time, stage->step_duration) * 32768.0 + 16384.0) >> 1) & 0x7fff] +
                          1.0f) *
                             0.5;
-                DrawStatusMiniKit(StatusLerp(StatusAllMiniKitsX, StatusMiniKitX, blend),
-                                  StatusLerp(StatusAllMiniKitsY, StatusMiniKitY, blend), StatusAllMiniKitsZ,
-                                  StatusLerp(StatusAllMiniKitsScale, StatusMiniKitScale, blend), 1.0f,
+                DrawStatusMiniKit((StatusAllMiniKitsX - StatusMiniKitX) * blend + StatusMiniKitX,
+                                  (StatusAllMiniKitsY - StatusMiniKitY) * blend + StatusMiniKitY, StatusAllMiniKitsZ,
+                                  (StatusAllMiniKitsScale - StatusMiniKitScale) * blend + StatusMiniKitScale, 1.0f,
                                   Game.area_save[packet->area->index].minikit_count, packet, 0.0f);
                 if (stage->step_time < 1.0f) {
                     blend = 1.0f - stage->step_time;
@@ -618,9 +610,6 @@ void AllMiniKits_LSW_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 e
     }
 }
 
-i32 StatusRed = 255;
-i32 StatusGreen = 191;
-i32 StatusBlue = 0;
 f32 StatusAllMiniKitsTitleScale = 0.7f;
 f32 StatusAllMiniKitsCharacterTextScale = 0.6f;
 
@@ -763,8 +752,6 @@ void RedBrick_LSW_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 curren
                 255, 255, 255, 1.7f, 1, NULL, 0, 128);
 }
 
-f32 StatusIconY = 0;
-
 void Coins_LSW_Skip(STATUS_STAGE_s *stage, STATUSPACKET_s *packet) {
     u32 remaining;
     StatusIconY = StatusIconsOnOff(1.0f);
@@ -774,8 +761,6 @@ void Coins_LSW_Skip(STATUS_STAGE_s *stage, STATUSPACKET_s *packet) {
     packet->coins_remaining[1] = 0;
     NextStatusStage(packet);
 }
-
-i32 StatusDrawPlayerIcons = 0;
 
 void Coins_LSW_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
     i32 finished = 0;
@@ -1164,7 +1149,6 @@ void CollectCharcters_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 
 
 f32 StatusCollectionIconY = 0.5f;
 f32 StatusCollectionTextY = 0.025f;
-f32 StatusCollectionY = -0.5f;
 i32 StatusCollectionAppearSoundPlayed = 0;
 i32 StatusCollectionMoveSoundPlayed = 0;
 

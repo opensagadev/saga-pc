@@ -81,10 +81,11 @@
 #include "legoapi/props/objects/tightrope.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" void GameaiNuError(void) {
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" void *CutScene_FindInst(void *, char *);
 
@@ -555,7 +556,7 @@ static void CreatureInteractionOrbit(APIOBJECT *object, NUVEC *difference, APIOB
         turn = NuAtan2D(difference->x, difference->z);
         turn = NuAngSub(turn, angle);
         fraction = ai_moveradius / radius;
-        limit = (i32)((f64)fraction * AIPathAngularScale);
+        limit = (i32)((f64)fraction * 10430.3779296875);
         if (turn > limit) {
             turn = limit;
         } else if (turn < -limit) {
@@ -1689,6 +1690,7 @@ i32 oneAtOnce_CanAttack(GAMEOBJECT *object, GAMEOBJECT *opponent) {
 
 i32 nbaddies_can_see_players = 0;
 f32 fakeanimendframe[1] = {0};
+u8 aicreature_sets_alive[16] = {0};
 static AIONCEATTACKER AtOnce_attackingPlayer[8][17] = {0};
 f32 party_follow_offsets[8] = {0};
 NUVEC alert_pos = {0};
@@ -1704,6 +1706,7 @@ f32 drop_back_in_timer = 0;
 i32 active_neutral_count = 0;
 i32 test_new_interaction = 0;
 i32 debug_ignore_players = 0;
+extern "C" i32 dat_00876d18 = 0;
 extern "C" char AIGizmoNameBuffer[16] = {0};
 static i32 AtOnce_attackersPerRow = 32;
 static f32 AtOnce_RowDist = 0.75f;
@@ -1711,10 +1714,15 @@ static f32 AtOnce_InitialRowDist = 0.75f;
 f32 alert_time = 10.0f;
 i32 GameAiLosDivisor = 2;
 f32 DEFENDTIME = 4.0f;
+
+extern "C" {
+    f32 DropBackInDelay = 2.0f;
+}
 f32 OFFSCREEN_CATCHUP_TIME = 1.0f;
 f32 jump_stuck_time = 0.1f;
 f32 draw_attention_distance = 2.0f;
 static f32 GameAiPartyFollowSpacing = 0.2f;
+extern "C" f32 dat_007f6748[3] = {-0.7f, 0.5f, 1.0f};
 
 f32 oneAtOnce_GetHoldRange(GAMEOBJECT *object) {
     i32 unassigned = 0;
@@ -2180,9 +2188,6 @@ u32 GameAI_TotalScore(void) {
     }
     return total;
 }
-
-i32 active_goody_count = 0;
-i32 active_baddy_count = 0;
 
 void GameAIProcess(void) {
     i32 index;

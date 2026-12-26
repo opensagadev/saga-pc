@@ -270,21 +270,6 @@ extern "C" {
     // The imported x86 entry uses stdcall; do not use its cdecl declaration.
     __declspec(dllimport) void __stdcall RtlUnwind(void *, void *, EXCEPTION_RECORD *, void *);
 
-    // binkw32.dll export suffixes establish stack sizes, not parameter types.
-    // These symbols name opaque IAT slots; their function signatures are unknown.
-    extern void *saga_import_binkw32_dll__BinkSetSoundTrack_8;     // _BinkSetSoundTrack@8
-    extern void *saga_import_binkw32_dll__BinkOpen_8;              // _BinkOpen@8
-    extern void *saga_import_binkw32_dll__BinkNextFrame_4;         // _BinkNextFrame@4
-    extern void *saga_import_binkw32_dll__BinkSetVolume_12;        // _BinkSetVolume@12
-    extern void *saga_import_binkw32_dll__BinkOpenDirectSound_4;   // _BinkOpenDirectSound@4
-    extern void *saga_import_binkw32_dll__BinkSetSoundSystem_8;    // _BinkSetSoundSystem@8
-    extern void *saga_import_binkw32_dll__BinkDoFrame_4;           // _BinkDoFrame@4
-    extern void *saga_import_binkw32_dll__BinkCopyToBufferRect_44; // _BinkCopyToBufferRect@44
-    extern void *saga_import_binkw32_dll__BinkGetRealtime_12;      // _BinkGetRealtime@12
-    extern void *saga_import_binkw32_dll__BinkWait_4;              // _BinkWait@4
-    extern void *saga_import_binkw32_dll__BinkGoto_12;             // _BinkGoto@12
-    extern void *saga_import_binkw32_dll__BinkClose_4;             // _BinkClose@4
-
 #ifdef __cplusplus
 }
 #endif

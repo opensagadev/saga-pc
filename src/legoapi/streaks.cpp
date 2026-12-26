@@ -9,6 +9,8 @@
 #include "nu2api/nucore/nuvuvec.h"
 #include "nu2api/numath/nuvec.h"
 
+SAGA_DEFINE_VUVEC_SET()
+
 SAGA_DEFINE_VUVEC_CONSTANTS()
 extern "C" {
     STREAK_NODE StreakNodes[128] = {0};
@@ -25,6 +27,37 @@ extern "C" {
 
 extern "C" {
     f32 StreakAlphaScale = 2.0f;
+}
+
+/* Unlinks a node from its header and returns it to the free list. */
+static void StreakNodeFree(STREAK_NODE *node, STREAK_HEADER *header) {
+    if (node->prev != NULL) {
+        node->prev->next = node->next;
+    } else {
+        header->nodes = node->next;
+    }
+    if (node->next != NULL) {
+        node->next->prev = node->prev;
+    }
+    node->next = streaks_free;
+    streaks_free = node;
+}
+
+/* Takes a node from the free list onto the front of the header's nodes. */
+static STREAK_NODE *StreakNodeAlloc(STREAK_HEADER *header) {
+    STREAK_NODE *node = streaks_free;
+    if (node != NULL) {
+        STREAK_NODE *first;
+        streaks_free = node->next;
+        first = header->nodes;
+        node->next = first;
+        if (first != NULL) {
+            first->prev = node;
+        }
+        node->prev = NULL;
+        header->nodes = node;
+    }
+    return node;
 }
 
 /* Unlinks a header from the used list onto the free list. */
@@ -55,37 +88,6 @@ extern "C" STREAK_HEADER *StreakHeaderAlloc(void) {
         header->nodes = NULL;
     }
     return header;
-}
-
-/* Takes a node from the free list onto the front of the header's nodes. */
-static STREAK_NODE *StreakNodeAlloc(STREAK_HEADER *header) {
-    STREAK_NODE *node = streaks_free;
-    if (node != NULL) {
-        STREAK_NODE *first;
-        streaks_free = node->next;
-        first = header->nodes;
-        node->next = first;
-        if (first != NULL) {
-            first->prev = node;
-        }
-        node->prev = NULL;
-        header->nodes = node;
-    }
-    return node;
-}
-
-/* Unlinks a node from its header and returns it to the free list. */
-static void StreakNodeFree(STREAK_NODE *node, STREAK_HEADER *header) {
-    if (node->prev != NULL) {
-        node->prev->next = node->next;
-    } else {
-        header->nodes = node->next;
-    }
-    if (node->next != NULL) {
-        node->next->prev = node->prev;
-    }
-    node->next = streaks_free;
-    streaks_free = node;
 }
 
 // Takes the endpoint pointers in EDI/ESI and six stack arguments; the helper

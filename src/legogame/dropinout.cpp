@@ -36,6 +36,7 @@
 #include "nu2api/nusound/nusound.h"
 #include "nu2api/nucore/nuvuvec.h"
 
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" void CheckForPlayersTurnedOff(void) {
@@ -223,8 +224,7 @@ void DropOut(i32 player, i32 resume, i32 silent, i32 unused) {
 
 i8 DropInPendingPlayer = -1;
 i8 DropInConfigurationPlayer = -1;
-extern "C" f32 DropBackInDelay = 2.0f;
-i32 PlayerDevicePorts[2] = {-1, -1};
+extern "C" f32 DropBackInDelay;
 i32 drop_in_teleport = 3;
 i32 teleport_all_freeplay_modes = 1;
 

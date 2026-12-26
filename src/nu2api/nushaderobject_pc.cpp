@@ -25,8 +25,6 @@
 #include "nu2api/nu3d/nushaderobjectbase.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 /* Releases a Direct3D object and clears the pointer to it. */
 template <class T> static void SafeRelease(T *&object) {
     if (object != NULL) {
@@ -34,6 +32,12 @@ template <class T> static void SafeRelease(T *&object) {
         object = NULL;
     }
 }
+
+extern "C" void NushaderobjectbaseNuError(void) {
+}
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 void PC_SHADER_PARAMETER_LOCAL::SetClassValues(i32 first_element, i32 count, const f32 *values) {
     switch ((i32)(metadata << 4) >> 28) {
@@ -49,9 +53,6 @@ void PC_SHADER_PARAMETER_LOCAL::SetClassValues(i32 first_element, i32 count, con
         case 4:
             return;
     }
-}
-
-extern "C" void NushaderobjectbaseNuError(void) {
 }
 
 void PCShaderObjectInitHLSLPc(NuShaderObject *shader, const u32 *key, i32 index, const char *vertex_source, i32 vertex_length,

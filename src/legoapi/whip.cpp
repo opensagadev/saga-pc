@@ -18,6 +18,7 @@
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/nucore/nuvuvec.h"
 
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 typedef struct whip_basis_s { // size 0x76c
@@ -174,9 +175,6 @@ extern "C" {
             }
         }
     }
-
-    NUVEC v100 = {1.0f, 0.0f, 0.0f};
-    NUVEC v010 = {0.0f, 1.0f, 0.0f};
 
     void Whip_Release(GAMEOBJECT *object) {
         WHIP_BASIS *view = (WHIP_BASIS *)object;

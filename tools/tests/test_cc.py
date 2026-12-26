@@ -102,6 +102,38 @@ class LinkerDiagnosticTests(unittest.TestCase):
                 self.assertFalse((Path(temp) / 'probe.exe').exists())
 
 
+class OtherOutputTests(unittest.TestCase):
+    def run_tool(self, *arguments, outputs):
+        commands = []
+
+        def tool(command, env):
+            commands.append(command)
+            outputs.write_bytes(b"output")
+            return SimpleNamespace(returncode=0), ""
+        with patch.object(cc, "environment", return_value=(Path("bin"), "wibo", {})), \
+                patch.object(cc, "wine_environment", return_value=("wine", {})), \
+                patch.object(cc, "run_tool", tool), patch.object(cc, "run_linker", tool), \
+                patch.object(cc.sys, "argv", ["cc.py", *map(str, arguments)]), redirect_stdout(io.StringIO()):
+            self.assertEqual(cc.main(), 0)
+        return commands[0]
+
+    def test_static_library_and_resource_commands(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            for name in ("one.obj", "saga.rc"):
+                (root / name).write_bytes(b"input")
+            command = self.run_tool("--library", root / "out.lib", root / "one.obj", outputs=root / "out.lib")
+            self.assertEqual(command[0], "wibo")
+            self.assertIn("/lib", command)
+            self.assertTrue(command[-1].endswith("one.obj"))
+            command = self.run_tool("--resources", root / "out.res", root / "saga.rc", "/i", "headers",
+                                    outputs=root / "out.res")
+            self.assertEqual(command[0], "wine")  # rc.exe needs CharNextW, which wibo lacks
+            self.assertTrue(command[1].endswith("rc.exe"))
+            self.assertEqual(command[2:4], ["/i", "headers"])
+            self.assertEqual({path.name for path in root.iterdir()}, {"one.obj", "saga.rc", "out.lib", "out.res"})
+
+
 class ToolCaptureTests(unittest.TestCase):
     def test_descendant_inherits_output_without_delaying_tool_completion(self):
         # The child keeps both output handles open after its parent exits, just

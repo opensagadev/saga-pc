@@ -57,7 +57,6 @@ extern "C" {
     extern i32 party_cant_be_under_cover;
     extern i8 (*adtab)[4];
 
-    extern const char AIControlPlayerRunSpeedName[17];
     void oneAtOnce_MaintainArray(void);
     void oneAtOnce_SetNumAttackers(i32);
     void oneAtOnce_SetAttackersPerRow(i32);

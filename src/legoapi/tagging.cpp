@@ -33,6 +33,7 @@
 #include "legoapi/world/areas.h"
 #include "nu2api/nucore/nuvuvec.h"
 
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 TAKEOVEROBJECT takeoverobjects[8] = {0};
@@ -171,15 +172,6 @@ void ReStoreStatusTakeOverObjectSys(i32 restore_progress) {
     }
 }
 
-TAG_TRANSFER TagTransfers[2];
-
-void Tag_ResetTransfers(void) {
-    TagTransfers[0].elapsed = 0.5f;
-    TagTransfers[1].elapsed = 0.5f;
-}
-
-i32 Tag_DoneAny = 0;
-
 /* A point on the object's collision column: its centre, the given fraction up its height. */
 static void TagGetPoint(GAMEOBJECT *object, NUVEC *point, f32 height) {
     f32 lower;
@@ -187,6 +179,13 @@ static void TagGetPoint(GAMEOBJECT *object, NUVEC *point, f32 height) {
     point->z = object->collision_position.z;
     lower = object->collision_min.y;
     point->y = lower + (object->collision_max.y - lower) * height;
+}
+
+TAG_TRANSFER TagTransfers[2];
+
+void Tag_ResetTransfers(void) {
+    TagTransfers[0].elapsed = 0.5f;
+    TagTransfers[1].elapsed = 0.5f;
 }
 
 void Tag_NewTransfer(GAMEOBJECT *source, GAMEOBJECT *target) {
@@ -290,6 +289,10 @@ void Buck_StartRiderJump(GAMEOBJECT *rider, GAMEOBJECT *mount) {
 }
 
 TAG_DRAW_ICON BuckStartExtraFn = 0;
+
+extern "C" {
+    i32 (*Tag_NoHiddenIconFn)(GAMEOBJECT *) = NULL;
+}
 
 void Buck_Start(GAMEOBJECT *object, GAMEOBJECT *rider) {
     CHARACTER_MODEL_LAYERS *model;

@@ -62,6 +62,7 @@
 #include <stdio.h>
 #include "nu2api/nucore/nuvuvec.h"
 
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 typedef struct SARLACC_DISCO {      // size 0x400
@@ -100,8 +101,6 @@ extern "C" {
             other_level_override = dat_0087b284->index;
         }
     }
-
-    GIZOBSTACLE *LevGizObst[8] = {0};
 
     void DeathStar2BattleD_Init(WORLDINFO *world) {
         char name[256];
@@ -154,7 +153,7 @@ extern "C" {
     f32 DeathStarZapWidthBias = 0.01f;
     f32 DeathStarZapEndWidth = 1.5f;
     i32 DeathStarZapLaserType = 0;
-    TIMER AreaTimer = {0};
+    i32 dat_0088aaf8 = 0;
 
     void DeathStar2BattleD_Update(WORLDINFO *world) {
         GIZMO *shield_gizmo;
@@ -372,7 +371,9 @@ extern "C" {
     static u64 routemask_efloor_on = 0;
     static nuhspecial_s *hspecial_efloor = 0;
     f32 eFloor_timer = 0;
+    i32 dat_0088ab08 = 0;
     static u64 routemask_efloor_off = 0;
+    u8 dat_0088a5c8[0x80] = {0};
 
     void EmperorFightA_Reset(WORLDINFO *world) {
         GIZMO *gizmo;
@@ -1456,9 +1457,6 @@ extern "C" {
         }
     }
 
-    i16 id_TOWNCAR = -1;
-    i16 id_TRACTOR = -1;
-
     void LegoCity_Update(WORLDINFO *world) {
         GIZMOPICKUPRUNTIMESYS_s *pickup_system;
         GIZMOPICKUP *pickup;
@@ -1584,9 +1582,6 @@ extern "C" {
         }
     }
 
-    i16 id_FIRETRUCK = -1;
-    i16 id_LIFEBOAT = -1;
-
     void NewTown_Update(WORLDINFO *world) {
         GIZMOPICKUPRUNTIMESYS_s *pickup_system;
         GIZMOPICKUP *pickup;
@@ -1696,7 +1691,6 @@ extern "C" {
     }
 
     f32 FireDeltaPosition = 0.0f;
-    TIMER LevelTimer = {0};
 
     void DeathStar2BattleFire_Update(WORLDINFO *world) {
         u16 yaw = 0;

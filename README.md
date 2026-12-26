@@ -1,16 +1,17 @@
 # saga-pc
 
 <!-- matching-badge -->
-<img src="docs/badges/fuzzy-code-match.svg" alt="fuzzy match: 100.000%" width="202" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 100.000%" width="202" height="28"><!-- /matching-badge --> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/saga-pc/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/saga-pc/actions/workflows/build.yml)
+<img src="docs/badges/fuzzy-code-match.svg" alt="fuzzy match: 100.000%" width="202" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 100.000%" width="202" height="28"> <img src="docs/badges/layout.svg" alt="layout match: 95.419%" width="202" height="28"><!-- /matching-badge --> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/saga-pc/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/saga-pc/actions/workflows/build.yml)
 
 <!-- mapping-badge -->
 <details>
 <summary>What the numbers mean, and more detail</summary>
 
-**The two badges**
+**The badges**
 
 - *Fuzzy match*: the share of all code, by size, that lines up with the original. A function that differs counts for the part that matches.
 - *Exact match*: the share of all code, by size, in byte-identical functions (linked libraries included). One differing instruction makes a whole function not exact.
+- *Layout match*: the share of all functions, by count, that are followed by the same function, at the same distance, as in the original. At 100% all code stands where the original has it.
 
 **Functions**
 
@@ -19,9 +20,9 @@
 
 **Identified in the executable**
 
-- Code: **100.00%** (99.78% by size under real names, 442 small functions still `fun_XXXXXXXX`)
-- Data in the file: **98.99%** (98.40% byte for byte)
-- Zero-filled storage: **99.97%**
+- Code: **100.00%** (99.78% by size under real names, 433 small functions still `fun_XXXXXXXX`)
+- Data in the file: **99.99%** (99.99% byte for byte)
+- Zero-filled storage: **99.99%**
 
 How each number is counted, and every byte not yet covered: [docs/mapping/status.md](docs/mapping/status.md).
 

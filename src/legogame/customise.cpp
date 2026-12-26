@@ -58,8 +58,6 @@
 #include "legoapi/ai/game/creature.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 typedef struct customiser_game_setting_s {
     char *name;
     u32 model_flags;
@@ -85,6 +83,9 @@ static void CustomiseVuVecCopy(NUVEC4 *destination, const NUVEC4 *source) {
     destination->z = source->z;
     destination->w = source->w;
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static void CustomiserMtxSetRotateZ(NUMTX *matrix, i32 angle) {
     const f32 cosine = NuTrigTable[((angle + 0x4000) >> 1) & 0x7fff];
@@ -168,6 +169,17 @@ void FinishWeirdoNames(i32 which) {
         name[length] = ' ';
     }
     name[15] = '\0';
+}
+
+/* 00424040 / 775 */
+/* A piece animation at rest, holding for a random short while. */
+static void CustomisePieceAnimReset(CUSTOM_PIECE_ANIM *anim) {
+    anim->current_angle = 0;
+    anim->hold_time = (f64)qrand() * (f64)(1.0f / 65535.0f) * 0.5 * 0.5;
+    anim->start_angle = 0;
+    anim->target_angle = 0;
+    anim->elapsed = 0.0f;
+    anim->duration = 0.0f;
 }
 
 static void UpdateCustomPieceAnim(CUSTOM_PIECE_ANIM *anim, u16 minimum, u16 maximum) {
@@ -347,17 +359,6 @@ i32 customiser_save_done = 0;
 static f32 CustomiseNameBoardTMul[2] = {0};
 static f32 CustomiseNameBoardMul[2] = {0};
 static f32 CustomiseNameLetterBlipScale[2] = {0};
-
-/* 00424040 / 775 */
-/* A piece animation at rest, holding for a random short while. */
-static void CustomisePieceAnimReset(CUSTOM_PIECE_ANIM *anim) {
-    anim->current_angle = 0;
-    anim->hold_time = (f64)qrand() * (f64)(1.0f / 65535.0f) * 0.5 * 0.5;
-    anim->start_angle = 0;
-    anim->target_angle = 0;
-    anim->elapsed = 0.0f;
-    anim->duration = 0.0f;
-}
 
 void Customiser_Init(CUSTOMISER_CONFIG *customiser) {
     i32 side;
@@ -553,10 +554,16 @@ extern "C" i32 Customise_GetToggleString(i32 index) {
 
 static i32 CustomiseMenuY[2] = {0};
 static i32 CustomiseNameX[2] = {0};
+DETONATOR_s Detonator[10] = {0};
+i32 OldBonusScore[2] = {0};
+// Startup and main-loop state; defaults follow the PC executable.
+i32 ChallengeMode = 0;
+ADAPTIVEDIFFICULTY adaptivedifficulty = {0};
+GAMESAVE TempGame = {0};
+TIMER ChallengeTimer = {0};
+i32 BonusCoinTotal = 0;
 GAMESAVE OldCustomiseGame = {0};
 static i32 CustomiseNameY[2] = {0};
-
-u8 rightrepeatcount[2] = {0};
 
 /* 00424810..004252bc: PC control returns its quit decision to the wrapper. */
 i32 CustomiserMenu_Update(void) {
@@ -961,7 +968,9 @@ static void CustomiserDrawNameEditor(CUSTOMISER_CONFIG *customiser) {
 
 static NUVEC CustomiseNoHatPos[2] = {0};
 static f32 CustomiseHeadOffset = 0.21f;
+i16 PermanentCustomiserActions[5] = {97, 190, 98, 99, -1};
 char CustomiseLetter[39] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ- 0123456789";
+extern "C" f32 dat_007f3814[2] = {0.57f, -0.091f};
 
 void Customiser_Update(CUSTOMISER_CONFIG *customiser, WORLDINFO *world) {
     /* Native conversions must all happen before the NULL test. */

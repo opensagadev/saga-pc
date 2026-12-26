@@ -12,10 +12,11 @@
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" void GiztimersNuError(void) {
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 i32 GizTimer_GetMaxGizmos(void *world_info) {
     WORLDINFO *world = (WORLDINFO *)world_info;
@@ -94,6 +95,7 @@ void *GizTimer_ReserveBufferSpace(void *world_info) {
     return world->giz_timers;
 }
 
+extern "C" i32 dat_008061b4 = 1;
 i32 giztimer_gizmotype_id = -1;
 
 // NOLINTNEXTLINE(readability-identifier-naming) -- the subsystem's public name.

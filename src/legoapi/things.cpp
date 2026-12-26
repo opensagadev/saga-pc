@@ -3,6 +3,7 @@
 #include "legoapi/legoapi_types.h"
 #include "nu2api/nucore/nuvuvec.h"
 
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* The game's ThingManager. LoadPermData creates it with four slots; the PC

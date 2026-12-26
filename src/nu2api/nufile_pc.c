@@ -15,10 +15,6 @@
 #include <windows.h>
 #include <string.h>
 
-i32 NuFileUseHiresPC(void) {
-    return PcWindowOptions.usehires;
-}
-
 i32 bgproc_initialized = 0;
 HANDLE bgproc_work_event = 0;
 HANDLE bgproc_resume_event = 0;

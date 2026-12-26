@@ -3,20 +3,14 @@
 #include <string.h>
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" void PCDecoderDiagnosticNoOp(...) {
 }
 
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
+
 WavReader::WavReader(void) {
     file = NULL;
-}
-
-WavReader::~WavReader(void) {
-    if (file != NULL) {
-        CloseHandle(file);
-        file = NULL;
-    }
 }
 
 HRESULT WavReader::Unknown08(u32 unused0, u32 unused1) {
@@ -25,6 +19,10 @@ HRESULT WavReader::Unknown08(u32 unused0, u32 unused1) {
 
 WAVEFORMATEX *WavReader::GetFormat(void) {
     return &format;
+}
+
+u32 WavReader::FourCc(const char *text) {
+    return ((u32)(i32)text[3] << 24) | ((u32)(i32)text[2] << 16) | ((u32)(i32)text[1] << 8) | (u32)(i32)text[0];
 }
 
 i32 WavReader::GetSize(void) {
@@ -72,8 +70,11 @@ BOOL __stdcall WavReaderSetFilePointer(HANDLE file, i64 distance, i64 *new_posit
     return result;
 }
 
-u32 WavReader::FourCc(const char *text) {
-    return ((u32)(i32)text[3] << 24) | ((u32)(i32)text[2] << 16) | ((u32)(i32)text[1] << 8) | (u32)(i32)text[0];
+WavReader::~WavReader(void) {
+    if (file != NULL) {
+        CloseHandle(file);
+        file = NULL;
+    }
 }
 
 i32 WavReader::FindChunk(HANDLE input, const char *name, PC_WAVE_CHUNK *chunk) {

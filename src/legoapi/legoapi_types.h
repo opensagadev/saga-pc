@@ -1050,7 +1050,9 @@ class FadeBase {
     FadeBase() : info(NULL) {
     }
 
-    virtual ~FadeBase();
+    virtual ~FadeBase() {
+    }
+
     virtual void Init(FADEINFO_s *info) = 0;
     virtual void InitFade() = 0;
     virtual void UpdateFade() = 0;
@@ -1108,49 +1110,6 @@ class FadeSystem : public FADEINFO_s { // size 0x2c
     i32 SetFade(FADETYPE const &type, u32 frames);
     i32 AddFade(FadeBase *fade);
 };
-
-class Fade : public FadeBase {
-  public:
-    void Init(FADEINFO_s *state);
-    void InitFade();
-    void UpdateFade();
-    void DrawFade();
-    FADETYPE_VALUE GetFadeType() const;
-};
-
-class FadeWipe : public FadeBase {
-  public:
-    void Init(FADEINFO_s *state);
-    void InitFade();
-    void UpdateFade();
-    void DrawFade();
-    FADETYPE_VALUE GetFadeType() const;
-};
-
-class FadeStillWipe : public FadeBase {
-  public:
-    void Init(FADEINFO_s *state);
-    void InitFade();
-    void UpdateFade();
-    void DrawFade();
-    FADETYPE_VALUE GetFadeType() const;
-};
-
-class FadeStill : public FadeBase {
-  public:
-    void Init(FADEINFO_s *state);
-    void InitFade();
-    void UpdateFade();
-    void DrawFade();
-    FADETYPE_VALUE GetFadeType() const;
-};
-
-extern "C" {
-    extern Fade fade;
-    extern FadeWipe fadeWipe;
-    extern FadeStillWipe fadeStillWipe;
-    extern FadeStill fadeStill;
-}
 
 #endif
 

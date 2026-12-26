@@ -22,10 +22,97 @@
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/nucore/nuvuvec.h"
 
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static f32 HairMovementFallAngle = -1.8325958f;
 static f32 HairMovementFallRate = 2.0f;
+i16 LEGOACT_IDLE = -1;
+i16 LEGOACT_WALK = -1;
+i16 LEGOACT_JUMP = -1;
+i16 BigJumpLandFallback = -1;
+i16 LEGOACT_JUMP2 = -1;
+i16 LEGOACT_JUMP3 = -1;
+i16 BigJumpLandSecondary = -1;
+i16 LEGOACT_LAND3 = -1;
+i16 LEGOACT_COMBOJUMP = -1;
+i16 BigJumpLandPreferred = -1;
+i16 LEGOACT_FALL = -1;
+i16 LEGOACT_FALLLAND = -1;
+i16 LEGOACT_BACKPACKFALLLAND = -1;
+i16 BoltDeactivatedAction = -1;
+i16 LegoActPunchBehind = -1;
+u16 BoltShootClassId0 = 0xffff;
+u16 BoltShootClassId1 = 0xffff;
+u16 BoltShootClassId2 = 0xffff;
+i16 LEGOACT_LEDGE_GRAB = -1;
+i16 LEGOACT_LEDGE_IDLE = -1;
+i16 LEGOACT_LEDGE_LEFT = -1;
+i16 LEGOACT_LEDGE_RIGHT = -1;
+i16 LEGOACT_HANG_IDLE = -1;
+i16 LEGOACT_HANG_MOVE = -1;
+i16 LEGOACT_CLIMB_IDLE = -1;
+i16 LEGOACT_CLIMB_UP = -1;
+i16 LEGOACT_CLIMB_DOWN = -1;
+i16 LEGOACT_CLIMB_LEFT = -1;
+i16 LEGOACT_CLIMB_RIGHT = -1;
+i16 LEGOACT_WALLSHUFFLE_IDLE = -1;
+i16 LEGOACT_WALLSHUFFLE_LEFT = -1;
+i16 LEGOACT_WALLSHUFFLE_RIGHT = -1;
+i16 LEGOACT_PUSH = -1;
+i16 LEGOACT_SUPERPUSH_IDLE = -1;
+i16 LEGOACT_SUPERPUSH_PUSH = -1;
+i16 LEGOACT_SUPERPUSH_PULL = -1;
+i16 LEGOACT_BUILD = -1;
+i16 LEGOACT_FLIP = -1;
+i16 LEGOACT_FLIPLAND = -1;
+i16 JumpBackFlipAction = -1;
+i16 LEGOACT_WALLJUMP_WAIT = -1;
+i16 LEGOACT_GRAPPLE_IDLE = -1;
+i16 LEGOACT_GRAPPLE_UP = -1;
+i16 LEGOACT_GRAPPLE_DOWN = -1;
+i16 LEGOACT_GRAPPLE_HANG = -1;
+i16 LEGOACT_GLIDE = -1;
+i16 LEGOACT_SUPERCARRY_PICKUP = -1;
+i16 LEGOACT_SUPERCARRY_IDLE = -1;
+i16 LEGOACT_SUPERCARRY_WALK = -1;
+i16 LEGOACT_SUPERCARRY_THROW = -1;
+i16 LEGOACT_SUPERCARRY_PUTDOWN = -1;
+i16 LEGOACT_SUPERCARRY_BASH = -1;
+i16 LEGOACT_SUPERCARRY_JUMP = -1;
+i16 LEGOACT_SUPERCARRY_LAND = -1;
+i16 LEGOACT_SUPERCARRY_FALLLAND = -1;
+i16 LEGOACT_MAGNET_WALK_METAL = -1;
+
+extern "C" {
+    i16 LEGOACT_MAGNET_TIPTOE = -1;
+    i16 LEGOACT_MAGNET_WALK = -1;
+    i16 LEGOACT_MAGNET_RUN = -1;
+    i16 LEGOACT_MAGNET_JUMP = -1;
+    i16 LEGOACT_MAGNET_LAND = -1;
+    i16 LEGOACT_LUNGE = 1;
+    i16 LEGOACT_LUNGELAND = -1;
+    i16 JumpSlamAction = -1;
+    i16 LEGOACT_SLAMLAND = -1;
+    i16 LEGOACT_COMBATROLL_JUMP = -1;
+    i16 LEGOACT_COMBATROLL_FALL = -1;
+    i16 LEGOACT_COMBATROLL_LAND = -1;
+    i16 LEGOACT_COMBATROLL_FIRE = -1;
+    i16 LEGOACT_EXTRA_JUMP = -1;
+    i16 LEGOACT_EXTRA_JUMP2 = -1;
+    i16 LEGOACT_EXTRA_LAND = -1;
+    i16 LEGOACT_EXTRA_LAND2 = -1;
+    i16 LEGOACT_BUCK = -1;
+    i16 LEGOACT_TEETER = -1;
+    i16 LEGOACT_WHIP_START = -1;
+    i16 LEGOACT_WHIP_CRACK = -1;
+    i16 LEGOACT_WHIP_GRAB = -1;
+    i16 LEGOACT_WHIP_BREAK = -1;
+    u16 ZipUpSwingStartAnimation = 0xffff;
+    u16 ZipUpSwingSwingAnimation = 0xffff;
+    u16 ZipUpSwingJumpAnimation = 0xffff;
+    i32 GameDrawCharacterModelFlag = 1;
+}
 static f32 HeadMovementThreshold = 0.0017453294f;
 static f32 CloakMovementRecoverRate = 2.0f;
 static f32 CloakMovementFallRate = 2.0f;
@@ -542,6 +629,7 @@ void CloakMovement(GAMEOBJECT *object) {
     object->joint_override_count++;
 }
 
+i32 (*UsingExtraActionsFn)(GAMEOBJECT *) = 0;
 static f32 HairMovementRestAngle = 0.0f;
 
 void HairMovement(GAMEOBJECT *object) {

@@ -21,10 +21,11 @@
 #include <stdio.h>
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" void GizminicutNuError(void) {
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 typedef struct minicut_part_s { // size 0x44
     char name[32];              // 0x00
@@ -53,23 +54,49 @@ typedef struct minicut_s { // size 0x30
     f32 end_time;          // 0x2c
 } MINICUT;
 
-static i32 GizMiniCut_GetMaxGizmos(void *world) {
-    return ((WORLDINFO *)world)->current_level->max_minicuts;
-}
-
-static void GizMiniCut_AddGizmos(void *system, i32 type_id, void *world_ptr, void *data) {
+extern "C" i32 GizMiniCut_Load(void *world_ptr, void *data) {
     WORLDINFO *world = (WORLDINFO *)world_ptr;
     i32 i;
-    if (world->minicuts == NULL) {
-        return;
+    i32 j;
+    EdFileReadInt();
+    world->minicut_count = EdFileReadInt();
+    if (world->minicut_count > world->current_level->max_minicuts) {
+        world->minicut_count = world->current_level->max_minicuts;
     }
     for (i = 0; i < world->minicut_count; ++i) {
-        AddGizmo(system, type_id, NULL, &world->minicuts[i]);
+        MINICUT *cut = &world->minicuts[i];
+        i32 name_length = EdFileReadChar();
+        EdFileRead(cut->name, name_length);
+        cut->blend_in = EdFileReadFloat();
+        cut->tracking_speed = EdFileReadFloat();
+        cut->blend_out = EdFileReadFloat();
+        cut->hold_time = EdFileReadFloat();
+        cut->end_time = EdFileReadFloat();
+        cut->part_count = EdFileReadChar();
+        for (j = 0; j < cut->part_count; ++j) {
+            MINICUT_PART *part = &cut->parts[j];
+            i32 name_length = EdFileReadChar();
+            EdFileRead(part->name, name_length);
+            part->position.x = EdFileReadFloat();
+            part->position.y = EdFileReadFloat();
+            part->position.z = EdFileReadFloat();
+            part->distance = EdFileReadFloat();
+            part->pitch = (u16)EdFileReadShort();
+            part->yaw = (u16)EdFileReadShort();
+            part->roll = (u16)EdFileReadShort();
+            part->duration = EdFileReadFloat();
+            part->field_of_view = EdFileReadFloat();
+        }
     }
+    return 1;
 }
 
 static char *GizMiniCut_GetGizmoName(GIZMO *gizmo) {
     return gizmo != NULL ? ((MINICUT *)gizmo->object)->name : NULL;
+}
+
+static i32 GizMiniCut_GetMaxGizmos(void *world) {
+    return ((WORLDINFO *)world)->current_level->max_minicuts;
 }
 
 static i32 GizMiniCut_GetOutput(GIZMO *gizmo, i32 output, i32 mode) {
@@ -90,6 +117,52 @@ static i32 GizMiniCut_GetOutput(GIZMO *gizmo, i32 output, i32 mode) {
     return 0;
 }
 
+static void GizMiniCut_AddGizmos(void *system, i32 type_id, void *world_ptr, void *data) {
+    WORLDINFO *world = (WORLDINFO *)world_ptr;
+    i32 i;
+    if (world->minicuts == NULL) {
+        return;
+    }
+    for (i = 0; i < world->minicut_count; ++i) {
+        AddGizmo(system, type_id, NULL, &world->minicuts[i]);
+    }
+}
+
+static i32 GizMiniCut_GetNumOutputs(GIZMO *gizmo) {
+    return 2;
+}
+
+static NUVEC *GizMiniCut_GetPos(GIZMO *gizmo) {
+    MINICUT *cut;
+    if (gizmo == NULL || gizmo->object == NULL) {
+        return NULL;
+    }
+    cut = (MINICUT *)gizmo->object;
+    return cut->part_count != 0 ? cut->parts[0].resolved_position : NULL;
+}
+
+static i32 GizMiniCut_UsingSpecial(GIZMO **results, void *world_ptr, i32 capacity, char *name) {
+    WORLDINFO *world = (WORLDINFO *)world_ptr;
+    i32 i;
+    i32 j;
+    i32 count = 0;
+    if (world == NULL) {
+        return 0;
+    }
+    for (i = 0; i < world->minicut_count; ++i) {
+        MINICUT *cut = &world->minicuts[i];
+        for (j = 0; j < cut->part_count; ++j) {
+            if (NuStrICmp(cut->parts[j].name, name) == 0) {
+                results[count++] = GizmoFindByName(world->gizmo_sys, -1, cut->name);
+                if (count >= capacity) {
+                    return -1;
+                }
+            }
+        }
+    }
+    return count;
+}
+
 static const char *GizMiniCut_GetOutputName(GIZMO *gizmo, i32 output) {
     switch (output) {
         case MINICUT_OUTPUT_PLAYED:
@@ -100,8 +173,32 @@ static const char *GizMiniCut_GetOutputName(GIZMO *gizmo, i32 output) {
     return "Unknown!";
 }
 
-static i32 GizMiniCut_GetNumOutputs(GIZMO *gizmo) {
-    return 2;
+static void *GizMiniCut_ReserveBufferSpace(WORLDINFO *world) {
+    i32 i;
+    world->minicuts = NULL;
+    world->minicut_count = 0;
+    if (world->current_level->max_minicuts != 0) {
+        world->giz_buffer.addr = (world->giz_buffer.addr + 3) & ~3u;
+        world->minicuts = (MINICUT *)world->giz_buffer.addr;
+        world->giz_buffer.addr += world->current_level->max_minicuts * sizeof(MINICUT);
+        memset(world->minicuts, 0, world->current_level->max_minicuts * sizeof(MINICUT));
+        world->giz_buffer.addr = (world->giz_buffer.addr + 3) & ~3u;
+        world->minicut_parts = (MINICUT_PART *)world->giz_buffer.addr;
+        world->giz_buffer.addr += world->current_level->max_minicut_stages * world->current_level->max_minicuts * sizeof(MINICUT_PART);
+        memset(world->minicut_parts, 0,
+               world->current_level->max_minicut_stages * world->current_level->max_minicuts * sizeof(MINICUT_PART));
+        for (i = 0; i < world->current_level->max_minicuts; ++i) {
+            world->minicuts[i].parts = &world->minicut_parts[i * world->current_level->max_minicut_stages];
+            world->minicuts[i].blend_out = 2.5f;
+            world->minicuts[i].hold_time = 2.5f;
+            world->minicuts[i].tracking_speed = 10.0f;
+            world->minicuts[i].end_time = 10.0f;
+            world->minicuts[i].blend_in = 0.0f;
+            world->minicuts[i].part_count = 0;
+            sprintf(world->minicuts[i].name, "Minicut %i", i + 1);
+        }
+    }
+    return world->minicuts;
 }
 
 static void GizMiniCut_Play(MINICUT *cut) {
@@ -152,37 +249,6 @@ extern "C" i32 fun_005b0dd0(GIZMO *gizmo) {
     return -1;
 }
 
-static NUVEC *GizMiniCut_GetPos(GIZMO *gizmo) {
-    MINICUT *cut;
-    if (gizmo == NULL || gizmo->object == NULL) {
-        return NULL;
-    }
-    cut = (MINICUT *)gizmo->object;
-    return cut->part_count != 0 ? cut->parts[0].resolved_position : NULL;
-}
-
-static i32 GizMiniCut_UsingSpecial(GIZMO **results, void *world_ptr, i32 capacity, char *name) {
-    WORLDINFO *world = (WORLDINFO *)world_ptr;
-    i32 i;
-    i32 j;
-    i32 count = 0;
-    if (world == NULL) {
-        return 0;
-    }
-    for (i = 0; i < world->minicut_count; ++i) {
-        MINICUT *cut = &world->minicuts[i];
-        for (j = 0; j < cut->part_count; ++j) {
-            if (NuStrICmp(cut->parts[j].name, name) == 0) {
-                results[count++] = GizmoFindByName(world->gizmo_sys, -1, cut->name);
-                if (count >= capacity) {
-                    return -1;
-                }
-            }
-        }
-    }
-    return count;
-}
-
 extern "C" void GizMiniCut_Reset(void *world_ptr, void *data, void *progress) {
     WORLDINFO *world = (WORLDINFO *)world_ptr;
     i32 i;
@@ -212,71 +278,6 @@ extern "C" void GizMiniCut_Reset(void *world_ptr, void *data, void *progress) {
             }
         }
     }
-}
-
-static void *GizMiniCut_ReserveBufferSpace(WORLDINFO *world) {
-    i32 i;
-    world->minicuts = NULL;
-    world->minicut_count = 0;
-    if (world->current_level->max_minicuts != 0) {
-        world->giz_buffer.addr = (world->giz_buffer.addr + 3) & ~3u;
-        world->minicuts = (MINICUT *)world->giz_buffer.addr;
-        world->giz_buffer.addr += world->current_level->max_minicuts * sizeof(MINICUT);
-        memset(world->minicuts, 0, world->current_level->max_minicuts * sizeof(MINICUT));
-        world->giz_buffer.addr = (world->giz_buffer.addr + 3) & ~3u;
-        world->minicut_parts = (MINICUT_PART *)world->giz_buffer.addr;
-        world->giz_buffer.addr += world->current_level->max_minicut_stages * world->current_level->max_minicuts * sizeof(MINICUT_PART);
-        memset(world->minicut_parts, 0,
-               world->current_level->max_minicut_stages * world->current_level->max_minicuts * sizeof(MINICUT_PART));
-        for (i = 0; i < world->current_level->max_minicuts; ++i) {
-            world->minicuts[i].parts = &world->minicut_parts[i * world->current_level->max_minicut_stages];
-            world->minicuts[i].blend_out = 2.5f;
-            world->minicuts[i].hold_time = 2.5f;
-            world->minicuts[i].tracking_speed = 10.0f;
-            world->minicuts[i].end_time = 10.0f;
-            world->minicuts[i].blend_in = 0.0f;
-            world->minicuts[i].part_count = 0;
-            sprintf(world->minicuts[i].name, "Minicut %i", i + 1);
-        }
-    }
-    return world->minicuts;
-}
-
-extern "C" i32 GizMiniCut_Load(void *world_ptr, void *data) {
-    WORLDINFO *world = (WORLDINFO *)world_ptr;
-    i32 i;
-    i32 j;
-    EdFileReadInt();
-    world->minicut_count = EdFileReadInt();
-    if (world->minicut_count > world->current_level->max_minicuts) {
-        world->minicut_count = world->current_level->max_minicuts;
-    }
-    for (i = 0; i < world->minicut_count; ++i) {
-        MINICUT *cut = &world->minicuts[i];
-        i32 name_length = EdFileReadChar();
-        EdFileRead(cut->name, name_length);
-        cut->blend_in = EdFileReadFloat();
-        cut->tracking_speed = EdFileReadFloat();
-        cut->blend_out = EdFileReadFloat();
-        cut->hold_time = EdFileReadFloat();
-        cut->end_time = EdFileReadFloat();
-        cut->part_count = EdFileReadChar();
-        for (j = 0; j < cut->part_count; ++j) {
-            MINICUT_PART *part = &cut->parts[j];
-            i32 name_length = EdFileReadChar();
-            EdFileRead(part->name, name_length);
-            part->position.x = EdFileReadFloat();
-            part->position.y = EdFileReadFloat();
-            part->position.z = EdFileReadFloat();
-            part->distance = EdFileReadFloat();
-            part->pitch = (u16)EdFileReadShort();
-            part->yaw = (u16)EdFileReadShort();
-            part->roll = (u16)EdFileReadShort();
-            part->duration = EdFileReadFloat();
-            part->field_of_view = EdFileReadFloat();
-        }
-    }
-    return 1;
 }
 
 ADDGIZMOTYPE *MiniCut_RegisterGizmo(i32 type_id) {

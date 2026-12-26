@@ -13,6 +13,7 @@
 #include "legoapi/core/input/gamepads.h"
 #include "legoapi/core/input/qrand.h"
 #include "legoapi/core/input/timer.h"
+#include "legoapi/core/net/netplay.h"
 #include "legoapi/cutscenes/cutscenes.h"
 #include "legoapi/cutscenes/gcutscn.h"
 #include "legoapi/cutscenes/minicamcut.h"
@@ -61,14 +62,10 @@
 #include "legoapi/menus/screens/customise.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" {
     extern NUMTX CutCamMtx;
     extern f32 CamStopBlend;
     extern NUVEC GunshipAOffset;
-    extern f32 PodCamDist;
-    extern i32 netcamera;
     extern f32 testmovef;
     extern f32 CamTitlesSplineEnd;
     extern f32 CamTitlesBonusTime;
@@ -106,6 +103,9 @@ static i32 CameraVuAngleDifference(i32 from, i32 to) {
     }
     return difference;
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static void PlayerCamPos(GAMEOBJECT *object, NUVEC *position, NUVEC *reference) {
     f32 height = (object->character_data->top + object->character_data->bottom) * object->character_data->model_scale * 0.5f;
@@ -231,6 +231,15 @@ f32 CamWalkerLift = 4.0f;
 f32 CamDewbackRadius = 5.0f;
 f32 CamDewbackLift = 1.5f;
 
+extern "C" {
+    NARROWSOCKEXCEPTION NarrowSockExceptionsLsw[4] = {
+        {"deathstarbattle_d", -1, 1, 67.5f, 999.0f},
+        {"deathstar2battle_b", -1, 0, 67.5f, 999.0f},
+        {"deathstar2battle_c", -1, 0, 30.0f, 999.0f},
+        {NULL, 0, 0, 0.0f, 0.0f},
+    };
+}
+
 void ViewCamSetActive(i32 mode, GAMEPAD *gamepad) {
     if (player != NULL) {
         ViewCam.mode = mode;
@@ -253,6 +262,9 @@ GAMEPAD *ViewCamGetGamePad(void) {
 
 NUVEC *ViewCamGetTgt(void) {
     return &ViewCam.target;
+}
+
+void ViewCamDraw(void) {
 }
 
 static void PlayersCamLookPos(NUVEC *target, NUVEC *reference) {
@@ -327,13 +339,7 @@ void UpdatePlayerCameraOcclusion(void) {
 
 __declspec(align(16)) NUMTX CutCamMtx = {0};
 i32 MiniCutCam = 0;
-f32 PodCamDist = 0;
-i32 netcamera = 0;
-
-u32 GAMEPAD_SELECT = PAD_BUTTON_SELECT;
-
-void ViewCamDraw(void) {
-}
+i32 KEEPONSCREEN_SIDESONLY = 0;
 
 void MoveGameCamera(GAMECAMERA *camera) {
     NUVEC rail_position;

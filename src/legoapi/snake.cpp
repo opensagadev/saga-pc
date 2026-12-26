@@ -21,25 +21,8 @@
 #include <string.h>
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 static nuhspecial_s snake_hspecials[3] = {0};
 SNAKE_BODY snakebodies[4] = {0};
-
-void InitSnakes(WORLDINFO *world) {
-    memset(snakebodies, 0, sizeof(snakebodies));
-    NuSpecialFind(world->current_gscn, &snake_hspecials[0], "Snake_bit_1", 1);
-    NuSpecialFind(world->current_gscn, &snake_hspecials[1], "Snake_bit_2", 1);
-    NuSpecialFind(world->current_gscn, &snake_hspecials[2], "Snake_bit_3", 1);
-}
-
-/* The SDK's inline NuFabs (nufloat.h): a masked copy of the float bits. */
-static void SnakeMtxSetRotationXY(NUMTX *matrix, NUANG x, NUANG y) {
-    NUANGVEC angles;
-    angles.x = x;
-    angles.y = y;
-    NuMtxSetRotationXYVU0(matrix, &angles);
-}
 
 static f32 SnakeFabs(f32 f) {
     f32 rv;
@@ -69,12 +52,30 @@ extern "C" i32 SnakeASin(f32 sin) {
 
     octant = range_sign * value_sign + value_sign;
 
-    return (NEG_3_OVER_40 * POW2(range_sign * value_sign * magnitude) * POW3(range_sign * value_sign * magnitude) +
+    return ((f64)(NEG_3_OVER_40 * POW2(range_sign * value_sign * magnitude) * POW3(range_sign * value_sign * magnitude)) +
             (octant * PI_OVER_4 + (-1.0f * (range_sign * value_sign * magnitude)) +
-             NEG_1_OVER_6 * (range_sign * value_sign * magnitude) * POW2(range_sign * value_sign * magnitude)) +
-            NEG_5_OVER_112 * POW3(range_sign * value_sign * magnitude) * POW4(range_sign * value_sign * magnitude) +
-            NEG_35_OVER_1152 * POW4(range_sign * value_sign * magnitude) * POW5(range_sign * value_sign * magnitude)) *
+             (f64)(NEG_1_OVER_6 * (range_sign * value_sign * magnitude) * POW2(range_sign * value_sign * magnitude))) +
+            (f64)(NEG_5_OVER_112 * POW3(range_sign * value_sign * magnitude) * POW4(range_sign * value_sign * magnitude)) +
+            (f64)(NEG_35_OVER_1152 * POW4(range_sign * value_sign * magnitude) * POW5(range_sign * value_sign * magnitude))) *
            MAX_SHORT_OVER_PI;
+}
+
+/* The SDK's inline NuFabs (nufloat.h): a masked copy of the float bits. */
+static void SnakeMtxSetRotationXY(NUMTX *matrix, NUANG x, NUANG y) {
+    NUANGVEC angles;
+    angles.x = x;
+    angles.y = y;
+    NuMtxSetRotationXYVU0(matrix, &angles);
+}
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
+
+void InitSnakes(WORLDINFO *world) {
+    memset(snakebodies, 0, sizeof(snakebodies));
+    NuSpecialFind(world->current_gscn, &snake_hspecials[0], "Snake_bit_1", 1);
+    NuSpecialFind(world->current_gscn, &snake_hspecials[1], "Snake_bit_2", 1);
+    NuSpecialFind(world->current_gscn, &snake_hspecials[2], "Snake_bit_3", 1);
 }
 
 f32 SnakeSegmentSpacing = 0.15f;
@@ -105,6 +106,13 @@ SNAKE_BODY *CreateSnakeBody(GAMEOBJECT *object, i32 segment_count) {
         }
     }
     return NULL;
+}
+
+void DestroySnakeBody(GAMEOBJECT *object) {
+    if (object != NULL && object->snake_body != NULL) {
+        memset(object->snake_body, 0, sizeof(*object->snake_body));
+        object->snake_body = NULL;
+    }
 }
 
 void UpdateSnakeBody(GAMEOBJECT *object) {
@@ -148,57 +156,31 @@ void UpdateSnakeBody(GAMEOBJECT *object) {
     }
 }
 
-void SnakeBeenHit(GAMEOBJECT *object) {
-    i32 i;
-    i32 index;
+void DrawSnakeBody(GAMEOBJECT *object) {
+    i32 segment_index;
     i32 special_index;
-    NUMTX matrix;
     NUVEC scale;
-    NUVEC momentum;
-    ADDPART params;
-    nuhspecial_s *special;
-    if (object == NULL || object->snake_body == NULL || object->snake_body->segment_count <= 2) {
+    NUMTX matrix;
+    if (object == NULL || object->snake_body == NULL) {
         return;
     }
-    for (i = 0; i < 2; ++i) {
-        index = object->snake_body->segment_count - i - 1;
-        SnakeMtxSetRotationXY(&matrix, object->snake_body->segments[index].pitch,
-                              NuAngAdd(object->snake_body->segments[index].yaw, 0x8000));
+    for (segment_index = 0; segment_index < object->snake_body->segment_count; ++segment_index) {
+        object->collision_scale = object->snake_body->scale;
+        SnakeMtxSetRotationXY(&matrix, object->snake_body->segments[segment_index].pitch,
+                              NuAngAdd(object->snake_body->segments[segment_index].yaw, 0x8000));
         if (object->snake_body->scale != 1.0f) {
-            scale.x = scale.y = scale.z = object->snake_body->scale;
+            scale.z = object->snake_body->scale;
+            scale.y = scale.z;
+            scale.x = scale.y;
             NuMtxPreScale(&matrix, &scale);
         }
-        matrix.m30 += object->snake_body->segments[index].position.x;
-        matrix.m31 += object->snake_body->segments[index].position.y + object->snake_body->scale * SnakeSegmentHeight;
-        matrix.m32 += object->snake_body->segments[index].position.z;
-        special_index = index == object->snake_body->segment_count - 1 ? 2 : index % 2;
-        special = &snake_hspecials[special_index];
-        if (NuSpecialExistsFn(special)) {
-            SetKillPartMom(&momentum);
-            momentum.y += SnakeDebrisUpwardSpeed;
-            params = Default_ADDPART;
-            params.matrix = &matrix;
-            params.velocity = &momentum;
-            params.start_radius = 0.1f;
-            params.end_radius = 0.1f;
-            params.gravity = -5.0f;
-            params.special = special;
-            params.time_step = FRAMETIME;
-            params.lighting_data = &object->lighting_packet;
-            params.flags = PART_FLAG_KEEP_OFF_SCREEN | PART_FLAG_ROTATE_RANDOMLY;
-            params.stop_fn = PartStop_Flickerer;
-            params.draw_fn = PartDraw_Flickerer;
-            params.impact_fn = PartImpact_Brick;
-            AddPart(&params);
+        matrix.m30 = object->snake_body->segments[segment_index].position.x + matrix.m30;
+        matrix.m31 = object->snake_body->scale * SnakeSegmentHeight + object->snake_body->segments[segment_index].position.y + matrix.m31;
+        matrix.m32 = object->snake_body->segments[segment_index].position.z + matrix.m32;
+        special_index = segment_index == object->snake_body->segment_count - 1 ? 2 : segment_index % 2;
+        if (NuSpecialExistsFn(&snake_hspecials[special_index])) {
+            NuSpecialDrawAt(&snake_hspecials[special_index], &matrix);
         }
-    }
-    object->snake_body->segment_count -= 2;
-}
-
-void DestroySnakeBody(GAMEOBJECT *object) {
-    if (object != NULL && object->snake_body != NULL) {
-        memset(object->snake_body, 0, sizeof(*object->snake_body));
-        object->snake_body = NULL;
     }
 }
 
@@ -250,30 +232,49 @@ void BlowUpSnakeBody(GAMEOBJECT *object) {
     }
 }
 
-void DrawSnakeBody(GAMEOBJECT *object) {
-    i32 segment_index;
+void SnakeBeenHit(GAMEOBJECT *object) {
+    i32 i;
+    i32 index;
     i32 special_index;
-    NUVEC scale;
     NUMTX matrix;
-    if (object == NULL || object->snake_body == NULL) {
+    NUVEC scale;
+    NUVEC momentum;
+    ADDPART params;
+    nuhspecial_s *special;
+    if (object == NULL || object->snake_body == NULL || object->snake_body->segment_count <= 2) {
         return;
     }
-    for (segment_index = 0; segment_index < object->snake_body->segment_count; ++segment_index) {
-        object->collision_scale = object->snake_body->scale;
-        SnakeMtxSetRotationXY(&matrix, object->snake_body->segments[segment_index].pitch,
-                              NuAngAdd(object->snake_body->segments[segment_index].yaw, 0x8000));
+    for (i = 0; i < 2; ++i) {
+        index = object->snake_body->segment_count - i - 1;
+        SnakeMtxSetRotationXY(&matrix, object->snake_body->segments[index].pitch,
+                              NuAngAdd(object->snake_body->segments[index].yaw, 0x8000));
         if (object->snake_body->scale != 1.0f) {
-            scale.z = object->snake_body->scale;
-            scale.y = scale.z;
-            scale.x = scale.y;
+            scale.x = scale.y = scale.z = object->snake_body->scale;
             NuMtxPreScale(&matrix, &scale);
         }
-        matrix.m30 = object->snake_body->segments[segment_index].position.x + matrix.m30;
-        matrix.m31 = object->snake_body->scale * SnakeSegmentHeight + object->snake_body->segments[segment_index].position.y + matrix.m31;
-        matrix.m32 = object->snake_body->segments[segment_index].position.z + matrix.m32;
-        special_index = segment_index == object->snake_body->segment_count - 1 ? 2 : segment_index % 2;
-        if (NuSpecialExistsFn(&snake_hspecials[special_index])) {
-            NuSpecialDrawAt(&snake_hspecials[special_index], &matrix);
+        matrix.m30 += object->snake_body->segments[index].position.x;
+        matrix.m31 += object->snake_body->segments[index].position.y + object->snake_body->scale * SnakeSegmentHeight;
+        matrix.m32 += object->snake_body->segments[index].position.z;
+        special_index = index == object->snake_body->segment_count - 1 ? 2 : index % 2;
+        special = &snake_hspecials[special_index];
+        if (NuSpecialExistsFn(special)) {
+            SetKillPartMom(&momentum);
+            momentum.y += SnakeDebrisUpwardSpeed;
+            params = Default_ADDPART;
+            params.matrix = &matrix;
+            params.velocity = &momentum;
+            params.start_radius = 0.1f;
+            params.end_radius = 0.1f;
+            params.gravity = -5.0f;
+            params.special = special;
+            params.time_step = FRAMETIME;
+            params.lighting_data = &object->lighting_packet;
+            params.flags = PART_FLAG_KEEP_OFF_SCREEN | PART_FLAG_ROTATE_RANDOMLY;
+            params.stop_fn = PartStop_Flickerer;
+            params.draw_fn = PartDraw_Flickerer;
+            params.impact_fn = PartImpact_Brick;
+            AddPart(&params);
         }
     }
+    object->snake_body->segment_count -= 2;
 }

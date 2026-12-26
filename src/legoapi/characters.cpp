@@ -30,39 +30,13 @@
 #include "nu2api/numath/numtx.h"
 #include "nu2api/nucore/nuvuvec.h"
 
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 typedef void (*CHARACTER_UPDATE_CALLBACK)(GAMEOBJECT *);
 
 extern "C" {
-    CHAR_CATEGORY_RECORD StartupCharCategoriesDefault[6] = {
-        {"SuperJump", 0x0u, 0x400000u},       {"SuperStrength", 0x0u, 0x800000u},     {"Transformatron", 0x0u, 0x1000000u},
-        {"BypassSecurity", 0x0u, 0x2000000u}, {"HazardProtection", 0x0u, 0x4000000u}, {NULL, 0x0u, 0x0u},
-    };
-    CHAR_CATEGORY_RECORD StartupCharCategoriesLsw[10] = {
-        {(char *)AreaFixUpName_Jedi, 0x8u, 0x0u},
-        {"JediBaddie", 0xcu, 0x0u},
-        {"BountyHunter", 0x1100080u, 0x0u},
-        {"Teleport", 0x40000u, 0x0u},
-        {"HighJump", 0x0u, 0x400000u},
-        {"Astromech", 0x40u, 0x0u},
-        {"Protocol", 0x20u, 0x0u},
-        {"ZipUp", 0x100080u, 0x0u},
-        {"Blaster", 0x80u, 0x0u},
-        {NULL, 0x0u, 0x0u},
-    };
-    char *StartupCharVariantNames[23] = {
-        "weirdo",       "stormtrooper", "fett",       "macewindu", "battledroid",
-        "wookiee",      "obiwankenobi", "leia",       "clone",     "rebel",
-        "tie",          "lando",        "luke",       "hansolo",   "padme",
-        "walker_2legs", "walker_4legs", "hoverdroid", "critter",   "naboostarfighter",
-        "henchman",     NULL,           NULL,
-    };
     i32 drawcharicon_i_panel = -1;
-}
-
-extern "C" {
-    extern char AreaFixUpName_Jedi[8] = "Jedi";
 }
 
 i32 CharIDFromName(const char *name) {
@@ -217,6 +191,99 @@ extern "C" {
     i32 drawcharicon_find = 0;
 
     static char AreaIconPathPrivate[0x40] = "stuff\\icons\\";
+    PLAYERCHARACTERCONFIG GCDATA_DEFAULT = {
+        PCBuildModelLayerList,                    /* 0x0 make_layer_list */
+        NULL,                                     /* 0x4 layers */
+        NULL,                                     /* 0x8 layer_lookup */
+        0.1f,                                     /* 0xc stop_speed */
+        0.0f,                                     /* 0x10 idle_speed */
+        1.0f,                                     /* 0x14 tiptoe_speed */
+        2.0f,                                     /* 0x18 walk_speed */
+        3.0f,                                     /* 0x1c run_speed */
+        0.75f,                                    /* 0x20 backwards_factor */
+        -5.0f,                                    /* 0x24 gravity */
+        0.0f,                                     /* 0x28 hover_height */
+        2.0f,                                     /* 0x2c jump_speed */
+        1.0f,                                     /* 0x30 jump_duration */
+        1.0f,                                     /* 0x34 jump_height */
+        2.0f,                                     /* 0x38 second_jump_speed */
+        1.0f,                                     /* 0x3c second_jump_duration */
+        1.0f,                                     /* 0x40 second_jump_height */
+        {5.0f},                                   /* 0x44 velocity_seek_rate */
+        0.0f,                                     /* 0x48 jump_hold_duration */
+        0.3375f,                                  /* 0x4c collision_origin_radius */
+        1.0471976f,                               /* 0x50 unknown_050 */
+        0.34906587f,                              /* 0x54 unknown_054 */
+        10.0f,                                    /* 0x58 unknown_058 */
+        -1.8325958f,                              /* 0x5c unknown_05c */
+        0.0f,                                     /* 0x60 unknown_060 */
+        6.0f,                                     /* 0x64 viewdistance */
+        3.0f,                                     /* 0x68 heardistance */
+        0.5f,                                     /* 0x6c maxviewheight */
+        -0.5f,                                    /* 0x70 minviewheight */
+        1.0f,                                     /* 0x74 turn_rate */
+        {1.0f},                                   /* 0x78 high_speed_turn_rate */
+        {1.0f},                                   /* 0x7c vehicle_acceleration_time */
+        {1.0f},                                   /* 0x80 vehicle_deceleration_time */
+        1.0f,                                     /* 0x84 jump_move_speed_scale */
+        0.0f,                                     /* 0x88 unknown_088 */
+        99.0f,                                    /* 0x8c unknown_08c */
+        0x0u,                                     /* 0x90 flags_090 */
+        {0x0u},                                   /* 0x94 flags_094 */
+        {0, 0, 0, 0},                             /* 0x98 flags_098 */
+        0x1u,                                     /* 0x9c layer_mask_special */
+        0x1u,                                     /* 0xa0 layer_mask */
+        0x1u,                                     /* 0xa4 layer_mask_medium */
+        0x1u,                                     /* 0xa8 layer_mask_low */
+        0x1u,                                     /* 0xac layer_mask_dead */
+        0x0u,                                     /* 0xb0 ride_layers_off */
+        2.75f,                                    /* 0xb4 layer_distance_medium */
+        5.5f,                                     /* 0xb8 layer_distance_low */
+        {10.0f, 5.0f, 0.0f, 0.0f},                /* 0xbc ai_update_distances */
+        {4, 2, 0, 0},                             /* 0xcc ai_update_intervals */
+        {-1, -1, -1, -1, -1, -1},                 /* 0xd0 sfx_misc */
+        -1,                                       /* 0xdc sfx_die */
+        -1,                                       /* 0xde sfx_hurt */
+        -1,                                       /* 0xe0 sfx_grunt */
+        -1,                                       /* 0xe2 sfx_engine */
+        {-1},                                     /* 0xe4 sfx_shoot */
+        -1,                                       /* 0xe6 sfx_footstep */
+        -1,                                       /* 0xe8 sfx_chatter */
+        -1,                                       /* 0xea sfx_sabre */
+        -1,                                       /* 0xec weapon_model */
+        1110,                                     /* 0xee coin_value */
+        0,                                        /* 0xf0 shadow_locators */
+        0,                                        /* 0xf2 thrust_locators */
+        1,                                        /* 0xf4 hitpoints */
+        0,                                        /* 0xf5 shield_hitpoints */
+        255,                                      /* 0xf6 blob_shadow_alpha */
+        0,                                        /* 0xf7 unknown_0f7 */
+        {-1, -1, -1, -1},                         /* 0xf8 weapon_joints */
+        {{-1, -1, -1, -1}},                       /* 0xfc weapon_shoot_joints */
+        {{-1, -1}, {-1, -1}, {-1, -1}, {-1, -1}}, /* 0x100 streak_joints */
+        {-1, -1},                                 /* 0x108 hand_locators */
+        {-1, -1},                                 /* 0x10a grapple_locators */
+        {-1},                                     /* 0x10c rocket_locator */
+        {-1},                                     /* 0x10d shield_locator */
+        {-1},                                     /* 0x10e head_locator */
+        {-1},                                     /* 0x10f collision_locator */
+        -1,                                       /* 0x110 thingy_locator */
+        -1,                                       /* 0x111 helmet_locator */
+        -1,                                       /* 0x112 throw_locator */
+        -1,                                       /* 0x113 ride_locator */
+        -1,                                       /* 0x114 poo_locator */
+        -1,                                       /* 0x115 hair_layer */
+        {255},                                    /* 0x116 hover_fall_mode */
+        {255},                                    /* 0x117 streak_color */
+        -1,                                       /* 0x118 head_joint */
+        -1,                                       /* 0x119 cloak_joint */
+        -1,                                       /* 0x11a cloak_joint_2 */
+        -1,                                       /* 0x11b place_locator */
+        -1,                                       /* 0x11c cape_layer */
+        -1,                                       /* 0x11d extra_character_locator */
+        0,                                        /* 0x11e flags_11e */
+        0,                                        /* 0x11f layer_count */
+    };
 
     void IconScenes_Init(char *path, VARIPTR *buffer, VARIPTR *end) {
         u32 table_size = (u32)CHARCOUNT * sizeof(*IconScene);

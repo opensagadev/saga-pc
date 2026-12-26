@@ -7,12 +7,79 @@
 #include <stdio.h>
 #include "nu2api/nucore/nuvuvec.h"
 
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* PC-only network session manager, never constructed outside this
  * object. */
 
 V2SessionManager *V2SessionManager::mpSessionManager = 0;
+
+inline void V2SessionManager::Init(char *address) {
+}
+
+inline void V2SessionManager::Start() {
+}
+
+inline void V2SessionManager::Leave() {
+}
+
+inline void V2SessionManager::Close() {
+}
+
+inline i32 V2SessionManager::SignIn() {
+    return 0;
+}
+
+inline void V2SessionManager::Render() {
+}
+
+inline bool V2SessionManager::IsChatRestricted() {
+    return false;
+}
+
+inline bool V2SessionManager::IsAgeRestricted() {
+    return false;
+}
+
+inline void V2SessionManager::GetLocalAddress(NetAddress *address) {
+}
+
+inline bool V2SessionManager::IsSearchingForHosts() {
+    return false;
+}
+
+inline void V2SessionManager::Join(NetHost *host) {
+}
+
+inline void V2SessionManager::Host(eHostVisibility visibility) {
+}
+
+inline void V2SessionManager::SearchForHosts(i32 count, i32 *data) {
+}
+
+inline void V2SessionManager::SetHostVisibility(eHostVisibility visibility) {
+    host_visibility = visibility;
+}
+
+inline void V2SessionManager::SetNumLocalPlayers(i32 count) {
+    num_local_players = count;
+}
+
+inline void V2SessionManager::RemoveRemotePlayer(V2Peer &peer) {
+}
+
+inline void V2SessionManager::AcceptInvitation() {
+}
+
+inline void V2SessionManager::SendInvitation(char *name) {
+}
+
+inline void V2SessionManager::ViewInvitations() {
+}
+
+extern "C" void V2SessionManagerNuError() {
+}
 
 void V2SessionManager::SetHostGameData(const i32 *data, i32 count) {
     i32 i;
@@ -104,9 +171,6 @@ void V2SessionManager::RemovePeer(V2Peer *peer, i32 reason) {
         peer_list.Remove(peer);
         delete peer;
     }
-}
-
-extern "C" void V2SessionManagerNuError() {
 }
 
 V2SessionManager::V2SessionManager(const char *session_name) : stats("SessionAll") {

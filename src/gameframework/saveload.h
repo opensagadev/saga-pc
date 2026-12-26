@@ -64,6 +64,8 @@ extern "C" {
     extern i32 SaveloadPending;
     i32 saveloadCheckKeyCode(char *id, u8 *code);
     i32 saveload_getinfo(void);
+    extern i32 CompletionPointInfo[7];
+    extern i32 MenuOptionsPlayerFlag;
 #ifdef __cplusplus
 }
 #endif

@@ -15,19 +15,17 @@
 #include <string.h>
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" void RipplesNuError(void) {
 }
 
-void DestroyRippleMtls(WORLDINFO *world) {
-    // MATCH-EXCEPTION: the cast is repeated at each use; a cast local gives the other SIB order (U1)
-    i32 i;
-    for (i = 0; i < world->ripple_effect_count; ++i) {
-        if (world->ripple_effects[i].material != NULL) {
-            NuTexDestroy(world->ripple_effects[i].material->texture_id);
-            NuMtlDestroy(world->ripple_effects[i].material);
-        }
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
+
+static RIPPLE_EFFECT *RippleEffectsCurrent = 0;
+
+static void RippleTextureName(NUFPAR *parser) {
+    if (NuFParGetWord(parser) && NuStrLen(parser->word_buffer_ptr) < 16) {
+        NuStrCpy(RippleEffectsCurrent->texture_name, parser->word_buffer_ptr);
     }
 }
 
@@ -74,98 +72,8 @@ struct ripple_node_s { // size 0x80
     RIPPLE_NODE *previous; // 0x7c
 };
 
-static RIPPLE_NODE *RippleAlloc(RIPPLE_SET *set) {
-    RIPPLE_NODE *next_free = set->free_head;
-    RIPPLE_NODE *newest = set->newest;
-    RIPPLE_NODE *node;
-    if (set->active_count < set->capacity) {
-        node = next_free;
-        if (next_free->next == next_free) {
-            next_free = NULL;
-        } else {
-            next_free->next->previous = next_free->previous;
-            next_free->previous->next = next_free->next;
-            next_free = next_free->next;
-        }
-        if (newest != NULL) {
-            node->next = newest->next;
-            node->next->previous = node;
-            node->previous = newest;
-            newest->next = node;
-        } else {
-            node->next = node;
-            node->previous = node;
-        }
-        ++set->active_count;
-        set->free_head = next_free;
-        set->newest = node;
-        if (set->active_count == set->capacity) {
-            set->free_head = NULL;
-        }
-        return node;
-    }
-    return NULL;
-}
-
-void AddRipple(RIPPLE_SET *set, NUMTX *matrix, f32 size, f32 growth, f32 lifetime, f32 delay, RGBA start_color, RGBA end_color, i32 flags,
-               NUMTL *material, NUVEC *velocity) {
-    RIPPLE_NODE *node;
-    if (material == NULL || set == NULL) {
-        return;
-    }
-    node = RippleAlloc(set);
-    if (node == NULL) {
-        node = set->oldest;
-        set->newest = set->oldest;
-        set->oldest = set->oldest->next;
-    } else if (set->oldest == NULL) {
-        set->oldest = node;
-    }
-    if (node != NULL) {
-        node->matrix = *matrix;
-        node->size = size;
-        node->growth = growth;
-        node->initial_size = size;
-        node->age = 0;
-        node->lifetime = lifetime;
-        node->delay = delay;
-        node->flags = (u16)flags;
-        node->start_color = node->color = start_color.value;
-        node->material = material;
-        node->end_color = end_color.value;
-        if (velocity != NULL) {
-            node->velocity = *velocity;
-        } else {
-            node->velocity = v000;
-        }
-    }
-}
-
 static WORLDINFO *RippleEffectsWorldInfo = 0;
-static RIPPLE_EFFECT *RippleEffectsCurrent = 0;
 static const char *RippleEffectNames[2] = {"water", "forcefield"};
-
-i32 LookupRippleEffectIndex(char *name) {
-    i32 i;
-    for (i = 0; i < 2; ++i) {
-        if (NuStrICmp(RippleEffectNames[i], name) == 0) {
-            return i;
-        }
-    }
-    return -1;
-}
-
-static void RippleEndRadius(NUFPAR *parser) {
-    RippleEffectsCurrent->end_size = NuFParGetFloat(parser);
-}
-
-static void RippleStartRadius(NUFPAR *parser) {
-    RippleEffectsCurrent->initial_size = NuFParGetFloat(parser);
-}
-
-static void RippleLife(NUFPAR *parser) {
-    RippleEffectsCurrent->lifetime = NuFParGetFloat(parser);
-}
 
 static void RippleStartColour(NUFPAR *parser) {
     RippleEffectsCurrent->start_color.r = (u8)NuFParGetInt(parser);
@@ -181,22 +89,19 @@ static void RippleEndColour(NUFPAR *parser) {
     RippleEffectsCurrent->end_color.a = (u8)NuFParGetInt(parser);
 }
 
-static void RippleTextureName(NUFPAR *parser) {
-    if (NuFParGetWord(parser) && NuStrLen(parser->word_buffer_ptr) < 16) {
-        NuStrCpy(RippleEffectsCurrent->texture_name, parser->word_buffer_ptr);
-    }
+static void RippleLife(NUFPAR *parser) {
+    RippleEffectsCurrent->lifetime = NuFParGetFloat(parser);
 }
 
-static void RippleEffectType(NUFPAR *parser) {
-    if (NuFParGetWord(parser)) {
-        i32 index = LookupRippleEffectIndex(parser->word_buffer_ptr);
-        if (index != -1) {
-            WORLDINFO *world = RippleEffectsWorldInfo;
-            world->ripple_effect_of_type[index] = world->ripple_effect_count;
-        }
-    }
+static void RippleStartRadius(NUFPAR *parser) {
+    RippleEffectsCurrent->initial_size = NuFParGetFloat(parser);
 }
 
+static void RippleEndRadius(NUFPAR *parser) {
+    RippleEffectsCurrent->end_size = NuFParGetFloat(parser);
+}
+
+static void RippleEffectType(NUFPAR *parser);
 static NUFPCOMJMP RippleEffectConfigKeywords[8] = {{"texture_name", RippleTextureName},
                                                    {"effect_type", RippleEffectType},
                                                    {"start_colour", RippleStartColour},
@@ -267,6 +172,16 @@ void RippleEffects_Configure(WORLDINFO *world, char *config) {
     }
 }
 
+i32 LookupRippleEffectIndex(char *name) {
+    i32 i;
+    for (i = 0; i < 2; ++i) {
+        if (NuStrICmp(RippleEffectNames[i], name) == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+
 /* Original ripples.cpp private erase worklist. Native allocation derives its
  * pointer-array working view from the serialized caller count, clamped to64. */
 static RIPPLE_NODE **eraselist = 0;
@@ -286,11 +201,15 @@ static void SetupMainPoolPtrs(RIPPLE_NODE *nodes, i32 count) {
     }
 }
 
-/* Carving the set, its node pool and the erase list out of the level buffer. */
-static RIPPLE_SET *RippleAllocSet(VARIPTR *buffer) {
-    RIPPLE_SET *set = (RIPPLE_SET *)((buffer->addr + 3) & ~3u);
-    buffer->addr = (u32)(set + 1);
-    return set;
+void ResetRippleSet(RIPPLE_SET *set) {
+    u16 count = set->capacity;
+    RIPPLE_NODE *nodes = set->nodes;
+    memset(set->nodes, 0, set->capacity * sizeof(*set->nodes));
+    memset(set, 0, sizeof(*set));
+    set->nodes = nodes;
+    set->capacity = count;
+    SetupMainPoolPtrs(set->nodes, set->capacity);
+    set->free_head = set->nodes;
 }
 
 static RIPPLE_NODE *RippleAllocNodes(VARIPTR *buffer, i32 count) {
@@ -312,6 +231,13 @@ static RIPPLE_NODE *RippleAllocPool(VARIPTR *buffer, i32 count) {
     return nodes;
 }
 
+/* Carving the set, its node pool and the erase list out of the level buffer. */
+static RIPPLE_SET *RippleAllocSet(VARIPTR *buffer) {
+    RIPPLE_SET *set = (RIPPLE_SET *)((buffer->addr + 3) & ~3u);
+    buffer->addr = (u32)(set + 1);
+    return set;
+}
+
 void InitRipples(RIPPLE_SET **result, VARIPTR *buffer, VARIPTR *unused_end, i32 count) {
     RIPPLE_NODE *nodes;
     i32 node_count;
@@ -329,15 +255,37 @@ void InitRipples(RIPPLE_SET **result, VARIPTR *buffer, VARIPTR *unused_end, i32 
     (*result)->oldest = NULL;
 }
 
-void ResetRippleSet(RIPPLE_SET *set) {
-    u16 count = set->capacity;
-    RIPPLE_NODE *nodes = set->nodes;
-    memset(set->nodes, 0, set->capacity * sizeof(*set->nodes));
-    memset(set, 0, sizeof(*set));
-    set->nodes = nodes;
-    set->capacity = count;
-    SetupMainPoolPtrs(set->nodes, set->capacity);
-    set->free_head = set->nodes;
+static RIPPLE_NODE *RippleAlloc(RIPPLE_SET *set) {
+    RIPPLE_NODE *next_free = set->free_head;
+    RIPPLE_NODE *newest = set->newest;
+    RIPPLE_NODE *node;
+    if (set->active_count < set->capacity) {
+        node = next_free;
+        if (next_free->next == next_free) {
+            next_free = NULL;
+        } else {
+            next_free->next->previous = next_free->previous;
+            next_free->previous->next = next_free->next;
+            next_free = next_free->next;
+        }
+        if (newest != NULL) {
+            node->next = newest->next;
+            node->next->previous = node;
+            node->previous = newest;
+            newest->next = node;
+        } else {
+            node->next = node;
+            node->previous = node;
+        }
+        ++set->active_count;
+        set->free_head = next_free;
+        set->newest = node;
+        if (set->active_count == set->capacity) {
+            set->free_head = NULL;
+        }
+        return node;
+    }
+    return NULL;
 }
 
 static void RippleFreeNode(RIPPLE_SET *set, RIPPLE_NODE *node) {
@@ -367,6 +315,40 @@ static void RippleFreeNode(RIPPLE_SET *set, RIPPLE_NODE *node) {
         if (set->active_count == 0) {
             set->newest = NULL;
             set->oldest = NULL;
+        }
+    }
+}
+
+void AddRipple(RIPPLE_SET *set, NUMTX *matrix, f32 size, f32 growth, f32 lifetime, f32 delay, RGBA start_color, RGBA end_color, i32 flags,
+               NUMTL *material, NUVEC *velocity) {
+    RIPPLE_NODE *node;
+    if (material == NULL || set == NULL) {
+        return;
+    }
+    node = RippleAlloc(set);
+    if (node == NULL) {
+        node = set->oldest;
+        set->newest = set->oldest;
+        set->oldest = set->oldest->next;
+    } else if (set->oldest == NULL) {
+        set->oldest = node;
+    }
+    if (node != NULL) {
+        node->matrix = *matrix;
+        node->size = size;
+        node->growth = growth;
+        node->initial_size = size;
+        node->age = 0;
+        node->lifetime = lifetime;
+        node->delay = delay;
+        node->flags = (u16)flags;
+        node->start_color = node->color = start_color.value;
+        node->material = material;
+        node->end_color = end_color.value;
+        if (velocity != NULL) {
+            node->velocity = *velocity;
+        } else {
+            node->velocity = v000;
         }
     }
 }
@@ -483,6 +465,27 @@ void DrawRippleSet(RIPPLE_SET *set) {
         if (node != NULL) {
             DrawRipple(node);
             node = node->next;
+        }
+    }
+}
+
+void DestroyRippleMtls(WORLDINFO *world) {
+    // MATCH-EXCEPTION: the cast is repeated at each use; a cast local gives the other SIB order (U1)
+    i32 i;
+    for (i = 0; i < world->ripple_effect_count; ++i) {
+        if (world->ripple_effects[i].material != NULL) {
+            NuTexDestroy(world->ripple_effects[i].material->texture_id);
+            NuMtlDestroy(world->ripple_effects[i].material);
+        }
+    }
+}
+
+static void RippleEffectType(NUFPAR *parser) {
+    if (NuFParGetWord(parser)) {
+        i32 index = LookupRippleEffectIndex(parser->word_buffer_ptr);
+        if (index != -1) {
+            WORLDINFO *world = RippleEffectsWorldInfo;
+            world->ripple_effect_of_type[index] = world->ripple_effect_count;
         }
     }
 }

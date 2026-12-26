@@ -220,27 +220,12 @@ struct NETMESSAGE { // size 0x10
 
     /* Drops this message's reference and shares other's buffer; the swap
      * flag is kept. */
-    NETMESSAGE &operator=(const NETMESSAGE &other) {
-        if (data != NULL) {
-            data->DropReference();
-        }
-        data = other.data;
-        read_offset = other.read_offset;
-        write_offset = other.write_offset;
-        if (data != NULL) {
-            data->AddReference();
-        }
-        return *this;
-    }
+    NETMESSAGE &operator=(const NETMESSAGE &other);
 
     /* Push messages come from theMemoryManager's pools. */
-    static void *operator new(size_t size) {
-        return theMemoryManager.AllocPool(size, 1);
-    }
+    static void *operator new(size_t size);
 
-    static void operator delete(void *memory) {
-        theMemoryManager.FreePool(memory, sizeof(NETMESSAGE));
-    }
+    static void operator delete(void *memory);
 
     ~NETMESSAGE() {
         if (data != NULL) {
@@ -436,9 +421,7 @@ class V2Peer : public CSListLink<V2Peer> { // size 0x2a0
     u8 IsLocalPeer() const;
     i32 ToLocalTime(i32 time) const;
 
-    NetStats *GetStats() {
-        return &stats;
-    }
+    NetStats *GetStats();
 };
 #endif
 
@@ -498,34 +481,32 @@ class NetTransportEntry : public CSListLink<NetTransportEntry> { // size 0x250
     char name[0x21];              // 0x00d
     NetStats stats;               // 0x030
 
-    NetStats *GetStats() {
-        return &stats;
-    }
+    NetStats *GetStats();
 };
 
 class NetTransportList : public CSList<NetTransportEntry> {
   public:
-    NetTransportList() {
-    }
+    NetTransportList();
 
     NetTransportEntry *Find(const NetTransportEntry &key);
 };
 
 class NetTransporterInterface {
   public:
+    NetTransporterInterface();
+
     virtual void Send(NETMESSAGE message, u8 channel, V2Peer *peer) = 0;
     virtual void SendEx(NETMESSAGE message, u8 channel, V2Peer *peer, i32 arg0, i32 arg1) = 0;
     virtual void Broadcast(NETMESSAGE message, u8 channel) = 0;
     virtual void BroadcastEx(NETMESSAGE message, u8 channel) = 0;
     virtual void AddListener(NetListenerInterface *client, u8 channel, const char *name) = 0;
     virtual void RemoveListener(NetListenerInterface *client, u8 channel) = 0;
-
-    virtual ~NetTransporterInterface() {
-    }
+    virtual ~NetTransporterInterface();
 };
 
 class NetTransporter : public NetTransporterInterface { // size 0x10
   public:
+    ~NetTransporter();
     virtual void AddListener(NetListenerInterface *client, u8 channel, const char *name);
     virtual void RemoveListener(NetListenerInterface *client, u8 channel);
 
@@ -534,6 +515,7 @@ class NetTransporter : public NetTransporterInterface { // size 0x10
 
 /* One file transfer of the NetFtpManager. */
 struct FtpFile { // size 0xac
+    ~FtpFile();
     i32 CompareAddress(const NetAddress &other) const;
     i32 MatchesAddress(const NetAddress &other) const;
     const u32 *GetAddress() const;
@@ -568,32 +550,15 @@ union FtpFileAddress { // size 0x4
 /* Storage for one transfer. The transfer is created and destroyed by hand while the slot lives on. */
 struct FtpFileSlot { // size 0xb0
 
-    FtpFileSlot() {
-        used = 0;
-    }
+    FtpFileSlot();
 
-    bool InUse() const {
-        return used > 0;
-    }
+    bool InUse() const;
 
-    FtpFile *GetFile() {
-        FtpFileAddress address;
-        address.storage = storage;
-        return address.file;
-    }
+    FtpFile *GetFile();
 
-    const FtpFile *GetFile() const {
-        FtpFileAddress address;
-        address.storage = storage;
-        return address.file;
-    }
+    const FtpFile *GetFile() const;
 
-    void Close() {
-        if (InUse()) {
-            GetFile()->~FtpFile();
-        }
-        used = 0;
-    }
+    void Close();
 
     u32 storage[sizeof(FtpFile) / sizeof(u32)]; // 0x00
     u32 used;                                   // 0xac
@@ -601,33 +566,18 @@ struct FtpFileSlot { // size 0xb0
 
 /* The manager's 32 transfer slots. */
 struct FtpFileArray {
-    ~FtpFileArray() {
-        Clear();
-    }
+    FtpFileArray();
+    ~FtpFileArray();
 
-    void Clear() {
-        for (FtpFileSlot *slot = items; slot != items + 32; ++slot) {
-            if (slot->InUse()) {
-                slot->Close();
-            }
-        }
-    }
+    void Clear();
 
-    FtpFileSlot *ItemsBegin() {
-        return items;
-    }
+    FtpFileSlot *ItemsBegin();
 
-    const FtpFileSlot *ItemsBeginConst() const {
-        return items;
-    }
+    const FtpFileSlot *ItemsBeginConst() const;
 
-    FtpFileSlot *ItemsEnd() {
-        return items + 32;
-    }
+    FtpFileSlot *ItemsEnd();
 
-    const FtpFileSlot *ItemsEndConst() const {
-        return items + 32;
-    }
+    const FtpFileSlot *ItemsEndConst() const;
 
     FtpFileSlot items[32];
 };
@@ -656,9 +606,7 @@ class NetFtpManager : public NetListenerInterface { // size 0x1608
 };
 
 struct NOSContext {
-    NOSContext() {
-        memset(bytes, 0, sizeof(bytes));
-    }
+    NOSContext();
 
     NOSContext &operator=(const NOSContext &other);
     bool operator==(const NOSContext &other) const;
@@ -746,7 +694,7 @@ class NetworkObjectManager : public NetListenerInterface, public EdObjectNotifie
         i32 GetNextObject() const;
         void SetNextObject(i32 index);
 
-        const V2Peer *peer;                  // 0xd838
+        V2Peer *peer;                        // 0xd838
         struct NETMESSAGE *message;          // 0xd83c
         struct NETMESSAGE *reliable_message; // 0xd840
         i32 stage;                           // 0xd844
@@ -761,8 +709,7 @@ class NetworkObjectManager : public NetListenerInterface, public EdObjectNotifie
 
     struct ReplicatorList : public CSList<NetReplicator> { // size 0xc
 
-        ReplicatorList() {
-        }
+        ReplicatorList();
     };
 
     struct RegisteredCall { // size 0xc
@@ -843,9 +790,7 @@ class NetworkObjectManager : public NetListenerInterface, public EdObjectNotifie
     void UpdateLocalObjectList();
     NetStats *GetClassStats(i32 class_id);
 
-    void SetPushOwner(i32 value) {
-        push_owner = value;
-    }
+    void SetPushOwner(i32 value);
 
     i32 push_owner;                      // 0x0008
     i32 active;                          // 0x000c
@@ -939,72 +884,47 @@ class V2SessionManager { // size 0x2c0
   public:
     V2SessionManager(const char *name);
 
-    virtual void Init(char *address) {
-    }
+    virtual void Init(char *address);
 
-    virtual void Start() {
-    }
+    virtual void Start();
 
     virtual void Update();
 
-    virtual void Leave() {
-    }
+    virtual void Leave();
 
-    virtual void Close() {
-    }
+    virtual void Close();
 
-    virtual i32 SignIn() {
-        return 0;
-    }
+    virtual i32 SignIn();
 
     virtual void RemovePeer(V2Peer *peer, i32 reason);
 
-    virtual void Render() {
-    }
+    virtual void Render();
 
-    virtual bool IsChatRestricted() {
-        return false;
-    }
+    virtual bool IsChatRestricted();
 
-    virtual bool IsAgeRestricted() {
-        return false;
-    }
+    virtual bool IsAgeRestricted();
 
-    virtual void GetLocalAddress(NetAddress *address) {
-    }
+    virtual void GetLocalAddress(NetAddress *address);
 
-    virtual bool IsSearchingForHosts() {
-        return false;
-    }
+    virtual bool IsSearchingForHosts();
 
-    virtual void Join(NetHost *host) {
-    }
+    virtual void Join(NetHost *host);
 
-    virtual void Host(eHostVisibility visibility) {
-    }
+    virtual void Host(eHostVisibility visibility);
 
-    virtual void SearchForHosts(i32 count, i32 *data) {
-    }
+    virtual void SearchForHosts(i32 count, i32 *data);
 
-    virtual void SetHostVisibility(eHostVisibility visibility) {
-        host_visibility = visibility;
-    }
+    virtual void SetHostVisibility(eHostVisibility visibility);
 
-    virtual void SetNumLocalPlayers(i32 count) {
-        num_local_players = count;
-    }
+    virtual void SetNumLocalPlayers(i32 count);
 
-    virtual void RemoveRemotePlayer(V2Peer &peer) {
-    }
+    virtual void RemoveRemotePlayer(V2Peer &peer);
 
-    virtual void AcceptInvitation() {
-    }
+    virtual void AcceptInvitation();
 
-    virtual void SendInvitation(char *name) {
-    }
+    virtual void SendInvitation(char *name);
 
-    virtual void ViewInvitations() {
-    }
+    virtual void ViewInvitations();
 
     virtual i32 VerifyStrings(u8 **source, u8 **destination, i32 count, u8 *replacement);
 
@@ -1039,22 +959,14 @@ class V2SessionManager { // size 0x2c0
     CSList<V2Peer> peer_list;  // 0x094
     NetStats stats;            // 0x0a0
 
-    static V2SessionManager *GetInstance() {
-        return mpSessionManager;
-    }
+    static V2SessionManager *GetInstance();
 
     /* The network message pool ran out of messages. */
-    void SetMessagePoolError() {
-        error = (i32)0xa0001000;
-    }
+    void SetMessagePoolError();
 
-    V2Peer *GetFirstPeer() {
-        return peer_list.First();
-    }
+    V2Peer *GetFirstPeer();
 
-    NetStats *GetStats() {
-        return &stats;
-    }
+    NetStats *GetStats();
 
     static V2SessionManager *mpSessionManager;
 };

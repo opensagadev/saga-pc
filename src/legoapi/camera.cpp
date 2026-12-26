@@ -24,8 +24,6 @@
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 /* The SDK's inline NuFabs (nufloat.h): a masked copy of the float bits. */
 static f32 LegoapiCameraFabs(f32 f) {
     f32 rv;
@@ -34,103 +32,30 @@ static f32 LegoapiCameraFabs(f32 f) {
     return rv;
 }
 
-void GameCam_Judder(GAMECAMERA *camera, f32 amount, i32 axis, NUVEC *source) {
-    union {
-        f32 value;
-        u32 bits;
-    } magnitude;
-
-    f32 distance;
-    f32 maximum_distance;
-    if (camera == NULL) {
-        camera = GameCam;
+/* The specular light both in the PC lighting state and in the pixel shader constants; NULL turns a part off. */
+static void CameraSetSpecularLight(NUVEC *direction, NUVEC4 *intensity) {
+    if (direction != NULL) {
+        PCGlobalLightingState.specular_direction = *direction;
+        PCGlobalLightingState.specular_direction_missing = 0;
+    } else {
+        PCGlobalLightingState.specular_direction_missing = 1;
     }
-    magnitude.value = LegoapiCameraFabs(amount);
-    if (magnitude.value > camera->judder_time) {
-        if (source != NULL) {
-            distance = NuVecDist(&camera->position, source, NULL);
-            maximum_distance = (f32)WORLD->current_level->reflection_range;
-            if (distance < maximum_distance) {
-                magnitude.value *= (maximum_distance - distance) / maximum_distance;
-                if (magnitude.value > camera->judder_time) {
-                    camera->judder_duration = magnitude.value;
-                    camera->judder_time = magnitude.value;
-                    if (amount < 0.0f) {
-                        camera->judder_reverse = 1;
-                    } else {
-                        camera->judder_reverse = 0;
-                    }
-                }
-            }
-        } else {
-            camera->judder_duration = magnitude.value;
-            camera->judder_time = magnitude.value;
-            if (amount < 0.0f) {
-                camera->judder_reverse = 1;
-            } else {
-                camera->judder_reverse = 0;
-            }
-        }
-        camera->judder_axis = (u8)axis;
+    if (intensity != NULL) {
+        PCGlobalLightingState.specular_intensity = *intensity;
+        PCGlobalLightingState.specular_intensity_present = 1;
+    } else {
+        PCGlobalLightingState.specular_intensity_present = 0;
     }
+    NuRndrSetSpecularLightPS(direction, intensity);
 }
 
-void GameCam_Blend(GAMECAMERA *camera, f32 duration, f32 curve, i32 mode) {
-    if (camera == NULL) {
-        camera = GameCam;
-    }
-    if (!(duration > 0.0f) || camera->mode == GAMECAM_MODE_NONE) {
-        return;
-    }
-    camera->blend_start_pitch = camera->desired_pitch;
-    camera->blend_curve = curve;
-    camera->blend_time = 0.0f;
-    camera->blend_duration = duration;
-    camera->blend_start_yaw = camera->desired_yaw;
-    camera->blend_start_roll = camera->desired_roll;
-    camera->blend_mode = mode != 0 ? 2 : 1;
-    camera->previous_camera_mode = camera->previous_mode;
-    camera->blend_start_position = camera->desired_position;
-    camera->blend_start_target = camera->target;
-    camera->blend_end_position = camera->desired_position;
-    camera->reset_blend = 1;
-    camera->blend_end_target = camera->target;
-}
-
-u16 GameCam_GetAdjustedYRot(GAMECAMERA *camera) {
-    if (camera == NULL) {
-        camera = GameCam;
-    }
-    return (u16)(camera->input_yaw + (u16)camera->adjusted_yaw_offset);
-}
-
-void GameCam_HitRoll(void) {
-    f32 amount = qrand() < 0x8000 ? -0.25f : 0.25f;
-    GameCam_Judder(GameCam, amount, 2, NULL);
-}
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static NARROWSOCKEXCEPTION *NarrowSockException = 0;
 
-void NarrowSockExceptions_Init(NARROWSOCKEXCEPTION *exceptions) {
-    i32 level_index;
-    if (exceptions == NULL) {
-        return;
-    }
-    NarrowSockException = exceptions;
-    for (; exceptions->level_name != NULL; ++exceptions) {
-        Level_FindByName(exceptions->level_name, &level_index);
-        exceptions->level_index = level_index;
-    }
-}
-
-void GameCam_HitJudder(void) {
-    f32 amount = VehicleArea != 0 ? -0.3f : -0.2f;
-    if (qrand() < 0x8000) {
-        amount = -amount;
-    }
-    GameCam_Judder(GameCam, amount, qrand() / 0x5556, NULL);
-}
-
+i32 LEGOCAMMODE_DOORCUT = -1;
+i32 LEGOCAMMODE_OBSTACLE = -1;
 static i32 GameCamLookRotX = 10;
 static i32 GameCamLookRotY = 15;
 extern "C" NUVEC PlayPlaneCorners[4] = {{-0.85f, 0.85f, 1.0f}, {0.85f, 0.85f, 1.0f}, {-0.85f, -0.85f, 1.0f}, {0.85f, -0.85f, 1.0f}};
@@ -139,6 +64,13 @@ extern "C" f32 GameCamShakeRadius = 0.1f;
 extern "C" f32 GameCamShakeRetarget = 0.025f;
 extern "C" f32 GameCamShakeDirSeek = 10.0f;
 extern "C" f32 GameCamShakeOffsetSeek = 2.0f;
+u32 GAMEPAD_START = PAD_BUTTON_START;
+u32 GAMEPAD_JUMP = PAD_BUTTON_CROSS;
+u32 GAMEPAD_ACTION = PAD_BUTTON_SQUARE;
+u32 GAMEPAD_SPECIAL = PAD_BUTTON_CIRCLE;
+u32 GAMEPAD_TAG = PAD_BUTTON_TRIANGLE;
+u32 GAMEPAD_TOGGLELEFT = PAD_BUTTON_L2 | PAD_BUTTON_L1;
+u32 GAMEPAD_TOGGLERIGHT = PAD_BUTTON_R2 | PAD_BUTTON_R1;
 u32 GAMEPAD_DUP = PAD_BUTTON_UP;
 u32 GAMEPAD_DDOWN = PAD_BUTTON_DOWN;
 u32 GAMEPAD_DLEFT = PAD_BUTTON_LEFT;
@@ -247,7 +179,10 @@ static void MakePlayPlane(KEEP_SCREEN_PLANE *plane, NUVEC *a, NUVEC *b, NUVEC *c
     NuVecNorm(&plane->normal, &plane->normal);
 }
 
+__declspec(align(16)) KEEP_SCREEN_PLANE PlayPlane[6] = {0};
 i32 (*AlternateGameCallback)(GAMEOBJECT *object) = NULL;
+NUCAMERA *pNuCam = 0;
+i32 LookAtBoth = 0;
 i32 PlayPlanesUseRenderMtx = 0;
 
 void MakePlayPlanes(GAMECAMERA *camera) {
@@ -321,42 +256,58 @@ void GameCam_UpdateShake(GAMECAMERA *camera, f32 ambient_amount) {
     NuMtxPreRotateY(&camera->render_mtx, (i32)(offset.x / GameCamShakeRadius * (camera->shake_amplitude * 910.0f)));
 }
 
-void CentreTwoPlayerCamera(NUVEC *center, NUVEC *player_a, NUVEC *player_b, NUVEC *reference) {
-    f32 distances[2];
-    f32 blend;
-    distances[0] = NuVecDist(reference, player_a, NULL);
-    distances[1] = NuVecDist(reference, player_b, NULL);
-    blend = distances[0] / (distances[1] + distances[0]);
-    center->x = (player_b->x - player_a->x) * blend + player_a->x;
-    center->y = (player_b->y - player_a->y) * blend + player_a->y;
-    center->z = (player_b->z - player_a->z) * blend + player_a->z;
-}
+void GameCam_Judder(GAMECAMERA *camera, f32 amount, i32 axis, NUVEC *source) {
+    union {
+        f32 value;
+        u32 bits;
+    } magnitude;
 
-void GameCam_Reset(GAMECAMERA *camera) {
+    f32 distance;
+    f32 maximum_distance;
     if (camera == NULL) {
         camera = GameCam;
     }
-    camera->previous_mode = GAMECAM_MODE_NONE;
-    camera->mode = GAMECAM_MODE_NONE;
-    camera->sock_position.segment = -1;
-    camera->sock_position.sock_index = -1;
-    camera->judder_time = 0.0f;
-    camera->shake_amplitude = 0.0f;
-    camera->shake_intensity = 0.0f;
-    camera->shake_decay = 0.0f;
-    camera->shake_freq = 1.0f;
-    camera->blend_time = camera->blend_duration = 0.0f;
-    ObstacleCamSpl = NULL;
-    MiniCutCam = 0;
-    camera->position_seek = (f32)WORLD->current_level->cam_pos_seek;
-    camera->angle_seek = (f32)WORLD->current_level->cam_angle_seek;
-    camera->seek_override = 0;
-    camera->pullback_target = camera->pullback = 0.0f;
-    camera->lateral_target = camera->lateral = 0.0f;
-    camera->adjusted_yaw_offset = camera->adjusted_pitch_offset = 0.0f;
-    camera->look_yaw = camera->look_pitch = 0.0f;
-    camera->look_yaw_target = camera->look_pitch_target = 0.0f;
-    Minicam_InitSystem();
+    magnitude.value = LegoapiCameraFabs(amount);
+    if (magnitude.value > camera->judder_time) {
+        if (source != NULL) {
+            distance = NuVecDist(&camera->position, source, NULL);
+            maximum_distance = (f32)WORLD->current_level->reflection_range;
+            if (distance < maximum_distance) {
+                magnitude.value *= (maximum_distance - distance) / maximum_distance;
+                if (magnitude.value > camera->judder_time) {
+                    camera->judder_duration = magnitude.value;
+                    camera->judder_time = magnitude.value;
+                    if (amount < 0.0f) {
+                        camera->judder_reverse = 1;
+                    } else {
+                        camera->judder_reverse = 0;
+                    }
+                }
+            }
+        } else {
+            camera->judder_duration = magnitude.value;
+            camera->judder_time = magnitude.value;
+            if (amount < 0.0f) {
+                camera->judder_reverse = 1;
+            } else {
+                camera->judder_reverse = 0;
+            }
+        }
+        camera->judder_axis = (u8)axis;
+    }
+}
+
+void GameCam_HitJudder(void) {
+    f32 amount = VehicleArea != 0 ? -0.3f : -0.2f;
+    if (qrand() < 0x8000) {
+        amount = -amount;
+    }
+    GameCam_Judder(GameCam, amount, qrand() / 0x5556, NULL);
+}
+
+void GameCam_HitRoll(void) {
+    f32 amount = qrand() < 0x8000 ? -0.25f : 0.25f;
+    GameCam_Judder(GameCam, amount, 2, NULL);
 }
 
 static void SetCameraEffectMatrix(void) {
@@ -377,26 +328,32 @@ static void SetCameraEffectMatrix(void) {
     NuRndrSetFxMtx(&effect_matrix);
 }
 
-/* The specular light both in the PC lighting state and in the pixel shader constants; NULL turns a part off. */
-static void CameraSetSpecularLight(NUVEC *direction, NUVEC4 *intensity) {
-    if (direction != NULL) {
-        PCGlobalLightingState.specular_direction = *direction;
-        PCGlobalLightingState.specular_direction_missing = 0;
-    } else {
-        PCGlobalLightingState.specular_direction_missing = 1;
-    }
-    if (intensity != NULL) {
-        PCGlobalLightingState.specular_intensity = *intensity;
-        PCGlobalLightingState.specular_intensity_present = 1;
-    } else {
-        PCGlobalLightingState.specular_intensity_present = 0;
-    }
-    NuRndrSetSpecularLightPS(direction, intensity);
-}
-
 void SetCameraMatrices(void) {
     CameraSetSpecularLight(NULL, NULL);
     SetCameraEffectMatrix();
+}
+
+void CentreTwoPlayerCamera(NUVEC *center, NUVEC *player_a, NUVEC *player_b, NUVEC *reference) {
+    f32 distances[2];
+    f32 blend;
+    distances[0] = NuVecDist(reference, player_a, NULL);
+    distances[1] = NuVecDist(reference, player_b, NULL);
+    blend = distances[0] / (distances[1] + distances[0]);
+    center->x = (player_b->x - player_a->x) * blend + player_a->x;
+    center->y = (player_b->y - player_a->y) * blend + player_a->y;
+    center->z = (player_b->z - player_a->z) * blend + player_a->z;
+}
+
+void NarrowSockExceptions_Init(NARROWSOCKEXCEPTION *exceptions) {
+    i32 level_index;
+    if (exceptions == NULL) {
+        return;
+    }
+    NarrowSockException = exceptions;
+    for (; exceptions->level_name != NULL; ++exceptions) {
+        Level_FindByName(exceptions->level_name, &level_index);
+        exceptions->level_index = level_index;
+    }
 }
 
 static i32 NarrowSockPositionAllowed(SOCKSYS *system, SOCKPOSITION *position, i32 level_index) {
@@ -449,4 +406,60 @@ i32 ObjInNarrowSock(GAMEOBJECT *object, SOCKSYS *system, i32 level_index) {
         }
     }
     return 0;
+}
+
+void GameCam_Reset(GAMECAMERA *camera) {
+    if (camera == NULL) {
+        camera = GameCam;
+    }
+    camera->previous_mode = GAMECAM_MODE_NONE;
+    camera->mode = GAMECAM_MODE_NONE;
+    camera->sock_position.segment = -1;
+    camera->sock_position.sock_index = -1;
+    camera->judder_time = 0.0f;
+    camera->shake_amplitude = 0.0f;
+    camera->shake_intensity = 0.0f;
+    camera->shake_decay = 0.0f;
+    camera->shake_freq = 1.0f;
+    camera->blend_time = camera->blend_duration = 0.0f;
+    ObstacleCamSpl = NULL;
+    MiniCutCam = 0;
+    camera->position_seek = (f32)WORLD->current_level->cam_pos_seek;
+    camera->angle_seek = (f32)WORLD->current_level->cam_angle_seek;
+    camera->seek_override = 0;
+    camera->pullback_target = camera->pullback = 0.0f;
+    camera->lateral_target = camera->lateral = 0.0f;
+    camera->adjusted_yaw_offset = camera->adjusted_pitch_offset = 0.0f;
+    camera->look_yaw = camera->look_pitch = 0.0f;
+    camera->look_yaw_target = camera->look_pitch_target = 0.0f;
+    Minicam_InitSystem();
+}
+
+void GameCam_Blend(GAMECAMERA *camera, f32 duration, f32 curve, i32 mode) {
+    if (camera == NULL) {
+        camera = GameCam;
+    }
+    if (!(duration > 0.0f) || camera->mode == GAMECAM_MODE_NONE) {
+        return;
+    }
+    camera->blend_start_pitch = camera->desired_pitch;
+    camera->blend_curve = curve;
+    camera->blend_time = 0.0f;
+    camera->blend_duration = duration;
+    camera->blend_start_yaw = camera->desired_yaw;
+    camera->blend_start_roll = camera->desired_roll;
+    camera->blend_mode = mode != 0 ? 2 : 1;
+    camera->previous_camera_mode = camera->previous_mode;
+    camera->blend_start_position = camera->desired_position;
+    camera->blend_start_target = camera->target;
+    camera->blend_end_position = camera->desired_position;
+    camera->reset_blend = 1;
+    camera->blend_end_target = camera->target;
+}
+
+u16 GameCam_GetAdjustedYRot(GAMECAMERA *camera) {
+    if (camera == NULL) {
+        camera = GameCam;
+    }
+    return (u16)(camera->input_yaw + (u16)camera->adjusted_yaw_offset);
 }

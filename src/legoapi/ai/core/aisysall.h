@@ -142,7 +142,7 @@ void AIScriptMissingConditionDiagnostic();
             (packet)->owner->field &= ~(mask);                                                                                             \
         }                                                                                                                                  \
         for (i = 0; i < (count); i++) {                                                                                                    \
-            if (NuStrICmp((params)[i], AIScriptFalse) == 0) {                                                                              \
+            if (NuStrICmp((params)[i], "false") == 0) {                                                                                    \
                 if (set_on_false) {                                                                                                        \
                     (packet)->owner->field |= (mask);                                                                                      \
                 } else {                                                                                                                   \
@@ -151,3 +151,9 @@ void AIScriptMissingConditionDiagnostic();
             }                                                                                                                              \
         }                                                                                                                                  \
     } while (0)
+
+#ifdef __cplusplus
+typedef i32 (*AINETFILTERFN)(void);
+extern AINETFILTERFN AINetSendFilter;
+extern AINETFILTERFN AINetReceiveFilter;
+#endif

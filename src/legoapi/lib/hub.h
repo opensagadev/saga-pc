@@ -59,8 +59,6 @@ extern "C" {
 #define PCArcadeMessageTemplate AddGameMsg_Default // NOLINT(readability-identifier-naming)
 #define ScoreBuildUpDone BuildUpTotal              // NOLINT(readability-identifier-naming)
     extern i16 tBACK;
-    extern const char Text_TimeMS[8];
-    extern const char Text_TimeSC[8];
     void Hub_MakeModelList(void);
     extern f32 newgamecamtime;
     extern f32 Hub_PadSpeed[2];

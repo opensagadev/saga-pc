@@ -51,6 +51,8 @@ columns (`functions`, `bytes`, `implemented`, `exact_bytes`, ...) change with ev
 3. **Link order**: one compiland is one contiguous range. Exceptions are the EH handlers and dynamic
    initializers at the end of `.text` and COMDAT inline members, which land with the first object that emits
    them.
+   A call to a header static also joins a block to its unit: `PcDrawMouseCursor` calls the copy of the coordinate-system
+   helper at 0x6dc6e0, so the marker at 0x6dc6c0 opens `windows.cpp` and not a unit of its own.
 4. **The LEGO Batman Mac debug map** (`batman`, `batman-sol`): every function has its source file, and STABS
    `SOL` entries name the files `#include`d into a unity. Batman renamed some files (`techno` to `technos`,
    `ledge` to `ledges`, `hub` to `hub_batman`); The Complete Saga keeps the older name.
@@ -96,8 +98,52 @@ score changed):
   internal linkage; write it `extern const`. A `?:` between two `short` lvalues is a `short` lvalue in C++,
   so retail code that widens in each branch was an `if`/`else`.
 
-**Link order.** The Makefile links in `config/units.csv` order (`tools/linkorder.py`), so inline class
-members land in the same object as in retail. `match.py` scores the least similar copy of a COMDAT that
+**Function order in a unit.** VC8 does not write functions in plain source order. It walks the source several
+times: a function that refers to a function of the same unit (a call, also one that is inlined, or its address)
+which is not written yet waits for the next walk, and within one walk the source order holds. Virtual calls
+do not count. So a unit reproduces the original's order when its functions stand in retail address order within
+each walk (`gizflow.cpp` came out completely in order this way). A reference that closes a circle of functions does not
+make anything wait. Class members follow the same rule from another place:
+
+- A member defined in its class stands where the class stands, and is written only when something refers to it.
+  An original function among the class members that nobody calls was therefore defined outside.
+- A virtual member defined in its class, and the deleting destructor, follow the function that first refers to
+  the vtable, usually the constructor. When the class has no written destructor, the deleting one waits for the
+  next walk; `NetInputStream`'s and `NetOutputStream`'s do.
+- A constructor or destructor the compiler makes itself, and its helpers for arrays of objects, follow the first
+  function that needs them. When the original has a trivial constructor, the destructor, a virtual member and the
+  deleting destructor one after the other, the class had both written out in its body, even if empty: `FadeWipe`
+  and its siblings in `screen.cpp`.
+- Members of class templates stand behind the first walk, in the order the templates are first instantiated;
+  function templates follow them. So an ordinary function that stands among them in the original was a template
+  too (`NuObjectPool`, whose `new` and `Free` replace five hand-written pools).
+
+A function whose place contradicts its calls was written differently. When it stands in an earlier walk than a
+function it calls, it has the code of that function written out (`NuTimeBarSlotLastValue`). When it stands in a
+later walk although it calls nothing, it calls a helper that VC8 inlined (`NuStrIStr`).
+
+So a block of small members at the front of a unit gives the order of its class definitions: `edlevelall.cpp`
+includes one header per group of classes for that reason. The copies of the
+header helpers open a unit in the order of their headers: the small float and angle helpers, `NuFdiv`, then the
+matrix helpers, then `VuVecSet`, which is why units write `SAGA_DEFINE_VUVEC_SET()` after their own copies of the others.
+
+**A helper the original does not have.** A small function that our object emits and the original's code does not
+contain was a macro or was written out there, since `/Gy /OPT:NOREF` keeps every compiled function (`StatusLerp`
+in `gamestatus.cpp` was one). Such a function also moves all code after it. `config/candidate-only.json` lists the ones
+that are left, next to the definitions the compiler makes itself.
+
+**Link order.** The original was linked from the game's own objects, then a static library per engine module
+(`nucore`, `gameapi`, `legoapi`, `numath`, `nu3d`, network, `edtools`, `gamelib`, `nusound`, editor, `nuwin`),
+the runtime, and the shader library. Our build does the same: `tools/linkorder.py`
+prints the objects for the program and the members of each library (`LIBRARIES`), and the Makefile searches the
+libraries behind the system libraries, in Visual Studio's order. The linker takes a member when something first
+needs it, so inside a library the order follows from which unit mentions a symbol first. A unit that is out of
+order there usually has a function, a global or a reference that belongs to another unit: `glutils` moved
+when a global was defined in the wrong file, and `BinkGetRealtime` stood last in its import table until the file
+around it was split at its second `VuVecSet` copy. The import tables follow the same rule and are equal to the original's.
+The shader compiler's library is searched last, so its code stands behind the runtime library's. Objects without
+code of their own in the original are linked with the program. `linkorder.py` also measures the result, the layout match
+([status.md](../mapping/status.md#what-the-readme-numbers-measure)). `match.py` scores the least similar copy of a COMDAT that
 several objects emit, so a unit whose discarded copy differs can read as a loss although the linked code is
 unchanged.
 
@@ -116,9 +162,8 @@ Open:
 
 - The split compilands (`--progress --verbose` lists them). Moves that lost an exact function and wait: `ResetPlayer` (needs
   `Player_StartPos` in view), `LoadPartFile` (after the `parts` split), `StreakBezierPointPrivate` (the
-  pulses/streaks boundary), the FMV player and control files into `dsplay_bink`, `memorymanager.cpp` into
-  `supportall`, the register-ABI statics of `VertexDeclarations`, `WinMain` and `PcArgc` in
-  `nuwin32/windows.cpp`, and C++ pieces of C compilands (the FMV texture functions into `nurain.c`).
+  pulses/streaks boundary), `memorymanager.cpp` into
+  `supportall`, the register-ABI statics of `VertexDeclarations`, and C++ pieces of C compilands (the FMV texture functions into `nurain.c`).
 - Undetermined compilands: the network library (0x60dee0-0x617c10), the shader compiler and parser
   (0x7493e0, 0x74bae0), nusound3 PC (0x698fe0-0x69a180), input and options (0x6d3070, 0x6dafa0-0x6dbab0),
   0x401810, 0x458470, 0x4200c0 and 0x491b90.

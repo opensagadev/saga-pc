@@ -47,14 +47,15 @@
 #include "gameapi/ai/aisys/gameaiscript.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 static void GizturretMtxSetRotationXY(NUMTX *matrix, NUANG x, NUANG y) {
     NUANGVEC angles;
     angles.x = x;
     angles.y = y;
     NuMtxSetRotationXYVU0(matrix, &angles);
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 typedef struct TURRET_ANIM_DATA { // size 0x4
     u8 flags;                     // 0x0
@@ -73,12 +74,14 @@ typedef struct {      // size 0x70
 } TURRET_PROGRESS;
 
 extern "C" {
-    i32 LEGOHINT_SHOOTCAMERAS = -1;
+    i32 turret_gizmotype_id = -1;
     i32 GizTurretAnimDataVersion = 7;
     i32 gizturret_test_ang = 3640;
     f32 gizturret_rapid_fire_rate = 0.2f;
     /* How far off target (pitch or yaw) a nearby turret may still be before it stops to aim. */
     u16 gizturret_aim_tolerance = 0x400;
+    char *GizmoRegistryGizTurretsNamePtr = "GizTurret";
+    char TurretOutputBuffer[32] = {0};
     ADDGIZMOTYPE GizmoRegistryGizTurretsAddType = {0};
 
     static void GizTurretClear(GIZTURRET_s *turret) {

@@ -11,15 +11,19 @@
 #include <string.h>
 #include "nu2api/nucore/nuvuvec.h"
 
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
+
+/* ThingManager's unit. */
+
+extern "C" void fun_00633390(void) {
+}
 
 extern "C" void SupportallNuError(void) {
 }
 
 memorymanager_s::memorymanager_s() : start_anchor(NULL), end_anchor(NULL), allocated_bytes(0), size(0) {
 }
-
-/* ThingManager's unit. */
 
 /* A set flag bit switches the action off. */
 i32 BaseThing::IsActionEnabled(i32 action) {
@@ -61,6 +65,7 @@ extern "C" {
 
 /* Editor "Timings" menu: per-pass time bars, globally or per thing. */
 static eduimenu_s *edTimingMenu = NULL;
+extern "C" u8 dat_0291325c[0x14] = {0};
 extern "C" {
     MEMORYMANAGER theMemoryManager;
 }
@@ -299,7 +304,7 @@ void ThingManager::edTimingInit() {
 void ThingManager::edTimingEnter() {
     edTimingMenu = eduiMenuCreate(30, 30, 250, 320, NULL, (void *)cbEdTrackCancel, "Timings");
     if (edTimingMenu != NULL) {
-        eduiMenuAddItem(edTimingMenu, eduiItemSelCreate(0, EdAttr, 0, 1, (void *)cbEdTimingSelect, (char *)edpartSoundModeOffText));
+        eduiMenuAddItem(edTimingMenu, eduiItemSelCreate(0, EdAttr, 0, 1, (void *)cbEdTimingSelect, "Off"));
         eduiMenuAddItem(edTimingMenu, eduiItemSelCreate(1, EdAttr, 0, 2, (void *)cbEdTimingSelect, "System"));
         eduiMenuAddItem(edTimingMenu, eduiItemSelCreate(2, EdAttr, 0, 3, (void *)cbEdTimingSelect, "No Things"));
         eduiMenuAddItem(edTimingMenu, eduiItemSelCreate(3, EdAttr, 0, 4, (void *)cbEdTimingSelect, "All Things"));

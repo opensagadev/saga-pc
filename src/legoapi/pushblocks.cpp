@@ -41,14 +41,9 @@
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" void PushblocksNuError(void) {
 }
 
-extern "C" {
-    i32 PushBlockHintId = -1;
-}
 static f32 PushBlockGapEpsilon = 0.00999999978f;
 const char *dat_00805a78[2] = {"Snap Radius", "Radius = "};
 
@@ -71,6 +66,9 @@ extern "C" {
     }
 }
 
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
+
 extern "C" void KnockPushBlock(PUSH_BLOCK *opaque_block, NUVEC *direction) {
     PUSH_BLOCK *block = opaque_block;
     if (block != NULL) {
@@ -83,6 +81,7 @@ extern "C" void KnockPushBlock(PUSH_BLOCK *opaque_block, NUVEC *direction) {
 }
 
 extern "C" {
+    u8 dat_0095de90[0x18] = {0};
     NUVEC p000 = {0.0f, 0.0f, 0.0f};
     i32 RunOutOfPosTabSpace = 0;
 }
@@ -1121,6 +1120,13 @@ static void Push_AddGizmos(void *system, i32 type_id, void *world_ptr, void *) {
     }
 }
 
+static char *GizPush_GetGizmoName(GIZMO *gizmo) {
+    if (gizmo != NULL) {
+        return gizmo->push_block->name;
+    }
+    return NULL;
+}
+
 /* Whether the block completed the snap position of an output (0: any), -1 without a block. */
 i32 PushBlock_GetOutput(PUSH_BLOCK *block, i32 output_index) {
     if (block != NULL) {
@@ -1135,13 +1141,6 @@ i32 PushBlock_GetOutput(PUSH_BLOCK *block, i32 output_index) {
     return -1;
 }
 
-static char *GizPush_GetGizmoName(GIZMO *gizmo) {
-    if (gizmo != NULL) {
-        return gizmo->push_block->name;
-    }
-    return NULL;
-}
-
 static i32 GizPush_GetOutput(GIZMO *gizmo, i32 output_index, i32) {
     PUSH_BLOCK *block = gizmo->push_block;
     if (block != NULL) {
@@ -1151,6 +1150,7 @@ static i32 GizPush_GetOutput(GIZMO *gizmo, i32 output_index, i32) {
     return 0;
 }
 
+extern "C" i32 dat_00805a80[2] = {-1, -1};
 static char outputName[13] = "Any Complete";
 extern "C" {
     u16 PushBlockFacingTolerance = 910;
@@ -1422,6 +1422,7 @@ extern "C" void ResetSinglePushBlockHeight(WORLDINFO *world, struct pushblock_s 
 
 extern "C" {
     i32 pushposincrease = 0;
+    i32 dat_0095debc = 0;
 }
 
 extern "C" void GizmoPushBlockInitAndReset(WORLDINFO *opaque, void *progress) {

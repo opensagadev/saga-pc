@@ -1,4 +1,3 @@
-#include <new>
 #include <stdio.h>
 #include <string.h>
 #include "gameapi/ai/aisys/aiscript_types.h"
@@ -35,6 +34,7 @@
 #include "legoapi/render/fx.h"
 #include "legoapi/render/fx/parts.h"
 #include "legoapi/render/light/surfaces.h"
+#include "nu2api/nucore/vuvecset.h"
 #include "legoapi/world/areas.h"
 #include "legoapi/world/level.h"
 #include "legoapi/world/levels.h"
@@ -51,7 +51,7 @@
 #include "nu2api/numath/numath_includes.h"
 #include "nu2api/numath/numtx.h"
 #include "nu2api/numath/nuvec.h"
-#include "nu2api/nucore/nuvuvec.h"
+#include <new>
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
@@ -184,8 +184,6 @@ void CruiserDInit(WORLDINFO *world) {
     cruiserd_netpacket = (CRUISERD_NETPACKET *)SetLevelHack(12);
 }
 
-i16 id_DOOKU = -1;
-i16 id_PALPATINE = -1;
 static f32 CruiserD_LiftSpeed = 0.1f;
 static f32 CruiserD_frame = 1.0f;
 static i32 CruiserD_direction = 1;

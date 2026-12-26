@@ -41,7 +41,6 @@ extern "C" {
     extern STREAK_NODE *StreakNodesUsed;
     extern NUMTL *streakmtl;
     extern NUMTL *streakmtl_ref;
-    extern const char StreakTextureName[17];
     void InitStreaks(VARIPTR *, VARIPTR, char *);
     void AddStreakPoints(NUVEC *, f32, u32, void **, i32, GAMEOBJECT *);
     void UpdateStreaks(f32);

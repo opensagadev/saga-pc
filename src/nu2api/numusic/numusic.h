@@ -11,6 +11,7 @@ extern "C" {
 #endif
     f32 numusicGetDuckVolume(void);
     extern i32 NOMUSIC;
+    extern i32 AreaMusic;
 #ifdef __cplusplus
 }
 #endif

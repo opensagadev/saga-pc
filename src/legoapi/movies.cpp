@@ -14,8 +14,6 @@
 #include "nu2api/pc_fmv_native.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 /* The movie list report. Its print is compiled out of the shipped build; what is left stores through a pointer to its own local,
  * which emits nothing but keeps every call. */
 extern "C" void MoviesListNoOp(char *path, ...) {
@@ -23,6 +21,9 @@ extern "C" void MoviesListNoOp(char *path, ...) {
     i32 *out = &length;
     *out = 0;
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" {
     extern i32 movie_skipped;

@@ -56,6 +56,7 @@ extern "C" {
     void PcQuitToWindows(void);
     void PcCreateCursorMaterial(void);
     const char *GetPCStartupMessage(void);
+    extern i32 dat_00924878;
 #ifdef __cplusplus
 }
 #endif

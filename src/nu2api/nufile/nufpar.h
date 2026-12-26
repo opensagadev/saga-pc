@@ -19,7 +19,6 @@ typedef struct nufparpos_s { // size 0x14
 extern "C" {
 #endif
     void NuFParInit(i32 max_count, i32 buffer_size);
-    extern const char LevelBeforeLoadName[16];
 #ifdef __cplusplus
 }
 #endif

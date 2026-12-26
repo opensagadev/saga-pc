@@ -248,8 +248,6 @@ extern "C" {
         u32 unknown_10;                // 0x10
     } FONT_LEGACY_GLYPH;
 
-    extern const char RenderSplineShopStart[11];
-
     void NuBackbufferCopy(i32);
     extern i32 PCPortalsEnabled;
 
@@ -266,26 +264,13 @@ extern "C" {
         i32 visible;             // 0x28
     } TimeBarSet;
 
-    extern const f64 NuTimeBarScanlineMicroseconds;
-    extern const f64 NuTimeBarScanlinesPerFrame;
     extern u32 NuTimeBar_EngineColours[7];
-    extern const f32 NuTimeBarQFontSize;
-    extern const f32 NuTimeBarQFontScale;
-    extern const f64 NuTimeBarSlotWidth;
-    extern const f64 NuTimeBarHorizontalTop;
-    extern const f64 NuTimeBarVerticalScale;
-    extern const f64 NuTimeBarNegativeSlotWidth;
-    extern const f64 NuTimeBarRight;
-    extern const f64 NuTimeBarNameMargin;
-    extern const f32 NuTimeBarHalfFontScale;
     extern i32 NuTimeBarPeakResetInterval;
     extern i32 NuTimeBarRenderPeakReset;
     extern i32 NuTimeBarHorizontalPeakReset;
-    extern const f64 NuTime_RefreshRate;
     extern f32 qfnt_justify_squash;
     extern f32 qfnt_justify_stretch;
     extern i32 nuqfnt_cs_mode;
-    extern const f32 NuPrimMinusTwo;
     void NuDisplayListBeginFrame(void);
     extern i32 nudlist_frame_active;
     extern u32 nudlist_field_9d0;
@@ -295,8 +280,6 @@ extern "C" {
     extern void *PCDisplayClipSet;
     extern i32 PCDisplayClipGroupIndex;
     extern NUPLANE NuPortalCameraPlane;
-    extern const char GHGJointFormatWarningPC[95];
-    extern const char GHGSceneFormatWarningPC[87];
     extern NUVEC debris_box_corners[8];
     void NuFree(void *user_data, const char *file, i32 line);
     extern u8 NuAnimDataBitCount[256];
@@ -495,9 +478,7 @@ extern "C" {
 typedef struct NUTEXCHECKSUM { // size 0x10
     u8 bytes[0x10];            // 0x0
 #ifdef __cplusplus
-    void Clear() {
-        memset(bytes, 0, sizeof(bytes));
-    }
+    void Clear();
 #endif
 } NUTEXCHECKSUM;
 
@@ -759,6 +740,7 @@ extern "C" {
     extern NUMTX NuVpIdentityMatrix;
     extern NUMTX NuCameraScissorProjectionScratch;
     i32 NuSpecialDrawAt(nuhspecial_s *, NUMTX *);
+    i32 NuSpecialDrawAtAlpha(nuhspecial_s *, NUMTX *, f32);
     void NuSpecialBurstDrawAt(nuhspecial_s *special, u32 count, NUMTX *matrices, i32 clip);
     void NuSpecialSetDrawMtx(nuhspecial_s *special, NUMTX *matrix);
     extern NUMTX VisibilityPrimaryPlaneMatrix;
@@ -1245,12 +1227,7 @@ typedef struct PC_POST_BUFFER_PROXY { // size 0xc
     u8 resolved;                      // 0x9
     u8 unknown_0a[2];                 // 0xa
 #ifdef __cplusplus
-    PC_POST_BUFFER_PROXY() {
-        texture = NULL;
-        kind = 0;
-        enabled = true;
-        resolved = true;
-    }
+    PC_POST_BUFFER_PROXY();
 
     void SetProxy(GRAPHICS_RENDER_TEXTURE *texture, i32 kind, u8 enabled, u8 resolved);
     u8 IsResolved();
@@ -1308,8 +1285,7 @@ struct PC_SPECIAL_SHADOW_LIGHT {      // size 0x830
 #ifdef __cplusplus
     PC_SPECIAL_SHADOW_LIGHT();
 
-    ~PC_SPECIAL_SHADOW_LIGHT() {
-    }
+    ~PC_SPECIAL_SHADOW_LIGHT();
 
     void LookAt(NUVEC *, NUVEC *, NUVEC *);
     void SetupCustomCameraFrustum(NUCAMERA *, const f32 *, i32);
@@ -1384,8 +1360,6 @@ extern "C" {
 #ifdef __cplusplus
 extern "C" {
 #endif
-    extern struct numtl_s *pAlphaMask;
-    extern struct numtl_s *pZClearMaterial;
 #ifdef __cplusplus
 }
 #endif
@@ -1413,9 +1387,6 @@ extern "C" {
     extern PC_FRAMEBUFFER *PostBlurFramebuffer;
     extern PC_FRAMEBUFFER *PostCopyFramebuffer;
     extern PC_TEXTURE_RESOURCE *RendererVertexDeclaration;
-    extern const WCHAR PostDeferredLabel[17];
-    extern const WCHAR PostEffectRenderLabel[];
-    extern const WCHAR PostShadowRenderLabel[14];
     extern i32 NuCameraScissorHeight;
     extern i32 NuCameraScissorWidth;
     extern i32 RendererArenaVertexCount;

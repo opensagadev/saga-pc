@@ -24,10 +24,6 @@ extern "C" {
     void buildBitCountTable(void);
     void *NuAnimCurveSetCreate(i32);
     void *NuAnimDataRead(NUFILE);
-    extern const char AIScriptKeywordInclude[8];
-    extern const char AIScriptKeywordDeriveFromScript[17];
-    extern const char AIScriptKeywordActionMacro[12];
-    extern const char AIScriptKeywordConditionMacro[15];
     extern ANI3_EVAL_CALLBACK AnimBuffEvalCB;
     extern void **AnimBuffEvalData;
     extern i32 *AnimBuffEvalJoint;

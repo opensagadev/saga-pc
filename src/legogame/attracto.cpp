@@ -25,8 +25,8 @@
 #include "legoapi/world/world.h"
 #include "legoapi/world/world_shared.h"
 #include "nu2api/nu3d/nu3d_includes.h"
+#include "nu2api/nu3d/nuhspecial.h"
 #include "nu2api/nuanimation_gen.h"
-#include "nu2api/nucore/NuMotionAccumFilter.h"
 #include "nu2api/nucore/nustring.h"
 #include "nu2api/numath/nufloat.h"
 #include "nu2api/numath/numtx.h"
@@ -35,8 +35,6 @@
 #include <stdio.h>
 #include "legoapi/items/collect/batarang.h"
 #include "nu2api/nucore/nuvuvec.h"
-
-SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" void AttractoNuError(void) {
 }
@@ -55,6 +53,9 @@ static f32 AttractoFabs(f32 f) {
     *(i32 *)&rv = *(i32 *)&f & 0x7fffffff;
     return rv;
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" i32 Attractos_Load(WORLDINFO *world, void *unused) {
     ATTRACTO *attracto;

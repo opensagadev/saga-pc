@@ -25,7 +25,6 @@ extern "C" {
     extern RTL_DATA LevelLightingData;
     extern NUVEC PanelLightingColours[3];
     extern NUVEC PanelLightingAmbient;
-    extern const f64 LightingSurfaceFadeSlope;
     extern f32 Lighting_RedFlashRed;
     extern f32 Lighting_BlueFlickerGreen;
     extern f32 Lighting_BlueFlickerBlue;

@@ -8,6 +8,8 @@
 #include "nu2api/nucore/nuvuvec.h"
 #include "nu2api/nustencilshadows_PC.h"
 
+SAGA_DEFINE_VUVEC_SET()
+
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* Network statistics overlays: NetSmallStats::Draw and NetStats::Draw. */

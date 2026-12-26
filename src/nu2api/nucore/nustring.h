@@ -66,6 +66,7 @@ extern "C" {
     i32 NuStrNCmp(const char *a, const char *b, i32 n);
 
     u8 NuToUpper(u8);
+    u8 NuToLower(u8 c);
     char *NuIToA(i32, char *, i32);
     u16 NuToUpperW(u16 c);
     i32 NuStrICmpWC(char *pattern, char *name, char *wildcards);

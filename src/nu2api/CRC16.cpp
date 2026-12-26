@@ -1,8 +1,6 @@
-#include "nu2api/nucore/nuvuvec.h"
 #include "gamelib/util/CRC16.h"
 #include "nu2api/ShaderManagerHLSL.h"
-
-SAGA_DEFINE_VUVEC_CONSTANTS()
+#include "nu2api/nucore/nuvuvec.h"
 
 extern "C" {
     u32 CRC16TablePC[256] = {0};
@@ -26,6 +24,9 @@ u32 CRC16::hashInverse(const unsigned char *data, i32 length) {
     }
     return crc;
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" i32 ShaderBufferReserve(i32 count, ShaderCompilerBufferAllocator *buffer) {
     i32 offset = buffer->length;

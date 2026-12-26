@@ -18,8 +18,6 @@ extern "C" {
     extern i16 id_BOMARRMONK;
     extern i16 id_GYROCOPTER;
     extern i32 players_cannot_exit_speeder;
-    extern const char TakeOverState_JustBeenTakenOver[18];
-    extern const char TakeOverState_MapRunAway[11];
     i32 TagCharacter(GAMEOBJECT *, GAMEOBJECT *, i32);
     void ReleaseTakeOver(GAMEOBJECT *, i32);
     void TakeOverGameObject(struct gameobject_s *rider, struct gameobject_s *vehicle, i32 blend_camera, i32 immediate);

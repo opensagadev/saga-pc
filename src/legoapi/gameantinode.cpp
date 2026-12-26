@@ -18,8 +18,6 @@
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 typedef struct antinode_s {  // size 0x40
     NUVEC position;          // 0x00
     f32 radius;              // 0x0c
@@ -76,6 +74,9 @@ static f32 GameantinodeFdiv(f32 a, f32 b) {
     }
     return a / b;
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 void *GameAntnode_CreateSys(WORLDINFO *world, VARIPTR *buffer, VARIPTR *end, i32 count) {
     u32 node_bytes = (u32)count * sizeof(ANTINODE);

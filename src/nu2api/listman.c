@@ -3,6 +3,116 @@
 #include "nu2api/nucore/nulst.h"
 #include "nu2api/nucore/nuthread.h"
 
+NULSTHDR *NuLstCreate(i32 element_count, i32 element_size) {
+    NULSTHDR *list;
+    i32 element_size_total;
+    i32 index;
+    NULNKHDR *current;
+    NULNKHDR *next;
+
+    element_size_total = element_size + sizeof(NULNKHDR);
+    list = NuAlloc(element_count * element_size_total + sizeof(NULSTHDR), "d:\\projects\\game_saga\\nu2api.saga\\gamelib\\listman.c", 0x67);
+    if (list != NULL) {
+        list->free = (NULNKHDR *)(list + 1);
+        list->head = NULL;
+        list->tail = NULL;
+        list->element_count = (u16)element_count;
+        list->element_size = (u16)element_size;
+        list->element_size_total = (u16)element_size_total;
+        list->used_count = 0;
+        current = list->free;
+        next = (NULNKHDR *)((u8 *)current + element_size_total);
+        for (index = 1; index < element_count; index++) {
+            current->next = next;
+            current->id = (u16)(index - 1);
+            current->owner = list;
+            current = next;
+            next = (NULNKHDR *)((u8 *)next + element_size_total);
+        }
+        current->next = NULL;
+        list->free_tail = current;
+        current->id = (u16)(index - 1);
+        current->owner = list;
+        list->safe_thread = nu_current_thread_id;
+    }
+    return list;
+}
+
+NULSTHDR *NuLstCreateBuff(i32 count, i32 size, VARIPTR *buffer, VARIPTR end, i32 alignment) {
+    NULSTHDR *list = NULL;
+    u32 stride;
+    u32 bytes;
+    NULNKHDR *node;
+    NULNKHDR *next;
+    i32 i;
+    buffer->addr = (buffer->addr + alignment - 1) & ~(alignment - 1);
+    stride = (alignment + size + sizeof(NULNKHDR) - 1) & -(u32)alignment;
+    bytes = count * stride + sizeof(NULSTHDR);
+    if (bytes < end.addr - buffer->addr) {
+        list = buffer->void_ptr;
+        buffer->addr += bytes;
+        list->free = (NULNKHDR *)(list + 1);
+        list->head = NULL;
+        list->tail = NULL;
+        list->element_count = (u16)count;
+        list->element_size = (u16)size;
+        list->element_size_total = (u16)stride;
+        list->used_count = 0;
+        node = list->free;
+        next = (NULNKHDR *)((u8 *)node + stride);
+        for (i = 1; i < count; ++i) {
+            node->next = next;
+            node->id = (u16)(i - 1);
+            node->owner = list;
+            node = next;
+            next = (NULNKHDR *)((u8 *)next + stride);
+        }
+        node->next = NULL;
+        list->free_tail = node;
+        node->id = (u16)(i - 1);
+        node->owner = list;
+        list->safe_thread = nu_current_thread_id;
+    }
+    return list;
+}
+
+void NuLstDestroy(NULSTHDR *list) {
+    NuFree(list, "d:\\projects\\game_saga\\nu2api.saga\\gamelib\\listman.c", 0xe8);
+}
+
+NULNKHDR *NuLstAllocHead(NULSTHDR *list) {
+    u32 current_thread;
+    NULNKHDR *node;
+    if (list->free != NULL) {
+        current_thread = nu_current_thread_id;
+        if (list->safe_thread != current_thread) {
+            NuThreadDisableThreadSwap();
+        }
+        node = list->free;
+        list->free = node->next;
+        if (list->free == NULL) {
+            list->free_tail = NULL;
+        } else {
+            list->free->prev = NULL;
+        }
+        node->next = list->head;
+        if (list->head != NULL) {
+            list->head->prev = node;
+        } else {
+            list->tail = node;
+        }
+        node->prev = NULL;
+        ++list->used_count;
+        list->head = node;
+        node->is_used = 1;
+        if (list->safe_thread != current_thread) {
+            NuThreadEnableThreadSwap();
+        }
+        return node + 1;
+    }
+    return NULL;
+}
+
 NULNKHDR *NuLstAllocTail(NULSTHDR *list) {
     u32 current_thread;
     NULNKHDR *node;
@@ -188,46 +298,6 @@ NULNKHDR *NuLstAllocAfter(NULNKHDR *anchor) {
     return NULL;
 }
 
-NULNKHDR *NuLstGetByIdx(NULSTHDR *list, i32 index) {
-    NULNKHDR *node = (NULNKHDR *)((u8 *)(list + 1) + (i16)list->element_size_total * index);
-    return (node->is_used & 1) != 0 ? node + 1 : NULL;
-}
-
-NULSTHDR *NuLstCreate(i32 element_count, i32 element_size) {
-    NULSTHDR *list;
-    i32 element_size_total;
-    i32 index;
-    NULNKHDR *current;
-    NULNKHDR *next;
-
-    element_size_total = element_size + sizeof(NULNKHDR);
-    list = NuAlloc(element_count * element_size_total + sizeof(NULSTHDR), "d:\\projects\\game_saga\\nu2api.saga\\gamelib\\listman.c", 0x67);
-    if (list != NULL) {
-        list->free = (NULNKHDR *)(list + 1);
-        list->head = NULL;
-        list->tail = NULL;
-        list->element_count = (u16)element_count;
-        list->element_size = (u16)element_size;
-        list->element_size_total = (u16)element_size_total;
-        list->used_count = 0;
-        current = list->free;
-        next = (NULNKHDR *)((u8 *)current + element_size_total);
-        for (index = 1; index < element_count; index++) {
-            current->next = next;
-            current->id = (u16)(index - 1);
-            current->owner = list;
-            current = next;
-            next = (NULNKHDR *)((u8 *)next + element_size_total);
-        }
-        current->next = NULL;
-        list->free_tail = current;
-        current->id = (u16)(index - 1);
-        current->owner = list;
-        list->safe_thread = nu_current_thread_id;
-    }
-    return list;
-}
-
 void NuLstFree(NULNKHDR *node) {
     u32 current_thread;
     NULSTHDR *list;
@@ -271,6 +341,11 @@ void NuLstFree(NULNKHDR *node) {
     if (list->safe_thread != current_thread) {
         NuThreadEnableThreadSwap();
     }
+}
+
+NULNKHDR *NuLstGetByIdx(NULSTHDR *list, i32 index) {
+    NULNKHDR *node = (NULNKHDR *)((u8 *)(list + 1) + (i16)list->element_size_total * index);
+    return (node->is_used & 1) != 0 ? node + 1 : NULL;
 }
 
 NULNKHDR *NuLstGetNext(NULSTHDR *list, NULNKHDR *node) {
@@ -351,81 +426,6 @@ NULNKHDR *NuLstGetFree(NULSTHDR *list) {
     return list->free + 1;
 }
 
-NULNKHDR *NuLstAllocHead(NULSTHDR *list) {
-    u32 current_thread;
-    NULNKHDR *node;
-    if (list->free != NULL) {
-        current_thread = nu_current_thread_id;
-        if (list->safe_thread != current_thread) {
-            NuThreadDisableThreadSwap();
-        }
-        node = list->free;
-        list->free = node->next;
-        if (list->free == NULL) {
-            list->free_tail = NULL;
-        } else {
-            list->free->prev = NULL;
-        }
-        node->next = list->head;
-        if (list->head != NULL) {
-            list->head->prev = node;
-        } else {
-            list->tail = node;
-        }
-        node->prev = NULL;
-        ++list->used_count;
-        list->head = node;
-        node->is_used = 1;
-        if (list->safe_thread != current_thread) {
-            NuThreadEnableThreadSwap();
-        }
-        return node + 1;
-    }
-    return NULL;
-}
-
 NULNKHDR *NuLstAlloc(NULSTHDR *list) {
     return NuLstAllocHead(list);
-}
-
-NULSTHDR *NuLstCreateBuff(i32 count, i32 size, VARIPTR *buffer, VARIPTR end, i32 alignment) {
-    NULSTHDR *list = NULL;
-    u32 stride;
-    u32 bytes;
-    NULNKHDR *node;
-    NULNKHDR *next;
-    i32 i;
-    buffer->addr = (buffer->addr + alignment - 1) & ~(alignment - 1);
-    stride = (alignment + size + sizeof(NULNKHDR) - 1) & -(u32)alignment;
-    bytes = count * stride + sizeof(NULSTHDR);
-    if (bytes < end.addr - buffer->addr) {
-        list = buffer->void_ptr;
-        buffer->addr += bytes;
-        list->free = (NULNKHDR *)(list + 1);
-        list->head = NULL;
-        list->tail = NULL;
-        list->element_count = (u16)count;
-        list->element_size = (u16)size;
-        list->element_size_total = (u16)stride;
-        list->used_count = 0;
-        node = list->free;
-        next = (NULNKHDR *)((u8 *)node + stride);
-        for (i = 1; i < count; ++i) {
-            node->next = next;
-            node->id = (u16)(i - 1);
-            node->owner = list;
-            node = next;
-            next = (NULNKHDR *)((u8 *)next + stride);
-        }
-        node->next = NULL;
-        list->free_tail = node;
-        node->id = (u16)(i - 1);
-        node->owner = list;
-        list->safe_thread = nu_current_thread_id;
-    }
-    return list;
-}
-
-void NuLstDestroy(NULSTHDR *list) {
-    NuFree(list, "d:\\projects\\game_saga\\nu2api.saga\\gamelib\\listman.c", 0xe8);
 }

@@ -31,6 +31,7 @@
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/nucore/nuvuvec.h"
 
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static i32 BigJump_JumpAction_Default(GAMEOBJECT *object);
@@ -208,9 +209,6 @@ i32 UseFallAnim(GAMEOBJECT *object) {
     return 0;
 }
 
-i32 (*IsWearingBackPackFn)(GAMEOBJECT *) = 0;
-i32 (*UsingExtraActionsFn)(GAMEOBJECT *) = 0;
-
 i32 StartFallLand(GAMEOBJECT *object, i32 action) {
     PlayLandSfx(object, 0, 0);
     if (LEGOCONTEXT_LAND_JUMP != -1) {
@@ -315,7 +313,10 @@ void (*Jump_EndOfLandContextFn)(GAMEOBJECT *) = NULL;
 i32 (*Slam_GetDebrisFn)(GAMEOBJECT *, i32) = NULL;
 i32 (*CanGlideFn)(GAMEOBJECT *) = NULL;
 f32 SLAMJUMPSPEED = 3.0f;
-f32 PUNCHCHARGAP = 0.6f;
+
+extern "C" {
+    f32 SLAMGRAVITY = -15.0f;
+}
 
 void JumpCode(GAMEOBJECT *object, i32 jump_pressed, i32 jump_held, u32 animation_set, i32 action_pressed, i32 action_held, i32 hit_effect) {
     WORLDINFO *world;

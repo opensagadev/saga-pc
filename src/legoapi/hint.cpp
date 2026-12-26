@@ -17,6 +17,7 @@
 #include "nu2api/nucore/nustring.h"
 #include "nu2api/nucore/nuvuvec.h"
 
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* Hint updater records keep their packed field offsets. */
@@ -329,8 +330,15 @@ void Hint_SetHintComplete(HINT *hint) {
 }
 
 i32 LEGOHINT_PUNCH = 1;
+i32 LEGOHINT_SHOOTCAMERAS = -1;
+
+extern "C" {
+    i32 PushBlockHintId = -1;
+    i32 LEGOHINT_BUILD = -1;
+    i32 LEGOHINT_GRAPPLE = -1;
+    i32 LEGOHINT_FREEPLAYTOGGLE = -1;
+}
 f32 (*Hint_AlphaTargetFn)(void) = NULL;
-i32 (*Hub_PanelBusyFn)(void) = NULL;
 
 void Hint_Process(f32 elapsed) {
     i32 available = 1;

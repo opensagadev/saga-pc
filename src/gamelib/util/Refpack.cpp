@@ -4,6 +4,7 @@
 #include "legoapi/items/collect/bolts.h"
 #include "nu2api/nucore/nuvuvec.h"
 
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* Linear allocation from the memory manager's arena. */
@@ -27,11 +28,6 @@ void *memorymanager_s::AllocLinear(u32 bytes, u32 alignment, i32 clear) {
 extern "C" {
     static i32 *RefpackHashTable = NULL;
     static i32 *RefpackLinkArray = NULL;
-
-    void refpack_init(void) {
-        RefpackHashTable = (i32 *)theMemoryManager.AllocLinear(0x40000, 16, 1);
-        RefpackLinkArray = (i32 *)theMemoryManager.AllocLinear(0x10000, 16, 1);
-    }
 }
 
 extern "C" u32 RefpackGetMatchLength(u8 *first, u8 *second, u32 maximum) {
@@ -70,6 +66,11 @@ extern "C" u32 RefpackHashString(u8 *string) {
     u32 hash = crctab[string[0]];
     hash = (hash >> 8) ^ crctab[(u8)(hash ^ string[1])];
     return (hash >> 8) ^ crctab[(u8)(hash ^ string[2])];
+}
+
+extern "C" void refpack_init(void) {
+    RefpackHashTable = (i32 *)theMemoryManager.AllocLinear(0x40000, 16, 1);
+    RefpackLinkArray = (i32 *)theMemoryManager.AllocLinear(0x10000, 16, 1);
 }
 
 extern "C" i32 refpack(u8 *source, i32 source_size, u8 *destination) {

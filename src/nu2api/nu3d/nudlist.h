@@ -70,7 +70,6 @@ extern "C" {
     void NuDisplayListAddTexture(NUDISPLAYLISTITEM *, i32);
     void NuDisplayListSwapBuffersEndFrame(void);
     void NuDisplayListExecute(NUDISPLAYLISTITEM *, void (**)(void *));
-    extern const char PCDynamicDisplaySceneNameText[31];
     void NuDisplayListCaptureBegin(void);
     void NuDisplayListDrawRenderScene(i32);
     void NuDisplayListDrawRenderScenes(void);

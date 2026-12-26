@@ -112,7 +112,7 @@ replacements={{'project':lambda:config,'load_symbols':lambda:records,'check_head
 if '{entry}'=='match':
  replacements.update(retail=lambda target:pe,objdiff=lambda:(Path('unused-objdiff'),{{'version':'synthetic'}}),load_json=lambda path:{{'version':'synthetic'}},section_mapping_progress=lambda *args:{{}})
  # The reproduced-data inputs compare the real objects and archives (tools/datadiff.py).
- replacements.update(reproduced_inputs=lambda *args:({{}},{{}}))
+ replacements.update(reproduced_inputs=lambda *args,**kwargs:({{}},{{}}))
 with patch.dict(globals,replacements),patch.object(data_members,'evaluate_members',side_effect=evaluate),patch('subprocess.check_output',return_value=b''),patch('subprocess.run',side_effect=AssertionError('no compiler or runtime is allowed in this regression')),patch.object(sys,'argv',['{entry}.py']+(['--objects'] if '{entry}'=='check' else [])):
  main()
 assert seen==['complete typed parent official relocation']

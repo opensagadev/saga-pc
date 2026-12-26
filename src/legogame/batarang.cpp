@@ -55,8 +55,6 @@
 #include "legoapi/world/levels/episodeV.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 typedef PLAYER_BATARANG_SLOT BATARANG_NATIVE;
 extern "C" {
 
@@ -65,6 +63,15 @@ extern "C" {
 
         *(i32 *)&rv = *(i32 *)&f & 0x7fffffff;
         return rv;
+    }
+
+    /* The SDK's NuFdiv: zero when either operand is zero. */
+    static f32 BatarangFdiv(f32 a, f32 b) {
+        if (a == 0.0f || b == 0.0f) {
+            return 0.0f;
+        }
+        f32 result = a / b;
+        return result;
     }
 }
 
@@ -88,17 +95,20 @@ static i16 BatarangASin(f32 sin) {
 
     octant = range_sign * value_sign + value_sign;
 
-    return (NEG_3_OVER_40 * POW2(range_sign * value_sign * magnitude) * POW3(range_sign * value_sign * magnitude) +
+    return ((f64)(NEG_3_OVER_40 * POW2(range_sign * value_sign * magnitude) * POW3(range_sign * value_sign * magnitude)) +
             (octant * PI_OVER_4 + (-1.0f * (range_sign * value_sign * magnitude)) +
-             NEG_1_OVER_6 * (range_sign * value_sign * magnitude) * POW2(range_sign * value_sign * magnitude)) +
-            NEG_5_OVER_112 * POW3(range_sign * value_sign * magnitude) * POW4(range_sign * value_sign * magnitude) +
-            NEG_35_OVER_1152 * POW4(range_sign * value_sign * magnitude) * POW5(range_sign * value_sign * magnitude)) *
+             (f64)(NEG_1_OVER_6 * (range_sign * value_sign * magnitude) * POW2(range_sign * value_sign * magnitude))) +
+            (f64)(NEG_5_OVER_112 * POW3(range_sign * value_sign * magnitude) * POW4(range_sign * value_sign * magnitude)) +
+            (f64)(NEG_35_OVER_1152 * POW4(range_sign * value_sign * magnitude) * POW5(range_sign * value_sign * magnitude))) *
            MAX_SHORT_OVER_PI;
 }
 
 static i16 BatarangACos(f32 cos) {
     return 0x4000 - BatarangASin(cos);
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 // noinline: the original calls BatarangContainsTarget out of line from Batarang_FindTarget; VC8 would inline it
 // there.
@@ -130,10 +140,6 @@ static i32 BatarangAppendTarget(BATARANG_NATIVE *batarang, void *selected, i32 t
     batarang->targets[batarang->active].lost = 0;
     ++batarang->active;
     return 2;
-}
-
-extern "C" {
-    DETONATOR_s Detonator[10] = {0};
 }
 
 extern "C" i32 Batarang_FindTarget(WORLDINFO *world, GAMEOBJECT *object, i32 automatic) {
@@ -388,17 +394,6 @@ void Batarangs_Reset(void) {
     }
 }
 
-extern "C" {
-    /* The SDK's NuFdiv: zero when either operand is zero. */
-    static f32 BatarangFdiv(f32 a, f32 b) {
-        if (a == 0.0f || b == 0.0f) {
-            return 0.0f;
-        }
-        f32 result = a / b;
-        return result;
-    }
-}
-
 extern "C" i32 Batarang_InitRicochet(BATARANG_NATIVE *batarang, NUVEC *normal) {
     if (batarang == NULL || normal == NULL) {
         return 0;
@@ -513,10 +508,6 @@ void Batarangs_CheckLostData(void *data) {
     }
 }
 
-extern "C" {
-    i16 ID_DEFAULTCHARACTER_B = -1;
-}
-
 i32 BatarangGetObjectFromCharId(i32 character) {
     return 0x32 + (character == ID_DEFAULTCHARACTER_B);
 }
@@ -566,14 +557,6 @@ i32 Batarang_StartTargetting(GAMEOBJECT *object) {
         }
     }
     return 0;
-}
-
-extern "C" {
-    const char *TagAsciiDown = "\xC2\xA3";
-    u32 GAMEPAD_JUMP = PAD_BUTTON_CROSS;
-    u32 GAMEPAD_ACTION = PAD_BUTTON_SQUARE;
-    ADD_GAME_MESSAGE AddGameMsg_Default = {NULL, &v000, &v000, 1.0f, 1.0f, 255,  255,  255,  128,  0,  1.0f, 0.0f, 0, -1,
-                                           NULL, 0,     0.0f,  0.0f, NULL, NULL, NULL, NULL, NULL, -1, 0,    255,  0};
 }
 
 extern "C" void Batarang_MoveCode(GAMEOBJECT *object) {

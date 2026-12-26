@@ -84,7 +84,6 @@ extern "C" {
     void Climb_UpdateMagnetRotation(GAMEOBJECT *);
     extern f32 LEDGETERRAINLOOKAHEAD;
     void GameCam_Judder(GAMECAMERA *camera, f32 amount, i32 axis, NUVEC *position);
-    extern const char WorldLevelConfigFormat[7];
     void GameCam_NewShake(GAMECAMERA *, f32, f32, f32);
 
     GAMEOBJECT *AddDynamicCreature(i32, NUVEC *, i32, char *, AIPATHINFO *, AIGROUP *, i32, NUGSPLINE *, NUVEC *, i32, i32);

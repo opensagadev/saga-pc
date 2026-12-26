@@ -23,8 +23,6 @@
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" void LedgeNuError(void) {
 }
 
@@ -47,15 +45,6 @@ static LEDGEPIECE LedgePiece[6] = {
     {80, 'e', 1, {-0.03048f, 0.0f, 0.0f}, {0.03048f, 0.0f, 0.0f}, 0, 0},
 };
 
-static void LedgeSetAttachPosition(GAMEOBJECT *object, NUVEC *position, u16 angle) {
-    object->movement_facing_angle = angle;
-    object->player.external_force = *position;
-    object->player.launch_origin.x = object->player.external_force.x - NuTrigTable[angle >> 1] * object->bounds_radius;
-    object->player.launch_origin.y = object->player.external_force.y;
-    object->player.launch_origin.z =
-        object->player.external_force.z - NuTrigTable[((angle + 0x4000) >> 1) & 0x7fff] * object->bounds_radius;
-}
-
 /* Takes these absolute values through the float's bit pattern. */
 extern "C" {
     static f32 LedgeFabs(f32 value) {
@@ -65,228 +54,8 @@ extern "C" {
     }
 }
 
-static LEDGE_s *LedgeAttachPoint(WORLDINFO *world, NUVEC *position, NUVEC *bounds_min, NUVEC *bounds_max, u16 *angle) {
-    LEDGE_s *ledge = world->ledges;
-    LEDGE_s *nearest_segment;
-    LEDGE_s *nearest_endpoint;
-    f32 segment_distance;
-    f32 endpoint_distance;
-    f32 distance;
-    f32 distance_squared;
-    NUVEC segment_position;
-    NUVEC endpoint_position;
-    NUVEC point;
-    u16 segment_angle;
-    u16 endpoint_angle;
-    u16 local_angle;
-    i32 check_start;
-    i32 check_end;
-    LEDGEPIECE *piece;
-
-    if (ledge == NULL) {
-        return NULL;
-    }
-    endpoint_distance = segment_distance = 100000.0f;
-    nearest_segment = NULL;
-    nearest_endpoint = NULL;
-    segment_angle = 0;
-    endpoint_angle = 0;
-    for (i32 i = 0; i < world->ledge_count; ++i, ++ledge) {
-        NUVEC local;
-        if ((ledge->state_flags & 2) == 0 || (ledge->state_flags & 1) == 0) {
-            continue;
-        }
-        if ((ledge->flags & 1) != 0 && ShadowMode == 0) {
-            continue;
-        }
-        if (bounds_min->x > ledge->bounds_max.x || bounds_max->x < ledge->bounds_min.x || bounds_min->z > ledge->bounds_max.z ||
-            bounds_max->z < ledge->bounds_min.z || bounds_min->y > ledge->bounds_max.y || bounds_max->y < ledge->bounds_min.y) {
-            continue;
-        }
-        piece = &LedgePiece[ledge->type_index];
-        local.x = position->x - ledge->position.x;
-        local.y = 0.0f;
-        local.z = position->z - ledge->position.z;
-        NuVecRotateY(&local, &local, -ledge->y_rotation);
-        check_start = 0;
-        check_end = 0;
-        if (piece->straight != 0) {
-            if (local.x >= piece->start.x && local.x <= piece->end.x) {
-                distance = LedgeFabs(local.z);
-                if (distance < segment_distance) {
-                    segment_distance = distance;
-                    nearest_segment = ledge;
-                    local.z = 0.0f;
-                    NuVecRotateY(&local, &local, ledge->y_rotation);
-                    NuVecAdd(&segment_position, &local, &ledge->position);
-                    segment_angle = ledge->y_rotation;
-                }
-                continue;
-            }
-            if (local.x < piece->start.x) {
-                check_start = 1;
-            } else {
-                check_end = 1;
-            }
-        } else {
-            local_angle = NuAtan2D(local.x - piece->start.x, local.z - piece->end.z);
-            if ((u32)(RotDiff(piece->arc_mid_angle, local_angle) + 0x2000) <= 0x4000) {
-                point.x = LedgeFabs(piece->start.x) * NuTrigTable[local_angle >> 1] + piece->start.x;
-                point.y = 0.0f;
-                point.z = LedgeFabs(piece->start.x) * NuTrigTable[((local_angle + 0x4000) >> 1) & 0x7fff] + piece->end.z;
-                distance = NuVecDist(&local, &point, NULL);
-                if (distance < segment_distance) {
-                    segment_distance = distance;
-                    nearest_segment = ledge;
-                    NuVecRotateY(&local, &point, ledge->y_rotation);
-                    NuVecAdd(&segment_position, &local, &ledge->position);
-                    segment_angle = ledge->y_rotation + local_angle;
-                    if (piece->exit_angle > 0x8000) {
-                        segment_angle += 0x8000;
-                    }
-                }
-                continue;
-            }
-            check_start = 1;
-            check_end = 1;
-        }
-        if (check_start != 0) {
-            distance_squared = NuVecDistSqr(&local, &piece->start, NULL);
-            if (distance_squared < endpoint_distance) {
-                endpoint_distance = distance_squared;
-                nearest_endpoint = ledge;
-                NuVecRotateY(&local, &piece->start, ledge->y_rotation);
-                NuVecAdd(&endpoint_position, &local, &ledge->position);
-                endpoint_angle = ledge->y_rotation;
-            }
-        }
-        if (check_end != 0) {
-            distance_squared = NuVecDistSqr(&local, &piece->end, NULL);
-            if (distance_squared < endpoint_distance) {
-                endpoint_distance = distance_squared;
-                nearest_endpoint = ledge;
-                NuVecRotateY(&local, &piece->end, ledge->y_rotation);
-                NuVecAdd(&endpoint_position, &local, &ledge->position);
-                endpoint_angle = ledge->y_rotation;
-                if (piece->straight == 0) {
-                    endpoint_angle += piece->exit_angle;
-                }
-            }
-        }
-    }
-    if (nearest_segment != NULL) {
-        *position = segment_position;
-        *angle = segment_angle;
-        return nearest_segment;
-    }
-    if (nearest_endpoint != NULL) {
-        *position = endpoint_position;
-        *angle = endpoint_angle;
-        return nearest_endpoint;
-    }
-    return NULL;
-}
-
-extern "C" void Ledge_MoveCode(WORLDINFO *world, GAMEOBJECT *object) {
-    NUVEC minimum;
-    NUVEC maximum;
-    NUVEC position;
-    u16 angle;
-    if (object->player.character_context == CHARACTER_CONTEXT_LEDGE) {
-        if (object->player.pad->buttons_pressed & GAMEPAD_JUMP) {
-            StartJump(object, 0);
-            object->player.flags_e24 |= APIOBJECT_NO_JUMP;
-            f32 height = object->player.external_force.y + (f64)0.2f - object->player.jump_start_height;
-            if (height > 0.0f) {
-                object->velocity.y = NuFsqrt(object->character_data->game_character->gravity * -2.0 * height);
-            }
-            return;
-        }
-        if (object->ground_flags & GROUND_NEAR) {
-            object->player.character_context = CHARACTER_CONTEXT_NONE;
-            return;
-        }
-        if (object->player.pad->input_magnitude > 0.0f) {
-            u16 input = GamePad_InputAngle(object, object->player.pad);
-            angle = object->movement_facing_angle + 0x4000;
-            f32 push = PushingTowardsAngle(input, angle);
-            f32 speed;
-            if (push > NuTrigTable[0x3555]) {
-                if (object->character_model->model_data_b[0x9f] != NULL) {
-                    object->player.context_animation = ACTION_LEDGE_RIGHT;
-                    speed = AnimSpeed(object->character_model, ACTION_LEDGE_RIGHT);
-                } else {
-                    speed = 0.5f;
-                }
-            } else if (push < -NuTrigTable[0x3555]) {
-                if (object->character_model->model_data_b[0x9e] != NULL) {
-                    object->player.context_animation = ACTION_LEDGE_LEFT;
-                    speed = -AnimSpeed(object->character_model, ACTION_LEDGE_LEFT);
-                } else {
-                    speed = -0.5f;
-                }
-            } else {
-                object->player.context_animation = ACTION_LEDGE_IDLE;
-                return;
-            }
-            if (speed == 0.0f) {
-                return;
-            }
-            NUVEC previous;
-            minimum.x = object->collision_position.x - object->bounds_radius;
-            previous = object->player.external_force;
-            maximum.x = object->bounds_radius + object->collision_position.x;
-            minimum.y = object->collision_position.y;
-            maximum.y = object->upper_position.y;
-            minimum.z = object->collision_position.z - object->bounds_radius;
-            maximum.z = object->bounds_radius + object->collision_position.z;
-            NUVEC offset = {NuTrigTable[angle >> 1] * (FRAMETIME * speed), 0.0f,
-                            NuTrigTable[((angle + 0x4000) >> 1) & 0x7fff] * (FRAMETIME * speed)};
-            NuVecAdd(&position, &object->player.external_force, &offset);
-            if (LedgeAttachPoint(world, &position, &minimum, &maximum, &angle) == NULL) {
-                object->player.context_animation = ACTION_LEDGE_IDLE;
-                return;
-            }
-            LedgeSetAttachPosition(object, &position, angle + 0x8000);
-            if (object->player.external_force.x == previous.x && object->player.external_force.y == previous.y &&
-                object->player.external_force.z == previous.z) {
-                object->player.context_animation = ACTION_LEDGE_IDLE;
-            }
-            return;
-        }
-        object->player.context_animation = ACTION_LEDGE_IDLE;
-        return;
-    }
-    if (object->ground_flags != 0 || !(object->velocity.y <= 0.0f)) {
-        return;
-    }
-
-    if (object->player.character_context != CHARACTER_CONTEXT_NONE && object->player.character_context != CHARACTER_CONTEXT_CLIMB) {
-        if (object->player.character_context != CHARACTER_CONTEXT_JUMP || !(object->player.context_timer >= (f64)0.1f)) {
-            return;
-        }
-    }
-    if (!(object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) && !(object->flags_ef4 & 0x8000)) {
-        return;
-    }
-    f32 radius = object->bounds_radius * 3.0;
-    minimum.x = object->collision_position.x - radius;
-    maximum.x = object->collision_position.x + radius;
-    minimum.y = object->collision_position.y;
-    maximum.y = object->upper_position.y;
-    minimum.z = object->collision_position.z - radius;
-    maximum.z = radius + object->collision_position.z;
-    position.x = (maximum.x + minimum.x) * 0.5f;
-    position.y = (maximum.y + minimum.y) * 0.5f;
-    position.z = (maximum.z + minimum.z) * 0.5f;
-    if (LedgeAttachPoint(world, &position, &minimum, &maximum, &angle) == NULL) {
-        return;
-    }
-    object->player.character_context = CHARACTER_CONTEXT_LEDGE;
-    object->player.context_animation = ACTION_LEDGE_IDLE;
-    object->velocity = v000;
-    LedgeSetAttachPosition(object, &position, angle + 0x8000);
-}
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 typedef struct LEDGE_PROGRESS { // size 0x20
     u32 active[4];              // 0x00
@@ -295,6 +64,45 @@ typedef struct LEDGE_PROGRESS { // size 0x20
 
 extern "C" {
     extern char *LedgeOutputName;
+
+    i32 Ledges_Load(WORLDINFO *world, void *unused) {
+        if (world->ledge_count == 0) {
+            i32 version = EdFileReadInt();
+            world->ledge_count = EdFileReadInt();
+            for (i32 i = 0; i < world->ledge_count; ++i) {
+                EdFileRead(world->ledges[i].name, 8);
+                EdFileReadNuVec(&world->ledges[i].position);
+                world->ledges[i].y_rotation = EdFileReadShort();
+                world->ledges[i].type_code = EdFileReadChar();
+                if (version >= 2) {
+                    world->ledges[i].link_previous = EdFileReadShort();
+                    world->ledges[i].link_next = EdFileReadShort();
+                } else {
+                    world->ledges[i].link_previous = -1;
+                    world->ledges[i].link_next = -1;
+                }
+                if (version >= 3) {
+                    world->ledges[i].flags = EdFileReadUnsignedChar();
+                } else {
+                    world->ledges[i].flags = 0;
+                }
+            }
+            return 1;
+        }
+        return 0;
+    }
+
+    void *Ledges_ReserveBufferSpace(WORLDINFO *world) {
+        LEVELDATA *level = world->current_level;
+        world->ledges = NULL;
+        world->ledge_count = 0;
+        if (level->max_ledges > 0) {
+            world->giz_buffer.addr = (world->giz_buffer.addr + 3) & ~3u;
+            world->ledges = static_cast<LEDGE_s *>(world->giz_buffer.void_ptr);
+            world->giz_buffer.addr += level->max_ledges * sizeof(LEDGE_s);
+        }
+        return world->ledges;
+    }
 
     static void Ledge_Reset(LEDGE_s *ledge) {
         i32 type;
@@ -342,45 +150,6 @@ extern "C" {
         NuVecAdd(&ledge->bounds_min, &ledge->bounds_min, &ledge->position);
         NuVecAdd(&ledge->bounds_max, &ledge->bounds_max, &ledge->position);
         ledge->state_flags |= 3;
-    }
-
-    i32 Ledges_Load(WORLDINFO *world, void *unused) {
-        if (world->ledge_count == 0) {
-            i32 version = EdFileReadInt();
-            world->ledge_count = EdFileReadInt();
-            for (i32 i = 0; i < world->ledge_count; ++i) {
-                EdFileRead(world->ledges[i].name, 8);
-                EdFileReadNuVec(&world->ledges[i].position);
-                world->ledges[i].y_rotation = EdFileReadShort();
-                world->ledges[i].type_code = EdFileReadChar();
-                if (version >= 2) {
-                    world->ledges[i].link_previous = EdFileReadShort();
-                    world->ledges[i].link_next = EdFileReadShort();
-                } else {
-                    world->ledges[i].link_previous = -1;
-                    world->ledges[i].link_next = -1;
-                }
-                if (version >= 3) {
-                    world->ledges[i].flags = EdFileReadUnsignedChar();
-                } else {
-                    world->ledges[i].flags = 0;
-                }
-            }
-            return 1;
-        }
-        return 0;
-    }
-
-    void *Ledges_ReserveBufferSpace(WORLDINFO *world) {
-        LEVELDATA *level = world->current_level;
-        world->ledges = NULL;
-        world->ledge_count = 0;
-        if (level->max_ledges > 0) {
-            world->giz_buffer.addr = (world->giz_buffer.addr + 3) & ~3u;
-            world->ledges = static_cast<LEDGE_s *>(world->giz_buffer.void_ptr);
-            world->giz_buffer.addr += level->max_ledges * sizeof(LEDGE_s);
-        }
-        return world->ledges;
     }
 
     void Ledge_SetVisibility(GIZMO *gizmo, i32 visible) {
@@ -565,5 +334,240 @@ extern "C" {
         LedgeAddType.fns.post_load_fn = NULL;
         LedgeAddType.fns.add_level_sfx_fn = NULL;
         return &LedgeAddType;
+    }
+}
+
+static void LedgeSetAttachPosition(GAMEOBJECT *object, NUVEC *position, u16 angle) {
+    object->movement_facing_angle = angle;
+    object->player.external_force = *position;
+    object->player.launch_origin.x = object->player.external_force.x - NuTrigTable[angle >> 1] * object->bounds_radius;
+    object->player.launch_origin.y = object->player.external_force.y;
+    object->player.launch_origin.z =
+        object->player.external_force.z - NuTrigTable[((angle + 0x4000) >> 1) & 0x7fff] * object->bounds_radius;
+}
+
+static LEDGE_s *LedgeAttachPoint(WORLDINFO *world, NUVEC *position, NUVEC *bounds_min, NUVEC *bounds_max, u16 *angle) {
+    LEDGE_s *ledge = world->ledges;
+    LEDGE_s *nearest_segment;
+    LEDGE_s *nearest_endpoint;
+    f32 segment_distance;
+    f32 endpoint_distance;
+    f32 distance;
+    f32 distance_squared;
+    NUVEC segment_position;
+    NUVEC endpoint_position;
+    NUVEC point;
+    u16 segment_angle;
+    u16 endpoint_angle;
+    u16 local_angle;
+    i32 check_start;
+    i32 check_end;
+    LEDGEPIECE *piece;
+
+    if (ledge == NULL) {
+        return NULL;
+    }
+    endpoint_distance = segment_distance = 100000.0f;
+    nearest_segment = NULL;
+    nearest_endpoint = NULL;
+    segment_angle = 0;
+    endpoint_angle = 0;
+    for (i32 i = 0; i < world->ledge_count; ++i, ++ledge) {
+        NUVEC local;
+        if ((ledge->state_flags & 2) == 0 || (ledge->state_flags & 1) == 0) {
+            continue;
+        }
+        if ((ledge->flags & 1) != 0 && ShadowMode == 0) {
+            continue;
+        }
+        if (bounds_min->x > ledge->bounds_max.x || bounds_max->x < ledge->bounds_min.x || bounds_min->z > ledge->bounds_max.z ||
+            bounds_max->z < ledge->bounds_min.z || bounds_min->y > ledge->bounds_max.y || bounds_max->y < ledge->bounds_min.y) {
+            continue;
+        }
+        piece = &LedgePiece[ledge->type_index];
+        local.x = position->x - ledge->position.x;
+        local.y = 0.0f;
+        local.z = position->z - ledge->position.z;
+        NuVecRotateY(&local, &local, -ledge->y_rotation);
+        check_start = 0;
+        check_end = 0;
+        if (piece->straight != 0) {
+            if (local.x >= piece->start.x && local.x <= piece->end.x) {
+                distance = LedgeFabs(local.z);
+                if (distance < segment_distance) {
+                    segment_distance = distance;
+                    nearest_segment = ledge;
+                    local.z = 0.0f;
+                    NuVecRotateY(&local, &local, ledge->y_rotation);
+                    NuVecAdd(&segment_position, &local, &ledge->position);
+                    segment_angle = ledge->y_rotation;
+                }
+                continue;
+            }
+            if (local.x < piece->start.x) {
+                check_start = 1;
+            } else {
+                check_end = 1;
+            }
+        } else {
+            local_angle = NuAtan2D(local.x - piece->start.x, local.z - piece->end.z);
+            if ((u32)(RotDiff(piece->arc_mid_angle, local_angle) + 0x2000) <= 0x4000) {
+                point.x = LedgeFabs(piece->start.x) * NuTrigTable[local_angle >> 1] + piece->start.x;
+                point.y = 0.0f;
+                point.z = LedgeFabs(piece->start.x) * NuTrigTable[((local_angle + 0x4000) >> 1) & 0x7fff] + piece->end.z;
+                distance = NuVecDist(&local, &point, NULL);
+                if (distance < segment_distance) {
+                    segment_distance = distance;
+                    nearest_segment = ledge;
+                    NuVecRotateY(&local, &point, ledge->y_rotation);
+                    NuVecAdd(&segment_position, &local, &ledge->position);
+                    segment_angle = ledge->y_rotation + local_angle;
+                    if (piece->exit_angle > 0x8000) {
+                        segment_angle += 0x8000;
+                    }
+                }
+                continue;
+            }
+            check_start = 1;
+            check_end = 1;
+        }
+        if (check_start != 0) {
+            distance_squared = NuVecDistSqr(&local, &piece->start, NULL);
+            if (distance_squared < endpoint_distance) {
+                endpoint_distance = distance_squared;
+                nearest_endpoint = ledge;
+                NuVecRotateY(&local, &piece->start, ledge->y_rotation);
+                NuVecAdd(&endpoint_position, &local, &ledge->position);
+                endpoint_angle = ledge->y_rotation;
+            }
+        }
+        if (check_end != 0) {
+            distance_squared = NuVecDistSqr(&local, &piece->end, NULL);
+            if (distance_squared < endpoint_distance) {
+                endpoint_distance = distance_squared;
+                nearest_endpoint = ledge;
+                NuVecRotateY(&local, &piece->end, ledge->y_rotation);
+                NuVecAdd(&endpoint_position, &local, &ledge->position);
+                endpoint_angle = ledge->y_rotation;
+                if (piece->straight == 0) {
+                    endpoint_angle += piece->exit_angle;
+                }
+            }
+        }
+    }
+    if (nearest_segment != NULL) {
+        *position = segment_position;
+        *angle = segment_angle;
+        return nearest_segment;
+    }
+    if (nearest_endpoint != NULL) {
+        *position = endpoint_position;
+        *angle = endpoint_angle;
+        return nearest_endpoint;
+    }
+    return NULL;
+}
+
+extern "C" {
+
+    void Ledge_MoveCode(WORLDINFO *world, GAMEOBJECT *object) {
+        NUVEC minimum;
+        NUVEC maximum;
+        NUVEC position;
+        u16 angle;
+        if (object->player.character_context == CHARACTER_CONTEXT_LEDGE) {
+            if (object->player.pad->buttons_pressed & GAMEPAD_JUMP) {
+                StartJump(object, 0);
+                object->player.flags_e24 |= APIOBJECT_NO_JUMP;
+                f32 height = object->player.external_force.y + (f64)0.2f - object->player.jump_start_height;
+                if (height > 0.0f) {
+                    object->velocity.y = NuFsqrt(object->character_data->game_character->gravity * -2.0 * height);
+                }
+                return;
+            }
+            if (object->ground_flags & GROUND_NEAR) {
+                object->player.character_context = CHARACTER_CONTEXT_NONE;
+                return;
+            }
+            if (object->player.pad->input_magnitude > 0.0f) {
+                u16 input = GamePad_InputAngle(object, object->player.pad);
+                angle = object->movement_facing_angle + 0x4000;
+                f32 push = PushingTowardsAngle(input, angle);
+                f32 speed;
+                if (push > NuTrigTable[0x3555]) {
+                    if (object->character_model->model_data_b[0x9f] != NULL) {
+                        object->player.context_animation = ACTION_LEDGE_RIGHT;
+                        speed = AnimSpeed(object->character_model, ACTION_LEDGE_RIGHT);
+                    } else {
+                        speed = 0.5f;
+                    }
+                } else if (push < -NuTrigTable[0x3555]) {
+                    if (object->character_model->model_data_b[0x9e] != NULL) {
+                        object->player.context_animation = ACTION_LEDGE_LEFT;
+                        speed = -AnimSpeed(object->character_model, ACTION_LEDGE_LEFT);
+                    } else {
+                        speed = -0.5f;
+                    }
+                } else {
+                    object->player.context_animation = ACTION_LEDGE_IDLE;
+                    return;
+                }
+                if (speed == 0.0f) {
+                    return;
+                }
+                NUVEC previous;
+                minimum.x = object->collision_position.x - object->bounds_radius;
+                previous = object->player.external_force;
+                maximum.x = object->bounds_radius + object->collision_position.x;
+                minimum.y = object->collision_position.y;
+                maximum.y = object->upper_position.y;
+                minimum.z = object->collision_position.z - object->bounds_radius;
+                maximum.z = object->bounds_radius + object->collision_position.z;
+                NUVEC offset = {NuTrigTable[angle >> 1] * (FRAMETIME * speed), 0.0f,
+                                NuTrigTable[((angle + 0x4000) >> 1) & 0x7fff] * (FRAMETIME * speed)};
+                NuVecAdd(&position, &object->player.external_force, &offset);
+                if (LedgeAttachPoint(world, &position, &minimum, &maximum, &angle) == NULL) {
+                    object->player.context_animation = ACTION_LEDGE_IDLE;
+                    return;
+                }
+                LedgeSetAttachPosition(object, &position, angle + 0x8000);
+                if (object->player.external_force.x == previous.x && object->player.external_force.y == previous.y &&
+                    object->player.external_force.z == previous.z) {
+                    object->player.context_animation = ACTION_LEDGE_IDLE;
+                }
+                return;
+            }
+            object->player.context_animation = ACTION_LEDGE_IDLE;
+            return;
+        }
+        if (object->ground_flags != 0 || !(object->velocity.y <= 0.0f)) {
+            return;
+        }
+
+        if (object->player.character_context != CHARACTER_CONTEXT_NONE && object->player.character_context != CHARACTER_CONTEXT_CLIMB) {
+            if (object->player.character_context != CHARACTER_CONTEXT_JUMP || !(object->player.context_timer >= (f64)0.1f)) {
+                return;
+            }
+        }
+        if (!(object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) && !(object->flags_ef4 & 0x8000)) {
+            return;
+        }
+        f32 radius = object->bounds_radius * 3.0;
+        minimum.x = object->collision_position.x - radius;
+        maximum.x = object->collision_position.x + radius;
+        minimum.y = object->collision_position.y;
+        maximum.y = object->upper_position.y;
+        minimum.z = object->collision_position.z - radius;
+        maximum.z = radius + object->collision_position.z;
+        position.x = (maximum.x + minimum.x) * 0.5f;
+        position.y = (maximum.y + minimum.y) * 0.5f;
+        position.z = (maximum.z + minimum.z) * 0.5f;
+        if (LedgeAttachPoint(world, &position, &minimum, &maximum, &angle) == NULL) {
+            return;
+        }
+        object->player.character_context = CHARACTER_CONTEXT_LEDGE;
+        object->player.context_animation = ACTION_LEDGE_IDLE;
+        object->velocity = v000;
+        LedgeSetAttachPosition(object, &position, angle + 0x8000);
     }
 }

@@ -16,8 +16,6 @@
 #include "nu2api/nu3d/nushaderobject_access.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 /* Minimum accessed cohort, not a whole NUMTL allocation/size claim. */
 
 extern "C" {
@@ -48,8 +46,11 @@ extern "C" {
 }
 
 extern "C" void NuShaderObjectBaseSetWaterSpeed(f32 speed) {
-    PCShaderWaterThetaStep = (f32)((f64)speed * TerrainScanMargin10);
+    PCShaderWaterThetaStep = (f32)((f64)speed * 0.1f);
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" {
     f32 PCShaderWaterAmplitudeScale = 4.0f;

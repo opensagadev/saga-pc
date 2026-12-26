@@ -18,13 +18,14 @@
 #include "legoapi/world/levels/levels.h"
 #include "legoapi/world/world.h"
 #include "nu2api/nu3d/nucamera.h"
-#include "nu2api/nucore/NuMotionAccumFilter.h"
+#include "nu2api/nu3d/nuhspecial.h"
 #include "nu2api/numath/nufloat.h"
 #include "nu2api/numath/numtx.h"
 #include "nu2api/numath/nutrig.h"
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/nucore/nuvuvec.h"
 
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 // The target draw keeps a private copy of this numtx-style Z rotation.

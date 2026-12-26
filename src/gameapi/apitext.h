@@ -46,15 +46,10 @@ extern "C" {
     extern char *Text_PathDanish;
     extern char *Text_PathJapanese;
     extern i32 INTROTEXT_ID;
-    extern const char TextPlatformPS2[4];
-    extern const char TextPlatformGameCube[3];
-    extern const char TextPlatform360[4];
-    extern const char TextPlatformWii[4];
     extern void (*buttonmapfn)(char *, char *);
     extern i32 smarttext_fwn;
     extern struct vufnt_s *SmartTextFont;
     extern struct vufnt_s *QFont3DZ;
-    extern const char Text_WibbleCodeword[7];
 #ifdef __cplusplus
 }
 #endif

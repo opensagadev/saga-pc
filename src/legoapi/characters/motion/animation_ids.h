@@ -23,7 +23,6 @@ extern "C" {
     extern u16 BoltShootClassId2;
     extern i16 LEGOACT_HANG_MOVE;
     extern i16 BoltDeactivatedAction;
-    extern u32 ExBlowupFlags;
     extern i16 BigJumpLandFallback;
     extern i16 BigJumpLandPreferred;
     extern i16 BigJumpLandSecondary;
@@ -94,6 +93,11 @@ extern "C" {
     extern i16 LEGOACT_WHIP_GRAB;
     extern i16 LEGOACT_WHIP_BREAK;
     extern i16 LEGOACT_WHIP_START;
+    extern i16 LEGOACT_MAGNET_TIPTOE;
+    extern i16 LEGOACT_MAGNET_WALK;
+    extern i16 LEGOACT_MAGNET_RUN;
+    extern i16 LEGOACT_MAGNET_LAND;
+    extern i16 LEGOACT_TEETER;
 #ifdef __cplusplus
 }
 #endif

@@ -31,7 +31,6 @@
 #include "nu2api/nu3d/nugscn.h"
 #include "nu2api/nu3d/nuhspecial.h"
 #include "nu2api/nuanimation_gen.h"
-#include "nu2api/nucore/NuMotionAccumFilter.h"
 #include "nu2api/nucore/nuanim3.h"
 #include "nu2api/nucore/nustring.h"
 #include "nu2api/numath/nufloat.h"
@@ -40,8 +39,6 @@
 #include "nu2api/numath/nutrig.h"
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/nucore/nuvuvec.h"
-
-SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" void HatmachineNuError(void) {
 }
@@ -56,6 +53,16 @@ extern "C" {
     }
 }
 
+static inline f32 NuFdiv(f32 a, f32 b) {
+    if (a == 0.0f || b == 0.0f) {
+        return 0.0f;
+    }
+    return a / b;
+}
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
+
 extern "C" void Hat_GetAbsTargetPos(HATMACHINE *machine, NUVEC *position) {
     if (machine != NULL && position != NULL) {
         NUVEC offset = machine->target_offset;
@@ -66,254 +73,7 @@ extern "C" void Hat_GetAbsTargetPos(HATMACHINE *machine, NUVEC *position) {
     }
 }
 
-extern "C" void HatMachines_InitTerrain(WORLDINFO *world) {
-    if (world->hat_machine_sys != NULL) {
-        for (i32 index = 0; index < world->hat_machine_sys->count; ++index) {
-            HATMACHINE *machine = &world->hat_machine_sys->machines[index];
-            world->hat_machine_sys->machines[index].platform_id = NewPlatPickupInst(machine, 2);
-            PlatInstRotate(world->hat_machine_sys->machines[index].platform_id, 1);
-        }
-    }
-}
-
-extern "C" HATMACHINE *HatMachine_FindNearest(WORLDINFO *world, NUVEC *position, GAMEOBJECT *object, f32 *distance) {
-    f32 nearest_distance = 1.0e9f;
-    HATMACHINE *nearest = NULL;
-    if (world == NULL || world->hat_machine_sys == NULL) {
-        return NULL;
-    }
-    for (i32 index = 0; index < world->hat_machine_sys->count; ++index) {
-        HATMACHINE *machine = &world->hat_machine_sys->machines[index];
-        f32 candidate_distance;
-        if (object != NULL) {
-            if ((machine->flags & HATMACHINE_FLAG_ENABLED) == 0 || (machine->flags & HATMACHINE_FLAG_VISIBLE) == 0 ||
-                (machine->flags & (HATMACHINE_FLAG_IN_USE | HATMACHINE_FLAG_OUTPUT)) != 0 || machine->player_position.y == 2000000.0f) {
-                continue;
-            }
-            NUVEC target;
-            Hat_GetAbsTargetPos(machine, &target);
-            candidate_distance = NuVecDistSqr(position, &target, NULL);
-        } else {
-            candidate_distance = NuVecDistSqr(position, &machine->position, NULL);
-        }
-        if (candidate_distance < nearest_distance) {
-            nearest_distance = candidate_distance;
-            nearest = machine;
-        }
-    }
-    if (distance != NULL) {
-        *distance = nearest_distance;
-    }
-    return nearest;
-}
-
-extern "C" i32 HatMachine_BeingUsed(HATMACHINE *machine) {
-    return machine->flags & HATMACHINE_FLAG_IN_USE;
-}
-
-extern "C" i16 id_PRINCESSLEIABOUSHH;
-
-extern "C" void HatMachine_MoveCode(WORLDINFO *world, GAMEOBJECT *object, i32 special_pressed) {
-    HATMACHINE *machine = object->player.hat_machine;
-    if (object->player.use_cooldown > 0.0f) {
-        object->player.use_cooldown -= FRAMETIME;
-    }
-    if (object->player.character_context != CHARACTER_CONTEXT_HAT_MACHINE || machine == NULL) {
-        if (object->character_model->model_data_b[0x5d] == NULL || object->ground_flags == 0 || ObjLandReady(object) == 0) {
-            return;
-        }
-        f32 distance;
-        machine = HatMachine_FindNearest(world, &object->collision_position, object, &distance);
-        if (machine == NULL) {
-            return;
-        }
-        f32 range = (f64)object->bounds_radius + 0.25;
-        range *= machine->scale;
-        if (distance < range && (special_pressed != 0 || (object->player.panel_use_request == 2 && object->player.net_wait_info != NULL))) {
-            object->player.grapple = machine;
-            object->movement_facing_angle = machine->yaw;
-            object->player.context_hover_target_y = 0.0f;
-            object->player.delayed_turn_timer = 0.0f;
-            object->player.flags_e20 &= ~0x1000;
-            object->player.character_context = CHARACTER_CONTEXT_HAT_MACHINE;
-            object->player.context_phase = 0;
-            FastWeaponIn(object, 0);
-            object->player.flags_e24 |= APIOBJECT_AT_INTERFACE;
-            object->player.context_animation = ACTION_PULLLEVER;
-            machine->animation_state = HATMACHINE_ANIM_LID_OPENING;
-            if (StartupGameFlag1 != 0) {
-                machine->state_duration = 3.0f;
-            } else {
-                machine->state_duration = AnimDuration(object->id, object->player.context_animation, 0.0f, 0.0f, 1);
-            }
-            f32 end_frame = -AnimListFrame(object->character_model, object->player.context_animation, 0);
-            machine->flags |= HATMACHINE_FLAG_IN_USE;
-            machine->state_elapsed = end_frame;
-            machine->state_duration -= end_frame;
-            machine->idle_bounce_timer = 0.0f;
-            LoseHelmet(object, 0, 0);
-            NewRumble(object->player.pad->bound_pad, 0.5f, 0);
-            if (object->anim_blending != 0) {
-                ResetAnimPacket(&object->anim_packet, -1);
-            }
-            AlertSurroundingCreatures(object, &object->collision_position);
-            object->player.context_timer = AnimDuration(object->id, object->player.context_animation, 0.0f, 0.0f, 1);
-            object->player.hat_machine->state_duration = object->player.context_timer;
-            if (object->player.context_timer <= 0.0f) {
-                object->player.context_timer = 2.0f;
-            }
-            object->player.use_cooldown = 0.0f;
-            return;
-        }
-        if ((object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 &&
-            (object->character_data->model_flags & CHARACTER_MODEL_PROTOCOL) != 0 && object->player.use_cooldown <= 0.0f) {
-            PlaySfx("TC14_VLN", &object->collision_position);
-            object->player.use_cooldown = 0.5f;
-        }
-        return;
-    }
-    if (object->character_model->model_data_b[object->player.context_animation] == NULL ||
-        AnimPlaying(&object->anim_packet, object->player.context_animation, 1, 0) != NULL) {
-        object->player.context_hover_target_y += FRAMETIME;
-        if (object->player.context_hover_target_y > 1.0f) {
-            object->player.context_hover_target_y = 1.0f;
-        }
-        object->player.context_timer -= FRAMETIME;
-        switch (object->player.context_phase) {
-            case 0:
-                if (!(object->player.context_timer <= 0.0f)) {
-                    return;
-                }
-                if (object->character_model->model_data_b[0x6d] != NULL &&
-                    ((object->character_data->game_character->flags_090 & CHARACTER_RUNTIME_ALREADY_GOT_HAT) != 0 ||
-                     (object->id == id_PRINCESSLEIABOUSHH && FreePlay != 0))) {
-                    if (machine->animation_state == HATMACHINE_ANIM_ARMS_OUT) {
-                        object->player.context_animation = ACTION_HELMETON2;
-                        object->player.context_phase = 1;
-                        object->player.context_timer = AnimDuration(object->id, 0x6d, 0.0f, 0.0f, 1);
-                        machine->state_duration = (f64)object->player.context_timer * (f64)0.35f;
-                        return;
-                    }
-                    object->player.context_animation = ACTION_IDLE;
-                    return;
-                }
-                if (object->character_model->model_data_b[0x5e] != NULL) {
-                    if (machine->animation_state == HATMACHINE_ANIM_ARMS_OUT) {
-                        object->player.context_animation = ACTION_HELMETON;
-                        object->player.context_phase = 1;
-                        object->player.context_timer = AnimDuration(object->id, 0x5e, 0.0f, 0.0f, 1);
-                        if (StartupGameFlag1 == 0) {
-                            machine->state_duration = (f64)object->player.context_timer * (f64)0.35f;
-                        }
-                        return;
-                    }
-                    object->player.context_animation = ACTION_IDLE;
-                    return;
-                }
-                if (machine->animation_state != HATMACHINE_ANIM_ARMS_OUT) {
-                    return;
-                }
-                object->player.context_animation = ACTION_IDLE;
-                object->player.context_phase = 1;
-                machine->state_duration = 0.2f;
-                return;
-            case 1:
-                if (machine->animation_state != HATMACHINE_ANIM_ARMS_UP) {
-                    return;
-                }
-                if ((object->character_data->game_character->flags_090 & CHARACTER_RUNTIME_ALREADY_GOT_HAT) == 0 &&
-                    (object->id != id_PRINCESSLEIABOUSHH || FreePlay == 0)) {
-                    PlaySfx("HatOn", &object->upper_position);
-                    object->helmet = object->player.hat_machine->displayed_hat;
-                    if (object->helmet == HELMET_STORMTROOPER) {
-                        MakeBaddiesForgetAboutParty(1);
-                    }
-                }
-                machine->displayed_hat = 0;
-                object->player.context_phase = 2;
-                if (StartupGameFlag1 != 0) {
-                    machine->animation_state = HATMACHINE_ANIM_LID_CLOSING;
-                }
-                break;
-            case 2:
-                break;
-            default:
-                return;
-        }
-        if (!(object->player.context_timer <= 0.0f)) {
-            return;
-        }
-        object->player.character_context = CHARACTER_CONTEXT_NONE;
-        object->player.context_timer = 0.0f;
-        machine = object->player.hat_machine;
-        if (machine == NULL) {
-            return;
-        }
-        if (machine->configured_hat == HELMET_BOUNTY_HUNTER) {
-            PlaySfx("Hunter_Granted", &object->collision_position);
-        }
-        if (object->player.hat_machine->configured_hat == HELMET_STORMTROOPER) {
-            PlaySfx("Trooper_Granted", &object->collision_position);
-        }
-        object->player.grapple = NULL;
-    } else {
-        object->player.context_timer -= FRAMETIME;
-        if (!(object->player.context_timer <= 0.0f)) {
-            return;
-        }
-        if (object->player.grapple != NULL) {
-            NewBuzz(object->player.pad->bound_pad, 0.1f, 0);
-            object->player.hat_machine->hat_delay = 0.6f;
-            if (object->player.hat_machine->configured_hat == HELMET_BOUNTY_HUNTER) {
-                PlaySfx("Hunter_Granted", &object->collision_position);
-            }
-            if (object->player.hat_machine->configured_hat == HELMET_STORMTROOPER) {
-                PlaySfx("Trooper_Granted", &object->collision_position);
-            }
-        } else {
-            NewRumble(object->player.pad->bound_pad, 0.5f, 0);
-        }
-        object->player.grapple = NULL;
-        object->player.character_context = CHARACTER_CONTEXT_NONE;
-    }
-}
-
-struct HATMACHINE_PROGRESS { // size 0xc
-    i32 preserved_state;     // 0x0
-    u32 enabled_mask[1];     // 0x4
-    u32 visible_mask[1];     // 0x8
-};
-
-extern "C" ADDGIZMOTYPE Default_ADDGIZMOTYPE;
-extern "C" i32 hatmachine_gizmotype_id;
 extern "C" {
-    static void HatMachine_Draw(void *, void *, f32);
-}
-extern "C" {
-    static i32 HatMachine_GetMaxGizmos(void *world_ptr) {
-        WORLDINFO *world = (WORLDINFO *)world_ptr;
-        return world != NULL ? world->current_level->max_hatmachines : 0;
-    }
-
-    static char *HatMachine_GetGizmoName(GIZMO *gizmo) {
-        if (gizmo == NULL || gizmo->object == NULL) {
-            return NULL;
-        }
-        return gizmo->hat_machine->name;
-    }
-
-    static i32 HatMachine_GetOutput(GIZMO *gizmo, i32, i32) {
-        return (gizmo->hat_machine->flags >> 1) & 1;
-    }
-
-    static char *HatMachine_GetOutputName(GIZMO *, i32 output_index) {
-        return output_index == 0 ? (char *)"Finished" : NULL;
-    }
-
-    static i32 HatMachine_GetNumOutputs(GIZMO *) {
-        return 1;
-    }
-
     /* The special model index from the machine's model letter. */
     static void HatMachineSetModelSpecial(HATMACHINE *machine) {
         if (machine->model_letter == 'r') {
@@ -322,7 +82,9 @@ extern "C" {
             machine->model_special_index = 0x20 + (machine->model_letter == 'o');
         }
     }
+}
 
+extern "C" {
     static i32 HatMachine_Load(void *world_ptr, void *) {
         WORLDINFO *world = (WORLDINFO *)world_ptr;
         if (world == NULL || world->hat_machine_sys == NULL) {
@@ -361,7 +123,19 @@ extern "C" {
         }
         return 0;
     }
+}
 
+extern "C" void HatMachines_InitTerrain(WORLDINFO *world) {
+    if (world->hat_machine_sys != NULL) {
+        for (i32 index = 0; index < world->hat_machine_sys->count; ++index) {
+            HATMACHINE *machine = &world->hat_machine_sys->machines[index];
+            world->hat_machine_sys->machines[index].platform_id = NewPlatPickupInst(machine, 2);
+            PlatInstRotate(world->hat_machine_sys->machines[index].platform_id, 1);
+        }
+    }
+}
+
+extern "C" {
     static void *HatMachines_ReserveBufferSpace(void *world_ptr) {
         WORLDINFO *world = (WORLDINFO *)world_ptr;
         world->hat_machine_sys = NULL;
@@ -377,19 +151,9 @@ extern "C" {
         }
         return world->hat_machine_sys;
     }
+}
 
-    static void HatMachines_ClearProgress(void *, void *progress_ptr) {
-        HATMACHINE_PROGRESS *progress = (HATMACHINE_PROGRESS *)progress_ptr;
-        if (progress != NULL) {
-            progress->enabled_mask[0] = ~0u;
-            progress->visible_mask[0] = ~0u;
-        }
-    }
-
-    static void *HatMachines_AllocateProgressData(VARIPTR *buffer, VARIPTR *end) {
-        return GizmoBufferAlloc(buffer, end, sizeof(HATMACHINE_PROGRESS));
-    }
-
+extern "C" {
     static void HatMachine_SetVisibility(GIZMO *gizmo, i32 visible) {
         if (gizmo == NULL || gizmo->object == NULL) {
             return;
@@ -404,43 +168,9 @@ extern "C" {
             DeletePlatinst(machine->platform_id);
         }
     }
+}
 
-    static void HatMachine_AddGizmos(void *gizmo_sys, i32 type_id, void *world_ptr, void *) {
-        WORLDINFO *world = (WORLDINFO *)world_ptr;
-        if (world == NULL || world->hat_machine_sys == NULL) {
-            return;
-        }
-        for (i32 index = 0; index < world->hat_machine_sys->count; ++index) {
-            if (NuStrLen(world->hat_machine_sys->machines[index].name) != 0) {
-                AddGizmo(gizmo_sys, type_id, NULL, &world->hat_machine_sys->machines[index]);
-            }
-        }
-    }
-
-    static void HatMachines_StoreProgress(void *world_ptr, void *, void *progress_ptr) {
-        HATMACHINE_PROGRESS *progress = (HATMACHINE_PROGRESS *)progress_ptr;
-        if (progress == NULL) {
-            return;
-        }
-        progress->enabled_mask[0] = ~0u;
-        progress->visible_mask[0] = ~0u;
-        WORLDINFO *world = (WORLDINFO *)world_ptr;
-        if (world == NULL || world->hat_machine_sys == NULL || world->hat_machine_sys->machines == NULL) {
-            return;
-        }
-        for (i32 index = 0; index < world->hat_machine_sys->count && index < 32; ++index) {
-            HATMACHINE *machine = &world->hat_machine_sys->machines[index];
-            const i32 word = index / 32;
-            const u32 mask = 1u << (index % 32);
-            if ((machine->flags & HATMACHINE_FLAG_VISIBLE) == 0) {
-                progress->visible_mask[word] &= ~mask;
-            }
-            if ((machine->flags & HATMACHINE_FLAG_ENABLED) == 0) {
-                progress->enabled_mask[word] &= ~mask;
-            }
-        }
-    }
-
+extern "C" {
     static void HatMachine_Reset(HATMACHINE *machine) {
         machine->player_position.y = 0.0f;
         machine->player_position.x = 0.0f;
@@ -472,7 +202,15 @@ extern "C" {
         NuMtxSetRotationY(&machine->matrix, machine->yaw);
         NuMtxTranslate(&machine->matrix, &machine->position);
     }
+}
 
+struct HATMACHINE_PROGRESS { // size 0xc
+    i32 preserved_state;     // 0x0
+    u32 enabled_mask[1];     // 0x4
+    u32 visible_mask[1];     // 0x8
+};
+
+extern "C" {
     static void HatMachines_Reset(void *world_ptr, void *, void *progress_ptr) {
         WORLDINFO *world = (WORLDINFO *)world_ptr;
         if (world == NULL) {
@@ -494,18 +232,40 @@ extern "C" {
             }
         }
     }
+}
 
-    static void HatMachine_Activate(GIZMO *gizmo, i32 enabled) {
-        if (gizmo == NULL || gizmo->object == NULL) {
-            return;
+extern "C" HATMACHINE *HatMachine_FindNearest(WORLDINFO *world, NUVEC *position, GAMEOBJECT *object, f32 *distance) {
+    f32 nearest_distance = 1.0e9f;
+    HATMACHINE *nearest = NULL;
+    if (world == NULL || world->hat_machine_sys == NULL) {
+        return NULL;
+    }
+    for (i32 index = 0; index < world->hat_machine_sys->count; ++index) {
+        HATMACHINE *machine = &world->hat_machine_sys->machines[index];
+        f32 candidate_distance;
+        if (object != NULL) {
+            if ((machine->flags & HATMACHINE_FLAG_ENABLED) == 0 || (machine->flags & HATMACHINE_FLAG_VISIBLE) == 0 ||
+                (machine->flags & (HATMACHINE_FLAG_IN_USE | HATMACHINE_FLAG_OUTPUT)) != 0 || machine->player_position.y == 2000000.0f) {
+                continue;
+            }
+            NUVEC target;
+            Hat_GetAbsTargetPos(machine, &target);
+            candidate_distance = NuVecDistSqr(position, &target, NULL);
+        } else {
+            candidate_distance = NuVecDistSqr(position, &machine->position, NULL);
         }
-        HATMACHINE *machine = gizmo->hat_machine;
-        machine->enabled = enabled != 0;
-        if (enabled != 0) {
-            HatMachine_Reset(machine);
+        if (candidate_distance < nearest_distance) {
+            nearest_distance = candidate_distance;
+            nearest = machine;
         }
     }
+    if (distance != NULL) {
+        *distance = nearest_distance;
+    }
+    return nearest;
+}
 
+extern "C" {
     static void HatMachine_Update(void *world_ptr, void *, f32 elapsed) {
         WORLDINFO *world = (WORLDINFO *)world_ptr;
         HATMACHINE_SYS *system = world->hat_machine_sys;
@@ -546,55 +306,12 @@ extern "C" {
     }
 }
 
-extern "C" ADDGIZMOTYPE *HatMachine_RegisterGizmo(i32 type_id) {
-    static ADDGIZMOTYPE HatMachineAddType = {0};
-    HatMachineAddType = Default_ADDGIZMOTYPE;
-    HatMachineAddType.name = (char *)"HatMachine";
-    HatMachineAddType.prefix = (char *)"";
-    HatMachineAddType.fns.options = sizeof(HATMACHINE_PROGRESS);
-    HatMachineAddType.fns.get_max_gizmos_fn = HatMachine_GetMaxGizmos;
-    HatMachineAddType.fns.add_gizmos_fn = (void *)HatMachine_AddGizmos;
-    HatMachineAddType.fns.early_update_fn = NULL;
-    HatMachineAddType.fns.late_update_fn = HatMachine_Update;
-    HatMachineAddType.fns.draw_fn = HatMachine_Draw;
-    HatMachineAddType.fns.panel_draw_fn = NULL;
-    HatMachineAddType.fns.get_gizmo_name_fn = (char *(*)(struct gizmo_s *))HatMachine_GetGizmoName;
-    HatMachineAddType.fns.get_output_fn = (i32(*)(struct gizmo_s *, i32, i32))HatMachine_GetOutput;
-    HatMachineAddType.fns.get_output_name_fn = (char *(*)(struct gizmo_s *, i32))HatMachine_GetOutputName;
-    HatMachineAddType.fns.get_num_outputs_fn = (void *)HatMachine_GetNumOutputs;
-    HatMachineAddType.fns.activate_fn = (void (*)(struct gizmo_s *, i32))HatMachine_Activate;
-    HatMachineAddType.fns.activate_rev_fn = NULL;
-    HatMachineAddType.fns.set_visibility_fn = (void (*)(struct gizmo_s *, i32))HatMachine_SetVisibility;
-    HatMachineAddType.fns.get_visibility_fn = NULL;
-    HatMachineAddType.fns.get_pos_fn = NULL;
-    HatMachineAddType.fns.using_special_fn = NULL;
-    HatMachineAddType.fns.bolt_hit_plat_fn = NULL;
-    HatMachineAddType.fns.get_best_bolt_target_fn = NULL;
-    HatMachineAddType.fns.bolt_hit_fn = NULL;
-    HatMachineAddType.fns.allocate_progress_data_fn = HatMachines_AllocateProgressData;
-    HatMachineAddType.fns.clear_progress_fn = HatMachines_ClearProgress;
-    HatMachineAddType.fns.store_progress_fn = HatMachines_StoreProgress;
-    HatMachineAddType.fns.reset_fn = HatMachines_Reset;
-    HatMachineAddType.fns.reserve_buffer_space_fn = HatMachines_ReserveBufferSpace;
-    HatMachineAddType.fns.load_fn = HatMachine_Load;
-    HatMachineAddType.fns.post_load_fn = NULL;
-    HatMachineAddType.fns.add_level_sfx_fn = NULL;
-    hatmachine_gizmotype_id = type_id;
-    return &HatMachineAddType;
-}
-
-extern "C" {
-    i16 id_PRINCESSLEIABOUSHH = -1;
-    i32 hatmachine_gizmotype_id = -1;
-}
-static NUVEC HatMachine_HatOffset = {0.0f, 0.3f, 0.0f};
 static const i32 HatMachineDrawSpecialIndices[4] = {288, 285, 289, 284};
 
-static inline f32 NuFdiv(f32 a, f32 b) {
-    if (a == 0.0f || b == 0.0f) {
-        return 0.0f;
-    }
-    return a / b;
+static NUVEC HatMachine_HatOffset = {0.0f, 0.3f, 0.0f};
+
+extern "C" {
+    static void HatMachine_Draw(void *, void *, f32);
 }
 
 extern "C" void HatMachine_Draw(void *world_ptr, void *, f32) {
@@ -881,4 +598,305 @@ extern "C" void HatMachine_Draw(void *world_ptr, void *, f32) {
         }
     }
     ResetShadowMapRendering();
+}
+
+extern "C" i16 id_PRINCESSLEIABOUSHH;
+
+extern "C" ADDGIZMOTYPE Default_ADDGIZMOTYPE;
+extern "C" i32 hatmachine_gizmotype_id;
+extern "C" {
+    static i32 HatMachine_GetMaxGizmos(void *world_ptr) {
+        WORLDINFO *world = (WORLDINFO *)world_ptr;
+        return world != NULL ? world->current_level->max_hatmachines : 0;
+    }
+
+    static void HatMachine_AddGizmos(void *gizmo_sys, i32 type_id, void *world_ptr, void *) {
+        WORLDINFO *world = (WORLDINFO *)world_ptr;
+        if (world == NULL || world->hat_machine_sys == NULL) {
+            return;
+        }
+        for (i32 index = 0; index < world->hat_machine_sys->count; ++index) {
+            if (NuStrLen(world->hat_machine_sys->machines[index].name) != 0) {
+                AddGizmo(gizmo_sys, type_id, NULL, &world->hat_machine_sys->machines[index]);
+            }
+        }
+    }
+
+    static char *HatMachine_GetGizmoName(GIZMO *gizmo) {
+        if (gizmo == NULL || gizmo->object == NULL) {
+            return NULL;
+        }
+        return gizmo->hat_machine->name;
+    }
+
+    i32 HatMachine_BeingUsed(HATMACHINE *machine) {
+        return machine->flags & HATMACHINE_FLAG_IN_USE;
+    }
+
+    static i32 HatMachine_GetOutput(GIZMO *gizmo, i32, i32) {
+        return (gizmo->hat_machine->flags >> 1) & 1;
+    }
+
+    static char *HatMachine_GetOutputName(GIZMO *, i32 output_index) {
+        return output_index == 0 ? (char *)"Finished" : NULL;
+    }
+
+    static i32 HatMachine_GetNumOutputs(GIZMO *) {
+        return 1;
+    }
+
+    static void *HatMachines_AllocateProgressData(VARIPTR *buffer, VARIPTR *end) {
+        return GizmoBufferAlloc(buffer, end, sizeof(HATMACHINE_PROGRESS));
+    }
+
+    static void HatMachines_ClearProgress(void *, void *progress_ptr) {
+        HATMACHINE_PROGRESS *progress = (HATMACHINE_PROGRESS *)progress_ptr;
+        if (progress != NULL) {
+            progress->enabled_mask[0] = ~0u;
+            progress->visible_mask[0] = ~0u;
+        }
+    }
+
+    static void HatMachines_StoreProgress(void *world_ptr, void *, void *progress_ptr) {
+        HATMACHINE_PROGRESS *progress = (HATMACHINE_PROGRESS *)progress_ptr;
+        if (progress == NULL) {
+            return;
+        }
+        progress->enabled_mask[0] = ~0u;
+        progress->visible_mask[0] = ~0u;
+        WORLDINFO *world = (WORLDINFO *)world_ptr;
+        if (world == NULL || world->hat_machine_sys == NULL || world->hat_machine_sys->machines == NULL) {
+            return;
+        }
+        for (i32 index = 0; index < world->hat_machine_sys->count && index < 32; ++index) {
+            HATMACHINE *machine = &world->hat_machine_sys->machines[index];
+            const i32 word = index / 32;
+            const u32 mask = 1u << (index % 32);
+            if ((machine->flags & HATMACHINE_FLAG_VISIBLE) == 0) {
+                progress->visible_mask[word] &= ~mask;
+            }
+            if ((machine->flags & HATMACHINE_FLAG_ENABLED) == 0) {
+                progress->enabled_mask[word] &= ~mask;
+            }
+        }
+    }
+
+    void HatMachine_MoveCode(WORLDINFO *world, GAMEOBJECT *object, i32 special_pressed) {
+        HATMACHINE *machine = object->player.hat_machine;
+        if (object->player.use_cooldown > 0.0f) {
+            object->player.use_cooldown -= FRAMETIME;
+        }
+        if (object->player.character_context != CHARACTER_CONTEXT_HAT_MACHINE || machine == NULL) {
+            if (object->character_model->model_data_b[0x5d] == NULL || object->ground_flags == 0 || ObjLandReady(object) == 0) {
+                return;
+            }
+            f32 distance;
+            machine = HatMachine_FindNearest(world, &object->collision_position, object, &distance);
+            if (machine == NULL) {
+                return;
+            }
+            f32 range = (f64)object->bounds_radius + 0.25;
+            range *= machine->scale;
+            if (distance < range &&
+                (special_pressed != 0 || (object->player.panel_use_request == 2 && object->player.net_wait_info != NULL))) {
+                object->player.grapple = machine;
+                object->movement_facing_angle = machine->yaw;
+                object->player.context_hover_target_y = 0.0f;
+                object->player.delayed_turn_timer = 0.0f;
+                object->player.flags_e20 &= ~0x1000;
+                object->player.character_context = CHARACTER_CONTEXT_HAT_MACHINE;
+                object->player.context_phase = 0;
+                FastWeaponIn(object, 0);
+                object->player.flags_e24 |= APIOBJECT_AT_INTERFACE;
+                object->player.context_animation = ACTION_PULLLEVER;
+                machine->animation_state = HATMACHINE_ANIM_LID_OPENING;
+                if (StartupGameFlag1 != 0) {
+                    machine->state_duration = 3.0f;
+                } else {
+                    machine->state_duration = AnimDuration(object->id, object->player.context_animation, 0.0f, 0.0f, 1);
+                }
+                f32 end_frame = -AnimListFrame(object->character_model, object->player.context_animation, 0);
+                machine->flags |= HATMACHINE_FLAG_IN_USE;
+                machine->state_elapsed = end_frame;
+                machine->state_duration -= end_frame;
+                machine->idle_bounce_timer = 0.0f;
+                LoseHelmet(object, 0, 0);
+                NewRumble(object->player.pad->bound_pad, 0.5f, 0);
+                if (object->anim_blending != 0) {
+                    ResetAnimPacket(&object->anim_packet, -1);
+                }
+                AlertSurroundingCreatures(object, &object->collision_position);
+                object->player.context_timer = AnimDuration(object->id, object->player.context_animation, 0.0f, 0.0f, 1);
+                object->player.hat_machine->state_duration = object->player.context_timer;
+                if (object->player.context_timer <= 0.0f) {
+                    object->player.context_timer = 2.0f;
+                }
+                object->player.use_cooldown = 0.0f;
+                return;
+            }
+            if ((object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 &&
+                (object->character_data->model_flags & CHARACTER_MODEL_PROTOCOL) != 0 && object->player.use_cooldown <= 0.0f) {
+                PlaySfx("TC14_VLN", &object->collision_position);
+                object->player.use_cooldown = 0.5f;
+            }
+            return;
+        }
+        if (object->character_model->model_data_b[object->player.context_animation] == NULL ||
+            AnimPlaying(&object->anim_packet, object->player.context_animation, 1, 0) != NULL) {
+            object->player.context_hover_target_y += FRAMETIME;
+            if (object->player.context_hover_target_y > 1.0f) {
+                object->player.context_hover_target_y = 1.0f;
+            }
+            object->player.context_timer -= FRAMETIME;
+            switch (object->player.context_phase) {
+                case 0:
+                    if (!(object->player.context_timer <= 0.0f)) {
+                        return;
+                    }
+                    if (object->character_model->model_data_b[0x6d] != NULL &&
+                        ((object->character_data->game_character->flags_090 & CHARACTER_RUNTIME_ALREADY_GOT_HAT) != 0 ||
+                         (object->id == id_PRINCESSLEIABOUSHH && FreePlay != 0))) {
+                        if (machine->animation_state == HATMACHINE_ANIM_ARMS_OUT) {
+                            object->player.context_animation = ACTION_HELMETON2;
+                            object->player.context_phase = 1;
+                            object->player.context_timer = AnimDuration(object->id, 0x6d, 0.0f, 0.0f, 1);
+                            machine->state_duration = (f64)object->player.context_timer * (f64)0.35f;
+                            return;
+                        }
+                        object->player.context_animation = ACTION_IDLE;
+                        return;
+                    }
+                    if (object->character_model->model_data_b[0x5e] != NULL) {
+                        if (machine->animation_state == HATMACHINE_ANIM_ARMS_OUT) {
+                            object->player.context_animation = ACTION_HELMETON;
+                            object->player.context_phase = 1;
+                            object->player.context_timer = AnimDuration(object->id, 0x5e, 0.0f, 0.0f, 1);
+                            if (StartupGameFlag1 == 0) {
+                                machine->state_duration = (f64)object->player.context_timer * (f64)0.35f;
+                            }
+                            return;
+                        }
+                        object->player.context_animation = ACTION_IDLE;
+                        return;
+                    }
+                    if (machine->animation_state != HATMACHINE_ANIM_ARMS_OUT) {
+                        return;
+                    }
+                    object->player.context_animation = ACTION_IDLE;
+                    object->player.context_phase = 1;
+                    machine->state_duration = 0.2f;
+                    return;
+                case 1:
+                    if (machine->animation_state != HATMACHINE_ANIM_ARMS_UP) {
+                        return;
+                    }
+                    if ((object->character_data->game_character->flags_090 & CHARACTER_RUNTIME_ALREADY_GOT_HAT) == 0 &&
+                        (object->id != id_PRINCESSLEIABOUSHH || FreePlay == 0)) {
+                        PlaySfx("HatOn", &object->upper_position);
+                        object->helmet = object->player.hat_machine->displayed_hat;
+                        if (object->helmet == HELMET_STORMTROOPER) {
+                            MakeBaddiesForgetAboutParty(1);
+                        }
+                    }
+                    machine->displayed_hat = 0;
+                    object->player.context_phase = 2;
+                    if (StartupGameFlag1 != 0) {
+                        machine->animation_state = HATMACHINE_ANIM_LID_CLOSING;
+                    }
+                    break;
+                case 2:
+                    break;
+                default:
+                    return;
+            }
+            if (!(object->player.context_timer <= 0.0f)) {
+                return;
+            }
+            object->player.character_context = CHARACTER_CONTEXT_NONE;
+            object->player.context_timer = 0.0f;
+            machine = object->player.hat_machine;
+            if (machine == NULL) {
+                return;
+            }
+            if (machine->configured_hat == HELMET_BOUNTY_HUNTER) {
+                PlaySfx("Hunter_Granted", &object->collision_position);
+            }
+            if (object->player.hat_machine->configured_hat == HELMET_STORMTROOPER) {
+                PlaySfx("Trooper_Granted", &object->collision_position);
+            }
+            object->player.grapple = NULL;
+        } else {
+            object->player.context_timer -= FRAMETIME;
+            if (!(object->player.context_timer <= 0.0f)) {
+                return;
+            }
+            if (object->player.grapple != NULL) {
+                NewBuzz(object->player.pad->bound_pad, 0.1f, 0);
+                object->player.hat_machine->hat_delay = 0.6f;
+                if (object->player.hat_machine->configured_hat == HELMET_BOUNTY_HUNTER) {
+                    PlaySfx("Hunter_Granted", &object->collision_position);
+                }
+                if (object->player.hat_machine->configured_hat == HELMET_STORMTROOPER) {
+                    PlaySfx("Trooper_Granted", &object->collision_position);
+                }
+            } else {
+                NewRumble(object->player.pad->bound_pad, 0.5f, 0);
+            }
+            object->player.grapple = NULL;
+            object->player.character_context = CHARACTER_CONTEXT_NONE;
+        }
+    }
+
+    static void HatMachine_Activate(GIZMO *gizmo, i32 enabled) {
+        if (gizmo == NULL || gizmo->object == NULL) {
+            return;
+        }
+        HATMACHINE *machine = gizmo->hat_machine;
+        machine->enabled = enabled != 0;
+        if (enabled != 0) {
+            HatMachine_Reset(machine);
+        }
+    }
+}
+
+extern "C" ADDGIZMOTYPE *HatMachine_RegisterGizmo(i32 type_id) {
+    static ADDGIZMOTYPE HatMachineAddType = {0};
+    HatMachineAddType = Default_ADDGIZMOTYPE;
+    HatMachineAddType.name = (char *)"HatMachine";
+    HatMachineAddType.prefix = (char *)"";
+    HatMachineAddType.fns.options = sizeof(HATMACHINE_PROGRESS);
+    HatMachineAddType.fns.get_max_gizmos_fn = HatMachine_GetMaxGizmos;
+    HatMachineAddType.fns.add_gizmos_fn = (void *)HatMachine_AddGizmos;
+    HatMachineAddType.fns.early_update_fn = NULL;
+    HatMachineAddType.fns.late_update_fn = HatMachine_Update;
+    HatMachineAddType.fns.draw_fn = HatMachine_Draw;
+    HatMachineAddType.fns.panel_draw_fn = NULL;
+    HatMachineAddType.fns.get_gizmo_name_fn = (char *(*)(struct gizmo_s *))HatMachine_GetGizmoName;
+    HatMachineAddType.fns.get_output_fn = (i32(*)(struct gizmo_s *, i32, i32))HatMachine_GetOutput;
+    HatMachineAddType.fns.get_output_name_fn = (char *(*)(struct gizmo_s *, i32))HatMachine_GetOutputName;
+    HatMachineAddType.fns.get_num_outputs_fn = (void *)HatMachine_GetNumOutputs;
+    HatMachineAddType.fns.activate_fn = (void (*)(struct gizmo_s *, i32))HatMachine_Activate;
+    HatMachineAddType.fns.activate_rev_fn = NULL;
+    HatMachineAddType.fns.set_visibility_fn = (void (*)(struct gizmo_s *, i32))HatMachine_SetVisibility;
+    HatMachineAddType.fns.get_visibility_fn = NULL;
+    HatMachineAddType.fns.get_pos_fn = NULL;
+    HatMachineAddType.fns.using_special_fn = NULL;
+    HatMachineAddType.fns.bolt_hit_plat_fn = NULL;
+    HatMachineAddType.fns.get_best_bolt_target_fn = NULL;
+    HatMachineAddType.fns.bolt_hit_fn = NULL;
+    HatMachineAddType.fns.allocate_progress_data_fn = HatMachines_AllocateProgressData;
+    HatMachineAddType.fns.clear_progress_fn = HatMachines_ClearProgress;
+    HatMachineAddType.fns.store_progress_fn = HatMachines_StoreProgress;
+    HatMachineAddType.fns.reset_fn = HatMachines_Reset;
+    HatMachineAddType.fns.reserve_buffer_space_fn = HatMachines_ReserveBufferSpace;
+    HatMachineAddType.fns.load_fn = HatMachine_Load;
+    HatMachineAddType.fns.post_load_fn = NULL;
+    HatMachineAddType.fns.add_level_sfx_fn = NULL;
+    hatmachine_gizmotype_id = type_id;
+    return &HatMachineAddType;
+}
+
+extern "C" {
+    f32 dat_007f9264[2] = {0.5f, 0.5f};
+    i32 hatmachine_gizmotype_id = -1;
 }

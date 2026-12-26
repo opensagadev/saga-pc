@@ -30,6 +30,7 @@
 #include "legoapi/world/levels/episodeV.h"
 #include "nu2api/nucore/nuvuvec.h"
 
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" f32 StarWarsJumpDistance[3];
@@ -491,9 +492,6 @@ i32 StarWars_MidSpecialMove(AISYS *system, AIPACKET *packet, APIOBJECT *apiobjec
     }
     return 0;
 }
-
-i32 LEGO_AIPATHCNX_DONTTOGGLE = 0;
-i32 LEGO_AIPATHCNX_FULLTERRAIN = 0;
 
 void StarWars_GameAISysInit(void) {
     LEGO_AIPATHCNX_JUMP = STARWARS_AIPATHCNX_JUMP;

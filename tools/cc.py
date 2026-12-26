@@ -187,7 +187,7 @@ def run_tool(command, env, timeout=180):
 
 
 def without_debug(arguments):
-    return [argument for argument in arguments if not argument.upper().startswith(("/DEBUG", "/PDB:"))]
+    return [argument for argument in arguments if not argument.upper().startswith(("/DEBUG", "/PDB:", "/PDBALTPATH:"))]
 
 
 def run_linker(command, env):
@@ -208,6 +208,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, epilog=(
         "Compile: cc.py SOURCE OUTPUT [FLAGS...]. "
         "Link: cc.py --link OUTPUT OBJECT... -- [FLAGS...]. "
+        "Static library: cc.py --library OUTPUT OBJECT... "
+        "Resources: cc.py --resources OUTPUT.res SOURCE.rc [FLAGS...]. "
         "Import library: cc.py --implib OUTPUT DEFINITION.def."))
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--link", action="store_true", help="Link compiled objects into an executable")
@@ -216,6 +218,8 @@ def main():
                              "unresolved symbols are reported, not fatal")
     parser.add_argument("--optional-pdb", action="store_true",
                         help="Link without /DEBUG and /PDB when this Wine cannot write a PDB (LNK1101)")
+    mode.add_argument("--library", action="store_true", help="Collect compiled objects in a static library")
+    mode.add_argument("--resources", action="store_true", help="Compile a resource script")
     mode.add_argument("--implib", action="store_true", help="Build an import library from a module definition")
     parser.add_argument("--decorated-exports", action="store_true",
                         help="With --implib: preserve the DLL export decorations in the .def")
@@ -226,9 +230,10 @@ def main():
                              "alone: bring the stamps up to date")
     parser.add_argument("--toolchain", metavar="NAME",
                         help="Compile with this secondary compiler from config/toolchain.json (default: the primary)")
-    parser.add_argument("first", type=Path, nargs="?", help="Source when compiling; output for --link/--implib")
+    parser.add_argument("first", type=Path, nargs="?", help="Source when compiling; output for the other modes")
     parser.add_argument("arguments", nargs=argparse.REMAINDER)
     args = parser.parse_args()
+    compiling = not (args.link or args.library or args.resources or args.implib)
     if args.name_stamps and args.first is None:
         update_name_stamps(args.name_stamps.resolve())
         return 0
@@ -236,9 +241,9 @@ def main():
         parser.error("the source (or output) is required")
     if args.decorated_exports and not args.implib:
         parser.error("--decorated-exports requires --implib")
-    if args.depfile and (args.link or args.implib):
+    if args.depfile and not compiling:
         parser.error("--depfile applies to compilation")
-    if args.toolchain and (args.link or args.implib):
+    if args.toolchain and not compiling:
         parser.error("--toolchain selects a compiler; linking always uses the primary toolchain")
     if args.implib:
         output = args.first.resolve()
@@ -247,6 +252,16 @@ def main():
         source = Path(args.arguments[0]).resolve()
         if source.suffix.lower() != ".def" or output.suffix.lower() != ".lib":
             parser.error("Import library generation requires a .def input and .lib output")
+    elif args.resources:
+        output = args.first.resolve()
+        if not args.arguments or output.suffix.lower() != ".res" or not args.arguments[0].lower().endswith(".rc"):
+            parser.error("Resource compilation requires an .rc input and a .res output")
+        source, flags = Path(args.arguments[0]).resolve(), args.arguments[1:]
+    elif args.library:
+        output = args.first.resolve()
+        objects = [Path(name).resolve() for name in args.arguments]
+        if not objects or output.suffix.lower() != ".lib":
+            parser.error("Static library generation requires compiled objects and a .lib output")
     elif args.link:
         output = args.first.resolve()
         split = args.arguments.index("--") if "--" in args.arguments else len(args.arguments)
@@ -261,7 +276,7 @@ def main():
         output = Path(args.arguments[0]).resolve()
         flags = args.arguments[1:]
     # Reject aliases before failure cleanup; deleting output must never delete an input.
-    for path in objects if args.link else [source]:
+    for path in objects if args.link or args.library else [source]:
         if path == output or (path.exists() and output.exists() and path.samefile(output)):
             raise ValueError(f"Output aliases an input file; refusing to overwrite it: {output}")
     success = False
@@ -277,10 +292,16 @@ def main():
             env = dict(os.environ)
         else:
             compiler, runner, env = environment(args.toolchain)
-        if args.link:
+        if args.resources:
+            runner, env = wine_environment()  # wibo 1.3.0 has no CharNextW, which rc.exe calls
+        if args.link or args.library:
             for path in objects:
-                if not path.is_file() or path.suffix.lower() != ".obj":
+                if not path.is_file() or path.suffix.lower() not in ((".obj", ".res") if args.link else (".obj",)):
                     raise ValueError(f"Link input must be a compiled .obj file: {path}")
+        if args.library:
+            command = [runner, str(compiler / "link.exe"), "/lib", "/nologo", "/out:" + windows(output),
+                       *(windows(path) for path in objects)]
+        elif args.link:
             if any(flag.upper().startswith(("/FORCE", "-FORCE")) for flag in flags):
                 raise ValueError("Forced linking is unsupported; resolve all symbols normally")
             if args.allow_unresolved:
@@ -307,13 +328,14 @@ def main():
             if source == ROOT / "src/debug/log.c":
                 from tools.debug_identity import build_identity
                 flags = [*flags, '/DSAGA_BUILD_ID="' + build_identity(ROOT) + '"']
-            command = [runner, str(compiler / "cl.exe"), *flags, *(["/showIncludes"] if args.depfile else []),
+            command = [runner, str(compiler / "rc.exe"), *flags, "/fo" + windows(output), windows(source)] if args.resources \
+                else [runner, str(compiler / "cl.exe"), *flags, *(["/showIncludes"] if args.depfile else []),
                        "/Fo" + windows(output), windows(source)]
         output.parent.mkdir(parents=True, exist_ok=True)
         output.unlink(missing_ok=True)
         if args.depfile:
             args.depfile.unlink(missing_ok=True)
-        result, log = (run_linker if args.link else run_tool)(command, env)
+        result, log = (run_linker if args.link or args.library else run_tool)(command, env)
         if args.depfile and not result.returncode:
             log = write_depfile(args.depfile.resolve(), output, log,
                                 args.name_stamps.resolve() if args.name_stamps else None)
@@ -336,16 +358,17 @@ def main():
             log = re.sub(r"[^\n]*\b(?:LNK2001|LNK2019|LNK4088)\b[^\n]*", "", log)
         rejected = re.search(r"\b(?:D900[12]|LNK4044|LNK2001|LNK2019|LNK1120|LNK4088)\b", log)
         if result.returncode or rejected or not output.is_file():
-            action = "Import library generation" if args.implib else "Linking" if args.link else "Compilation"
+            action = ("Import library generation" if args.implib else "Static library generation" if args.library
+                      else "Linking" if args.link else "Compilation")
             raise RuntimeError(f"{action} failed (or MSVC ignored an option)")
-        if not args.link and not args.implib:
+        if compiling:
             # The warning budget (tools/msvcwarn.py, make check-warnings) reads these records.
             write_sidecar(output, log)
         success = True
     finally:
         if not success:
             output.unlink(missing_ok=True)
-            if not args.link and not args.implib:
+            if compiling:
                 warning_record(output).unlink(missing_ok=True)
                 if args.depfile:
                     args.depfile.unlink(missing_ok=True)

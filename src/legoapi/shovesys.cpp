@@ -8,14 +8,13 @@
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" void ShovesysNuError(void) {
 }
 
 static f32 ShoveMaximumSpeed = 2.0f;
 static f32 ShoveMaximumPenetration = 0.1f;
 static f32 ShoveCollisionExpansion = 0.1f;
+extern "C" f32 dat_00804a90 = 0.1f;
 
 typedef struct shove_object_s { // size 0x18
     nuhspecial_s *special;      // 0x00
@@ -40,6 +39,13 @@ static f32 ShovesysFabs(f32 f) {
     return rv;
 }
 
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
+
+void ShoveObjectSysReset(void) {
+    ShoveSystem.count = 0;
+}
+
 void AddShoveObject(nuhspecial_s *special, i16 platform_id) {
     NUMTX *matrix;
     if (NuSpecialExistsFn(special) && ShoveSystem.count < 16) {
@@ -50,10 +56,6 @@ void AddShoveObject(nuhspecial_s *special, i16 platform_id) {
         NuVecMtxTransform(&ShoveSystem.objects[ShoveSystem.count].position, &ShoveSystem.objects[ShoveSystem.count].position, matrix);
         ++ShoveSystem.count;
     }
-}
-
-void ShoveObjectSysReset(void) {
-    ShoveSystem.count = 0;
 }
 
 void ShoveSystemCheckGameObject(GAMEOBJECT *object) {

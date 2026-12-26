@@ -5,3 +5,4 @@
 ?Draw@NetStats@@UAEXMMMMW4eInfo@NetSmallStats@@@Z # NetStats.cpp; flipped when two inline bodies left edlevelall.h
 _BoltTypes_Configure                   # bolts.cpp; flipped when two layout asserts left the unit
 _DebrisSetup2                          # gameliball.cpp; flips with declarations moved into shared headers
+_SubItemMenu                           # shop.cpp; flipped when an unused extern left levels.h

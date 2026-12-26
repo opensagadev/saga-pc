@@ -22,7 +22,9 @@
 #include "legoapi/menus/screens/gamestatus_lsw.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
+/* Empty. */
+void GizmoDiagnostic(char *format, ...) {
+}
 
 /* The gizmo type name report. Its print is compiled out of the shipped build; what is left stores through a pointer to its own local,
  * which emits nothing but keeps every call. */
@@ -31,6 +33,9 @@ extern "C" void GizmoNameDiagnostic(char *name, ...) {
     i32 *out = &length;
     *out = 0;
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* One empty diagnostic entry is called with varying arguments (none, or the clashing prefix names); it is
  * defined varargs at the end of this unit, so VC8 keeps the calls but knows they preserve every register. */
@@ -907,6 +912,13 @@ i32 GizmoSys_BoltHitPlat(void *system, WORLDINFO *world, BOLT *bolt, u8 *hit_fla
     return 0;
 }
 
+static void GizmoClearErrorLog(GIZMOSYS *system) {
+    if (system != NULL && system->error_log != NULL) {
+        memset(system->error_log, 0, gizmoerrorlogsize);
+    }
+    system->flags &= ~3;
+}
+
 static void GizmoAppendSpecialErrorPrivate(void *ptr, const char *text) {
     GIZMOSYS *system = (GIZMOSYS *)ptr;
     if (!system || !system->error_log || !text) {
@@ -940,13 +952,6 @@ i32 Gizmo_FindNuSpecial(NUGSCN *scene, nuhspecial_s *special, char *name, i32 re
     }
     GizmoAppendSpecialErrorPrivate(system, "\n");
     return 0;
-}
-
-static void GizmoClearErrorLog(GIZMOSYS *system) {
-    if (system != NULL && system->error_log != NULL) {
-        memset(system->error_log, 0, gizmoerrorlogsize);
-    }
-    system->flags &= ~3;
 }
 
 void LoadGizmoSys(void *system_ptr, void *world, char *config_file) {
@@ -1103,7 +1108,3 @@ extern "C" {
 #ifdef __cplusplus
 }
 #endif
-
-/* Empty. */
-void GizmoDiagnostic(char *format, ...) {
-}

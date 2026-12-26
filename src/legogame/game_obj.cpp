@@ -108,8 +108,6 @@
 #include "legoapi/actions/movement/carrying.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" void GameObjNuError(void) {
 }
 
@@ -133,6 +131,9 @@ static f32 GameObjFdiv(f32 a, f32 b) {
     }
     return a / b;
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static void CreatureCrate_Stop(PART *part) {
     GAMEOBJECT *object = part->owner;
@@ -759,7 +760,7 @@ void GameObjectRotation(GAMEOBJECT *object, i32 mode) {
             NuVecRotateY(&points[index], (NUVEC *)&offsets[index], object->movement_angle);
             NuVecAdd(&points[index], &points[index], &object->lower_position);
             height = GameShadow(NULL, &points[index], 5.0f, -1);
-            if (height == GameObjectNearFloorNoFloorHeight) {
+            if (height == 2000000.0) {
                 suspension->height = object->lower_position.y;
                 suspension->velocity = distance / FRAMETIME;
             } else {
@@ -840,7 +841,7 @@ void GameObjectRotation(GAMEOBJECT *object, i32 mode) {
         f32 hover =
             (object->character_data->model_flags & CHARACTER_MODEL_VEHICLE) != 0 ? GetVehicleHoverHeight(object, NULL) : game->hover_height;
         if (hover > 0.0f) {
-            if (GameObjectNearFloorNoFloorHeight != object->floor_height) {
+            if (2000000.0 != object->floor_height) {
                 f32 limit = 2.5 * hover;
                 distance = object->collision_min.y - object->floor_height;
                 if (distance < hover) {
@@ -862,7 +863,7 @@ void GameObjectRotation(GAMEOBJECT *object, i32 mode) {
         } else if ((object->character_data->model_flags & CHARACTER_MODEL_ORIENTATE) != 0 &&
                    object->character_data->game_character->hover_height == 0.0f &&
                    (object->character_data->game_character->flags_090 & CHARACTER_RUNTIME_TURNING_CIRCLE) != 0 &&
-                   GameObjectNearFloorNoFloorHeight != object->floor_height) {
+                   2000000.0 != object->floor_height) {
             f32 vertical_gap = object->collision_min.y - object->floor_height;
             if (vertical_gap < object->bounds_half_height) {
                 alignment = 1;
@@ -1254,20 +1255,9 @@ void AtatPart_Update(PART *part) {
     }
 }
 
-i16 GameObjectRotationBuggyId = -1;
-i16 GameObjectRotationRadioCarId = -1;
-i16 GameObjectRotationPoliceCarId = -1;
-i16 GameObjectRotationMowerId = -1;
-i16 id_TIEFIGHTER = -1;
-i16 id_OBIWANKENOBIEP3 = -1;
-i16 id_ANAKINJEDI = -1;
-i32 StartupGameFlag1 = 1;
-f32 CombatNpcKillDifficultyAmount = 0.01f;
-f32 CombatPlayerDeathDifficultyAmount = -0.025f;
-i8 adtabentries[9][4] = {{-1, -1, -1, -1}, {-1, -1, -1, 0}, {-1, -1, 0, 0}, {-1, 0, 0, 0}, {0, 0, 0, 0},
-                         {1, 0, 0, 0},     {1, 1, 0, 0},    {1, 1, 1, 0},   {1, 1, 1, 1}};
-i8 (*adtab)[4] = &adtabentries[4];
+extern "C" i32 dat_007f6584 = 1;
 i32 timebase_updates = 1;
+extern "C" i32 dat_007f658c = 3;
 f32 InteractionArrowScale = 0.7f;
 NUVEC GAMEOBJECT_ROTATION_BUGGY_OFFSETS[4] = {
     {-0.1175f, 0.0f, 0.1575f},
@@ -1550,9 +1540,7 @@ void LoseHelmet(GAMEOBJECT *object, i32 unused1, i32 unused2) {
     object->helmet = HELMET_NONE;
 }
 
-static f32 SHIELDFLICKERTIME = 0.1f;
-f32 GhostLightMul = 1.0f;
-f32 GhostLightTargetMul = 1.0f;
+extern "C" f32 SHIELDFLICKERTIME;
 
 void ObjHitShield(GAMEOBJECT *attacker, GAMEOBJECT *target, i32 damage, void *unused_bolt) {
     i32 health;
@@ -2006,15 +1994,11 @@ char *GameObj_GetName(i32 model, GAMEOBJECT *object, char *buffer) {
 }
 
 KILLPARTS_BIKE KillPartsBikes[4] = {0};
+extern "C" u8 dat_00876780[0xd0] = {0};
 f32 tieonsfxwait = 0;
 f32 tieoffsfxwait = 0;
+extern "C" i32 dat_00876858 = 0;
 static i32 KillPartsPreviousVariant = 0;
-u32 LswForceUsedHintFlags = 0;
-i32 Tag_DoneFirst = 0;
-GAMEOBJECT *player_tag_to = 0;
-GAMEOBJECT *player_tag_from = 0;
-f32 player_tag_timer = 0;
-i32 do_player_tag = 0;
 
 void UpdateGameObjects(WORLDINFO *world) {
     NUVEC position;
@@ -3270,13 +3254,6 @@ void InstantKillParts(GAMEOBJECT *object, i32 mode, f32 vertical_scale) {
     excluded_layer = object->id == id_BODYGUARD && object->current_hp <= 1 ? 4 : -1;
     KillParts(object, -1, excluded_layer, mode, vertical_scale, 0, NULL);
 }
-
-BOLT *objhitobj_bolt = 0;
-i32 objhitobj_nohurtsfx = 0;
-i32 objhitobj_noimpactsfx = 0;
-i32 objhitobj_noattackerrumble = 0;
-i32 objhitobj_throwkillpartsup = 0;
-i16 *objhitobj_killparts_yrot = 0;
 
 i32 ObjHitObj(GAMEOBJECT *attacker, GAMEOBJECT *target, i32 damage, u16 flags, i32 probe, i32 ignored) {
     i32 reaction_trigger;

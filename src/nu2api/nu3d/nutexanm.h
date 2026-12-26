@@ -12,7 +12,6 @@ extern "C" {
 #endif
 
     void NuTexAnimAddList(void *list);
-    extern const char NuTextureAnimationSlotsWarning[31];
 
     typedef struct PC_TEXTURE_ANIM_LIST {      // size 0xc
         void *first;                           // 0x0
@@ -96,7 +95,6 @@ extern "C" {
 
     extern NURAND texanim_rand;
     extern u16 script_mask;
-    extern const char NuTextureEnvironmentCubePath[];
 #ifdef __cplusplus
 }
 #endif

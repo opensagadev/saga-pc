@@ -18,7 +18,6 @@
 #include "legoapi/menus/core/hint.h"
 #include "legoapi/menus/core/panel.h"
 #include "legoapi/menus/core/text.h"
-#include "legoapi/menus/screens/customise.h"
 #include "legoapi/menus/screens/gamemenuall.h"
 #include "legoapi/menus/screens/gamestructure.h"
 #include "legoapi/menus/screens/menu.h"
@@ -39,7 +38,6 @@
 #include "nu2api/nu3d/nuhspecial.h"
 #include "nu2api/nu3d/nuspline.h"
 #include "nu2api/nuanimation_gen.h"
-#include "nu2api/nucore/NuMotionAccumFilter.h"
 #include "nu2api/nucore/nustring.h"
 #include "nu2api/numath/nufloat.h"
 #include "nu2api/numath/numath_includes.h"
@@ -50,6 +48,16 @@
 #include "legoapi/world/levels.h"
 #include "nu2api/nucore/nuvuvec.h"
 
+/* Same-unit matrix helpers, also kept as standalone copies (source in EAX, destination in ECX). */
+static void ShopMtxSetRotateXYZ(NUMTX *matrix, NUANG x, NUANG y, NUANG z) {
+    NUANGVEC angles;
+    angles.x = x;
+    angles.y = y;
+    angles.z = z;
+    NuMtxSetRotateXYZVU0(matrix, &angles);
+}
+
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" shopitem_s *CodeItems;
@@ -81,6 +89,7 @@ extern "C" NUVEC CutCurPos[7];
 extern "C" f32 pickedbing;
 static f32 scalenorm;
 extern "C" void (*ShopDrawParent[3])(void) = {0};
+extern "C" i32 dat_0087c50c[3] = {0};
 extern "C" i32 ShopOldMenuLevel = 0;
 extern "C" nuhspecial_s cutfilm_locked = {0};
 extern "C" f32 TopBigPush[6] = {0};
@@ -105,6 +114,24 @@ struct nuvec_s *shopcampos = 0;
 f32 TopShelfScale[6] = {0};
 extern "C" i32 extracheatix = 0;
 extern "C" i32 (*ShopOldMenuFn)(void *) = 0;
+/* Filler: 144 bytes between these globals that no code reads. What they were is not known. They are more than a
+ * dozen variables, because SubItemMenu needs that many symbols here; the split into 16 is a guess. */
+extern "C" u8 dat_00880030[8] = {0};
+extern "C" u8 dat_00880038[8] = {0};
+extern "C" u8 dat_00880040[8] = {0};
+extern "C" u8 dat_00880048[8] = {0};
+extern "C" u8 dat_00880050[8] = {0};
+extern "C" u8 dat_00880058[8] = {0};
+extern "C" u8 dat_00880060[8] = {0};
+extern "C" u8 dat_00880068[8] = {0};
+extern "C" u8 dat_00880070[8] = {0};
+extern "C" u8 dat_00880078[8] = {0};
+extern "C" u8 dat_00880080[8] = {0};
+extern "C" u8 dat_00880088[8] = {0};
+extern "C" u8 dat_00880090[8] = {0};
+extern "C" u8 dat_00880098[8] = {0};
+extern "C" u8 dat_008800a0[16] = {0};
+extern "C" u8 dat_008800b0[16] = {0};
 extern "C" i32 (*menuptr)(void *menu) = 0;
 static f32 scalepicked;
 extern "C" i32 (*ShopMenuParent[3])(void *) = {0};
@@ -204,15 +231,6 @@ extern "C" f32 ShopSlideTimer;
  * Movement mode is 1=left, 2=right. */
 extern "C" i32 ShopMoveItems;
 extern "C" f32 ShopPurchasePulseDuration;
-
-/* Same-unit matrix helpers, also kept as standalone copies (source in EAX, destination in ECX). */
-static void ShopMtxSetRotateXYZ(NUMTX *matrix, NUANG x, NUANG y, NUANG z) {
-    NUANGVEC angles;
-    angles.x = x;
-    angles.y = y;
-    angles.z = z;
-    NuMtxSetRotateXYZVU0(matrix, &angles);
-}
 
 static void ShopMtxCopy(NUMTX *destination, const NUMTX *source) {
     destination->m00 = source->m00;
@@ -384,6 +402,7 @@ extern "C" void (*ShopOldDrawParent[3])(void) = {0};
 static struct nugspline_s *splcodes = 0;
 extern "C" f32 codemenuscale[6] = {0};
 static struct nugspline_s *splshelf = 0;
+extern "C" i32 dat_0087bbc4[3] = {0};
 extern "C" f32 pickedbing = 0;
 extern "C" i32 ShopMenu = 0;
 
@@ -494,6 +513,7 @@ extern "C" {
     f32 dat_007fcbfc = 0.25f;
     i32 ShopCodeCharacter = 0;
     i32 ShopCodeValid = 0;
+    i32 dat_008804c8 = 0;
     i32 ShopSubMoveSfxLock = 0;
     i32 ShopCodeMoveSfxLock = 0;
     i32 ShopCodeItemChanged = 0;

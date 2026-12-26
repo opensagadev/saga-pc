@@ -40,6 +40,7 @@
 #include <stdio.h>
 #include "nu2api/nucore/nuvuvec.h"
 
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 void DebrisKillPlayers(void) {
@@ -246,7 +247,6 @@ void BurnoutApply(i32 view) {
     }
 }
 
-f32 GunshipDustEmissionRate = 75.0f;
 static f32 RippleRandomRadius = 0.15f;
 f32 RipplePerturbation = 0.15f;
 f32 RippleSfxCooldown = 0.5f;

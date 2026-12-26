@@ -19,10 +19,11 @@
 #include "legoapi/gizmos/traps/attracto.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" void ShardNuError(void) {
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 typedef struct shard_progress_recovered_s { // size 0x30
     u32 collected[4];                       // 0x00

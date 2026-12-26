@@ -15,7 +15,6 @@ extern "C" {
 #endif
     GAMEOBJECT *CableTargetGameObject(GAMEOBJECT *, NUVEC *, f32);
     struct CABLE_s *CreateCable(GAMEOBJECT *, GAMEOBJECT *, i32);
-    extern const f32 AIPositionUnset;
     void InitCables(WORLDINFO *world);
     extern struct CABLE_s cables[8];
     extern f32 default_targetmomf;

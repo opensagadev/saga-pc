@@ -105,8 +105,6 @@
 #include "nu2api/numath/nuang.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 /* The unit's report function. Its print is compiled out of the shipped build; what is left stores through a pointer to its own
  * local, which emits nothing but keeps every call. */
 extern "C" void TerrainDiagnosticNoOpPC(const void *context, ...) {
@@ -129,6 +127,9 @@ extern "C" {
         return numerator / denominator;
     }
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" {
     extern i32 edbits_numsounds;
@@ -344,13 +345,7 @@ extern "C" {
     ed_module_s edptldesc = {
         NULL,       NULL, "Particle Positioner", edppInit, edppClose, edppEnter, NULL, edppApply, NULL, NULL, 0x706c7470, edppProc,
         edppRender, NULL};
-    const f32 TerrainUnusedSpatialBlock = 2147483648.0f;
-    const f32 TerrainBoundsMinimum = -200000000.0f;
-    const f32 TerrainBoundsMaximum = 200000000.0f;
     const f64 TerrainSkinSampleIndexScale = -8.0;
-    const f32 TerrainSkinBoundsMin = -123456792.0f;
-    const f32 TerrainSkinBoundsMax = 123456792.0f;
-    const f32 TerrainCastLowerSentinel = -2000000.0f;
 }
 
 extern "C" {
@@ -372,10 +367,6 @@ extern "C" {
         destination->m31 = source->m31;
         destination->m32 = source->m32;
         destination->m33 = source->m33;
-    }
-
-    static void DebrisMtxSetIdentityPrivate(NUMTX *matrix) {
-        DebrisMtxCopyPrivate(matrix, &ANI3_EVAL_IDENTITY_MATRIX);
     }
 
     static void DebrisMtxRotateXPrivate(NUMTX *m, i32 a) {
@@ -451,6 +442,7 @@ extern "C" {
     }
 
     i32 SfxCRCTableInitialized = 0;
+    i32 dat_02962068 = 0;
     u32 *SfxCRCTable = 0;
 
     void SfxBuildCRCTable(VARIPTR *buffer_cursor, VARIPTR end) {
@@ -552,6 +544,7 @@ extern "C" {
     }
 
     u16 SfxBits[100] = {0};
+    i32 dat_02921848 = 0;
 
     void SetSfxBit_OnEx(i32 sfx_id) {
         i32 word;
@@ -1434,6 +1427,7 @@ extern "C" {
     }
 
     i32 NOMUSIC = 0;
+    i32 dat_0296205c[2] = {0};
     MUSICPLAYBACK Music = {0, -1, 0, -1, 0, -1, 0, 0, 0, 0, 0, 0, 0.0f, 0.0f, 0, -1, NULL};
 
     static void MusicPlayStream(i32 stream, i32 track, i32 volume, f32 seek_offset, i32 one_shot) {
@@ -2421,6 +2415,7 @@ extern "C" {
     u32 debris_trash_size = 0;
     i32 debrischunks = 256;
     i32 debrischunksglass = 32;
+    i32 dat_008108f0[2] = {-1, -1};
 
     void DebrisReserveTrashableSpace(VARIPTR *buffer, VARIPTR end, i32 chunk_count, i32 glass_chunk_count) {
         if (debris_trash_space == 0) {
@@ -4211,6 +4206,7 @@ extern "C" {
 
     f32 DebrisGlassV1 = 0;
     f32 DebrisGlassU1 = 0;
+    u8 dat_02961fd8[0x20] = {0};
 
     void DebrisGlassInit(void) {
         NUMTL *material;
@@ -4766,6 +4762,7 @@ extern "C" {
     }
 
     i32 edanim_sound_type = 0;
+    i32 dat_02924b20[2] = {0};
 
     void edanimcbSetSoundType(eduimenu_s *menu, eduiitem_s *item, u32 unused2) {
         edanim_soundtype_menu = NULL;
@@ -5172,6 +5169,9 @@ extern "C" {
     char edbits_general_save_directory[256] = {0};
     char edbits_general_save_name[256] = {0};
     char edbits_general_save_extension[256] = {0};
+    char edbits_level_save_directory[256] = {0};
+    char edbits_level_save_name[256] = {0};
+    char edbits_level_save_extension[256] = {0};
 
     void edbitsRegisterSaveFormat(char *general_save_directory, char *general_save_name, char *general_save_extension,
                                   char *level_save_directory, char *level_save_name, char *level_save_extension) {
@@ -5233,6 +5233,7 @@ extern "C" {
     }
 
     i32 edbits_editmode = 0;
+    i32 PartGeneralPage = 0;
 
     void edbitsRegisterEditMode(i32 mode) {
         edbits_editmode = mode;
@@ -8429,6 +8430,7 @@ extern "C" {
         debkeydata[edpp_ptls[edpp_nearest].instance_id].momentum_adjuster = gencodetab[item->data - 1];
     }
     struct eduimenu_s *messagemenu = 0;
+    i32 dat_0292fc90 = 0;
 
     void cbCancelMessageMenu(eduimenu_s *unused0, eduimenu_s *unused1) {
         eduiMenuDestroy(messagemenu);
@@ -9328,6 +9330,7 @@ extern "C" {
         }
     }
     struct eduimenu_s *edptl_torus_menu = 0;
+    u8 dat_02920b10[0x280] = {0};
 
     static void cbPtlCancelTorusMenu(eduimenu_s *unused0, eduimenu_s *unused1) {
         eduiMenuDestroy(edptl_torus_menu);
@@ -9406,6 +9409,7 @@ extern "C" {
         }
     }
     struct eduimenu_s *edptl_damageflag_menu = 0;
+    i32 dat_02947c90 = 0;
 
     void cbPtlCancelDamageFlagMenu(eduimenu_s *unused0, eduimenu_s *unused1) {
         eduiMenuDestroy(edptl_damageflag_menu);
@@ -9994,7 +9998,9 @@ extern "C" {
         GenericDebinfoDmaTypeUpdate(effect);
     }
     struct eduimenu_s *textureselectmenu = 0;
+    i32 dat_0292fd98 = 0;
     NUMTL *DebMat[9] = {0};
+    i32 dat_0292fd90 = 0;
 
     void cbPtlTextureSelectMenu(eduimenu_s *menu, eduiitem_s *unused1, u32 unused2) {
         u32 colours[4] = {0x80000000, 0x80ff0000, 0x80808080, 0x80404040};
@@ -10101,6 +10107,7 @@ extern "C" {
     }
 
     i32 edbits_particle_level_page = 2;
+    i32 PartLevelPage = 1;
     i32 EdppUseMemcard = 0;
 
     i32 edppSaveEffects(char *filename, u8 page) {
@@ -12855,6 +12862,19 @@ extern "C" {
         return 0;
     }
 
+    TERRAIN_TRACK_SLOT *ScanTerrId(void *id) {
+        i32 slot_index;
+        if (CurrentTerrain == NULL) {
+            return NULL;
+        }
+        for (slot_index = 0; slot_index < TERRAIN_TRACK_SLOT_COUNT; ++slot_index) {
+            if (CurrentTerrain->track_slots[slot_index].id == id) {
+                return &CurrentTerrain->track_slots[slot_index];
+            }
+        }
+        return NULL;
+    }
+
     void ScanTerrIDRemovePlat(i32 platform_index) {
         i32 i;
 
@@ -13976,11 +13996,11 @@ extern "C" {
 
     f32 NewShadowEx(NUVEC *position, f32 unused, f32 height_above, f32 roof_range, i32 mask) {
         NUVEC local_position;
-        TerrainShadowHeight = LevelConfigFarDistance;
-        EShadY = LevelConfigFarDistance;
+        TerrainShadowHeight = 2000000.0f;
+        EShadY = 2000000.0f;
         GetSurfaceInfoWaterNormal.y = 1.0f;
         TerrPolyObj = -1;
-        GetSurfaceInfoRoofHeight = LevelConfigFarDistance;
+        GetSurfaceInfoRoofHeight = 2000000.0f;
         castnum = -1;
         TerrainShadowFloorIndex = -1;
         ShadNorm.y = 1.0f;
@@ -13992,7 +14012,7 @@ extern "C" {
         ShadPoly = NULL;
 
         if (CurrentTerrain == NULL) {
-            return LevelConfigFarDistance;
+            return 2000000.0f;
         }
 
         TerI = (TerrainQuery_s *)NuScratchAlloc32(0x948);
@@ -15714,6 +15734,7 @@ extern "C" void RayImpact(NUVEC *movement) {
 
 extern "C" {
     static TERRAIN_TRACK_SLOT *CurTrackInfo = 0;
+    i32 dat_02947c98 = 0;
 
     void PlatformConnect(char *track_id, NUVEC *position_delta, NUVEC *movement_delta, i32 platform_index) {
         TERRAIN_TRACK_SLOT *track = CurTrackInfo;
@@ -15738,30 +15759,6 @@ extern "C" {
     }
 
     static f32 wallover = 0;
-}
-
-extern "C" TERRAIN_TRACK_SLOT *ScanTerrId(void *id) {
-    i32 slot_index;
-    if (CurrentTerrain == NULL) {
-        return NULL;
-    }
-    for (slot_index = 0; slot_index < TERRAIN_TRACK_SLOT_COUNT; ++slot_index) {
-        if (CurrentTerrain->track_slots[slot_index].id == id) {
-            return &CurrentTerrain->track_slots[slot_index];
-        }
-    }
-    return NULL;
-}
-
-extern "C" i32 NewTerrainOnAPlatform(void *id) {
-    if (CurrentTerrain == NULL) {
-        return 0;
-    }
-    CurTrackInfo = ScanTerrId(id);
-    if (CurTrackInfo == NULL) {
-        return 0;
-    }
-    return CurTrackInfo->platform_contact_state;
 }
 
 extern "C" void TerrainSetWallOver(f32 value) {
@@ -16851,6 +16848,17 @@ extern "C" void TerrainWallSideSlide(NUVEC *movement, void *id, f32 speed, f32 u
     if (movement->y > 0.0f) {
         movement->y = movement->y * upward_scale;
     }
+}
+
+extern "C" i32 NewTerrainOnAPlatform(void *id) {
+    if (CurrentTerrain == NULL) {
+        return 0;
+    }
+    CurTrackInfo = ScanTerrId(id);
+    if (CurTrackInfo == NULL) {
+        return 0;
+    }
+    return CurTrackInfo->platform_contact_state;
 }
 
 extern "C" f32 NewRayCastGetTOFI(void) {
@@ -18479,16 +18487,16 @@ extern "C" i32 NewRayCastSetHandel(NUVEC *position, NUVEC *movement, f32 radius,
 
 extern "C" f32 NewShadowHandelEx(NUVEC *position, f32 unused, f32 height_above, f32 height_below, i32 terrain_mask, i16 *handle) {
     if (CurrentTerrain == NULL) {
-        return LevelConfigFarDistance;
+        return 2000000.0f;
     }
     if (handle == NULL) {
         return 0.0f;
     }
-    TerrainShadowHeight = LevelConfigFarDistance;
-    EShadY = LevelConfigFarDistance;
+    TerrainShadowHeight = 2000000.0f;
+    EShadY = 2000000.0f;
     GetSurfaceInfoWaterNormal.y = 1.0f;
     TerrPolyObj = -1;
-    GetSurfaceInfoRoofHeight = LevelConfigFarDistance;
+    GetSurfaceInfoRoofHeight = 2000000.0f;
     castnum = -1;
     TerrainShadowFloorIndex = -1;
     ShadNorm.y = 1.0f;
@@ -18505,7 +18513,7 @@ extern "C" f32 NewShadowHandelEx(NUVEC *position, f32 unused, f32 height_above, 
     TerI->inverse_object_scale_sq = 1.0f;
     TerI->collision_radius = 0.1f;
     TerI->inverse_collision_radius = 10.0f;
-    TerI->collision_radius_sq = ForcePushApproachInnerSquare;
+    TerI->collision_radius_sq = 0.010000001f;
     TerI->position.x = position->x;
     TerI->position.y = static_cast<f64>(position->y) - 20.0;
     TerI->position.z = position->z;
@@ -18976,7 +18984,7 @@ extern "C" void TerrShowCamTerr(void) {
     TerI = query;
     query->collision_radius = 0.1f;
     query->inverse_collision_radius = 10.0f;
-    query->collision_radius_sq = ForcePushApproachInnerSquare;
+    query->collision_radius_sq = 0.010000001f;
     query->start_position.x = query->position.x = global_camera.mtx.m30 - 2.0;
     query->start_position.y = query->position.y = global_camera.mtx.m31 - 2.0;
     query->start_position.z = query->position.z = global_camera.mtx.m32 - 2.0;
@@ -19451,6 +19459,10 @@ extern "C" {
             index = 0;
         }
         return errstr[index];
+    }
+
+    static void DebrisMtxSetIdentityPrivate(NUMTX *matrix) {
+        DebrisMtxCopyPrivate(matrix, &ANI3_EVAL_IDENTITY_MATRIX);
     }
 
     void RegisterSounds(SOUND_REGISTRY *registry) {
@@ -23663,7 +23675,7 @@ extern "C" {
         f64 emission;
         f32 ratio;
         i32 i;
-        if (effect->particle_lifetime > ActionSnapWeightedRandomZero) {
+        if (elapsed < effect->particle_lifetime) {
             emission = (f64)effect->emission_period_random + effect->emission_period;
             do {
                 f32 remaining = effect->particle_lifetime - elapsed;
@@ -23762,6 +23774,7 @@ extern "C" {
     }
 
     u32 eddarkred[4] = {0x80000050, 0x80ff0000, 0x80808080, 0x80404040};
+    u32 dat_00810a08[4] = {0x800000c0, 0x80ff0000, 0x80808080, 0x80404040};
 
     void cbPtlQuickDeleteMenu(eduimenu_s *menu, eduiitem_s *unused1, u32 unused2) {
         edptl_quickdel_menu = eduiMenuCreate(70, 70, 180, 250, ed_fnt, cbPtlCancelQuickDeleteMenu, "Quick Delete");
@@ -24039,6 +24052,7 @@ extern "C" {
     i32 edbits_particle_char_page = 1;
     i32 edbits_particle_general_page = 0;
     i32 EdppTypesError = 0;
+    i32 dat_02962960 = 0;
 
     i32 edppLoadPage(char *path, i8 flag, NUGSCN *scene) {
         i32 page;
@@ -24600,7 +24614,7 @@ extern "C" {
                 CurTrackInfo->platform_index = hit_group->scene_index;
             }
             if (TerI->platform_normal.y * points[0].y + TerI->platform_normal.x * points[0].x + TerI->platform_normal.z * points[0].z <
-                TerrainOpposingContactThreshold) {
+                -0.7f) {
                 clear = 1;
             }
         }

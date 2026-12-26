@@ -6,7 +6,6 @@
 #include "nu2api/nu3d/nushaderobjectbase.h"
 #include "nu2api/nu3d/shaderSemantics.h"
 #include "nu2api/nuwin32/d3dCalls.h"
-#include "editor/edlevelall.h"
 #include "nu2api/numath/numtx.h"
 #include "nu2api/nu3d/nushadermanager_gen.h"
 #include "nu2api/nustencilshadows_PC.h"
@@ -19,9 +18,9 @@
 #include "nu2api/nucore/nuapi.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
-extern "C" const f32 PCSamplerBiasMinimum;
+inline bool shader_uniform_record_s::HasRegister() const {
+    return register_index >= 0;
+}
 
 /* Original caller/helper cohort required; these are logical signatures only.
  * Physical register ABI remains a compiler proof hold until the real dispatcher
@@ -77,16 +76,18 @@ void PC_SHADER_PARAMETER_LOCAL::SetNext(PC_SHADER_PARAMETER_LOCAL *parameter) {
     next = parameter;
 }
 
-extern "C" i32 NuShaderObjectGetHardwareVertexProcessing(void) {
-    return PCDeviceHardwareVertexProcessingPC;
-}
-
 // The constructor lets a returned colour be built in the local of the caller.
 struct PCShaderColour : NUVEC4 { // size 0x10
 
-    PCShaderColour() {
-    }
+    PCShaderColour();
 };
+
+inline PCShaderColour::PCShaderColour() {
+}
+
+extern "C" i32 NuShaderObjectGetHardwareVertexProcessing(void) {
+    return PCDeviceHardwareVertexProcessingPC;
+}
 
 static PCShaderColour PCShaderUnpackColour(i32 colour) {
     PCShaderColour result;
@@ -102,7 +103,7 @@ extern "C" i32 fun_00742230(i32 value) {
 }
 
 extern "C" u32 PCShaderSamplerBiasBits(f32 bias) {
-    f32 value = PCSamplerBiasMinimum > bias ? PCSamplerBiasMinimum : bias > 15.96875 ? 15.96875f : bias;
+    f32 value = bias < -16.0f ? -16.0f : bias > 15.96875 ? 15.96875f : bias;
     return *reinterpret_cast<u32 *>(&value);
 }
 
@@ -167,6 +168,12 @@ void NuShaderObjectUnInit(NuShaderObject *shader) {
     NuShaderObjectBaseUnInit(shader);
 }
 
+extern "C" void NushaderobjectNuError(void) {
+}
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
+
 void PC_SHADER_PARAMETER_LOCAL::SetScalar(f32 value) {
     if ((metadata & 0xf0000000U) == 0x10000000U) {
         PCDeviceSetVertexShaderConstantsF(register_index, &value, 1);
@@ -209,9 +216,6 @@ void PC_SHADER_PARAMETER_LOCAL::SetVectorElement(i32 index, const f32 *values) {
 
 void PC_SHADER_PARAMETER_LOCAL::SetMatrixValue(i32 first_element, const f32 *values) {
     SetMatrixValues(first_element, 1, values);
-}
-
-extern "C" void NushaderobjectNuError(void) {
 }
 
 void PCShaderProbeHLSLConstants(NuShaderObject *shader, ID3DXConstantTable *vertex_constants, ID3DXConstantTable *pixel_constants) {

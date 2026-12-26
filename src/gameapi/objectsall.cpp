@@ -76,8 +76,6 @@
 #include "gameapi/edbits.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" {
     extern struct eduimenu_s *edpart_varemit_menu;
     extern struct eduimenu_s *edpart_varstart_menu;
@@ -124,6 +122,12 @@ extern "C" {
         PCGlobalLightingState.ambient = *ambient;
         return NuRndrSetAmbientLightPS(ambient);
     }
+}
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
+
+extern "C" {
 
     static void PartRuntimeMatrixCopyPrivate(NUMTX *destination, NUMTX *source) {
         destination->m00 = source->m00;
@@ -290,8 +294,11 @@ extern "C" {
 
     i32 edpart_copyroty = 0;
     NUVEC PartEditorCameraPos = {0};
+    u8 dat_0291f740[0x14] = {0};
     NUVEC edpart_copy_source_vec = {0};
+    i32 dat_0291f770 = 0;
     i32 edpart_copy_source[8] = {0};
+    i32 dat_0291f794[3] = {0};
     i32 edpart_copy_source_count = 0;
     f32 edpart_copy_size = 0.2f;
 
@@ -340,8 +347,11 @@ extern "C" {
     i32 edpart_copyrotz = 0;
     NUMTL *edpart_boxmtl = 0;
     NUMTL *edpart_mtl = 0;
+    PARTTYPE_LOOKUP part_types[128] = {0};
     i32 edpart_nearest_duplicates = 0;
+    i32 dat_0291f7ac[3] = {0};
     i32 edpart_nearest = 0;
+    i32 dat_029208ac[2] = {0};
     PART_EMIT *edpart_nearest_emit = 0;
     PARTTYPE_LOOKUP *edpart_nearest_type = 0;
     i8 edpart_effect_list = 0;
@@ -353,6 +363,7 @@ extern "C" {
     i32 edpart_readout = 0;
     i32 edpart_create_type = -1;
     i32 edpart_nearest_orphans = 0;
+    i32 dat_0291f690[2] = {0};
     i32 part_types_used = 0;
     i32 part_emits_used = 0;
 
@@ -852,6 +863,7 @@ extern "C" {
         }
     }
     struct eduimenu_s *edpart_name_menu = 0;
+    i32 dat_0291f7bc[2] = {0};
 
     void edpartCancelChangeNameMenu(eduimenu_s *unused0, eduimenu_s *unused1) {
         eduiMenuDestroy(edpart_name_menu);
@@ -961,6 +973,7 @@ extern "C" {
     }
 
     static i32 edpart_superscale = 1;
+    i32 dat_008101c0 = -1;
 
     void edpartChangeGenRateMenu(eduimenu_s *menu, eduiitem_s *unused1, u32 unused2) {
         if (edpart_nearest_type == NULL) {
@@ -990,6 +1003,7 @@ extern "C" {
         }
     }
     struct eduimenu_s *edpart_maxlife_menu = 0;
+    i32 dat_0291f758 = 0;
 
     void edpartCancelChangeMaxLifeMenu(eduimenu_s *unused0, eduimenu_s *unused1) {
         eduiMenuDestroy(edpart_maxlife_menu);
@@ -1167,6 +1181,7 @@ extern "C" {
     }
 
     f32 edpart_scale_factor = 1.0f;
+    i32 dat_008101a0 = 1;
 
     void edpartSetScaleFactor(eduimenu_s *unused0, eduiitem_s *item, u32 unused2) {
         edpart_scale_factor = ((edui_slider_s *)(item))->value;
@@ -1223,8 +1238,10 @@ extern "C" {
     }
 
     i32 part_scene_pageid[32] = {0};
+    i32 dat_0291f728 = 0;
     i32 part_page_used[8] = {0};
     NUGSCN *part_scene[32] = {0};
+    i32 dat_02920970 = 0;
     i32 part_page_on[8] = {0};
 
     void edpartAddGeneralType(eduimenu_s *menu, eduiitem_s *unused1, u32 unused2) {
@@ -1757,6 +1774,7 @@ extern "C" {
         eduiMenuDestroy(menu);
     }
     struct eduimenu_s *edpart_soundcontrol_menu = 0;
+    u8 dat_02920a40[0x20] = {0};
 
     void edpartSetSoundControl(eduimenu_s *menu, eduiitem_s *item, u32 unused2) {
         u32 slot;
@@ -1824,15 +1842,13 @@ extern "C" {
         edpart_soundcontrol_menu = NULL;
     }
 
-    const char edpartSoundModeOffText[4] = "Off";
-
     void edpartSoundControlMenu(eduimenu_s *menu, eduiitem_s *item, u32 unused2) {
         if (edpart_nearest_type != NULL) {
             edpart_soundcontrol_menu = eduiMenuCreate(70, 70, 250, 250, ed_fnt, edpartCancelSoundControlMenu, "Sound Control");
             if (edpart_soundcontrol_menu != NULL) {
                 eduiMenuAddItem(edpart_soundcontrol_menu,
                                 eduiItemCheckCreate((item->data << 16) + 0, edblack, edpart_nearest_type->sound_modes[item->data] == 0, 1,
-                                                    edpartSetSoundControl, ((char *)edpartSoundModeOffText)));
+                                                    edpartSetSoundControl, ("Off")));
                 if (edui_last_item->highlighted) {
                     edpart_soundcontrol_menu->selected = edui_last_item;
                 }
@@ -2377,10 +2393,6 @@ extern "C" {
         }
         return 0;
     }
-
-    char edbits_level_save_directory[256] = {0};
-    char edbits_level_save_name[256] = {0};
-    char edbits_level_save_extension[256] = {0};
 
     void edpartFileSaveEffects(eduimenu_s *parent, eduiitem_s *unused1, u32 unused2) {
         char general_directory[256];
@@ -3215,6 +3227,7 @@ extern "C" {
     }
 
     NUVEC edpart_entry_position = {0};
+    PART *Part = 0;
 
     /* Remembers where the editor was entered and moves the
      * camera there on the first entry of a level. */
@@ -4029,9 +4042,6 @@ extern "C" {
         type->scale = 1.0f;
         type->source_type = 0;
     }
-
-    i32 PartLevelPage = 1;
-    i32 PartGeneralPage = 0;
 
     i32 edpartLoadPageEx(char *path, i8 mode, NUGSCN **scenes, i32 scene_count) {
         i32 page;
@@ -5268,6 +5278,7 @@ extern "C" {
 
     f32 edpart_offset = 0;
     i32 edpart_snap_enabled = 0;
+    i32 dat_0291f760 = 0;
     i32 edpart_cam_ax = 0;
     i32 edpart_cam_ay = 0;
 
@@ -5447,6 +5458,7 @@ extern "C" {
     }
 
     static i32 edpart_count = 0;
+    u8 dat_02920a8c[0x1c] = {0};
 
     i32 edpartProc(float delta_time, FRAME_PAD *pad) {
         edpart_count += 5;
@@ -5461,4 +5473,5 @@ extern "C" {
 
     ed_module_s edpartdesc = {NULL,        NULL, "PART Editor", edpartInit, edpartClose, edpartEnter,  NULL,
                               edpartApply, NULL, NULL,          0x74726170, edpartProc,  edpartRender, NULL};
+    i32 MAXPARTS = 32;
 }

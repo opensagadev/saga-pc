@@ -14,7 +14,11 @@
         "mspdb80.dll": "92e4d5684040e87abe599db87d79cf1d75e7ab07726c590996b9c32242bc9d0e",
         "1033/clui.dll": "86a77aa0754b7cb8622ad85944f7443feea0ad3d458ef9f46baadbe15eddafaa",
         "link.exe": "16beda175e8e83f45187c0cd18eed06d0ec26a401d0bbc3544074c57eeebaff5",
-        "1033/linkui.dll": "6a5b8a15f45413aa58ce5baa39ba76478682a3a8d1bc4c8c29c9bbba0d8c9b75"
+        "1033/linkui.dll": "6a5b8a15f45413aa58ce5baa39ba76478682a3a8d1bc4c8c29c9bbba0d8c9b75",
+        "rc.exe": "81ef287d42d1c1fa292ba6d01e99d07a4c1c4513f774925e3d5a237202dad8b7",
+        "rcdll.dll": "9ee1e23a11a0dba89eb553cf4571bd450376ee204b18bd277b8f56e889f0f701",
+        "cvtres.exe": "9a3b3f6380fa732adce3793054013332c67cabb0ebe15d732821dcb3fd44ea77",
+        "1033/cvtresui.dll": "72acc9b0538cfd158194d972cc7e94c8d15bc5dc32e2aed4053fbdefc9e989f7"
     },
     "trees": {
         "include": "a5c3b1621b1c75f82abf6f7f2dd8092c136f5a1a712c9b6d33fec7f870e15bee",

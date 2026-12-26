@@ -117,6 +117,7 @@ extern "C" {
     void Minicam_CalcCamPos(void);
     void Minicam_Update(void);
     void Minicam_InitSystem(void);
+    extern f32 PodCamDist;
 #ifdef __cplusplus
 }
 #endif

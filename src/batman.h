@@ -18,12 +18,6 @@ extern "C" {
     extern f32 brickimpactwait;
 
     extern DAT_HANDLES NuDatHandles;
-    extern const char EpisodeIDat[14];
-    extern const char EpisodeIIDat[15];
-    extern const char EpisodeIIIDat[16];
-    extern const char EpisodeIVDat[15];
-    extern const char EpisodeVDat[14];
-    extern const char EpisodeVIDat[15];
     extern OPTIONSSAVE *Game_OptionsSave;
     extern f32 MainRenderTime;
     extern f32 MainRenderTargetTime;
@@ -39,7 +33,6 @@ extern "C" {
     extern i32 poly_count;
     extern i32 FinishLoop_On;
     extern i32 DoubleScore;
-    extern const char WorldBridgeFormat[7];
     extern i32 Grass_Available;
     extern i32 editor_active;
     extern i32 memcard_autosavedisabled;

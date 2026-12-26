@@ -11,6 +11,9 @@
 #include "nu2api/numath/nuvec4.h"
 #include "nu2api/nushadermtldesc_gen.h"
 #include "nu2api/nustencilshadows_PC.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_SET()
 
 /* Original source name unknown. The native entry is exactly RET; GameAnimSet_AddObject passes it the name of a
  * special whose animation has no frames. */

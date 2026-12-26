@@ -2,6 +2,7 @@
 #include "batman.h"
 #include "globals.h"
 #include "legoapi/audio/audio.h"
+#include "legoapi/audio/sfx.h"
 #include "legoapi/characters/core/character.h"
 #include "legoapi/characters/core/characters.h"
 #include "legoapi/characters/core/customiser.h"
@@ -39,7 +40,14 @@
 #include <string.h>
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
+extern "C" {
+    extern i32 Area_FreePlayModelCount;
+    extern i32 Area_MissionModelCount;
+    extern i32 Area_StoryModelCount;
+}
+
+extern "C" void fun_00572ac0(void) {
+}
 
 /* The area list report. Its print is compiled out of the shipped build; what is left stores through a pointer to its own local,
  * which emits nothing but keeps every call. */
@@ -49,191 +57,8 @@ extern "C" void AreasConfigDiagnostic(char *message, ...) {
     *out = 0;
 }
 
-extern "C" {
-    APICHARACTERMODELLIST Area_StoryModelList[49] = {0};
-    i32 BonusArea = 0;
-}
-
-AREA_DATA *Area_FindByName(char *name, i32 *index_out) {
-    i32 index;
-
-    for (index = 0; index < AREACOUNT; ++index) {
-        if (NuStrICmp(ADataList[index].file, name) == 0) {
-            if (index_out != NULL) {
-                *index_out = index;
-            }
-            return &ADataList[index];
-        }
-    }
-
-    if (index_out != NULL) {
-        *index_out = -1;
-    }
-    return NULL;
-}
-
-void Areas_ConfigureResidents(VARIPTR *buffer, VARIPTR *buffer_end) {
-    AREA_DATA *area;
-    i32 area_index;
-
-    if (ADataList == NULL) {
-        return;
-    }
-
-    buffer->addr = (buffer->addr + 3) & ~3u;
-    area = ADataList;
-    for (area_index = 0; area_index < AREACOUNT; ++area_index, ++area) {
-        NUFPAR *parser;
-        char path[0x100];
-        i32 resident_count;
-
-        area->hub_player_ids = NULL;
-        if ((area->flags & AREAFLAG_ENDING_AREA) != 0) {
-            continue;
-        }
-
-        NuStrCpy(path, "levels\\");
-        NuStrCat(path, area->dir);
-        NuStrCat(path, "\\");
-        NuStrCat(path, area->file);
-        NuStrCat(path, ".txt");
-        parser = NuFParCreate(path);
-        if (parser == NULL) {
-            continue;
-        }
-
-        resident_count = 0;
-        while (NuFParGetLine(parser) != 0) {
-            i32 character_id;
-
-            if (NuFParGetWord(parser) == 0 || NuStrICmp(parser->word_buffer_ptr, "character") != 0) {
-                continue;
-            }
-            if (NuFParGetWord(parser) == 0) {
-                continue;
-            }
-            character_id = CharIDFromName(parser->word_buffer_ptr);
-            if (character_id == -1 || NuFParGetWord(parser) == 0 || NuStrICmp(parser->word_buffer_ptr, "resident") != 0) {
-                continue;
-            }
-
-            if (area->hub_player_ids == NULL) {
-                area->hub_player_ids = buffer->i16_ptr;
-            }
-            area->hub_player_ids[resident_count] = (i16)character_id;
-            ++resident_count;
-        }
-        NuFParDestroy(parser);
-
-        if (resident_count > 0) {
-            area->hub_player_ids[resident_count] = -1;
-            buffer->void_ptr = &area->hub_player_ids[resident_count + 1];
-        }
-    }
-    buffer->addr = (buffer->addr + 3) & ~3u;
-}
-
-void Areas_FixUp(AREAFIXUP *fixup) {
-    if (fixup != NULL) {
-        while (fixup->name != NULL) {
-            if (fixup->area != NULL) {
-                *fixup->area = Area_FindByName(fixup->name, NULL);
-            }
-            ++fixup;
-        }
-    }
-}
-
-LEVELDATA *Area_FindStatusLevel(AREA_DATA *area, i32 *index_out) {
-    i32 index;
-
-    if (index_out != NULL) {
-        *index_out = -1;
-    }
-    if (area != NULL) {
-        for (index = 0; index < area->level_count; ++index) {
-            if ((LDataList[area->levels[index]].flags & LEVEL_STATUS) != 0) {
-                if (index_out != NULL) {
-                    *index_out = area->levels[index];
-                }
-                return &LDataList[area->levels[index]];
-            }
-        }
-    }
-    return NULL;
-}
-
-LEVELDATA *Area_FindNextPlayLevel(i32 level_index) {
-    i32 area_index;
-    i32 area_level_index;
-
-    area_index = LDataList[level_index].area_index;
-    area_level_index = LDataList[level_index].area_level_index;
-    if (area_index != -1) {
-        const i32 last = ADataList[area_index].level_count - 1;
-
-        for (; area_level_index < last; ++area_level_index) {
-            const i32 next = ADataList[area_index].levels[area_level_index];
-
-            if ((LDataList[next].flags & (LEVEL_INTRO | LEVEL_MIDTRO | LEVEL_OUTRO)) == 0) {
-                return &LDataList[next];
-            }
-        }
-    }
-    return &LDataList[level_index];
-}
-
-void SuperCounters_Reset(i32 area_index) {
-    if (area_index != -1) {
-        i32 index;
-
-        if (ADataList[area_index].super_counters != NULL) {
-            for (index = 0; index < ADataList[area_index].super_counter_count; ++index) {
-                ADataList[area_index].super_counters[index].collected_count = 0;
-            }
-        }
-    }
-}
-
-AREA_SUPERCOUNTER *SuperCounter_FindFromNameAndLevel(char *name, WORLDINFO *world, AREA_SUPERCOUNTER_PICKUP **pickup_out) {
-    if (world->area != NULL && world->area->super_counters != NULL) {
-        AREA_SUPERCOUNTER *counter = world->area->super_counters;
-        for (i32 counter_index = 0; counter_index < world->area->super_counter_count; ++counter_index, ++counter) {
-            AREA_SUPERCOUNTER_PICKUP *pickup = counter->pickups;
-            for (i32 pickup_index = 0; pickup_index < counter->pickup_count; ++pickup_index, ++pickup) {
-                if (pickup->level_index == world->level_idx && NuStrICmp(pickup->name, name) == 0) {
-                    if (pickup_out != NULL) {
-                        *pickup_out = pickup;
-                    }
-                    return counter;
-                }
-            }
-        }
-    }
-
-    if (pickup_out != NULL) {
-        *pickup_out = NULL;
-    }
-    return NULL;
-}
-
-void SuperCounters_ResetProcessed(WORLDINFO *world) {
-    i32 index;
-
-    if (world->area != NULL && world->area->super_counters != NULL) {
-        for (index = 0; index < world->area->super_counter_count; ++index) {
-            world->area->super_counters[index].processed_flags &= (u8)~2;
-        }
-    }
-}
-
-extern "C" {
-    u16 AREA_DEFAULTBONUSTIMETRIALTIME = 300;
-    u16 AREA_DEFAULTCHALLENGETIME = 600;
-}
-
-extern "C" void fun_00572ac0(void) {
-}
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 AREA_DATA *Areas_ConfigureList(char *path, VARIPTR *buffer, VARIPTR *buffer_end, i32 max_count, i32 *count_out) {
     NUFPAR *parser;
@@ -402,50 +227,297 @@ AREA_DATA *Areas_ConfigureList(char *path, VARIPTR *buffer, VARIPTR *buffer_end,
     return NULL;
 }
 
-i32 AreaFromMiniKitID(i32 id) {
-    i32 index;
-    for (index = 0; index < AREACOUNT; ++index) {
-        if (ADataList[index].minikit_id == id) {
-            return index;
-        }
-    }
-    return -1;
-}
+void Areas_ConfigureResidents(VARIPTR *buffer, VARIPTR *buffer_end) {
+    AREA_DATA *area;
+    i32 area_index;
 
-extern "C" void Areas_CompleteAllBuildUps(AREASAVE_s *save) {
-    if (save == NULL) {
+    if (ADataList == NULL) {
         return;
     }
-    for (i32 i = 0; i < AREACOUNT; ++i) {
-        save[i].true_hero_complete[0] = 1;
-        save[i].true_hero_complete[1] = 1;
+
+    buffer->addr = (buffer->addr + 3) & ~3u;
+    area = ADataList;
+    for (area_index = 0; area_index < AREACOUNT; ++area_index, ++area) {
+        NUFPAR *parser;
+        char path[0x100];
+        i32 resident_count;
+
+        area->hub_player_ids = NULL;
+        if ((area->flags & AREAFLAG_ENDING_AREA) != 0) {
+            continue;
+        }
+
+        NuStrCpy(path, "levels\\");
+        NuStrCat(path, area->dir);
+        NuStrCat(path, "\\");
+        NuStrCat(path, area->file);
+        NuStrCat(path, ".txt");
+        parser = NuFParCreate(path);
+        if (parser == NULL) {
+            continue;
+        }
+
+        resident_count = 0;
+        while (NuFParGetLine(parser) != 0) {
+            i32 character_id;
+
+            if (NuFParGetWord(parser) == 0 || NuStrICmp(parser->word_buffer_ptr, "character") != 0) {
+                continue;
+            }
+            if (NuFParGetWord(parser) == 0) {
+                continue;
+            }
+            character_id = CharIDFromName(parser->word_buffer_ptr);
+            if (character_id == -1 || NuFParGetWord(parser) == 0 || NuStrICmp(parser->word_buffer_ptr, "resident") != 0) {
+                continue;
+            }
+
+            if (area->hub_player_ids == NULL) {
+                area->hub_player_ids = buffer->i16_ptr;
+            }
+            area->hub_player_ids[resident_count] = (i16)character_id;
+            ++resident_count;
+        }
+        NuFParDestroy(parser);
+
+        if (resident_count > 0) {
+            area->hub_player_ids[resident_count] = -1;
+            buffer->void_ptr = &area->hub_player_ids[resident_count + 1];
+        }
     }
+    buffer->addr = (buffer->addr + 3) & ~3u;
 }
 
 extern "C" {
-    APICHARACTERMODELLIST *CurrentCList = NULL;
-    APICHARACTERMODELLIST *CurrentStoryCList = NULL;
-    NEW_MINI_PIECE NewMiniPiece[10] = {0};
+    APICHARACTERMODELLIST Area_StoryModelList[49] = {0};
+    i32 BonusArea = 0;
 }
 
-extern "C" i8 Area_CharIDInCurrentList(i32 character_id) {
+AREA_DATA *Area_FindByName(char *name, i32 *index_out) {
     i32 index;
-    if (CurrentCList != NULL) {
-        for (index = 0; CurrentStoryCList[index].model_id != -1; ++index) {
-            if (index >= 64) {
-                break;
+
+    for (index = 0; index < AREACOUNT; ++index) {
+        if (NuStrICmp(ADataList[index].file, name) == 0) {
+            if (index_out != NULL) {
+                *index_out = index;
             }
-            if (CurrentStoryCList[index].model_id == character_id) {
-                return (i8)index;
+            return &ADataList[index];
+        }
+    }
+
+    if (index_out != NULL) {
+        *index_out = -1;
+    }
+    return NULL;
+}
+
+void Areas_FixUp(AREAFIXUP *fixup) {
+    if (fixup != NULL) {
+        while (fixup->name != NULL) {
+            if (fixup->area != NULL) {
+                *fixup->area = Area_FindByName(fixup->name, NULL);
+            }
+            ++fixup;
+        }
+    }
+}
+
+LEVELDATA *Area_FindStatusLevel(AREA_DATA *area, i32 *index_out) {
+    i32 index;
+
+    if (index_out != NULL) {
+        *index_out = -1;
+    }
+    if (area != NULL) {
+        for (index = 0; index < area->level_count; ++index) {
+            if ((LDataList[area->levels[index]].flags & LEVEL_STATUS) != 0) {
+                if (index_out != NULL) {
+                    *index_out = area->levels[index];
+                }
+                return &LDataList[area->levels[index]];
             }
         }
     }
-    return -1;
+    return NULL;
 }
 
-extern "C" {
-    APICHARACTERMODELLIST Area_PlayerModelList[9] = {0};
-    i32 LevelLoadCount = 0;
+LEVELDATA *Area_FindNextPlayLevel(i32 level_index) {
+    i32 area_index;
+    i32 area_level_index;
+
+    area_index = LDataList[level_index].area_index;
+    area_level_index = LDataList[level_index].area_level_index;
+    if (area_index != -1) {
+        const i32 last = ADataList[area_index].level_count - 1;
+
+        for (; area_level_index < last; ++area_level_index) {
+            const i32 next = ADataList[area_index].levels[area_level_index];
+
+            if ((LDataList[next].flags & (LEVEL_INTRO | LEVEL_MIDTRO | LEVEL_OUTRO)) == 0) {
+                return &LDataList[next];
+            }
+        }
+    }
+    return &LDataList[level_index];
+}
+
+void SuperCounters_Reset(i32 area_index) {
+    if (area_index != -1) {
+        i32 index;
+
+        if (ADataList[area_index].super_counters != NULL) {
+            for (index = 0; index < ADataList[area_index].super_counter_count; ++index) {
+                ADataList[area_index].super_counters[index].collected_count = 0;
+            }
+        }
+    }
+}
+
+extern "C" void SuperCounters_FixUpGizmos(WORLDINFO *world) {
+    if (world->area == NULL || world->area->super_counters == NULL) {
+        return;
+    }
+    for (i32 counter_index = 0; counter_index < world->area->super_counter_count; ++counter_index) {
+        AREA_SUPERCOUNTER_PICKUP *pickup = world->area->super_counters[counter_index].pickups;
+        for (i32 index = 0; index < world->area->super_counters[counter_index].pickup_count; ++index, ++pickup) {
+            pickup->gizmo = GizmoFindByName(world->gizmo_sys, -1, pickup->name);
+            pickup->position_gizmo = NULL;
+            memset(&pickup->position_special, 0, sizeof(pickup->position_special));
+            if (pickup->position_name[0] != '\0') {
+                if (pickup->use_special == 0) {
+                    pickup->position_gizmo = GizmoFindByName(world->gizmo_sys, -1, pickup->position_name);
+                } else {
+                    NuSpecialFind(world->current_gscn, &pickup->position_special, pickup->position_name, 1);
+                }
+            }
+        }
+    }
+}
+
+extern "C" AREA_SUPERCOUNTER *SuperCounters_FindPickup(WORLDINFO *world, void *gizmo, NUVEC *position, void *output_pointer) {
+    AREA_SUPERCOUNTER_PICKUP **output = (AREA_SUPERCOUNTER_PICKUP **)output_pointer;
+    if (world->area != NULL && world->area->super_counters != NULL) {
+        AREA_SUPERCOUNTER *counter = world->area->super_counters;
+        f32 closest = 1000000000.0f;
+        AREA_SUPERCOUNTER *found_counter = NULL;
+        AREA_SUPERCOUNTER_PICKUP *found_pickup = NULL;
+        for (i32 counter_index = 0; counter_index < world->area->super_counter_count; ++counter_index, ++counter) {
+            AREA_SUPERCOUNTER_PICKUP *pickup = counter->pickups;
+            for (i32 index = 0; index < counter->pickup_count; ++index, ++pickup) {
+                if (pickup->level_index == world->level_idx && pickup->gizmo == gizmo) {
+                    if (pickup->position_gizmo == NULL) {
+                        if (output != NULL) {
+                            *output = pickup;
+                        }
+                        return counter;
+                    }
+                    NUVEC *draw_position = GizmoGetPos(world->gizmo_sys, pickup->position_gizmo);
+                    if (draw_position != NULL) {
+                        f32 distance = NuVecDistSqr(position, draw_position, NULL);
+                        if (distance < closest) {
+                            closest = distance;
+                            found_counter = counter;
+                            found_pickup = pickup;
+                        }
+                    }
+                }
+            }
+        }
+        if (output != NULL) {
+            *output = found_pickup;
+        }
+        return found_counter;
+    }
+    if (output != NULL) {
+        *output = NULL;
+    }
+    return NULL;
+}
+
+extern "C" void SuperCounter_ActivateGizmoPickup(GIZMO *gizmo, GIZMOPICKUP *gizmo_pickup) {
+    NUVEC position;
+    if (Players_AveragePos(&position, NULL) == 0) {
+        position = GameCam->position;
+    }
+    AREA_SUPERCOUNTER_PICKUP *pickup;
+    AREA_SUPERCOUNTER *counter = SuperCounters_FindPickup(WORLD, gizmo, &position, &pickup);
+    if (counter != NULL) {
+        gizmo_pickup->flags &= (u8) ~(GIZMOPICKUP_STATE_ENABLED | GIZMOPICKUP_STATE_VISIBLE);
+        if (counter->collected_count < counter->pickup_count) {
+            ++counter->collected_count;
+            if (counter->collected_count == counter->pickup_count) {
+                gizmo_pickup->flags |= GIZMOPICKUP_STATE_ENABLED | GIZMOPICKUP_STATE_VISIBLE;
+            }
+            NUVEC *message_position;
+            if (pickup->position_gizmo != NULL) {
+                message_position = GizmoGetPos(WORLD->gizmo_sys, pickup->position_gizmo);
+            } else if (NuSpecialExistsFn(&pickup->position_special) != 0) {
+                message_position = NuSpecialGetDrawPos(&pickup->position_special);
+            } else {
+                message_position = &gizmo_pickup->position;
+            }
+            AddGameMsgCount(message_position, counter->collected_count, counter->pickup_count, counter->red, counter->green, counter->blue,
+                            0.75f);
+            GameAudio_PlaySfx(0x53, NULL, 0, 0);
+        }
+    }
+}
+
+AREA_SUPERCOUNTER *SuperCounter_FindFromNameAndLevel(char *name, WORLDINFO *world, AREA_SUPERCOUNTER_PICKUP **pickup_out) {
+    if (world->area != NULL && world->area->super_counters != NULL) {
+        AREA_SUPERCOUNTER *counter = world->area->super_counters;
+        for (i32 counter_index = 0; counter_index < world->area->super_counter_count; ++counter_index, ++counter) {
+            AREA_SUPERCOUNTER_PICKUP *pickup = counter->pickups;
+            for (i32 pickup_index = 0; pickup_index < counter->pickup_count; ++pickup_index, ++pickup) {
+                if (pickup->level_index == world->level_idx && NuStrICmp(pickup->name, name) == 0) {
+                    if (pickup_out != NULL) {
+                        *pickup_out = pickup;
+                    }
+                    return counter;
+                }
+            }
+        }
+    }
+
+    if (pickup_out != NULL) {
+        *pickup_out = NULL;
+    }
+    return NULL;
+}
+
+extern "C" i32 SuperCounter_AnyCollected(AREA_SUPERCOUNTER *counter, WORLDINFO *world) {
+    AREA_SUPERCOUNTER_PICKUP *pickup = counter->pickups;
+    i32 index;
+    i32 saved;
+    LEVELSAVE_s *save;
+    for (index = 0; index < counter->pickup_count; ++index, ++pickup) {
+        if (world->area_index != -1) {
+            for (saved = 0; saved < AreaGlobals.new_minikit_count; ++saved) {
+                if (NewMiniPiece[saved].level == pickup->level_index && NuStrICmp(NewMiniPiece[saved].name, pickup->name) == 0) {
+                    return 1;
+                }
+            }
+        }
+        if (Game_LevelSave != NULL) {
+            save = &Game_LevelSave[pickup->level_index];
+            for (saved = 0; saved < save->minikit_count; ++saved) {
+                if (NuStrICmp(save->minikit_names[saved], pickup->name) == 0) {
+                    return 1;
+                }
+            }
+        }
+    }
+    return 0;
+}
+
+void SuperCounters_ResetProcessed(WORLDINFO *world) {
+    i32 index;
+
+    if (world->area != NULL && world->area->super_counters != NULL) {
+        for (index = 0; index < world->area->super_counter_count; ++index) {
+            world->area->super_counters[index].processed_flags &= (u8)~2;
+        }
+    }
 }
 
 static void AreaAddModelListPrivate(APICHARACTERMODELLIST *list, i32 *count, i32 capacity, i32 character_id, i32 load_model,
@@ -472,31 +544,6 @@ static void AreaAddModelListPrivate(APICHARACTERMODELLIST *list, i32 *count, i32
         }
         return;
     }
-}
-
-extern "C" {
-    AREA_LEVEL_LOAD LevelLoad[12] = {0};
-    i32 Area_PlayerModelCount = 0;
-    i16 Area_PlayerIDList[9] = {0};
-    APICHARACTERMODELLIST Area_FreePlayModelList[49] = {0};
-    i32 last_area = 0;
-    i32 Area_FreePlayModelCount = 0;
-    AREA_GLOBALS AreaGlobals = {0};
-    i32 Area_MissionModelCount = 0;
-    i32 Area_StoryModelCount = 0;
-    i32 VehicleArea = 0;
-    APICHARACTERMODELLIST Area_MissionModelList[49] = {0};
-    AREA_DATA *ADataList = 0;
-    AREA_DATA *LastAData = 0;
-    i32 AREACOUNT = 0;
-    AREA_DATA *HUB_ADATA = 0;
-    i32 reset_area = 0;
-    COLLECTION_AREA_SAVE *Game_AreaSave = 0;
-}
-
-extern "C" {
-    struct nusound_filename_info_s *MusicInfo = 0;
-    i32 AreaMusic = 0;
 }
 
 extern "C" void Area_Configure(i32 area, i32 param, AREA_EXTRA_MODEL *models, i16 *s) {
@@ -850,121 +897,77 @@ extern "C" void DumpAreaData(i32 mode, i32) {
     Particles_DumpAreaPage();
 }
 
-extern "C" struct LEVELSAVE_s *Game_LevelSave;
+extern "C" {
+    i32 Area = -1;
+    u16 AREA_DEFAULTBONUSTIMETRIALTIME = 300;
+    u16 AREA_DEFAULTCHALLENGETIME = 600;
+}
 
-extern "C" i32 SuperCounter_AnyCollected(AREA_SUPERCOUNTER *counter, WORLDINFO *world) {
-    AREA_SUPERCOUNTER_PICKUP *pickup = counter->pickups;
+i32 AreaFromMiniKitID(i32 id) {
     i32 index;
-    i32 saved;
-    LEVELSAVE_s *save;
-    for (index = 0; index < counter->pickup_count; ++index, ++pickup) {
-        if (world->area_index != -1) {
-            for (saved = 0; saved < AreaGlobals.new_minikit_count; ++saved) {
-                if (NewMiniPiece[saved].level == pickup->level_index && NuStrICmp(NewMiniPiece[saved].name, pickup->name) == 0) {
-                    return 1;
-                }
-            }
-        }
-        if (Game_LevelSave != NULL) {
-            save = &Game_LevelSave[pickup->level_index];
-            for (saved = 0; saved < save->minikit_count; ++saved) {
-                if (NuStrICmp(save->minikit_names[saved], pickup->name) == 0) {
-                    return 1;
-                }
-            }
+    for (index = 0; index < AREACOUNT; ++index) {
+        if (ADataList[index].minikit_id == id) {
+            return index;
         }
     }
-    return 0;
+    return -1;
 }
 
-/* Append to areas.cpp; native573780316 +5738c0295. */
-
-extern "C" AREA_SUPERCOUNTER *SuperCounters_FindPickup(WORLDINFO *world, void *gizmo, NUVEC *position, void *output_pointer) {
-    AREA_SUPERCOUNTER_PICKUP **output = (AREA_SUPERCOUNTER_PICKUP **)output_pointer;
-    if (world->area != NULL && world->area->super_counters != NULL) {
-        AREA_SUPERCOUNTER *counter = world->area->super_counters;
-        f32 closest = 1000000000.0f;
-        AREA_SUPERCOUNTER *found_counter = NULL;
-        AREA_SUPERCOUNTER_PICKUP *found_pickup = NULL;
-        for (i32 counter_index = 0; counter_index < world->area->super_counter_count; ++counter_index, ++counter) {
-            AREA_SUPERCOUNTER_PICKUP *pickup = counter->pickups;
-            for (i32 index = 0; index < counter->pickup_count; ++index, ++pickup) {
-                if (pickup->level_index == world->level_idx && pickup->gizmo == gizmo) {
-                    if (pickup->position_gizmo == NULL) {
-                        if (output != NULL) {
-                            *output = pickup;
-                        }
-                        return counter;
-                    }
-                    NUVEC *draw_position = GizmoGetPos(world->gizmo_sys, pickup->position_gizmo);
-                    if (draw_position != NULL) {
-                        f32 distance = NuVecDistSqr(position, draw_position, NULL);
-                        if (distance < closest) {
-                            closest = distance;
-                            found_counter = counter;
-                            found_pickup = pickup;
-                        }
-                    }
-                }
-            }
-        }
-        if (output != NULL) {
-            *output = found_pickup;
-        }
-        return found_counter;
-    }
-    if (output != NULL) {
-        *output = NULL;
-    }
-    return NULL;
-}
-
-extern "C" void SuperCounter_ActivateGizmoPickup(GIZMO *gizmo, GIZMOPICKUP *gizmo_pickup) {
-    NUVEC position;
-    if (Players_AveragePos(&position, NULL) == 0) {
-        position = GameCam->position;
-    }
-    AREA_SUPERCOUNTER_PICKUP *pickup;
-    AREA_SUPERCOUNTER *counter = SuperCounters_FindPickup(WORLD, gizmo, &position, &pickup);
-    if (counter != NULL) {
-        gizmo_pickup->flags &= (u8) ~(GIZMOPICKUP_STATE_ENABLED | GIZMOPICKUP_STATE_VISIBLE);
-        if (counter->collected_count < counter->pickup_count) {
-            ++counter->collected_count;
-            if (counter->collected_count == counter->pickup_count) {
-                gizmo_pickup->flags |= GIZMOPICKUP_STATE_ENABLED | GIZMOPICKUP_STATE_VISIBLE;
-            }
-            NUVEC *message_position;
-            if (pickup->position_gizmo != NULL) {
-                message_position = GizmoGetPos(WORLD->gizmo_sys, pickup->position_gizmo);
-            } else if (NuSpecialExistsFn(&pickup->position_special) != 0) {
-                message_position = NuSpecialGetDrawPos(&pickup->position_special);
-            } else {
-                message_position = &gizmo_pickup->position;
-            }
-            AddGameMsgCount(message_position, counter->collected_count, counter->pickup_count, counter->red, counter->green, counter->blue,
-                            0.75f);
-            GameAudio_PlaySfx(0x53, NULL, 0, 0);
-        }
-    }
-}
-
-extern "C" void SuperCounters_FixUpGizmos(WORLDINFO *world) {
-    if (world->area == NULL || world->area->super_counters == NULL) {
+extern "C" void Areas_CompleteAllBuildUps(AREASAVE_s *save) {
+    if (save == NULL) {
         return;
     }
-    for (i32 counter_index = 0; counter_index < world->area->super_counter_count; ++counter_index) {
-        AREA_SUPERCOUNTER_PICKUP *pickup = world->area->super_counters[counter_index].pickups;
-        for (i32 index = 0; index < world->area->super_counters[counter_index].pickup_count; ++index, ++pickup) {
-            pickup->gizmo = GizmoFindByName(world->gizmo_sys, -1, pickup->name);
-            pickup->position_gizmo = NULL;
-            memset(&pickup->position_special, 0, sizeof(pickup->position_special));
-            if (pickup->position_name[0] != '\0') {
-                if (pickup->use_special == 0) {
-                    pickup->position_gizmo = GizmoFindByName(world->gizmo_sys, -1, pickup->position_name);
-                } else {
-                    NuSpecialFind(world->current_gscn, &pickup->position_special, pickup->position_name, 1);
-                }
+    for (i32 i = 0; i < AREACOUNT; ++i) {
+        save[i].true_hero_complete[0] = 1;
+        save[i].true_hero_complete[1] = 1;
+    }
+}
+
+extern "C" {
+    APICHARACTERMODELLIST *CurrentCList = NULL;
+    APICHARACTERMODELLIST *CurrentStoryCList = NULL;
+}
+
+extern "C" i8 Area_CharIDInCurrentList(i32 character_id) {
+    i32 index;
+    if (CurrentCList != NULL) {
+        for (index = 0; CurrentStoryCList[index].model_id != -1; ++index) {
+            if (index >= 64) {
+                break;
+            }
+            if (CurrentStoryCList[index].model_id == character_id) {
+                return (i8)index;
             }
         }
     }
+    return -1;
 }
+
+extern "C" {
+    APICHARACTERMODELLIST Area_PlayerModelList[9] = {0};
+    i32 LevelLoadCount = 0;
+}
+
+extern "C" {
+    AREA_LEVEL_LOAD LevelLoad[12] = {0};
+    i32 Area_PlayerModelCount = 0;
+    i16 Area_PlayerIDList[9] = {0};
+    APICHARACTERMODELLIST Area_FreePlayModelList[49] = {0};
+    i32 last_area = 0;
+    i32 Area_FreePlayModelCount = 0;
+    AREA_GLOBALS AreaGlobals = {0};
+    i32 Area_MissionModelCount = 0;
+    i32 Area_StoryModelCount = 0;
+    i32 VehicleArea = 0;
+    APICHARACTERMODELLIST Area_MissionModelList[49] = {0};
+    AREA_DATA *ADataList = 0;
+    AREA_DATA *LastAData = 0;
+    i32 AREACOUNT = 0;
+    AREA_DATA *HUB_ADATA = 0;
+    i32 reset_area = 0;
+    COLLECTION_AREA_SAVE *Game_AreaSave = 0;
+}
+
+extern "C" struct LEVELSAVE_s *Game_LevelSave;
+
+/* Append to areas.cpp; native573780316 +5738c0295. */

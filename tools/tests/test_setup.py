@@ -498,22 +498,19 @@ class CompilerHeadersTests(unittest.TestCase):
                     self.assertTrue(self.compile(temp, extension, source).defined_symbols())
 
     def test_mapped_import_types_and_linker_names_match_c_and_cpp_declarations(self):
-        imports = [r for r in load_symbols()
-                   if r["symbol"].startswith(("__imp_", "_saga_import_"))]
+        # The Bink slots (_saga_import_*) have no declaration: src/externals/bink.h declares the functions.
+        imports = [r for r in load_symbols() if r["symbol"].startswith("__imp_")]
         self.assertTrue(imports, "The external declaration inventory must not be empty")
         source = [standalone.all_headers_source()]
         for index, row in enumerate(imports):
             symbol = row["symbol"]
             self.assertEqual(row["size"], 4, symbol)
-            if symbol.startswith("__imp__"):
-                name = symbol.removeprefix("__imp__").split("@", 1)[0]
-                alias = f"saga_api_type_{index}"
-                self.assertIn("(__stdcall *)", row["ctype"], symbol)
-                ctype = row["ctype"].replace("(__stdcall *)", f"(__stdcall *{alias})")
-                source += [f"typedef {ctype};",
-                           f"{alias} saga_probe_{index}(void) {{ return &{name}; }}"]
-            else:
-                source.append(f"void *saga_probe_{index}(void) {{ return {symbol[1:]}; }}")
+            name = symbol.removeprefix("__imp__").split("@", 1)[0]
+            alias = f"saga_api_type_{index}"
+            self.assertIn("(__stdcall *)", row["ctype"], symbol)
+            ctype = row["ctype"].replace("(__stdcall *)", f"(__stdcall *{alias})")
+            source += [f"typedef {ctype};",
+                       f"{alias} saga_probe_{index}(void) {{ return &{name}; }}"]
         with tempfile.TemporaryDirectory(prefix="saga-pc-import-test-") as temp:
             for extension in ("c", "cpp"):
                 with self.subTest(language=extension):

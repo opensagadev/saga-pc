@@ -23,8 +23,6 @@
 #include <string.h>
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 /* The SDK's inline NuFabs (nufloat.h): a masked copy of the float bits. This
  * unit keeps its own out-of-line copy. */
 static f32 PulsesFabs(f32 f) {
@@ -33,6 +31,9 @@ static f32 PulsesFabs(f32 f) {
     *(i32 *)&rv = *(i32 *)&f & 0x7fffffff;
     return rv;
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 typedef struct PULSE {    // size 0x34
     nuhspecial_s special; // 0x00
@@ -61,27 +62,6 @@ struct level_sfx_pulse_prefix_s {    // size 0x20
     u8 radial_hit_direction;         // 0x1e
     u8 unknown_1f;                   // 0x1f
 };
-
-void Pulses_AddSfx(LEVEL_SFX_PULSE *system, i32 *ids, i32 *count, i32 capacity) {
-    if (system == NULL) {
-        return;
-    }
-    if (system->sfx_on_loop != -1) {
-        AddLevelSfxFromId(system->sfx_on_loop, ids, count, capacity);
-    }
-    if (system->sfx_off_loop != -1) {
-        AddLevelSfxFromId(system->sfx_off_loop, ids, count, capacity);
-    }
-    if (system->sfx_turn_on != -1) {
-        AddLevelSfxFromId(system->sfx_turn_on, ids, count, capacity);
-    }
-    if (system->sfx_turn_off != -1) {
-        AddLevelSfxFromId(system->sfx_turn_off, ids, count, capacity);
-    }
-    if (system->sfx_hit_player != -1) {
-        AddLevelSfxFromId(system->sfx_hit_player, ids, count, capacity);
-    }
-}
 
 void Pulses_Configure(WORLDINFO *world, char *config) {
     NUFPAR *parser;
@@ -313,5 +293,26 @@ void Pulses_Update(LEVEL_SFX_PULSE *system) {
             AddFiniteShotDebrisEffect(&handle, world->game_debris_sys->entries[system->debris_hit_player].effect,
                                       &player->collision_position, 1);
         }
+    }
+}
+
+void Pulses_AddSfx(LEVEL_SFX_PULSE *system, i32 *ids, i32 *count, i32 capacity) {
+    if (system == NULL) {
+        return;
+    }
+    if (system->sfx_on_loop != -1) {
+        AddLevelSfxFromId(system->sfx_on_loop, ids, count, capacity);
+    }
+    if (system->sfx_off_loop != -1) {
+        AddLevelSfxFromId(system->sfx_off_loop, ids, count, capacity);
+    }
+    if (system->sfx_turn_on != -1) {
+        AddLevelSfxFromId(system->sfx_turn_on, ids, count, capacity);
+    }
+    if (system->sfx_turn_off != -1) {
+        AddLevelSfxFromId(system->sfx_turn_off, ids, count, capacity);
+    }
+    if (system->sfx_hit_player != -1) {
+        AddLevelSfxFromId(system->sfx_hit_player, ids, count, capacity);
     }
 }

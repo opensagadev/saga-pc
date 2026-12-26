@@ -65,6 +65,7 @@
 #include "legoapi/gizmos/traps/gizturret.h"
 #include "nu2api/nucore/nuvuvec.h"
 
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 PICKUP_TYPE_SYSTEM GizmoPickupSys_Game = {GizmoPickupType, CoinTab, 10, 4, 4, 2, 0, 0};
@@ -328,7 +329,6 @@ GIZMO_PICKUP_TYPE GizmoPickupType[10] = {
     {"Power Up", "MK-Appear", NULL, 'u', 0, 1, 0, 208, 0, 0.125f, 0.125f, 2.0f, 0.05f, Pup_UpdatePowerUp, Pup_CollectPowerUp, -1, 209, 0.0f,
      0.0f},
 };
-f32 PANEL_COINSCALE_START = 1.0f;
 
 void GizmoPickup_CollectCoin(WORLDINFO *world, NUVEC *position, i32 type_index, i32 model_variant, GAMEOBJECT *object, i32 ignored) {
     i32 player_index;
@@ -529,6 +529,8 @@ void CollectMinikit(NUVEC *position, char *name, i32 flags) {
     GameAudio_PlaySfxById(GetSfxId("MK-Pickup"), position, 3, 0);
 }
 
+f32 PowerUp_PanelPosMul[2] = {0};
+u16 PowerUp_PanelYRot[2] = {0};
 f32 coinimpactwait = 0;
 
 static void PartImpact_Coin(PART *part) {
@@ -1145,8 +1147,6 @@ void AddCoinsAsParts(i32 type_id, NUVEC *position, NUVEC *velocity, f32 lifetime
         }
     }
 }
-
-f32 AddCoinDelay[2] = {0};
 
 void AddCoinsToPanel(i32 coins, NUVEC *position, i32 player, f32 unused, GAMEOBJECT *owner, i32 random_types) {
     WORLDINFO *world = WorldInfo_CurrentlyActive();

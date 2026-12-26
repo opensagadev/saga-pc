@@ -48,8 +48,6 @@
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 /* One saved entry per spinner; the gizmo progress block holds eight of them. */
 typedef struct SpinnerProgressEntry { // size 0x8
     f32 position;                     // 0x0
@@ -60,23 +58,6 @@ typedef struct SpinnerProgressEntry { // size 0x8
     u8 : 5;                           // 0x6:3
     u8 unused;                        // 0x7
 } SpinnerProgressEntry;
-
-/* Takes these absolute values through the float's bit pattern. */
-static f32 SpinnerFabs(f32 value) {
-    i32 bits = *(i32 *)&value & 0x7fffffff;
-    f32 result = *(f32 *)&bits;
-    return result;
-}
-
-/* Looks the special up in the level scene first, then in the shared things scene. */
-static i32 SpinnerFindSpecial(WORLDINFO *world, nuhspecial_s *special, char *name) {
-    NuSpecialFind(world->current_gscn, special, name, 0);
-    if (NuSpecialExistsFn(special) != 0) {
-        return 1;
-    }
-    NuSpecialFind(things_scene, special, name, 0);
-    return NuSpecialExistsFn(special) != 0;
-}
 
 extern "C" {
     static nuhspecial_s thingsSceneArm = {0};
@@ -90,12 +71,22 @@ extern "C" void fun_00553700(void) {
 extern "C" void SpinnerMissingSpecial(char *format, ...) {
 }
 
+/* Takes these absolute values through the float's bit pattern. */
+static f32 SpinnerFabs(f32 value) {
+    i32 bits = *(i32 *)&value & 0x7fffffff;
+    f32 result = *(f32 *)&bits;
+    return result;
+}
+
 static void GizspinnerVuVecCopy(NUVEC4 *destination, const NUVEC4 *source) {
     destination->x = source->x;
     destination->y = source->y;
     destination->z = source->z;
     destination->w = source->w;
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static void SpinnerMatrixSetRotationY(NUMTX *matrix, i32 angle) {
     f32 cosine = NuTrigTable[(((i32)((u32)angle + 0x4000u)) >> 1) & 0x7fff];
@@ -140,6 +131,16 @@ static GAMEOBJECT *SpinnerOwner(GIZSPINNER_s *spinner) {
         }
     }
     return NULL;
+}
+
+/* Looks the special up in the level scene first, then in the shared things scene. */
+static i32 SpinnerFindSpecial(WORLDINFO *world, nuhspecial_s *special, char *name) {
+    NuSpecialFind(world->current_gscn, special, name, 0);
+    if (NuSpecialExistsFn(special) != 0) {
+        return 1;
+    }
+    NuSpecialFind(things_scene, special, name, 0);
+    return NuSpecialExistsFn(special) != 0;
 }
 
 extern "C" {
@@ -268,7 +269,7 @@ extern "C" i32 GizSpinner_Load(WORLDINFO *world_pointer, void *unused) {
                     object_count = EdFileReadChar();
                     for (object_index = 0; object_index < object_count; ++object_index) {
                         start_frame = 1.0f;
-                        end_frame = AIPositionUnset;
+                        end_frame = 1000000000.0f;
                         name_length = EdFileReadChar();
                         EdFileRead(special_name, name_length);
                         SpinnerFindSpecial(world, &special, special_name);
@@ -587,6 +588,8 @@ extern "C" i32 GizSpinner_GetState(GIZSPINNER_s *spinner) {
 
 extern "C" {
     i16 GizSpinnerGDeb_Fail[3] = {-1, -1, -1};
+    char SpinnerOutputBuffer[14] = "100% Complete";
+    i32 spinner_gizmotype_id = -1;
 }
 
 extern "C" void GizSpinner_PushFail(GAMEOBJECT *object, GIZSPINNER_s *) {
@@ -878,9 +881,9 @@ static void SpinnerResetEntry(GIZSPINNER_s *spinner, SpinnerProgressEntry *progr
     if (NuSpecialGetMtx(&spinner->special) != NULL) {
         spinner->ground_height = GameShadow(NULL, &NuSpecialGetMtx(&spinner->special)->translation, 5.0f, -1);
     } else {
-        spinner->ground_height = LevelConfigFarDistance;
+        spinner->ground_height = 2000000.0f;
     }
-    if ((f64)spinner->ground_height != GameObjectNearFloorNoFloorHeight && ShadowInfo() == 2) {
+    if ((f64)spinner->ground_height != 2000000.0 && ShadowInfo() == 2) {
         spinner->state_flags |= SPINNER_STATE_SHADOW;
     }
 }

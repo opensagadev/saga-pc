@@ -120,7 +120,6 @@ extern "C" {
     extern f32 NuPrimYScale;
     extern f32 NuPrimXBias;
     extern f32 NuPrimYBias;
-    extern const f32 NuPrimPS2YScale;
     extern u32 nuprim_field_ba8;
     extern f32 NuRndrFxHeightOverride;
     extern f32 NuRndrFxHeight;
@@ -138,8 +137,6 @@ extern "C" {
     extern i32 nu_water_reset_status;
     extern i32 nu_water_flow_state;
     extern u8 NuPortalVisibilityBits[625];
-    extern const f64 NuVpFixed16Scale;
-    extern const f64 NuVpDepthRange;
     extern f32 NuCameraProjectionGlobalScaleX;
     extern f32 NuCameraProjectionGlobalScaleY;
     extern f32 NuCameraProjectionGlobalOffsetX;
@@ -161,17 +158,14 @@ extern "C" {
     extern u8 NuPrimNeedsOverbrightening;
     extern i32 NuUnresolvedTextureIDPC;
     extern u8 NuUnresolvedTextureDds[0x2080];
-    extern const u8 NuUnresolvedTextureDDS[8320];
     extern char NuTexBmpErrorText[0x80];
     extern NUTEXBMP_COLOUR NuTexBmpPalette[0x100];
     extern i32 NuQFntScanX;
     extern i32 NuQFntScanY;
     extern i32 SceneUploadBufferSizePC;
-    extern const char SceneUploadSourcePathPC[57];
 #define nudlist_flags (display_list_manager.dynamic_scene.render_flags)    // NOLINT(readability-identifier-naming)
 #define nudlist_field_e58 (display_list_manager.dynamic_scene.native_word) // NOLINT(readability-identifier-naming)
     void PCDeviceDrawPrimitiveUPPc(i32, u32, const void *, u32);
-    extern const char NuTexturePhongCubePath[];
 
     typedef struct render_post_viewport_prefix_s {      // size 0x40
         f32 source_x;                                   // 0x00
@@ -566,23 +560,6 @@ extern "C" {
         i32 texture_id;                                 // 0x2c
     } FRAME_NATIVE_TEXTURE;
 
-    typedef struct FRAME_NATIVE_TEXTURE_POOL { // size 0x308
-        FRAME_NATIVE_TEXTURE records[16];      // 0x000
-        i8 occupied[2];                        // 0x300
-        u8 unknown_302[2];                     // 0x302
-        i32 cursor;                            // 0x304
-#ifdef __cplusplus
-        FRAME_NATIVE_TEXTURE *Allocate();
-        FRAME_NATIVE_TEXTURE *GetRecord(i32 index);
-        FRAME_NATIVE_TEXTURE_POOL *ResetTextures();
-        i32 ContainsRecord(FRAME_NATIVE_TEXTURE *record);
-        void SetTextureOccupied(i32 index, bool set);
-        i32 IsTextureOccupied(i32 index);
-        void ReleaseRecord(FRAME_NATIVE_TEXTURE *record);
-#endif
-    } FRAME_NATIVE_TEXTURE_POOL;
-
-    extern FRAME_NATIVE_TEXTURE_POOL FrameNativeTexturePool;
     extern PC_BOOT_FRAMEBUFFERS PcBootFramebuffers;
 #ifdef __cplusplus
 }

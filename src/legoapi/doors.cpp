@@ -28,239 +28,16 @@
 #include "nu2api/numath/numath_includes.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" void DoorsNuError(void) {
 }
 
-void Door_Reset(void) {
-    DoorExitName[0] = '\0';
-    Door_Start = 0;
-    Door_NextSock = -1;
+static __inline f32 DoorsFabs(f32 value) {
+    u32 bits = *(u32 *)&value & 0x7fffffff;
+    return *(f32 *)&bits;
 }
 
-void Doors_Init(WORLDINFO *world) {
-    DOOR_s *door;
-    i32 index;
-    LastDoorPointer = NULL;
-    world->start_door = NULL;
-    door = world->doors;
-    if (door == NULL) {
-        return;
-    }
-    for (index = 0; index < world->door_count; ++index, ++door) {
-        f32 distance;
-        NuVecAdd(&door->pos, &door->spline->pts[0], &door->spline->pts[1]);
-        NuVecAdd(&door->pos, &door->pos, &door->spline->pts[2]);
-        NuVecAdd(&door->pos, &door->pos, &door->spline->pts[3]);
-        NuVecScale(&door->pos, &door->pos, 0.25f);
-        door->radius = NuVecDist(&door->pos, &door->spline->pts[0], NULL);
-        distance = NuVecDist(&door->pos, &door->spline->pts[1], NULL);
-        if (distance > door->radius) {
-            door->radius = distance;
-        }
-        distance = NuVecDist(&door->pos, &door->spline->pts[2], NULL);
-        if (distance > door->radius) {
-            door->radius = distance;
-        }
-        distance = NuVecDist(&door->pos, &door->spline->pts[3], NULL);
-        if (distance > door->radius) {
-            door->radius = distance;
-        }
-        door->radius *= 1.01f;
-        NuVecSurfaceNormal(&door->normal, &door->spline->pts[0], &door->spline->pts[1], &door->spline->pts[3]);
-        door->point0 = door->spline->pts[0];
-        door->point1 = door->spline->pts[1];
-        door->point3 = door->spline->pts[3];
-        NuVecAdd(&door->opposite_midpoint, &door->point1, &door->point3);
-        NuVecScale(&door->opposite_midpoint, &door->opposite_midpoint, 0.5f);
-        NuVecSub(&door->opposite_midpoint, &door->opposite_midpoint, &door->point0);
-        NuVecScale(&door->opposite_midpoint, &door->opposite_midpoint, 2.0f);
-        NuVecAdd(&door->opposite_midpoint, &door->opposite_midpoint, &door->point0);
-        NuVecSurfaceNormal(&door->normal, &door->point0, &door->point1, &door->point3);
-        NuPlnEqn(&door->plane, &door->point0, &door->point1, &door->point3);
-        if (world->start_door == NULL && (door->flags & DOOR_FLAG_USE_AS_START) != 0 && door->spline->length >= 6) {
-            world->start_door = door;
-        }
-    }
-}
-
-void *Door_FindByName(WORLDINFO *world, char *name) {
-    DOOR_s *door = world->doors;
-    i32 index;
-    if (door != NULL) {
-        for (index = 0; index < world->door_count; ++index, ++door) {
-            if (NuStrICmp(name, door->name) == 0) {
-                return door;
-            }
-        }
-    }
-    return NULL;
-}
-
-i16 PlayerList[8] = {0};
-
-i32 StartDoorPositions(void) {
-    DOOR_s *door;
-    i32 index;
-    i32 player;
-    Door_Start = 0;
-    if (DoorExitName[0] != '\0') {
-        door = WORLD->doors;
-        if (door != NULL) {
-            for (index = 0; index < WORLD->door_count; ++index, ++door) {
-                if (door->spline != NULL && NuStrICmp(door->name, DoorExitName) == 0) {
-                    for (player = 0; player < 8; ++player) {
-                        i32 point = player * 2 + 4;
-                        if (door->spline->length > point + 1) {
-                            NUVEC direction;
-                            PlayerStart[player].position = &door->spline->pts[point];
-                            NuVecSub(&direction, &door->spline->pts[point + 1], PlayerStart[player].position);
-                            PlayerStart[player].angle = NuAtan2D(direction.x, direction.z);
-                        } else {
-                            /* A spline too short for the first start reads PlayerStart[-1], the
-                               PlayerList words before PlayerStart. */
-                            PlayerStart[player].position = PlayerStart[player - 1].position;
-                            PlayerStart[player].angle = PlayerStart[player - 1].angle;
-                        }
-                    }
-                    Door_Start = 1;
-                    return 1;
-                }
-            }
-        }
-        DoorExitName[0] = '\0';
-    }
-    return 0;
-}
-
-void *Door_FindByIndex(WORLDINFO *world, i32 area, i32 level, NUVEC *position) {
-    DOOR_s *door = world->doors;
-    DOOR_s *nearest;
-    f32 nearest_distance;
-    f32 distance;
-    i32 index;
-    if (door == NULL) {
-        return NULL;
-    }
-    nearest_distance = 1000000.0f;
-    nearest = NULL;
-    for (index = 0; index < world->door_count; ++index, ++door) {
-        if ((door->flags & DOOR_FLAG_DO_NOT_USE) == 0 && door->level != -1) {
-            if (level != -1 && door->level == level) {
-                if (position == NULL) {
-                    return door;
-                }
-            } else if (area != -1 && LDataList[door->level].area_index == area) {
-                if (position == NULL) {
-                    return door;
-                }
-            } else {
-                continue;
-            }
-            distance = NuVecDistSqr(position, &door->pos, NULL);
-            if (distance < nearest_distance) {
-                nearest_distance = distance;
-                nearest = door;
-            }
-        }
-    }
-    return nearest;
-}
-
-static i32 Door_GetMaxGizmos(void *door) {
-    WORLDINFO *world = (WORLDINFO *)door;
-    if (world != NULL) {
-        return world->current_level->max_doors;
-    }
-    return 0;
-}
-
-static void Door_AddGizmos(GIZMOSYS *gizmo_sys, i32 type_id, void *world_ptr, void *unused3) {
-    WORLDINFO *world = (WORLDINFO *)world_ptr;
-    if (world != NULL && world->doors != NULL) {
-        i32 i;
-        for (i = 0; i < world->door_count; ++i) {
-            GizmoGetUniqueName(world->gizmo_sys, ((char *)("Door_")), world->doors[i].name, world->doors[i].gizmo_name,
-                               sizeof(world->doors[i].gizmo_name));
-            AddGizmo(gizmo_sys, type_id, NULL, &world->doors[i]);
-        }
-    }
-}
-
-static char *Door_GetGizmoName(GIZMO *gizmo) {
-    struct DOOR_s *door;
-    if (gizmo == NULL || gizmo->object == NULL) {
-        return NULL;
-    }
-    door = (DOOR_s *)gizmo->object;
-    return door->gizmo_name;
-}
-
-static i32 Door_GetOutput(GIZMO *gizmo, i32 unused1, i32 unused2) {
-    struct DOOR_s *door;
-    if (gizmo == NULL || gizmo->object == NULL) {
-        return 0;
-    }
-    door = (DOOR_s *)gizmo->object;
-    return door->active == 0;
-}
-
-static i32 Door_GetNumOutputs(GIZMO *unused0) {
-    return 1;
-}
-
-char *Door_GetOutputName(GIZMO *unused0, i32 unused1) {
-    return ((char *)("Active"));
-}
-
-void Door_Activate(GIZMO *gizmo, i32 value) {
-    struct DOOR_s *door;
-    if (gizmo == NULL || gizmo->object == NULL) {
-        return;
-    }
-    door = (DOOR_s *)gizmo->object;
-    door->active = value == 0;
-}
-
-ADDGIZMOTYPE *Door_RegisterGizmo(i32 type_id) {
-    static ADDGIZMOTYPE addtype = {0};
-
-    addtype = Default_ADDGIZMOTYPE;
-    addtype.name = "Door";
-    addtype.prefix = "";
-    addtype.fns.options = 0;
-    addtype.fns.get_max_gizmos_fn = Door_GetMaxGizmos;
-    addtype.fns.add_gizmos_fn = Door_AddGizmos;
-    addtype.fns.early_update_fn = NULL;
-    addtype.fns.late_update_fn = NULL;
-    addtype.fns.draw_fn = NULL;
-    addtype.fns.panel_draw_fn = NULL;
-    addtype.fns.get_gizmo_name_fn = Door_GetGizmoName;
-    addtype.fns.get_output_fn = Door_GetOutput;
-    addtype.fns.get_output_name_fn = Door_GetOutputName;
-    addtype.fns.get_num_outputs_fn = Door_GetNumOutputs;
-    addtype.fns.activate_fn = Door_Activate;
-    addtype.fns.activate_rev_fn = NULL;
-    addtype.fns.set_visibility_fn = NULL;
-    addtype.fns.get_visibility_fn = NULL;
-    addtype.fns.get_pos_fn = NULL;
-    addtype.fns.using_special_fn = NULL;
-    addtype.fns.bolt_hit_plat_fn = NULL;
-    addtype.fns.get_best_bolt_target_fn = NULL;
-    addtype.fns.bolt_hit_fn = NULL;
-    addtype.fns.allocate_progress_data_fn = NULL;
-    addtype.fns.clear_progress_fn = NULL;
-    addtype.fns.store_progress_fn = NULL;
-    addtype.fns.reset_fn = NULL;
-    addtype.fns.reserve_buffer_space_fn = NULL;
-    addtype.fns.load_fn = NULL;
-    addtype.fns.post_load_fn = NULL;
-    addtype.fns.add_level_sfx_fn = NULL;
-    door_gizmotype_id = (char)type_id;
-
-    return &addtype;
-}
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static WORLDINFO *D_worldinfo = 0;
 f32 Door_CutCamWaitTime = 0;
@@ -480,6 +257,71 @@ void Doors_Configure(WORLDINFO *world, char *config) {
     }
 }
 
+void Door_Reset(void) {
+    DoorExitName[0] = '\0';
+    Door_Start = 0;
+    Door_NextSock = -1;
+}
+
+void Doors_Init(WORLDINFO *world) {
+    DOOR_s *door;
+    i32 index;
+    LastDoorPointer = NULL;
+    world->start_door = NULL;
+    door = world->doors;
+    if (door == NULL) {
+        return;
+    }
+    for (index = 0; index < world->door_count; ++index, ++door) {
+        f32 distance;
+        NuVecAdd(&door->pos, &door->spline->pts[0], &door->spline->pts[1]);
+        NuVecAdd(&door->pos, &door->pos, &door->spline->pts[2]);
+        NuVecAdd(&door->pos, &door->pos, &door->spline->pts[3]);
+        NuVecScale(&door->pos, &door->pos, 0.25f);
+        door->radius = NuVecDist(&door->pos, &door->spline->pts[0], NULL);
+        distance = NuVecDist(&door->pos, &door->spline->pts[1], NULL);
+        if (distance > door->radius) {
+            door->radius = distance;
+        }
+        distance = NuVecDist(&door->pos, &door->spline->pts[2], NULL);
+        if (distance > door->radius) {
+            door->radius = distance;
+        }
+        distance = NuVecDist(&door->pos, &door->spline->pts[3], NULL);
+        if (distance > door->radius) {
+            door->radius = distance;
+        }
+        door->radius *= 1.01f;
+        NuVecSurfaceNormal(&door->normal, &door->spline->pts[0], &door->spline->pts[1], &door->spline->pts[3]);
+        door->point0 = door->spline->pts[0];
+        door->point1 = door->spline->pts[1];
+        door->point3 = door->spline->pts[3];
+        NuVecAdd(&door->opposite_midpoint, &door->point1, &door->point3);
+        NuVecScale(&door->opposite_midpoint, &door->opposite_midpoint, 0.5f);
+        NuVecSub(&door->opposite_midpoint, &door->opposite_midpoint, &door->point0);
+        NuVecScale(&door->opposite_midpoint, &door->opposite_midpoint, 2.0f);
+        NuVecAdd(&door->opposite_midpoint, &door->opposite_midpoint, &door->point0);
+        NuVecSurfaceNormal(&door->normal, &door->point0, &door->point1, &door->point3);
+        NuPlnEqn(&door->plane, &door->point0, &door->point1, &door->point3);
+        if (world->start_door == NULL && (door->flags & DOOR_FLAG_USE_AS_START) != 0 && door->spline->length >= 6) {
+            world->start_door = door;
+        }
+    }
+}
+
+void *Door_FindByName(WORLDINFO *world, char *name) {
+    DOOR_s *door = world->doors;
+    i32 index;
+    if (door != NULL) {
+        for (index = 0; index < world->door_count; ++index, ++door) {
+            if (NuStrICmp(name, door->name) == 0) {
+                return door;
+            }
+        }
+    }
+    return NULL;
+}
+
 extern "C" void Door_SetCutCam(DOOR_s *door) {
     Door_UseCutCam = 0;
     if (door->camera_spline != NULL) {
@@ -499,9 +341,6 @@ extern "C" void Door_SetCutCam(DOOR_s *door) {
     Door_CutLookAtPlayers = door->flags & DOOR_FLAG_CAMERA_LOOK_AT_PLAYERS;
 }
 
-// Startup and main-loop state; defaults follow the PC executable.
-i32 ChallengeMode = 0;
-
 /* The door's cut scene while it has not played yet; a played one also cancels the snap. */
 static void *Door_UnplayedCutScene(DOOR_s *door) {
     if (door->cutscene != NULL && CutScene_HasPlayed((CUTINFO *)door->cutscene) == 0) {
@@ -509,6 +348,168 @@ static void *Door_UnplayedCutScene(DOOR_s *door) {
     }
     door_cutscenesnap = 0;
     return NULL;
+}
+
+i32 StartDoorPositions(void) {
+    DOOR_s *door;
+    i32 index;
+    i32 player;
+    Door_Start = 0;
+    if (DoorExitName[0] != '\0') {
+        door = WORLD->doors;
+        if (door != NULL) {
+            for (index = 0; index < WORLD->door_count; ++index, ++door) {
+                if (door->spline != NULL && NuStrICmp(door->name, DoorExitName) == 0) {
+                    for (player = 0; player < 8; ++player) {
+                        i32 point = player * 2 + 4;
+                        if (door->spline->length > point + 1) {
+                            NUVEC direction;
+                            PlayerStart[player].position = &door->spline->pts[point];
+                            NuVecSub(&direction, &door->spline->pts[point + 1], PlayerStart[player].position);
+                            PlayerStart[player].angle = NuAtan2D(direction.x, direction.z);
+                        } else {
+                            /* A spline too short for the first start reads PlayerStart[-1], the
+                               PlayerList words before PlayerStart. */
+                            PlayerStart[player].position = PlayerStart[player - 1].position;
+                            PlayerStart[player].angle = PlayerStart[player - 1].angle;
+                        }
+                    }
+                    Door_Start = 1;
+                    return 1;
+                }
+            }
+        }
+        DoorExitName[0] = '\0';
+    }
+    return 0;
+}
+
+void *Door_FindByIndex(WORLDINFO *world, i32 area, i32 level, NUVEC *position) {
+    DOOR_s *door = world->doors;
+    DOOR_s *nearest;
+    f32 nearest_distance;
+    f32 distance;
+    i32 index;
+    if (door == NULL) {
+        return NULL;
+    }
+    nearest_distance = 1000000.0f;
+    nearest = NULL;
+    for (index = 0; index < world->door_count; ++index, ++door) {
+        if ((door->flags & DOOR_FLAG_DO_NOT_USE) == 0 && door->level != -1) {
+            if (level != -1 && door->level == level) {
+                if (position == NULL) {
+                    return door;
+                }
+            } else if (area != -1 && LDataList[door->level].area_index == area) {
+                if (position == NULL) {
+                    return door;
+                }
+            } else {
+                continue;
+            }
+            distance = NuVecDistSqr(position, &door->pos, NULL);
+            if (distance < nearest_distance) {
+                nearest_distance = distance;
+                nearest = door;
+            }
+        }
+    }
+    return nearest;
+}
+
+static i32 Door_GetMaxGizmos(void *door) {
+    WORLDINFO *world = (WORLDINFO *)door;
+    if (world != NULL) {
+        return world->current_level->max_doors;
+    }
+    return 0;
+}
+
+static void Door_AddGizmos(GIZMOSYS *gizmo_sys, i32 type_id, void *world_ptr, void *unused3) {
+    WORLDINFO *world = (WORLDINFO *)world_ptr;
+    if (world != NULL && world->doors != NULL) {
+        i32 i;
+        for (i = 0; i < world->door_count; ++i) {
+            GizmoGetUniqueName(world->gizmo_sys, ((char *)("Door_")), world->doors[i].name, world->doors[i].gizmo_name,
+                               sizeof(world->doors[i].gizmo_name));
+            AddGizmo(gizmo_sys, type_id, NULL, &world->doors[i]);
+        }
+    }
+}
+
+static char *Door_GetGizmoName(GIZMO *gizmo) {
+    struct DOOR_s *door;
+    if (gizmo == NULL || gizmo->object == NULL) {
+        return NULL;
+    }
+    door = (DOOR_s *)gizmo->object;
+    return door->gizmo_name;
+}
+
+static i32 Door_GetOutput(GIZMO *gizmo, i32 unused1, i32 unused2) {
+    struct DOOR_s *door;
+    if (gizmo == NULL || gizmo->object == NULL) {
+        return 0;
+    }
+    door = (DOOR_s *)gizmo->object;
+    return door->active == 0;
+}
+
+static i32 Door_GetNumOutputs(GIZMO *unused0) {
+    return 1;
+}
+
+char *Door_GetOutputName(GIZMO *unused0, i32 unused1) {
+    return ((char *)("Active"));
+}
+
+void Door_Activate(GIZMO *gizmo, i32 value) {
+    struct DOOR_s *door;
+    if (gizmo == NULL || gizmo->object == NULL) {
+        return;
+    }
+    door = (DOOR_s *)gizmo->object;
+    door->active = value == 0;
+}
+
+ADDGIZMOTYPE *Door_RegisterGizmo(i32 type_id) {
+    static ADDGIZMOTYPE addtype = {0};
+
+    addtype = Default_ADDGIZMOTYPE;
+    addtype.name = "Door";
+    addtype.prefix = "";
+    addtype.fns.options = 0;
+    addtype.fns.get_max_gizmos_fn = Door_GetMaxGizmos;
+    addtype.fns.add_gizmos_fn = Door_AddGizmos;
+    addtype.fns.early_update_fn = NULL;
+    addtype.fns.late_update_fn = NULL;
+    addtype.fns.draw_fn = NULL;
+    addtype.fns.panel_draw_fn = NULL;
+    addtype.fns.get_gizmo_name_fn = Door_GetGizmoName;
+    addtype.fns.get_output_fn = Door_GetOutput;
+    addtype.fns.get_output_name_fn = Door_GetOutputName;
+    addtype.fns.get_num_outputs_fn = Door_GetNumOutputs;
+    addtype.fns.activate_fn = Door_Activate;
+    addtype.fns.activate_rev_fn = NULL;
+    addtype.fns.set_visibility_fn = NULL;
+    addtype.fns.get_visibility_fn = NULL;
+    addtype.fns.get_pos_fn = NULL;
+    addtype.fns.using_special_fn = NULL;
+    addtype.fns.bolt_hit_plat_fn = NULL;
+    addtype.fns.get_best_bolt_target_fn = NULL;
+    addtype.fns.bolt_hit_fn = NULL;
+    addtype.fns.allocate_progress_data_fn = NULL;
+    addtype.fns.clear_progress_fn = NULL;
+    addtype.fns.store_progress_fn = NULL;
+    addtype.fns.reset_fn = NULL;
+    addtype.fns.reserve_buffer_space_fn = NULL;
+    addtype.fns.load_fn = NULL;
+    addtype.fns.post_load_fn = NULL;
+    addtype.fns.add_level_sfx_fn = NULL;
+    door_gizmotype_id = (char)type_id;
+
+    return &addtype;
 }
 
 void Door_GoThrough(WORLDINFO *world, DOOR_s *door, i32 player_triggered) {
@@ -576,9 +577,13 @@ void Door_GoThrough(WORLDINFO *world, DOOR_s *door, i32 player_triggered) {
     }
 }
 
-static __inline f32 DoorsFabs(f32 value) {
-    u32 bits = *(u32 *)&value & 0x7fffffff;
-    return *(f32 *)&bits;
+void Doors_SetLastDoor(DOOR_s *door) {
+    if (door != NULL && door != LastDoorPointer) {
+        NuStrCpy(DoorExitName, door->name);
+        StartDoorPositions();
+        LastDoorPointer = door;
+        Door_Last = door;
+    }
 }
 
 void Doors_Check(WORLDINFO *world, GAMEOBJECT *object) {
@@ -657,14 +662,5 @@ void Doors_Check(WORLDINFO *world, GAMEOBJECT *object) {
         object->movement_direction_x = object->movement_direction_x - block_normal.x * 10.0;
         object->movement_direction_z = object->movement_direction_z - block_normal.z * 10.0;
         return;
-    }
-}
-
-void Doors_SetLastDoor(DOOR_s *door) {
-    if (door != NULL && door != LastDoorPointer) {
-        NuStrCpy(DoorExitName, door->name);
-        StartDoorPositions();
-        LastDoorPointer = door;
-        Door_Last = door;
     }
 }

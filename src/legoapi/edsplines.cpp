@@ -8,13 +8,14 @@
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" void fun_005b1ea0(void) {
 }
 
 static void EdsplinesNuError(const char *format, ...) {
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static const char *EDSPLINE_FILECHECK = "EDSPLINE v. ";
 static NUGSPLINE *splineStore = 0;

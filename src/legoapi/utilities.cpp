@@ -38,7 +38,6 @@
 #include "nu2api/nu3d/nuspline.h"
 #include "nu2api/nu3d/nutexanm.h"
 #include "nu2api/nuanimation_gen.h"
-#include "nu2api/nucore/NuMotionAccumFilter.h"
 #include "nu2api/nucore/nuanim3.h"
 #include "nu2api/nucore/nustring.h"
 #include "nu2api/numath/nufloat.h"
@@ -54,9 +53,15 @@
 #include "legoapi/menus/screens/gamestatus_lsw.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 static f32 UtilitiesFabs(f32 value);
+
+extern "C" void fun_0054f960() {
+}
+
+static __inline f32 UtilitiesFabs(f32 value) {
+    u32 bits = *(u32 *)&value & 0x7fffffff;
+    return *(f32 *)&bits;
+}
 
 /* The SDK's inline NuFdiv: a quotient that is 0 when either operand is 0. */
 static f32 UtilitiesFdiv(f32 a, f32 b) {
@@ -65,6 +70,9 @@ static f32 UtilitiesFdiv(f32 a, f32 b) {
     }
     return a / b;
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static void ReflectionCopyMatrix(NUMTX *result, NUMTX *source) {
     result->m00 = source->m00;
@@ -85,21 +93,17 @@ static void ReflectionCopyMatrix(NUMTX *result, NUMTX *source) {
     result->m33 = source->m33;
 }
 
-static void UtilitiesMtxSetIdentity(NUMTX *matrix) {
-    ReflectionCopyMatrix(matrix, &ANI3_EVAL_IDENTITY_MATRIX);
-}
-
+NUVEC v100 = {1.0f, 0.0f, 0.0f};
+NUVEC v010 = {0.0f, 1.0f, 0.0f};
 NUVEC v001 = {0.0f, 0.0f, 1.0f};
 NUVEC GizmoBlowupUnitScale = {1.0f, 1.0f, 1.0f};
 u32 LAYER_HOVERIGNORE = 0xffffffffu;
 u64 CharacterMaskAll = ~(u64)0;
+extern "C" f32 dat_00802530[2] = {0.00762f, 0.9f};
 NURAND GAMERAND = {0x1f3ad27f};
 i32 qseed = 0x3039;
 i32 dco_id = -1;
 f32 dco_reflectcoord = 2000000.0f;
-
-extern "C" void fun_0054f960() {
-}
 
 i32 qrand(void) {
     qseed = qseed * 0x24cd + 1 & 0xffff;
@@ -1388,6 +1392,14 @@ extern "C" void DrawRectRGBA(f32 x, f32 y, f32 width, f32 height, i32 colour, NU
     NuRndrRect2di(((x + 1.0) * 0.5 * 10240.0), ((2.0 - (y + 1.0)) * 0.5 * 3584.0), rect_width, rect_height, colour, material);
 }
 
+extern "C" {
+    char MiniBuffer[0x4000] = {0};
+    // Includes the utility WORD at +0x10000.
+    CONFIG_BUFFER ConfigBuffer = {0};
+    NUVEC v000 = {0};
+    OPTIONSSAVE *Game_OptionsSave = 0;
+    APIDEBRISSYS *perm_debrissys = 0;
+}
 char **TexAnimScriptTable = 0;
 
 void InitTexAnimScripts(char **table) {
@@ -1508,6 +1520,8 @@ i32 dco_reflectaxis = 0;
 u16 dco_prerotatez = 0;
 i32 dco_locatorposonly = 0;
 void (*DisguiseAdjustFn)(i32, i32, NUVEC *, NUVEC *) = 0;
+NUMTL *SolidMtl = 0;
+NUMTL *ZipUpLineMaterial = 0;
 
 void DrawObjectOnCharacter(WORLDINFO *world, GAMEOBJECT *object, i32 object_id, nuhspecial_s *special, i32 locator, i32 second_locator,
                            NUMTX *joints, i32 reflect, u32 layers, NUMTX *rotation, NUVEC *translation, f32 alpha, f32 scale) {
@@ -1664,18 +1678,22 @@ void IncreaseScore(u32 *total, u64 amount, i32 apply_multiplier) {
     *total = (u32)score;
 }
 
+static void UtilitiesMtxSetIdentity(NUMTX *matrix) {
+    ReflectionCopyMatrix(matrix, &ANI3_EVAL_IDENTITY_MATRIX);
+}
+
 f32 FindReflectionNoPlatforms(NUVEC *position) {
     f32 height;
     i32 material;
     NewTerrPlatformsOff();
     height = NewShadowEx(position, 0.0f, 5.0f, 5.0f, -1);
-    if (height != GameObjectNearFloorNoFloorHeight) {
+    if (height != 2000000.0) {
         material = ShadowInfo();
         if ((u32)material <= 31u && (TerSurface[material].flags & TERSURFACE_REFLECTIVE) != 0) {
             return height;
         }
     }
-    return LevelConfigFarDistance;
+    return 2000000.0f;
 }
 
 void InitSplinePosition(SPLINEPOS *position, NUGSPLINE *spline, f32 distance, i32 looping) {
@@ -1737,9 +1755,4 @@ void SetAnimFrame(struct nuhspecial_s *special, f32 frame) {
     instance_animation->matrix.m31 = instance_matrix->m31;
     instance_animation->matrix.m32 = instance_matrix->m32;
     instance_animation->ltime = frame;
-}
-
-static __inline f32 UtilitiesFabs(f32 value) {
-    u32 bits = *(u32 *)&value & 0x7fffffff;
-    return *(f32 *)&bits;
 }

@@ -72,7 +72,6 @@ extern "C" {
     extern i32 (*IsWearingBackPackFn)(GAMEOBJECT *);
     i32 KillPlayer(GAMEOBJECT *, i32, i32, NUVEC *);
     void ChatterSfx(GAMEOBJECT *, i32, f32);
-    extern const char PickupMultiplierFormat[4];
     void PreResetCode(GAMEOBJECT *object);
     f32 GetHoverPosY(GAMEOBJECT *object);
     i32 Player_HasInvincibility(GAMEOBJECT *);
@@ -106,8 +105,6 @@ extern "C" {
     extern i32 PLAYERCOUNT;
     extern i32 LevelChangesInArea;
     extern i32 UsePlayerList;
-    extern const char AIControlAllNonPartyName[14];
-    extern const char AIControlDefaultTitleName[8];
 
     typedef void (*PLAYER_CLEAR_CONTEXT_CALLBACK)(GAMEOBJECT *, i32);
     extern PLAYER_CLEAR_CONTEXT_CALLBACK Player_ClearContextFn;

@@ -21,8 +21,6 @@
 #include "nu2api/numath/nutrig.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 static i32 CollectCount = 0;
 static COLLECTID *CollectList = 0;
 i32 COLLECTION_COMPLETIONCOUNT = 0;
@@ -39,6 +37,16 @@ extern "C" i32 LEGOOBJ_ICON_FRAME_GREEN;
 extern "C" i32 LEGOOBJ_ICON_FRAME_BLUE;
 
 extern "C" void CollectionConfigDiagnostic(char *file, ...);
+
+extern "C" void fun_00594210(void) {
+}
+
+/* Native 594220 is an actual RET with no argument reads. */
+extern "C" void CollectionConfigDiagnostic(char *file, ...) {
+}
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 i32 InCollectList_Index(i32 id, COLLECTID *list, i32 count) {
     i32 index;
@@ -354,6 +362,10 @@ extern "C" {
     void (*Collection_GetSelectingPlayerIDsFn)(i16 *ids) = NULL;
     f32 COLLECTION_DX = 0.15f;
     f32 COLLECTION_DY = -0.2f;
+    f32 PermCollectionScale = 0.600000024f;
+    f32 COLLECTION_ICONSIZE = 0.16f;
+    f32 COLLECTION_Y_HUB = -0.5f;
+    f32 StatusCollectionY = -0.5f;
 }
 
 extern "C" void Collection_Draw(COLLECTION_BUILD *collection, f32 x, f32 y, f32 scale, APICHARACTERMODELLIST *models, f32 alpha,
@@ -471,13 +483,6 @@ extern "C" void Collection_Draw(COLLECTION_BUILD *collection, f32 x, f32 y, f32 
             }
         }
     }
-}
-
-extern "C" void fun_00594210(void) {
-}
-
-/* Native 594220 is an actual RET with no argument reads. */
-extern "C" void CollectionConfigDiagnostic(char *file, ...) {
 }
 
 /* Append to existing collection.c after its canonical static CollectCount/CollectList. */

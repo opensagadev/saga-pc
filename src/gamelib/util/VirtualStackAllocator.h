@@ -17,15 +17,9 @@ struct VirtualStackAllocator { // size 0x10
     void TakeFrom(VirtualStackAllocator &parent, u32 size);
     i32 GetUsed2() const;
 
-    void *Alloc(u32 size) {
-        u8 *memory = cursor;
-        cursor += size;
-        return memory;
-    }
+    void *Alloc(u32 size);
 
-    void Reset() {
-        cursor = base;
-    }
+    void Reset();
 };
 
 inline void *operator new(u32 size, VirtualStackAllocator &allocator) {

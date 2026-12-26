@@ -37,7 +37,7 @@
 #include "legogame/gamestatus.h"
 #include "legogame/startup.h"
 #include "nu2api/nu3d/nu3d_includes.h"
-#include "nu2api/nucore/NuMotionAccumFilter.h"
+#include "nu2api/nu3d/nuhspecial.h"
 #include "nu2api/nucore/nustring.h"
 #include "nu2api/numath/nufloat.h"
 #include "nu2api/numath/numtx.h"
@@ -46,10 +46,11 @@
 #include "nu2api/numusic/sfx.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" void GizpanelNuError(void) {
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 typedef struct {
     u32 triggered[1];
@@ -57,10 +58,6 @@ typedef struct {
     u32 visible[1];
 } PANEL_PROGRESS;
 
-extern "C" const f64 PanelVariantTwoTargetY;
-extern "C" const f64 PanelVariantTwoTargetZ;
-extern "C" const f64 PanelVariantThreeTargetY;
-extern "C" const f64 PanelVariantThreeTargetZ;
 extern "C" f32 GizPanelPictureY;
 extern "C" f32 GizPanelPictureZ;
 extern "C" f32 GizPanelFloorLift;
@@ -107,21 +104,16 @@ void GizPanel_InitTerrain(WORLDINFO *world) {
     }
 }
 
-extern "C" const f64 PanelVariantTwoTargetZ = 0.19f;
-extern "C" const f64 PanelVariantTwoTargetY = 0.245f;
-extern "C" const f64 PanelVariantThreeTargetZ = 0.17f;
-extern "C" const f64 PanelVariantThreeTargetY = 0.34f;
-
 static NUVEC *PanelGetTrackingPosition(PANEL_MOVEMENT *panel, NUVEC *position) {
     *position = panel->position;
     switch (panel->model_variant) {
         case PANEL_VARIANT_STORMTROOPER:
-            position->y = (f32)((f64)position->y + PanelVariantThreeTargetY);
-            position->z = position->z - PanelVariantThreeTargetZ;
+            position->y = (f32)((f64)position->y + 0.34f);
+            position->z = position->z - 0.17f;
             break;
         case PANEL_VARIANT_BOUNTY_HUNTER:
-            position->y = position->y + PanelVariantTwoTargetY;
-            position->z = position->z - PanelVariantTwoTargetZ;
+            position->y = position->y + 0.245f;
+            position->z = position->z - 0.19f;
             break;
     }
     return position;
@@ -594,8 +586,8 @@ void GizPanel_Draw(void *world_pointer, void *unused, f32 unused_time) {
                 NuSpecialDrawAtAlpha(&world->level_objects[animated].special, &animated_matrix, 1.0f);
             }
         }
-        if ((panel->flags & PANEL_NO_TARGET) == 0 && (panel->flags & PANEL_ACTIVE) != 0 &&
-            (f64)panel->target_offset.y != GameObjectNearFloorNoFloorHeight && target != -1 && world->level_objects[target].active != 0) {
+        if ((panel->flags & PANEL_NO_TARGET) == 0 && (panel->flags & PANEL_ACTIVE) != 0 && (f64)panel->target_offset.y != 2000000.0 &&
+            target != -1 && world->level_objects[target].active != 0) {
             NUVEC target_position;
             GizPanel_GetAbsTargetPos(panel, &target_position, 0);
             NuMtxSetRotationY(&base_matrix, target_spin);
@@ -976,7 +968,7 @@ void GizPanel_Reset(void *context) {
     panel->floor_position.y = GameShadow(NULL, &panel->floor_position, 0.2f, -1);
     height = GameShadow(NULL, &probe_position, 0.2f, -1);
     panel->target_offset.y = height;
-    if ((f64)height != GameObjectNearFloorNoFloorHeight) {
+    if ((f64)height != 2000000.0) {
         panel->target_offset.y = height + GizPanelFloorLift;
         FindAnglesZX(&ShadNorm, &panel->target_pitch, &panel->target_roll);
     }

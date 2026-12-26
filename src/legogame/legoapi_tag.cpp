@@ -40,8 +40,6 @@
 #include "legoapi/menus/screens/gamestatus_lsw.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 /* A copy of the 33-DWORD script cohort (script processor plus takeover link), without extending the
    packet. Held as words so the copy is one block move and the local is not treated as a /GS buffer. */
 
@@ -52,6 +50,9 @@ extern "C" void TakeOverReleaseDiagnostic(char *rider_name, ...) {
     i32 *out = &length;
     *out = 0;
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static i32 Tag_Mode = 2;
 
@@ -138,17 +139,6 @@ static void SetRiderPos(GAMEOBJECT *object, NUVEC *position) {
     }
     GameObjectOrigin(object);
 }
-
-i16 id_GYROCOPTER = -1;
-i16 id_BANTHA = -1;
-i16 id_BOMARRMONK = -1;
-i16 id_DEWBACK = -1;
-i16 id_LANDSPEEDER = -1;
-i16 id_TAUNTAUN = -1;
-i16 id_SPEEDERBIKE = -1;
-i16 id_HEAVYREPEATINGCANNON = -1;
-i16 id_BIGGUN = -1;
-i16 id_TROOPERCANNON = -1;
 
 static void TakeOver_SetAction(GAMEOBJECT *rider, GAMEOBJECT *vehicle) {
     i32 action = -1;
@@ -476,6 +466,12 @@ i32 TagCharacter(GAMEOBJECT *source, GAMEOBJECT *target, i32 mode) {
     return 0;
 }
 
+i32 Tag_DoneAny = 0;
+i32 Tag_DoneFirst = 0;
+GAMEOBJECT *player_tag_to = 0;
+GAMEOBJECT *player_tag_from = 0;
+f32 player_tag_timer = 0;
+i32 do_player_tag = 0;
 TAG_DRAW_ICON Tag_DrawIconFn = 0;
 
 void Tag_Check(GAMEOBJECT *object) {

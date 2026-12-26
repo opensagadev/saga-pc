@@ -49,8 +49,6 @@
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" void GizbuilditNuError(void) {
 }
 
@@ -80,6 +78,9 @@ extern "C" {
         return 0.0f;
     }
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" void *GizBuildIt_Find(WORLDINFO *world, char *name) {
     GIZBUILDITSYS_s *system = world->giz_buildit_sys;
@@ -1560,7 +1561,6 @@ extern "C" {
         }
     }
 
-    i32 LEGOHINT_BUILD = -1;
     f32 GIZBUILDITWOBBLEJUMPHEIGHT = 0.05f;
     i16 GizBuilditGDeb[6] = {-1, -1, -1, -1, -1, -1};
     i32 gizbuildit_gizmotype_id = -1;

@@ -19,6 +19,9 @@
 #include "nu2api/numath/nurand.h"
 #include <stdio.h>
 #include <string.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_SET()
 
 /* HubAI producer family. */
 

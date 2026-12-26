@@ -29,7 +29,9 @@
 #include "legoapi/core/startup/text.h"
 #include "nu2api/nucore/nuvuvec.h"
 
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
+u32 LswForceUsedHintFlags = 0;
 
 f32 CurrentHintAlpha(void) {
     f32 alpha;

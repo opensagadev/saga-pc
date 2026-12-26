@@ -11,6 +11,7 @@
 #include "nu2api/nu3d/nugscn.h"
 #include "nu2api/nucore/nuvuvec.h"
 
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" {
@@ -25,7 +26,16 @@ extern "C" {
         permbuffer_end.addr = superbuffer_end.addr;
     }
 
+    i32 dat_00924878 = 0;
+    i32 PcWindowQuit = 0;
+    HINSTANCE PCInputWindow = 0;
+    HWND PCInputInstance = 0;
+    i32 NuHwShowCommand = 0;
     i32 permbuffer_size = 0;
+    VARIPTR original_permbuffer_base = {0};
+    NUGSCN *things_scene = 0;
+    void *things_scene_terrain = NULL;
+    NUGSCN *save_icon_scene = 0;
     VARIPTR characterbuffer_base = {0};
     VARIPTR characterbuffer_ptr = {0};
     VARIPTR characterbuffer_end = {0};

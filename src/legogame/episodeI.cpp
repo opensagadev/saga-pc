@@ -67,8 +67,6 @@
 #include <math.h>
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" f32 sebulba_goal_ahead_vals[4];
 extern "C" f32 sebulba_fallback_lerpf;
 extern "C" f32 sebulba_fallback_dist;
@@ -133,6 +131,9 @@ extern "C" f32 sebulba_goal_ahead = 10.0f;
 extern "C" void EpisodeINuError(void) {
 }
 
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
+
 /* The engine's other VuVec helpers; this unit carries its own copies. */
 static void EpisodeIVuVecSetOrigin(NUVEC4 *v) {
     v->x = 0.0f;
@@ -191,9 +192,6 @@ static void EpisodeIVuVecInvMtxRotate(NUVEC4 *destination, NUVEC4 *v, NUMTX *mat
 }
 
 extern "C" GUNGAN_A gungan_a = {0};
-i16 id_KAADU = -1;
-i16 id_GUNGAN = -1;
-i16 id_FALUMPASET = -1;
 
 void GunganA_Init(WORLDINFO *world) {
     char name[32];
@@ -217,7 +215,6 @@ void GunganA_Init(WORLDINFO *world) {
     }
 }
 
-i16 id_BATTLEDROID = -1;
 extern "C" f32 gungan_a_time = 0.5f;
 
 void GunganA_Update(WORLDINFO *world) {
@@ -394,7 +391,7 @@ static void PodRaceResetMines(void) {
     pod_mines_bitfield.words[1] = 0;
     memset(minesys.mines, 0, sizeof(minesys.mines));
     memset(&client_mines, 0, sizeof(client_mines));
-    minesys.spawn_timer = AIPositionUnset;
+    minesys.spawn_timer = 1000000000.0f;
     mine_count = 0;
     minesys.update_timer = 0.0f;
 }
@@ -701,6 +698,7 @@ static f32 PodSebulbaThrowTime = 2.0f;
 static f32 PodSebulbaThrowJitter = 1.0f;
 static f32 PodSebulbaThrowSpeed = 20.0f;
 static f32 PodSebulbaThrowGravity = -10.0f;
+extern "C" f32 dat_007ffd18 = 0.1f;
 static f32 PodSebulbaFarThrow = 10.0f;
 static f32 PodSebulbaThrowSpread = 3.0f;
 static f32 PodSebulbaThrowAhead = 3.0f;
@@ -839,8 +837,6 @@ static i32 PodRaceUpdatePod(RACEPOD_RESOURCE *pod, WORLDINFO *world) {
     }
     return 1;
 }
-
-i16 id_ANAKINSPOD = -1;
 
 extern "C" void ResetPodStuff(void) {
     f32 duration;
@@ -1001,6 +997,9 @@ void PodRacePanel(WORLDINFO *world) {
     }
 }
 
+extern "C" {
+    f32 PodCamDist = 0;
+}
 static i32 podhurry_i = 0;
 
 extern "C" void UpdatePodRaceLapDisplay(f32 dt) {
@@ -2018,8 +2017,6 @@ void RetakeG_Update(WORLDINFO *world) {
         RetakeG_TotalGuards_msg->value = (f32)retakeg_netpacket->guard_a;
     }
 }
-
-i16 id_ROYALGUARD = -1;
 
 void RetakeG_Panel(WORLDINFO *world) {
     i16 ids[6] = {id_ROYALGUARD, id_ROYALGUARD, id_ROYALGUARD, id_ROYALGUARD, id_ROYALGUARD, id_ROYALGUARD};

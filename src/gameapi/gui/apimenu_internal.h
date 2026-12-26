@@ -14,8 +14,6 @@ extern "C" {
     extern void (*drawslotsfn)(MENU *, f32);
     extern i32 MenuDrawDropShadows;
     extern NUMTL *MenuFadeMtl;
-    extern const char Menu_UsedFormat[15];
-    extern const char Menu_OptionsVolumeFormat[10];
 #ifdef __cplusplus
 }
 #endif

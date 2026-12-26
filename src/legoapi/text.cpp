@@ -38,8 +38,6 @@
 #include "nu2api/nucore/nucore_includes.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 static char **TTab_Original = 0;
 char **TTab = 0;
 const char *LEGOASCII_UP = NULL;
@@ -48,6 +46,8 @@ const char *LEGOASCII_LEFT = NULL;
 const char *LEGOASCII_RIGHT = NULL;
 const char *LEGOASCII_BIGARROW = NULL;
 static char *Text_ErrorString = "Err...";
+char *txt_NULL = (char *)"?";
+char *txt_UNKNOWN = (char *)"?";
 char *Text_PathEnglish = (char *)"english";
 char *Text_PathFrench = (char *)"french";
 char *Text_PathGerman = (char *)"german";
@@ -72,6 +72,9 @@ void (*Text_GameSetLanguageFn)(i32) = 0;
 extern "C" void fun_0054b510(void) {
 }
 
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
+
 void Text_InitLanguageList(LANGUAGEDATA *language_list) {
     if (language_list != NULL) {
         Text_LanguageList = language_list;
@@ -79,6 +82,13 @@ void Text_InitLanguageList(LANGUAGEDATA *language_list) {
     LANGUAGECOUNT = 0;
     while (Text_LanguageList[LANGUAGECOUNT].language != -1) {
         ++LANGUAGECOUNT;
+    }
+}
+
+void Text_SetLanguage(i32 language) {
+    Text_Language = NuLanguageGet();
+    if (Text_GameSetLanguageFn != NULL) {
+        Text_GameSetLanguageFn(Text_Language);
     }
 }
 
@@ -99,6 +109,12 @@ char *Text_GetLanguagePath(i32 language) {
         default:
             return Text_PathEnglish;
     }
+}
+
+void Text_LoadFont(char *path, VARIPTR *buffer, VARIPTR *end) {
+    create_qfont3dz = 1;
+    Text_AppFont = LoadGameFont(path, path, buffer, end, 1);
+    LoadButtonFont("stuff\\text\\Buttons", NULL, buffer, end, 0);
 }
 
 void *Text_IsFontLoaded(void) {
@@ -122,108 +138,6 @@ void Text_InitStringTable(i32 count, VARIPTR *buf, VARIPTR *buf_end) {
 
 i32 Text_GetMaxOverallStrings(void) {
     return Text_MaxStrings_Overall;
-}
-
-void Text_InitTable(TEXTENTRY *entry, i32 first, i32 last) {
-    i32 index = 0;
-    u32 *bits;
-    if (entry == NULL) {
-        return;
-    }
-    bits = Text_StringBits;
-    do {
-        if (entry->text_id != NULL && entry->value != -1) {
-            index = entry->value;
-            if (index >= first && index <= last) {
-                entry->value = (i16)index;
-                *entry->text_id = (i16)index;
-            }
-            ++index;
-            ++entry;
-        }
-        while (entry->text_id != NULL && entry->value == -1) {
-            if (index >= first && index <= last) {
-                entry->value = (i16)index;
-                *entry->text_id = (i16)index;
-                bits[index / 32] |= 1U << (index & 31);
-            } else {
-                entry->value = 0;
-                *entry->text_id = 0;
-            }
-            ++entry;
-            ++index;
-        }
-    } while (entry->text_id != NULL);
-}
-
-void Text_InsertCommasIntoNumber(char *number, char *text, i32 length) {
-    char separator = ',';
-    i32 count;
-    i32 output;
-    i32 digit;
-    if (Text_Language == NULANGUAGE_FRENCH) {
-        separator = ' ';
-    } else if (Text_Language != NULANGUAGE_ENGLISH && Text_Language != NULANGUAGE_US_ENGLISH && Text_Language != NULANGUAGE_JAPANESE) {
-        separator = '.';
-    }
-    if (length < 0) {
-        count = NuStrLen(number);
-    } else {
-        count = length;
-    }
-    output = 0;
-    for (digit = 0; digit < count; ++digit) {
-        i32 remaining = count - digit - 1;
-        text[output++] = number[digit];
-        if (remaining != 0 && remaining % 3 == 0) {
-            text[output++] = separator;
-        }
-    }
-    text[output] = '\0';
-}
-
-void Text_MakeScore(u32 score, char *text) {
-    char digits[64];
-    char *end = &digits[63];
-    char *first = end - 1;
-    *end = '\0';
-    *first = (char)('0' + score % 10);
-    score /= 10;
-    while (score != 0) {
-        *--first = (char)('0' + score % 10);
-        score /= 10;
-    }
-
-    Text_InsertCommasIntoNumber(first, text, end - first);
-}
-
-i32 Text_StripComments(char *text, char *dest, i32 separators) {
-    i32 count = 0;
-    char *end = text + NuStrLen(text);
-
-    while (text <= end) {
-        char character = *text;
-        if (character == ';' || character == '#' || (character == '/' && *++text == '/')) {
-            ++text;
-            while ((character = *text) != '\r' && character != '\n' && character != '\0') {
-                ++text;
-            }
-        }
-        character = *text++;
-        if (separators != 0 && (character == '=' || character == ',')) {
-            character = ' ';
-        }
-        *dest++ = character;
-        ++count;
-    }
-    *dest = '\0';
-    return count;
-}
-
-void IntroText_SetTextID(i32 id) {
-    if (id > 0 && TTab[id] != NULL) {
-        INTROTEXT_ID = id;
-    }
 }
 
 static i32 Text_IsOtherPlatformWord(NUFPAR *parser) {
@@ -322,8 +236,78 @@ void Text_LoadAndFixUpStrings(char *path, u8 **buffer, char **table, i32 count) 
     *buffer = out;
 }
 
-char HubButtonStringBuffer[72] = "???";
-u32 GAMEPAD_MENUSELECT = PAD_BUTTON_CROSS;
+void Text_InitTable(TEXTENTRY *entry, i32 first, i32 last) {
+    i32 index = 0;
+    u32 *bits;
+    if (entry == NULL) {
+        return;
+    }
+    bits = Text_StringBits;
+    do {
+        if (entry->text_id != NULL && entry->value != -1) {
+            index = entry->value;
+            if (index >= first && index <= last) {
+                entry->value = (i16)index;
+                *entry->text_id = (i16)index;
+            }
+            ++index;
+            ++entry;
+        }
+        while (entry->text_id != NULL && entry->value == -1) {
+            if (index >= first && index <= last) {
+                entry->value = (i16)index;
+                *entry->text_id = (i16)index;
+                bits[index / 32] |= 1U << (index & 31);
+            } else {
+                entry->value = 0;
+                *entry->text_id = 0;
+            }
+            ++entry;
+            ++index;
+        }
+    } while (entry->text_id != NULL);
+}
+
+void Text_InsertCommasIntoNumber(char *number, char *text, i32 length) {
+    char separator = ',';
+    i32 count;
+    i32 output;
+    i32 digit;
+    if (Text_Language == NULANGUAGE_FRENCH) {
+        separator = ' ';
+    } else if (Text_Language != NULANGUAGE_ENGLISH && Text_Language != NULANGUAGE_US_ENGLISH && Text_Language != NULANGUAGE_JAPANESE) {
+        separator = '.';
+    }
+    if (length < 0) {
+        count = NuStrLen(number);
+    } else {
+        count = length;
+    }
+    output = 0;
+    for (digit = 0; digit < count; ++digit) {
+        i32 remaining = count - digit - 1;
+        text[output++] = number[digit];
+        if (remaining != 0 && remaining % 3 == 0) {
+            text[output++] = separator;
+        }
+    }
+    text[output] = '\0';
+}
+
+void Text_MakeScore(u32 score, char *text) {
+    char digits[64];
+    char *end = &digits[63];
+    char *first = end - 1;
+    *end = '\0';
+    *first = (char)('0' + score % 10);
+    score /= 10;
+    while (score != 0) {
+        *--first = (char)('0' + score % 10);
+        score /= 10;
+    }
+
+    Text_InsertCommasIntoNumber(first, text, end - first);
+}
 
 void Text_MakeTime(f32 time, i32 show_hours, i32 show_minutes, i32 show_centiseconds, char *text) {
     i32 hours;
@@ -413,10 +397,32 @@ void Text_ExpandAllButtonStrings(char *input, char *output) {
     *output = '\0';
 }
 
-void Text_SetLanguage(i32 language) {
-    Text_Language = NuLanguageGet();
-    if (Text_GameSetLanguageFn != NULL) {
-        Text_GameSetLanguageFn(Text_Language);
+i32 Text_StripComments(char *text, char *dest, i32 separators) {
+    i32 count = 0;
+    char *end = text + NuStrLen(text);
+
+    while (text <= end) {
+        char character = *text;
+        if (character == ';' || character == '#' || (character == '/' && *++text == '/')) {
+            ++text;
+            while ((character = *text) != '\r' && character != '\n' && character != '\0') {
+                ++text;
+            }
+        }
+        character = *text++;
+        if (separators != 0 && (character == '=' || character == ',')) {
+            character = ' ';
+        }
+        *dest++ = character;
+        ++count;
+    }
+    *dest = '\0';
+    return count;
+}
+
+void IntroText_SetTextID(i32 id) {
+    if (id > 0 && TTab[id] != NULL) {
+        INTROTEXT_ID = id;
     }
 }
 
@@ -444,6 +450,8 @@ static NUVEC TextCrawlOffset = {0.0f, -1.0f, 10.0f};
 u8 TextCrawlBlue = 255;
 u32 TextCrawlGreen = 111;
 u16 TextCrawlRotateX = 13107;
+LANGUAGEDATA Text_LanguageList_Default[7] = {{1, apitxt_ENGLISH}, {2, apitxt_FRENCH}, {4, apitxt_GERMAN}, {5, apitxt_ITALIAN},
+                                             {3, apitxt_SPANISH}, {8, apitxt_DANISH}, {-1, NULL}};
 
 void TextCrawl_Init(TEXTCRAWL *crawl, i32 id, i32 reset) {
     if (crawl == NULL || QFont3DZ == NULL) {
@@ -639,17 +647,29 @@ void TextCrawl_Draw(f32 dt, i32 paragraphs, f32 alpha, char *text) {
     NuQFntPopPrintMode();
 }
 
-void Text_LoadFont(char *path, VARIPTR *buffer, VARIPTR *end) {
-    create_qfont3dz = 1;
-    Text_AppFont = LoadGameFont(path, path, buffer, end, 1);
-    LoadButtonFont("stuff\\text\\Buttons", NULL, buffer, end, 0);
+extern "C" void MenuUpdateViewTextStrings(MENU *menu) {
+    if (menu->cancel_pressed != 0) {
+        BackupMenu();
+        return;
+    }
+    if ((Player[0] == NULL || (Player[0]->player.pad->buttons_held & GAMEPAD_MENUSELECT) == 0) &&
+        (Player[1] == NULL || (Player[1]->player.pad->buttons_held & GAMEPAD_MENUSELECT) == 0)) {
+        return;
+    }
+    if (menu->up_held != 0) {
+        menu->selected_row -= 5;
+        if (menu->selected_row < menu->first_row) {
+            menu->selected_row = menu->last_row;
+        }
+        menu->selected_item = menu->selected_row - menu->first_row;
+    } else if (menu->down_held != 0) {
+        menu->selected_row += 5;
+        if (menu->selected_row > menu->last_row) {
+            menu->selected_row = menu->first_row;
+        }
+        menu->selected_item = menu->selected_row - menu->first_row;
+    }
 }
-
-f32 MenuTextScale = 0.5f;
-f32 MENUDY = -0.10664f;
-f32 TextScaleX = 1.0f;
-f32 TextScaleY = 1.0f;
-f32 MenuPromptPositionScale = 1.0f;
 
 extern "C" void MenuDrawViewTextStrings(MENU *menu) {
     char text[2048];
@@ -721,29 +741,5 @@ extern "C" void MenuDrawViewTextStrings(MENU *menu) {
             Text_ExpandAllButtonStrings(TTab[i], text);
             SmartTextEx(text, -0.74f, y, 1.0f, MenuTextScale, MenuTextScale, MenuTextScale, 2, red, green, blue, 1.59f, 2, NULL, 0, MenuA);
         }
-    }
-}
-
-extern "C" void MenuUpdateViewTextStrings(MENU *menu) {
-    if (menu->cancel_pressed != 0) {
-        BackupMenu();
-        return;
-    }
-    if ((Player[0] == NULL || (Player[0]->player.pad->buttons_held & GAMEPAD_MENUSELECT) == 0) &&
-        (Player[1] == NULL || (Player[1]->player.pad->buttons_held & GAMEPAD_MENUSELECT) == 0)) {
-        return;
-    }
-    if (menu->up_held != 0) {
-        menu->selected_row -= 5;
-        if (menu->selected_row < menu->first_row) {
-            menu->selected_row = menu->last_row;
-        }
-        menu->selected_item = menu->selected_row - menu->first_row;
-    } else if (menu->down_held != 0) {
-        menu->selected_row += 5;
-        if (menu->selected_row > menu->last_row) {
-            menu->selected_row = menu->first_row;
-        }
-        menu->selected_item = menu->selected_row - menu->first_row;
     }
 }

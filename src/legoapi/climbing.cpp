@@ -30,12 +30,13 @@
 #include "legoapi/gizmo/object/gizbuildit.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 static __inline f32 ClimbingFabs(f32 value) {
     u32 bits = *(u32 *)&value & 0x7fffffff;
     return *(f32 *)&bits;
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static i32 LedgeTerrain_Attach(GAMEOBJECT *object, u16 facing, NUVEC *position, u16 *wall_angle) {
     i8 surface;
@@ -238,6 +239,7 @@ i32 LedgeTerrain_SetTargetMom(GAMEOBJECT *object) {
     return 1;
 }
 
+i32 DefaultMotionLedgeTerrainEnabled = 0;
 i32 (*CanMagnetClimbFn)(GAMEOBJECT *) = 0;
 
 i32 CanClimbSurface(GAMEOBJECT *object, i32 surface) {

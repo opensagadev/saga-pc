@@ -33,6 +33,7 @@
 #include "legoapi/misc/gamemain.h"
 #include "legoapi/props/doors/door.h"
 #include "legoapi/render/core/render.h"
+#include "legoapi/render/core/screen.h"
 #include "legoapi/render/fx/edsplines.h"
 #include "legoapi/render/fx/game_deb.h"
 #include "legoapi/render/light/lighting.h"
@@ -70,6 +71,7 @@
 #include "legoapi/menus/screens/gamestatus_lsw.h"
 #include "nu2api/nucore/nuvuvec.h"
 
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" {
@@ -106,7 +108,6 @@ extern "C" {
     extern f32 HudLevelTitleScale;
     extern f32 HudLevelTitleScaleX;
     extern f32 HudLevelTitleWidth;
-    extern i32 FPSDISPLAY;
     extern f32 HudNameScale;
     extern f32 HudNameWidth;
     extern f32 HudNameWideWidth;
@@ -175,6 +176,7 @@ extern "C" {
     i32 drawautosaveicon = 0;
     f32 cointotal_x[2] = {0};
     i32 DrawBossHitPointsTwoRows = 0;
+    i32 dat_0087b9d8 = 0;
     struct gameobject_s *drawbosshitpoints = 0;
 
     void DrawAutoSaveIcon(void) {
@@ -1058,9 +1060,6 @@ extern "C" {
         }
     }
 
-    f32 PowerUp_PanelPosMul[2] = {0};
-    u16 PowerUp_PanelYRot[2] = {0};
-    i32 ShowPlayerCoordinate = 0;
     i32 DoubleScore = 0;
     f32 statstime = 0;
     f32 BuildUpScale = 0;
@@ -1260,6 +1259,7 @@ extern "C" {
     f32 POWERUPOBJSIZE = 0.25f;
     f32 POWERUPYPOS1 = -0.335f;
     f32 POWERUPYPOS2 = -0.2f;
+    f32 dat_007fc2c0 = -0.4f;
     f32 HudLevelTitleY = -0.745f;
     f32 HudLevelTitleScale = 0.5f;
     f32 HudLevelTitleScaleX = 1.0f;
@@ -1271,6 +1271,7 @@ extern "C" {
     f32 PANEL_COINY = 0.045f;
     f32 HudCoinAdjustY = -0.006f;
     f32 HudScoreX = 0.61f;
+    f32 PANEL_COINSCALE_START = 1.0f;
     f32 PANEL_COINSCALE_END = 0.35f;
     f32 HudScoreScale = 0.375f;
     f32 HudHeartX = 0.65f;
@@ -1293,6 +1294,7 @@ extern "C" {
     f32 HubPromptX = 0.67f;
     f32 HubPromptSpacing = -0.07f;
     f32 HubPromptLabelOffset = -0.04f;
+    f32 dat_007fc35c = 0.61f;
     f32 HubPromptMaxWidth = 0.275f;
     f32 CoinTotalScoreSize = 0.5f;
     f32 COINTOTAL_COINSIZE = 0.5f;
@@ -1310,8 +1312,6 @@ extern "C" {
     f32 HudBossHeartScale = 0.2f;
     f32 HudBossIconY = 0.6125f;
     f32 HudBossIconScale = 0.16f;
-
-    i32 FPSDISPLAY = 0;
 
     void DrawPanel(void) {
         f32 alpha;
@@ -1540,10 +1540,6 @@ extern "C" void PanelRender(WORLDINFO *world) {
         PanelPopCoordinateSystem();
         NuRndrEndScene();
     }
-}
-
-extern "C" {
-    f32 game_pulse = 0.0f;
 }
 
 void Tag_DrawIcon_Batman(GAMEOBJECT *object) {

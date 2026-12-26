@@ -29,10 +29,20 @@
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" void TightropeNuError(void) {
 }
+
+extern "C" {
+    static f32 TightropeFabs(f32 f) {
+        f32 rv;
+
+        *(i32 *)&rv = *(i32 *)&f & 0x7fffffff;
+        return rv;
+    }
+}
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 typedef struct tightrope_progress_recovered_s {
     u32 active_mask[1];
@@ -140,14 +150,6 @@ extern "C" {
 }
 
 /* The SDK's inline NuFabs (nufloat.h): a masked copy of the float bits. */
-extern "C" {
-    static f32 TightropeFabs(f32 f) {
-        f32 rv;
-
-        *(i32 *)&rv = *(i32 *)&f & 0x7fffffff;
-        return rv;
-    }
-}
 
 extern "C" TIGHTROPE_s *TightRope_InRange(GAMEOBJECT *object, WORLDINFO *world, NUVEC *position) {
     TIGHTROPE_s *rope = world->tightropes;
@@ -655,11 +657,10 @@ extern "C" {
         if (fraction > 1.0f) {
             fraction = 1.0f;
         }
-        amplitude = NuQFntHalfScale * NuTrigTable[(((i32)(fraction * 32768.0)) >> 1) & 0x7fff];
-        object->target_velocity.x += (qrand() * (1.0f / 65535.0f) - NuQFntHalfScale) * amplitude * NuTrigTable[rotation >> 1];
+        amplitude = 0.5 * NuTrigTable[(((i32)(fraction * 32768.0)) >> 1) & 0x7fff];
+        object->target_velocity.x += (qrand() * (1.0f / 65535.0f) - 0.5) * amplitude * NuTrigTable[rotation >> 1];
         object->target_velocity.y -= qrand() * (1.0f / 65535.0f) * amplitude;
-        object->target_velocity.z +=
-            (qrand() * (1.0f / 65535.0f) - NuQFntHalfScale) * amplitude * NuTrigTable[((rotation + 0x4000) >> 1) & 0x7fff];
+        object->target_velocity.z += (qrand() * (1.0f / 65535.0f) - 0.5) * amplitude * NuTrigTable[((rotation + 0x4000) >> 1) & 0x7fff];
         return object->player.context_animation != ACTION_JUMP && object->player.context_animation != ACTION_FALL;
     }
 }

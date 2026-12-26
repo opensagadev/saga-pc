@@ -28,7 +28,6 @@ extern "C" {
     extern f32 spline_seek_ang;
     extern f32 spline_xoffset_speed_seek;
     extern f32 spline_xoffset_speed_roll;
-    extern const char AIScriptListFilename[11];
     void DeactivateGameObject(GAMEOBJECT *);
     extern f32 PlayerPadCurrentSpeed[2];
     extern f32 PlayerPadPreviousSpeed[2];
@@ -84,6 +83,23 @@ extern "C" {
     i32 ActivePlayerInRange(NUVEC *position, f32 range_squared, f32 *distance_squared);
     void DeactivateCharacter(char *);
     i32 GameDrawCharacterModel(CHARACTER_MODEL_LAYERS *, ANIMPACKET *, NUMTX *, NUMTX *, NUMTX *, NUMTX *, GAMEOBJECT *, u32);
+    extern ANIM_REDIRECT AnimRedirectList_LSW[41];
+    extern ANIM_REDIRECT AnimRedirectList_Batman[1];
+    extern i16 id_HARLEQUINN;
+    extern i16 id_JACKINABOX;
+    extern i16 id_CLAYFACE;
+    extern i16 id_POISONIVY;
+    extern i16 id_PRINCESSLEIA;
+    extern i16 id_CAPTAINANTILLES;
+    extern i16 id_NAFFDROID3;
+    extern i16 id_KITFISTO;
+    extern i16 id_R2D2;
+    extern i16 id_CROCODILE;
+    extern i16 id_MINISANDCRAWLER;
+    extern i16 id_GASGANOSPOD;
+    extern i16 id_ANOTHERMISCPOD;
+    extern i16 id_ANOTHERMISCPOD2;
+    extern i16 id_DROIDSTARFIGHTER;
 #ifdef __cplusplus
 }
 #endif

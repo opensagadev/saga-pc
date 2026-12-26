@@ -8,7 +8,6 @@
 #define _CRT_SECURE_NO_DEPRECATE // NOLINT(readability-identifier-naming): VC8 CRT selector.
 #include "batman.h"
 #include "decomp.h"
-#include "editor/edlevelall.h"
 #include "gameapi/edtools/edrender.h"
 #include "gameapi/edtools/edui.h"
 #include "legoapi/characters/motion/move.h"
@@ -58,7 +57,6 @@
 #include "nu2api/nucore/NuDeferredFilterGen.h"
 #include "nu2api/nucore/NuMainFilter.h"
 #include "nu2api/nucore/NuMainFilterGen.h"
-#include "nu2api/nucore/NuMotionAccumFilter.h"
 #include "nu2api/nucore/NuMotionAccumFilterGen.h"
 #include "nu2api/nucore/NuPostFilterGen.h"
 #include "nu2api/nucore/NuSpeedBlurFilter.h"
@@ -100,6 +98,10 @@
 #include <float.h>
 #include <stdio.h>
 #include <string.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_SET()
+
 extern "C" {
     i32 numtl_force_mipmode = 0;
 }

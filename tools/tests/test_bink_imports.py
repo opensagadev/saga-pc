@@ -29,7 +29,7 @@ class BinkImportTests(unittest.TestCase):
     def test_bink_library_preserves_real_dll_export_names(self):
         dlltool = shutil.which('llvm-dlltool-18') or shutil.which('llvm-dlltool')
         definition = Path(__file__).resolve().parents[1] / 'imports/binkw32.def'
-        expected = {line.strip() for line in definition.read_text().splitlines()
+        expected = {line.split()[0]: int(line.split('@')[-1]) for line in definition.read_text().splitlines()
                     if line.strip().startswith('_Bink')}
         with tempfile.TemporaryDirectory() as temp:
             output = Path(temp) / 'binkw32.lib'
@@ -37,18 +37,18 @@ class BinkImportTests(unittest.TestCase):
                            check=True, capture_output=True)
             archive = output.read_bytes()
         self.assertEqual(archive[:8], b'!<arch>\n')
-        names = set()
+        names = {}
         offset = 8
         while offset < len(archive):
             header = archive[offset:offset + 60]
             size = int(header[48:58])
             member = archive[offset + 60:offset + 60 + size]
             if member[:4] == b'\0\0\xff\xff':
-                flags = struct.unpack_from('<H', member, 18)[0]
+                hint, flags = struct.unpack_from('<HH', member, 16)
                 symbol, dll = member[20:].split(b'\0')[:2]
                 self.assertEqual(dll, b'binkw32.dll')
                 self.assertEqual((flags >> 2) & 7, 2)  # IMPORT_NAME_NOPREFIX
-                names.add(symbol[1:].decode('ascii'))
+                names[symbol[1:].decode('ascii')] = hint
             offset += 60 + size + (size & 1)
         self.assertEqual(names, expected)
         self.assertEqual(len(names), 12)

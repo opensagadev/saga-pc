@@ -48,6 +48,10 @@
 #include <string.h>
 #include "nu2api/nucore/nuvuvec.h"
 
+extern "C" void PcapiNuError(void) {
+}
+
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 u32 PC_DEVICE_BACKEND::GetShaderFlags() {
@@ -62,9 +66,6 @@ void PC_DEVICE_BACKEND::SetRequestedWindowed(u8 windowed) {
     requested_windowed = windowed;
 }
 
-extern "C" void PcapiNuError(void) {
-}
-
 extern "C" i32 PcOptionsGetHardwareVertexProcessing(void) {
     return PCDeviceHardwareVertexProcessingPC;
 }
@@ -76,8 +77,6 @@ extern "C" i32 fun_006dbb20(void) {
 extern "C" {
     const char *NuHwSoundDfsName = "";
     const char *NuHwDfsName = "";
-    HINSTANCE PCInputWindow = 0;
-    i32 NuHwShowCommand = 0;
     u32 NuHwParameter19 = 0;
 }
 

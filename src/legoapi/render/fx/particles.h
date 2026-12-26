@@ -13,6 +13,7 @@ extern "C" {
     void Particles_DumpAreaPage(void);
     void Particles_LoadAreaPage(char *);
     void AddCameraRain(WORLDINFO *world, i32 mode);
+    extern i32 LegoGameDebrisSplash;
 #ifdef __cplusplus
 }
 #endif

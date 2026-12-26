@@ -37,6 +37,7 @@
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/nucore/nuvuvec.h"
 
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static i32 SuperCarry_TurnBlowupBackOn(GIZMOBLOWUP *blowup, NUVEC *position, u16 angle, i32 keep_matrix) {
@@ -733,7 +734,7 @@ i32 SuperCarry_SetTargetMom(GAMEOBJECT *object, f32 input_speed) {
         } else if (phase == SUPERCARRY_WALK || phase == SUPERCARRY_JUMP) {
             if (phase != SUPERCARRY_JUMP || LEGOACT_SUPERCARRY_WALK == 0 ||
                 object->character_model->model_data_b[LEGOACT_SUPERCARRY_WALK] == NULL) {
-                speed = NuQFntHalfScale * object->character_data->game_character->run_speed;
+                speed = 0.5 * object->character_data->game_character->run_speed;
             } else {
                 speed = AnimSpeed(object->character_model, LEGOACT_SUPERCARRY_WALK);
             }
@@ -760,8 +761,8 @@ i32 SuperCarry_YRotation(GAMEOBJECT *object, u16 input_angle) {
     } else if (object->player.context_phase == SUPERCARRY_IDLE || object->player.context_phase == SUPERCARRY_WALK ||
                object->player.context_phase == SUPERCARRY_JUMP) {
         if (object->player.pad->input_magnitude > 0.0f) {
-            object->facing_angle = TurnRot(object->facing_angle, input_angle,
-                                           (i32)(VehicleTurnPhaseOffset * object->player.context_hover_target_y * 8.0), NULL);
+            object->facing_angle =
+                TurnRot(object->facing_angle, input_angle, (i32)(16384.0 * object->player.context_hover_target_y * 8.0), NULL);
         }
         object->movement_angle = SeekRot(object->movement_angle, object->facing_angle, 10.0f);
         object->movement_facing_angle = object->facing_angle;
@@ -791,8 +792,6 @@ void SuperCarry_Release(GAMEOBJECT *object) {
 i32 SuperCarry_PutDownDrop = 1;
 f32 SUPERCARRY_JUMPSPEED = 1.4f;
 f32 SuperCarryImpactSpeed = 4.0f;
-u8 SuperCarryPlayerRgb[2][3] = {{0, 127, 255}, {0, 255, 0}};
-f32 PUNCHGAP = 0.3f;
 f32 SUPERCARRY_THROWSPEED_XZ = 3.0f;
 f32 SUPERCARRY_THROWSPEED_Y = 3.0f;
 f32 SUPERCARRY_RELEASESPEED_XZ = 2.0f;

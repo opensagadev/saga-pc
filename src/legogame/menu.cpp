@@ -6,6 +6,7 @@
 #include "gameapi/gui/apimenu.h"
 #include "gameframework/saveload.h"
 #include "globals.h"
+#include "legoapi/menus/screens/movies.h"
 #include "legoapi/actions/movement/dropinout.h"
 #include "legoapi/audio/audio.h"
 #include "legoapi/characters/core/players.h"
@@ -28,6 +29,7 @@
 #include "legoapi/menus/screens/gamemenuall.h"
 #include "legoapi/menus/screens/gamestructure.h"
 #include "legoapi/menus/screens/menu.h"
+#include "legoapi/menus/screens/missions.h"
 #include "legoapi/menus/screens/shop.h"
 #include "legoapi/misc/buffers.h"
 #include "legoapi/misc/gamemain.h"
@@ -60,8 +62,6 @@
 #include "nu2api/nusound/nusound.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" {
     extern f32 ExtrasFadeStart;
     extern f32 ExtrasFadeEnd;
@@ -71,18 +71,23 @@ extern "C" {
     extern f32 MenuTitlesPromptY;
     extern f32 MenuTitlesWidePromptY;
 }
-extern "C" {
-    i32 Movie_Play(char *, VARIPTR *, VARIPTR *, f32, i32 (*)(void), f32);
-}
 extern "C" f32 MenuNewGameY;
-extern "C" {
-    extern i32 MenuOptionsPlayerFlag;
-}
 
 extern "C" {
     extern f32 MenuSaveSlotsWidth;
     extern f32 MenuSaveSlotsStepY;
 }
+
+/* The SDK's inline NuFabs (nufloat.h): a masked copy of the float bits. */
+static f32 MenuFabs(f32 f) {
+    f32 rv;
+
+    *(i32 *)&rv = *(i32 *)&f & 0x7fffffff;
+    return rv;
+}
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" {
 
@@ -137,17 +142,25 @@ extern "C" {
         }
     }
 
-    i32 BonusWinFlag = 0;
+    u8 rightrepeatcount[2] = {0};
+    f32 rightrepeattime[2] = {0};
+    i32 dat_0087b598[3] = {0};
+    f32 downrepeattime[2] = {0};
+    f32 uprepeattime[2] = {0};
     i32 newgamefade = 0;
     u8 leftrepeatcount[2] = {0};
+    i32 dat_0087b5c8[3] = {0};
     u8 uprepeatcount[2] = {0};
     f32 leftrepeattime[2] = {0};
+    u8 dat_0087b5e0[0x100] = {0};
     static f32 newgamewait = 0.0f;
     MISSION_MENU_PACKET MissionMenuPacket = {0};
     u8 downrepeatcount[2] = {0};
     f32 newgamealpha = 0.0f;
     u32 MenuButtonHistory[15] = {0};
+    i32 ShowPlayerCoordinate = 0;
     i32 MenuKeyboardPending = 0;
+    i32 new_level_from_menu = 0;
     i32 PauseSaveAndExit = 0;
     u8 AlternateHudRgb[3] = {0, 0, 0};
     f32 MenuSaveSlotsStepY = 0;
@@ -159,6 +172,9 @@ extern "C" {
     i32 startnewgame = 0;
     i32 shop_quit = 0;
     i32 shop_save_done = 0;
+    u32 dat_0087b770[15] = {GAMEPAD_TAG,  GAMEPAD_SPECIAL, GAMEPAD_SPECIAL, GAMEPAD_JUMP,   GAMEPAD_JUMP,
+                            GAMEPAD_JUMP, GAMEPAD_ACTION,  GAMEPAD_ACTION,  GAMEPAD_ACTION, GAMEPAD_ACTION,
+                            GAMEPAD_TAG,  GAMEPAD_TAG,     GAMEPAD_TAG,     GAMEPAD_TAG,    GAMEPAD_TAG};
     u8 MenuKeyboardOverrideActive = 0;
 
     void MenuUpdateButtonHistory(void) {
@@ -192,14 +208,6 @@ extern "C" {
             }
         }
     }
-}
-
-/* The SDK's inline NuFabs (nufloat.h): a masked copy of the float bits. */
-static f32 MenuFabs(f32 f) {
-    f32 rv;
-
-    *(i32 *)&rv = *(i32 *)&f & 0x7fffffff;
-    return rv;
 }
 
 extern "C" void DrawGameState(f32 x, f32 y, i32 highlight, i32 slot) {
@@ -254,21 +262,6 @@ extern "C" void DrawSaveSlots(MENU *menu, f32 y) {
     DrawSaveSlotsImpl(menu, y);
 }
 
-extern "C" {
-
-    void MenuEnterOptions(MENU *menu) {
-        i32 parent_menu;
-        parent_menu = GetParentMenuID();
-        if (parent_menu == MENU_PAUSE_MAIN || parent_menu == MENU_NEW_GAME) {
-            TempOptions = Game.options_save;
-        }
-    }
-}
-
-extern "C" {
-    i32 MenuOptionsPlayerFlag = 0;
-}
-
 /* The music volume the options give: silent when music is off. */
 static f32 OptionsMusicVolume(OPTIONSSAVE *options) {
     if (options->music_enabled == 0) {
@@ -281,6 +274,14 @@ static f32 ApplyOptionsMusicVolume(OPTIONSSAVE *options) {
     f32 volume = OptionsMusicVolume(options);
     legoSetMusicVolume(volume);
     return volume;
+}
+
+extern "C" void MenuEnterOptions(MENU *menu) {
+    i32 parent_menu;
+    parent_menu = GetParentMenuID();
+    if (parent_menu == MENU_PAUSE_MAIN || parent_menu == MENU_NEW_GAME) {
+        TempOptions = Game.options_save;
+    }
 }
 
 extern "C" void MenuUpdateOptions(MENU *menu) {
@@ -1086,8 +1087,6 @@ extern "C" {
         ReCalculateCompletionPoints();
     }
 
-    GAMESAVE TempGame = {0};
-
     void MenuUpdateShop(MENU *menu) {
         if (shop_save_done != 0) {
             EndShopMenu(0);
@@ -1153,6 +1152,7 @@ extern "C" {
         Hub_UpdateKit();
     }
 
+    f32 dat_007facb4 = 0.8f;
     static f32 MenuNewGameY = -0.5f;
     /* These bytes are MENUEXITR, MENUEXITG and the MENULOST* blend
        endpoints; MenuDrawPauseRestart/Exit and InitGameAfterConfig address all eight. */
@@ -1166,6 +1166,32 @@ extern "C" {
     f32 MenuMiniKitUpperArrowY = -0.175f;
     f32 MenuMiniKitLowerArrowY = -0.275f;
     f32 MenuMiniKitInstructionY = -0.375f;
+    MENUFNINFO GameMenuInfo[23] = {
+        {MENU_TITLES, MenuEnterTitles, MenuDrawTitles, MenuUpdateTitles, NULL, -1, -1, 0, 0, 0, 0},
+        {MENU_NEW_GAME, MenuEnterNewGame, MenuDrawNewGame, MenuUpdateNewGame, NULL, -1, -1, 0, 1, 0, 0},
+        {MENU_PAUSE_MAIN, NULL, MenuDrawPauseMain, MenuUpdatePauseMain, NULL, -1, -1, 0, 0, 0, 0},
+        {MENU_PAUSE_RESTART, NULL, MenuDrawPauseRestart, MenuUpdatePauseRestart, NULL, -1, -1, 0, 0, 0, 0},
+        {MENU_OPTIONS, MenuEnterOptions, MenuDrawOptions, MenuUpdateOptions, MenuExitOptions, 0, 0, 0, 1, 1, 0},
+        {MENU_EXTRAS, NULL, MenuDrawExtras, MenuUpdateExtras, NULL, 0, 0, 0, 0, 0, 0},
+        {MENU_PAUSE_EXIT, NULL, MenuDrawPauseExit, MenuUpdatePauseExit, NULL, -1, -1, 0, 0, 0, 0},
+        {MENU_SELECT_LANGUAGE, NULL, MenuDrawSelectLanguage, MenuUpdateSelectLanguage, NULL, 0, 0, 0, 0, 0, 0},
+        {MENU_MISSIONS, MenuInitMissions, MenuDrawMissions, MenuUpdateMissions, NULL, -1, -1, 0, 0, 0, 0},
+        {MENU_END_MISSION, NULL, MenuDrawEndMission, MenuUpdateEndMission, NULL, -1, -1, 0, 0, 0, 0},
+        {MENU_END_CHALLENGE, NULL, MenuDrawEndChallenge, MenuUpdateEndChallenge, NULL, -1, -1, 0, 0, 0, 0},
+        {MENU_ARCADE_END, NULL, Arcade_DrawEndMenu, Arcade_UpdateEndMenu, NULL, -1, -1, 0, 0, 0, 0},
+        {MENU_CUSTOMISER, NULL, MenuDrawCustomiser, MenuUpdateCustomiser, NULL, -1, -1, 0, 0, 0, 0},
+        {MENU_SHOP, NULL, MenuDrawShop, MenuUpdateShop, NULL, -1, -1, 0, 0, 0, 0},
+        {MENU_MINIKIT, NULL, MenuDrawMiniKit, MenuUpdateMiniKit, NULL, -1, -1, 0, 0, 0, 0},
+        {MENU_SELECT_MODE, MenuInitSelectMode, MenuDrawSelectMode, MenuUpdateSelectMode, NULL, -1, -1, 0, 0, 0, 0},
+        {MENU_BONUS_MODE, MenuInitBonusMode, MenuDrawBonusMode, MenuUpdateBonusMode, NULL, -1, -1, 0, 0, 0, 0},
+        {MENU_FREE_PLAY, MenuInitFreePlay, MenuDrawFreePlay, MenuUpdateFreePlay, NULL, -1, -1, 0, 0, 0, 0},
+        {MENU_CREDITS, NULL, NULL, Credits_UpdateMenu, NULL, -1, -1, 0, 0, 0, 0},
+        {MENU_BONUS_WIN, NULL, MenuDrawBonusWin, MenuUpdateBonusWin, NULL, -1, -1, 0, 0, 0, 0},
+        {MENU_BONUS_COMPLETE, NULL, MenuDrawBonusComplete, MenuUpdateBonusComplete, NULL, -1, -1, 0, 0, 0, 0},
+        {MENU_CONTROL_SETUP, MenuEnterControlSetup, MenuDrawControlSetup, MenuUpdateControlSetup, NULL, -1, -1, 0, 0, 0, 0},
+        {MENU_SELECT_CONTROLS, MenuEnterSelectControls, MenuDrawControlSetup, MenuUpdateSelectControls, MenuExitSelectControls, 0, 0, 0, 0,
+         0, 0},
+    };
 
     void MenuDrawMiniKit(MENU *menu) {
         f32 alpha;

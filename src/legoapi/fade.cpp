@@ -1,4 +1,6 @@
 #include <new>
+#include "legoapi/render/light/fade.h"
+#include "nu2api/nucore/vuvecset.h"
 #include "gameapi/edptl.h"
 #include "globals.h"
 #include "legoapi/core/input/qrand.h"
@@ -13,31 +15,15 @@
 #include "nu2api/nu3d/numtl.h"
 #include "nu2api/numath/nutrig.h"
 #include "legoapi/menus/screens/gamestatus_lsw.h"
-#include "nu2api/nucore/nuvuvec.h"
-
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
-extern "C" {
-    FadeSystem FadeSys;
-}
 
 extern "C" {
 
-    Fade fade;
-    FadeWipe fadeWipe;
-    FadeStillWipe fadeStillWipe;
-    FadeStill fadeStill;
-    FADEINFO_s *pFadeInfo = 0;
-    NUMTL *FadeMtl = 0;
-    NUMTL *FadeMtl2 = 0;
-    NUMTL *ScreenFadeMtl = 0;
     i32 wait_till_next_frame = 0;
     static i32 FRAMES_TO_WAIT = 1;
 }
 i32 fade_draw_suppressed = 0;
 
-FadeBase::~FadeBase() {
-}
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" void MiniCut_SetFramesToWait(i32 frames) {
     FRAMES_TO_WAIT = frames;
@@ -141,6 +127,9 @@ void Fade::InitFade() {
     }
 }
 
+void Fade::UpdateFade() {
+}
+
 void Fade::DrawFade() {
     i32 index;
 
@@ -167,6 +156,9 @@ void FadeWipe::InitFade() {
     do {
         info->direction = 1u << (qrand() / 0x4000);
     } while (info->direction == old_direction);
+}
+
+void FadeWipe::UpdateFade() {
 }
 
 void FadeWipe::DrawFade() {
@@ -260,10 +252,4 @@ void FadeStill::DrawFade() {
     } else {
         wait_till_next_frame--;
     }
-}
-
-void Fade::UpdateFade() {
-}
-
-void FadeWipe::UpdateFade() {
 }

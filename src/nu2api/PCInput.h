@@ -42,9 +42,7 @@ typedef struct NuKeyboardOwner { // size 0x44
     i32 HasDevice();
     u8 *PollKeyboard();
 
-    PC_DI_FACTORY *GetFactory() {
-        return factory;
-    }
+    PC_DI_FACTORY *GetFactory();
 #endif
 } NuKeyboardOwner;
 
@@ -279,12 +277,15 @@ struct PC_DI_FACTORY {
     virtual HRESULT STDMETHODCALLTYPE EnumDevices(DWORD, BOOL(__stdcall *)(const PC_DI_INSTANCE *, void *), void *, DWORD) = 0; // 0x10
 };
 
-extern const GUID PcDirectInput8AId;
-extern const GUID PcSystemMouseId;
-extern const GUID PcSystemKeyboardId;
-extern const PC_DI_DATA_FORMAT PcMouseDataFormat;
-extern const PC_DI_DATA_FORMAT PcKeyboardDataFormat;
-extern const PC_DI_DATA_FORMAT PcJoystickDataFormat;
+// The DirectX SDK defines these: the data formats in dinput8.lib, the identifiers in dxguid.lib.
+extern "C" {
+    extern const GUID IID_IDirectInput8A;
+    extern const GUID GUID_SysMouse;
+    extern const GUID GUID_SysKeyboard;
+    extern const PC_DI_DATA_FORMAT c_dfDIMouse2;
+    extern const PC_DI_DATA_FORMAT c_dfDIKeyboard;
+    extern const PC_DI_DATA_FORMAT c_dfDIJoystick2;
+}
 extern "C" BOOL __stdcall InputEnumDevices(const PC_DI_INSTANCE *, void *);
 
 struct PC_INPUT_SAMPLE { // size 0xc
@@ -504,13 +505,7 @@ struct PC_INPUT_RUNTIME {          // size 0x68b4
                    char *delimiters);
     i32 ButtonNameDefault(i32 device, i32 button, char *destination, i32 custom, i32 custom_index);
 
-    i32 PollKeyboard() {
-        if (!keyboard_polled) {
-            keyboard_polled = 1;
-            keyboard_state = nu_keyboard_owner.PollKeyboard();
-        }
-        return 1;
-    }
+    i32 PollKeyboard();
 
     void InitConfiguration();
     void ReadConfiguration(PC_INPUT_CONFIG *, const char *);
@@ -603,7 +598,6 @@ struct PC_INPUT_RUNTIME {          // size 0x68b4
 
 // Add public declarations in C++ context (PC_INPUT_CONFIG type is C++ only).
 typedef i32 (*PC_INPUT_COMMAND_FILTER)(i32, i32);
-extern "C" const char PCKeyboardMouse2Name[16];
 extern "C" i32 dat_00824fb8;
 extern "C" u8 PcInput_MappingIsGood(i32 port, i32 player_index);
 extern "C" void PcInputCopyBindings(i32 port, i32 to_auxiliary, i32 bank);

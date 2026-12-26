@@ -58,8 +58,6 @@ extern "C" {
 
     void CharScenes_Init(VARIPTR *, VARIPTR *);
     void CharScenes_AreaLoad(APICHARACTERMODELLIST *, VARIPTR *, VARIPTR);
-    extern struct KILLPARTS_CHARSCENE *CharScene_Area;
-    extern char AreaFixUpName_Jedi[8];
     extern CHAR_CATEGORY_RECORD StartupCharCategoriesDefault[6];
     extern CHAR_CATEGORY_RECORD StartupCharCategoriesLsw[10];
     extern char *StartupCharVariantNames[23];

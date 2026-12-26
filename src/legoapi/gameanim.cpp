@@ -31,6 +31,7 @@
 #include "legoapi/menus/screens/gamestatus_lsw.h"
 #include "nu2api/nucore/nuvuvec.h"
 
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 GAMEANIMPROGRESS gameanimsysprogress = {0};
@@ -161,29 +162,6 @@ void GameAnimSet_RemoveFromSystemList(GAMEANIMSET *set) {
     }
 }
 
-void GameAnimSys_ReStoreProgress(GAMEANIMSYS *system, i32 index) {
-    u8 *progress;
-    i32 i;
-
-    if (system == NULL || system->sets == NULL || index < 0 || index >= gameanimsysprogress.count) {
-        return;
-    }
-    progress = gameanimsysprogress.entries[index];
-    for (i = 0; i < gameanimsysprogress.entry_size; ++i) {
-        if (system->sets[i] == NULL) {
-            break;
-        }
-        system->sets[i]->state = (i8)progress[i];
-        if (system->sets[i]->state == GAMEANIMSET_STATE_FORWARD || system->sets[i]->state == GAMEANIMSET_STATE_BACKWARD) {
-            if ((system->sets[i]->flags & GAMEANIMSET_IN_ACTIVE_LIST) == 0) {
-                GameAnimSet_AddToSystemList(system->sets[i]);
-            }
-        } else if ((system->sets[i]->flags & GAMEANIMSET_IN_ACTIVE_LIST) != 0) {
-            GameAnimSet_RemoveFromSystemList(system->sets[i]);
-        }
-    }
-}
-
 GAMEANIMOBJPOOL *GameAnimSet_CreateObjectPool(VARIPTR *buf, VARIPTR *end, i32 object_data_size, i32 capacity) {
     GAMEANIMOBJPOOL *pool = NULL;
     i32 i;
@@ -204,6 +182,71 @@ GAMEANIMOBJPOOL *GameAnimSet_CreateObjectPool(VARIPTR *buf, VARIPTR *end, i32 ob
         }
     }
     return pool;
+}
+
+GAMEANIMOBJ *GameAnimSet_AddObject(GAMEANIMSET *set, nuhspecial_s *special, f32 start_frame, f32 end_frame, i32 append) {
+    GAMEANIMOBJPOOL *pool;
+    GAMEANIMOBJ *object = NULL;
+    GAMEANIMOBJ *tail;
+    i32 object_index;
+    f32 last_frame;
+    char *name;
+
+    if (set != NULL && set->object_pool != NULL && set->object_pool->free_objects != NULL && special != NULL &&
+        NuSpecialExistsFn(special) != 0) {
+        ++set->object_count;
+        ++set->object_pool->active_count;
+        object = set->object_pool->free_objects;
+        set->object_pool->free_objects = object->next;
+        if (append != 0) {
+            object->next = NULL;
+            if (set->objects == NULL) {
+                set->objects = object;
+            } else {
+                tail = set->objects;
+                while (tail->next != NULL) {
+                    tail = tail->next;
+                }
+                tail->next = object;
+            }
+        } else {
+            object->next = set->objects;
+            set->objects = object;
+        }
+
+        pool = set->object_pool;
+        object_index = object - pool->objects;
+        object->object_data = (u8 *)pool->object_data + pool->object_data_size * object_index;
+        object->special = *special;
+        object->instance_animation = (NUINSTANIM *)NuSpecialGetInstAnim(&object->special);
+        if (object->instance_animation != NULL) {
+            object->animation = object->special.scene->instance_animation_data[object->instance_animation->animation_index];
+            last_frame = NuSpecialGetAnimEndFrame(&object->special);
+            if (last_frame > 0.0f) {
+                if (end_frame > last_frame) {
+                    object->end_frame = last_frame;
+                } else if (end_frame < 1.0f) {
+                    object->end_frame = 1.0f;
+                } else {
+                    object->end_frame = end_frame;
+                }
+                if (start_frame > last_frame) {
+                    object->start_frame = last_frame;
+                } else if (start_frame < 1.0f) {
+                    object->start_frame = 1.0f;
+                } else {
+                    object->start_frame = start_frame;
+                }
+                ++set->animated_object_count;
+            } else {
+                name = NuSpecialGetName(&object->special);
+                if (name != NULL) {
+                    GameAnimMissingAnimDiagnostic(name);
+                }
+            }
+        }
+    }
+    return object;
 }
 
 void GameAnimSet_RemoveObject(GAMEANIMSET *set, GAMEANIMOBJ *object) {
@@ -267,6 +310,145 @@ void GameAnimSet_ScaleFParam1(GAMEANIMSET *set, f32 scale) {
             }
         }
     }
+}
+
+i32 GameAnimSet_GetAveragePos(GAMEANIMSET *set, NUVEC *position, i32 frame_selection, i32 include_animated, i32 include_static) {
+    GAMEANIMOBJ *object;
+    NUVEC sum = {0.0f, 0.0f, 0.0f};
+    i32 count = 0;
+
+    if (set == NULL || position == NULL || set->object_count == 0 || set->objects == NULL) {
+        return 0;
+    }
+    for (object = set->objects; object != NULL; object = object->next) {
+        if ((object->flags & 1) != 0) {
+            continue;
+        }
+        if (object->instance_animation != NULL) {
+            f32 frame;
+            NUMTX matrix;
+
+            if (include_animated == 0) {
+                continue;
+            }
+            switch (frame_selection) {
+                case 0:
+                    frame = object->start_frame;
+                    break;
+                case 1:
+                    frame = object->end_frame;
+                    break;
+                default:
+                    frame = object->instance_animation->ltime;
+                    break;
+            }
+            EvalAnim(&object->special, frame, &matrix, 1);
+            NuVecAdd(&sum, &sum, &matrix.translation);
+            ++count;
+        } else if (include_static != 0) {
+            NuVecAdd(&sum, &sum, NuSpecialGetDrawPos(&object->special));
+            ++count;
+        }
+    }
+    if (count == 0) {
+        return 0;
+    }
+    NuVecScale(position, &sum, 1.0f / (f32)count);
+    return 1;
+}
+
+i32 GameAnimSet_GetCentreAndRadius(GAMEANIMSET *set, NUVEC *centre, f32 *radius, i32 frame_selection, i32 include_animated,
+                                   i32 include_static) {
+    GAMEANIMOBJ *object;
+    NUVEC minimum;
+    NUVEC maximum;
+    i32 found_object = 0;
+    NUVEC low;
+    NUVEC high;
+    NUVEC half_size;
+    NUVEC4 object_centre;
+    f32 object_radius;
+    NUMTX matrix;
+    f32 frame;
+
+    if (set != NULL && centre != NULL && set->object_count != 0) {
+        minimum.x = 1.0e9f;
+        minimum.y = 1.0e9f;
+        minimum.z = 1.0e9f;
+        maximum.x = -1.0e9f;
+        maximum.y = -1.0e9f;
+        maximum.z = -1.0e9f;
+        for (object = set->objects; object != NULL; object = object->next) {
+            if ((object->flags & 1) != 0) {
+                continue;
+            }
+            if (object->instance_animation != NULL) {
+                if (include_animated == 0) {
+                    continue;
+                }
+                switch (frame_selection) {
+                    case 0:
+                        frame = object->start_frame;
+                        break;
+                    case 1:
+                        frame = object->end_frame;
+                        break;
+                    default:
+                        frame = object->instance_animation->ltime;
+                        break;
+                }
+                EvalAnim(&object->special, frame, &matrix, 1);
+            } else {
+                if (include_static == 0) {
+                    continue;
+                }
+                matrix = *NuSpecialGetDrawMtx(&object->special);
+            }
+            NuSpecialGetRadius(&object->special, &object_centre.xyz, &object_radius);
+            object_radius *= 0.75f;
+            object_centre.w = 1.0f;
+            NuVec4MtxTransformVU0(&object_centre, &object_centre, &matrix);
+            low.x = object_centre.x - object_radius;
+            low.y = object_centre.y - object_radius;
+            low.z = object_centre.z - object_radius;
+            if (low.x < minimum.x) {
+                minimum.x = low.x;
+            }
+            if (low.y < minimum.y) {
+                minimum.y = low.y;
+            }
+            if (low.z < minimum.z) {
+                minimum.z = low.z;
+            }
+            high.x = object_centre.x + object_radius;
+            high.y = object_centre.y + object_radius;
+            high.z = object_centre.z + object_radius;
+            if (high.x > maximum.x) {
+                maximum.x = high.x;
+            }
+            if (high.y > maximum.y) {
+                maximum.y = high.y;
+            }
+            if (high.z > maximum.z) {
+                maximum.z = high.z;
+            }
+            found_object = 1;
+        }
+        if (found_object != 0) {
+            centre->x = (minimum.x + maximum.x) * 0.5f;
+            centre->y = (minimum.y + maximum.y) * 0.5f;
+            centre->z = (minimum.z + maximum.z) * 0.5f;
+            if (radius != NULL) {
+                half_size.x = (maximum.x - minimum.x) * 0.5f;
+                half_size.y = (maximum.y - minimum.y) * 0.5f;
+                half_size.z = (maximum.z - minimum.z) * 0.5f;
+                *radius = half_size.x * half_size.x + half_size.y * half_size.y + half_size.z * half_size.z;
+                *radius = NuFsqrt(*radius);
+            }
+            return 1;
+        }
+    }
+    return 0;
 }
 
 i32 GameAnimSet_IsAnimationReset(GAMEANIMSET *set) {
@@ -549,116 +731,6 @@ f32 GameAnimSet_GetCompletionRatio(GAMEANIMSET *set) {
     return ratio;
 }
 
-GAMEANIMOBJ *GameAnimSet_AddObject(GAMEANIMSET *set, nuhspecial_s *special, f32 start_frame, f32 end_frame, i32 append) {
-    GAMEANIMOBJPOOL *pool;
-    GAMEANIMOBJ *object = NULL;
-    GAMEANIMOBJ *tail;
-    i32 object_index;
-    f32 last_frame;
-    char *name;
-
-    if (set != NULL && set->object_pool != NULL && set->object_pool->free_objects != NULL && special != NULL &&
-        NuSpecialExistsFn(special) != 0) {
-        ++set->object_count;
-        ++set->object_pool->active_count;
-        object = set->object_pool->free_objects;
-        set->object_pool->free_objects = object->next;
-        if (append != 0) {
-            object->next = NULL;
-            if (set->objects == NULL) {
-                set->objects = object;
-            } else {
-                tail = set->objects;
-                while (tail->next != NULL) {
-                    tail = tail->next;
-                }
-                tail->next = object;
-            }
-        } else {
-            object->next = set->objects;
-            set->objects = object;
-        }
-
-        pool = set->object_pool;
-        object_index = object - pool->objects;
-        object->object_data = (u8 *)pool->object_data + pool->object_data_size * object_index;
-        object->special = *special;
-        object->instance_animation = (NUINSTANIM *)NuSpecialGetInstAnim(&object->special);
-        if (object->instance_animation != NULL) {
-            object->animation = object->special.scene->instance_animation_data[object->instance_animation->animation_index];
-            last_frame = NuSpecialGetAnimEndFrame(&object->special);
-            if (last_frame > 0.0f) {
-                if (end_frame > last_frame) {
-                    object->end_frame = last_frame;
-                } else if (end_frame < 1.0f) {
-                    object->end_frame = 1.0f;
-                } else {
-                    object->end_frame = end_frame;
-                }
-                if (start_frame > last_frame) {
-                    object->start_frame = last_frame;
-                } else if (start_frame < 1.0f) {
-                    object->start_frame = 1.0f;
-                } else {
-                    object->start_frame = start_frame;
-                }
-                ++set->animated_object_count;
-            } else {
-                name = NuSpecialGetName(&object->special);
-                if (name != NULL) {
-                    GameAnimMissingAnimDiagnostic(name);
-                }
-            }
-        }
-    }
-    return object;
-}
-
-i32 GameAnimSet_GetAveragePos(GAMEANIMSET *set, NUVEC *position, i32 frame_selection, i32 include_animated, i32 include_static) {
-    GAMEANIMOBJ *object;
-    NUVEC sum = {0.0f, 0.0f, 0.0f};
-    i32 count = 0;
-
-    if (set == NULL || position == NULL || set->object_count == 0 || set->objects == NULL) {
-        return 0;
-    }
-    for (object = set->objects; object != NULL; object = object->next) {
-        if ((object->flags & 1) != 0) {
-            continue;
-        }
-        if (object->instance_animation != NULL) {
-            f32 frame;
-            NUMTX matrix;
-
-            if (include_animated == 0) {
-                continue;
-            }
-            switch (frame_selection) {
-                case 0:
-                    frame = object->start_frame;
-                    break;
-                case 1:
-                    frame = object->end_frame;
-                    break;
-                default:
-                    frame = object->instance_animation->ltime;
-                    break;
-            }
-            EvalAnim(&object->special, frame, &matrix, 1);
-            NuVecAdd(&sum, &sum, &matrix.translation);
-            ++count;
-        } else if (include_static != 0) {
-            NuVecAdd(&sum, &sum, NuSpecialGetDrawPos(&object->special));
-            ++count;
-        }
-    }
-    if (count == 0) {
-        return 0;
-    }
-    NuVecScale(position, &sum, 1.0f / (f32)count);
-    return 1;
-}
-
 i32 GameAnimSet_GetVisibility(GAMEANIMSET *set) {
     GAMEANIMOBJ *object;
     i32 visible_count;
@@ -718,98 +790,42 @@ extern "C" f32 GameAnimSet_AutoSetReflectY(GAMEANIMSET *set, NUVEC *position, NU
     return 0.0f;
 }
 
-i32 GameAnimSet_GetCentreAndRadius(GAMEANIMSET *set, NUVEC *centre, f32 *radius, i32 frame_selection, i32 include_animated,
-                                   i32 include_static) {
-    GAMEANIMOBJ *object;
-    NUVEC minimum;
-    NUVEC maximum;
-    i32 found_object = 0;
-    NUVEC low;
-    NUVEC high;
-    NUVEC half_size;
-    NUVEC4 object_centre;
-    f32 object_radius;
-    NUMTX matrix;
-    f32 frame;
+typedef struct gameanim_reflection_matrix_s { // size 0x40
+    f32 m00;                                  // 0x00
+    f32 m01;                                  // 0x04
+    f32 m02;                                  // 0x08
+    f32 m03;                                  // 0x0c
+    f32 m10;                                  // 0x10
+    f32 m11;                                  // 0x14
+    f32 m12;                                  // 0x18
+    f32 m13;                                  // 0x1c
+    f32 m20;                                  // 0x20
+    f32 m21;                                  // 0x24
+    f32 m22;                                  // 0x28
+    f32 axis_coordinates[5];                  // 0x2c
+} GAMEANIM_REFLECTION_MATRIX;
 
-    if (set != NULL && centre != NULL && set->object_count != 0) {
-        minimum.x = 1.0e9f;
-        minimum.y = 1.0e9f;
-        minimum.z = 1.0e9f;
-        maximum.x = -1.0e9f;
-        maximum.y = -1.0e9f;
-        maximum.z = -1.0e9f;
-        for (object = set->objects; object != NULL; object = object->next) {
-            if ((object->flags & 1) != 0) {
-                continue;
+void GameAnimSet_DrawReflection(GAMEANIMSET *set, i32 axis, f32 offset, NUMTX *matrix) {
+    f32 plane;
+    GAMEANIMOBJ *object;
+    NUMTX reflection;
+    if (!set || !set->objects) {
+        return;
+    }
+    if (!matrix) {
+        matrix = NuSpecialGetMtx(&set->objects->special);
+    }
+    plane = offset + ((GAMEANIM_REFLECTION_MATRIX *)matrix)->axis_coordinates[axis];
+    NuRndrStartReflectionRender(0);
+    for (object = set->objects; object; object = object->next) {
+        if (!(object->flags & 2) && NuSpecialGetVisibilityFn(&object->special)) {
+            NUMTX *draw_matrix = NuSpecialGetDrawMtx(&object->special);
+            if (MatrixReflection(draw_matrix, axis, plane, WORLD->current_level->reflection_y, &reflection)) {
+                NuSpecialDrawAt(&object->special, &reflection);
             }
-            if (object->instance_animation != NULL) {
-                if (include_animated == 0) {
-                    continue;
-                }
-                switch (frame_selection) {
-                    case 0:
-                        frame = object->start_frame;
-                        break;
-                    case 1:
-                        frame = object->end_frame;
-                        break;
-                    default:
-                        frame = object->instance_animation->ltime;
-                        break;
-                }
-                EvalAnim(&object->special, frame, &matrix, 1);
-            } else {
-                if (include_static == 0) {
-                    continue;
-                }
-                matrix = *NuSpecialGetDrawMtx(&object->special);
-            }
-            NuSpecialGetRadius(&object->special, &object_centre.xyz, &object_radius);
-            object_radius *= 0.75f;
-            object_centre.w = 1.0f;
-            NuVec4MtxTransformVU0(&object_centre, &object_centre, &matrix);
-            low.x = object_centre.x - object_radius;
-            low.y = object_centre.y - object_radius;
-            low.z = object_centre.z - object_radius;
-            if (low.x < minimum.x) {
-                minimum.x = low.x;
-            }
-            if (low.y < minimum.y) {
-                minimum.y = low.y;
-            }
-            if (low.z < minimum.z) {
-                minimum.z = low.z;
-            }
-            high.x = object_centre.x + object_radius;
-            high.y = object_centre.y + object_radius;
-            high.z = object_centre.z + object_radius;
-            if (high.x > maximum.x) {
-                maximum.x = high.x;
-            }
-            if (high.y > maximum.y) {
-                maximum.y = high.y;
-            }
-            if (high.z > maximum.z) {
-                maximum.z = high.z;
-            }
-            found_object = 1;
-        }
-        if (found_object != 0) {
-            centre->x = (minimum.x + maximum.x) * 0.5f;
-            centre->y = (minimum.y + maximum.y) * 0.5f;
-            centre->z = (minimum.z + maximum.z) * 0.5f;
-            if (radius != NULL) {
-                half_size.x = (maximum.x - minimum.x) * 0.5f;
-                half_size.y = (maximum.y - minimum.y) * 0.5f;
-                half_size.z = (maximum.z - minimum.z) * 0.5f;
-                *radius = half_size.x * half_size.x + half_size.y * half_size.y + half_size.z * half_size.z;
-                *radius = NuFsqrt(*radius);
-            }
-            return 1;
         }
     }
-    return 0;
+    NuRndrEndReflectionRender();
 }
 
 void GameAnimSys_Update(GAMEANIMSYS *system) {
@@ -919,6 +935,29 @@ void GameAnimSys_Update(GAMEANIMSYS *system) {
     }
 }
 
+void GameAnimSys_ReStoreProgress(GAMEANIMSYS *system, i32 index) {
+    u8 *progress;
+    i32 i;
+
+    if (system == NULL || system->sets == NULL || index < 0 || index >= gameanimsysprogress.count) {
+        return;
+    }
+    progress = gameanimsysprogress.entries[index];
+    for (i = 0; i < gameanimsysprogress.entry_size; ++i) {
+        if (system->sets[i] == NULL) {
+            break;
+        }
+        system->sets[i]->state = (i8)progress[i];
+        if (system->sets[i]->state == GAMEANIMSET_STATE_FORWARD || system->sets[i]->state == GAMEANIMSET_STATE_BACKWARD) {
+            if ((system->sets[i]->flags & GAMEANIMSET_IN_ACTIVE_LIST) == 0) {
+                GameAnimSet_AddToSystemList(system->sets[i]);
+            }
+        } else if ((system->sets[i]->flags & GAMEANIMSET_IN_ACTIVE_LIST) != 0) {
+            GameAnimSet_RemoveFromSystemList(system->sets[i]);
+        }
+    }
+}
+
 GAMEANIMOBJ *GameAnimSet_AddObjectByName(GAMEANIMSET *set, NUGSCN *scene, char *name, f32 start_frame, f32 end_frame, i32 append,
                                          void *gizmo_sys, char *prefix, char *suffix) {
     nuhspecial_s special;
@@ -940,42 +979,4 @@ extern "C" void GameAnimSet_RemoveSpecial(GAMEANIMSET *set, nuhspecial_s *specia
     if (object != NULL) {
         GameAnimSet_RemoveObject(set, object);
     }
-}
-
-typedef struct gameanim_reflection_matrix_s { // size 0x40
-    f32 m00;                                  // 0x00
-    f32 m01;                                  // 0x04
-    f32 m02;                                  // 0x08
-    f32 m03;                                  // 0x0c
-    f32 m10;                                  // 0x10
-    f32 m11;                                  // 0x14
-    f32 m12;                                  // 0x18
-    f32 m13;                                  // 0x1c
-    f32 m20;                                  // 0x20
-    f32 m21;                                  // 0x24
-    f32 m22;                                  // 0x28
-    f32 axis_coordinates[5];                  // 0x2c
-} GAMEANIM_REFLECTION_MATRIX;
-
-void GameAnimSet_DrawReflection(GAMEANIMSET *set, i32 axis, f32 offset, NUMTX *matrix) {
-    f32 plane;
-    GAMEANIMOBJ *object;
-    NUMTX reflection;
-    if (!set || !set->objects) {
-        return;
-    }
-    if (!matrix) {
-        matrix = NuSpecialGetMtx(&set->objects->special);
-    }
-    plane = offset + ((GAMEANIM_REFLECTION_MATRIX *)matrix)->axis_coordinates[axis];
-    NuRndrStartReflectionRender(0);
-    for (object = set->objects; object; object = object->next) {
-        if (!(object->flags & 2) && NuSpecialGetVisibilityFn(&object->special)) {
-            NUMTX *draw_matrix = NuSpecialGetDrawMtx(&object->special);
-            if (MatrixReflection(draw_matrix, axis, plane, WORLD->current_level->reflection_y, &reflection)) {
-                NuSpecialDrawAt(&object->special, &reflection);
-            }
-        }
-    }
-    NuRndrEndReflectionRender();
 }

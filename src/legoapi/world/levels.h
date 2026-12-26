@@ -95,32 +95,8 @@ extern "C" {
     extern LEVEL_OBJECT_CONFIG ObjTab[750];
 
     /* LevelCompletionFallbackFlagPC: reuse existing canonical u32 declaration. */
-    extern const char PlayerBeenDeactivated[16];
     extern i16 VehicleSpecialShooterId;
     void NuWin32SetDFS(i32);
-    extern const char LevelAfterLoadName[15];
-    extern const char LevelConfigGameKeyword_windsize[9];
-    extern const char LevelConfigGameKeyword_windspeed[10];
-    extern const char LevelConfigGameKeyword_max_bombgens[13];
-    extern const char LevelConfigGameKeyword_max_bombgen_objects[20];
-    extern const char LevelConfigGameKeyword_max_plugs[10];
-    extern const char LevelConfigGameKeyword_max_bridges[12];
-    extern const char LevelConfigGameKeyword_max_torpmachines[17];
-    extern const char LevelConfigGameKeyword_max_gizrandoms[15];
-    extern const char LevelConfigGameKeyword_max_teleports[14];
-    extern const char LevelConfigGameKeyword_max_doors[10];
-    extern const char LevelConfigGameKeyword_max_hatmachines[16];
-    extern const char LevelConfigGameKeyword_max_gizspecials[16];
-    extern const char LevelConfigGameKeyword_max_pushblock_endpos[21];
-    extern const char LevelConfigGameKeyword_max_pushblocks[15];
-    extern const char LevelConfigGameKeyword_max_force_objects[18];
-    extern const char LevelConfigGameKeyword_max_force[10];
-    extern const char LevelConfigGameKeyword_max_gizpanels[14];
-    extern const char LevelConfigGameKeyword_max_gameantinodes[18];
-    extern const char LevelConfigGameKeyword_max_pickups[12];
-    extern const char LevelConfigGameKeyword_max_tubes[10];
-    extern const char LevelConfigGameKeyword_max_securitydoors[18];
-    extern const char LevelConfigGameKeyword_max_ledges[11];
     extern i32 StartupGameFlag0;
     extern i32 StartupGameFlag1;
     extern i32 levspl_i_start;
@@ -138,22 +114,18 @@ extern "C" {
     extern i32 LEVOBJREF_FIRSTREFOBJ;
     extern i32 LEVOBJREF_LASTREFOBJ;
 
-    extern const char AICharacterInitialiseName[11];
     extern f32 TargetDist_Mid2;
     extern u16 TargetDeg_Near;
     extern u16 TargetDeg_Mid;
     extern u16 TargetDeg_Far;
     extern i32 makefreeplaymodellist;
     extern i32 loadareacharacters_loadedlevel;
-    extern const char LevelConfigOn[3];
     extern u32 areaSuitBits;
-    extern const char SceneFileExtension[5];
     extern i32 nopakfile;
     void ClearAreaProgress(i32, i32);
     extern i32 LSW2;
     void NewArea_ResetGlobalsPC(void);
     void NewArea(void);
-    extern const char GizObstacleTriggerLimitMessage[59];
 
     extern i32 LevPathNodes[8];
     extern struct AIPATHCNX *LevPathCnx[16];
@@ -412,7 +384,6 @@ extern "C" {
     void Credits_Init_Game(struct WORLDINFO_s *);
     void Credits_Update_Game(struct WORLDINFO_s *);
     void Credits_Draw_Game(struct WORLDINFO_s *);
-    extern char AreaFixUpName_Gungan[8];
     void KillBossNewLevel(i32 id, i32 unused_4, f32 delay, i32 level_index);
     void ClearUpAreaData(void);
     extern struct area_data_s *ANEWHOPE_ADATA;

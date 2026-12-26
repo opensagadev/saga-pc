@@ -19,6 +19,7 @@
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/nucore/nuvuvec.h"
 
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static CHEATSYSTEM CheatSystem = {0};
@@ -214,7 +215,7 @@ extern "C" void Cheats_Update(void) {
             GameAudio_PlaySfx(0x52, NULL, 0, 0);
         } else {
             GameAudio_PlaySfx(0x51, NULL, 0, 0);
-            ConstantRumble(NULL, (f32)(qrand() * (1.0f / 65535.0f) * NuQFntHalfScale), 0.0f);
+            ConstantRumble(NULL, (f32)(qrand() * (1.0f / 65535.0f) * 0.5), 0.0f);
         }
     }
 }

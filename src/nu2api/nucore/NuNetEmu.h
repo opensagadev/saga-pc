@@ -30,8 +30,7 @@ struct NuNetEmu {
 
     class EmuPacketList : public CSList<EmuPacket> {
       public:
-        EmuPacketList() {
-        }
+        EmuPacketList();
     };
 
     class PackStats : public NetStats {

@@ -12,10 +12,16 @@
 #include "nu2api/nu3d/nuqfnt.h"
 #include "nu2api/nu3d/nurndr.h"
 #include "nu2api/nucore/nutime.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_SET()
 
 typedef i32 (*FMV_INPUT_CALLBACK)(void);
 typedef void (*FMV_DRAW_CALLBACK)(void);
-extern "C" i32 dat_0080fbf0;
+extern "C" {
+    extern i32 dat_0080fbf0;
+    FMV_DRAW_CALLBACK FmvDrawCallback = NULL;
+}
 
 /* The report for an unknown play option. Its print is compiled out of the shipped build; what is left stores through a pointer to
  * its own local, which emits nothing but keeps every call. */
@@ -56,6 +62,10 @@ static i32 FmvPollCallback(FMV_INPUT_CALLBACK callback) {
 }
 
 extern "C" {
+    f32 dat_0080fbd8 = 1.0f;
+    i32 dat_0080fbdc[3] = {-1, 0, 0};
+    FMV_INPUT_CALLBACK dat_0080fbe8 = fun_00630db0;
+    i32 dat_0080fbec = -5;
     i32 dat_0080fbf0 = 1;
 }
 

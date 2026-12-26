@@ -37,8 +37,6 @@
 #include "nu2api/nucore/nuerror.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" {
     /* PC-only state for the critical-section wrappers; their higher-level names
      * remain provisional until the original thread initialization path is mapped. */
@@ -48,7 +46,6 @@ typedef void (*NUERRORFUNCTION)(char *, ...);
 typedef void (*NUDEBUGTTYFUNCTION)(i32 channel, char *format, ...);
 
 extern "C" {
-    volatile u32 nu_current_thread_id = 0;
     void (*NuThreadDisableThreadSwap)(void) = PcDisableThreadSwap;
     void (*NuThreadEnableThreadSwap)(void) = PcEnableThreadSwap;
     NUFILE_DEVICE host_device = {
@@ -74,6 +71,27 @@ extern "C" {
         DEVHOST_Interrogate,
     };
 }
+extern "C" {
+
+    /* The background-request report: callers pass a size, a type or nothing. Its print is compiled out, like
+     * NuFileError in nucore_includes.c; the callers below know it preserves all registers. */
+    void bgProcDataOversize(...) {
+        i32 length;
+        i32 *out = &length;
+        *out = 0;
+    }
+
+    /* The directory read report of NuFileReadDir, compiled out the same way. */
+    void FileDirectoryError(...) {
+        i32 length;
+        i32 *out = &length;
+        *out = 0;
+    }
+}
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
+
 extern "C" {
 
     void NuErrorPrint(char *text) {
@@ -270,21 +288,6 @@ extern "C" {
     }
 
     void NuVideoSetBrightnessPS(void) {
-    }
-
-    /* The background-request report: callers pass a size, a type or nothing. Its print is compiled out, like
-     * NuFileError in nucore_includes.c; the callers below know it preserves all registers. */
-    void bgProcDataOversize(...) {
-        i32 length;
-        i32 *out = &length;
-        *out = 0;
-    }
-
-    /* The directory read report of NuFileReadDir, compiled out the same way. */
-    void FileDirectoryError(...) {
-        i32 length;
-        i32 *out = &length;
-        *out = 0;
     }
 
     NULSTHDR *bgproc_procinfo_pool = 0;
@@ -896,6 +899,7 @@ extern "C" {
     }
 
     NUFILE_DEVICE *FileDirectoryDefaultDevice = &host_device;
+    i32 dat_00800788[6] = {1, 1, 0, 1, 2, 3};
 
     NUFILE NuFileOpenDir(char *path) {
         char formatted[256];

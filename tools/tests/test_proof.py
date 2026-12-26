@@ -40,6 +40,17 @@ class VerdictTests(unittest.TestCase):
         (lost, fragile, _), _ = self.verdict({"F"}, before, report([]))
         self.assertEqual((lost, fragile), (2, 0))
 
+    def test_filler_that_an_exact_array_took_in_is_not_lost(self):
+        def data(*rows):
+            return {"functions": [], "progress": {}, "data": [dict(address=a, name=n, target_size=size, status="exact")
+                                              for a, n, size in rows]}
+        before = data(("0x10", "array", 16), ("0x20", "filler", 16))
+        (lost, _, _), out = self.verdict(set(), before, data(("0x10", "array", 32)))
+        self.assertEqual(lost, 0)
+        self.assertIn("merged data 0x20 filler", out)
+        (lost, _, _), _ = self.verdict(set(), before, data(("0x10", "array", 24)))
+        self.assertEqual(lost, 1)
+
     def test_list_file_with_comments(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "fragile.txt"

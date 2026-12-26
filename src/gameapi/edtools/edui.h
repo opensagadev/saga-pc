@@ -94,13 +94,11 @@ typedef struct FRAME_PAD {        // size 0xa4
 #ifdef __cplusplus
 extern "C" {
 #endif
-    extern const f64 TerrainScanMargin10;
     extern i32 nu_keyboard_previous_key_index;
     extern HINSTANCE PCInputWindow;
     i32 NuKeyboardPlatformStartup(void);
     void *NuAlloc(i32 size, const char *file, i32 line);
     extern NUKEYCHAR NuKeyChar[65];
-    extern const char WorldObjectAnimFormat[7];
     i32 PcConfigureInputGraphicsCaps(void);
 #ifdef __cplusplus
 }

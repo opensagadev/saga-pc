@@ -57,14 +57,16 @@ import struct
 import sys
 
 if __package__:
-    from .binary import COFF, BinaryError
+    from .binary import COFF, PE, BinaryError
+    from .linkorder import MAP_SYMBOL
     from .decomp import literals
     from .match import PADDING_ALIGNMENT, is_padding, pads_to
     from .lib import (ROOT, archive_members, archive_path, bindings_for, derived_size, parse_literal_name, library_entries, library_member_path, load_symbols,
                       prepare_member, project, retail)
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-    from tools.binary import COFF, BinaryError
+    from tools.binary import COFF, PE, BinaryError
+    from tools.linkorder import MAP_SYMBOL
     from tools.decomp import literals
     from tools.match import PADDING_ALIGNMENT, is_padding, pads_to
     from tools.lib import (ROOT, archive_members, archive_path, bindings_for, derived_size, parse_literal_name, library_entries, library_member_path, load_symbols,
@@ -145,6 +147,114 @@ def pe_structures(pe):
             if table and count:
                 rows.append((table, 4 * count, "___safe_se_handler_table"))
     return rows
+
+
+def linked_structures(retail_pe, path=ROOT / "build/LEGOStarWarsSaga.exe"):
+    """[(address, size)] of the original's linker-made tables that our linked executable holds as well.
+
+    Both executables keep them at their own addresses, so the tables are compared by what they name: an
+    import table by its DLL and its functions in order, the safe exception handler table by its functions,
+    the load configuration by its security cookie and handler table, and the debug directory and its record
+    byte by byte (the build time and the PDB's GUID and age never agree).
+    """
+    ours_pe = PE(path)
+    rows = {}
+    for pe in (retail_pe, ours_pe):
+        functions = _function_names(pe is retail_pe, path)
+        found = rows[pe] = {}
+        slots = collections.defaultdict(list)
+        for slot in pe.imports():
+            slots[_dll_key(slot["dll"])].append(slot)
+        for address, size, name in pe_structures(pe):
+            data = pe.read_va(address, size)
+            key = next((k for k in slots if name in (f"saga_import_lookup_{k}", f"saga_import_address_end_{k}")), None)
+            if name.startswith("saga_import_lookup_"):
+                data = [(slot.get("name"), slot.get("ordinal")) for slot in slots[key]]
+            elif name.startswith("__IMPORT_DESCRIPTOR_"):
+                data = data[4:12]
+            elif name == "___safe_se_handler_table":
+                data = [functions.get(pe.image_base + rva) for rva, in struct.iter_unpack("<I", data)]
+                data = data if all(data) else None
+            elif name == "__load_config_used":
+                fields = struct.unpack(f"<{size // 4}I", data)
+                data = fields[:15], functions.get(fields[15]), functions.get(fields[16]), fields[17:]
+            elif name == "saga_debug_directory":
+                data = data[:4] + data[8:20]
+            elif name == "saga_debug_data_0":
+                data = data[:4] + data[24:]
+            found[name] = (address, size, data)
+            if name.startswith("saga_import_address_end_"):
+                table = [(slot.get("name"), slot.get("ordinal")) for slot in slots[key]]
+                found[f"address table {key}"] = (address - 4 * len(table), 4 * len(table), table)
+    result = []
+    for name, (address, size, data) in rows[retail_pe].items():
+        if data is None or name not in rows[ours_pe] or rows[ours_pe][name][1:] != (size, data):
+            continue
+        if name == "saga_debug_directory":
+            result += [(address, 4), (address + 8, size - 8)]
+        elif name == "saga_debug_data_0":
+            result += [(address, 4), (address + 24, size - 24)]
+        else:
+            result.append((address, size))
+    return result
+
+
+def _function_names(original, path):
+    """{address: name} of the functions in the map of the original, or in the linker's map of our executable."""
+    if original:
+        return {r["address"]: r["symbol"].rpartition(":")[2] for r in reversed(load_symbols()) if r["address"]}
+    result = {}
+    for line in path.with_suffix(".map").read_text(errors="replace").splitlines():
+        match = MAP_SYMBOL.fullmatch(line)
+        if match:
+            result.setdefault(int(match[2], 16), match[1])
+    return result
+
+
+def vftable_locators(records, read):
+    """[(address, 4)] of the pointer to the type information in front of each virtual function table.
+
+    The compiler puts it into the table's section without a symbol; the table's name says which `??_R4` record
+    it holds.
+    """
+    addresses = bindings_for(records)
+    result = []
+    for name, address in addresses.items():
+        if name.startswith("??_7"):
+            locator = addresses.get("??_R4" + name[4:])
+            if locator and struct.unpack("<I", read(address - 4, 4))[0] == locator:
+                result.append((address - 4, 4))
+    return result
+
+
+def data_alignments(records):
+    """{address: alignment} of the data that our objects and the pinned archive members define.
+
+    A symbol takes the alignment of its section. The linker aligns a common symbol to its size, up to 32
+    bytes. The runtime's assembler members bring empty data sections with an alignment of 16, so a gap in
+    front of a runtime symbol can be that wide.
+    """
+    from tools import datadiff
+    bindings, result = bindings_for(records), {}
+
+    def add(symbol, alignment):
+        address = bindings.get(symbol["name"])
+        if address is not None:
+            result[address] = max(alignment, result.get(address, 0))
+    objects, _ = datadiff.available_objects()
+    linked = {(e["archive"], e["index"]) for e in library_entries()}
+    members = [obj for archive, index, obj, _ in archive_objects() if (archive, index) in linked]
+    for library, group in ((False, objects.values()), (True, members)):
+        for obj in group:
+            for symbol in obj.defined_symbols():
+                if symbol["type"] & 0x20:
+                    continue
+                if symbol["section"] == 0:
+                    add(symbol, min(32, 1 << (symbol["value"].bit_length() - 1)))
+                else:
+                    flags = obj.sections[symbol["section"] - 1]["characteristics"]
+                    add(symbol, max(16 if library else 1, 1 << max(0, (flags >> 20 & 0xf) - 1)))
+    return result
 
 
 # ---------------------------------------------------------------- context
@@ -826,7 +936,8 @@ def derive(ctx, kind, library=None):
 
 # Pinned archives whose members' data the map may place.
 CONTENT_ARCHIVES = ("libcmt.lib", "libcpmt.lib", "dxsdk/DxErr9.lib", "dxsdk/dxguid.lib", "dxsdk/dinput8.lib",
-                    "dxsdk/dsound.lib", "dxsdk/d3d9.lib", "dxsdk/d3dx9.lib", "dxsdk/XInput.lib")
+                    "dxsdk/dsound.lib", "dxsdk/d3d9.lib", "dxsdk/d3dx9.lib", "dxsdk/XInput.lib",
+                    "platformsdk/Uuid.Lib")
 MIN_CONTENT = 16
 _ARCHIVE_OBJECTS = None
 
@@ -899,28 +1010,118 @@ def eh_layout(ctx):
     return layout
 
 
+def _data_relocations(obj, section):
+    """(offset, symbol, addend) of the absolute pointer fields of one initialised section."""
+    if not section["raw_offset"]:
+        return
+    for index in range(section["relocation_count"]):
+        offset, target, typ = struct.unpack_from("<IIH", obj.data, section["relocation_offset"] + 10 * index)
+        if typ == 6 and target in obj.symbol_by_index:
+            yield (offset, obj.symbol_by_index[target],
+                   struct.unpack_from("<I", obj.data, section["raw_offset"] + offset)[0])
+
+
+def _is_section_symbol(symbol):
+    return symbol.get("local_name", symbol["name"]).startswith(".")
+
+
+def referenced_library_symbols(ctx, bindings, linked):
+    """{name: address} of unmapped library data that placed library code or data points to.
+
+    Retail holds the target address in every pointer field of a placed section, so a mapped function or
+    table of a linked member names what it points to. Follows the new names until nothing is added; a name
+    that two fields put at different addresses is left out.
+    """
+    bindings, found, rejected = dict(bindings), {}, set()
+    sections = []
+    for obj in linked:
+        for number, section in enumerate(obj.sections, 1):
+            anchors = [s for s in obj.symbols if s["section"] == number and s["storage_class"] in (2, 3)
+                       and not _is_section_symbol(s)]
+            fields = [(offset, symbol, addend) for offset, symbol, addend in _data_relocations(obj, section)
+                      if not _is_section_symbol(symbol) and symbol["section"] >= 0 and not symbol["type"] & 0x20
+                      and not (symbol["section"] and obj.sections[symbol["section"] - 1]["characteristics"] & 0x20)]
+            if anchors and fields:
+                sections.append((anchors, fields))
+    while True:
+        added = {}
+        for anchors, fields in sections:
+            bases = {bindings[s["name"]] - s["value"] for s in anchors if s["name"] in bindings}
+            if len(bases) != 1:
+                continue
+            base = bases.pop()
+            for offset, symbol, addend in fields:
+                name = symbol["name"]
+                if name in bindings or name in rejected:
+                    continue
+                try:
+                    address = (struct.unpack("<I", ctx.read(base + offset, 4))[0] - addend) & 0xffffffff
+                except (BinaryError, ValueError):
+                    continue
+                if not any(lo <= address < hi for lo, hi, _ in ctx.sections.values()):
+                    rejected.add(name)
+                elif added.setdefault(name, address) != address:
+                    rejected.add(name)
+        added = {name: address for name, address in added.items() if name not in rejected}
+        if not added:
+            return found
+        bindings.update(added)
+        found.update(added)
+
+
+def startup_entries(ctx, bindings, linked):
+    """{name: address} of the startup and exit table entries (.CRT$XI*, .CRT$XP*) of linked members.
+
+    Nothing refers to an entry itself. It is one pointer to a mapped function between the table's two
+    marks, and the function appears there once. An entry that two members could own is left out.
+    """
+    found, owners = {}, collections.Counter()
+    for table in ("i", "p"):
+        first, last = bindings.get(f"___x{table}_a"), bindings.get(f"___x{table}_z")
+        if first is None or last is None or not first < last:
+            continue
+        entries = [value for value, in struct.iter_unpack("<I", ctx.read(first, last - first))]
+        for obj in linked:
+            for number, section in enumerate(obj.sections, 1):
+                if not section["name"].upper().startswith(f".CRT$X{table.upper()}") or section["raw_size"] != 4:
+                    continue
+                names = [s["name"] for s in obj.symbols if s["section"] == number and not _is_section_symbol(s)]
+                targets = [bindings[symbol["name"]] + addend for _, symbol, addend in _data_relocations(obj, section)
+                           if symbol["name"] in bindings]
+                if len(names) == 1 and names[0] not in bindings and len(targets) == 1 and entries.count(targets[0]) == 1:
+                    found[names[0]] = first + 4 * entries.index(targets[0])
+                    owners[found[names[0]]] += 1
+    return {name: address for name, address in found.items() if owners[address] == 1}
+
+
 def library_layout(ctx):
     """Place whole data sections of pinned archive members from one mapped symbol.
 
     The linker contributes a section whole, so a symbol the map already binds
     (libmatch derives those from relocations of byte-exact library code) fixes
-    the address of every other symbol of its section. The anchoring name must
-    belong to a member recorded in config/library-objects.json or be defined by
-    no other member of the pinned archives. Initialized sections must then
-    equal retail byte for byte (relocation fields: bound targets compared,
-    others masked); an uninitialized section must lie in retail zero bytes.
-    Each symbol extends to the next symbol of its section or the section end.
-    Returns {(address, linker name): extent}.
+    the address of every other symbol of its section. Data that mapped members
+    point to, and the startup table entries, are bound the same way first. The
+    anchoring name must belong to a member recorded in
+    config/library-objects.json or be defined by no other member of the pinned
+    archives. Initialized sections must then equal retail byte for byte
+    (relocation fields: bound targets compared, others masked); an
+    uninitialized section must lie in retail zero bytes. Each symbol extends to
+    the next symbol of its section or the section end; an uninitialised common
+    symbol has its own size. Returns {(address, linker name): extent}.
     """
     bindings = bindings_for(ctx.records)
     linked = {(e["archive"], e["index"]) for e in library_entries()}
     objects = archive_objects()
+    members = [obj for archive, index, obj, _ in objects if (archive, index) in linked]
+    known = {r["symbol"] for r in ctx.records if r["address"] is not None}
+    for find in (referenced_library_symbols, startup_entries):
+        bindings.update((name, address) for name, address in find(ctx, bindings, members).items() if name not in known)
     definers = collections.Counter(s["name"] for _, _, _, symbols in objects for s in symbols)
     layout = {}
     for archive, index, obj, symbols in objects:
         for number, section, bss in _data_sections(obj):
-            members = sorted((s for s in symbols if s["section"] == number), key=lambda s: s["value"])
-            anchors = {bindings[s["name"]] - s["value"] for s in members if s["name"] in bindings
+            placed = sorted((s for s in symbols if s["section"] == number), key=lambda s: s["value"])
+            anchors = {bindings[s["name"]] - s["value"] for s in placed if s["name"] in bindings
                        and ((archive, index) in linked or definers[s["name"]] == 1)}
             if len(anchors) != 1:
                 continue
@@ -935,13 +1136,70 @@ def library_layout(ctx):
                     continue
             elif not _relocated_equal(obj, section, bytearray(COFF_section_bytes(obj, section)), retail, bindings):
                 continue
-            starts = sorted({s["value"] for s in members})
-            for s in members:
+            starts = sorted({s["value"] for s in placed})
+            for s in placed:
                 following = [v for v in starts if v > s["value"]]
                 layout.setdefault((base + s["value"], s["name"]), (following[0] if following else size) - s["value"])
+    commons = {}  # The linker keeps the largest of several common definitions.
+    for obj in members:
+        for symbol in obj.symbols:
+            if symbol["section"] == 0 and symbol["storage_class"] == 2 and symbol["value"]:
+                commons[symbol["name"]] = max(symbol["value"], commons.get(symbol["name"], 0))
+    for name, size in commons.items():
+        if name not in bindings:
+            continue
+        try:
+            if not any(ctx.read(bindings[name], size)):
+                layout.setdefault((bindings[name], name), size)
+        except (BinaryError, ValueError):
+            pass
     for key, extent in library_content_layout(ctx).items():
         layout.setdefault(key, extent)
+    neighbours = [entry for entry in objects if (entry[0], entry[1]) in linked]
+    layout.update(library_neighbour_layout(ctx, neighbours, layout))
     return layout
+
+
+def library_neighbour_layout(ctx, objects, layout):
+    """Place a section of a linked member next to its placed neighbour.
+
+    The linker keeps the sections of one member and one name in order, so an entry whose bytes occur
+    twice (a GUID under two names) still has one place: directly behind the section before it, or in front
+    of the one after it. Its bytes must equal retail there, and it must hold no relocation. Returns
+    {(address, linker name): extent}.
+    """
+    places = collections.defaultdict(set)
+    for r in ctx.records:
+        if r["address"] is not None:
+            places[r["symbol"]].add(r["address"])
+    for address, name in layout:
+        places[name].add(address)
+    found = {}
+    for _, _, obj, symbols in objects:
+        sections = [(section, [s for s in symbols if s["section"] == number], bss)
+                    for number, section, bss in _data_sections(obj)]
+        for forward in (True, False):
+            edges = {}
+            for section, placed, bss in sections if forward else reversed(sections):
+                size, group = section["raw_size"], section["name"]
+                bases = {address - s["value"] for s in placed for address in places[s["name"]]}
+                edge = edges.pop(group, None)
+                if len(bases) == 1:
+                    base = bases.pop()
+                    if edge is not None and abs(edge - base) > size + 16:
+                        edges[group] = edge  # the linker kept another member's copy of this section
+                        continue
+                elif edge is None or bases or bss or section["relocation_count"] or len(placed) != 1 or placed[0]["value"]:
+                    continue
+                else:
+                    alignment = 1 << max(0, ((section["characteristics"] >> 20) & 0xf) - 1)
+                    base = edge + -edge % alignment if forward else (edge - size) // alignment * alignment
+                    if ctx.read(base, size) != COFF_section_bytes(obj, section):
+                        continue
+                    found[base, placed[0]["name"]] = size
+                    places[placed[0]["name"]].add(base)
+                edges[group] = base + size if forward else base
+    return found
 
 
 def library_content_layout(ctx):

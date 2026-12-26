@@ -36,8 +36,6 @@
 #include <string.h>
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 // The cable code tests the character context flags as a 64-bit field.
 
 // The unit carries a private copy of the safe divide used by the cable code.
@@ -47,6 +45,9 @@ static f32 CableFdiv(f32 a, f32 b) {
     }
     return a / b;
 }
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 f32 default_targetmomf = 4.0f;
 f32 default_ownermomf = 5.0f;
@@ -157,8 +158,6 @@ f32 cable_gravity = 3.0f;
 f32 cable_damping = 2.0f;
 f32 cable_ground_damping = 20.0f;
 
-AREA_DATA *HOTHBATTLE_ADATA = 0;
-
 void UpdateCables(void) {
     i32 previous;
     i32 next;
@@ -190,7 +189,7 @@ void UpdateCables(void) {
             cable->total_length = 0.0f;
             for (i = 0; i < cable->point_count; ++i) {
                 f32 ground = GameShadow(NULL, &cable->points[i], 5.0f, -1);
-                if (ground == GameObjectNearFloorNoFloorHeight) {
+                if (ground == 2000000.0) {
                     ground = cable->points[i].y;
                 }
                 cable->velocities[i].x -= (cable->velocities[i].x * cable_damping) * FRAMETIME;
@@ -245,7 +244,7 @@ void UpdateCables(void) {
                     i32 last;
                     NUVEC *last_position;
                     if (cable->wrap_count == 0) {
-                        f32 nearest = AIPositionUnset;
+                        f32 nearest = 1000000000.0f;
                         i32 selected = 0;
                         for (i = 0; i < 4; ++i) {
                             distance = NuVecDistSqr(
@@ -402,7 +401,7 @@ void UpdateCables(void) {
                             NuVecScale(&delta, &delta, FRAMETIME);
                             NuVecScale(&offset, &delta, strength * targetmomf);
                             NuVecScale(&source_impulse, &delta, strength * ownermomf);
-                            if (cable->max_length == MoveSplineRunSpeedSentinel && cable->target->id != id_ATAT) {
+                            if (cable->max_length == 1000000000.0 && cable->target->id != id_ATAT) {
                                 offset.y = 0.0f;
                                 NuVecAdd(&cable->target->velocity, &cable->target->velocity, &offset);
                                 if (cable->total_length > tow_length) {
@@ -422,7 +421,7 @@ void UpdateCables(void) {
                     }
                     if (release == 0) {
                         cable->total_length = 0.0f;
-                        if (cable->max_length == MoveSplineRunSpeedSentinel) {
+                        if (cable->max_length == 1000000000.0) {
                             cable->point_count = (u8)count;
                             for (i = 0; i < count; ++i) {
                                 cable->points[i] = path[i];
@@ -451,7 +450,7 @@ void UpdateCables(void) {
                                 remaining -= distance;
                                 ++cable->point_count;
                                 if (i == count - 2) {
-                                    cable->max_length = AIPositionUnset;
+                                    cable->max_length = 1000000000.0f;
                                     PlaySfx("TowCable_Latch", &path[i + 1]);
                                 }
                             }
@@ -548,7 +547,7 @@ void DrawCables(void) {
             f32 ground_end;
             endpoint.y = CableFdiv(distance_along, cable->total_length) * y_span + cable->points[0].y;
             ground_end = GameShadow(NULL, &endpoint, 5.0f, -1);
-            if (ground_end == GameObjectNearFloorNoFloorHeight) {
+            if (ground_end == 2000000.0) {
                 ground_end = endpoint.y;
             }
             for (segment = 0; segment < cable->point_count - 1; ++segment) {
@@ -563,7 +562,7 @@ void DrawCables(void) {
                 endpoint = cable->points[segment + 1];
                 endpoint.y = fraction * y_span + cable->points[0].y;
                 ground_end = GameShadow(NULL, &endpoint, 5.0f, -1);
-                if (ground_end == GameObjectNearFloorNoFloorHeight) {
+                if (ground_end == 2000000.0) {
                     ground_end = endpoint.y;
                 }
                 NuVecSub(&step, &endpoint, &previous);

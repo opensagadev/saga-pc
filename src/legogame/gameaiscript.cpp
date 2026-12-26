@@ -116,8 +116,6 @@
 #include "nu2api/nu3d/nurndr.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" void GameaiscriptNuError(void) {
 }
 
@@ -136,15 +134,12 @@ typedef union AI_ACTION_FLAGS_EF4 { // size 0x4
 /* AISYS callback family: seven-argument callbacks. */
 extern "C" i32 TagCharacter(GAMEOBJECT *, GAMEOBJECT *, i32);
 
+AINETFILTERFN AINetSendFilter = 0;
+AINETFILTERFN AINetReceiveFilter = 0;
 extern "C" f32 debug_condition = 0;
 NUGSPLINE *script_spline_selected = 0;
 static i32 prev_droid_ix = 0;
 
-i16 id_BATTLEDROIDCOMMANDER = -1;
-i16 id_BATTLEDROIDGEONOSIAN = -1;
-i16 id_BATTLEDROIDSECURITY = -1;
-i16 id_CLONEEP3 = -1;
-i16 id_CLONEEP3SAND = -1;
 f32 idealgoalrange = 1.5f;
 f32 engagefiretime = 1.5f;
 f32 aitol = 0.5f;
@@ -157,15 +152,9 @@ extern "C" f32 guided_start_time = 0.5f;
 
 extern "C" i32 guided_rotate_speed = 240000;
 f32 test_missile_scale = 8.0f;
+extern "C" f32 dat_007f6848[4] = {0.0f, 0.0f, 1.0f, 0.0f};
 
 extern "C" u32 LEGO_AIPATHCNX_BIGJUMP;
-u32 LEGO_AIPATHCNX_REQUIRESPERMISSION = 0;
-u32 LEGO_AIPATHCNX_NO_DESTINATION_CHECK = 0;
-u32 LEGO_AIPATHCNX_JUMP_NOW = 0;
-u32 LEGO_AIPATHCNX_DONT_JUMP_NOW = 0;
-
-i32 turret_gizmotype_id = -1;
-const f64 MoveSplineRunSpeedSentinel = 1000000000.0;
 
 /* The SDK's inline NuFabs: the float with its sign bit cleared. */
 static f32 GameaiscriptFabs(f32 f) {
@@ -175,12 +164,15 @@ static f32 GameaiscriptFabs(f32 f) {
     return rv;
 }
 
-i16 id_PENGUIN_GOON = -1;
-i16 id_PENGUIN_GOON_GUN = -1;
-i16 id_JOKER_GOON = -1;
-i16 id_JOKER_GOON_GUN = -1;
-i16 id_RIDDLER_GOON = -1;
-i16 id_RIDDLER_GOON_GUN = -1;
+static f32 GameaiscriptFdiv(f32 a, f32 b) {
+    if (a == 0.0f || b == 0.0f) {
+        return 0.0f;
+    }
+    return a / b;
+}
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 i16 GetGenericGoon(i32 armed) {
     if (armed) {
@@ -216,13 +208,6 @@ GAMEOBJECT *GetNamedGameObject(void *sys, char *name) {
         }
     }
     return NULL;
-}
-
-static f32 GameaiscriptFdiv(f32 a, f32 b) {
-    if (a == 0.0f || b == 0.0f) {
-        return 0.0f;
-    }
-    return a / b;
 }
 
 static i32 PartyMemberInWay(GAMEOBJECT *object, GAMEOBJECT *opponent) {
@@ -2276,11 +2261,11 @@ extern "C" f32 Condition_LastAttackerRange(AISYS *system, AISCRIPTPROCESS *proce
     GAMEOBJECT *object;
     NUVEC difference;
     if (packet == NULL || packet->owner == NULL) {
-        return AIPositionUnset;
+        return 1000000000.0f;
     }
     object = packet->owner->objptr;
     if (object->last_attacker == NULL) {
-        return AIPositionUnset;
+        return 1000000000.0f;
     }
     return NuVecDist(&object->position, &object->last_attacker->position, &difference);
 }
@@ -2937,7 +2922,7 @@ extern "C" i32 Action_CanDefend(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET
     if (param_5 != 0) {
         object->portal_flags |= APIOBJECT_CAN_DEFEND;
         for (index = 0; index < param_4; ++index) {
-            if (NuStrICmp(params[index], (char *)AIScriptFalse) == 0) {
+            if (NuStrICmp(params[index], "false") == 0) {
                 object->portal_flags &= ~APIOBJECT_CAN_DEFEND;
             }
         }
@@ -2956,7 +2941,7 @@ extern "C" i32 Action_DontAimAt(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET
     if (param_5 != 0) {
         object->flags_ef4 |= APIOBJECT_DONT_AIM_AT;
         for (index = 0; index < param_4; ++index) {
-            if (NuStrICmp(params[index], (char *)AIScriptFalse) == 0) {
+            if (NuStrICmp(params[index], "false") == 0) {
                 object->flags_ef4 &= ~APIOBJECT_DONT_AIM_AT;
             }
         }
@@ -2975,7 +2960,7 @@ extern "C" i32 Action_ImmuneToKillTerrain(AISYS *sys, AISCRIPTPROCESS *processor
     if (first_time) {
         object->portal_flags |= APIOBJECT_IMMUNE_TO_KILL_TERRAIN;
         for (index = 0; index < param_count; ++index) {
-            if (NuStrICmp(params[index], (char *)AIScriptFalse) == 0) {
+            if (NuStrICmp(params[index], "false") == 0) {
                 object->portal_flags &= ~APIOBJECT_IMMUNE_TO_KILL_TERRAIN;
             }
         }
@@ -2994,7 +2979,7 @@ extern "C" i32 Action_ImmuneToBolts(AISYS *sys, AISCRIPTPROCESS *processor, AIPA
     if (param_5 != 0) {
         object->portal_flags |= APIOBJECT_IMMUNE_TO_BOLTS;
         for (index = 0; index < param_4; ++index) {
-            if (NuStrICmp(params[index], (char *)AIScriptFalse) == 0) {
+            if (NuStrICmp(params[index], "false") == 0) {
                 object->portal_flags &= ~APIOBJECT_IMMUNE_TO_BOLTS;
             }
         }
@@ -3015,7 +3000,7 @@ extern "C" i32 Action_Respawnable(AISYS *sys, AISCRIPTPROCESS *processor, AIPACK
         for (index = 0; index < param_4; ++index) {
             if (NuStrICmp(params[index], "origin") == 0) {
                 object->portal_flags |= APIOBJECT_RESPAWN_AT_ORIGIN;
-            } else if (NuStrICmp(params[index], (char *)AIScriptFalse) == 0) {
+            } else if (NuStrICmp(params[index], "false") == 0) {
                 object->portal_flags &= ~APIOBJECT_RESPAWNABLE;
             }
         }
@@ -3034,7 +3019,7 @@ extern "C" i32 Action_CanUseWeapon(AISYS *sys, AISCRIPTPROCESS *processor, AIPAC
     if (param_5 != 0) {
         object->portal_flags |= APIOBJECT_CAN_USE_WEAPON;
         for (index = 0; index < param_4; ++index) {
-            if (NuStrICmp(params[index], (char *)AIScriptFalse) == 0) {
+            if (NuStrICmp(params[index], "false") == 0) {
                 object->portal_flags &= ~APIOBJECT_CAN_USE_WEAPON;
             }
         }
@@ -3053,7 +3038,7 @@ extern "C" i32 Action_SetBoss(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *
     if (param_5 != 0) {
         object->portal_flags |= APIOBJECT_BOSS;
         for (index = 0; index < param_4; ++index) {
-            if (NuStrICmp(params[index], (char *)AIScriptFalse) == 0) {
+            if (NuStrICmp(params[index], "false") == 0) {
                 object->portal_flags &= ~APIOBJECT_BOSS;
             }
         }
@@ -3316,7 +3301,7 @@ extern "C" i32 Action_UpdateSockPos(AISYS *sys, AISCRIPTPROCESS *processor, AIPA
     if (param_5 != 0) {
         object->portal_flags |= APIOBJECT_UPDATE_SOCK_POS;
         for (index = 0; index < param_4; ++index) {
-            if (NuStrICmp(params[index], (char *)AIScriptFalse) == 0) {
+            if (NuStrICmp(params[index], "false") == 0) {
                 object->portal_flags &= ~APIOBJECT_UPDATE_SOCK_POS;
             }
         }
@@ -4197,10 +4182,10 @@ i32 Action_SnapToSockPosition(AISYS *system, AISCRIPTPROCESS *processor, AIPACKE
             }
         }
         MoveSockPosition(WORLD->sock_sys, &sock_position, distance, &sock_position);
-        weighted_term = (1.0 - (f64)NuRandFloat()) * ActionSnapWeightedRandomZero;
-        base_dx = NuRandFloat() * ActionSnapWeightedRandomZero + weighted_term;
-        weighted_term = (1.0 - (f64)NuRandFloat()) * ActionSnapWeightedRandomZero;
-        base_dy = NuRandFloat() * ActionSnapWeightedRandomZero + weighted_term;
+        weighted_term = (1.0 - (f64)NuRandFloat()) * 0.0;
+        base_dx = NuRandFloat() * 0.0 + weighted_term;
+        weighted_term = (1.0 - (f64)NuRandFloat()) * 0.0;
+        base_dy = NuRandFloat() * 0.0 + weighted_term;
         heading = sock_position.heading;
         random_angle = NuRand(NULL) % 65536;
         for (index = 0, spread = 0; index < 8; ++index, spread += 65536) {
@@ -5707,7 +5692,7 @@ extern "C" i32 Action_SetRunSpeed(AISYS *system, AISCRIPTPROCESS *processor, AIP
         maximum = GameaiscriptFabs(maximum);
         if (processor->action_data_4 == 0.0f) {
             if (multiply) {
-                if (object->run_speed_override == MoveSplineRunSpeedSentinel) {
+                if (object->run_speed_override == 1000000000.0) {
                     object->run_speed_override = object->character_data->game_character->run_speed;
                 }
                 object->run_speed_override = multiplier * object->run_speed_override;
@@ -5730,7 +5715,7 @@ extern "C" i32 Action_SetRunSpeed(AISYS *system, AISCRIPTPROCESS *processor, AIP
             return 1;
         }
         if (multiply) {
-            if (object->run_speed_override == MoveSplineRunSpeedSentinel) {
+            if (object->run_speed_override == 1000000000.0) {
                 processor->action_data_5 = object->character_data->game_character->run_speed;
             }
             processor->action_data_5 *= multiplier;
@@ -5751,7 +5736,7 @@ extern "C" i32 Action_SetRunSpeed(AISYS *system, AISCRIPTPROCESS *processor, AIP
             processor->action_data_5 = speed;
         }
     }
-    if (processor->action_data_4 > 0.0f && object->run_speed_override < MoveSplineRunSpeedSentinel) {
+    if (processor->action_data_4 > 0.0f && object->run_speed_override < 1000000000.0) {
         object->run_speed_override = SeekValF(object->run_speed_override, processor->action_data_5, processor->action_data_4);
         if (GameaiscriptFabs(object->run_speed_override - processor->action_data_5) < 0.01f) {
             object->run_speed_override = processor->action_data_5;
@@ -6270,8 +6255,6 @@ i32 Action_UseCurrentSpeed(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *
     return 1;
 }
 
-f32 DEFAULT_MOVE_RANGE = 0;
-
 extern "C" i32 Action_SetMaxMovementRange(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, i32 count,
                                           i32 first_time, f32 elapsed) {
     i32 index;
@@ -6409,14 +6392,14 @@ i32 Action_SetScaleOverride(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET 
             }
         }
         if (time != 0.0f) {
-            if (minimum != MoveSplineRunSpeedSentinel && maximum != MoveSplineRunSpeedSentinel) {
+            if (minimum != 1000000000.0 && maximum != 1000000000.0) {
                 random = NuRandFloat();
                 target = (1.0f - random) * minimum + random * maximum;
             }
             processor->action_data_4 = time;
             processor->action_data_5 = (target - object->collision_scale_override) / time;
         } else {
-            if (minimum != MoveSplineRunSpeedSentinel && maximum != MoveSplineRunSpeedSentinel) {
+            if (minimum != 1000000000.0 && maximum != 1000000000.0) {
                 random = NuRandFloat();
                 object->collision_scale_override = (1.0f - random) * minimum + random * maximum;
             } else {
@@ -9048,7 +9031,7 @@ extern "C" i32 Action_DontRaycastLOS(AISYS *sys, AISCRIPTPROCESS *processor, AIP
     if (param_5 != 0 && WORLD->object_sys != NULL) {
         WORLD->object_sys->flags_word |= 1u;
         for (index = 0; index < param_4; ++index) {
-            if (NuStrICmp(params[index], (char *)AIScriptFalse) == 0) {
+            if (NuStrICmp(params[index], "false") == 0) {
                 WORLD->object_sys->flags_word &= ~1u;
             }
         }
@@ -10349,7 +10332,7 @@ extern "C" i32 Action_SetCanTakeOver(AISYS *sys, AISCRIPTPROCESS *processor, AIP
             for (index = 0; index < param_4; ++index) {
                 if (NuStrICmp("True", params[index]) == 0) {
                     object->flags_ef0 |= APIOBJECT_CAN_TAKE_OVER;
-                } else if (NuStrIStr(params[index], (char *)AIScriptFalse) != NULL) {
+                } else if (NuStrIStr(params[index], "false") != NULL) {
                     object->flags_ef0 &= ~APIOBJECT_CAN_TAKE_OVER;
                 }
             }
@@ -11307,7 +11290,7 @@ extern "C" i32 Action_SetShootOpponents(AISYS *system, AISCRIPTPROCESS *processo
     if (first_time != 0) {
         object->portal_flags |= APIOBJECT_SHOOT_OPPONENTS;
         for (index = 0; index < count; ++index) {
-            if (NuStrICmp(params[index], AIScriptFalse) == 0) {
+            if (NuStrICmp(params[index], "false") == 0) {
                 object->portal_flags &= ~APIOBJECT_SHOOT_OPPONENTS;
             }
         }
@@ -12029,8 +12012,6 @@ AIACTIONDEF lego_aiactiondefs[208] = {
     {"NewSebulba", Action_NewSebulba, 0, 0, 0},
     {NULL, NULL, 0, 0, 0},
 };
-i32 spinner_gizmotype_id = -1;
-i32 obstacle_gizmotype_id = -1;
 
 AICONDITIONDEF lego_aiconditiondefs[171] = {
     {"GlynTest", Condition_GlynTest, NULL},

@@ -31,6 +31,7 @@
 #include <string.h>
 #include "nu2api/nucore/nuvuvec.h"
 
+SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* A copy of the 33-DWORD script cohort (script processor plus takeover link), without extending the
@@ -112,7 +113,9 @@ void RemoveGameObject(GAMEOBJECT *object, i32 unused) {
     }
 }
 
+GAMEOBJECT BackUpPlayers[2] = {0};
 i32 HIGHGAMEOBJECT = 0;
+GAMEOBJECT *Obj = 0;
 void (*GameObjectDimensionsExtraFn)(GAMEOBJECT *) = 0;
 
 void GameObjectDimensions(GAMEOBJECT *object) {
@@ -279,8 +282,8 @@ i32 GameObjectNearFloor(GAMEOBJECT *object, f32 height, f32 *distance) {
     if (!(height > 0.0f)) {
         height = 0.0f;
     }
-    tolerance = height * NuTimeBarSlotWidth;
-    if ((f64)object->floor_height != GameObjectNearFloorNoFloorHeight) {
+    tolerance = height * 0.025f;
+    if ((f64)object->floor_height != 2000000.0) {
         height = (f32)(((f64)object->collision_radius / 0.22499999403953552) * tolerance);
         if (height < tolerance) {
             height = tolerance;
@@ -292,7 +295,7 @@ i32 GameObjectNearFloor(GAMEOBJECT *object, f32 height, f32 *distance) {
         return height > floor_distance;
     }
     if (distance != NULL) {
-        *distance = LevelConfigFarDistance;
+        *distance = 2000000.0f;
     }
     return 0;
 }
@@ -318,8 +321,6 @@ void GameObjectToCameraDistances() {
         object->ai_update_distance = NuFsqrt(dx * dx + dy * dy + dz * dz);
     }
 }
-
-f32 FRAMETIME = 0;
 
 void GameObjectOrigin(GAMEOBJECT *object) {
     f32 min_y;
@@ -430,6 +431,9 @@ void SnapCreaturePos(GAMEOBJECT *object, NUVEC *position, i32 angle, AIPATHINFO 
 }
 
 LAST_SAFE_POS_EXTRA LastSafePosExtraFn = 0;
+PLAYERPROGRESS PlayerProgress[8] = {0};
+i16 PlayerList[8] = {0};
+PLAYER_POSITION_RECORD PlayerStart[8] = {0};
 
 void UpdateLastSafePosition(GAMEOBJECT *object) {
     GAMEOBJECT *terrain_object;
@@ -550,14 +554,6 @@ safe_position_done:
 }
 
 u8 grapple_attach_frames = 5;
-TERRAIN_LAYER TerLayer[17] = {
-    {0x00000000, 0x0000ffff, 0x40000000}, {0x00000000, 0x0000ffff, 0x40000000}, {0x00000000, 0x0000ffff, 0x3f800000},
-    {0x00000001, 0x0000ffff, 0x3f800000}, {0x00000000, 0x0000ffff, 0x3f800000}, {0x00000020, 0x0000ffff, 0x3f800000},
-    {0x00000001, 0x0000ffff, 0x3f800000}, {0x00000000, 0x0000ffff, 0x3f800000}, {0x00000000, 0x0000ffff, 0x3f800000},
-    {0x00000000, 0x0000ffff, 0x3f800000}, {0x00000000, 0x0000ffff, 0x3f800000}, {0x00000000, 0x0000ffff, 0x3f800000},
-    {0x00000000, 0x0000ffff, 0x3f800000}, {0x00000000, 0x0000ffff, 0x3f800000}, {0x00000000, 0x0000ffff, 0x3f800000},
-    {0x00000000, 0x0000ffff, 0x3f800000}, {0x00000000, 0x0000ffff, 0x00000000},
-};
 
 void GameObjectSetCanUse(GAMEOBJECT *object, void *target, u8 action, u8 unused, f32 parameter) {
     object->can_use_object = target;

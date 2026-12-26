@@ -817,7 +817,9 @@ void MoveSockPosition(SOCKSYS *system, SOCKPOSITION *source, f32 distance, SOCKP
 }
 
 SOCKPOSITION TempSPosList[4] = {0};
+i32 dat_02983a00[14] = {0};
 i32 TempSPosCount = 0;
+i32 dat_02983908[2] = {0};
 NUVEC temp_pos = {0};
 
 void ComplexSockAngles(SOCKROT *angles) {
@@ -1384,6 +1386,10 @@ static NUFPCOMJMPCTX SockSys_ConfigKeywords[] = {{"circuit", SockParCircuit},
                                                  {"ManCam_MAX_Y", SockManCam_MAX_Y},
                                                  {"TerrainCamInActive", SockTerrainCamInActive},
                                                  {NULL, NULL}};
+i32 saveload_cardtype = 2;
+i32 saveload_freespace = 2048;
+i32 saveload_cardformatted = 1;
+i32 saveload_autosave = -1;
 
 void SockSysConfigureNuFPar(NUFPAR *parser, void *data) {
     SOCKPAR_CONTEXT *context;
@@ -2586,6 +2592,7 @@ i32 SockSysCameraWithOverlapBlend(SOCKSYS *sock_sys, NUVEC *fallback_camera_posi
 }
 
 char SaveSlotName[256] = {0};
+i32 dat_00924818[2] = {0};
 
 /* the file name of a save slot. */
 char *slotname(i32 slot) {
@@ -2649,6 +2656,7 @@ char *fullcodename(i32 slot) {
 
 i32 saveload_savepresent = 0;
 i32 saveload_slotcode[6] = {0};
+u8 dat_02989358[0x208] = {0};
 i32 saveload_slotused[6] = {0};
 
 i32 saveload_getinfo(void) {
@@ -2797,6 +2805,11 @@ i32 saveloadWriteKeyCode(char *id, u8 *code) {
 
 static u32 savetimer = 0;
 i32 saveload_status = 0;
+i32 saveload_error = 0;
+i32 saveload_cardchanged = 0;
+i32 saveload_autosavedisabled = 0;
+i32 MenuOptionsPlayerFlag = 0;
+i32 saveload_filecorrupt = 0;
 i32 SaveloadPending = 0;
 i32 saveload_slotid = 0;
 

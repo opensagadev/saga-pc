@@ -47,8 +47,6 @@
 #include <stdlib.h>
 #include "nu2api/nucore/nuvuvec.h"
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
 extern "C" HRESULT PCDeviceTestCooperativeLevel();
 
 struct PC_GRAPHICS_CLIP_VERTEX { // size 0x14
@@ -65,6 +63,21 @@ struct PC_GRAPHICS_SCREEN_VERTEX { // size 0x10
     f32 u;                         // 0x8
     f32 v;                         // 0xc
 };
+
+/* Two uncalled copies of the SDK's NuFabs (nufloat.h). */
+extern "C" f32 PCNativeDebugFabs(f32 value) {
+    return fabs((f64)value);
+}
+
+extern "C" f32 PCNativeDebugNuFabs(f32 value) {
+    return fabs((f64)value);
+}
+
+extern "C" void D3dCoreNuError(void) {
+}
+
+SAGA_DEFINE_VUVEC_SET()
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 i32 PC_WINDOW_OPTIONS::GetDeviceWidth() {
     return device_width;
@@ -114,14 +127,8 @@ i32 PC_DEVICE_BACKEND::GetDeviceType() {
     return caps.device_type;
 }
 
-extern "C" void D3dCoreNuError(void) {
-}
-
 extern "C" i32 PcDeviceGetHardwareVertexProcessing(void) {
     return PCDeviceHardwareVertexProcessingPC;
-}
-
-extern "C" void fun_006e2160(void) {
 }
 
 extern "C" void fun_006e1920(void) {
@@ -386,6 +393,7 @@ void PC_DEVICE_BACKEND::ResetRequestedMode() {
 
 extern "C" {
     static u32 PCGraphicsMultisampleTypes[5] = {0, 2, 4, 8, 16};
+    u8 PCDeviceStateCacheEnabled = 1;
 }
 
 u32 PC_DEVICE_BACKEND::GetMultisampleType() {
@@ -397,6 +405,9 @@ u16 PC_DEVICE_BACKEND::GetSimultaneousRenderTargets() {
         return caps.simultaneous_render_targets;
     }
     return 1;
+}
+
+extern "C" void fun_006e2160(void) {
 }
 
 void PC_DEVICE_BACKEND::ReleaseDefaultPoolResources() {
@@ -894,11 +905,6 @@ void PC_DEVICE_BACKEND::RestoreDefaultPoolResources() {
     BuildDefaultPoolResources();
 }
 
-extern "C" {
-    i32 PS2_VCNTR_X = 320;
-    i32 PS2_VCNTR_Y = 240;
-}
-
 void PC_DEVICE_BACKEND::ConfigureCurrentTargets() {
     PC_D3D9_DEVICE *view;
     if (multisample_index != 0) {
@@ -1061,7 +1067,6 @@ void PC_DEVICE_BACKEND::CopyCurrentSurface(GRAPHICS_RENDER_TEXTURE *texture) {
 
 extern "C" {
     void (*PCGraphicsDeviceLostCallback)(GRAPHICS_PRESENT_PARAMETERS *) = NULL;
-    HWND PCInputInstance = 0;
 }
 
 void PC_DEVICE_BACKEND::CreateOrResetDevice(i32 reposition_window) {
