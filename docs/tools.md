@@ -32,8 +32,7 @@ The Makefile, CI and `make proof` call most of these.
 - `unitmap.py`: rewrites `config/units.csv` when run without flags; `--progress` shows compilands in their target file.
 
 Libraries: `lib.py` (configuration, symbol inventory), `binary.py` (PE and COFF reading, exact comparison),
-`candidate_only.py`, `data_members.py`, `lintcache.py` (pass cache of `make lint`) and `unitcache.py` (cache of
-the libclang scans in `SAGA_CACHE_DIR`, default `build/cache`).
+`candidate_only.py` and `data_members.py`.
 
 ## tools/decomp-tools/: tools shared with other games
 
@@ -47,30 +46,33 @@ Change a shared tool or a compiler note there, then commit the new version here.
   for one function of our build; needs gdb.
 
 `mutate.py` and `rewrite.py` there are libraries of `permute2.py` and `idiomfix.py`. `report/matching_diff.py` is the
-Markdown report of the changes between two `matching.json` files, which CI posts on pull requests.
+Markdown report of the changes between two `matching.json` files, which CI posts on pull requests. `source/` there
+also has the caches: `lintcache.py` (passes of `make lint`) and `unitcache.py` (the libclang scans, in
+`SAGA_CACHE_DIR`, default `build/cache`).
 
-## tools/scan/: source scans
+### Source scans
 
-`make check-scans` (part of `make check-core` and CI) runs them; which counts fail CI is in
+They run the same way, `python3 tools/decomp.py SCAN`. What they allow in this repository is in `config/`
+(`*-budget.json`, `*-keep.csv`) and in `SagaPc` of `tools/decomp.py`. `make check-scans` (part of `make check-core` and CI) runs them; which counts fail CI is in
 [CI checks](ci-checks.md). `--list` shows the findings of each scan.
 
-- `budget.py`: compares the scan counts with their limits in `config/` ([CI checks](ci-checks.md)).
-- `oddscan.py`: oddity classes ([cleanup.md](codebase/cleanup.md)); `--magic` ranks enum and flag candidates.
-- `declscan.py`: file-scope declarations in units, classes A to E ([declarations.md](codebase/declarations.md)).
-- `castscan.py`: every explicit cast by the reason it is there ([casts.md](codebase/casts.md)); `--stats`.
-- `literalscan.py`: named constants that only name their literal; `--fix` writes the literal.
-- `floatlit.py`: floating literals longer than their shortest form; `--fix` rewrites them.
-- `layoutcheck.py`: checks struct layout comments against the MSVC x86 layout ([layout-comments.md](codebase/layout-comments.md)).
-- `standalone.py`: module headers that do not compile on their own; `HEADER` shows the errors.
+- `budget`: compares the scan counts with their limits in `config/` ([CI checks](ci-checks.md)).
+- `oddscan`: oddity classes ([cleanup.md](codebase/cleanup.md)); `--magic` ranks enum and flag candidates.
+- `declscan`: file-scope declarations in units, classes A to E ([declarations.md](codebase/declarations.md)).
+- `castscan`: every explicit cast by the reason it is there ([casts.md](codebase/casts.md)); `--stats`.
+- `literalscan`: named constants that only name their literal; `--fix` writes the literal.
+- `floatlit`: floating literals longer than their shortest form; `--fix` rewrites them.
+- `layoutcheck`: checks struct layout comments against the MSVC x86 layout ([layout-comments.md](codebase/layout-comments.md)).
+- `standalone`: module headers that do not compile on their own; `HEADER` shows the errors.
 
-## tools/fix/: source rewriters run by hand
+### Source rewriters run by hand
 
-Each edits `src/`. Run `make format` afterwards and prove the change with `make proof`.
+`python3 tools/decomp.py REWRITER`. Each edits `src/`. Run `make format` afterwards and prove the change with `make proof`.
 
-- `magicnames.py`: writes the named constants of a field at its literals ([magic-values.md](codebase/magic-values.md)).
-- `sizeofnames.py`: writes `sizeof` where a literal is the size or count of the object it acts on; `--dry-run`.
-- `rename.py`: renames identifiers across sources, map, tools and docs from `old,new` CSV lists; `--apply`.
-- `unitize.py`: moves the functions of a retail address range into their target file ([units.md](codebase/units.md)).
+- `magicnames`: writes the named constants of a field at its literals ([magic-values.md](codebase/magic-values.md)).
+- `sizeofnames`: writes `sizeof` where a literal is the size or count of the object it acts on; `--dry-run`.
+- `rename`: renames identifiers across sources, map, tools and docs from `old,new` CSV lists; `--apply`.
+- `tools/fix/unitize.py` (only here): moves the functions of a retail address range into their target file ([units.md](codebase/units.md)).
 
 ## tools/matching/: per-function matching aids
 

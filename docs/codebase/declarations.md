@@ -1,7 +1,7 @@
 # File-scope declarations in units
 
 A unit should declare nothing at file scope that a header owns: the original declared shared functions and
-data in headers. `tools/scan/declscan.py` parses every unit with libclang and the lint flags and puts each
+data in headers. `tools/decomp.py declscan` parses every unit with libclang and the lint flags and puts each
 file-scope prototype or `extern` without a definition into one class:
 
 | Class | Meaning | Action |
@@ -13,9 +13,9 @@ file-scope prototype or `extern` without a definition into one class:
 | E | defined in no source (retail-only or dead); `E+` used, `E-` unused | delete `E-` |
 
 ```sh
-python3 tools/scan/declscan.py                       # per-unit counts, records in build/declscan.json
-python3 tools/scan/declscan.py src/legoapi --list --classes BD
-python3 tools/scan/declscan.py src/legoapi --fix --dry-run
+python3 tools/decomp.py declscan                       # per-unit counts, records in build/declscan.json
+python3 tools/decomp.py declscan src/legoapi --list --classes BD
+python3 tools/decomp.py declscan src/legoapi --fix --dry-run
 ```
 
 Declare a new function or global in the owner's header ([headers.md](headers.md) says which header owns
@@ -26,7 +26,7 @@ declarations without a comment of their own: a comment above, a trailing comment
 ## Rules
 
 - Do not add a declaration a header the unit includes already has. Run
-  `python3 tools/scan/declscan.py <unit> --list` before committing.
+  `python3 tools/decomp.py declscan <unit> --list` before committing.
 - A declaration that has to stay for matching (unprototyped `()`, a different local type, declaration
   noise) gets a comment that says why; the comment makes `--fix` keep it.
 - Deleting a redundant declaration is not always codegen-neutral: it changes the symbol-id count of the
@@ -40,7 +40,7 @@ declarations without a comment of their own: a comment above, a trailing comment
 ## Classes C and D wait for the layout move
 
 Classes C and D depend on which unit holds which function, so they are left alone until the move to the
-retail compilands ([units.md](units.md)) is finished. `python3 tools/scan/declscan.py`
+retail compilands ([units.md](units.md)) is finished. `python3 tools/decomp.py declscan`
 prints the current counts per class.
 
 1. Re-run the scan after each move: moving functions into their original units turns class D declarations

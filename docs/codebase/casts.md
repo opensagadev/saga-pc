@@ -1,21 +1,21 @@
 # Cast audit: which casts are needed, and which hide a wrong type
 
 A decompilation collects casts: each one made a function compile or match when it was written, and few
-were removed when the types got better. `tools/scan/castscan.py` puts every explicit cast in `src/` into a
+were removed when the types got better. `tools/decomp.py castscan` puts every explicit cast in `src/` into a
 class by the reason it is there. Which counts CI holds is in [CI checks](../ci-checks.md).
 
 ```sh
-python3 tools/scan/castscan.py --stats                       # counts per class
-python3 tools/scan/castscan.py --report                      # largest root causes; build/castscan/
-python3 tools/scan/castscan.py --list redundant-identity,redundant-implicit src/legogame/bolt.cpp
-python3 tools/scan/castscan.py --fix redundant-identity,redundant-implicit src   # then make format
+python3 tools/decomp.py castscan --stats                       # counts per class
+python3 tools/decomp.py castscan --report                      # largest root causes; build/castscan/
+python3 tools/decomp.py castscan --list redundant-identity,redundant-implicit src/legogame/bolt.cpp
+python3 tools/decomp.py castscan --fix redundant-identity,redundant-implicit src   # then make format
 ```
 
 The scan parses each unit with libclang and the lint flags (32-bit MSVC target, the unit's language), and a
 second time with `-DSAGA_DEBUG` when the unit uses a diagnostic macro, so casts only Debug compiles are
 counted too. It records C-style casts, functional casts, `static_cast`, `reinterpret_cast` and
 `const_cast`. A cast in a `src/` macro body counts once, at the `#define`; casts that `NULL` and SDK macros
-expand to are skipped, and `lib/` is not scanned. The scan cache (`tools/unitcache.py`) re-parses only the
+expand to are skipped, and `lib/` is not scanned. The scan cache (`unitcache` in decomp-tools) re-parses only the
 units whose inputs changed.
 
 ## Classes
@@ -57,7 +57,7 @@ per class.
 | other | other | record construction, references |
 
 The same scan also counts `size-literal`: literals that equal the size or element count of the object
-they act on and should be written with `sizeof` (`tools/fix/sizeofnames.py`).
+they act on and should be written with `sizeof` (`tools/decomp.py sizeofnames`).
 
 Notes on the rules:
 
@@ -85,7 +85,7 @@ Narrowing casts also steer code: `id = (i16)object->id` loads a `u16` field with
 and `(u16)qrand()` passed to a function emits an explicit `movzwl` before the push. A cast that changes no
 code is removed ([source rules](../source-rules.md)).
 
-Removing a cast in front of a field access can uncover a literal that `tools/scan/oddscan.py` then counts as
+Removing a cast in front of a field access can uncover a literal that `tools/decomp.py oddscan` then counts as
 a magic number; name it ([magic-values.md](magic-values.md)).
 
 ## Open

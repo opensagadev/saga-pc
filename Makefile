@@ -186,20 +186,20 @@ lint: dependencies
 format:
 	$(PYTHON) tools/check.py --format-fix
 
-# The scans fail when a ceiling is exceeded (tools/scan/budget.py; warnings: check-warnings); report
+# The scans fail when a ceiling is exceeded (tools/decomp.py budget; warnings: check-warnings); report
 # counters never fail. check-scans is check-core without the tool tests.
 check-core: check-scans
 	$(PYTHON) -m unittest discover -s tools/tests -p 'test_*.py'
 
 check-scans: dependencies
 	$(PYTHON) tools/check.py
-	$(PYTHON) tools/scan/oddscan.py --check
-	$(CLANG_PYTHON) tools/scan/declscan.py --check
-	$(CLANG_PYTHON) tools/scan/castscan.py --check
-	$(PYTHON) tools/scan/literalscan.py --check
-	$(PYTHON) tools/scan/floatlit.py --check
-	$(CLANG_PYTHON) tools/scan/layoutcheck.py
-	$(CLANG_PYTHON) tools/scan/standalone.py --check
+	$(PYTHON) tools/decomp.py oddscan --check
+	$(CLANG_PYTHON) tools/decomp.py declscan --check
+	$(CLANG_PYTHON) tools/decomp.py castscan --check
+	$(PYTHON) tools/decomp.py literalscan --check
+	$(PYTHON) tools/decomp.py floatlit --check
+	$(CLANG_PYTHON) tools/decomp.py layoutcheck
+	$(CLANG_PYTHON) tools/decomp.py standalone --check
 
 
 check-objects: objects
@@ -224,7 +224,7 @@ proof:
 
 # Every counter of the last check-scans and check-warnings: ceilings and report counters.
 stats:
-	@$(PYTHON) tools/scan/budget.py --stats
+	@$(PYTHON) tools/decomp.py budget --stats
 
 match: check-objects
 	$(PYTHON) tools/match.py --update

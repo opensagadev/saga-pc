@@ -50,7 +50,7 @@ ordinary source and may stay.
 ## What is already in the tree
 
 - Existing `goto` statements stay until their function is reworked. Do not add new ones.
-  `python3 tools/scan/oddscan.py --list --class goto` lists them.
+  `python3 tools/decomp.py oddscan --list --class goto` lists them.
 - Existing inlining marks and symbol-number casts stay until their function or unit is reworked, like the
   `goto` statements. Do not add new ones.
 - Unavoidable unnatural source that is already in the tree carries `// MATCH-EXCEPTION:` with the reason.
