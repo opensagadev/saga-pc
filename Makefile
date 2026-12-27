@@ -112,7 +112,7 @@ LDLIBS := kernel32.lib user32.lib gdi32.lib advapi32.lib shell32.lib ole32.lib o
 
 .DEFAULT_GOAL := build
 .DELETE_ON_ERROR:
-.PHONY: dependencies all build objects link Matching Debug run setup editor check check-core check-scans lint format check-objects check-matches check-warnings lower-warning-budget test match diff inspect clean
+.PHONY: dependencies all build objects link Matching Debug run setup editor check check-source check-core check-scans lint fmt fmt-check format check-objects check-warnings lower-warning-budget test match diff inspect clean
 
 all: build
 build: link prune-objects
@@ -196,15 +196,18 @@ setup: dependencies
 editor: dependencies
 	$(PYTHON) tools/check.py --editor
 
-check: lint check-core
+# The checks of the source: everything but the build and the comparison.
+check-source: lint check-core
 
-lint: dependencies
-	$(PYTHON) tools/check.py --format
+lint: fmt-check dependencies
 	$(PYTHON) tools/check.py --tidy
 
-# Apply .clang-format to src/ (the vendored sources keep their own style).
-format:
+# Apply .clang-format to src/ (the vendored sources keep their own style); fmt-check only looks.
+fmt format:
 	$(PYTHON) tools/check.py --format-fix
+
+fmt-check:
+	$(PYTHON) tools/check.py --format
 
 # The scans fail when a ceiling is exceeded (tools/decomp.py budget; warnings: check-warnings); report
 # counters never fail. check-scans is check-core without the tool tests.
@@ -227,7 +230,7 @@ check-objects: objects
 
 # matching.json against the hashes of the original's bytes (config/retail-hashes.csv); needs no original executable.
 # BASE=OLD.csv also checks that no hash of an older file was altered.
-check-matches: objects
+check: objects
 	$(PYTHON) tools/matchcheck.py $(if $(BASE),--base "$(BASE)")
 
 # Distinct MSVC warnings per code against config/warning-budget.json (tools/cc.py records them per object).
@@ -251,12 +254,18 @@ proof:
 stats:
 	@$(PYTHON) tools/decomp.py budget --stats
 
+# Compares everything with the original and writes matching.json; FUNC=NuRand compares that function only.
+ifeq ($(FUNC),)
 match: link check-objects
 	$(PYTHON) tools/match.py --update
-
-diff: check-objects
-	@test -n "$(FUNC)" || { echo 'Usage: make diff FUNC=NuRand'; exit 2; }
+else
+match: check-objects
 	$(PYTHON) tools/match.py --function "$(FUNC)"
+endif
+
+diff:
+	@test -n "$(FUNC)" || { echo 'Usage: make match FUNC=NuRand'; exit 2; }
+	@$(MAKE) match
 
 inspect:
 	$(PYTHON) tools/check.py --inspect

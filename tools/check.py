@@ -684,7 +684,7 @@ def main():
     mode.add_argument("--inspect", action="store_true", help="Inspect the optional local retail executable")
     mode.add_argument("--objects", action="store_true", help="Check compiled symbols and relocations against the map")
     mode.add_argument("--format", action="store_true", help="Check C/C++ source and header formatting")
-    mode.add_argument("--format-fix", action="store_true", help="Format src/ in place (make format)")
+    mode.add_argument("--format-fix", action="store_true", help="Format src/ in place (make fmt)")
     mode.add_argument("--tidy", action="store_true", help="Analyze C/C++ using the original Windows x86 SDK")
     mode.add_argument("--editor", action="store_true", help="Prepare SDK headers and compile_commands.json for an editor in build/editor/")
     parser.add_argument("--jobs", type=int, default=None, help="Parallel clang-tidy workers (default 4, SAGA_CLANG_JOBS)")

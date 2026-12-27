@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check that matching.json tells the truth about this build, without the original executable (`make check-matches`).
+"""Check that matching.json tells the truth about this build, without the original executable (`make check`).
 
 Compares every compiled function and data symbol with the hash of the original's bytes in
 config/retail-hashes.csv (tools/match.py --update writes it) and fails when an exact match of matching.json is

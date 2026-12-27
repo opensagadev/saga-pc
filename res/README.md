@@ -3,7 +3,7 @@
 Put your own copy of the GOG PC release of *LEGO Star Wars: The Complete Saga* here. Git ignores everything in this
 folder except this page. Links to the files work too.
 
-To compare functions (`make diff`, `make match`, `make proof`), only the executable is needed:
+To compare functions (`make match`, `make proof`), only the executable is needed:
 
 | File | Bytes | SHA-256 |
 |---|---:|---|

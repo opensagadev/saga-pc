@@ -1,12 +1,12 @@
 # House rules enforced by CI
 
 CI runs everything that needs no original files: `make check-core` (project checks, the scans and the
-tool tests), `make lint` in four shards, the Matching and Debug builds with `check-objects`, `check-matches` and
+tool tests), `make lint` in four shards, the Matching and Debug builds with `check-objects`, `check` and
 `check-warnings`, and `make stats`.
 
 | rule | checked by | run locally |
 |---|---|---|
-| Formatting follows [.clang-format](../.clang-format); never write `// clang-format off` | `make lint` | `make format` |
+| Formatting follows [.clang-format](../.clang-format); never write `// clang-format off` | `make fmt-check` | `make fmt` |
 | No clang-tidy finding ([.clang-tidy](../.clang-tidy)), Matching and `SAGA_DEBUG` view of each unit | `make lint` | `python3 tools/check.py --tidy` |
 | Units declare no other unit's functions or data: declare in the owner's header ([declarations.md](codebase/declarations.md)) | declscan | `python3 tools/decomp.py declscan --list` |
 | No oddities: pragmas, `goto`, `register`, `volatile`, `__cdecl`, commented-out code ([cleanup.md](codebase/cleanup.md)) | oddscan | `python3 tools/decomp.py oddscan --list --class NAME` |
@@ -19,7 +19,7 @@ tool tests), `make lint` in four shards, the Matching and Debug builds with `che
 | Every module header compiles on its own, as C and as C++ ([headers.md](codebase/headers.md)) | standalone | `python3 tools/decomp.py standalone HEADER` |
 | Struct layouts are stated in [layout comments](codebase/layout-comments.md) | layoutcheck | `python3 tools/decomp.py layoutcheck` |
 | No new MSVC warning codes, Matching and Debug | `make check-warnings` | `make build check-warnings` |
-| `matching.json` says which symbols of this build are exact, and no recorded hash of the original changes ([workflow.md](workflow.md#the-matching-report-on-pull-requests)) | `make check-matches` | `make check-matches` |
+| `matching.json` says which symbols of this build are exact, and no recorded hash of the original changes ([workflow.md](workflow.md#the-matching-report-on-pull-requests)) | `make check` | `make check` |
 | Every object builds and the tool tests pass | `make check-objects`, `make check-core` | `make test` |
 
 `make proof` adds what needs the original executable, so CI does not run it: no exact function or data may be lost (in CI, the matching report lists losses),
