@@ -59,7 +59,7 @@ may add hashes for symbols it maps anew, which only someone with the original ca
 CI does not measure percentages or the whole exe match. You
 commit the `matching.json` that `make match` or `make proof` wrote
 (`tools/match.py --update`), and
-[.github/workflows/matching-diff.yml](../.github/workflows/matching-diff.yml)
+[.github/workflows/matching-report.yml](../.github/workflows/matching-report.yml)
 compares it with the `matching.json` at the pull request's merge base. It runs
 `tools/decomp-tools/report/matching_diff.py` and posts the result as one comment on the pull
 request, updated on every push: exact functions, exact and fuzzy match
