@@ -182,8 +182,6 @@ static i32 Plug_GetOutput(GIZMO *gizmo, i32 output, i32 mode) {
     return plug->visible && plug->active && plug->plugged;
 }
 
-const char *PlugOutputName = "Plugged";
-
 static const char *Plug_GetOutputName(GIZMO *gizmo, i32 output) {
     return PlugOutputName;
 }
@@ -247,9 +245,10 @@ static NUVEC *Plug_GetPos(GIZMO *gizmo) {
 }
 
 i32 plug_gizmotype_id = -1;
-char *PlugGizmoName = "Plug";
+const char *PlugOutputName = "Plugged";
 
 ADDGIZMOTYPE *Plugs_RegisterGizmo(i32 type_id) {
+    static char *PlugGizmoName = "Plug";
     static ADDGIZMOTYPE PlugsAddType = {0};
     PlugsAddType = Default_ADDGIZMOTYPE;
     PlugsAddType.name = PlugGizmoName;

@@ -1292,12 +1292,10 @@ NUVEC GAMEOBJECT_ROTATION_DEFAULT_OFFSETS[4] = {
 static i32 KillPartsTieSpinRate = 200000;
 i32 CombatHitReactionInterval = 3;
 f32 CombatReactionDuration = 3.0f;
-f32 KillPartsTieTrailScale = 0.1f;
-NUVEC KillPartsTieSpinTranslation = {0.0f, 0.0f, -0.05f};
-static u8 objhit_damage_joints[3] = {6, 8, 7};
-f32 AIFireIntervalMul = 1.0f;
 
 void TieSpinZPart_Move(PART *part, f32 time) {
+    static NUVEC KillPartsTieSpinTranslation = {0.0f, 0.0f, -0.05f};
+    static f32 KillPartsTieTrailScale = 0.1f;
     NUVEC trail;
     part->spin_rates[3] = KillPartsTieSpinRate;
     part->rotation_z = (u16)(((i32)(((f64)KillPartsTieSpinRate) * FRAMETIME)));
@@ -3256,6 +3254,7 @@ void InstantKillParts(GAMEOBJECT *object, i32 mode, f32 vertical_scale) {
 }
 
 i32 ObjHitObj(GAMEOBJECT *attacker, GAMEOBJECT *target, i32 damage, u16 flags, i32 probe, i32 ignored) {
+    static u8 objhit_damage_joints[3] = {6, 8, 7};
     i32 reaction_trigger;
 
     i32 no_hurt;

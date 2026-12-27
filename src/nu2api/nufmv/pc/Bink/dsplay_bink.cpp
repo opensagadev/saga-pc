@@ -17,16 +17,14 @@
 
 SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
+extern "C" i32 FmvCopyFlags = 1; // 0x0080fc60
+extern "C" f32 FmvVolume = 1.0f; // 0x0080fc64
 extern "C" {
-    RADFMV_CONTEXT *FmvContext = NULL;   // 0x029131ec
-    IDirectSound8 *FmvSound = NULL;      // 0x029131f0
-    u32 FmvFormats[10] = {0};            // 0x029131f4
-    HWND FmvWindow = NULL;               // 0x0291321c
-    i32 FmvMuted = 0;                    // 0x02913220
-    i32 FmvSleepError = 0;               // 0x02913240
-    i32 FmvSleepCarry = 0;               // 0x02913244
-    i32 FmvFrequencyReady = 0;           // 0x02913248
-    LARGE_INTEGER FmvFrequency = {1000}; // 0x0080fcd0
+    RADFMV_CONTEXT *FmvContext = NULL; // 0x029131ec
+    IDirectSound8 *FmvSound = NULL;    // 0x029131f0
+    u32 FmvFormats[10] = {0};          // 0x029131f4
+    HWND FmvWindow = NULL;             // 0x0291321c
+    i32 FmvMuted = 0;                  // 0x02913220
 }
 PC_EFFECT_SURFACE FmvSurface; // 0x02913224
 
@@ -44,6 +42,10 @@ extern "C" void FmvInitializeFormats(void) {
 }
 
 extern "C" void FmvSleep(i32 duration) {
+    static LARGE_INTEGER FmvFrequency = {1000}; // 0x0080fcd0
+    static i32 FmvSleepError = 0;               // 0x02913240
+    static i32 FmvSleepCarry = 0;               // 0x02913244
+    static i32 FmvFrequencyReady = 0;           // 0x02913248
     LARGE_INTEGER before;
     LARGE_INTEGER after;
     if (FmvFrequencyReady == 0) {

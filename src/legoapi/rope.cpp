@@ -8,11 +8,8 @@
 SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
-extern "C" {
-    i32 RopeCurveSubdivisions = 3;
-}
-
 extern "C" void DrawRopeCurved(NUVEC *start, NUVEC *points, i32 count, i32 unused_flags, NUMTL *unused_material) {
+    static i32 RopeCurveSubdivisions = 3;
     NURND_VERTEX3D vertices[2];
     NUVEC previous;
     NUVEC middle;

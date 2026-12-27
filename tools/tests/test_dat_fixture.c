@@ -26,8 +26,8 @@ NUFILE_DEVICE devices[16];
 i32 numdevices;
 i32 DontDoFileUpperCaseHack;
 i32 datsys_offset;
-PC_NUDATFILEINFO pc_dat_file_infos[20];
-PC_NUMEMFILE pc_memfiles[20];
+PC_NUDATFILEINFO dat_file_infos[20];
+PC_NUMEMFILE memfiles[20];
 i32 file_criticalsection;
 u8 read_buffer[0x40000];
 i32 read_buffer_decoded_size;
@@ -102,7 +102,7 @@ static int exercise_members(NUDATHDR *header, i32 base_offset) {
     NuFileClose(first);
     NuFileClose(second);
     REQUIRE(header->open_files[0].info_idx == -1 && header->open_files[1].info_idx == -1);
-    REQUIRE(pc_dat_file_infos[0].is_used == 0 && pc_dat_file_infos[1].is_used == 0);
+    REQUIRE(dat_file_infos[0].is_used == 0 && dat_file_infos[1].is_used == 0);
     REQUIRE(pc_file_handles[0] != INVALID_HANDLE_VALUE && pc_file_handles[1] != INVALID_HANDLE_VALUE);
 
     for (i = 0; i < 8; ++i) {
@@ -110,10 +110,10 @@ static int exercise_members(NUDATHDR *header, i32 base_offset) {
         REQUIRE(members[i] == 0x800 + i && header->open_files[i].info_idx == i);
     }
     REQUIRE(NuDatFileOpen(header, "D\\B.BIN", 0) == 0);
-    REQUIRE(pc_dat_file_infos[8].is_used == 0);
+    REQUIRE(dat_file_infos[8].is_used == 0);
     for (i = 0; i < 8; ++i) {
         NuFileClose(members[i]);
-        REQUIRE(header->open_files[i].info_idx == -1 && pc_dat_file_infos[i].is_used == 0);
+        REQUIRE(header->open_files[i].info_idx == -1 && dat_file_infos[i].is_used == 0);
     }
     return 0;
 }
@@ -190,7 +190,7 @@ static int exercise_loaders(NUDATHDR *header) {
     NuDatSet(previous);
 
     for (index = 0; index < 20; ++index)
-        REQUIRE(pc_dat_file_infos[index].is_used == 0);
+        REQUIRE(dat_file_infos[index].is_used == 0);
     for (index = 0; index < 8; ++index)
         REQUIRE(header->open_files[index].info_idx == -1);
     return 0;
@@ -310,10 +310,10 @@ static int exercise_compressed(i32 buffered) {
     NuFileClose(member);
     memset(output, 0xa5, sizeof(output));
     REQUIRE(NuDatFileLoadBuffer(header, "D\\B.BIN", output, 15) == 0 && nufile_lasterror == -1);
-    REQUIRE((u8)output[0] == 0xa5 && pc_dat_file_infos[0].is_used == 0);
+    REQUIRE((u8)output[0] == 0xa5 && dat_file_infos[0].is_used == 0);
     REQUIRE(NuDatFileLoadBuffer(header, "D\\B.BIN", output, sizeof(output)) == 16);
     REQUIRE(nufile_lasterror == 0 && memcmp(output, expected, 16) == 0 && (u8)output[16] == 0xa5);
-    REQUIRE(pc_dat_file_infos[0].is_used == 0 && header->open_files[0].info_idx == -1);
+    REQUIRE(dat_file_infos[0].is_used == 0 && header->open_files[0].info_idx == -1);
     for (i = 0; i < 8; ++i) {
         if (header->open_files[i].dat_file != 0)
             NuFileClose(header->open_files[i].dat_file);
@@ -327,10 +327,10 @@ static int exercise_memory_file(void) {
     u8 input[4] = {'a', 'b', 'c', 'd'};
     char output[8];
 
-    pc_memfiles[0].buffer = input;
-    pc_memfiles[0].end = input + 3;
-    pc_memfiles[0].position = input;
-    pc_memfiles[0].used = 1;
+    memfiles[0].buffer = input;
+    memfiles[0].end = input + 3;
+    memfiles[0].position = input;
+    memfiles[0].used = 1;
     REQUIRE(NuFileRead(0x400, output, 8) == 4 && memcmp(output, "abcd", 4) == 0);
     REQUIRE(NuFileRead(0x400, output, 1) == 0);
     REQUIRE(NuFileSeek(0x400, 1, 0) == 1);
@@ -339,7 +339,7 @@ static int exercise_memory_file(void) {
     REQUIRE(NuFileSeek(0x400, 1, 2) == 2);
     REQUIRE(NuFileRead(0x400, output, 2) == 2 && memcmp(output, "cd", 2) == 0);
     NuFileClose(0x400);
-    REQUIRE(pc_memfiles[0].used == 0);
+    REQUIRE(memfiles[0].used == 0);
     puts("PASS memory-file read seek close");
     return 0;
 }
@@ -440,15 +440,15 @@ int main(int argc, char **argv) {
     host_device.dir_separator = '\\';
     host_device.format_name_fn = DEV_FormatName;
     host_device.interrogate_fn = DEVHOST_Interrogate;
-    memset(pc_memfiles, 0xa5, sizeof(pc_memfiles));
-    memset(pc_dat_file_infos, 0xa5, sizeof(pc_dat_file_infos));
+    memset(memfiles, 0xa5, sizeof(memfiles));
+    memset(dat_file_infos, 0xa5, sizeof(dat_file_infos));
     REQUIRE(NuFileInitEx(7, 1, 0) == 7);
     REQUIRE(file_criticalsection == 1);
     REQUIRE(extensions[62].len != 0 && extensions[63].len == 0);
-    for (i = 0; i < sizeof(pc_memfiles); ++i)
-        REQUIRE(((const u8 *)pc_memfiles)[i] == 0);
-    for (i = 0; i < sizeof(pc_dat_file_infos); ++i)
-        REQUIRE(((const u8 *)pc_dat_file_infos)[i] == 0);
+    for (i = 0; i < sizeof(memfiles); ++i)
+        REQUIRE(((const u8 *)memfiles)[i] == 0);
+    for (i = 0; i < sizeof(dat_file_infos); ++i)
+        REQUIRE(((const u8 *)dat_file_infos)[i] == 0);
     DeleteCriticalSection(&PCThreadCriticalSections_candidate[file_criticalsection]);
     PcWindowOptions.usehires = 1;
     NuFileInit(0);

@@ -157,6 +157,7 @@ extern "C" {
     i32 dat_0087b528 = 0;
     i32 NOTERRAINSTOP = 0;
     i32 DRAWBGLOAD = 0;
+    i32 dat_0087b534 = 0;
     i32 NuMainSkipCutBorders = 0;
     i32 LOADEROFF = 0;
     i32 dat_0087b540 = 0;
@@ -165,12 +166,16 @@ extern "C" {
     i32 dat_0087b550[3] = {0};
     i32 HubMainRenderTimeHack = 0;
     DAT_HANDLES NuDatHandles = {0};
+    i32 dat_0087b57c = 0;
     const char *SaveIconName = "lego.ico";
     char SaveUnicodeName[64] = "LEGO Star Wars Saga";
     char *lsw_memcard_objname = "mem_card";
+    i32 dat_007fabfc[2] = {35, -1};
     i32 BGLOAD = 1;
     char *Trailer[6] = {"demointro", (char *)&tINTRO, NULL, "indy", (char *)&dat_008810c0, NULL};
     i32 PlayTrailer = -1;
+    i32 NuMainRendererControl = 1;
+    u32 dat_007fac28[8] = {0x01872a38, 0xc18f0933, 0x3f092173, 0x77e3afbc, 0x76191a02, 0xc9d9e45f, 0x6a95b2bb, 0x47f003c6};
 }
 
 extern "C" {

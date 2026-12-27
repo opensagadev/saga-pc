@@ -72,7 +72,7 @@ struct ripple_node_s { // size 0x80
     RIPPLE_NODE *previous; // 0x7c
 };
 
-static WORLDINFO *RippleEffectsWorldInfo = 0;
+static WORLDINFO *RippleEffectsWorldInfo;
 static const char *RippleEffectNames[2] = {"water", "forcefield"};
 
 static void RippleStartColour(NUFPAR *parser) {

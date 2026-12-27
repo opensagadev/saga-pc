@@ -46,6 +46,9 @@
 #include <float.h>
 #include <string.h>
 
+const i32 dat_0076b17c = 10;
+
+i32 dat_02913100 = 0;
 APICHARSYS *apicharsys = 0;
 i32 append = 0;
 i32 nopakfile = 0;
@@ -62,6 +65,7 @@ void (*APIObjResetShadowMapRenderingFn)(void) = 0;
 void (*APIObjEnableShadowMapRenderingFn)(void) = 0;
 static API_ACTION_INFO *APIActionInfo = 0;
 static API_EXTRA_ACTION *APIExtraActionData = 0;
+u8 dat_02913144[0x2c] = {0};
 
 typedef struct PC_ANIMATION_RENDER_VIEW PC_ANIMATION_RENDER_VIEW;
 
@@ -190,6 +194,8 @@ void AnimList_RequestAnimGroupForCreatures(i32 group_id, ...) {
     va_end(creatures);
 }
 
+static f32 MINFORCEAPART = 0.333f;
+static f32 MAXFORCEAPART = 0.666f;
 static i32 AnimBlendMode = 1;
 
 void SetAnimBlendMode(i32 mode) {
@@ -457,9 +463,6 @@ void APIObjectVelocities(GAMEOBJECT *object) {
         object->velocity_magnitude = NuFsqrt(object->velocity.y * object->velocity.y + horizontal_squared);
     }
 }
-
-static f32 MINFORCEAPART = 0.333f;
-static f32 MAXFORCEAPART = 0.666f;
 
 i32 APIObjectCollision(APIOBJECT *first_input, APIOBJECT *second_input) {
     GAMEOBJECT *second = (GAMEOBJECT *)second_input;
@@ -971,8 +974,6 @@ i32 AddGameDebrisMom(APIDEBRISSYS *system, i32 type, NUVEC *position, i32 count,
     return 0;
 }
 
-void (*APIObjPlaySfxByIdFn)(i32, NUVEC *) = 0;
-
 void SetAPIObjPlaySfxByIdFn(void (*play_sfx)(i32, NUVEC *)) {
     APIObjPlaySfxByIdFn = play_sfx;
 }
@@ -1302,6 +1303,7 @@ void *LoadAnim(char *path, i32 area_animation, VARIPTR *cursor, VARIPTR end) {
     return NULL;
 }
 
+i32 (*MakeLayerList)(CHARACTER_MODEL_LAYERS *, i16 *, u32) = PCBuildModelLayerList;
 static char RedirectAnimDir[64] = "chars\\commonanims\\";
 
 void APIObjectRegisterAnimRedirect(i32 (*callback)(char *, void *, CHARACTERANIM_CONFIG *, char *), void *list, char *directory) {
@@ -1597,8 +1599,6 @@ i16 FindAnimIX(CHARACTERDATA *character, char *name) {
     return -1;
 }
 
-f32 animduration_blendouttime = 0;
-
 f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame, f32 end_frame, i32 subtract_blend_out) {
     i16 model_id;
     CHARACTER_MODEL_LAYERS *model;
@@ -1676,8 +1676,6 @@ void PCStoreModelLocatorCoordinates(CHARACTER_MODEL_LAYERS *model, NUMTX *world_
         }
     }
 }
-
-i32 (*MakeLayerList)(CHARACTER_MODEL_LAYERS *, i16 *, u32) = PCBuildModelLayerList;
 
 void EvalModelAnim(CHARACTER_MODEL_LAYERS *model, ANIMPACKET *packet, NUMTX *world_matrix, NUMTX *joint_matrices,
                    DWA_WEIGHT_BLOCK ***dwa_output, NUVEC *locator_positions, NUMTX *locator_matrices, u32 layer_mask) {
@@ -2370,7 +2368,8 @@ void BlendRootFn(NUMTX *matrix, void *data, NUVEC *source_root, NUVEC *target_ro
     }
 }
 
-NUHGOBJ_EVAL *Temphgobj = 0;
+NUHGOBJ_EVAL *Temphgobj;
+f32 animduration_blendouttime;
 
 void NuHGobjRestrictEvaluation(NUHGOBJ_EVAL *object) {
     Temphgobj = object;
@@ -2387,7 +2386,8 @@ void NuHGobjRestoreEvaluation(void) {
     }
 }
 
-NUMTL *APITrans_Mtl[2] = {0};
+NUMTL *APITrans_Mtl[2];
+void (*APIObjPlaySfxByIdFn)(i32, NUVEC *);
 
 void APITransparentInit(void) {
     APITrans_Mtl[0] = NuMtlCreate3D(1);

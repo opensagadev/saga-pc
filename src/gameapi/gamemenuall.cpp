@@ -122,7 +122,6 @@ extern "C" void MenuEnterNoMemoryCard(MENU *menu);
 extern "C" void MenuUpdateCardWarning(MENU *menu);
 extern "C" void MenuUpdateDoNotRemoveCard(MENU *menu);
 extern "C" void MenuUpdateFileCorrupt(MENU *menu);
-f32 TextCrawlTime = 0.0f;
 extern "C" {
 
     void fun_00508f30(void) {
@@ -225,10 +224,6 @@ void PC_DEVICE_BACKEND::SetRequestedMultisample(i32 multisample) {
     requested_multisample = multisample;
 }
 
-extern "C" {
-    i32 MenuAppliedAspect = 0;
-}
-
 void PC_DEVICE_BACKEND::ApplyAspectMode(i32 mode) {
     PcWindowOptions.SetAspectMode(mode);
     PcWindowOptions.Save();
@@ -236,7 +231,7 @@ void PC_DEVICE_BACKEND::ApplyAspectMode(i32 mode) {
     if (aspect == PC_ASPECT_AUTO) {
         aspect = active_aspect_mode;
     }
-    MenuAppliedAspect = aspect;
+    nuapi.video_aspect = aspect;
 }
 
 u8 MENU_VIDEO_OPTIONS::Changed() {
@@ -265,16 +260,12 @@ void MENU_VIDEO_OPTIONS::Apply() {
     if (aspect == PC_ASPECT_AUTO) {
         aspect = PCDeviceBackend.active_aspect_mode;
     }
-    MenuAppliedAspect = aspect;
+    nuapi.video_aspect = aspect;
     PcWindowOptions.SetShadowsEnabled(shadows_enabled == 1);
     PcWindowOptions.SetBloomEnabled(bloom_enabled == 1);
     PcWindowOptions.SetSpeedBlurEnabled(speed_blur_enabled == 1);
     PcWindowOptions.SetUseHiresPending(hires_enabled == 1);
     PcWindowOptions.Save();
-}
-
-extern "C" {
-    MENU_VIDEO_OPTIONS MenuVideoOptions = {0};
 }
 
 extern "C" void MenuEnterVideo(MENU *) {
@@ -318,11 +309,6 @@ extern "C" void MenuEnterEffects(MENU *) {
 extern "C" void MenuExitEffects(MENU *) {
 }
 
-extern "C" {
-    f32 MenuVideoConfirmDuration = 0;
-    i32 MenuVideoConfirmWait = 0;
-}
-
 extern "C" void MenuEnterVideoConfirm(MENU *menu) {
     MenuVideoConfirmDuration = 15.0f;
     MenuVideoConfirmWait = 3;
@@ -359,52 +345,91 @@ extern "C" void fun_00509490(MENU *) {
 extern "C" void fun_005094a0(MENU *) {
 }
 
-static i32 header_g = 0;
-static i32 header_b = 0;
-char MenuHeader[64] = {0};
-static i32 header_r = 0;
-NUMTL *MenuFadeMtl = 0;
-static u8 MENUHEADERR = 0;
-MENUFNINFO MenuInfo[100] = {
-    {MENU_SAVE, MenuEnterSave, MenuDrawSave, MenuUpdateSave, MenuExitSave, -1, -1, 0, 1, 1, 0},
-    {MENU_DO_NOT_REMOVE_CARD, NULL, MenuDrawDoNotRemoveCard, MenuUpdateDoNotRemoveCard, NULL, -1, -1, 0, 0, 0, 0},
-    {MENU_INSERT_CARD, MenuEnterInsertCard, MenuDrawInsertCard, MenuUpdateInsertCard, NULL, -1, -1, 0, 1, 1, 0},
-    {MENU_NO_MEMORY_CARD, MenuEnterNoMemoryCard, MenuDrawNoMemoryCard, MenuUpdateNoMemoryCard, NULL, -1, -1, 0, 1, 1, 0},
-    {MENU_NOT_ENOUGH_SPACE, NULL, MenuDrawNotEnoughSpace, MenuUpdateNotEnoughSpace, NULL, -1, -1, 0, 1, 1, 0},
-    {MENU_NO_DATA, NULL, MenuDrawNoData, MenuUpdateNoData, NULL, -1, -1, 0, 1, 1, 0},
-    {MENU_FORMAT_CONFIRM, NULL, MenuDrawFormatConfirm, MenuUpdateFormatConfirm, NULL, -1, -1, 0, 1, 1, 0},
-    {MENU_FORMATTING, NULL, MenuDrawFormatting, MenuUpdateFormatting, NULL, -1, -1, 0, 0, 0, 0},
-    {MENU_SAVE_CONFIRM, MenuEnterSaveConfirm, MenuDrawSaveConfirm, MenuUpdateSaveConfirm, NULL, -1, -1, 0, 1, 1, 0},
-    {MENU_SAVING, NULL, MenuDrawSaving, MenuUpdateSaving, NULL, -1, -1, 0, 0, 0, 0},
-    {MENU_AUTO_SAVE_WARNING, MenuEnterAutoSaveWarning, MenuDrawAutoSaveWarning, MenuUpdateAutoSaveWarning, NULL, -1, -1, 0, 1, 0, 0},
-    {MENU_AUTO_SAVE_CANCEL, MenuEnterAutoSaveCancel, MenuDrawAutoSaveCancel, MenuUpdateAutoSaveCancel, NULL, -1, -1, 0, 1, 1, 0},
-    {MENU_LOAD, MenuEnterLoad, MenuDrawLoad, MenuUpdateLoad, MenuExitLoad, -1, -1, 0, 1, 1, 0},
-    {MENU_LOAD_CONFIRM, NULL, MenuDrawLoadConfirm, MenuUpdateLoadConfirm, NULL, -1, -1, 0, 1, 1, 0},
-    {MENU_LOADING, NULL, MenuDrawLoading, MenuUpdateLoading, NULL, -1, -1, 0, 0, 0, 0},
-    {MENU_DELETING, NULL, MenuDrawDeleting, MenuUpdateDeleting, NULL, -1, -1, 0, 0, 0, 0},
-    {MENU_SAVE_CANCEL, NULL, MenuDrawSaveCancel, MenuUpdateSaveCancel, NULL, -1, -1, 0, 1, 1, 0},
-    {MENU_LOAD_CANCEL, NULL, MenuDrawLoadCancel, MenuUpdateLoadCancel, NULL, -1, -1, 0, 1, 1, 0},
-    {MENU_FORMAT_CANCEL, NULL, MenuDrawFormatCancel, MenuUpdateFormatCancel, NULL, -1, -1, 0, 1, 1, 0},
-    {MENU_CARD_WARNING, MenuEnterCardWarning, MenuDrawCardWarning, MenuUpdateCardWarning, MenuExitCardWarning, -1, -1, 0, 1, 0, 0},
-    {MENU_FILE_CORRUPT, NULL, MenuDrawFileCorrupt, MenuUpdateFileCorrupt, NULL, -1, -1, 0, 1, 1, 0},
-    {MENU_HEADER_SAVE, MenuEnterHeaderSave, NULL, NULL, NULL, -1, -1, 0, 0, 0, 0},
-    {MENU_START_NEW_GAME, MenuEnterStartNewGame, NULL, NULL, NULL, -1, -1, 0, 0, 0, 0},
-    {MENU_DELETE_CONFIRM, NULL, MenuDrawDeleteConfirm, MenuUpdateDeleteConfirm, NULL, -1, -1, 0, 1, 1, 0},
-    {1024, NULL, NULL, NULL, NULL, -1, -1, 0, 0, 0, 0},
-    {MENU_VIDEO, MenuEnterVideo, MenuDrawVideo, MenuUpdateVideo, MenuExitVideo, -1, -1, 0, 0, 0, 0},
-    {MENU_EFFECTS, MenuEnterEffects, MenuDrawEffects, MenuUpdateEffects, MenuExitEffects, -1, -1, 0, 0, 0, 0},
-    {MENU_VIDEO_CONFIRM, MenuEnterVideoConfirm, MenuDrawVideoConfirm, MenuUpdateVideoConfirm, MenuExitVideoConfirm, -1, -1, 0, 0, 0, 0},
-    {MENU_HIRES_NOTICE, MenuEnterHiresNotice, MenuDrawHiresNotice, MenuUpdateHiresNotice, MenuExitHiresNotice, -1, -1, 0, 0, 0, 0},
-    {MENU_QUIT, MenuEnterQuit, MenuDrawQuit, MenuUpdateQuit, MenuExitQuit, -1, -1, 0, 0, 0, 0},
-    {1030, fun_00509470, fun_00509480, fun_00509490, fun_005094a0, -1, -1, 0, 0, 0, 0},
-};
+i32 MenuSFX = -1;
+i32 GameMenuLevel = -1;
 i32 MenuLanguages = 1;
 i32 MenusUsed = 31;
+i32 MENUSFX_MENUMOVE = -1;
+i32 MENUSFX_MENUSELECT = -1;
+i32 MENUSFX_MENUBACK = -1;
+i32 MENUSFX_MENUNOENTRY = -1;
+static i32 g_enableButtonPrompts = 1;
 void (*drawslotinfofn)(f32, f32, i32, i32) = APIMenuDrawGameState;
-i32 MenuFadeEnabled = 0;
-i32 MenuDrawDropShadows = 0;
+void (*drawslotsfn)(MENU *, f32) = APIMenuDrawMemCardSlots;
+void (*headerdrawfn)(void) = DrawMenuHeader;
+f32 MenuTopY = 0.8f;
+f32 MENUBOTY = -0.75f;
+extern "C" f32 dat_00800978[2] = {-0.8f, 0.8f};
+char *apiGameName = "Game";
+char *apiGameTitle = "Game";
+extern "C" {
+    extern const f32 dat_0075f318 = 1.0f;
+}
+char *apiGameSubTitle = "";
+f32 MenuTextScale = 0.5f;
+extern "C" f32 dat_00800990 = 0.8f;
+extern "C" f32 MENUDY = -0.10664f;
+u8 MENUNORMALR = 255;
+u8 MENUNORMALG = 127;
+u8 MENUENTRYG = 127;
+u8 MENUENTRYB = 255;
 static u8 MENUHEADERG = 0x7f;
 static u8 MENUHEADERB = 0xff;
+
+u8 dme_b = 0;
+u8 dme_r = 0;
+u8 dme_g = 0;
+extern "C" u8 dat_00921403 = 0;
+i32 menu_flash = 0;
+static i32 header_g = 0;
+f32 SmartTextLongestWidth = 0;
+extern "C" NUMTL *MessageMtl = 0;
+static i32 header_b = 0;
+char MenuHeader[64] = {0};
+f32 text3d_height = 0;
+static i32 header_r = 0;
+MENU GameMenu[10] = {0};
+f32 text3d_width = 0;
+extern "C" MENU_VIDEO_OPTIONS MenuVideoOptions = {0};
+extern "C" f32 MenuVideoConfirmDuration = 0;
+extern "C" i32 MenuVideoConfirmWait = 0;
+i32 MenuDisableHeaders = 0;
+i32 MenuStopDraw = 0;
+i32 MenuLoadOccurred = 0;
+i32 MenuLoadStarted = 0;
+i32 MenuSaveOccurred = 0;
+i32 MenuResult = 0;
+i32 Menu_Overwriteflag = 0;
+i32 MenuCardWarningState = 0;
+i32 MenuASCancelFinished = 0;
+i32 MenuValidated = 0;
+i32 Menu_InSaveFlow = 0;
+i32 Menu_InLoadFlow = 0;
+i32 Menu_InWarningFlow = 0;
+i32 Menu_InHeaderSave = 0;
+i32 Menu_LastFlow = 0;
+f32 MenuAlpha = 0;
+i32 MenuA = 0;
+i32 MenuFadeEnabled = 0;
+i32 menu_pulsate_angle = 0;
+f32 menu_pulsate_speed = 0.0f;
+f32 menu_pulsate = 0.0f;
+void (*predrawfn)(MENU *) = 0;
+i32 MenuDrawDropShadows = 0;
+i32 Menu_DisableCancel = 0;
+static i32 lastslot = 0;
+static i32 slideleft = 0;
+static i32 slideright = 0;
+NUMTL *MenuFadeMtl = 0;
+i32 CurrentMenuId = 0;
+i32 MenuSuppressUpHeld = 0;
+i32 MenuSuppressDownHeld = 0;
+i32 MenuSuppressLeftHeld = 0;
+i32 MenuSuppressRightHeld = 0;
+f32 sfx_wait = 0.0f;
+u8 MENUNORMALB = 0;
+u8 MENUENTRYR = 0;
+static u8 MENUHEADERR = 0;
 
 void MenuInitialiseEx(MENUFNINFO *menu_info, i32 menu_id_count, i32 language_count, void (*draw_save_slots_info_fn)(f32, f32, i32, i32),
                       i32 is_fade_enabled, i32 is_shadow_enabled) {
@@ -441,8 +466,6 @@ void MenuInitialiseEx(MENUFNINFO *menu_info, i32 menu_id_count, i32 language_cou
     MenuSetPlatformState(-1);
 }
 
-void (*drawslotsfn)(MENU *, f32) = APIMenuDrawMemCardSlots;
-
 void MenuInitialise(MENUFNINFO *menu_info, i32 menu_id_count, i32 language_count, void (*draw_save_slots_fn)(MENU *, f32),
                     i32 is_fade_enabled, i32 is_shadow_enabled) {
     MenuInitialiseEx(menu_info, menu_id_count, language_count, NULL, is_fade_enabled, is_shadow_enabled);
@@ -451,21 +474,15 @@ void MenuInitialise(MENUFNINFO *menu_info, i32 menu_id_count, i32 language_count
     }
 }
 
-u8 MENUENTRYG = 127;
-u8 MENUENTRYB = 255;
-u8 MENUFLASH0G = 255;
-u8 MENUFLASH0B = 255;
-u8 MENUFLASH1R = 127;
-u8 MENUFLASH1B = 255;
-u8 MENUNORMALB = 0;
-u8 MENUENTRYR = 0;
 u8 MENUWARNG = 0;
 u8 MENUWARNB = 0;
 u8 MENUFLASH0R = 0;
 u8 MENUFLASH1G = 0;
-u8 MENUNORMALR = 255;
-u8 MENUNORMALG = 127;
 u8 MENUWARNR = 255;
+u8 MENUFLASH0G = 255;
+u8 MENUFLASH0B = 255;
+u8 MENUFLASH1R = 127;
+u8 MENUFLASH1B = 255;
 
 void MenuSetColours(u8 normal_r, u8 normal_g, u8 normal_b, u8 entry_r, u8 entry_g, u8 entry_b, u8 header_r, u8 header_g, u8 header_b,
                     u8 warn_r, u8 warn_g, u8 warn_b, u8 flash0_r, u8 flash0_g, u8 flash0_b, u8 flash1_r, u8 flash1_g, u8 flash1_b) {
@@ -489,36 +506,22 @@ void MenuSetColours(u8 normal_r, u8 normal_g, u8 normal_b, u8 entry_r, u8 entry_
     MENUFLASH1B = flash1_b;
 }
 
-f32 menu_pulsate_speed = 0.0f;
-
 extern "C" void MenuSetPulsateSpeed(f32 speed) {
     menu_pulsate_speed = speed;
 }
-
-f32 MenuTopY = 0.8f;
-f32 MENUBOTY = -0.75f;
-extern "C" f32 dat_00800978[2] = {-0.8f, 0.8f};
 
 extern "C" void MenuSetTopBottom(f32 top, f32 bottom) {
     MenuTopY = top;
     MENUBOTY = bottom;
 }
 
-void (*predrawfn)(MENU *) = 0;
-
 extern "C" void MenuSetPreDrawFn(void (*function)(MENU *)) {
     predrawfn = function;
 }
 
-void (*headerdrawfn)(void) = DrawMenuHeader;
-
 extern "C" void MenuSetHeaderDrawFn(void (*function)(void)) {
     headerdrawfn = function;
 }
-
-i32 MenuSFX = -1;
-i32 GameMenuLevel = -1;
-MENU GameMenu[10] = {0};
 
 void MenuReset(void) {
     memset(GameMenu, 0, sizeof(GameMenu));
@@ -528,10 +531,6 @@ void MenuReset(void) {
     MenuSetPlatformState(-1);
 }
 
-i32 MENUSFX_MENUMOVE = -1;
-i32 MENUSFX_MENUSELECT = -1;
-i32 MENUSFX_MENUBACK = -1;
-i32 MENUSFX_MENUNOENTRY = -1;
 extern "C" {
 
     void MenuRegisterSoundFX(i32 move, i32 select, i32 back, i32 no_entry) {
@@ -553,12 +552,6 @@ void MenuRememberCursor(MENU *menu) {
         MenuInfo[menu->menu].memory_y = menu->selected_row;
     }
 }
-
-i32 MenuStopDraw = 0;
-i32 MenuValidated = 0;
-f32 MenuAlpha = 0;
-i32 MenuA = 0;
-i32 CurrentMenuId = 0;
 
 MENU *NewMenu(i32 menu_id, i32 menu_y, i32 unused) {
     MENU *menu = NULL;
@@ -736,15 +729,6 @@ void MenuRepeat(i32 *held, i32 *repeat, f32 *repeat_time, u8 *repeat_count, f32 
         *repeat_count = 0;
     }
 }
-
-f32 menu_pulsate = 0.0f;
-i32 MenuSuppressUpHeld = 0;
-i32 MenuSuppressDownHeld = 0;
-i32 MenuSuppressLeftHeld = 0;
-i32 MenuSuppressRightHeld = 0;
-f32 sfx_wait = 0.0f;
-i32 MenuResult = 0;
-i32 menu_pulsate_angle = 0;
 
 i32 UpdateMenu(u32 primary_held, u32 primary_pressed, u32 alternate_held, u32 alternate_pressed, f32 elapsed, u32 confirm_mask,
                u32 cancel_mask, u32 start_mask, u32 select_mask) {
@@ -1002,12 +986,6 @@ extern "C" i32 GameMenuIsOpen(void) {
     return GameMenu[GameMenuLevel].menu != -1;
 }
 
-i32 MenuLoadStarted = 0;
-i32 memcard_loadneeded = 0;
-i32 memcard_loadstarted = 0;
-i32 memcard_loadfailed = 0;
-i32 memcard_loadcorrupt = 0;
-
 extern "C" void MenuRequestLoad(void) {
     MenuLoadStarted = 1;
     memcard_loadneeded = 1;
@@ -1016,32 +994,11 @@ extern "C" void MenuRequestLoad(void) {
     memcard_loadcorrupt = 0;
 }
 
-i32 memcard_saveneeded = 0;
-i32 memcard_savestarted = 0;
-i32 memcard_savefailed = 0;
-
 extern "C" void MenuRequestSave(void) {
     memcard_saveneeded = 1;
     memcard_savestarted = 0;
     memcard_savefailed = 0;
 }
-
-i32 SAVESLOTS = 6;
-i32 SAVESIZE_ADDITIONAL = 3;
-i32 MenuSaveOccurred = 0;
-i32 Menu_InSaveFlow = 0;
-i32 Menu_InHeaderSave = 0;
-i32 Menu_LastFlow = 0;
-i32 Menu_DisableCancel = 0;
-static i32 lastslot = 0;
-static i32 slideleft = 0;
-static i32 slideright = 0;
-i32 memcard_slot = 0;
-extern "C" i32 dat_00921de4[2] = {0};
-i32 memcard_cardchanged = 0;
-i32 memcard_slotsused = 0;
-i32 SAVESIZE = 50;
-char *apitxt_SAVEGAME = "Save Game";
 
 void MenuEnterSave(MENU *menu) {
     MenuSaveOccurred = 0;
@@ -1084,22 +1041,15 @@ void MenuEnterInsertCard(MENU *menu) {
 extern "C" void MenuEnterNoMemoryCard(MENU *menu) {
 }
 
-i32 Menu_Overwriteflag = 0;
-
 void MenuEnterSaveConfirm(MENU *menu) {
     i32 slot = Menu_InHeaderSave != 0 ? SAVESLOTS : memcard_slot;
     Menu_Overwriteflag = saveload_slotused[slot] != 0;
 }
 
-i32 memcard_autosavedisabled = 0;
-i32 memcard_autosaveenabled = 0;
-
 void MenuEnterAutoSaveWarning(MENU *menu) {
     memcard_autosaveenabled = 1;
     memcard_autosavedisabled = 0;
 }
-
-i32 MenuASCancelFinished = 0;
 
 void MenuEnterAutoSaveCancel(MENU *menu) {
     if (MenuASCancelFinished == 0) {
@@ -1108,9 +1058,6 @@ void MenuEnterAutoSaveCancel(MENU *menu) {
         menu->last_row = 0;
     }
 }
-
-i32 MenuLoadOccurred = 0;
-i32 Menu_InLoadFlow = 0;
 
 void MenuEnterLoad(MENU *menu) {
     i32 last_column = SAVESLOTS;
@@ -1134,8 +1081,6 @@ void MenuEnterLoad(MENU *menu) {
         NewMenu(MENU_NO_DATA, -1, -1);
     }
 }
-
-i32 MenuCardWarningState = 0;
 
 void MenuEnterCardWarning(MENU *menu) {
     MenuCardWarningState = 0;
@@ -1161,8 +1106,6 @@ void MenuExitSave(MENU *menu) {
 void MenuExitLoad(MENU *menu) {
     Menu_InLoadFlow = 0;
 }
-
-i32 Menu_InWarningFlow = 0;
 
 void MenuExitCardWarning(MENU *menu) {
     Menu_InWarningFlow = 0;
@@ -1320,12 +1263,6 @@ extern "C" void MenuUpdateFileCorrupt(MENU *menu) {
     }
 }
 
-i32 memcard_formatme = 0;
-i32 memcard_formatting = 0;
-i32 memcard_formatfailed = 0;
-f32 memcard_formatmessage_delay = 0.0f;
-f32 memcard_formatresult_delay = 0.0f;
-
 void MenuUpdateFormatting(MENU *menu) {
     if (memcard_formatme != 0) {
         memcard_formatmessage_delay = 1.5f;
@@ -1341,9 +1278,6 @@ void MenuUpdateFormatting(MENU *menu) {
         BackupMenu();
     }
 }
-
-i32 memcard_deleteneeded = 0;
-i32 memcard_deletestarted = 0;
 
 void MenuUpdateDeleteConfirm(MENU *menu) {
     if (menu->confirm_pressed != 0) {
@@ -1363,10 +1297,6 @@ void MenuUpdateDeleteConfirm(MENU *menu) {
         BackupMenu();
     }
 }
-
-i32 memcard_deletefailed = 0;
-f32 memcard_deletemessage_delay = 0.0f;
-f32 memcard_deleteresult_delay = 0.0f;
 
 void MenuUpdateDeleting(MENU *menu) {
     if (memcard_deleteneeded != 0 || memcard_deletemessage_delay > 0.0f) {
@@ -1398,10 +1328,6 @@ void MenuUpdateSaveConfirm(MENU *menu) {
         MenuSFX = MENUSFX_MENUSELECT;
     }
 }
-
-f32 memcard_savemessage_delay = 0.0f;
-f32 memcard_saveresult_delay = 0.0f;
-i32 memcard_autosave = 0;
 
 void MenuUpdateSaving(MENU *menu) {
     if (memcard_saveneeded != 0) {
@@ -1438,12 +1364,10 @@ void MenuUpdateAutoSaveWarning(MENU *menu) {
     }
 }
 
-f32 memcard_autosavecanceldelay = 1.5f;
-static i32 g_enableButtonPrompts = 1;
 extern "C" {
-    u8 MenuAutoSaveCancelFirst = 1;
 
     void MenuUpdateAutoSaveCancel(MENU *menu) {
+        static u8 MenuAutoSaveCancelFirst = 1;
         if (MenuASCancelFinished) {
             MenuASCancelFinished = 0;
             BackupMenu();
@@ -1514,9 +1438,6 @@ void MenuUpdateLoadConfirm(MENU *menu) {
         BackupMenu();
     }
 }
-
-f32 memcard_loadmessage_delay = 0.0f;
-f32 memcard_loadresult_delay = 0.0f;
 
 void MenuUpdateLoading(MENU *menu) {
     if (memcard_loadneeded != 0) {
@@ -1673,6 +1594,82 @@ extern "C" i32 Menu_CurrentId() {
     return MenuInfo[GameMenu[GameMenuLevel].menu].id;
 }
 
+i32 dme_rgb = 0;
+i32 dme_align = 0;
+extern "C" {
+    i32 dat_00921dd8[2] = {0};
+}
+i32 memcard_slot = 0;
+extern "C" {
+    i32 dat_00921de4[2] = {0};
+}
+i32 memcard_loadneeded = 0;
+i32 memcard_loadstarted = 0;
+i32 memcard_loadfailed = 0;
+i32 memcard_loadcorrupt = 0;
+i32 memcard_saveneeded = 0;
+i32 memcard_savestarted = 0;
+i32 memcard_savefailed = 0;
+i32 memcard_autosaveneeded = 0;
+i32 memcard_autosavestarted = 0;
+f32 memcard_autosavepredelay = 0;
+f32 memcard_autosavepostdelay = 0;
+i32 memcard_autosaveinprogress = 0;
+i32 memcard_autosavedisabled = 0;
+i32 memcard_deleteneeded = 0;
+i32 memcard_deletestarted = 0;
+i32 memcard_deletefailed = 0;
+i32 memcard_formatme = 0;
+i32 memcard_formatting = 0;
+i32 memcard_formatfailed = 0;
+i32 memcard_justformatted = 0;
+extern "C" {
+    i32 dat_00921e3c[3] = {0};
+}
+f32 memcard_loadmessage_delay = 0.0f;
+f32 memcard_savemessage_delay = 0.0f;
+f32 memcard_formatmessage_delay = 0.0f;
+f32 memcard_createmessage_delay = 0.0f;
+f32 memcard_deletemessage_delay = 0.0f;
+f32 memcard_loadresult_delay = 0.0f;
+f32 memcard_saveresult_delay = 0.0f;
+f32 memcard_formatresult_delay = 0.0f;
+f32 memcard_createresult_delay = 0.0f;
+f32 memcard_deleteresult_delay = 0.0f;
+f32 memcard_message_delay = 0.0f;
+f32 memcard_result_delay = 0.0f;
+i32 memcard_autosaveenabled = 0;
+i32 memcard_cardchanged = 0;
+void *memcard_savedata = NULL;
+void *memcard_savedatabuffer = NULL;
+i32 memcard_savedatasize = 0;
+i32 memcard_autosave = 0;
+SAVE_HASH_FN memcard_hashfn = NULL;
+void (*memcard_drawasiconfn)(void) = 0;
+void *memcard_headerdata = NULL;
+void *memcard_headerdatabuffer = NULL;
+i32 memcard_headerdatasize = 0;
+i32 memcard_slotsused = 0;
+SAVE_VOID_FN savesuccessfn = NULL;
+VUFNT *QFont2D = 0;
+VUFNT *QFont2DLower = 0;
+VUFNT *QFont2DZ = NULL;
+VUFNT *QFont3D = 0;
+VUFNT *QFont3DZ = 0;
+VUFNT *SmartTextFont = 0;
+VUFNT *QFont2DButtons = 0;
+i32 create_qfont2dlower = 0;
+i32 create_qfont2dz = 0;
+i32 create_qfont3d = 0;
+i32 create_qfont3dz = 0;
+f32 TextCrawlTime = 0.0f;
+extern "C" {
+    static i32 followon_line = 0;
+}
+i32 TextPrintMode = 0;
+void (*buttonmapfn)(char *, char *) = 0;
+i32 smarttext_fwn = 0;
+i32 MessageMtlInit = 0;
 extern "C" {
     /* Alpha of the dark overlay shown while the memory card is busy. */
     i32 MenuMemCardFade = 0;
@@ -1699,71 +1696,6 @@ extern "C" {
         }
     }
 }
-char *apitxt_YES = "Yes";
-char *apitxt_NO = "No";
-char *apitxt_GAMESAVING = "Saving game...";
-char *apitxt_GAMELOADING = "Loading game...";
-char *apitxt_FAILEDTOLOAD = "Failed to Load";
-char *apitxt_FAILEDTOSAVE = "Failed to Save";
-char *apitxt_FAILEDTOOVERWRITE = "Failed to Overwrite";
-char *apitxt_NODATAAVAILABLE = "No %s data present";
-char *apitxt_AUTOSAVE_ENABLED = "Autosave will now use Game %i";
-char *apitxt_FORMATTINGCOMPLETE = "Formatting complete";
-char *apitxt_DELETECOMPLETE = "Delete complete";
-char *apitxt_NOTENOUGHSPACE = "Insufficient drive space to save games.";
-char *apitxt_AUTOSAVE_CANCEL1 = " ";
-char *apitxt_AUTOSAVE_CANCEL2 = " ";
-char *apitxt_AUTOSAVE_CANCEL3 = " ";
-char *apitxt_SELECT = "Select";
-char *apitxt_BACK = "Back";
-char *apiGameName = "Game";
-char *apiGameTitle = "Game";
-char *apiGameSubTitle = "";
-f32 MenuTextScale = 0.5f;
-
-extern "C" {
-    f32 dat_00800990 = 0.8f;
-    f32 MENUDY = -0.10664f;
-}
-char *apitxt_CONTINUE = "Continue";
-char *apitxt_LOADGAME = "Load Game";
-char *apitxt_DELETEGAME = "Delete Game";
-char *apitxt_GAMESAVED = "Save Successful";
-char *apitxt_GAMEOVERWRITTEN = "Overwrite Successful";
-char *apitxt_GAMELOADED = "Game Loaded";
-char *apitxt_DELETING = "Deleting data.";
-char *apitxt_FORMATTING = "Formatting.";
-char *apitxt_GAMEOVERWRITING = "Overwriting data.";
-char *apitxt_CORRUPTLOAD = "Load Corrupted";
-char *apitxt_CONFIRMLOAD = "Confirm Load?";
-char *apitxt_CONFIRMSAVE = "Confirm Save?";
-char *apitxt_CONFIRMOVERWRITE = "Are you sure you wish to overwrite this save file?";
-char *apitxt_DOYOUWANTTOSTART = "Do you want to start the game?";
-char *apitxt_DOYOUWANTTOABORT = "Do you want to cancel the Save?";
-char *apitxt_DOYOUWANTTOABORTLOAD = "Do you want to cancel the Load?";
-char *apitxt_DOYOUWANTTOABORTFORMAT = "Do you want to cancel the Format?";
-char *apitxt_CONTINUEWITHOUTSAVING = "Continue without Saving";
-char *apitxt_NEWSAVE = "New Save";
-char *apitxt_CONTINUEWITHOUTLOADING = "Continue without loading";
-char *apitxt_COMPLETED = "Completed";
-char *apitxt_VIBRATION = "Vibration";
-char *apitxt_CONFIRMDELETE = "Are you sure you wish to delete this save file?";
-char *apitxt_PROGRESS = "Progress: %.1f%%";
-char *apitxt_TIMEPLAYED = "Time Played: %s";
-char *apitxt_CONTROLLERREMOVED =
-    "The controller in controller port %i has been removed. Please insert a controller into controller port %i to "
-    "continue with the game.";
-char *apitxt_PRESSSTART = "Press START";
-char *apitxt_PCPRESSSTARTFE = "FE Start?";
-char *apitxt_PCPRESSSTARTP1 = "P1 ?";
-char *apitxt_PCPRESSSTARTP2 = "P2 ?";
-char *apitxt_RETRY = "Retry";
-char *apitxt_SLOT = "Profile";
-char *apitxt_PRESENT = "Present";
-char *apitxt_EMPTY = "Empty";
-char *apitxt_NOSPACE = "No Space";
-char *apitxt_OK = "OK";
-char *apitxt_CANCEL = "Cancel";
 
 void MenuLoadTechnicalStrings(char *filepath, char *language, VARIPTR *buffer, VARIPTR buffer_end) {
     NuStringTableSetBank(2);
@@ -1825,12 +1757,6 @@ void MenuLoadTechnicalStrings(char *filepath, char *language, VARIPTR *buffer, V
     apitxt_CONTROLLERREMOVED = NuStringTableGetByName("PC_CONTROLLERREMOVED");
 }
 
-void *memcard_savedata = NULL;
-void *memcard_savedatabuffer = NULL;
-i32 memcard_savedatasize = 0;
-SAVE_HASH_FN memcard_hashfn = NULL;
-void (*memcard_drawasiconfn)(void) = 0;
-
 void SaveSystemInitialise(i32 slots, SAVE_HASH_FN hashfn, void *save, i32 save_size, i32 autosave, SAVE_VOID_FN draw_save_icon) {
     SAVESLOTS = slots;
     if (slots >= 6) {
@@ -1843,10 +1769,6 @@ void SaveSystemInitialise(i32 slots, SAVE_HASH_FN hashfn, void *save, i32 save_s
     memcard_autosave = autosave;
     memcard_drawasiconfn = draw_save_icon;
 }
-
-void *memcard_headerdata = NULL;
-void *memcard_headerdatabuffer = NULL;
-i32 memcard_headerdatasize = 0;
 
 void SaveSystemInitialiseEx(i32 slots, SAVE_HASH_FN hashfn, void *save, i32 save_size, void *header, i32 header_size, i32 autosave,
                             SAVE_VOID_FN draw_save_icon) {
@@ -1866,8 +1788,6 @@ void SaveSystemInitialiseEx(i32 slots, SAVE_HASH_FN hashfn, void *save, i32 save
     }
 }
 
-SAVE_VOID_FN savesuccessfn = NULL;
-
 void SetSaveSuccessFn(SAVE_VOID_FN callback) {
     savesuccessfn = callback;
 }
@@ -1881,18 +1801,6 @@ i32 ChecksumSaveData(void *buffer, i32 size) {
     }
     return (i32)sum;
 }
-
-i32 memcard_autosaveneeded = 0;
-i32 memcard_autosavestarted = 0;
-f32 memcard_autosavepredelay = 0;
-f32 memcard_autosavepostdelay = 0;
-i32 memcard_autosaveinprogress = 0;
-i32 memcard_justformatted = 0;
-extern "C" i32 dat_00921e3c[3] = {0};
-f32 memcard_createmessage_delay = 0.0f;
-f32 memcard_createresult_delay = 0.0f;
-f32 memcard_message_delay = 0.0f;
-f32 memcard_result_delay = 0.0f;
 
 void UpdateSaveSlots(void) {
     const f32 elapsed = NuTimeGetFrameTime();
@@ -2121,14 +2029,9 @@ void Text3DStringEncodeFont(u8 *source, u16 *destination, VUFNT *font) {
     *destination = 0;
 }
 
-VUFNT *QFont2D = 0;
-VUFNT *SmartTextFont = 0;
-
 void Text3DStringEncode(char *source, u16 *destination) {
     Text3DStringEncodeFont((u8 *)source, destination, SmartTextFont != NULL ? SmartTextFont : QFont2D);
 }
-
-void (*buttonmapfn)(char *, char *) = 0;
 
 void TextRegisterButtonMapFn(void (*fn)(char *, char *)) {
     if (fn != NULL) {
@@ -2136,6 +2039,126 @@ void TextRegisterButtonMapFn(void (*fn)(char *, char *)) {
     }
 }
 
+f32 dme_sx = 1.0f;
+f32 dme_sy = 1.0f;
+f32 MENUENTRYEXWIDTH = 1.25f;
+char *apitxt_ENGLISH = (char *)"English";
+char *apitxt_FRENCH = (char *)("Fran\xc3\xa7"
+                               "ais");
+char *apitxt_GERMAN = (char *)"Deutsch";
+char *apitxt_ITALIAN = (char *)"Italiano";
+char *apitxt_SPANISH = (char *)("Espa\xc3\xb1"
+                                "ol");
+char *apitxt_DANISH = (char *)"Dansk";
+char *apitxt_DUTCH = (char *)"Nederlands";
+char *apitxt_YES = "Yes";
+char *apitxt_NO = "No";
+char *apitxt_OK = "OK";
+char *apitxt_CANCEL = "Cancel";
+char *apitxt_RETRY = "Retry";
+char *apitxt_SLOT = "Profile";
+char *apitxt_PRESENT = "Present";
+char *apitxt_EMPTY = "Empty";
+char *apitxt_NOSPACE = "No Space";
+char *apitxt_CONTINUE = "Continue";
+char *apitxt_SAVEGAME = "Save Game";
+char *apitxt_LOADGAME = "Load Game";
+char *apitxt_DELETEGAME = "Delete Game";
+char *apitxt_GAMESAVED = "Save Successful";
+char *apitxt_GAMEOVERWRITTEN = "Overwrite Successful";
+char *apitxt_GAMELOADED = "Game Loaded";
+char *apitxt_DELETING = "Deleting data.";
+char *apitxt_FORMATTING = "Formatting.";
+char *apitxt_GAMEOVERWRITING = "Overwriting data.";
+char *apitxt_CORRUPTLOAD = "Load Corrupted";
+char *apitxt_CONFIRMLOAD = "Confirm Load?";
+char *apitxt_CONFIRMSAVE = "Confirm Save?";
+char *apitxt_CONFIRMOVERWRITE = "Are you sure you wish to overwrite this save file?";
+char *apitxt_DOYOUWANTTOSTART = "Do you want to start the game?";
+char *apitxt_DOYOUWANTTOABORT = "Do you want to cancel the Save?";
+char *apitxt_DOYOUWANTTOABORTLOAD = "Do you want to cancel the Load?";
+char *apitxt_DOYOUWANTTOABORTFORMAT = "Do you want to cancel the Format?";
+char *apitxt_CONTINUEWITHOUTSAVING = "Continue without Saving";
+char *apitxt_NEWSAVE = "New Save";
+char *apitxt_CONTINUEWITHOUTLOADING = "Continue without loading";
+char *apitxt_COMPLETED = "Completed";
+char *apitxt_SELECT = "Select";
+char *apitxt_BACK = "Back";
+char *apitxt_VIBRATION = "Vibration";
+char *apitxt_CONFIRMDELETE = "Are you sure you wish to delete this save file?";
+char *apitxt_PROGRESS = "Progress: %.1f%%";
+char *apitxt_TIMEPLAYED = "Time Played: %s";
+char *apitxt_CONTROLLERREMOVED =
+    "The controller in controller port %i has been removed. Please insert a controller into controller port %i to "
+    "continue with the game.";
+char *apitxt_PRESSSTART = "Press START";
+char *apitxt_PCPRESSSTARTFE = "FE Start?";
+char *apitxt_PCPRESSSTARTP1 = "P1 ?";
+char *apitxt_PCPRESSSTARTP2 = "P2 ?";
+char *apitxt_GAMESAVING = "Saving game...";
+char *apitxt_GAMELOADING = "Loading game...";
+char *apitxt_FAILEDTOLOAD = "Failed to Load";
+char *apitxt_FAILEDTOSAVE = "Failed to Save";
+char *apitxt_FAILEDTOOVERWRITE = "Failed to Overwrite";
+char *apitxt_NODATAAVAILABLE = "No %s data present";
+char *apitxt_AUTOSAVE_ENABLED = "Autosave will now use Game %i";
+char *apitxt_FORMATTINGCOMPLETE = "Formatting complete";
+char *apitxt_DELETECOMPLETE = "Delete complete";
+char *apitxt_NOTENOUGHSPACE = "Insufficient drive space to save games.";
+char *apitxt_AUTOSAVE_CANCEL1 = " ";
+char *apitxt_AUTOSAVE_CANCEL2 = " ";
+char *apitxt_AUTOSAVE_CANCEL3 = " ";
+MENUFNINFO MenuInfo[100] = {
+    {MENU_SAVE, MenuEnterSave, MenuDrawSave, MenuUpdateSave, MenuExitSave, -1, -1, 0, 1, 1, 0},
+    {MENU_DO_NOT_REMOVE_CARD, NULL, MenuDrawDoNotRemoveCard, MenuUpdateDoNotRemoveCard, NULL, -1, -1, 0, 0, 0, 0},
+    {MENU_INSERT_CARD, MenuEnterInsertCard, MenuDrawInsertCard, MenuUpdateInsertCard, NULL, -1, -1, 0, 1, 1, 0},
+    {MENU_NO_MEMORY_CARD, MenuEnterNoMemoryCard, MenuDrawNoMemoryCard, MenuUpdateNoMemoryCard, NULL, -1, -1, 0, 1, 1, 0},
+    {MENU_NOT_ENOUGH_SPACE, NULL, MenuDrawNotEnoughSpace, MenuUpdateNotEnoughSpace, NULL, -1, -1, 0, 1, 1, 0},
+    {MENU_NO_DATA, NULL, MenuDrawNoData, MenuUpdateNoData, NULL, -1, -1, 0, 1, 1, 0},
+    {MENU_FORMAT_CONFIRM, NULL, MenuDrawFormatConfirm, MenuUpdateFormatConfirm, NULL, -1, -1, 0, 1, 1, 0},
+    {MENU_FORMATTING, NULL, MenuDrawFormatting, MenuUpdateFormatting, NULL, -1, -1, 0, 0, 0, 0},
+    {MENU_SAVE_CONFIRM, MenuEnterSaveConfirm, MenuDrawSaveConfirm, MenuUpdateSaveConfirm, NULL, -1, -1, 0, 1, 1, 0},
+    {MENU_SAVING, NULL, MenuDrawSaving, MenuUpdateSaving, NULL, -1, -1, 0, 0, 0, 0},
+    {MENU_AUTO_SAVE_WARNING, MenuEnterAutoSaveWarning, MenuDrawAutoSaveWarning, MenuUpdateAutoSaveWarning, NULL, -1, -1, 0, 1, 0, 0},
+    {MENU_AUTO_SAVE_CANCEL, MenuEnterAutoSaveCancel, MenuDrawAutoSaveCancel, MenuUpdateAutoSaveCancel, NULL, -1, -1, 0, 1, 1, 0},
+    {MENU_LOAD, MenuEnterLoad, MenuDrawLoad, MenuUpdateLoad, MenuExitLoad, -1, -1, 0, 1, 1, 0},
+    {MENU_LOAD_CONFIRM, NULL, MenuDrawLoadConfirm, MenuUpdateLoadConfirm, NULL, -1, -1, 0, 1, 1, 0},
+    {MENU_LOADING, NULL, MenuDrawLoading, MenuUpdateLoading, NULL, -1, -1, 0, 0, 0, 0},
+    {MENU_DELETING, NULL, MenuDrawDeleting, MenuUpdateDeleting, NULL, -1, -1, 0, 0, 0, 0},
+    {MENU_SAVE_CANCEL, NULL, MenuDrawSaveCancel, MenuUpdateSaveCancel, NULL, -1, -1, 0, 1, 1, 0},
+    {MENU_LOAD_CANCEL, NULL, MenuDrawLoadCancel, MenuUpdateLoadCancel, NULL, -1, -1, 0, 1, 1, 0},
+    {MENU_FORMAT_CANCEL, NULL, MenuDrawFormatCancel, MenuUpdateFormatCancel, NULL, -1, -1, 0, 1, 1, 0},
+    {MENU_CARD_WARNING, MenuEnterCardWarning, MenuDrawCardWarning, MenuUpdateCardWarning, MenuExitCardWarning, -1, -1, 0, 1, 0, 0},
+    {MENU_FILE_CORRUPT, NULL, MenuDrawFileCorrupt, MenuUpdateFileCorrupt, NULL, -1, -1, 0, 1, 1, 0},
+    {MENU_HEADER_SAVE, MenuEnterHeaderSave, NULL, NULL, NULL, -1, -1, 0, 0, 0, 0},
+    {MENU_START_NEW_GAME, MenuEnterStartNewGame, NULL, NULL, NULL, -1, -1, 0, 0, 0, 0},
+    {MENU_DELETE_CONFIRM, NULL, MenuDrawDeleteConfirm, MenuUpdateDeleteConfirm, NULL, -1, -1, 0, 1, 1, 0},
+    {1024, NULL, NULL, NULL, NULL, -1, -1, 0, 0, 0, 0},
+    {MENU_VIDEO, MenuEnterVideo, MenuDrawVideo, MenuUpdateVideo, MenuExitVideo, -1, -1, 0, 0, 0, 0},
+    {MENU_EFFECTS, MenuEnterEffects, MenuDrawEffects, MenuUpdateEffects, MenuExitEffects, -1, -1, 0, 0, 0, 0},
+    {MENU_VIDEO_CONFIRM, MenuEnterVideoConfirm, MenuDrawVideoConfirm, MenuUpdateVideoConfirm, MenuExitVideoConfirm, -1, -1, 0, 0, 0, 0},
+    {MENU_HIRES_NOTICE, MenuEnterHiresNotice, MenuDrawHiresNotice, MenuUpdateHiresNotice, MenuExitHiresNotice, -1, -1, 0, 0, 0, 0},
+    {MENU_QUIT, MenuEnterQuit, MenuDrawQuit, MenuUpdateQuit, MenuExitQuit, -1, -1, 0, 0, 0, 0},
+    {1030, fun_00509470, fun_00509480, fun_00509490, fun_005094a0, -1, -1, 0, 0, 0, 0},
+};
+i32 SAVESLOTS = 6;
+f32 memcard_autosavecanceldelay = 1.5f;
+i32 SAVESIZE = 50;
+i32 SAVESIZE_ADDITIONAL = 3;
+extern "C" char dat_008015a8[2] = "7";
+f32 TextScaleX = 1.0f;
+f32 TextScaleY = 1.0f;
+static f32 QFONTSCALEX = 1.0f;
+static f32 QFONTSCALEY = 1.0f;
+f32 SmartTextDefaultWidth = 1.5f;
+extern "C" f32 MatrixTextScale = 0.004f;
+u8 text_preset_r[10] = {128, 128, 0, 0, 0, 128, 128, 128, 0, 0};
+u8 text_preset_g[10] = {128, 0, 128, 0, 128, 0, 128, 96, 0, 0};
+u8 text_preset_b[10] = {128, 0, 0, 128, 128, 128, 0, 0, 0, 0};
+static u32 current_rgba = 0x80808080;
+i32 apitext_half_rgb = 1;
+static f32 STCOORDSCALE = 1.0f;
+f32 MenuPromptPositionScale = 1.0f;
 extern "C" const char *TextInputButtonGlyphs[12] = {
     "\xd4\xb1", "\xd4\xb2", "\xd4\xb3", "\xd4\xb4", "\xd4\xb5", "\xd4\xb6", "\xd4\xbd", "\xd4\xbe", "", "", "\xd4\xb8", "\xd4\xb7",
 };
@@ -2278,10 +2301,6 @@ void TextDecode(char *text, u8 *destination) {
     destination[output] = 0;
 }
 
-VUFNT *QFont2DButtons = 0;
-static f32 QFONTSCALEX = 1.0f;
-static f32 QFONTSCALEY = 1.0f;
-
 f32 TextPrintSubstring(u8 *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, i32 colour, i32 button_font) {
     VUFNT *base_font = SmartTextFont != NULL ? SmartTextFont : QFont2D;
     VUFNT *font;
@@ -2305,21 +2324,9 @@ f32 TextPrintSubstring(u8 *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, 
     return width;
 }
 
-i32 smarttext_fwn = 0;
-
 void SmartTextSetFWNMode(i32 mode) {
     smarttext_fwn = mode;
 }
-
-static i32 followon_line = 0;
-i32 TextPrintMode = 0;
-f32 text3d_height = 0;
-f32 text3d_width = 0;
-u8 text_preset_r[10] = {128, 128, 0, 0, 0, 128, 128, 128, 0, 0};
-u8 text_preset_g[10] = {128, 0, 128, 0, 128, 0, 128, 96, 0, 0};
-u8 text_preset_b[10] = {128, 0, 0, 128, 128, 128, 0, 0, 0, 0};
-static u32 current_rgba = 0x80808080;
-i32 apitext_half_rgb = 1;
 
 void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 z_scale, u32 alignment, u8 red, u8 green, u8 blue, u8 alpha) {
     u8 alpha_byte = alpha;
@@ -2529,8 +2536,6 @@ void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 z_s
     NuQFntPopPrintMode();
 }
 
-VUFNT *QFont2DLower = 0;
-
 void Text3DEx2(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, u32 alignment, u8 red, u8 green, u8 blue, u8 alpha) {
     if (QFont2DLower != NULL) {
         VUFNT *saved_font = SmartTextFont;
@@ -2686,9 +2691,7 @@ extern "C" {
         return index;
     }
 }
-i32 MessageMtlInit = 0;
 extern "C" {
-    NUMTL *MessageMtl = 0;
 
     void MessageBoxInitMtl(void) {
         MessageMtl = NuMtlCreate(1);
@@ -2742,9 +2745,6 @@ extern "C" {
         NuRndrEndScene();
     }
 }
-f32 SmartTextLongestWidth = 0;
-f32 SmartTextDefaultWidth = 1.5f;
-static f32 STCOORDSCALE = 1.0f;
 
 void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 z_scale, u32 alignment, u8 red, u8 green, u8 blue,
                  f32 max_width, i32 max_lines, void *message_box, i32 suppress_draw, i32 alpha) {
@@ -3027,18 +3027,9 @@ void SetGameFont(VUFNT *font) {
     QFont2D = font;
 }
 
-VUFNT *QFont3DZ = 0;
-
 void Set3DGameFont(VUFNT *font) {
     QFont3DZ = font;
 }
-
-VUFNT *QFont2DZ = NULL;
-VUFNT *QFont3D = NULL;
-i32 create_qfont2dlower = 0;
-i32 create_qfont2dz = 0;
-i32 create_qfont3d = 0;
-i32 create_qfont3dz = 0;
 
 VUFNT *LoadGameFont(char *path, char *texture_path, VARIPTR *buffer, VARIPTR *end, i32 plane) {
     QFont2D = NuQFntLoadPtr(path, texture_path, 4, plane, buffer, end);
@@ -3212,8 +3203,6 @@ extern "C" void MatrixTextStringEncode(void *font, unsigned char *source, u16 *d
     *destination = 0;
 }
 
-extern "C" f32 MatrixTextScale = 0.004f;
-
 extern "C" void MatrixText(VUFNT *font, unsigned char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, u32 alignment, u32 colour,
                            NUMTX *matrix, i32 camera_relative) {
     u16 encoded[512];
@@ -3304,6 +3293,7 @@ extern "C" void fun_0050ed40(void) {
 }
 
 extern "C" char *TextButtonString(i32 action, const char *player0, const char *player1) {
+    static char HubButtonStringBuffer[72] = "???";
     char first[32] = "";
     char second[32] = "";
     const i32 device0 = NuPadGetPort(0);
@@ -3542,8 +3532,6 @@ void MenuText3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, u32 a
     Text3DEx(text, x, y, z, sx, sy, sz, alignment, red, green, blue, alpha);
 }
 
-i32 MenuDisableHeaders = 0;
-
 void DrawMenuHeader(void) {
     if (MenuDisableHeaders == 0) {
         MenuSmartTextEx(MenuHeader, 0, MenuTopY, 1, MenuTextScale, MenuTextScale, MenuTextScale, 0, (u8)header_r, (u8)header_g,
@@ -3562,30 +3550,6 @@ extern "C" void MenuDrawNotice(char *text, u32 red, u32 green, u32 blue) {
 extern "C" void MenuDrawLowerText(char *text, u32 red, u32 green, u32 blue) {
     MenuSmartTextEx(text, 0.0f, -0.3f, 1.0f, MenuTextScale, MenuTextScale, MenuTextScale, 0, red, green, blue, 1.5f, 4, NULL, 0, MenuA);
 }
-
-i32 menu_flash = 0;
-i32 dme_rgb = 0;
-i32 dme_align = 0;
-extern "C" i32 dat_00921dd8[2] = {0};
-u8 dme_b = 0;
-u8 dme_r = 0;
-u8 dme_g = 0;
-f32 dme_sx = 1.0f;
-f32 dme_sy = 1.0f;
-f32 MENUENTRYEXWIDTH = 1.25f;
-char *apitxt_ENGLISH = (char *)"English";
-char *apitxt_FRENCH = (char *)("Fran\xc3\xa7"
-                               "ais");
-char *apitxt_GERMAN = (char *)"Deutsch";
-char *apitxt_ITALIAN = (char *)"Italiano";
-char *apitxt_SPANISH = (char *)("Espa\xc3\xb1"
-                                "ol");
-char *apitxt_DANISH = (char *)"Dansk";
-char *apitxt_DUTCH = (char *)"Nederlands";
-f32 TextScaleX = 1.0f;
-f32 TextScaleY = 1.0f;
-f32 MenuPromptPositionScale = 1.0f;
-char HubButtonStringBuffer[72] = "???";
 
 void DrawMenuEntryEx(MENU *menu, char *text, u8 alpha) {
     MENU *view = menu;

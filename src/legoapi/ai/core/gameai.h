@@ -73,7 +73,6 @@ extern "C" {
     extern i32 GameAiLosDivisor;
     extern f32 timetogetlos;
     extern i32 test_new_interaction;
-    extern f32 OpponentSelectionHysteresis;
     extern i32 nbaddies_can_see_players;
     extern f32 fakeanimframe[1];
     void AI_Activate(void *gizmo, i32 active);

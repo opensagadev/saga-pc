@@ -111,29 +111,58 @@ class EdManScale : public EdManipulator {
     virtual void Render(ClassObjectList &objects);
 };
 
-ClassEditor theClassEditor;
-CursorTool theCursorTool;
 extern PropertyTool thePropertyTool;
-extern "C" {
-    NUMTL *EdDrawMtl[2] = {0};
-}
+extern "C" NUMTL *EdDrawMtl[2] = {0};
 static i32 class_editor_create_pending = 0;
-i32 BaseEditor::blockStart[8];
-i32 BaseEditor::blockDepth;
-EdManipulator theDefaultManipulator;
-EdManMove theMoveManipulator;
-EdManRotate theRotateManipulator;
-EdManScale theScaleManipulator;
-PropertyMenuMetrics menu_startmetrics = {20, 5, 200, 400};
+i32 BaseEditor::blockStart[8] = {0};
+EdSfxNameControl *sfxNameControl = NULL;
+i32 BaseEditor::blockDepth = 0;
+static EdClassObjectNameControl *edClassObjectNameControl = NULL;
+EdInputContext *EdControl::Input = NULL;
+static EdEnumControl *active_enum_control = NULL;
+static EdBitControl *edBitControl = NULL;
+static edui_prop_s *edBitItem = NULL;
+static i32 edBitIndex = 0;
+static EdColourControl *edColourControl = NULL;
+extern "C" i32 NewPrim = 0;
+static i32 NewMtl = 0;
+static NUMTX *NewMtx = NULL;
+extern "C" NUMTL *edLevel2dMtl = NULL;
+extern "C" NUMTL *edLevel3dMtl = NULL;
+extern "C" NUMTL *edLevelTexMtl = NULL;
+extern "C" i32 EdLevelFnt = 0;
+extern "C" struct eduimenu_s *edLevelActiveMenu = NULL;
+extern "C" struct eduimenu_s *edLevelPinnedMenu = NULL;
+extern "C" struct eduimenu_s *edLevelNextMenu = NULL;
+extern "C" i32 edLevelDestroyActiveMenu = 0;
+extern "C" struct eduimenu_s *edLevelDestroyThisMenu = NULL;
+extern "C" struct eduimenu_s *edLevelDestroyThisMenu2 = NULL;
+extern "C" i32 pad_disabled = 0;
+extern "C" i32 edlevel_mouseandkeyboard = 0;
+extern "C" i32 dat_02973abc = 0;
+i16 Placeable::CurrentLedFile = 0;
+static EdStringControl *edObjectNameControl = NULL;
+i32 EdType_Char = 0;
+i32 EdType_Short = 0;
+i32 EdType_Int = 0;
+i32 EdType_Float = 0;
+i32 EdType_VuVec = 0;
+i32 EdType_VuMtx = 0;
+i32 EdType_Enumeration = 0;
+i32 EdType_String = 0;
+i32 EdType_Colour3 = 0;
+i32 EdType_NuHSpecial = 0;
+i32 EdType_NuVec = 0;
+i32 EdType_NuMtx = 0;
+extern "C" i32 dat_02973af8[3] = {0};
+static EdSpecialObjectControl *active_special_object_control = NULL;
+static i32 bezierline_depth = 0;
+/* Nothing in the executable sets it; the name is not known. */
+static i32 edterr_shadow_disabled = 0;
+extern "C" i32 dat_02973b10 = 0;
 
 /* EdDraw: the editor's debug primitives. C linkage, as the C units that call
  * them declare them. */
-
-char *EdLevelFileExtension = ".led";
-
-u8 EdInputUseMouse;
-f32 EdInputMouseY = 0.5f;
-f32 EdInputMouseX = 0.5f;
 
 extern SceneObjectHelper theSceneObjectHelper;
 
@@ -162,25 +191,10 @@ class EdSystem { // size 0xc
 
 EdSystem theEdSystem;
 
-i16 Placeable::CurrentLedFile;
-
 /* Layouts of the editor classes declared in the editor headers, checked here rather than
  * in the header (assert typedefs there shift codegen in unrelated units). */
 
 EdRegistry theRegistry;
-
-i32 EdType_Char = 0;
-i32 EdType_Short;
-i32 EdType_Int = 0;
-i32 EdType_Float;
-i32 EdType_VuVec;
-i32 EdType_VuMtx;
-i32 EdType_Enumeration = 0;
-i32 EdType_String;
-i32 EdType_Colour3 = 0;
-i32 EdType_NuHSpecial = 0;
-i32 EdType_NuVec;
-i32 EdType_NuMtx;
 
 /* Member references of the "Placeable" base class; member_offset carries a
  * pseudo id (0x80000001 up) instead of a byte offset. */
@@ -191,12 +205,6 @@ class EdRefPlaceable : public EdRef { // size 0x28
     virtual void GetMemberData(void *object, i32 requested_type, void *data, i32 data_size) const;
     virtual void SetMemberData(void *object, i32 requested_type, void *data, i32 data_size, i16 *) const;
 };
-
-/* Bezier subdivision tolerances and the step below which splines use
- * straight segments. */
-f32 BezierLineTolerance = 0.01f;
-i32 BezierLineMaxDepth = 2;
-f32 SplineMinStep = 0.1f;
 
 extern SplineHelper theSplineHelper;
 extern KnotHelper theKnotHelper;
@@ -221,17 +229,6 @@ class EdRefKnot : public EdRef { // size 0x28
     virtual void GetMemberData(void *object, i32 requested_type, void *data, i32 data_size) const;
     virtual void SetMemberData(void *object, i32 requested_type, void *data, i32 data_size, i16 *) const;
 };
-
-f32 EdManipulator::Scale = 2.0f;
-f32 KnotHelperRadius = 0.25f;
-
-static i32 bezierline_depth = 0;
-/* Nothing in the executable sets it; the name is not known. */
-static i32 edterr_shadow_disabled = 0;
-extern "C" i32 dat_02973b10 = 0;
-
-f32 BezierDrawTolerance = 0.001f;
-static i32 bezierdraw_depth = 0;
 
 /* The placeable object types: every placeable helper registers its
  * interface here so tools can walk all placeables. */
@@ -260,64 +257,11 @@ class PlaceableHelper { // size 0x88
 
 PlaceableHelper thePlaceableHelper;
 
-/* Arrow-head shape of the facing arrow DrawObjectSphere draws. */
-f32 ClassEditorArrowMinRadius = 0.1f;
-f32 ClassEditorArrowMaxRadius = 0.1f;
-f32 ClassEditorArrowRadiusScale = 0.1f;
-f32 ClassEditorArrowRadiusBias = 0.1f;
-
-EdInputContext *EdControl::Input = NULL;
-
-/* Gizmo proportions, scaled by EdManipulator::Scale. */
-f32 ManipulatorAxisLength = 1.0f;
-f32 ManipulatorHandleRadius = 0.25f;
-f32 ManipulatorBoxSize = 0.1f;
-f32 ManipulatorRotatorPickDistance = 0.05f;
-
-i32 EdManipulator::AxisColour[8] = {(i32)0xffffffff, (i32)0xff0000ff, (i32)0xff00ff00, (i32)0xffff0000,
-                                    (i32)0xff00ffff, (i32)0xffff00ff, (i32)0xffffff00, (i32)0xffffffff};
-
 /* Where the rotate gizmo's sphere was last hit (debug output). */
 VuVec SpherePos1;
 VuVec SpherePos2;
 
-extern "C" {
-    i32 EdLevelFntScale = 24;
-    struct eduiiattr_s EdLevelAttr = {0x80000000, 0x80ff0000, 0x80808080, 0x80404040};
-}
-static i32 rotation_axis = 1;
-
-static EdEnumControl *active_enum_control;
-static EdBitControl *edBitControl;
-static edui_prop_s *edBitItem;
-static i32 edBitIndex;
-
-static EdColourControl *edColourControl;
-extern "C" {
-    i32 NewPrim = 0;
-    static i32 NewMtl = 0;
-    static NUMTX *NewMtx = 0;
-    NUMTL *edLevel2dMtl = 0;
-    NUMTL *edLevel3dMtl = 0;
-    NUMTL *edLevelTexMtl = 0;
-    i32 EdLevelFnt = 0;
-    struct eduimenu_s *edLevelActiveMenu = 0;
-    struct eduimenu_s *edLevelPinnedMenu = 0;
-    struct eduimenu_s *edLevelNextMenu = 0;
-    i32 edLevelDestroyActiveMenu = 0;
-    struct eduimenu_s *edLevelDestroyThisMenu = 0;
-    struct eduimenu_s *edLevelDestroyThisMenu2 = 0;
-    i32 pad_disabled = 0;
-    i32 edlevel_mouseandkeyboard = 0;
-}
-EdSfxNameControl *sfxNameControl;
-static EdStringControl *edObjectNameControl;
-static EdClassObjectNameControl *edClassObjectNameControl;
-static EdSpecialObjectControl *active_special_object_control;
-
 EdEnumControl::Item EdEnumControl::YesNoItems[] = {{"Yes", 1}, {"No", 0}, {NULL, 0}};
-EdEnumControl::Item OnOffItems[] = {{"On", 1}, {"Off", 0}, {NULL, 0}};
-EdEnumControl::Item OpenClosedItems[] = {{"Open", 1}, {"Closed", 0}, {NULL, 0}};
 
 void BaseEditor::Initialise(variptr_u &, variptr_u &, i32 id) {
     this->id = id;
@@ -356,6 +300,33 @@ void BaseEditor::ReadBuffer(void **destination, void *source, i32 size) {
         *destination = source;
     }
 }
+
+EdEnumControl::Item OnOffItems[] = {{"On", 1}, {"Off", 0}, {NULL, 0}};
+EdEnumControl::Item OpenClosedItems[] = {{"Open", 1}, {"Closed", 0}, {NULL, 0}};
+i32 EdLevelFntScale = 24;
+struct eduiiattr_s EdLevelAttr = {0x80000000, 0x80ff0000, 0x80808080, 0x80404040};
+char *EdLevelFileExtension = ".led";
+f32 EdManipulator::Scale = 2.0f;
+i32 EdManipulator::AxisColour[8] = {(i32)0xffffffff, (i32)0xff0000ff, (i32)0xff00ff00, (i32)0xffff0000,
+                                    (i32)0xff00ffff, (i32)0xffff00ff, (i32)0xffffff00, (i32)0xffffffff};
+/* Gizmo proportions, scaled by EdManipulator::Scale. */
+f32 ManipulatorAxisLength = 1.0f;
+f32 ManipulatorHandleRadius = 0.25f;
+f32 ManipulatorBoxSize = 0.1f;
+f32 ManipulatorRotatorPickDistance = 0.05f;
+PropertyMenuMetrics menu_startmetrics = {20, 5, 200, 400};
+/* Bezier subdivision tolerances and the step below which splines use
+ * straight segments. */
+f32 BezierLineTolerance = 0.01f;
+i32 BezierLineMaxDepth = 2;
+f32 SplineMinStep = 0.1f;
+f32 KnotHelperRadius = 0.25f;
+ClassEditor theClassEditor;
+CursorTool theCursorTool;
+EdManipulator theDefaultManipulator;
+EdManMove theMoveManipulator;
+EdManRotate theRotateManipulator;
+EdManScale theScaleManipulator;
 
 ClassEditor::ClassEditor() {
     snap_distance = 10.0f;
@@ -925,6 +896,11 @@ i32 ClassEditor::FindNearestObject(VuVec &origin, VuVec &direction, ClassObject 
 /* Outlines an object with a sphere of its radius attribute (1 by default) and,
  * when it has a transform, an arrow down its facing axis. */
 void ClassEditor::DrawObjectSphere(ClassObject &selected, i32 colour) {
+    /* Arrow-head shape of the facing arrow DrawObjectSphere draws. */
+    static f32 ClassEditorArrowMinRadius = 0.1f;
+    static f32 ClassEditorArrowMaxRadius = 0.1f;
+    static f32 ClassEditorArrowRadiusScale = 0.1f;
+    static f32 ClassEditorArrowRadiusBias = 0.1f;
     f32 radius;
     VuMtx transform;
     VuVec position;
@@ -2045,6 +2021,9 @@ f32 EdInputContext::GetRepeat(i32 input) {
 /* Samples the camera, the cursor ray and every logical input for this frame.
  * While a property text field is being edited every input is released. */
 void EdInputContext::Update(NUCAMERA *camera, FRAME_PAD *new_pad, f32 elapsed, bool) {
+    static u8 EdInputUseMouse;
+    static f32 EdInputMouseY = 0.5f;
+    static f32 EdInputMouseX = 0.5f;
     f32 cursor_x = 0.5f;
     f32 cursor_y = 0.5f;
     VuVec ray_end;
@@ -3591,6 +3570,11 @@ i32 edGetPadDisabled() {
 }
 
 LevelEditor theLevelEditor;
+PropertyTool thePropertyTool;
+SceneObjectHelper theSceneObjectHelper;
+SplineHelper theSplineHelper;
+KnotHelper theKnotHelper;
+SplineTool theSplineTool;
 
 LevelEditor::LevelEditor() : active(0) {
     reset_pending = 0;
@@ -5002,6 +4986,7 @@ i32 EdManRotate::RotateItem(EdInputContext &, ClassObjectList &objects, i32 angl
 /* Drags rotate about the picked circle; the analog pad (with its button
  * cycling the axis) rotates about rotation_axis. */
 i32 EdManRotate::Process(EdInputContext &input, ClassObjectList &objects) {
+    static i32 rotation_axis = 1;
     EdManipulator::Process(input, objects);
     VuVec position;
     if (!objects.GetAveragePosition(position)) {
@@ -5491,8 +5476,6 @@ void PlaceableNameControl::Process(EdInputContext &input) {
 
 void PlaceableNameControl::Render() {
 }
-
-PropertyTool thePropertyTool;
 
 PropertyTool::PropertyTool() {
     show_type_names = 1;
@@ -7229,8 +7212,6 @@ void SceneInstance::Render(const VuMtx *) const {
     NuSpecialDrawAt(&special, const_cast<NUMTX *>(&current_transform.matrix));
 }
 
-SceneObjectHelper theSceneObjectHelper;
-
 void SceneObjectHelper::Flush() {
     for (i32 i = 0; i < 10; i++) {
         scenes[i] = NULL;
@@ -7679,6 +7660,8 @@ void BezierLineEval(VuVec &result, VuVec &start, VuVec &first_control, VuVec &en
 /* Draws a Bezier segment, subdividing until a piece is short relative to
  * its distance from the camera. */
 void DrawBezierLine(VuVec &start, VuVec &start_control, VuVec &end, VuVec &end_control, NUMTL *material, i32 colour) {
+    static i32 bezierdraw_depth;
+    static f32 BezierDrawTolerance = 0.001f;
     NUVEC *camera_position = &global_camera.mtx.translation;
     VuVec camera;
     camera.xyz = *camera_position;
@@ -8118,9 +8101,6 @@ void EdRefKnot::SetMemberData(void *object, i32 requested_type, void *data, i32 
     }
 }
 
-SplineHelper theSplineHelper;
-KnotHelper theKnotHelper;
-
 void SplineHelper::Initialise() {
     EdClass *spline_class = theRegistry.RegisterClass("Spline", this, EDCLASS_RENDER_ALL | EDREF_ATTR_NOT_IN_STATE | EDREF_ATTR_LED_FILE);
     spline_class->AddType(new EdRef("String", "Spline", 0xc, 0x20, 2, new EdStringControl, 0));
@@ -8481,8 +8461,6 @@ void KnotHelper::Process(void *object, EdInputContext &) {
     spline_object.Assign(theSplineHelper.object_class, knot->spline);
     theClassEditor.SelectObject(spline_object, 1);
 }
-
-SplineTool theSplineTool;
 
 void SplineTool::Initialise(variptr_u &, variptr_u &, i32) {
 }
@@ -9041,8 +9019,6 @@ void ClassEditor::Process(EdInputContext &input) {
         eduiSetActiveMenu(edLevelActiveMenu != NULL ? edLevelActiveMenu : edLevelPinnedMenu);
     }
 }
-
-extern "C" i32 dat_02973af8[3] = {0};
 
 /* Finds a member by name, descending into class-typed members when
  * recursive. */

@@ -58,11 +58,6 @@
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-typedef struct grab_config_data_s { // size 0x4c
-    f32 level_y_offset;             // 0x00
-    NUFPCOMJMP keywords[9];         // 0x04
-} GRAB_CONFIG_DATA;
-
 static void GrabberVuVecCopy(NUVEC4 *destination, const NUVEC4 *source) {
     destination->x = source->x;
     destination->y = source->y;
@@ -164,16 +159,10 @@ static void Grab_shadow(NUFPAR *parser) {
     }
 }
 
-static GRAB_CONFIG_DATA GrabConfigData = {-0.3f,
-                                          {{"radius", Grab_radius},
-                                           {"speed", Grab_speed},
-                                           {"rotate", Grab_rotate},
-                                           {"scale", Grab_scale},
-                                           {"move_xy", Grab_move_xy},
-                                           {"type", Grab_type},
-                                           {"invert_x", Grab_invert_x},
-                                           {"shadow", Grab_shadow},
-                                           {NULL, NULL}}};
+static f32 GrabLevelYOffset = -0.3f;
+static NUFPCOMJMP GrabConfigKeywords[9] = {{"radius", Grab_radius},     {"speed", Grab_speed},     {"rotate", Grab_rotate},
+                                           {"scale", Grab_scale},       {"move_xy", Grab_move_xy}, {"type", Grab_type},
+                                           {"invert_x", Grab_invert_x}, {"shadow", Grab_shadow},   {NULL, NULL}};
 
 void Grabber_Configure(WORLDINFO *world, char *config) {
     nuhspecial_s special;
@@ -193,7 +182,7 @@ void Grabber_Configure(WORLDINFO *world, char *config) {
     if (parser == NULL) {
         return;
     }
-    NuFParPushCom(parser, GrabConfigData.keywords);
+    NuFParPushCom(parser, GrabConfigKeywords);
     active = 0;
     while (NuFParGetLine(parser) != 0) {
         if (NuFParGetWord(parser) != 0) {
@@ -228,7 +217,7 @@ void Grabber_Configure(WORLDINFO *world, char *config) {
     }
     Grab_grabber->matrix = *NuSpecialGetDrawMtx(&Grab_grabber->special);
     if (world->current_level == DEATHSTARRESCUEA_LDATA) {
-        Grab_grabber->matrix.m31 += GrabConfigData.level_y_offset;
+        Grab_grabber->matrix.m31 += GrabLevelYOffset;
     }
     PCByteCopy(&Grab_grabber->initial_position, &Grab_grabber->matrix.m30, sizeof(NUVEC));
     NuSpecialFind(world->current_gscn, &Grab_grabber->shadow_special, "grabber_shadow", 1);

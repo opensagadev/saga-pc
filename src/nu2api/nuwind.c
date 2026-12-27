@@ -12,19 +12,22 @@
 #include "nu2api/numath/nutrig.h"
 #include "nu2api/numath/nuvec.h"
 
+const char dat_00761590[2] = "\n";
+
 i32 NuWindMaxMatsPC = 0;
 i32 NuWindMaxGroupsPC = 0;
 PC_NUWINDGROUP *NuWindGroup = 0;
+PC_NUWINDGROUP *NuWindCurGrp = 0;
 
-i32 NuWindWave = 0;
-i32 NuWindDir = 0;
-i32 NuWindDir2 = 0;
+i32 NuWindWave;
+i32 NuWindDir2;
+i32 NuWindDir;
 
 void NuWindInit(void) {
     i32 index;
     i32 count;
-    NuWindDir2 = 0;
     NuWindDir = 0;
+    NuWindDir2 = 0;
     NuWindWave = 0;
     count = NuWindMaxGroupsPC;
     for (index = 0; index < count; ++index) {
@@ -132,10 +135,10 @@ void NuWindUpdateArray(NUVEC **positions) {
     i32 nearby[8];
     group = NuWindGroup;
     NuWindWave += 501;
-    NuWindDir2 += 133;
-    NuWindDir += 377;
-    wind.x = NU_SIN_LUT((i32)(16384.0f + NU_SIN_LUT(NuWindDir2) * 8192.0f)) * 0.75f + NU_SIN_LUT((i32)((u32)NuWindDir + 0x4000)) * 0.15f;
-    wind.z = NU_SIN_LUT((i32)(NU_SIN_LUT(NuWindDir2) * 8192.0f)) * 0.75f - NU_SIN_LUT(NuWindDir) * 0.15f;
+    NuWindDir += 133;
+    NuWindDir2 += 377;
+    wind.x = NU_SIN_LUT((i32)(16384.0f + NU_SIN_LUT(NuWindDir) * 8192.0f)) * 0.75f + NU_SIN_LUT((i32)((u32)NuWindDir2 + 0x4000)) * 0.15f;
+    wind.z = NU_SIN_LUT((i32)(NU_SIN_LUT(NuWindDir) * 8192.0f)) * 0.75f - NU_SIN_LUT(NuWindDir2) * 0.15f;
     any_interaction = 0;
     for (index = 0; index < NuWindMaxGroupsPC; ++index, ++group) {
         if (group->in_use != 0) {
@@ -297,8 +300,6 @@ void NuWindUpdate(NUVEC *wind) {
     NuWindUpdateArray(winds);
 }
 
-PC_NUWINDGROUP *NuWindCurGrp = 0;
-
 void NuWindDraw(void) {
     i32 instance;
     i32 index;
@@ -361,6 +362,7 @@ i32 fun_00546fc0(void) {
  * to it, and still it stands in front of listman.c. */
 i32 PS2_VCNTR_X = 320;
 i32 PS2_VCNTR_Y = 240;
+i32 dat_00802034 = 1;
 
 NUMTL *CreateAlphaBlendTexture(VARIPTR *buffer, VARIPTR buffer_end, char *name, i32 disable_depth_write, i32 alpha_mode, i32 sort_priority,
                                i32 depth_mode) {

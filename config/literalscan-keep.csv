@@ -3,6 +3,5 @@ src/gameapi/edtoolsall.cpp,FS_ParentEntry,"named: retail keeps this char array i
 src/gameapi/gameliball.cpp,id_test,"named: retail keeps this char array in the writable .data section, so it is a data object, not a pooled literal"
 src/legoapi/gizmessage.cpp,gizaimessage_prefix,"named: retail keeps this char array in the writable .data section, so it is a data object, not a pooled literal"
 src/gameapi/objectsall.cpp,PartNullInstanceName,"named: retail keeps this char array in the writable .data section, so it is a data object, not a pooled literal"
-src/legogame/gameai.cpp,AIProcessingOutputText,"named: retail keeps this char array in the writable .data section, so it is a data object, not a pooled literal"
 src/legogame/zipup.cpp,ZipUpOutputName,"named: retail keeps this char array in the writable .data section, so it is a data object, not a pooled literal"
 src/nu2api/nu3d_includes.cpp,NuHtmlUnknownText,"named: retail keeps this char array in the writable .data section, so it is a data object, not a pooled literal"

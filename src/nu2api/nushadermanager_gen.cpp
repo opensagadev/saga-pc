@@ -70,10 +70,6 @@ extern "C" void NuShaderManagerSetShaderSaveFolder(const char *folder) {
     strcpy(g_shaderSaveFolder, folder);
 }
 
-extern "C" {
-    f32 PCShaderShininessFactorStorage = 1.0f;
-}
-
 extern "C" void NuShaderManagerDestroy(void) {
     PCShaderSlots->DestroyShaders();
     PCShaderSlots = NULL;

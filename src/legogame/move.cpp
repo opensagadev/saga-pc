@@ -140,8 +140,6 @@ extern "C" i32 LandspeederExhaustJoints[3];
 extern "C" f32 DirectionalGrappleSeekScale;
 extern "C" f32 DirectionalZipUpSeekRate;
 
-extern "C" u8 DroidCheat32Enabled;
-
 extern "C" f32 ForceDeflectSpeed;
 extern "C" f32 ForceDeflectSeekRate;
 
@@ -804,10 +802,35 @@ static f32 MovementWalkingSpeedPC(GAMEOBJECT *object, f32 scale) {
     return speed;
 }
 
+NUVEC PooPosition[2] = {0};
+f32 VehicleAreaRememberSpeed = 0;
+i32 IDLESPEEDINNARROWSOCKSONLY = 0;
+f32 SaberSparksTimer = 0;
+i32 testlaser_type = 0;
+static GAMEOBJECT *ForceBackObj = 0;
+static NUVEC *ForceBackPos = 0;
+static i32 ForceBackType = 0;
+void (*VehicleSlowdownCallback)(GAMEOBJECT *) = 0;
+i32 lightning_type = 0;
+static f32 applygravity_extrahoveroffset = 0;
+i32 getvehiclehoverheight_hothbattlehack = 0;
+i32 TwistScaleLean = 0;
+f32 CurrentSpeedOverride = 0;
+f32 pod_roll[2] = {0};
+f32 pod_roll_target[2] = {0};
+f32 VehicleLaunchHoverOffset = 0;
+i32 objopponent_ignoreaiopponent = 0;
+i32 ForcePush_Waft = 0;
+i32 ForcePush_SuperPush = 0;
+i32 ForcePush_SuperMindTrick = 0;
+extern "C" i32 dat_0087b930 = 0;
+i32 VehicleGunshipAngleBPlayer2 = 0;
 static f32 magdif = 0;
-f32 PodCollisionMagnitude = 0;
 
 extern "C" void VehicleCollisionCode(GAMEOBJECT *object) {
+    static f32 VehicleCollisionDamageSpeedFraction = 0.6f;
+    static i32 VehicleCollisionFrontAngle = 45;
+    static i32 VehicleCollisionRearAngle = 10;
     i32 speeder_level;
     i32 debris_type;
     i32 hit_type;
@@ -1037,6 +1060,429 @@ extern "C" i32 PodLevel(AREA_DATA *area) {
     return 0;
 }
 
+extern "C" f32 dat_007fb074 = 0.85f;
+static f32 PlayerFloatHeightFraction = 0.625f;
+static f32 VEHICLE_SUBMARINE_DEPTH = 0.2f;
+static f32 VEHICLE_WATER_SPEED_MUL = 0.7f;
+f32 GameDeflectPartGravity = -2.5f;
+f32 GameDeflectPartSpeed = 5.0f;
+f32 MaulF_ForceThrowGravity = -0.5f;
+f32 MaulF_ForceThrowSpeed = 1.0f;
+f32 DookuC_ForceThrowGravity = -2.5f;
+f32 DookuC_ForceThrowSpeed = 2.5f;
+static f32 ForcePush_Speed = 2.5f;
+extern "C" f32 SHIELDFLICKERTIME = 0.1f;
+static f32 PlayerBackwardMomentumScale = 1.2f;
+f32 testlaser_sizew = 0.02f;
+f32 testlaser_sizel = 0.1f;
+f32 testlaser_sizewab = 0.01f;
+f32 testlaser_endw = 0.1f;
+static f32 PlayerSecondBackwardMomentumScale = 1.2f;
+static f32 VEHICLE_TUBE_UPSPEED = 5.0f;
+static f32 PODSPRINT_SLOWSPEED = 15.0f;
+static f32 PODSPRINT_CRUISESPEED = 25.0f;
+static f32 PODSPRINT_RUNSPEED = 35.0f;
+static f32 PODSPRINT_ACCELTIME = 0.5f;
+static f32 PODSPRINT_DECELTIME = 0.25f;
+static f32 PODSPRINT_VELOCITYSEEK = 8.0f;
+static f32 PODSPRINT_TURNRATE = 1.0f;
+static f32 PODSPRINT_HIGH_TURNRATE = 1.0f;
+static f32 PODSPRINT_GRAVITY = -35.0f;
+BLADE BladeTab[4] = {
+    {101, 223, 1, 59, 64, {255, 31, 0}, {0, 0, 0}},
+    {103, 221, 2, 60, 65, {30, 191, 15}, {0, 0, 0}},
+    {105, 225, 3, 61, 66, {0, 191, 255}, {0, 0, 0}},
+    {107, 227, 4, 62, 67, {200, 0, 255}, {0, 0, 0}},
+};
+CHARACTER_CONTEXT_INFO PCContextInfoTable[101] = {
+    {"NoContext", -1, 0x1000},
+    {"Jump", -1, 0x1000000},
+    {"LandJump", -1, 0x15},
+    {"LandJump2", -1, 0x15},
+    {"LandFlip", -1, 0x15},
+    {"LandComboJump", -1, 0x15},
+    {"Combo", -1, 0x100800010ULL},
+    {"WeaponIn", -1, 0x1013},
+    {"WeaponOut", -1, 0x1013},
+    {"Force", -1, 0x222},
+    {"ComboRotate", -1, 0x11},
+    {"Shoot", -1, 0x11},
+    {"Interface", -1, 0x33},
+    {"Block", -1, 0x4000010},
+    {"LandLunge", -1, 0x800011},
+    {"LandSlam", -1, 0x800011},
+    {"Teleport", -1, 0xc000001b3ULL},
+    {"Swipe", -1, 0x800010},
+    {"Tube", -1, 0x408},
+    {"ForceThrow", -1, 0x12},
+    {"HoverUp", -1, 0x30},
+    {"Rocket", -1, 0x11},
+    {"TakeHit", -1, 0x10000031},
+    {"Zap", -1, 0x10},
+    {"Deactivated", -1, 0x10200031},
+    {"Hold", -1, 0x4000010},
+    {"LandSpecial", -1, 0x15},
+    {"Communicate", -1, 0x33},
+    {"ForcePush", -1, 0x2},
+    {"ForcePushed", -1, 0x231},
+    {"ForceDeflect", -1, 0x2},
+    {"ForceFrozen", -1, 0xb},
+    {"BigJump", -1, 0x2400111},
+    {"BackFlip", -1, 0x91},
+    {"Recoil", -1, 0x9},
+    {"ForcedBack", -1, 0x8},
+    {"DropIn", -1, 0x40113},
+    {"DropOut", -1, 0x40113},
+    {"Dodge", -1, 0x100000092ULL},
+    {"Punch", -1, 0x100010032ULL},
+    {"Push", -1, 0x2030},
+    {"PushSpinner", -1, 0x3010},
+    {"LandCombatRoll", -1, 0xb4},
+    {"Turn", -1, 0x190},
+    {"Doomed", -1, 0x400110},
+    {"Launch", -1, 0x0},
+    {"BuildIt", -1, 0x10},
+    {"ThrowDetonator", -1, 0x33},
+    {"Grabbed", -1, 0x13},
+    {"SpecialMoveVictim", -1, 0x33},
+    {"Roll", -1, 0x1000000010ULL},
+    {"UnRoll", -1, 0x1000000013ULL},
+    {"Slide", -1, 0x40000030},
+    {"BeenDragged", -1, 0x0},
+    {"ZipDown", -1, 0x30},
+    {"Loop", -1, 0x190},
+    {"Poo", -1, 0x33},
+    {"Grab", -1, 0x33},
+    {"Eaten", -1, 0x60020933},
+    {"BarrelRoll", -1, 0x190},
+    {"BeenTakenOver", -1, 0x600209b0},
+    {"GetIn", -1, 0x60400130},
+    {"Flatten", -1, 0x33},
+    {"Buck", -1, 0x33},
+    {"Eat", -1, 0x33},
+    {"Disorientate", -1, 0x100},
+    {"Activate", -1, 0x200033},
+    {"ZappedByFloor", -1, 0x31},
+    {"Climb", -1, 0x431},
+    {"Tightrope", -1, 0x80431},
+    {"WallShuffle", -1, 0x3031},
+    {"Grapple", -1, 0x40000430},
+    {"ZipUp", -1, 0x40000430},
+    {"PlaceDetonator", -1, 0x33},
+    {"PickUpDetonator", -1, 0x31},
+    {"PullLever", -1, 0x31},
+    {"Float", -1, 0x200000030ULL},
+    {"Signal", -1, 0x4000433},
+    {"Batarang", -1, 0x8000033},
+    {"Hang", -1, 0x430},
+    {"Glide", -1, 0x430},
+    {"Catch", -1, 0x13},
+    {"Techno", -1, 0x84000031},
+    {"AttractoTarget", -1, 0x4000033},
+    {"AttractoDeposit", -1, 0x33},
+    {"Sonar", -1, 0x33},
+    {"LedgeTerrain", -1, 0x431},
+    {"Transform", -1, 0x33},
+    {"WallJumpWait", -1, 0x2431},
+    {"SuperCarry", -1, 0x33},
+    {"PushObstacle", -1, 0x3010},
+    {"Stunned", -1, 0x10000031},
+    {"Ledge", -1, 0x431},
+    {"Security", -1, 0x33},
+    {"Ballooning", -1, 0x100010},
+    {"ThrowQuick", -1, 0x33},
+    {"DieAir", -1, 0x80b1},
+    {"DieGround", -1, 0x80b1},
+    {"HatMachine", -1, 0x33},
+    {"Whip", -1, 0x100000033ULL},
+    {"NetWait", -1, 0x23},
+};
+CHARACTER_CONTEXT_INFO *CInfo = &PCContextInfoTable[1];
+API_ACTION_INFO PlayerActionInfoList[234] = {{"?", 0U},
+                                             {"walk", 2U},
+                                             {"idle", 0U},
+                                             {"fire", 0U},
+                                             {"run", 4U},
+                                             {"tiptoe", 1U},
+                                             {"fall", 0U},
+                                             {"jump", 0U},
+                                             {"land", 0U},
+                                             {"idle4", 0U},
+                                             {"jump2", 0U},
+                                             {"land2", 0U},
+                                             {"force", 0U},
+                                             {"flip", 0U},
+                                             {"flipland", 0U},
+                                             {"jump3", 0U},
+                                             {"idle2", 0U},
+                                             {"weaponin", 0U},
+                                             {"weaponout", 0U},
+                                             {"combojump", 0U},
+                                             {"comboland", 0U},
+                                             {"idle3", 0U},
+                                             {"land3", 0U},
+                                             {"shoot", 0U},
+                                             {"run2", 4U},
+                                             {"interface", 0U},
+                                             {"weaponidle", 0U},
+                                             {"block1", 8U},
+                                             {"block2", 8U},
+                                             {"block3", 8U},
+                                             {"run3", 4U},
+                                             {"crawl", 0U},
+                                             {"lunge", 0U},
+                                             {"lungeland", 0U},
+                                             {"slam", 0U},
+                                             {"slamland", 0U},
+                                             {"open", 0U},
+                                             {"hover", 0U},
+                                             {"fly", 0U},
+                                             {"left", 0U},
+                                             {"force2", 0U},
+                                             {"fall2", 0U},
+                                             {"weaponback", 0U},
+                                             {"up", 0U},
+                                             {"pushed", 0U},
+                                             {"in", 0U},
+                                             {"out", 0U},
+                                             {"combo1_1", 0U},
+                                             {"combo1_2a", 0U},
+                                             {"combo1_2b", 0U},
+                                             {"combo1_3a", 0U},
+                                             {"combo1_3b", 0U},
+                                             {"combo1_3c", 0U},
+                                             {"combo1_3d", 0U},
+                                             {"combo2_1", 0U},
+                                             {"combo2_2a", 0U},
+                                             {"combo2_2b", 0U},
+                                             {"combo2_3a", 0U},
+                                             {"combo2_3b", 0U},
+                                             {"combo2_3c", 0U},
+                                             {"combo2_3d", 0U},
+                                             {"shoot2", 0U},
+                                             {"takehit", 0U},
+                                             {"takehit2", 0U},
+                                             {"tiptoe2", 1U},
+                                             {"walk2", 2U},
+                                             {"deactivated", 0U},
+                                             {"deactivated2", 0U},
+                                             {"deactivated3", 0U},
+                                             {"deactivated4", 0U},
+                                             {"interface2", 0U},
+                                             {"interface3", 0U},
+                                             {"interface4", 0U},
+                                             {"hoverup", 0U},
+                                             {"hoverdown", 0U},
+                                             {"land4", 0U},
+                                             {"fall3", 0U},
+                                             {"fall4", 0U},
+                                             {"fire2", 0U},
+                                             {"eat", 0U},
+                                             {"right", 0U},
+                                             {"walkbackwards", 0U},
+                                             {"punch", 0U},
+                                             {"push", 0U},
+                                             {"choked", 0U},
+                                             {"zapped", 0U},
+                                             {"punch2", 0U},
+                                             {"punch3", 0U},
+                                             {"combatroll_fire", 0U},
+                                             {"forwards", 0U},
+                                             {"fallland", 0U},
+                                             {"shootleft", 0U},
+                                             {"shootright", 0U},
+                                             {"shootback", 0U},
+                                             {"pulllever", 0U},
+                                             {"helmeton", 0U},
+                                             {"build", 0U},
+                                             {"idle5", 0U},
+                                             {"idle6", 0U},
+                                             {"idle7", 0U},
+                                             {"idle8", 0U},
+                                             {"attack", 0U},
+                                             {"throw", 0U},
+                                             {"pickup", 0U},
+                                             {"drop", 0U},
+                                             {"grabbed", 0U},
+                                             {"attacked", 0U},
+                                             {"slide", 0U},
+                                             {"communicate", 0U},
+                                             {"ride", 0U},
+                                             {"helmeton2", 0U},
+                                             {"throw2", 0U},
+                                             {"throw3", 0U},
+                                             {"ride2", 0U},
+                                             {"extra_tiptoe", 1U},
+                                             {"extra_walk", 2U},
+                                             {"extra_run", 4U},
+                                             {"extra_fall", 0U},
+                                             {"extra_idle", 0U},
+                                             {"extra_weaponidle", 0U},
+                                             {"backflip", 0U},
+                                             {"extra_jump", 0U},
+                                             {"extra_jump2", 0U},
+                                             {"extra_land", 0U},
+                                             {"extra_land2", 0U},
+                                             {"extra_lunge", 0U},
+                                             {"extra_lungeland", 0U},
+                                             {"extra_weaponin", 0U},
+                                             {"extra_weaponout", 0U},
+                                             {"activate", 0U},
+                                             {"deactivate", 0U},
+                                             {"walk3", 2U},
+                                             {"ride3", 0U},
+                                             {"ride4", 0U},
+                                             {"splat", 0U},
+                                             {"ride5", 0U},
+                                             {"climb_idle", 0U},
+                                             {"tightrope_idle", 0U},
+                                             {"tightrope_move", 0U},
+                                             {"wallshuffle_idle", 0U},
+                                             {"wallshuffle_left", 0U},
+                                             {"wallshuffle_right", 0U},
+                                             {"putdown", 0U},
+                                             {"float", 0U},
+                                             {"tightrope_geton", 0U},
+                                             {"target", 0U},
+                                             {"hang_idle", 0U},
+                                             {"hang_move", 0U},
+                                             {"glide", 0U},
+                                             {"punch_behind", 0U},
+                                             {"tightrope_getoff", 0U},
+                                             {"change", 0U},
+                                             {"throw_wait", 0U},
+                                             {"catch", 0U},
+                                             {"hack", 0U},
+                                             {"attract", 0U},
+                                             {"transfer", 0U},
+                                             {"sonar", 0U},
+                                             {"ledge_idle", 0U},
+                                             {"ledge_left", 0U},
+                                             {"ledge_right", 0U},
+                                             {"transform", 0U},
+                                             {"walljump_wait", 0U},
+                                             {"walljump", 0U},
+                                             {"supercarry_pickup", 0U},
+                                             {"supercarry_idle", 0U},
+                                             {"supercarry_walk", 0U},
+                                             {"supercarry_throw", 0U},
+                                             {"stun", 0U},
+                                             {"stun2", 0U},
+                                             {"stun3", 0U},
+                                             {"stunned", 0U},
+                                             {"stunned2", 0U},
+                                             {"stunned3", 0U},
+                                             {"security", 0U},
+                                             {"superpush_idle", 0U},
+                                             {"superpush_push", 0U},
+                                             {"superpush_pull", 0U},
+                                             {"ballooning", 0U},
+                                             {"throw_quick", 0U},
+                                             {"backpackfallland", 0U},
+                                             {"combatroll_jump", 0U},
+                                             {"combatroll_fall", 0U},
+                                             {"combatroll_land", 0U},
+                                             {"recoil", 0U},
+                                             {"die_air", 0U},
+                                             {"stun_die", 0U},
+                                             {"grapple_idle", 0U},
+                                             {"grapple_up", 0U},
+                                             {"grapple_down", 0U},
+                                             {"grapple_hang", 0U},
+                                             {"idle9", 0U},
+                                             {"idle10", 0U},
+                                             {"ride6", 0U},
+                                             {"ride7", 0U},
+                                             {"ride8", 0U},
+                                             {"ride9", 0U},
+                                             {"ride10", 0U},
+                                             {"magnet_walk_metal", 2U},
+                                             {"magnet_tiptoe", 1U},
+                                             {"magnet_walk", 2U},
+                                             {"magnet_run", 4U},
+                                             {"magnet_jump", 0U},
+                                             {"magnet_land", 0U},
+                                             {"dropin", 0U},
+                                             {"dropout", 0U},
+                                             {"climb_up", 0U},
+                                             {"climb_down", 0U},
+                                             {"climb_left", 0U},
+                                             {"climb_right", 0U},
+                                             {"ai_override1", 0U},
+                                             {"ai_override2", 0U},
+                                             {"ai_override3", 0U},
+                                             {"ai_override4", 0U},
+                                             {"supercarry_putdown", 0U},
+                                             {"supercarry_bash", 0U},
+                                             {"supercarry_jump", 0U},
+                                             {"supercarry_land", 0U},
+                                             {"supercarry_fallland", 0U},
+                                             {"ledge_grab", 0U},
+                                             {"teeter", 0U},
+                                             {"whip_start", 0U},
+                                             {"whip_crack", 0U},
+                                             {"whip_grab", 0U},
+                                             {"whip_break", 0U},
+                                             {"whip_swing_start", 0U},
+                                             {"whip_swing_swing", 0U},
+                                             {"whip_swing_jump", 0U},
+                                             {"crawl_idle", 0U},
+                                             {"crawl_move", 0U},
+                                             {"swim", 0U},
+                                             {"wade", 0U},
+                                             {"dig", 0U},
+                                             {"winch", 0U}};
+void *PlayerBlockActionInfo = &PlayerActionInfoList[1];
+static f32 ApplyGravityContextHoverHeight = 0.2f;
+API_EXTRA_ACTION PlayerExtraActionInfo[33] = {{"run1", 3},
+                                              {"idle1", 1},
+                                              {"interface1", 24},
+                                              {"deactivated1", 65},
+                                              {"fall1", 5},
+                                              {"fire1", 2},
+                                              {"force1", 11},
+                                              {"walk1", 0},
+                                              {"tiptoe1", 4},
+                                              {"jump1", 6},
+                                              {"land1", 7},
+                                              {"shoot1", 22},
+                                              {"block", 26},
+                                              {"takehit1", 61},
+                                              {"punch1", 81},
+                                              {"trooperaccess", 69},
+                                              {"throw1", 101},
+                                              {"hunteraccess", 70},
+                                              {"stun1", 167},
+                                              {"stunned1", 170},
+                                              {"ride", 108},
+                                              {"ride_buggy", 112},
+                                              {"ride_gyrocopter", 131},
+                                              {"ride_bantha", 112},
+                                              {"ride_dewback", 131},
+                                              {"ride_landspeeder", 132},
+                                              {"ride_tauntaun", 134},
+                                              {"ride_speederbike", 192},
+                                              {"ride_heavyrepeatingcannon", 193},
+                                              {"ride_troopercannon", 194},
+                                              {"rideluke", 195},
+                                              {"rideluke_running", 196},
+                                              {NULL, 0}};
+f32 lightning_sizew[2] = {0.02f, 0.02f};
+f32 lightning_sizel[2] = {0.1f, 0.1f};
+f32 lightning_sizewab[2] = {0.01f, 0.01f};
+f32 lightning_endw[2] = {0.1f, 0.1f};
+u32 lightning_col[2] = {0xff808040, 0xff808040};
+static f32 ApplyGravityContext22HoverHeight = 0.2f;
+static f32 ApplyGravityWallRunAcceleration = -0.25f;
+static f32 ApplyGravityContext42HoverHeight = 0.2f;
+extern "C" f32 dat_007fc00c = 20.0f;
+i32 TwistSockRotationModeA = 3;
+i32 TwistSockRotationModeB = 5;
+i32 TwistYawLeanDegrees = 15;
+i32 TwistPitchLeanDegrees = 15;
+f32 TwistLateralSpeed = 8.0f;
+f32 CurrentSpeed = 10.0f;
+f32 BaseCurrentSpeed = 10.0f;
 static i32 CircleLeanDegrees = 30;
 
 i32 MovePlayer_GUNSHIPIN(GAMEOBJECT *object) {
@@ -1297,11 +1743,12 @@ void MovePlayer_ROLLING(GAMEOBJECT *object) {
     GizmoBlowupCheckProximity(WORLD, object);
 }
 
+extern "C" i32 NetworkTurnScale = 3;
+static f32 PodRollInputRate = 6.0f;
+static f32 PodRollReleaseRate = 3.0f;
 static f32 PodFacingSeekRate = 2.0f;
 f32 TURNTIME = 1.0f;
 f32 VehicleLoopTime = 1.5f;
-static f32 PodRollInputRate = 6.0f;
-static f32 PodRollReleaseRate = 3.0f;
 
 i32 MovePlayer_POD(GAMEOBJECT *object) {
     WORLDINFO *world = WorldInfo_CurrentlyActive();
@@ -5206,12 +5653,6 @@ static void ForcePushed_MoveCode(GAMEOBJECT *object) {
     }
 }
 
-static f32 ForcePush_Speed = 2.5f;
-
-extern "C" {
-    f32 SHIELDFLICKERTIME = 0.1f;
-}
-
 i32 ForcePushed_SetTargetMom(GAMEOBJECT *object, f32 *seek_rate) {
     GAMEOBJECT *source = object->player.force_target;
     GAMEOBJECT *nearest;
@@ -5463,28 +5904,17 @@ static void ForceThrowCode(GAMEOBJECT *object, i32 pressed) {
     }
 }
 
-static GAMEOBJECT *ForceBackObj = 0;
-static NUVEC *ForceBackPos = 0;
-
 void ResetForceBack(void) {
     ForceBackObj = NULL;
     ForceBackPos = NULL;
 }
 
-f32 avg_currentspeed_mul = 0;
-f32 PlayerOpponent_Range2 = 0.0f;
-static f32 ForceBackRadius = 0;
-static f32 ForceBackRadius2 = 0;
-i32 ComboOpponent_Behind = 0;
-f32 ComboOpponent_Range2 = 0;
-NUVEC PooPosition[2] = {0};
-f32 VehicleAreaRememberSpeed = 0;
-i32 IDLESPEEDINNARROWSOCKSONLY = 0;
-f32 SaberSparksTimer = 0;
-i32 testlaser_type = 0;
-static i32 ForceBackType = 0;
-void (*VehicleSlowdownCallback)(GAMEOBJECT *) = 0;
-i32 lightning_type = 0;
+f32 avg_currentspeed_mul;
+f32 PlayerOpponent_Range2;
+static f32 ForceBackRadius;
+static f32 ForceBackRadius2;
+i32 ComboOpponent_Behind;
+f32 ComboOpponent_Range2;
 
 void SetForceBack(GAMEOBJECT *object, NUVEC *position, f32 radius, i32 type) {
     ForceBackObj = object;
@@ -5809,14 +6239,8 @@ static void MoveAnim_Manage(GAMEOBJECT *object, f32 speed, i32 allow_tiptoe, i32
 extern "C" void fun_004a5690(void) {
 }
 
-static f32 rocket_lock_distance = 1.0f;
-f32 PodCollisionThreshold = 0.999f;
-NUVEC PodSprintLiftPositions[3] = {{-395.26f, -5.48f, -165.08f}, {-375.38f, -5.04f, -286.5f}, {-354.91f, -4.85f, -299.32f}};
-extern "C" f32 DirectionalGrappleSeekScale = 0.5f;
-extern "C" f32 DirectionalZipUpSeekRate = 8.0f;
-extern "C" i32 LandspeederExhaustJoints[3] = {2, 3, 4};
-
 void BobaRocket_Move(PART *part, f32 elapsed) {
+    static f32 rocket_lock_distance = 1.0f;
     NUVEC delta;
     NUVEC next;
     NUVEC scale;
@@ -6783,7 +7207,8 @@ static void PooCode(GAMEOBJECT *object) {
     } else if ((object->player.pad->buttons_pressed & GAMEPAD_SPECIAL) != 0 &&
                (object->character_data->game_character->flags_094 & CHARACTER_OPTION_CAN_POO) != 0 &&
                object->player.character_context == CHARACTER_CONTEXT_NONE && object->ground_flags != 0 &&
-               (object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 && (CheatPooPartsEnabled != 0 || CheatPooCoinsEnabled != 0)) {
+               (object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 &&
+               (ExtrasCheats[CHEAT_ID_POO].enabled != 0 || ExtrasCheats[CHEAT_ID_POOMONEY].enabled != 0)) {
         object->player.character_context = CHARACTER_CONTEXT_POO;
         object->player.context_timer = 0.0f;
         object->player.context_animation = ACTION_IDLE;
@@ -7213,7 +7638,7 @@ void TractorBeamCode(GAMEOBJECT *object) {
     if ((object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) == 0) {
         return;
     }
-    if (!TractorBeamEnabled && !(object->player.powerup_time > 0.0f)) {
+    if (!ExtrasCheats[CHEAT_ID_TRACTORBEAM].enabled && !(object->player.powerup_time > 0.0f)) {
         return;
     }
     if ((object->character_data->model_flags & CHARACTER_MODEL_VEHICLE) == 0) {
@@ -8068,6 +8493,8 @@ void PodLoseSpeed(GAMEOBJECT *object, i32 hit, i32 rumble) {
 }
 
 void PodCollisionCode(GAMEOBJECT *object) {
+    static f32 PodCollisionThreshold = 0.999f;
+    static f32 PodCollisionMagnitude = 0;
     if (GamePlayTimer.time_elapsed < 1.0f || object->player_index == -1 || (object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) == 0 ||
         object->contact_count == 0 || !(object->contact_normal.y <= 0.574f) || !(object->contact_normal.y >= -0.574f)) {
         return;
@@ -8093,6 +8520,7 @@ void PodCollisionCode(GAMEOBJECT *object) {
 }
 
 f32 FindPodHoverHeight(GAMEOBJECT *object) {
+    static NUVEC PodSprintLiftPositions[3] = {{-395.26f, -5.48f, -165.08f}, {-375.38f, -5.04f, -286.5f}, {-354.91f, -4.85f, -299.32f}};
     f32 height = 0.15f;
     if (object == Player[1] && (Player[0]->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) {
         f32 distance_squared = NuVecDistSqr(&Player[0]->position, &Player[1]->position, NULL);
@@ -8188,416 +8616,7 @@ i32 Shop_UpdateHint(HINT *hint) {
     return 0;
 }
 
-static f32 ApplyGravityContext22HoverHeight = 0.2f;
-static f32 ApplyGravityContext42HoverHeight = 0.2f;
-extern "C" f32 dat_007fc00c = 20.0f;
-i32 TwistSockRotationModeA = 3;
-i32 TwistSockRotationModeB = 5;
-i32 TwistYawLeanDegrees = 15;
-i32 TwistPitchLeanDegrees = 15;
-f32 TwistLateralSpeed = 8.0f;
-f32 CurrentSpeed = 10.0f;
-f32 BaseCurrentSpeed = 10.0f;
-static f32 ApplyGravityContextHoverHeight = 0.2f;
-API_EXTRA_ACTION PlayerExtraActionInfo[33] = {{"run1", 3},
-                                              {"idle1", 1},
-                                              {"interface1", 24},
-                                              {"deactivated1", 65},
-                                              {"fall1", 5},
-                                              {"fire1", 2},
-                                              {"force1", 11},
-                                              {"walk1", 0},
-                                              {"tiptoe1", 4},
-                                              {"jump1", 6},
-                                              {"land1", 7},
-                                              {"shoot1", 22},
-                                              {"block", 26},
-                                              {"takehit1", 61},
-                                              {"punch1", 81},
-                                              {"trooperaccess", 69},
-                                              {"throw1", 101},
-                                              {"hunteraccess", 70},
-                                              {"stun1", 167},
-                                              {"stunned1", 170},
-                                              {"ride", 108},
-                                              {"ride_buggy", 112},
-                                              {"ride_gyrocopter", 131},
-                                              {"ride_bantha", 112},
-                                              {"ride_dewback", 131},
-                                              {"ride_landspeeder", 132},
-                                              {"ride_tauntaun", 134},
-                                              {"ride_speederbike", 192},
-                                              {"ride_heavyrepeatingcannon", 193},
-                                              {"ride_troopercannon", 194},
-                                              {"rideluke", 195},
-                                              {"rideluke_running", 196},
-                                              {NULL, 0}};
-f32 lightning_sizew[2] = {0.02f, 0.02f};
-f32 lightning_sizel[2] = {0.1f, 0.1f};
-f32 lightning_sizewab[2] = {0.01f, 0.01f};
-f32 lightning_endw[2] = {0.1f, 0.1f};
-u32 lightning_col[2] = {0xff808040, 0xff808040};
-static f32 ApplyGravityWallRunAcceleration = -0.25f;
-static f32 PODSPRINT_GRAVITY = -35.0f;
-CHARACTER_CONTEXT_INFO *CInfo = &PCContextInfoTable[1];
-BLADE BladeTab[4] = {
-    {101, 223, 1, 59, 64, {255, 31, 0}, {0, 0, 0}},
-    {103, 221, 2, 60, 65, {30, 191, 15}, {0, 0, 0}},
-    {105, 225, 3, 61, 66, {0, 191, 255}, {0, 0, 0}},
-    {107, 227, 4, 62, 67, {200, 0, 255}, {0, 0, 0}},
-};
-CHARACTER_CONTEXT_INFO PCContextInfoTable[101] = {
-    {"NoContext", -1, 0x1000},
-    {"Jump", -1, 0x1000000},
-    {"LandJump", -1, 0x15},
-    {"LandJump2", -1, 0x15},
-    {"LandFlip", -1, 0x15},
-    {"LandComboJump", -1, 0x15},
-    {"Combo", -1, 0x100800010ULL},
-    {"WeaponIn", -1, 0x1013},
-    {"WeaponOut", -1, 0x1013},
-    {"Force", -1, 0x222},
-    {"ComboRotate", -1, 0x11},
-    {"Shoot", -1, 0x11},
-    {"Interface", -1, 0x33},
-    {"Block", -1, 0x4000010},
-    {"LandLunge", -1, 0x800011},
-    {"LandSlam", -1, 0x800011},
-    {"Teleport", -1, 0xc000001b3ULL},
-    {"Swipe", -1, 0x800010},
-    {"Tube", -1, 0x408},
-    {"ForceThrow", -1, 0x12},
-    {"HoverUp", -1, 0x30},
-    {"Rocket", -1, 0x11},
-    {"TakeHit", -1, 0x10000031},
-    {"Zap", -1, 0x10},
-    {"Deactivated", -1, 0x10200031},
-    {"Hold", -1, 0x4000010},
-    {"LandSpecial", -1, 0x15},
-    {"Communicate", -1, 0x33},
-    {"ForcePush", -1, 0x2},
-    {"ForcePushed", -1, 0x231},
-    {"ForceDeflect", -1, 0x2},
-    {"ForceFrozen", -1, 0xb},
-    {"BigJump", -1, 0x2400111},
-    {"BackFlip", -1, 0x91},
-    {"Recoil", -1, 0x9},
-    {"ForcedBack", -1, 0x8},
-    {"DropIn", -1, 0x40113},
-    {"DropOut", -1, 0x40113},
-    {"Dodge", -1, 0x100000092ULL},
-    {"Punch", -1, 0x100010032ULL},
-    {"Push", -1, 0x2030},
-    {"PushSpinner", -1, 0x3010},
-    {"LandCombatRoll", -1, 0xb4},
-    {"Turn", -1, 0x190},
-    {"Doomed", -1, 0x400110},
-    {"Launch", -1, 0x0},
-    {"BuildIt", -1, 0x10},
-    {"ThrowDetonator", -1, 0x33},
-    {"Grabbed", -1, 0x13},
-    {"SpecialMoveVictim", -1, 0x33},
-    {"Roll", -1, 0x1000000010ULL},
-    {"UnRoll", -1, 0x1000000013ULL},
-    {"Slide", -1, 0x40000030},
-    {"BeenDragged", -1, 0x0},
-    {"ZipDown", -1, 0x30},
-    {"Loop", -1, 0x190},
-    {"Poo", -1, 0x33},
-    {"Grab", -1, 0x33},
-    {"Eaten", -1, 0x60020933},
-    {"BarrelRoll", -1, 0x190},
-    {"BeenTakenOver", -1, 0x600209b0},
-    {"GetIn", -1, 0x60400130},
-    {"Flatten", -1, 0x33},
-    {"Buck", -1, 0x33},
-    {"Eat", -1, 0x33},
-    {"Disorientate", -1, 0x100},
-    {"Activate", -1, 0x200033},
-    {"ZappedByFloor", -1, 0x31},
-    {"Climb", -1, 0x431},
-    {"Tightrope", -1, 0x80431},
-    {"WallShuffle", -1, 0x3031},
-    {"Grapple", -1, 0x40000430},
-    {"ZipUp", -1, 0x40000430},
-    {"PlaceDetonator", -1, 0x33},
-    {"PickUpDetonator", -1, 0x31},
-    {"PullLever", -1, 0x31},
-    {"Float", -1, 0x200000030ULL},
-    {"Signal", -1, 0x4000433},
-    {"Batarang", -1, 0x8000033},
-    {"Hang", -1, 0x430},
-    {"Glide", -1, 0x430},
-    {"Catch", -1, 0x13},
-    {"Techno", -1, 0x84000031},
-    {"AttractoTarget", -1, 0x4000033},
-    {"AttractoDeposit", -1, 0x33},
-    {"Sonar", -1, 0x33},
-    {"LedgeTerrain", -1, 0x431},
-    {"Transform", -1, 0x33},
-    {"WallJumpWait", -1, 0x2431},
-    {"SuperCarry", -1, 0x33},
-    {"PushObstacle", -1, 0x3010},
-    {"Stunned", -1, 0x10000031},
-    {"Ledge", -1, 0x431},
-    {"Security", -1, 0x33},
-    {"Ballooning", -1, 0x100010},
-    {"ThrowQuick", -1, 0x33},
-    {"DieAir", -1, 0x80b1},
-    {"DieGround", -1, 0x80b1},
-    {"HatMachine", -1, 0x33},
-    {"Whip", -1, 0x100000033ULL},
-    {"NetWait", -1, 0x23},
-};
-API_ACTION_INFO PlayerActionInfoList[234] = {{"?", 0U},
-                                             {"walk", 2U},
-                                             {"idle", 0U},
-                                             {"fire", 0U},
-                                             {"run", 4U},
-                                             {"tiptoe", 1U},
-                                             {"fall", 0U},
-                                             {"jump", 0U},
-                                             {"land", 0U},
-                                             {"idle4", 0U},
-                                             {"jump2", 0U},
-                                             {"land2", 0U},
-                                             {"force", 0U},
-                                             {"flip", 0U},
-                                             {"flipland", 0U},
-                                             {"jump3", 0U},
-                                             {"idle2", 0U},
-                                             {"weaponin", 0U},
-                                             {"weaponout", 0U},
-                                             {"combojump", 0U},
-                                             {"comboland", 0U},
-                                             {"idle3", 0U},
-                                             {"land3", 0U},
-                                             {"shoot", 0U},
-                                             {"run2", 4U},
-                                             {"interface", 0U},
-                                             {"weaponidle", 0U},
-                                             {"block1", 8U},
-                                             {"block2", 8U},
-                                             {"block3", 8U},
-                                             {"run3", 4U},
-                                             {"crawl", 0U},
-                                             {"lunge", 0U},
-                                             {"lungeland", 0U},
-                                             {"slam", 0U},
-                                             {"slamland", 0U},
-                                             {"open", 0U},
-                                             {"hover", 0U},
-                                             {"fly", 0U},
-                                             {"left", 0U},
-                                             {"force2", 0U},
-                                             {"fall2", 0U},
-                                             {"weaponback", 0U},
-                                             {"up", 0U},
-                                             {"pushed", 0U},
-                                             {"in", 0U},
-                                             {"out", 0U},
-                                             {"combo1_1", 0U},
-                                             {"combo1_2a", 0U},
-                                             {"combo1_2b", 0U},
-                                             {"combo1_3a", 0U},
-                                             {"combo1_3b", 0U},
-                                             {"combo1_3c", 0U},
-                                             {"combo1_3d", 0U},
-                                             {"combo2_1", 0U},
-                                             {"combo2_2a", 0U},
-                                             {"combo2_2b", 0U},
-                                             {"combo2_3a", 0U},
-                                             {"combo2_3b", 0U},
-                                             {"combo2_3c", 0U},
-                                             {"combo2_3d", 0U},
-                                             {"shoot2", 0U},
-                                             {"takehit", 0U},
-                                             {"takehit2", 0U},
-                                             {"tiptoe2", 1U},
-                                             {"walk2", 2U},
-                                             {"deactivated", 0U},
-                                             {"deactivated2", 0U},
-                                             {"deactivated3", 0U},
-                                             {"deactivated4", 0U},
-                                             {"interface2", 0U},
-                                             {"interface3", 0U},
-                                             {"interface4", 0U},
-                                             {"hoverup", 0U},
-                                             {"hoverdown", 0U},
-                                             {"land4", 0U},
-                                             {"fall3", 0U},
-                                             {"fall4", 0U},
-                                             {"fire2", 0U},
-                                             {"eat", 0U},
-                                             {"right", 0U},
-                                             {"walkbackwards", 0U},
-                                             {"punch", 0U},
-                                             {"push", 0U},
-                                             {"choked", 0U},
-                                             {"zapped", 0U},
-                                             {"punch2", 0U},
-                                             {"punch3", 0U},
-                                             {"combatroll_fire", 0U},
-                                             {"forwards", 0U},
-                                             {"fallland", 0U},
-                                             {"shootleft", 0U},
-                                             {"shootright", 0U},
-                                             {"shootback", 0U},
-                                             {"pulllever", 0U},
-                                             {"helmeton", 0U},
-                                             {"build", 0U},
-                                             {"idle5", 0U},
-                                             {"idle6", 0U},
-                                             {"idle7", 0U},
-                                             {"idle8", 0U},
-                                             {"attack", 0U},
-                                             {"throw", 0U},
-                                             {"pickup", 0U},
-                                             {"drop", 0U},
-                                             {"grabbed", 0U},
-                                             {"attacked", 0U},
-                                             {"slide", 0U},
-                                             {"communicate", 0U},
-                                             {"ride", 0U},
-                                             {"helmeton2", 0U},
-                                             {"throw2", 0U},
-                                             {"throw3", 0U},
-                                             {"ride2", 0U},
-                                             {"extra_tiptoe", 1U},
-                                             {"extra_walk", 2U},
-                                             {"extra_run", 4U},
-                                             {"extra_fall", 0U},
-                                             {"extra_idle", 0U},
-                                             {"extra_weaponidle", 0U},
-                                             {"backflip", 0U},
-                                             {"extra_jump", 0U},
-                                             {"extra_jump2", 0U},
-                                             {"extra_land", 0U},
-                                             {"extra_land2", 0U},
-                                             {"extra_lunge", 0U},
-                                             {"extra_lungeland", 0U},
-                                             {"extra_weaponin", 0U},
-                                             {"extra_weaponout", 0U},
-                                             {"activate", 0U},
-                                             {"deactivate", 0U},
-                                             {"walk3", 2U},
-                                             {"ride3", 0U},
-                                             {"ride4", 0U},
-                                             {"splat", 0U},
-                                             {"ride5", 0U},
-                                             {"climb_idle", 0U},
-                                             {"tightrope_idle", 0U},
-                                             {"tightrope_move", 0U},
-                                             {"wallshuffle_idle", 0U},
-                                             {"wallshuffle_left", 0U},
-                                             {"wallshuffle_right", 0U},
-                                             {"putdown", 0U},
-                                             {"float", 0U},
-                                             {"tightrope_geton", 0U},
-                                             {"target", 0U},
-                                             {"hang_idle", 0U},
-                                             {"hang_move", 0U},
-                                             {"glide", 0U},
-                                             {"punch_behind", 0U},
-                                             {"tightrope_getoff", 0U},
-                                             {"change", 0U},
-                                             {"throw_wait", 0U},
-                                             {"catch", 0U},
-                                             {"hack", 0U},
-                                             {"attract", 0U},
-                                             {"transfer", 0U},
-                                             {"sonar", 0U},
-                                             {"ledge_idle", 0U},
-                                             {"ledge_left", 0U},
-                                             {"ledge_right", 0U},
-                                             {"transform", 0U},
-                                             {"walljump_wait", 0U},
-                                             {"walljump", 0U},
-                                             {"supercarry_pickup", 0U},
-                                             {"supercarry_idle", 0U},
-                                             {"supercarry_walk", 0U},
-                                             {"supercarry_throw", 0U},
-                                             {"stun", 0U},
-                                             {"stun2", 0U},
-                                             {"stun3", 0U},
-                                             {"stunned", 0U},
-                                             {"stunned2", 0U},
-                                             {"stunned3", 0U},
-                                             {"security", 0U},
-                                             {"superpush_idle", 0U},
-                                             {"superpush_push", 0U},
-                                             {"superpush_pull", 0U},
-                                             {"ballooning", 0U},
-                                             {"throw_quick", 0U},
-                                             {"backpackfallland", 0U},
-                                             {"combatroll_jump", 0U},
-                                             {"combatroll_fall", 0U},
-                                             {"combatroll_land", 0U},
-                                             {"recoil", 0U},
-                                             {"die_air", 0U},
-                                             {"stun_die", 0U},
-                                             {"grapple_idle", 0U},
-                                             {"grapple_up", 0U},
-                                             {"grapple_down", 0U},
-                                             {"grapple_hang", 0U},
-                                             {"idle9", 0U},
-                                             {"idle10", 0U},
-                                             {"ride6", 0U},
-                                             {"ride7", 0U},
-                                             {"ride8", 0U},
-                                             {"ride9", 0U},
-                                             {"ride10", 0U},
-                                             {"magnet_walk_metal", 2U},
-                                             {"magnet_tiptoe", 1U},
-                                             {"magnet_walk", 2U},
-                                             {"magnet_run", 4U},
-                                             {"magnet_jump", 0U},
-                                             {"magnet_land", 0U},
-                                             {"dropin", 0U},
-                                             {"dropout", 0U},
-                                             {"climb_up", 0U},
-                                             {"climb_down", 0U},
-                                             {"climb_left", 0U},
-                                             {"climb_right", 0U},
-                                             {"ai_override1", 0U},
-                                             {"ai_override2", 0U},
-                                             {"ai_override3", 0U},
-                                             {"ai_override4", 0U},
-                                             {"supercarry_putdown", 0U},
-                                             {"supercarry_bash", 0U},
-                                             {"supercarry_jump", 0U},
-                                             {"supercarry_land", 0U},
-                                             {"supercarry_fallland", 0U},
-                                             {"ledge_grab", 0U},
-                                             {"teeter", 0U},
-                                             {"whip_start", 0U},
-                                             {"whip_crack", 0U},
-                                             {"whip_grab", 0U},
-                                             {"whip_break", 0U},
-                                             {"whip_swing_start", 0U},
-                                             {"whip_swing_swing", 0U},
-                                             {"whip_swing_jump", 0U},
-                                             {"crawl_idle", 0U},
-                                             {"crawl_move", 0U},
-                                             {"swim", 0U},
-                                             {"wade", 0U},
-                                             {"dig", 0U},
-                                             {"winch", 0U}};
-void *PlayerBlockActionInfo = &PlayerActionInfoList[1];
 extern "C" f32 SLAMGRAVITY;
-static f32 applygravity_extrahoveroffset = 0;
-i32 getvehiclehoverheight_hothbattlehack = 0;
-i32 TwistScaleLean = 0;
-f32 CurrentSpeedOverride = 0;
-f32 pod_roll[2] = {0};
-f32 pod_roll_target[2] = {0};
-f32 VehicleLaunchHoverOffset = 0;
-i32 objopponent_ignoreaiopponent = 0;
-i32 ForcePush_Waft = 0;
-i32 ForcePush_SuperPush = 0;
-i32 ForcePush_SuperMindTrick = 0;
-extern "C" i32 dat_0087b930 = 0;
-i32 VehicleGunshipAngleBPlayer2 = 0;
 
 void ApplyGravity(GAMEOBJECT *object, f32 *gravity, f32 hover_height, f32 seek_rate, f32 *ground_height) {
     CHARACTERDATA *character;
@@ -8902,23 +8921,9 @@ extern "C" void ApplyGravity_Network(GAMEOBJECT *object) {
     }
 }
 
-static f32 PlayerBackwardMomentumScale = 1.2f;
-f32 testlaser_sizew = 0.02f;
-f32 testlaser_sizel = 0.1f;
-f32 testlaser_sizewab = 0.01f;
-f32 testlaser_endw = 0.1f;
-extern "C" f32 dat_007fb074 = 0.85f;
-static f32 PlayerFloatHeightFraction = 0.625f;
-static f32 PlayerSecondBackwardMomentumScale = 1.2f;
-static f32 VEHICLE_WATER_SPEED_MUL = 0.7f;
-f32 GameDeflectPartGravity = -2.5f;
-f32 GameDeflectPartSpeed = 5.0f;
-f32 MaulF_ForceThrowGravity = -0.5f;
-f32 MaulF_ForceThrowSpeed = 1.0f;
-f32 DookuC_ForceThrowGravity = -2.5f;
-f32 DookuC_ForceThrowSpeed = 2.5f;
-
 void MovePlayer_DIRECTIONAL(GAMEOBJECT *object) {
+    static f32 DirectionalGrappleSeekScale = 0.5f;
+    static f32 DirectionalZipUpSeekRate = 8.0f;
     GAMEPAD *pad;
     GAMEOBJECT *operator_object;
     i32 current_animation;
@@ -9871,17 +9876,6 @@ void MovePlayer_DIRECTIONAL(GAMEOBJECT *object) {
     object->player.secondary_lean_angle = SeekRot(object->player.secondary_lean_angle, secondary_lean, 5.0f);
     GizmoBlowupCheckProximity(WORLD, object);
 }
-
-static f32 PODSPRINT_ACCELTIME = 0.5f;
-static f32 PODSPRINT_CRUISESPEED = 25.0f;
-static f32 PODSPRINT_DECELTIME = 0.25f;
-static f32 PODSPRINT_HIGH_TURNRATE = 1.0f;
-static f32 PODSPRINT_RUNSPEED = 35.0f;
-static f32 PODSPRINT_SLOWSPEED = 15.0f;
-static f32 PODSPRINT_TURNRATE = 1.0f;
-static f32 PODSPRINT_VELOCITYSEEK = 8.0f;
-static f32 VEHICLE_SUBMARINE_DEPTH = 0.2f;
-static f32 VEHICLE_TUBE_UPSPEED = 5.0f;
 
 void MovePlayer_VEHICLEDIRECTIONAL(GAMEOBJECT *object) {
     NUVEC carwash_delta;
@@ -10848,6 +10842,7 @@ static void ForceDeflectCode(GAMEOBJECT *object, i32 pressed, i32 held) {
 }
 
 void GameObjectStuffAfterAnimation(void) {
+    static i32 LandspeederExhaustJoints[3] = {2, 3, 4};
     NUVEC streak[2];
     NUMTX matrix;
     ADDPART part;
@@ -11264,7 +11259,8 @@ void Move_SPEEDERBIKE(GAMEOBJECT *object) {
     }
     VehicleThrust(object);
     if (WORLD->area != NULL && (WORLD->area->flags & AREAFLAG_VEHICLE_AREA) != 0 && object->id == id_MINISTARDESTROYER &&
-        (object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 && (TractorBeamEnabled != 0 || object->player.powerup_time > 0.0f)) {
+        (object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 &&
+        (ExtrasCheats[CHEAT_ID_TRACTORBEAM].enabled != 0 || object->player.powerup_time > 0.0f)) {
         TractorBeamCode(object);
     }
     if (object->id == id_SPEEDERBIKE) {
@@ -11945,6 +11941,7 @@ static f32 DefaultMotionSpiderRange = 1.0f;
 f32 VehicleZamSmokeRate = 10.0f;
 f32 speeder_offset_speed = 2.0f;
 extern "C" u8 dat_007fc158[4] = {0x00, 0x00, 0x20, 0x41};
+extern "C" char dat_007fc15c[3] = "03";
 f32 speeder_smoke_rate = 5.0f;
 f32 VehicleGunshipHoverBase = 2.0f;
 f32 VehicleGunshipHoverOther = 1.25f;
@@ -11961,9 +11958,6 @@ f32 PodPitchHistory[2] = {1.0f, 1.0f};
 f32 pod_animtime[2] = {1.0f, 1.0f};
 f32 podanimendframe = 1.0f;
 i32 PodSprintDebrisIndex = 117;
-f32 VehicleCollisionDamageSpeedFraction = 0.6f;
-i32 VehicleCollisionFrontAngle = 45;
-i32 VehicleCollisionRearAngle = 10;
 
 void Move_CHARACTER(GAMEOBJECT *object) {
     u32 action_pressed = object->player.pad->buttons_pressed & GAMEPAD_ACTION;
@@ -12200,7 +12194,7 @@ gravity_done:
         CableCode(object, pad->buttons_pressed & GAMEPAD_SPECIAL, 0.5f);
     }
     if (WORLD->area != NULL && (WORLD->area->flags & AREAFLAG_VEHICLE_AREA) && (object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) &&
-        (TractorBeamEnabled || object->player.powerup_time > 0.0f)) {
+        (ExtrasCheats[CHEAT_ID_TRACTORBEAM].enabled || object->player.powerup_time > 0.0f)) {
         TractorBeamCode(object);
     }
     VehicleThrust(object);
@@ -12430,7 +12424,7 @@ void Move_DROIDGENERIC(GAMEOBJECT *object) {
     u32 jump_held = object->player.pad->buttons_held & GAMEPAD_JUMP;
     u32 zap_pressed = object->player.pad->buttons_pressed & (GAMEPAD_ACTION | GAMEPAD_SPECIAL);
     if ((object->character_data->model_flags & CHARACTER_MODEL_ASTROMECH) != 0) {
-        if (DroidCheat32Enabled != 0) {
+        if (ExtrasCheats[CHEAT_ID_SELFDESTRUCT].enabled != 0) {
             zap_pressed = object->player.pad->buttons_pressed & GAMEPAD_ACTION;
         }
         KeepWeaponIn(object);
@@ -12720,8 +12714,6 @@ void PostResetCode(GAMEOBJECT *object) {
         object->player.tertiary_lean_angle = 0;
     }
 }
-
-extern "C" i32 NetworkTurnScale = 3;
 
 void MovePlayer_NETWORK(GAMEOBJECT *object) {
     f32 turn_override = 0.0f;

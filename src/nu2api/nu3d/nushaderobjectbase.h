@@ -25,9 +25,6 @@ extern "C" void PCShaderObjectDestroyHLSLPc(NuShaderObject *);
 extern "C" {
 #endif
     extern f32 PCShaderWaterThetaStep;
-    extern f32 PCShaderWaterAmplitudeScale;
-    extern f32 PCShaderWaterTheta;
-    extern i32 PCShaderWaterLastFrame;
     extern NUVEC4 PCShaderWaterTable[32];
     extern struct numtl_s *PCShaderWaterPreviousMaterial;
     extern u32 PCShaderWaterInitializationBits;

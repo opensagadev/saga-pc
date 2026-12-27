@@ -250,7 +250,8 @@ void PC_NATIVE_DEBUG_STATE::Initialize() {
     UpdateGeometry();
     if (write_log) {
         char path[1024];
-        sprintf(path, "Log.txt");
+        static const char log_name[12] = "Log.txt";
+        sprintf(path, log_name);
         log_file = NuFileOpen(path, 1);
         if (log_file) {
             NuFileWriteString(log_file, "-- Log Started --\n\n");

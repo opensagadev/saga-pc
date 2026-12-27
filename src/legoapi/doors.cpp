@@ -39,11 +39,16 @@ static __inline f32 DoorsFabs(f32 value) {
 SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
-static WORLDINFO *D_worldinfo = 0;
 f32 Door_CutCamWaitTime = 0;
 static i32 door_cutscenesnap = 0;
 i32 gone_through_door_to_new_level = 0;
 NUVEC DoorCutCameraPosition0 = {0};
+static DOOR_s *D_door = 0;
+f32 Door_CutCamWait = 0;
+NUVEC DoorCutCameraPosition1 = {0};
+f32 Door_CutCamBlendTime = 0;
+struct DOOR_s *Door_Last = 0;
+static WORLDINFO *D_worldinfo = 0;
 char DoorExitName[64] = {0};
 char DoorExitCameraSplineName[32] = {0};
 i32 Door_Start = 0;
@@ -53,11 +58,6 @@ i32 Door_CutLookAtPlayers = 0;
 i32 gone_through_door_to_new_mode = 0;
 void *LastDoorPointer = 0;
 void (*Door_GoThrough_ExtraCodeFn)(WORLDINFO *world, struct DOOR_s *door) = NULL;
-static DOOR_s *D_door = 0;
-f32 Door_CutCamWait = 0;
-NUVEC DoorCutCameraPosition1 = {0};
-f32 Door_CutCamBlendTime = 0;
-struct DOOR_s *Door_Last = 0;
 
 static void D_spline(NUFPAR *parser) {
     i32 i;

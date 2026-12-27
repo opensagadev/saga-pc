@@ -152,8 +152,38 @@ extern "C" {
     f32 DeathStarZapSizeLength = 1.0f;
     f32 DeathStarZapWidthBias = 0.01f;
     f32 DeathStarZapEndWidth = 1.5f;
+
+    EMPEROR_FIGHT_PACKET *emperorfighta_netpacket = 0;
+    f32 fireSpeedScale = 0;
+    i32 SarlaccTargetShield[2] = {0};
+    static u64 routemask_efloor_off = 0;
+    u8 dat_0088a5c8[0x80] = {0};
+    SARLACC_NETPACKET *sarlaccb_netpacket = 0;
+    GIZMO *SarlaccObstMirrorBall = 0;
+    static u64 routemask_efloor_on = 0;
+    static GIZMOBLOWUP *SarlaccBlowUpTargets[4] = {0};
+    /* Private owner of the two player timers. */
+    static f32 slowDownTimer[2] = {0};
+    SPLINEPOS fireBackPos = {0};
+    GIZMO *SarlaccForceMirrorBall = NULL;
+    f32 FireDeltaPosition = 0.0f;
+    nuhspecial_s SarlaccLevSpecial[7] = {0};
+    static u8 prevOnTaunTaun = 0;
+    static u8 prevOnTownCar = 0;
+    static SARLACC_DISCO sarlaccdisco = {0};
+    static i32 SarlaccBlowUpTargetCount = 0;
     i32 DeathStarZapLaserType = 0;
     i32 dat_0088aaf8 = 0;
+    static nuhspecial_s *hspecial_efloor = 0;
+    i32 EmperorFloorRouteOn = 0;
+    f32 eFloor_timer = 0;
+    i32 dat_0088ab08 = 0;
+    static i32 SarlaccTakenOver = 0;
+    static i32 SarlaccPower = 0;
+    i32 SarlaccRecharging = 0;
+    static f32 SarlaccRechargeTimer = 0;
+    static NUVEC sarlacc_lump_position = {0};
+    static f32 sarlacc_engine_timer = 0.0f;
 
     void DeathStar2BattleD_Update(WORLDINFO *world) {
         GIZMO *shield_gizmo;
@@ -229,8 +259,7 @@ extern "C" {
     }
 
     i32 fire_clip_dist = 1000;
-    SPLINEPOS fireBackPos = {0};
-    SPLINEPOS fireSplinePos = {0};
+    SPLINEPOS fireSplinePos;
 
     void DeathStar2BattleFire_Draw(WORLDINFO *world) {
         u16 yaw = 0;
@@ -294,9 +323,6 @@ extern "C" {
         }
     }
 
-    /* Private owner of the two player timers. */
-    static f32 slowDownTimer[2] = {0};
-
     void DeathStar2BattleFire_SetSlowDownMul(GAMEOBJECT *object) {
         i8 index;
         if (WORLD->current_level == DEATHSTAR2BATTLEE_LDATA || WORLD->current_level == DEATHSTAR2BATTLEF_LDATA ||
@@ -330,8 +356,6 @@ extern "C" {
         }
         return (f32)((3.0 - (f64)slowDownTimer[object->player_index]) / 3.0);
     }
-
-    EMPEROR_FIGHT_PACKET *emperorfighta_netpacket = NULL;
 
     void EmperorFightA_Init(WORLDINFO *world) {
         LEVFLAG *flags = &LevFlag;
@@ -367,13 +391,6 @@ extern "C" {
         NuSpecialFind(world->current_gscn, &LevHSpecial[41], "dot_on_12", 1);
         memset(LevSfxFlag.words, 0, 3 * sizeof(LevSfxFlag.words[0]));
     }
-
-    static u64 routemask_efloor_on = 0;
-    static nuhspecial_s *hspecial_efloor = 0;
-    f32 eFloor_timer = 0;
-    i32 dat_0088ab08 = 0;
-    static u64 routemask_efloor_off = 0;
-    u8 dat_0088a5c8[0x80] = {0};
 
     void EmperorFightA_Reset(WORLDINFO *world) {
         GIZMO *gizmo;
@@ -459,7 +476,6 @@ extern "C" {
     static f32 EmperorFloorJitter = 0.2f;
     static f32 EmperorFloorPush = 0.2f;
     static f32 EmperorFloorSafeXMinimum = 1.5f;
-    i32 EmperorFloorRouteOn = 0;
 
     void EmperorFightA_Update(WORLDINFO *world) {
         i32 i;
@@ -871,11 +887,10 @@ extern "C" {
         }
     }
 
+    f32 SarlaccDiscoHeight = 1.27f;
+    f32 SarlaccDiscoSeek = 2.0f;
+    f32 SarlaccDiscoTime = 40.0f;
     f32 SarlaccDiscoBaseOffset = -0.12f;
-    static SARLACC_DISCO sarlaccdisco = {0};
-    nuhspecial_s SarlaccLevSpecial[7] = {0};
-    GIZMO *SarlaccObstMirrorBall = NULL;
-    SARLACC_NETPACKET *sarlaccb_netpacket = NULL;
 
     void SarlaccPitB_SpecialUpdate(WORLDINFO *world) {
         i32 index;
@@ -1047,8 +1062,7 @@ extern "C" {
         NuSpecialFind(WORLD->current_gscn, &LevHSpecial[1], "disco_base", 1);
     }
 
-    void *SarlaccLevelBuildits[2] = {0};
-    GIZMO *SarlaccForceMirrorBall = NULL;
+    extern void *SarlaccBuildIts[2];
 
     void SarlaccPitB_Reset(WORLDINFO *world) {
         i32 index;
@@ -1077,8 +1091,8 @@ extern "C" {
         NuSpecialFind(world->current_gscn, &SarlaccLevSpecial[6], "jabba_door2", 1);
         SarlaccForceMirrorBall = GizmoFindByName(world->gizmo_sys, force_gizmotype_id, "force5");
         SarlaccObstMirrorBall = GizmoFindByName(world->gizmo_sys, obstacle_gizmotype_id, "obstacle5");
-        SarlaccLevelBuildits[0] = GizBuildIt_Find(world, "buildit6");
-        SarlaccLevelBuildits[1] = GizBuildIt_Find(world, "buildit4");
+        SarlaccBuildIts[0] = GizBuildIt_Find(world, "buildit6");
+        SarlaccBuildIts[1] = GizBuildIt_Find(world, "buildit4");
         LevelLocator = AIPathFindLocator(world->ai_sys, "DiscoHelp");
         if (NuSpecialExistsFn(&SarlaccLevSpecial[3])) {
             NuSpecialSetVisibility(&SarlaccLevSpecial[3], 0);
@@ -1107,15 +1121,9 @@ extern "C" {
         return count != 0 ? candidates[NuRand(NULL) % count] : -1;
     }
 
-    f32 SarlaccDiscoHeight = 1.27f;
-    f32 SarlaccDiscoSeek = 2.0f;
-    f32 SarlaccDiscoTime = 40.0f;
-    f32 SarlaccDiscoTimeout = 2.5f;
-    f32 SarlaccDiscoRadius = 0.2f;
-    static NUVEC sarlacc_lump_position = {0};
-    static f32 sarlacc_engine_timer = 0.0f;
-
     void SarlaccPitB_Update(WORLDINFO *world) {
+        static f32 SarlaccDiscoTimeout = 2.5f;
+        static f32 SarlaccDiscoRadius = 0.2f;
         i32 index;
         if (netclient == 0) {
             GIZMO *panel;
@@ -1126,7 +1134,7 @@ extern "C" {
             SetGizAIMessage(gizaimessagesys, "DiscoState", (f32)sarlaccdisco.phase, sarlaccdisco.state_message);
             panel = GizmoFindByName(world->gizmo_sys, gizspecial_gizmotype_id, "qaz_panel2");
             GizmoGetOutput(world->gizmo_sys, panel, 0, 0);
-            ready = GizBuildIt_AtEnd(SarlaccLevelBuildits[0]) && GizBuildIt_AtEnd(SarlaccLevelBuildits[1]) &&
+            ready = GizBuildIt_AtEnd(SarlaccBuildIts[0]) && GizBuildIt_AtEnd(SarlaccBuildIts[1]) &&
                     panel->special->anim_set->state == GAMEANIMSET_STATE_AT_END;
             if (ready && sarlaccdisco.complete_message->value == 0.0f) {
                 SetGizAIMessage(gizaimessagesys, "discoflooropen", 1.0f, NULL);
@@ -1300,20 +1308,12 @@ extern "C" {
         SarlaccPitB_SpecialUpdate(world);
     }
 
-    static i32 SarlaccPower = 0;
-    i32 SarlaccRecharging = 0;
-    i32 SarlaccTargetShield[2] = {0};
-
     void SarlaccPitC_Init(WORLDINFO *world) {
         SarlaccPower = 0;
         SarlaccRecharging = 0;
         SarlaccTargetShield[0] = 0;
         SarlaccTargetShield[1] = 0;
     }
-
-    static i32 SarlaccBlowUpTargetCount = 0;
-    static GIZMOBLOWUP *SarlaccBlowUpTargets[4] = {0};
-    static i32 SarlaccTakenOver = 0;
 
     void SarlaccPitC_Reset(WORLDINFO *world) {
         char name[32];
@@ -1357,8 +1357,6 @@ extern "C" {
             NuSpecialSetVisibility(&LevHSpecial[i + 8], i < SarlaccPower);
         }
     }
-
-    static f32 SarlaccRechargeTimer = 0;
 
     void SarlaccPitC_Update(WORLDINFO *world) {
         WORLDINFO *script_world = world;
@@ -1430,10 +1428,8 @@ extern "C" {
         }
     }
 
-    static u8 prevOnMoonCar = 0;
-    static u8 prevOnTractor = 0;
-    static u8 prevOnTaunTaun = 0;
-    static u8 prevOnTownCar = 0;
+    static u8 prevOnMoonCar;
+    static u8 prevOnTractor;
 
     void LegoCity_Reset(WORLDINFO *world) {
         GIZMOPICKUP *pickup;
@@ -1550,8 +1546,8 @@ extern "C" {
     }
 
     /* Bonus level vehicle ride flags. */
-    static u8 prevOnFireTruck = 0;
-    static u8 prevOnLifeBoat = 0;
+    static u8 prevOnFireTruck;
+    static u8 prevOnLifeBoat;
 
     void NewTown_Reset(WORLDINFO *world) {
         u32 seed = 17;
@@ -1660,11 +1656,10 @@ extern "C" {
         NuSpecialFind(world->current_gscn, &LevHSpecial[0], "bbq_popnull", 1);
     }
 
-    /* Endor barbecue smoke interval and countdown. */
-    static f32 EndorBattleAPartTime = 0.75f;
-    static f32 EndorBattleAPartTimer = 0.75f;
-
     void EndorBattleA_Update(WORLDINFO *world) {
+        /* Endor barbecue smoke interval and countdown. */
+        static f32 EndorBattleAPartTime = 0.75f;
+        static f32 EndorBattleAPartTimer = 0.75f;
         NUINSTANIM *animation = (NUINSTANIM *)NuSpecialGetInstAnim(&LevHSpecial[0]);
         if (animation != NULL && (animation->flags & NUINSTANIM_FLAG_PLAYING) != 0 && NuSpecialGetVisibilityFn(&LevHSpecial[0]) != 0) {
             if (EndorBattleAPartTimer >= EndorBattleAPartTime) {
@@ -1677,8 +1672,8 @@ extern "C" {
         }
     }
 
-    f32 runningTotalPos = 0;
-    f32 fireSpeedScale = 0;
+    void *SarlaccBuildIts[2];
+    f32 runningTotalPos;
 
     void DeathStar2BattleFire_Init(WORLDINFO *world) {
         VehicleSlowdownCallback = DeathStar2BattleFire_SetSlowDownMul;
@@ -1689,8 +1684,6 @@ extern "C" {
         runningTotalPos = 0.0f;
         fireSpeedScale = 1.0f;
     }
-
-    f32 FireDeltaPosition = 0.0f;
 
     void DeathStar2BattleFire_Update(WORLDINFO *world) {
         u16 yaw = 0;

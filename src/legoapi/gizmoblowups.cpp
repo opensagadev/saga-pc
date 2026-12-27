@@ -87,6 +87,7 @@ void SetLevelBlowupCallback(LEVEL_BLOWUP_CALLBACK callback) {
     }
 }
 
+char *BlowupOutputNames[3] = {"Blownup", "Punched", "Plugging"};
 /* Pairs of (type flag, blowup flag) used to translate type flags into blowup flags. */
 extern "C" u32 flagremaptab[32][2] = {
     {0x00000001, 0x00000002}, {0x00000002, 0x00000040}, {0x00000004, 0x00000001}, {0x00000008, 0x00000004}, {0x00000010, 0x00000008},
@@ -200,8 +201,6 @@ extern "C" i32 Blowup_GetOutput(GIZMO *gizmo, i32 output, i32 ignored) {
     }
     return 0;
 }
-
-char *BlowupOutputNames[3] = {"Blownup", "Punched", "Plugging"};
 
 extern "C" char *Blowup_GetOutputName(GIZMO *gizmo, i32 output) {
     if ((u32)output <= 2) {
@@ -2328,7 +2327,6 @@ extern "C" void GizmoBlowupBurstDraw(void *world_pointer, void *data, f32 frame_
     ResetShadowMapRendering();
 }
 
-extern "C" char *GizmoRegistryNewBlowupNamePtr = "blowup";
 i32 GizmoBlowupNameCount = 0;
 u32 EXBLOWUPFLAGS = 0;
 char GizmoBlowupNameTable[32][32] = {0};
@@ -2342,6 +2340,7 @@ i32 (*GizmoBlowUp_NoTargetFn)(WORLDINFO *, GAMEOBJECT *) = 0;
 static ADDGIZMOTYPE GizmoRegistryNewBlowupAddType = {0};
 
 ADDGIZMOTYPE *NewBlowup_RegisterGizmo(i32 type_id) {
+    static char *GizmoRegistryNewBlowupNamePtr = "blowup";
     ADDGIZMOTYPE *addtype = &GizmoRegistryNewBlowupAddType;
     *addtype = Default_ADDGIZMOTYPE;
     addtype->name = GizmoRegistryNewBlowupNamePtr;

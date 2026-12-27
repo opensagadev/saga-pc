@@ -682,9 +682,9 @@ extern "C" {
     i16 TechnoDefaultObject = 85;
 }
 char *LeverOutputDownNamePtr = "Down";
-char *LeverTypeNamePtr = "Lever";
 
 ADDGIZMOTYPE *Levers_RegisterGizmo(i32 type_id) {
+    static char *LeverTypeNamePtr = "Lever";
     static ADDGIZMOTYPE LeversAddType = {0};
     LeversAddType = Default_ADDGIZMOTYPE;
     LeversAddType.name = LeverTypeNamePtr;

@@ -29,8 +29,8 @@ void *memorymanager_s::AllocLinear(u32 bytes, u32 alignment, i32 clear) {
 
 /* Refpack hash and link tables, allocated once by refpack_init. */
 extern "C" {
-    static i32 *RefpackHashTable = NULL;
     static i32 *RefpackLinkArray = NULL;
+    static i32 *RefpackHashTable = NULL;
 }
 
 extern "C" u32 RefpackGetMatchLength(u8 *first, u8 *second, u32 maximum) {

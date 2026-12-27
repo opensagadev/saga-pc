@@ -46,9 +46,9 @@ void EndMissionsMenu(void) {
     ResetTimer(&JoinInTimer, 0.0f);
 }
 
-static i32 MissionMenuSelection = 0;
-static f32 MissionIconTargetX[20] = {0};
-static f32 MissionIconX[20] = {0};
+static i32 MissionMenuSelection;
+static f32 MissionIconTargetX[20];
+static f32 MissionIconX[20];
 
 static void UpdateMissionIconX(MISSIONSYS *system, i32 initialize) {
     i32 index;
@@ -72,8 +72,8 @@ static void UpdateMissionIconX(MISSIONSYS *system, i32 initialize) {
     }
 }
 
-static f32 MissionsAlpha = 0;
-static f32 MissionIconScale[20] = {0};
+static f32 MissionsAlpha;
+static f32 MissionIconScale[20];
 
 void MenuInitMissions(MENU *menu) {
     MISSIONSYS *system = MissionSys;

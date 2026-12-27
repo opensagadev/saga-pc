@@ -33,7 +33,10 @@ extern "C" void TrafficNuError(void) {
 SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
+static TRAFFICANIMSYS_s *parse_trafficanimsys = 0;
 static TRAFFICANIM_s *parse_trafficanim = 0;
+static TRAFFICANIM_s reference_trafficanim = {0};
+static WORLDINFO *parse_worldinfo = 0;
 
 static void TrafficAnim_yoffset(NUFPAR *parser) {
     if (parse_trafficanim != NULL) {
@@ -41,12 +44,7 @@ static void TrafficAnim_yoffset(NUFPAR *parser) {
     }
 }
 
-static WORLDINFO *parse_worldinfo = 0;
-
-static TRAFFICANIMSYS_s *parse_trafficanimsys = 0;
-
-static TRAFFICANIM_s reference_trafficanim = {0};
-
+i32 traffic_portalling = 1;
 static NUFPCOMJMP TrafficAnim_ConfigKeywords[] = {{"yoffset", TrafficAnim_yoffset}, {NULL, NULL}};
 
 static void Traffic_animobj(NUFPAR *parser) {
@@ -118,8 +116,6 @@ static void Traffic_vehicle(NUFPAR *parser) {
         reference_trafficanim.vehicle_indices[reference_trafficanim.vehicle_count++] = (i8)index;
     }
 }
-
-i32 traffic_portalling = 1;
 
 static NUFPCOMJMP Traffic_ConfigKeywords[] = {{"animobj", Traffic_animobj},
                                               {"frame_interval", Traffic_frame_interval},

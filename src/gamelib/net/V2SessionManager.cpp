@@ -13,6 +13,7 @@ SAGA_DEFINE_VUVEC_CONSTANTS()
 /* PC-only network session manager, never constructed outside this
  * object. */
 
+extern "C" i32 dat_028fec00[9] = {0};
 V2SessionManager *V2SessionManager::mpSessionManager = 0;
 
 inline void V2SessionManager::Init(char *address) {

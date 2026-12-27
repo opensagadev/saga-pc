@@ -68,8 +68,6 @@
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
-PICKUP_TYPE_SYSTEM GizmoPickupSys_Game = {GizmoPickupType, CoinTab, 10, 4, 4, 2, 0, 0};
-
 void PowerUp_Particles(WORLDINFO *world, NUVEC *position) {
     if (VehicleArea == 0 && ParticlesPerSecond(10.0f, FRAMETIME) > 0) {
         AddGameDebris(world->game_debris_sys, GizBuilditGDeb[qrand() / 10923], position);
@@ -597,10 +595,6 @@ static void PartMove_VehiclePickup(PART *part, f32 timestep) {
     part->position.z += part->velocity.z * gain * FRAMETIME;
 }
 
-f32 PartVehicleHeartLifetime = 1.0f;
-f32 PartVehicleHeartPodraceHeight = 2.0f;
-f32 PartVehicleHeartHeight = 3.0f;
-
 static void PartMove_VehicleHeart(PART *part, f32 timestep) {
     GAMEOBJECT *recipient = part->recipient;
     f32 progress = 1.0f - part->time_remaining / PartVehicleHeartLifetime;
@@ -618,10 +612,6 @@ static void PartMove_VehicleHeart(PART *part, f32 timestep) {
                        NuTrigTable[((i32)((f64)progress * 32768.0) >> 1) & 0x7fff] * height;
     part->position.z = start.z + (recipient->collision_position.z - start.z) * progress;
 }
-
-f32 PartVehicleHeartPodraceScale = 4.0f;
-f32 PartVehicleHeartGunshipScale = 7.5f;
-f32 PartVehicleHeartScale = 5.0f;
 
 static i32 PartDraw_VehicleHeart(PART *part) {
     NUVEC scaling;
@@ -931,6 +921,13 @@ void SetCoinType(i32 model, GIZMOPICKUP *pickup) {
     }
 }
 
+PICKUP_TYPE_SYSTEM GizmoPickupSys_Game = {GizmoPickupType, CoinTab, 10, 4, 4, 2, 0, 0};
+f32 PartVehicleHeartLifetime = 1.0f;
+f32 PartVehicleHeartPodraceHeight = 2.0f;
+f32 PartVehicleHeartHeight = 3.0f;
+f32 PartVehicleHeartPodraceScale = 4.0f;
+f32 PartVehicleHeartGunshipScale = 7.5f;
+f32 PartVehicleHeartScale = 5.0f;
 u8 CoinTab[4] = {0, 1, 2, 3};
 
 i32 GetRandomCoinType() {
@@ -1396,4 +1393,8 @@ void AddMiscPickups(NUVEC *position, i32 player_id, i32 coins, i32 torpedoes) {
     } else {
         AddPickups(coins, ReleaseHearts(), 0, 0, position, &v010, 5.0f, player_id, 1.0f, 2000000.0f, NULL, 1, 0);
     }
+}
+
+extern "C" {
+    i32 dat_00879388 = 0;
 }

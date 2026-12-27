@@ -14,6 +14,10 @@
 #include "nu2api/nucore/nutime.h"
 #include "nu2api/nucore/nuvuvec.h"
 
+extern "C" {
+    extern const i32 dat_0076b1b0 = 10;
+}
+
 SAGA_DEFINE_VUVEC_SET()
 
 typedef i32 (*FMV_INPUT_CALLBACK)(void);

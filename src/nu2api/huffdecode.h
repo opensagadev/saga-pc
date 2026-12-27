@@ -160,8 +160,8 @@ extern "C" {
     extern i32 ShowingError;
     extern FILEINFO file_info[33];
     extern FILEBUFF file_buff[4];
-    extern PC_NUDATFILEINFO pc_dat_file_infos[20];
-    extern PC_NUMEMFILE pc_memfiles[20];
+    extern PC_NUDATFILEINFO dat_file_infos[20];
+    extern PC_NUMEMFILE memfiles[20];
     extern i32 datsys_offset;
     extern i32 nufile_lasterror;
     extern i32 nufile_try_packed;

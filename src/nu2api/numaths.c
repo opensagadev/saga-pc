@@ -102,6 +102,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+const char dat_00764120[2] = "\n";
+
 i32 NuPlnLineVU0(NUPLANE *plane, NUVEC *start, NUVEC *end, NUVEC *out) {
     return NuPlnLine(plane, start, end, out);
 }
@@ -307,8 +309,7 @@ void NuVecInvMtxTransformVU0(NUVEC *out, NUVEC *v, NUMTX *m) {
     out->z = m->m20 * x + m->m21 * y + m->m22 * z;
 }
 
-static NUVEC tempvec = {0};
-i32 dat_029899ac = 0;
+NUVEC tempvec;
 
 NUVEC *makenuvec(f32 x, f32 y, f32 z) {
     tempvec.x = x;
@@ -317,7 +318,7 @@ NUVEC *makenuvec(f32 x, f32 y, f32 z) {
     return &tempvec;
 }
 
-static NUVEC4 tempvec4 = {0};
+NUVEC4 tempvec4;
 
 NUVEC4 *makenuvec4(f32 x, f32 y, f32 z, f32 w) {
     tempvec4.x = x;

@@ -7,6 +7,6 @@ SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" {
     PC_DEVICE_BACKEND PCDeviceBackend;
-    NuKeyboardOwner nu_keyboard_owner;
-    PC_NATIVE_DEBUG_STATE PCNativeWarningDebugState;
+    NuKeyboardOwner PcKeyboard;
+    PC_NATIVE_DEBUG_STATE PcDebugState;
 }

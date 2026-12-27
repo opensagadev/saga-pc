@@ -136,11 +136,12 @@ extern "C" {
 #define PC_COMMAND_SELECT 22
 #define PC_COMMAND_START 23
     i32 PcInput_GetCtrlInputString(i32 device, i32 button, char *destination);
+    /* zero-filled data that no recovered code reads */
+    extern u8 dat_0297517c[0x10];
+    extern u8 dat_029755e4[0x14];
     extern char *TextInputKeyNameTable[238];
     extern char **TextInputKeyNames;
     extern u8 TextInputKeyboardOverride[24];
-    extern i8 TextInputAxisLabelIndex[16];
-    extern i8 TextInputButtonLabelIndex[11];
     extern TEXT_INPUT_LABELS *TextInputAlternateLabels;
     extern TEXT_INPUT_LABELS *TextInputDefaultLabels;
     extern void (*TextInputNameCallback)(i32, char *);
@@ -157,9 +158,9 @@ extern "C" {
     char **PcInput_GetKeyNameTable(void);
     i32 PcInput_PortIsUC(i32);
     void MenuSetPlatformState(i32 state);
-    extern PC_NATIVE_DEBUG_STATE PCNativeWarningDebugState;
+    extern PC_NATIVE_DEBUG_STATE PcDebugState;
     extern NUFILE_DEVICE devices[16];
-    extern NuKeyboardOwner nu_keyboard_owner;
+    extern NuKeyboardOwner PcKeyboard;
     extern i32 nu_keyboard_key_index;
     extern i32 nu_keyboard_repeat_countdown;
     i32 PcKeyboardKeyAutoRepeat(i32 key);
@@ -618,12 +619,9 @@ extern "C" void PcInputStageAuxiliaryConfig(i32 port, i32 bank, i32 key);
 extern "C" void PcInputSaveConfiguration();
 
 extern PC_INPUT_CONFIG PcStaticInputConfigs[24];
-extern PC_DI_CAPS PcKeyboardCapabilities;
 extern "C" BOOL IsXInputProduct(const GUID *);
 extern "C" void ConfigureJoystickRanges(NuKeyboardDevice *);
 
-extern const GUID PcWbemClassId;
-extern const GUID PcWbemInterfaceId;
 extern "C" char *PcGetUserFolder(const char *, const char *);
 struct _iobuf;
 extern "C" _iobuf *PcOpenPlatformFile(const char *, const char *, i32, const char *);
@@ -711,7 +709,6 @@ extern "C" {
     i32 GamePadReadBackend(struct FRAME_PAD *pad, i32 ignored);
     i32 NuPadReadOutputs(i32 port, u8 *, u8 *, u8 *, u8 *, u8 *, u8 *, u8 *, u8 *, u32 *, u8 *, i32 *);
     void PcInputEndFrame(void);
-    extern char PcInputPovBits[8];
     extern u8 PcMouseAxisModes[8];
     u32 NuMouseButtonDown(i32 button);
     extern f32 PcMouseAxisIdle[3];
@@ -729,7 +726,6 @@ extern "C" {
 #ifdef __cplusplus
 extern "C" {
 #endif
-    extern char TextInputActionLabelBuffer[128];
     char *TextInputActionLabel(i32, i32, i32, i32);
     f32 PcInputMouseX(void);
     f32 PcInputMouseY(void);
@@ -742,6 +738,5 @@ extern "C" {
 #endif
 
 #ifdef __cplusplus
-extern const char *PcInputBindingKindNames[14];
 extern u8 PcInputWriteTextProfiles;
 #endif

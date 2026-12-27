@@ -395,10 +395,10 @@ extern "C" void Signals_StoreProgress(WORLDINFO *world, void *unused, SIGNALPROG
     }
 }
 
-extern "C" char *SignalRegistryName = "Signal";
 extern "C" ADDGIZMOTYPE SignalAddType = {0};
 
 ADDGIZMOTYPE *Signals_RegisterGizmo(i32 unused_type_id) {
+    static char *SignalRegistryName = "Signal";
     char *name = SignalRegistryName;
     SignalAddType = Default_ADDGIZMOTYPE;
     SignalAddType.name = name;

@@ -167,16 +167,18 @@ that are left, next to the definitions the compiler makes itself.
 
 **Link order.** The original was linked from the game's own objects, then a static library per engine module
 (`nucore`, the cutscenes, `gameapi`, `legoapi`, `numath`, `nu3d`, network, `edtools`, `gamelib`, `nusound`, editor, `nuwin`),
-the runtime, the stack allocator, the shader library, and `nurain.c`. Our build does the same: `tools/decomp.py linkorder`
+the runtime, the stack allocator and the shader library. Our build does the same: `tools/decomp.py linkorder`
 prints the objects for the program and the members of each library (`LIBRARIES`), and the Makefile searches the
 libraries behind the system libraries, in Visual Studio's order. The linker takes a member when something first
 needs it, so inside a library the order follows from which unit mentions a symbol first. A unit that is out of
 order there usually has a function, a global or a reference that belongs to another unit: `glutils.c` of the
 PlayStation 2 version is part of `nuwind.c` here, because nothing asks for it early enough, and `BinkGetRealtime` stood last in its import table until the file
 around it was split at its second `VuVecSet` copy. The import tables follow the same rule and are equal to the original's.
-The stack allocator, shader library and `nurain.c` are the first of the libraries, but nothing asks for them until the others
-are in. The linker takes them on its second round, so their code and the system libraries' import stubs stand behind the
-runtime. Objects without
+The stack allocator and the shader library are the first of the libraries, but nothing asks for them until the others
+are in; `nurain.c` and `nufmvtexture.c` belong to libraries that the linker has already passed. It takes all of them on its second round, so their code and the system libraries' import stubs stand behind the
+runtime. A unit that the original
+compiled on its own also shows in its constants: every C unit starts with a `"\n"` that nothing uses, so a second one inside a
+unit's constants is where the next file starts (`numem.c`, `saveload.c` and `nufmvtexture.c` were found this way). Objects without
 code of their own in the original are linked with the program. `decomp.py linkorder` also measures the result, the layout match and the share of identical bytes
 ([status.md](../mapping/status.md#what-the-readme-numbers-measure)). `match.py` scores the least similar copy of a COMDAT that
 several objects emit, so a unit whose discarded copy differs can read as a loss although the linked code is
@@ -197,7 +199,7 @@ Open:
 
 - The split compilands (`--progress --verbose` lists them). Moves that lost an exact function and wait: `ResetPlayer` (needs
   `Player_StartPos` in view), `LoadPartFile` (after the `parts` split), `StreakBezierPointPrivate` (the
-  pulses/streaks boundary), the register-ABI statics of `VertexDeclarations`, and C++ pieces of C compilands (the FMV texture functions into `nurain.c`).
+  pulses/streaks boundary), the register-ABI statics of `VertexDeclarations`, and C++ pieces of C compilands.
 - Undetermined compilands: the network library (0x60dee0-0x617c10), the shader compiler and parser
   (0x7493e0, 0x74bae0), nusound3 PC (0x698fe0-0x69a180), input and options (0x6d3070, 0x6dafa0-0x6dbab0),
   0x401810, 0x458470, 0x4200c0 and 0x491b90.
@@ -205,4 +207,3 @@ Open:
   unity nests includes or the block is several marker-free compilands.
 - Which C++ compiland emitted the COMDAT inline members at 0x564310 (Fade), 0x580d50 (`NETMESSAGE`) and
   0x60ed30.
-- Static data order per compiland is not used yet; it would confirm boundaries without markers.

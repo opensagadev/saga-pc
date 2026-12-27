@@ -49,11 +49,6 @@ extern "C" {
 SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
-typedef struct TELEPORT_KEYWORDS { // size 0x64
-    char *name_prefix;             // 0x00
-    NUFPCOMJMP keywords[12];       // 0x04
-} TELEPORT_KEYWORDS;
-
 extern "C" {
     i32 Teleport_GetMaxGizmos(WORLDINFO *);
     void Teleport_AddGizmos(GIZMOSYS *, i32, WORLDINFO *, void *);
@@ -79,20 +74,15 @@ extern "C" {
 }
 extern "C" {
     static TELEPORT_CONFIG *Tel_teleport = 0;
+    static char *TeleportNamePrefix = "TLT_";
+    static NUFPCOMJMP TeleportConfigKeywords[12] = {{"spline", Tel_spline},      {"duration", Tel_duration}, {"range", Tel_range},
+                                                    {"1_way", Tel_1_way},        {"crawl", Tel_crawl},       {"flip_flap", Tel_flip_flap},
+                                                    {"hackycam", Tel_Hacky_Cam}, {"obj", Tel_obj},           {"flap1", Tel_flap},
+                                                    {"flap2", Tel_flap},         {"name", Tel_name},         {NULL, NULL}};
+    i32 teleport_gizmotype_id = -1;
+
+    static i32 FindTeleport_Direction = 0;
     static WORLDINFO *Tel_worldinfo = 0;
-    static TELEPORT_KEYWORDS TeleportConfigData = {"TLT_",
-                                                   {{"spline", Tel_spline},
-                                                    {"duration", Tel_duration},
-                                                    {"range", Tel_range},
-                                                    {"1_way", Tel_1_way},
-                                                    {"crawl", Tel_crawl},
-                                                    {"flip_flap", Tel_flip_flap},
-                                                    {"hackycam", Tel_Hacky_Cam},
-                                                    {"obj", Tel_obj},
-                                                    {"flap1", Tel_flap},
-                                                    {"flap2", Tel_flap},
-                                                    {"name", Tel_name},
-                                                    {NULL, NULL}}};
 
     static void Tel_spline(NUFPAR *parser) {
         i32 index;
@@ -115,9 +105,9 @@ extern "C" {
             }
         }
         if (teleport->path != NULL) {
-            NuStrCpy(teleport->name, TeleportConfigData.name_prefix);
+            NuStrCpy(teleport->name, TeleportNamePrefix);
             NuStrCat(Tel_teleport->name, Tel_teleport->path->name);
-            GizmoGetUniqueName(Tel_worldinfo->gizmo_sys, TeleportConfigData.name_prefix, Tel_teleport->name, Tel_teleport->name, 0x40);
+            GizmoGetUniqueName(Tel_worldinfo->gizmo_sys, TeleportNamePrefix, Tel_teleport->name, Tel_teleport->name, 0x40);
         }
     }
 
@@ -170,7 +160,7 @@ extern "C" {
 
     static void Tel_name(NUFPAR *parser) {
         if (NuFParGetWord(parser) != 0) {
-            GizmoGetUniqueName(WORLD->gizmo_sys, TeleportConfigData.name_prefix, parser->word_buffer_ptr, Tel_teleport->name, 0x40);
+            GizmoGetUniqueName(WORLD->gizmo_sys, TeleportNamePrefix, parser->word_buffer_ptr, Tel_teleport->name, 0x40);
         }
     }
 
@@ -189,7 +179,7 @@ extern "C" {
         world->giz_buffer.addr = (world->giz_buffer.addr + 3) & ~3u;
         teleport = static_cast<TELEPORT_CONFIG *>(world->giz_buffer.void_ptr);
         world->teleports = teleport;
-        NuFParPushCom(parser, TeleportConfigData.keywords);
+        NuFParPushCom(parser, TeleportConfigKeywords);
         active = 0;
         while (NuFParGetLine(parser) != 0) {
             if (NuFParGetWord(parser) == 0) {
@@ -199,9 +189,9 @@ extern "C" {
                 if (NuStrICmp(parser->word_buffer_ptr, "teleport_end") == 0) {
                     active = 0;
                     if (NuStrLen(Tel_teleport->name) == 0) {
-                        NuStrCpy(Tel_teleport->name, TeleportConfigData.name_prefix);
+                        NuStrCpy(Tel_teleport->name, TeleportNamePrefix);
                         NuStrCat(Tel_teleport->name, "TeleportNoSpline!");
-                        GizmoGetUniqueName(WORLD->gizmo_sys, TeleportConfigData.name_prefix, Tel_teleport->name, Tel_teleport->name, 0x40);
+                        GizmoGetUniqueName(WORLD->gizmo_sys, TeleportNamePrefix, Tel_teleport->name, Tel_teleport->name, 0x40);
                     }
                     if (teleport->path != NULL) {
                         ++teleport;
@@ -234,7 +224,6 @@ extern "C" {
         }
     }
 }
-static i32 FindTeleport_Direction = 0;
 
 /* The SDK's inline NuFabs (nufloat.h): a masked copy of the float bits. */
 
@@ -668,12 +657,11 @@ extern "C" {
     }
 
     static ADDGIZMOTYPE GizmoRegistryTeleportAddType = {0};
-    i32 teleport_gizmotype_id = -1;
 
     ADDGIZMOTYPE *Teleport_RegisterGizmo(i32 type_id) {
         ADDGIZMOTYPE *addtype = &GizmoRegistryTeleportAddType;
         *addtype = Default_ADDGIZMOTYPE;
-        addtype->prefix = TeleportConfigData.name_prefix;
+        addtype->prefix = TeleportNamePrefix;
         addtype->fns.options = 0x0;
         addtype->fns.early_update_fn = NULL;
         addtype->fns.late_update_fn = NULL;

@@ -79,6 +79,10 @@ i32 RedirectAnim(char *directory, void *list, CHARACTERANIM_CONFIG *animation, c
     return 0;
 }
 
+extern "C" i32 CHARCATEGORYCOUNT = 0;
+static NUGSCN **IconScene = 0;
+extern "C" CHARACTERDATA *CDataList = 0;
+extern "C" i32 CHARCOUNT = 0;
 static KILLPARTS_CHARSCENE *KillPartsCharSceneArea = 0;
 
 extern "C" void CharScenes_Init(VARIPTR *buffer, VARIPTR *end) {
@@ -181,10 +185,6 @@ extern "C" void CharScenes_AreaDump() {
 }
 
 extern "C" {
-    i32 CHARCATEGORYCOUNT = 0;
-    static NUGSCN **IconScene = 0;
-    CHARACTERDATA *CDataList = 0;
-    i32 CHARCOUNT = 0;
     CHAR_CATEGORY_RECORD *CharCategory = 0;
     PLAYERCHARACTERCONFIG *GCDataList = 0;
     u8 *Game_CharacterSave = 0;

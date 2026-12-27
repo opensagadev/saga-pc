@@ -47,16 +47,16 @@ typedef struct credit_type_s { // size 0x18
 } CREDIT_TYPE;
 
 static f32 Credits_Duration = 120.0f;
-static f32 CreditsSize = 0;
+static f32 CreditsSize;
 extern "C" {
-    CREDIT_RECORD *CreditList = NULL;
-    f32 CreditsFinishedTime = 0.0f;
-    i32 CreditsFlag = 0;
-    f32 CreditsAlpha = 0.0f;
+    CREDIT_RECORD *CreditList;
+    f32 CreditsFinishedTime;
+    i32 CreditsFlag;
+    f32 CreditsAlpha;
 }
-static i32 CreditCount = 0;
+static i32 CreditCount;
 extern "C" {
-    f32 CreditsTime = 0.0f;
+    f32 CreditsTime;
 }
 static CREDIT_TYPE CreditType[5] = {
     {"heading", 0.4f, 1.65f, {255, 255, 255, 128}, {0, 0, 0, 0}, {0, 0, 0}, 0},

@@ -9184,7 +9184,7 @@ address,symbol,size,ctype
 0x60dd60,?initResources@NuSpeedBlurFilter@@UAEXXZ,81,native exactVT binding; unimplemented extent unclaimed
 0x60ddc0,_Nu360MtlInit,265,void __cdecl(void)
 0x60ded0,_NuMtlInitExPS,5,void __cdecl(VARIPTR*)
-0x60dee0,_Nu3dPlatformNuError,1,
+0x60dee0,gamelib/net/Transporter.cpp:?NuError@@YAXPBDZZ,1,
 0x60def0,gamelib/net/Transporter.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x60df10,??0NetStatCounters@@QAE@XZ,16,
 0x60df20,??0NetSmallStats@@QAE@PBD@Z,32,
@@ -16041,7 +16041,7 @@ address,symbol,size,ctype
 0x74ff20,??__EPostLocalPortMainNormalBuffer@@YAXXZ,12,
 0x74ff30,??__EPostLocalPortMainDepthBuffer@@YAXXZ,12,
 0x74ff40,??__EPostLocalPortMotionVelocityBuffer@@YAXXZ,12,
-0x74ff50,??__ENuPostFilterAllocator@@YAXXZ,32,native dynamic initializer
+0x74ff50,??__ENuPostFilterAlloc@@YAXXZ,32,native dynamic initializer
 0x74ff70,??__EPostResourceManager@@YAXXZ,42,
 0x74ffa0,??__EPostPortOutFramebuffer@@YAXXZ,12,
 0x74ffb0,??__EPostPortColorBuffer@@YAXXZ,12,
@@ -16050,7 +16050,7 @@ address,symbol,size,ctype
 0x74ffe0,??__EPostPortDepthRTBuffer@@YAXXZ,12,
 0x74fff0,??__EPostPortDepthBuffer@@YAXXZ,12,
 0x750000,??__Eg_OcclusionManager@@YAXXZ,12,
-0x750010,??__EPcFramebufferPool@@YAXXZ,58,
+0x750010,??__EPcFramebufferSlots@@YAXXZ,58,
 0x750050,??__EPostVertexShaderCache@@YAXXZ,12,native atexit initializer
 0x750060,??__EPostPixelShaderCache@@YAXXZ,12,native atexit initializer
 0x750070,??__EtheTTNetwork@@YAXXZ,22,
@@ -16070,8 +16070,8 @@ address,symbol,size,ctype
 0x750260,??__EtheSplineTool@@YAXXZ,12,
 0x750270,??__EPcWindowOptions@@YAXXZ,10,
 0x750280,??__EPCDeviceBackend@@YAXXZ,22,void __cdecl(void)
-0x7502a0,??__Enu_keyboard_owner@@YAXXZ,22,void __cdecl (void)
-0x7502c0,??__EPCNativeWarningDebugState@@YAXXZ,22,
+0x7502a0,??__EPcKeyboard@@YAXXZ,22,void __cdecl (void)
+0x7502c0,??__EPcDebugState@@YAXXZ,22,
 0x7502e0,??__EPCDeviceStateCache@@YAXXZ,10,
 0x7502f0,??__ECRC16InstancePC@@YAXXZ,10,void __cdecl(void)
 0x750300,??__FPcControlScreen@@YAXXZ,1,
@@ -16081,7 +16081,7 @@ address,symbol,size,ctype
 0x750340,??__FfadeWipe@@YAXXZ,11,
 0x750350,??__FfadeStillWipe@@YAXXZ,11,
 0x750360,??__FfadeStill@@YAXXZ,11,
-0x750370,??__FNuPostFilterAllocator@@YAXXZ,10,native atexit destructor thunk
+0x750370,??__FNuPostFilterAlloc@@YAXXZ,10,native atexit destructor thunk
 0x750380,??__FPostLocalPortOutFramebuffer@@YAXXZ,27,
 0x7503a0,??__FPostLocalPortMainNormalBuffer@@YAXXZ,27,
 0x7503c0,??__FPostLocalPortMainDepthBuffer@@YAXXZ,27,
@@ -16097,7 +16097,7 @@ address,symbol,size,ctype
 0x7504e0,??__Fsurface@?1??copy@NuPostFilterGen@@SAXPAUGRAPHICS_RENDER_TEXTURE@@PAUPC_FRAMEBUFFER@@@Z@YAXXZ,29,void __cdecl (void)
 0x750500,??__Fdestination_surface@?4??PostFilterCopyTexture@@9@YAXXZ,29,void __cdecl (void)
 0x750520,??__Fsource_surface@?4??PostFilterCopyTexture@@9@YAXXZ,29,void __cdecl (void)
-0x750540,??__FPcFramebufferPool@@YAXXZ,37,
+0x750540,??__FPcFramebufferSlots@@YAXXZ,37,
 0x750570,??__FPostVertexShaderCache@@YAXXZ,49,native vector cleanup
 0x7505b0,??__FPostPixelShaderCache@@YAXXZ,49,native vector cleanup
 0x7505f0,??__FtheTTNetwork@@YAXXZ,71,
@@ -16115,8 +16115,8 @@ address,symbol,size,ctype
 0x750720,??__FtheSplineTool@@YAXXZ,11,
 0x750730,??__FtheLevelEditor@@YAXXZ,20,
 0x750750,??__FPCDeviceBackend@@YAXXZ,10,void __cdecl(void)
-0x750760,??__Fnu_keyboard_owner@@YAXXZ,10,void __cdecl (void)
-0x750770,??__FPCNativeWarningDebugState@@YAXXZ,10,
+0x750760,??__FPcKeyboard@@YAXXZ,10,void __cdecl (void)
+0x750770,??__FPcDebugState@@YAXXZ,10,
 0x75077a,libcmt#00169:??__Fnomem@?5???2@YAPAXI@Z@YAXXZ,20,
 0x00751000,__imp__RegCloseKey@4,4,LONG (__stdcall *)(HKEY)
 0x00751004,__imp__RegOpenKeyExA@20,4,"LONG (__stdcall *)(HKEY, LPCSTR, DWORD, REGSAM, PHKEY)"
@@ -16357,7 +16357,7 @@ address,symbol,size,ctype
 0x751380,_PostLocalPortMainNormalBuffer$initializer$,4,void (*)(void)
 0x751384,_PostLocalPortMainDepthBuffer$initializer$,4,void (*)(void)
 0x751388,_PostLocalPortMotionVelocityBuffer$initializer$,4,void (*)(void)
-0x75138c,_NuPostFilterAllocator$initializer$,4,native CRT pointer
+0x75138c,_NuPostFilterAlloc$initializer$,4,native CRT pointer
 0x751390,_PostResourceManager$initializer$,4,void (*)(void)
 0x751394,_PostPortOutFramebuffer$initializer$,4,void (*)(void)
 0x751398,_PostPortColorBuffer$initializer$,4,void (*)(void)
@@ -16366,7 +16366,7 @@ address,symbol,size,ctype
 0x7513a4,_PostPortDepthRTBuffer$initializer$,4,void (*)(void)
 0x7513a8,_PostPortDepthBuffer$initializer$,4,void (*)(void)
 0x7513ac,_g_OcclusionManager$initializer$,4,void (*)(void)
-0x7513b0,_PcFramebufferPool$initializer$,4,constructor initializer pointer
+0x7513b0,_PcFramebufferSlots$initializer$,4,constructor initializer pointer
 0x7513b4,_PostVertexShaderCache$initializer$,4,native CRT pointer
 0x7513b8,_PostPixelShaderCache$initializer$,4,native CRT pointer
 0x7513bc,_theTTNetwork$initializer$,4,native CRT pointer
@@ -16386,8 +16386,8 @@ address,symbol,size,ctype
 0x7513f4,_theSplineTool$initializer$,4,void (__cdecl *)(void)
 0x7513f8,_PcWindowOptions$initializer$,4,void (*)(void)
 0x7513fc,_PCDeviceBackend$initializer$,4,constructor initializer pointer
-0x00751400,_nu_keyboard_owner$initializer$,4,void (__cdecl *)(void)
-0x751404,_PCNativeWarningDebugState$initializer$,4,void (*)(void)
+0x00751400,_PcKeyboard$initializer$,4,void (__cdecl *)(void)
+0x751404,_PcDebugState$initializer$,4,void (*)(void)
 0x751408,_PCDeviceStateCache$initializer$,4,void (*)(void)
 0x75140c,_CRC16InstancePC$initializer$,4,void (__cdecl *)(void)
 0x751410,___xc_z,4,
@@ -21503,7 +21503,7 @@ address,symbol,size,ctype
 0x7614f4,??_C@_08PEBNBIBF@sock_end?$AA@,9,const char[]
 0x761500,??_C@_0L@PAPOBEAE@sock_start?$AA@,11,const char[]
 0x76150c,??_C@_05LBOKJHLG@socks?$AA@,6,const char[]
-0x761514,_dat_00761514,4,i32
+0x761514,_dat_00761514,2,const char [2]
 0x761518,??_C@_0BI@PANEOMLK@SaveGame?$CFd?4?$CFs_SavedGame?$AA@,24,const char[24]
 0x761530,??_C@_0L@BKAHIOAH@SavedGames?$AA@,11,const char[11]
 0x76153c,??_C@_08BLFAKFD@code?4bin?$AA@,9,const char[9]
@@ -21706,7 +21706,7 @@ address,symbol,size,ctype
 0x761e74,??_C@_05PGBIICNC@doors?$AA@,6,
 0x761e7c,??_C@_05MIIFOMEK@Door_?$AA@,6,char []
 0x761e84,??_C@_04KJGJIGFH@Door?$AA@,5,char []
-0x761e8c,_HintRGB,15,u8 [5][3]
+0x761e8c,?HintRGB@@3QAY02$$CBEA,15,u8 [5][3]
 0x00761e9c,??_C@_08GKEGLNAB@conveyor?$AA@,9,char[9]
 0x00761ea8,??_C@_0M@FDGBGKA@sfx_ambient?$AA@,12,char[12]
 0x00761eb4,??_C@_0M@IDJCKLHG@music_other?$AA@,12,char[12]
@@ -22851,7 +22851,6 @@ address,symbol,size,ctype
 0x76b624,??_7EdEnumControl@@6B@,24,native exactVT binding; unimplemented extent unclaimed
 0x76b640,??_7EdBitControl@@6B@,24,native exactVT binding; unimplemented extent unclaimed
 0x76b65c,??_7RTLHelper@@6B@,120,native exactVT binding; unimplemented extent unclaimed
-0x76b6d4,_dat_0076b6d4,4,i32
 0x76b6dc,??_7FogHelper@@6B@,120,native exactVT binding; unimplemented extent unclaimed
 0x76b758,??_7EdRefRTL@@6B@,12,
 0x76b768,??_7EdRefFog@@6B@,12,
@@ -23852,9 +23851,7 @@ address,symbol,size,ctype
 0x76f668,??_7EdTool@@6B@,20,native exactVT binding; unimplemented extent unclaimed
 0x76f680,??_7BaseEditor@@6B@,52,native exactVT binding; unimplemented extent unclaimed
 0x76f6b8,??_7EditorSettings@@6B@,4,native exactVT binding; unimplemented extent unclaimed
-0x76f6bc,_dat_0076f6bc,4,i32
 0x76f6c4,??_7PlaceableInterface@@6B@,120,native exactVT binding; unimplemented extent unclaimed
-0x76f73c,_dat_0076f73c,4,i32
 0x76f744,??_7KnotHelper@@6B@,120,native exactVT binding; unimplemented extent unclaimed
 0x76f7c0,??_7EdSubSystem@@6B@,20,native exactVT binding; unimplemented extent unclaimed
 0x76f7d8,??_7EdVectorControl@@6B@,24,
@@ -25465,8 +25462,8 @@ address,symbol,size,ctype
 0x7758fc,??_C@_1BC@FDHFOMEN@?$AAD?$AAe?$AAv?$AAi?$AAc?$AAe?$AAI?$AAD?$AA?$AA@,18,const wchar_t[9]
 0x775910,??_C@_1CA@KEMJJPLA@?$AAW?$AAi?$AAn?$AA3?$AA2?$AA_?$AAP?$AAN?$AAP?$AAE?$AAn?$AAt?$AAi?$AAt?$AAy?$AA?$AA@,32,const wchar_t[16]
 0x775930,??_C@_1BO@BLJMPFMI@?$AA?2?$AA?2?$AA?4?$AA?2?$AAr?$AAo?$AAo?$AAt?$AA?2?$AAc?$AAi?$AAm?$AAv?$AA2?$AA?$AA@,30,const wchar_t[15]
-0x775950,?PcWbemClassId@@3U_GUID@@B,16,GUID
-0x775960,?PcWbemInterfaceId@@3U_GUID@@B,16,GUID
+0x775950,?PcWbemClassId@?1??IsXInputProduct@@9@4U_GUID@@B,16,GUID
+0x775960,?PcWbemInterfaceId@?1??IsXInputProduct@@9@4U_GUID@@B,16,GUID
 0x775970,??_C@_0N@KFJCGBOC@?$CFs?$CFs_v?$CFd?4txt?$AA@,13,char[13]
 0x775980,__real@3ee0000000000000,8,const f64
 0x775988,__real@c7000000,4,const f32
@@ -25551,8 +25548,8 @@ address,symbol,size,ctype
 0x775f20,??_C@_0N@PLGOPMAL@?9RelaunchMCE?$AA@,13,
 0x775f30,??_C@_0DK@BAFKKOCN@You?5do?5not?5have?5sufficient?5permi@,58,
 0x775f6c,??_C@_0BJ@BKHMHNNJ@Insufficient?5Permissions?$AA@,25,
-0x775f88,_PcPlatformPolicyClassId,16,const GUID
-0x775f98,_PcPlatformPolicyInterfaceId,16,const GUID
+0x775f88,?PcPlatformPolicyClassId@?1??PcPlatformPolicy@@9@4U_GUID@@B,16,const GUID
+0x775f98,?PcPlatformPolicyInterfaceId@?1??PcPlatformPolicy@@9@4U_GUID@@B,16,const GUID
 0x775fa8,??_C@_0BP@BKBLDOPH@?$CFSystemRoot?$CF?2ehome?2ehshell?4exe?$AA@,31,
 0x00775fc8,??_C@_0O@IPHPPKLE@?4?2windows?4cpp?$AA@,14,const char[14]
 0x775fd8,??_C@_0BI@GFGNBIPO@Window?5Creation?5Failed?$CB?$AA@,24,
@@ -25767,8 +25764,7 @@ address,symbol,size,ctype
 0x776ebc,??_C@_0BA@IIBCFLF@NUWARNING?3?5?$CFs?$AN?6?$AA@,16,const char[16]
 0x776ecc,??_C@_0CO@HIAEFGJJ@NUD3DWARNING?3?5?$CFs?0?5DirectDescript@,46,const char[46]
 0x776efc,??_C@_0BE@FKEKOEFD@?9?9?5Log?5Started?5?9?9?6?6?$AA@,20,const char[20]
-0x776f10,??_C@_07HPNNHGO@Log?4txt?$AA@,8,const char[8]
-0x776f18,_dat_00776f18,4,i32
+0x776f10,?log_name@?4??Initialize@PC_NATIVE_DEBUG_STATE@@QAEXXZ@4QBDB,12,const char[12]
 0x776f1c,__real@44160000,4,const f32
 0x776f20,__real@3ffc71c720000000,8,const f64
 0x776f28,??_C@_0O@BIONPBJK@?4?2d3dCore?4cpp?$AA@,14,
@@ -37324,7 +37320,7 @@ address,symbol,size,ctype
 0x7ef060,legogame/pcbatman.cpp:_VuVec_Up,16,const VuVec
 0x7ef070,legogame/pcbatman.cpp:_VuVec_Down,16,const VuVec
 0x7ef080,legogame/pcbatman.cpp:_VuVec_Zero,16,const VuVec
-0x007ef090,_StartupDatNames,28,const char *[7]
+0x007ef090,?StartupDatNames@?1??InitOnce@@9@4PAPBDA,28,const char *[7]
 0x7ef0b0,legogame/win32api.cpp:__bad_alloc_Message,4,const char *
 0x7ef0c0,legogame/win32api.cpp:_VuVec_X,16,const VuVec
 0x7ef0d0,legogame/win32api.cpp:_VuVec_Y,16,const VuVec
@@ -37348,7 +37344,7 @@ address,symbol,size,ctype
 0x7ef1e0,legogame/attracto.cpp:_VuVec_Up,16,const VuVec
 0x7ef1f0,legogame/attracto.cpp:_VuVec_Down,16,const VuVec
 0x7ef200,legogame/attracto.cpp:_VuVec_Zero,16,const VuVec
-0x7ef210,_AttractoRegistryName,4,char *
+0x7ef210,?AttractoRegistryName@?1??Attractos_RegisterGizmo@@9@4PADA,4,char *
 0x7ef220,legogame/batarang.cpp:__bad_alloc_Message,4,const char *
 0x7ef224,_BatarangCatwomanStunTime,4,f32
 0x7ef230,legogame/batarang.cpp:_VuVec_X,16,const VuVec
@@ -37727,19 +37723,19 @@ address,symbol,size,ctype
 0x7f26a0,legogame/creature.cpp:_VuVec_Up,16,const VuVec
 0x7f26b0,legogame/creature.cpp:_VuVec_Down,16,const VuVec
 0x7f26c0,legogame/creature.cpp:_VuVec_Zero,16,const VuVec
-0x7f26d0,_CreatureMosLegs,3,u8[3]
-0x7f26d4,_CreatureMosWaist,3,u8[3]
-0x7f26d8,_CreatureMosHands,3,u8[3]
-0x7f26dc,_CreatureMosArms,3,u8[3]
-0x7f26e0,_CreatureMosBody,3,u8[3]
-0x7f26e4,_CreatureMosHead,5,u8[5]
-0x7f26ec,_CreatureMosHat,5,u8[5]
-0x7f26f4,_CreatureCantinaLegs,3,u8[3]
-0x7f26f8,_CreatureCantinaBody,3,u8[3]
-0x7f26fc,_CreatureCantinaHead,3,u8[3]
-0x7f2700,_CreatureCloudLegs,3,u8[3]
-0x7f2704,_CreatureCloudBody,3,u8[3]
-0x7f2708,_CreatureCloudHead,3,u8[3]
+0x7f26d0,?CreatureMosLegs@?1??SetLayersMos@@YAXPAUgameobject_s@@@Z@4PAEA,3,u8[3]
+0x7f26d4,?CreatureMosWaist@?1??SetLayersMos@@YAXPAUgameobject_s@@@Z@4PAEA,3,u8[3]
+0x7f26d8,?CreatureMosHands@?1??SetLayersMos@@YAXPAUgameobject_s@@@Z@4PAEA,3,u8[3]
+0x7f26dc,?CreatureMosArms@?1??SetLayersMos@@YAXPAUgameobject_s@@@Z@4PAEA,3,u8[3]
+0x7f26e0,?CreatureMosBody@?1??SetLayersMos@@YAXPAUgameobject_s@@@Z@4PAEA,3,u8[3]
+0x7f26e4,?CreatureMosHead@?1??SetLayersMos@@YAXPAUgameobject_s@@@Z@4PAEA,5,u8[5]
+0x7f26ec,?CreatureMosHat@?1??SetLayersMos@@YAXPAUgameobject_s@@@Z@4PAEA,5,u8[5]
+0x7f26f4,?CreatureCantinaLegs@?1??SetLayersCantina@@YAXPAUgameobject_s@@@Z@4PAEA,3,u8[3]
+0x7f26f8,?CreatureCantinaBody@?1??SetLayersCantina@@YAXPAUgameobject_s@@@Z@4PAEA,3,u8[3]
+0x7f26fc,?CreatureCantinaHead@?1??SetLayersCantina@@YAXPAUgameobject_s@@@Z@4PAEA,3,u8[3]
+0x7f2700,?CreatureCloudLegs@?1??SetLayersCloud@@YAXPAUgameobject_s@@@Z@4PAEA,3,u8[3]
+0x7f2704,?CreatureCloudBody@?1??SetLayersCloud@@YAXPAUgameobject_s@@@Z@4PAEA,3,u8[3]
+0x7f2708,?CreatureCloudHead@?1??SetLayersCloud@@YAXPAUgameobject_s@@@Z@4PAEA,3,u8[3]
 0x7f2710,_PcControlTextIds,180,i16*[45]
 0x7f27c8,_PcControlItems,200,PC_CONTROL_ITEM[25]
 0x7f2890,_PcControlRows,8,PC_CONTROL_ITEM*[2]
@@ -37750,9 +37746,8 @@ address,symbol,size,ctype
 0x7f28e0,legoapi/control_setup.cpp:_VuVec_Down,16,const VuVec
 0x7f28f0,legoapi/control_setup.cpp:_VuVec_Zero,16,const VuVec
 0x7f2900,_PcControlScreen,3780,PC_CONTROL_SCREEN
-0x007f295c,_PlayerDevicePorts,8,i32[2]
 0x7f37d0,legogame/customise.cpp:__bad_alloc_Message,4,const char *
-0x7f37d8,_CustomiseHeadOffset,4,f32
+0x7f37d4,_CustomiseHeadOffset,12,NUVEC
 007f37e0,_PermanentCustomiserActions,10,i16[5]
 0x007f37ec,_CustomiseLetter,39,char[39]
 0x7f3814,_dat_007f3814,8,f32[2]
@@ -37820,11 +37815,6 @@ address,symbol,size,ctype
 0x007f3b14,_BonusWinner,4,i32
 0x007f3b18,_CharPivot_LSW,640,CHARPIVOT[32]
 0x7f3d98,_ExtrasCheats,1472,CHEAT[46]
-0x7f3dc0,_CheatPooPartsEnabled,1,u8
-0x7f3e20,_CheatC3poBitsEnabled,1,u8
-0x7f3ec0,_CheatPooCoinsEnabled,1,u8
-0x7f4140,_TractorBeamEnabled,1,u8
-0x7f41a0,_DroidCheat32Enabled,1,u8
 0x007f4358,_LevelSplinesTable,416,LEVELSPLINE[26]
 0x7f44f8,_ObjTab,6000,LEVEL_OBJECT_CONFIG[750]
 0x007f5c68,_TexAnimScriptNamesTitle,12,char *[3]
@@ -37846,25 +37836,24 @@ address,symbol,size,ctype
 0x7f5d80,legogame/game.cpp:_VuVec_Up,16,const VuVec
 0x7f5d90,legogame/game.cpp:_VuVec_Down,16,const VuVec
 0x7f5da0,legogame/game.cpp:_VuVec_Zero,16,const VuVec
-0x7f5db0,_AdaptiveDifficultyRecoveryTime,4,f32
-0x7f5db4,_AdaptiveDifficultyRecoveryThreshold,4,f32
+0x7f5db0,?AdaptiveDifficultyRecoveryTime@?1??AdaptiveDifficultyUpdate@@9@4MA,4,f32
+0x7f5db4,?AdaptiveDifficultyRecoveryThreshold@?1??AdaptiveDifficultyUpdate@@9@4MA,4,f32
 0x007f5db8,?lastCameraMtx@?1??SpeedBlur_Update@@9@4HA,4,i32
 0x7f5dc0,legogame/game_deb.cpp:__bad_alloc_Message,4,const char *
 0x7f5dc4,_FalconDebKey,8,i32[2]
 0x7f5dcc,_GunshipDustEmissionRate,4,f32
 0x7f5dd0,_debris_name,1600,char *[400]
-0x7f6410,_partdebris_name,72,char *[18]
-0x7f6458,_dat_007f6458,184,i32[46]
+0x7f6410,_partdebris_name,256,char *[64]
 0x7f6510,legogame/game_deb.cpp:_VuVec_X,16,const VuVec
 0x7f6520,legogame/game_deb.cpp:_VuVec_Y,16,const VuVec
 0x7f6530,legogame/game_deb.cpp:_VuVec_Z,16,const VuVec
 0x7f6540,legogame/game_deb.cpp:_VuVec_Up,16,const VuVec
 0x7f6550,legogame/game_deb.cpp:_VuVec_Down,16,const VuVec
 0x7f6560,legogame/game_deb.cpp:_VuVec_Zero,16,const VuVec
-0x7f6570,_RippleRandomRadius,4,f32
-0x7f6574,_RipplePerturbation,4,f32
-0x7f6578,_RippleSfxCooldown,4,f32
-0x7f657c,_ForceFieldRippleRate,4,f32
+0x7f6570,?RippleRandomRadius@?1??AddSurfaceRipples@@9@4MA,4,f32
+0x7f6574,?RipplePerturbation@?1??AddSurfaceRipples@@9@4MA,4,f32
+0x7f6578,?RippleSfxCooldown@?1??AddSurfaceRipples@@9@4MA,4,f32
+0x7f657c,?ForceFieldRippleRate@?1??AddSurfaceRipples@@9@4MA,4,f32
 0x7f6580,legogame/game_obj.cpp:__bad_alloc_Message,4,const char *
 0x7f6584,_dat_007f6584,4,i32
 0x007f6588,_timebase_updates,4,i32
@@ -37884,9 +37873,9 @@ address,symbol,size,ctype
 0x7f66c0,legogame/game_obj.cpp:_VuVec_Up,16,const VuVec
 0x7f66d0,legogame/game_obj.cpp:_VuVec_Down,16,const VuVec
 0x7f66e0,legogame/game_obj.cpp:_VuVec_Zero,16,const VuVec
-0x7f66f0,_KillPartsTieTrailScale,4,f32
-0x7f66f4,_KillPartsTieSpinTranslation,12,NUVEC
-0x7f6700,_objhit_damage_joints,3,u8[3]
+0x7f66f0,?KillPartsTieTrailScale@?1??TieSpinZPart_Move@@9@4MA,4,f32
+0x7f66f4,?KillPartsTieSpinTranslation@?1??TieSpinZPart_Move@@9@4Unuvec_s@@A,12,NUVEC
+0x7f6700,?objhit_damage_joints@?1??ObjHitObj@@9@4PAEA,3,u8[3]
 0x7f6710,legogame/gameai.cpp:__bad_alloc_Message,4,const char *
 0x007f6714,_AIFireIntervalMul,4,f32
 0x7f6718,_AtOnce_maxAttackers,4,i32
@@ -37909,9 +37898,8 @@ address,symbol,size,ctype
 0x7f67a0,legogame/gameai.cpp:_VuVec_Up,16,const VuVec
 0x7f67b0,legogame/gameai.cpp:_VuVec_Down,16,const VuVec
 0x7f67c0,legogame/gameai.cpp:_VuVec_Zero,16,const VuVec
-0x007f67d0,_OpponentSelectionHysteresis,4,f32
-0x007f67d8,_AIProcessingOutputText,11,char[11]
-0x7f67e4,_dat_007f67e4,60,i32[15]
+0x007f67d0,?OpponentSelectionHysteresis@?1??GameCreatureOpponentSelection@@9@4MA,4,f32
+0x007f67d8,?AIProcessingOutputText@?1??AI_GetOutputName@@9@4PADA,64,char[64]
 0x7f6820,legogame/gameaiscript.cpp:__bad_alloc_Message,4,const char *
 0x007f6824,_idealgoalrange,4,f32
 0x007f6828,_engagefiretime,4,f32
@@ -37974,7 +37962,7 @@ address,symbol,size,ctype
 0x7f85b0,legoapi/status_alternate.cpp:_VuVec_Up,16,const VuVec
 0x7f85c0,legoapi/status_alternate.cpp:_VuVec_Down,16,const VuVec
 0x7f85d0,legoapi/status_alternate.cpp:_VuVec_Zero,16,const VuVec
-0x007f85e0,_StatusAltSuitRadius,4,f32
+0x007f85e0,?StatusAltSuitRadius@?1??Stage5_Alt_Draw@@9@4MA,4,f32
 0x7f85f0,legogame/gamestatus.cpp:__bad_alloc_Message,4,const char *
 0x7f85f4,_StatusTitleY,4,f32
 0x7f85f8,_StatusTextScale,4,f32
@@ -38027,7 +38015,7 @@ address,symbol,size,ctype
 0x7f8c80,legogame/gizbombgen.cpp:_VuVec_Up,16,const VuVec
 0x7f8c90,legogame/gizbombgen.cpp:_VuVec_Down,16,const VuVec
 0x7f8ca0,legogame/gizbombgen.cpp:_VuVec_Zero,16,const VuVec
-0x7f8cb0,_GizmoRegistryGizBombGenNamePtr,4,char *
+0x7f8cb0,?GizmoRegistryGizBombGenNamePtr@?1??GizBombGen_RegisterGizmo@@9@4PADA,4,char *
 0x7f8cc0,legogame/gizforce.cpp:__bad_alloc_Message,4,const char *
 0x7f8cc4,_force_gizmotype_id,4,i32
 0x7f8cc8,_GizForceSFX_load_version,4,
@@ -38039,9 +38027,9 @@ address,symbol,size,ctype
 0x7f8d30,legogame/gizforce.cpp:_VuVec_Up,16,const VuVec
 0x7f8d40,legogame/gizforce.cpp:_VuVec_Down,16,const VuVec
 0x7f8d50,legogame/gizforce.cpp:_VuVec_Zero,16,const VuVec
-0x7f8d60,_ForceAnimationSeekRate,4,f32
-0x7f8d64,_ForceThrowMaulPosition,12,NUVEC
-0x7f8d70,_GizmoRegistryGizForceNamePtr,4,char *
+0x7f8d60,?ForceAnimationSeekRate@?1??ForceUpdateSpeed@@YAMPAUgizforce_s@@PAUgameobject_s@@@Z@4MA,4,f32
+0x7f8d64,?ForceThrowMaulPosition@?1??GizForce_Throw@@9@4Unuvec_s@@A,12,NUVEC
+0x7f8d70,?GizmoRegistryGizForceNamePtr@?1??GizForce_RegisterGizmo@@9@4PADA,4,char *
 0x7f8d80,legogame/gizgame.cpp:__bad_alloc_Message,4,const char *
 0x7f8d90,legogame/gizgame.cpp:_VuVec_X,16,const VuVec
 0x7f8da0,legogame/gizgame.cpp:_VuVec_Y,16,const VuVec
@@ -38088,7 +38076,8 @@ address,symbol,size,ctype
 0x7f9190,legogame/giztorpedo.cpp:_VuVec_Down,16,const VuVec
 0x7f91a0,legogame/giztorpedo.cpp:_VuVec_Zero,16,const VuVec
 0x7f91b0,legogame/grabber.cpp:__bad_alloc_Message,4,const char *
-0x7f91b4,_GrabConfigData,76,
+0x7f91b4,_GrabLevelYOffset,4,f32
+0x7f91b8,_GrabConfigKeywords,72,NUFPCOMJMP[9]
 0x7f9200,legogame/grabber.cpp:_VuVec_X,16,const VuVec
 0x7f9210,legogame/grabber.cpp:_VuVec_Y,16,const VuVec
 0x7f9220,legogame/grabber.cpp:_VuVec_Z,16,const VuVec
@@ -38110,17 +38099,17 @@ address,symbol,size,ctype
 0x007f92e8,_HubEpisodeTitleSize,4,f32
 0x007f92ec,_HubEpisodeSubtitleY,4,f32
 0x007f92f0,_HubEpisodeSubtitleSize,4,f32
-0x007f92f4,_HubEpisodeRed,1,u8
-0x007f92f8,_HubEpisodeGreen,1,u8
+0x007f92f4,_HubEpisodeRed,4,i32
+0x007f92f8,_HubEpisodeGreen,4,i32
 0x7f92fc,_dat_007f92fc,4,f32
 0x7f9300,_HubPercentPosition,12,NUVEC
 0x007f930c,_stats_xscale,4,f32
 0x007f9310,_HubTrueJediLabelOffset,4,f32
 0x007f9314,_HubTrueJediLabelScale,4,f32
 0x007f9318,_HubTrueJediLabelWidth,4,f32
-0x007f931c,_HubTrueJediLabelRed,1,u8
-0x007f9320,_HubTrueJediLabelGreen,1,u8
-0x007f9324,_HubTrueJediLabelBlue,1,u8
+0x007f931c,_HubTrueJediLabelRed,4,i32
+0x007f9320,_HubTrueJediLabelGreen,4,i32
+0x007f9324,_HubTrueJediLabelBlue,4,i32
 0x7f9328,_HubTrueJediTypeAlpha,4,i32
 0x007f932c,_HubSelectMenuY,4,f32
 0x007f9330,_HubBonusMenuY,4,f32
@@ -38186,7 +38175,7 @@ address,symbol,size,ctype
 0x7fa470,legogame/ledge.cpp:_VuVec_Up,16,const VuVec
 0x7fa480,legogame/ledge.cpp:_VuVec_Down,16,const VuVec
 0x7fa490,legogame/ledge.cpp:_VuVec_Zero,16,const VuVec
-0x7fa4a0,_LedgeRegistryName,4,char *
+0x7fa4a0,?LedgeRegistryName@?1??Ledges_RegisterGizmo@@9@4PADA,4,char *
 0x7fa4b0,legogame/legoapi_status.cpp:__bad_alloc_Message,4,const char *
 0x7fa4b4,_StatusCountdownLimit,4,f32
 0x7fa4b8,_jibberlen,4,f32
@@ -38248,7 +38237,7 @@ address,symbol,size,ctype
 0x7faa60,legogame/levels.cpp:_VuVec_Down,16,const VuVec
 0x7faa70,legogame/levels.cpp:_VuVec_Zero,16,const VuVec
 0x7faa80,?crawl_music@?1??LoadAreaCharacters@@9@4PAPBDA,24,const char *[6]
-0x7faa98,_WorldLightUserId,4,i32
+0x7faa98,?WorldLightUserId@?1??WorldInfo_Load@@9@4HA,4,i32
 0x7faaa0,legogame/lever.cpp:__bad_alloc_Message,4,const char *
 0x7faaa4,_lever_gizmotype_id,4,i32
 0x7faaa8,_TechnoDefaultObject,2,i16
@@ -38259,7 +38248,7 @@ address,symbol,size,ctype
 0x7faae0,legogame/lever.cpp:_VuVec_Up,16,const VuVec
 0x7faaf0,legogame/lever.cpp:_VuVec_Down,16,const VuVec
 0x7fab00,legogame/lever.cpp:_VuVec_Zero,16,const VuVec
-0x7fab10,_LeverTypeNamePtr,4,char *
+0x7fab10,?LeverTypeNamePtr@?1??Levers_RegisterGizmo@@9@4PADA,4,char *
 0x7fab20,legogame/lsw_hub_ai.cpp:__bad_alloc_Message,4,const char *
 0x7fab24,_HubAreaNames,40,const char *[10]
 0x7fab4c,_dat_007fab4c,4,f32
@@ -38434,17 +38423,17 @@ address,symbol,size,ctype
 0x7fc1e0,legogame/move.cpp:_VuVec_Up,16,const VuVec
 0x7fc1f0,legogame/move.cpp:_VuVec_Down,16,const VuVec
 0x7fc200,legogame/move.cpp:_VuVec_Zero,16,const VuVec
-0x007fc210,_VehicleCollisionDamageSpeedFraction,4,f32
-0x007fc214,_VehicleCollisionFrontAngle,4,i32
-0x007fc218,_VehicleCollisionRearAngle,4,i32
+0x007fc210,?VehicleCollisionDamageSpeedFraction@?1??VehicleCollisionCode@@9@4MA,4,f32
+0x007fc214,?VehicleCollisionFrontAngle@?1??VehicleCollisionCode@@9@4HA,4,i32
+0x007fc218,?VehicleCollisionRearAngle@?1??VehicleCollisionCode@@9@4HA,4,i32
 0x7fc21c,?TURNROLL@?1??TurnCodeCamSafe@@9@4FA,2,
 0x7fc220,?TURNPITCH@?1??TurnCodeCamSafe@@9@4HA,4,
-0x007fc224,_rocket_lock_distance,4,f32
-0x7fc228,_PodCollisionThreshold,4,f32
-0x7fc22c,_PodSprintLiftPositions,36,NUVEC[3]
-0x7fc250,_DirectionalGrappleSeekScale,4,f32
-0x7fc254,_DirectionalZipUpSeekRate,4,f32
-0x7fc258,_LandspeederExhaustJoints,12,i32[3]
+0x007fc224,?rocket_lock_distance@?1??BobaRocket_Move@@9@4MA,4,f32
+0x7fc228,?PodCollisionThreshold@?1??PodCollisionCode@@9@4MA,4,f32
+0x7fc22c,?PodSprintLiftPositions@?1??FindPodHoverHeight@@9@4PAUnuvec_s@@A,36,NUVEC[3]
+0x7fc250,?DirectionalGrappleSeekScale@?1??MovePlayer_DIRECTIONAL@@9@4MA,4,f32
+0x7fc254,?DirectionalZipUpSeekRate@?1??MovePlayer_DIRECTIONAL@@9@4MA,4,f32
+0x7fc258,?LandspeederExhaustJoints@?1??GameObjectStuffAfterAnimation@@9@4PAHA,12,i32[3]
 0x7fc270,legogame/panel.cpp:__bad_alloc_Message,4,const char *
 0x007fc274,_PanelProjectionX,4,f32
 0x007fc278,_PanelProjectionY,4,f32
@@ -38567,7 +38556,7 @@ address,symbol,size,ctype
 0x7fc570,legogame/securitydoor.cpp:_VuVec_Up,16,const VuVec
 0x7fc580,legogame/securitydoor.cpp:_VuVec_Down,16,const VuVec
 0x7fc590,legogame/securitydoor.cpp:_VuVec_Zero,16,const VuVec
-0x7fc5a0,_SecurityDoorRegistryName,4,char *
+0x7fc5a0,?SecurityDoorRegistryName@?1??SecurityDoors_RegisterGizmo@@9@4PADA,4,char *
 0x7fc5b0,legogame/sfx.cpp:__bad_alloc_Message,4,const char *
 0x7fc5b8,_GameAudioLsw,512,GAMEAUDIO
 0x7fc7b8,_GameAudioAlternate,512,GAMEAUDIO
@@ -38592,7 +38581,7 @@ address,symbol,size,ctype
 0x7fcad0,legogame/shard.cpp:_VuVec_Up,16,const VuVec
 0x7fcae0,legogame/shard.cpp:_VuVec_Down,16,const VuVec
 0x7fcaf0,legogame/shard.cpp:_VuVec_Zero,16,const VuVec
-0x7fcb00,_ShardRegistryName,4,char *
+0x7fcb00,?ShardRegistryName@?1??Shards_RegisterGizmo@@9@4PADA,4,char *
 0x7fcb10,legogame/shop.cpp:__bad_alloc_Message,4,const char *
 0x7fcb14,_dat_007fcb14,4,i32
 0x7fcb18,_ShopHintIds,48,i16[24]
@@ -38632,7 +38621,7 @@ address,symbol,size,ctype
 0x7fccd0,legogame/signal.cpp:_VuVec_Up,16,const VuVec
 0x7fcce0,legogame/signal.cpp:_VuVec_Down,16,const VuVec
 0x7fccf0,legogame/signal.cpp:_VuVec_Zero,16,const VuVec
-0x007fcd00,_SignalRegistryName,4,char *
+0x007fcd00,?SignalRegistryName@?1??Signals_RegisterGizmo@@9@4PADA,4,char *
 0x7fcd10,legogame/sonar.cpp:__bad_alloc_Message,4,const char *
 0x7fcd20,legogame/sonar.cpp:_VuVec_X,16,const VuVec
 0x7fcd30,legogame/sonar.cpp:_VuVec_Y,16,const VuVec
@@ -38695,9 +38684,10 @@ address,symbol,size,ctype
 0x7fd1a0,legogame/techno.cpp:_VuVec_Up,16,const VuVec
 0x7fd1b0,legogame/techno.cpp:_VuVec_Down,16,const VuVec
 0x7fd1c0,legogame/techno.cpp:_VuVec_Zero,16,const VuVec
-0x7fd1d0,_TechnoRegistrationName,4,const char *
+0x7fd1d0,?TechnoRegistrationName@?1??Technos_RegisterGizmo@@9@4PADA,4,const char *
 0x7fd1e0,legogame/teleport.cpp:__bad_alloc_Message,4,const char *
-0x7fd1e4,_TeleportConfigData,100,
+0x7fd1e4,_TeleportNamePrefix,4,char *
+0x7fd1e8,_TeleportConfigKeywords,96,NUFPCOMJMP[12]
 0x7fd248,_teleport_gizmotype_id,4,i32
 0x7fd250,legogame/teleport.cpp:_VuVec_X,16,const VuVec
 0x7fd260,legogame/teleport.cpp:_VuVec_Y,16,const VuVec
@@ -38731,7 +38721,7 @@ address,symbol,size,ctype
 0x7ffa40,legogame/tightrope.cpp:_VuVec_Up,16,const VuVec
 0x7ffa50,legogame/tightrope.cpp:_VuVec_Down,16,const VuVec
 0x7ffa60,legogame/tightrope.cpp:_VuVec_Zero,16,const VuVec
-0x007ffa70,_TightRopeRegistryName,4,char *
+0x007ffa70,?TightRopeRegistryName@?1??TightRopes_RegisterGizmo@@9@4PADA,4,char *
 0x7ffa80,legogame/torpedo.cpp:__bad_alloc_Message,4,const char *
 0x7ffa84,_TorpedoStealTimer,4,f32
 0x7ffa88,_TorpedoStealRange,4,f32
@@ -38773,12 +38763,12 @@ address,symbol,size,ctype
 0x7ffc70,legogame/zipup.cpp:_VuVec_Up,16,const VuVec
 0x7ffc80,legogame/zipup.cpp:_VuVec_Down,16,const VuVec
 0x7ffc90,legogame/zipup.cpp:_VuVec_Zero,16,const VuVec
-0x7ffca0,_ZipUpRiderOffsetScale,4,f32
-0x7ffca4,_ZipUpRiderHeight,4,f32
-0x7ffca8,_ZipUpSwingDuration,4,f32
-0x7ffcac,_ZipUpTypeNamePtr,4,char *
+0x7ffca0,?ZipUpRiderOffsetScale@?1??ZipUp_MoveCode@@9@4MA,4,f32
+0x7ffca4,?ZipUpRiderHeight@?1??ZipUp_MoveCode@@9@4MA,4,f32
+0x7ffca8,?ZipUpSwingDuration@?1??ZipUp_MoveCode@@9@4MA,4,f32
+0x7ffcac,?ZipUpTypeNamePtr@?1??ZipUps_RegisterGizmo@@9@4PADA,4,char *
 0x7ffcb0,?ropedif@?1??DrawRopeSingle@@9@4IA,4,u32
-0x7ffcb4,_ZipUpRopeCheatColour,4,u32
+0x7ffcb4,?ZipUpRopeCheatColour@?1??DrawRopeSingle@@9@4IA,4,u32
 0x7ffcc0,legogame/episodeI.cpp:__bad_alloc_Message,4,const char *
 0x7ffcc4,_sockstep,4,f32
 0x7ffcc8,_gungan_a_time,4,f32
@@ -38835,11 +38825,11 @@ address,symbol,size,ctype
 0x7ffdf0,legogame/episodeI.cpp:_VuVec_Up,16,const VuVec
 0x7ffe00,legogame/episodeI.cpp:_VuVec_Down,16,const VuVec
 0x7ffe10,legogame/episodeI.cpp:_VuVec_Zero,16,const VuVec
-0x7ffe20,_PodSebulbaFarThrow,4,f32
-0x7ffe24,_PodSebulbaThrowSpread,4,f32
-0x7ffe28,_PodSebulbaThrowAhead,4,f32
-0x7ffe2c,_SebulbaThrowInterval,4,f32
-0x7ffe30,_SebulbaDistanceBias,4,f32
+0x7ffe20,?PodSebulbaFarThrow@?1??PodRaceUpdatePod@@YAHPAUracepod_resource_s@@PAUWORLDINFO_s@@@Z@4MA,4,f32
+0x7ffe24,?PodSebulbaThrowSpread@?1??PodRaceUpdatePod@@YAHPAUracepod_resource_s@@PAUWORLDINFO_s@@@Z@4MA,4,f32
+0x7ffe28,?PodSebulbaThrowAhead@?1??PodRaceUpdatePod@@YAHPAUracepod_resource_s@@PAUWORLDINFO_s@@@Z@4MA,4,f32
+0x7ffe2c,?SebulbaThrowInterval@?1??Action_Sebulba@@9@4MA,4,f32
+0x7ffe30,?SebulbaDistanceBias@?1??Action_Sebulba@@9@4MA,4,f32
 0x7ffe40,legogame/episodeII.cpp:__bad_alloc_Message,4,const char *
 0x7ffe44,_paint_name,24,char *[6]
 0x7ffe5c,_paint_panel_name,12,char *[3]
@@ -38879,22 +38869,22 @@ address,symbol,size,ctype
 0x800020,legogame/episodeII.cpp:_VuVec_Up,16,const VuVec
 0x800030,legogame/episodeII.cpp:_VuVec_Down,16,const VuVec
 0x800040,legogame/episodeII.cpp:_VuVec_Zero,16,const VuVec
-0x800050,_KaminoDiscoTileTime,4,f32
-0x800054,_KaminoDiscoTileRadius,4,f32
-0x800058,_KaminoShipSeekRate,4,f32
-0x80005c,_KaminoShipAimScale,4,f32
-0x800060,_KaminoShipAimLift,4,f32
-0x800064,_KaminoShipTargetPitch,4,i32
-0x800068,_KaminoShipTargetYaw,4,i32
-0x80006c,_KaminoShipYawRate,4,f32
-0x800070,_KaminoShipPitchRate,4,f32
-0x800074,_KaminoShipLiftTime,4,f32
-0x800078,_KaminoShipStartPitch,4,i32
-0x80007c,_KaminoShipStartHeight,4,f32
-0x800080,_KaminoShipZAmplitude,4,f32
-0x800084,_KaminoShipZPeriod,4,f32
-0x800088,_KaminoShipYAmplitude,4,f32
-0x80008c,_KaminoShipYPeriod,4,f32
+0x800050,?KaminoDiscoTileTime@?1??KaminoC_Update@@9@4MA,4,f32
+0x800054,?KaminoDiscoTileRadius@?1??KaminoC_Update@@9@4MA,4,f32
+0x800058,?KaminoShipSeekRate@?1??KaminoE_UpdateSlave1@@9@4MA,4,f32
+0x80005c,?KaminoShipAimScale@?1??KaminoE_UpdateSlave1@@9@4MA,4,f32
+0x800060,?KaminoShipAimLift@?1??KaminoE_UpdateSlave1@@9@4MA,4,f32
+0x800064,?KaminoShipTargetPitch@?1??KaminoE_UpdateSlave1@@9@4HA,4,i32
+0x800068,?KaminoShipTargetYaw@?1??KaminoE_UpdateSlave1@@9@4HA,4,i32
+0x80006c,?KaminoShipYawRate@?1??KaminoE_UpdateSlave1@@9@4MA,4,f32
+0x800070,?KaminoShipPitchRate@?1??KaminoE_UpdateSlave1@@9@4MA,4,f32
+0x800074,?KaminoShipLiftTime@?1??KaminoE_UpdateSlave1@@9@4MA,4,f32
+0x800078,?KaminoShipStartPitch@?1??KaminoE_UpdateSlave1@@9@4HA,4,i32
+0x80007c,?KaminoShipStartHeight@?1??KaminoE_UpdateSlave1@@9@4MA,4,f32
+0x800080,?KaminoShipZAmplitude@?1??KaminoE_UpdateSlave1@@9@4MA,4,f32
+0x800084,?KaminoShipZPeriod@?1??KaminoE_UpdateSlave1@@9@4MA,4,f32
+0x800088,?KaminoShipYAmplitude@?1??KaminoE_UpdateSlave1@@9@4MA,4,f32
+0x80008c,?KaminoShipYPeriod@?1??KaminoE_UpdateSlave1@@9@4MA,4,f32
 0x800090,legogame/episodeIII.cpp:__bad_alloc_Message,4,const char *
 0x800094,_CruiserD_LiftSpeed,4,f32
 0x800098,_CruiserD_frame,4,f32
@@ -38932,8 +38922,8 @@ address,symbol,size,ctype
 0x8001b0,legogame/episodeIV.cpp:_VuVec_Up,16,const VuVec
 0x8001c0,legogame/episodeIV.cpp:_VuVec_Down,16,const VuVec
 0x8001d0,legogame/episodeIV.cpp:_VuVec_Zero,16,const VuVec
-0x8001e0,_BlockadeRunnerDEjectMom,12,NUVEC
-0x8001ec,_BlockadeRunnerDEjectVec,24,NUVEC[2]
+0x8001e0,?BlockadeRunnerDEjectMom@?1??BlockadeRunnerDEjectCreature@@YAXH@Z@4Unuvec_s@@A,12,NUVEC
+0x8001ec,?BlockadeRunnerDEjectVec@?1??BlockadeRunnerDEjectCreature@@YAXH@Z@4PAUnuvec_s@@A,24,NUVEC[2]
 0x800210,legogame/episodeV.cpp:__bad_alloc_Message,4,const char *
 0x800214,_spotLightB_yrot,8,f32[2]
 0x80021c,_spotLightB_zrot,8,f32[2]
@@ -38944,7 +38934,7 @@ address,symbol,size,ctype
 0x800260,legogame/episodeV.cpp:_VuVec_Up,16,const VuVec
 0x800270,legogame/episodeV.cpp:_VuVec_Down,16,const VuVec
 0x800280,legogame/episodeV.cpp:_VuVec_Zero,16,const VuVec
-0x800290,_maxrotspd,12,i32[3]
+0x800290,?maxrotspd@?1??Asteroids_Reset@@9@4PAHA,12,i32[3]
 0x80029c,?pos@?1??CloudCityTrapA_Update@@9@4Unuvec_s@@A,12,
 0x8002b0,legogame/episodeVI.cpp:__bad_alloc_Message,4,const char *
 0x8002b4,_DeathStarZapSizeWidth,4,f32
@@ -38966,10 +38956,10 @@ address,symbol,size,ctype
 0x800320,legogame/episodeVI.cpp:_VuVec_Up,16,const VuVec
 0x800330,legogame/episodeVI.cpp:_VuVec_Down,16,const VuVec
 0x800340,legogame/episodeVI.cpp:_VuVec_Zero,16,const VuVec
-0x800350,_SarlaccDiscoTimeout,4,f32
-0x800354,_SarlaccDiscoRadius,4,f32
-0x800358,_EndorBattleAPartTime,4,f32
-0x80035c,_EndorBattleAPartTimer,4,f32
+0x800350,?SarlaccDiscoTimeout@?1??SarlaccPitB_Update@@9@4MA,4,f32
+0x800354,?SarlaccDiscoRadius@?1??SarlaccPitB_Update@@9@4MA,4,f32
+0x800358,?EndorBattleAPartTime@?1??EndorBattleA_Update@@9@4MA,4,f32
+0x80035c,?EndorBattleAPartTimer@?1??EndorBattleA_Update@@9@4MA,4,f32
 0x800360,legogame/fairgroundbad.cpp:__bad_alloc_Message,4,const char *
 0x800370,legogame/fairgroundbad.cpp:_VuVec_X,16,const VuVec
 0x800380,legogame/fairgroundbad.cpp:_VuVec_Y,16,const VuVec
@@ -38984,7 +38974,7 @@ address,symbol,size,ctype
 0x800410,legoapi/rope.cpp:_VuVec_Up,16,const VuVec
 0x800420,legoapi/rope.cpp:_VuVec_Down,16,const VuVec
 0x800430,legoapi/rope.cpp:_VuVec_Zero,16,const VuVec
-0x00800440,_RopeCurveSubdivisions,4,i32
+0x00800440,?RopeCurveSubdivisions@?1??DrawRopeCurved@@9@4HA,4,i32
 0x00800444,_NuAllocHeaderMetadata,16,u32[4]
 0x00800454,_NuAllocTailMetadata,16,u32[4]
 0x00800464,_nufile_blkcnt,4,i32
@@ -39164,8 +39154,8 @@ address,symbol,size,ctype
 0x801670,gameapi/gamemenuall.cpp:_VuVec_Up,16,const VuVec
 0x801680,gameapi/gamemenuall.cpp:_VuVec_Down,16,const VuVec
 0x801690,gameapi/gamemenuall.cpp:_VuVec_Zero,16,const VuVec
-0x8016a0,_MenuAutoSaveCancelFirst,1,u8
-0x008016a8,_HubButtonStringBuffer,72,char[72]
+0x8016a0,?MenuAutoSaveCancelFirst@?1??MenuUpdateAutoSaveCancel@@9@4EA,1,u8
+0x008016a8,?HubButtonStringBuffer@?1??TextButtonString@@9@4PADA,72,char[72]
 0x8016f0,gameapi/aisysall.cpp:__bad_alloc_Message,4,const char *
 0x008016f4,?AIScriptStateCommands@@3PAUnufpcomjmp_s@@A,40,NUFPCOMJMP[5]
 0x80171c,_aidata_version,4,i32
@@ -39209,8 +39199,8 @@ address,symbol,size,ctype
 0x801d20,gameapi/aisysall.cpp:_VuVec_Up,16,const VuVec
 0x801d30,gameapi/aisysall.cpp:_VuVec_Down,16,const VuVec
 0x801d40,gameapi/aisysall.cpp:_VuVec_Zero,16,const VuVec
-0x00801d50,?AiEditorNearClipOffset@@3MA,4,f32
-0x801d54,_AIPathDefaultChecks,4,i32
+0x00801d50,?AiEditorNearClipOffset@?1??aieditor_Render@@YAXMM@Z@4MA,4,f32
+0x801d54,?AIPathDefaultChecks@?1??AISysUpdateCharacterPathPos@@9@4HA,4,i32
 0x801d60,gameapi/message.cpp:__bad_alloc_Message,4,const char *
 0x801d70,gameapi/message.cpp:_VuVec_X,16,const VuVec
 0x801d80,gameapi/message.cpp:_VuVec_Y,16,const VuVec
@@ -39362,7 +39352,7 @@ address,symbol,size,ctype
 0x8024b0,legoapi/grapples.cpp:_VuVec_Up,16,const VuVec
 0x8024c0,legoapi/grapples.cpp:_VuVec_Down,16,const VuVec
 0x8024d0,legoapi/grapples.cpp:_VuVec_Zero,16,const VuVec
-0x8024e0,_GizmoRegistryGrapplesNamePtr,4,char *
+0x8024e0,?GizmoRegistryGrapplesNamePtr@?1??Grapples_RegisterGizmo@@9@4PADA,4,char *
 0x8024f0,legoapi/utilities.cpp:__bad_alloc_Message,4,const char *
 0x008024f4,_v100,12,NUVEC
 0x00802500,_v010,12,NUVEC
@@ -39405,7 +39395,7 @@ address,symbol,size,ctype
 0x8026e0,legoapi/gizobstacle.cpp:_VuVec_Up,16,const VuVec
 0x8026f0,legoapi/gizobstacle.cpp:_VuVec_Down,16,const VuVec
 0x802700,legoapi/gizobstacle.cpp:_VuVec_Zero,16,const VuVec
-0x802710,_GizObstacleRegistrationNamePtr,4,const char *
+0x802710,?GizObstacleRegistrationNamePtr@?1??GizObstacles_RegisterGizmo@@9@4PADA,4,const char *
 0x802720,legoapi/gizmo.cpp:__bad_alloc_Message,4,const char *
 0x00802724,_gizmoerrorlogsize,4,i32
 0x802728,_Default_ADDGIZMOTYPE,120,ADD_GIZMO_CONFIG_TYPE_PC
@@ -39415,7 +39405,7 @@ address,symbol,size,ctype
 0x8027d0,legoapi/gizmo.cpp:_VuVec_Up,16,const VuVec
 0x8027e0,legoapi/gizmo.cpp:_VuVec_Down,16,const VuVec
 0x8027f0,legoapi/gizmo.cpp:_VuVec_Zero,16,const VuVec
-0x802800,_GizmoInfoVersion,4,i32
+0x802800,?GizmoInfoVersion@?1??GizmoSysWriteInfo@@9@4HA,4,i32
 0x802810,legoapi/contexts.cpp:__bad_alloc_Message,4,const char *
 0x00802814,_LEGOCONTEXT_TUBE,4,i32
 0x00802818,_LEGOCONTEXT_GLIDE,4,i32
@@ -39560,10 +39550,10 @@ address,symbol,size,ctype
 0x00802eec,??_R0?AVFadeWipe@@@8,23,
 0x00802f04,??_R0?AVFadeStillWipe@@@8,28,
 0x00802f20,??_R0?AVFadeStill@@@8,24,
-0x802f38,_ScreenStillX,4,i32
-0x802f3c,_ScreenStillY,4,i32
-0x802f40,_ScreenStillWidth,4,i32
-0x802f44,_ScreenStillHeight,4,i32
+0x802f38,?ScreenStillX@?1??DrawStillScreen@@9@4HA,4,i32
+0x802f3c,?ScreenStillY@?1??DrawStillScreen@@9@4HA,4,i32
+0x802f40,?ScreenStillWidth@?1??DrawStillScreen@@9@4HA,4,i32
+0x802f44,?ScreenStillHeight@?1??DrawStillScreen@@9@4HA,4,i32
 0x802f50,legoapi/gizmoblowups.cpp:__bad_alloc_Message,4,const char *
 0x802f54,_blowup_gizmotype_id,4,i32
 0x00802f58,_MAXBLOWUPRANDSPANG,4,i32
@@ -39576,7 +39566,7 @@ address,symbol,size,ctype
 0x8030a0,legoapi/gizmoblowups.cpp:_VuVec_Up,16,const VuVec
 0x8030b0,legoapi/gizmoblowups.cpp:_VuVec_Down,16,const VuVec
 0x8030c0,legoapi/gizmoblowups.cpp:_VuVec_Zero,16,const VuVec
-0x8030d0,_GizmoRegistryNewBlowupNamePtr,4,char *
+0x8030d0,?GizmoRegistryNewBlowupNamePtr@?1??NewBlowup_RegisterGizmo@@9@4PADA,4,char *
 0x8030e0,legoapi/climbing.cpp:__bad_alloc_Message,4,const char *
 0x8030e4,_LedgeTerrain_CheckAnims,4,i32
 0x8030e8,_LEDGETERRAINLOOKAHEAD,4,f32
@@ -39594,7 +39584,7 @@ address,symbol,size,ctype
 0x803190,legoapi/guidelines.cpp:_VuVec_Up,16,const VuVec
 0x8031a0,legoapi/guidelines.cpp:_VuVec_Down,16,const VuVec
 0x8031b0,legoapi/guidelines.cpp:_VuVec_Zero,16,const VuVec
-0x008031c0,_GuideLineRegistryName,4,char *
+0x008031c0,?GuideLineRegistryName@?1??GuideLines_RegisterGizmo@@9@4PADA,4,char *
 0x8031d0,legoapi/tubes.cpp:__bad_alloc_Message,4,const char *
 0x8031d4,_Tube_OutputName,4,const char *
 0x8031e0,legoapi/tubes.cpp:_VuVec_X,16,const VuVec
@@ -39603,7 +39593,7 @@ address,symbol,size,ctype
 0x803210,legoapi/tubes.cpp:_VuVec_Up,16,const VuVec
 0x803220,legoapi/tubes.cpp:_VuVec_Down,16,const VuVec
 0x803230,legoapi/tubes.cpp:_VuVec_Zero,16,const VuVec
-0x803240,_TubeGizmoName,4,const char *
+0x803240,?TubeGizmoName@?1??Tubes_RegisterGizmo@@9@4PADA,4,const char *
 0x803250,legoapi/xboxlive.cpp:__bad_alloc_Message,4,const char *
 0x803260,legoapi/xboxlive.cpp:_VuVec_X,16,const VuVec
 0x803270,legoapi/xboxlive.cpp:_VuVec_Y,16,const VuVec
@@ -39645,7 +39635,7 @@ address,symbol,size,ctype
 0x803400,legoapi/gizmopickups.cpp:_VuVec_Up,16,const VuVec
 0x803410,legoapi/gizmopickups.cpp:_VuVec_Down,16,const VuVec
 0x803420,legoapi/gizmopickups.cpp:_VuVec_Zero,16,const VuVec
-0x803430,_GizmoRegistryGizmoPickupsNamePtr,4,char *
+0x803430,?GizmoRegistryGizmoPickupsNamePtr@?1??GizmoPickups_RegisterGizmo@@9@4PADA,4,char *
 0x803440,legoapi/parts.cpp:__bad_alloc_Message,4,const char *
 0x803444,_PARTPAGE_GENERAL,4,i32
 0x803450,legoapi/parts.cpp:_VuVec_X,16,const VuVec
@@ -39654,12 +39644,11 @@ address,symbol,size,ctype
 0x803480,legoapi/parts.cpp:_VuVec_Up,16,const VuVec
 0x803490,legoapi/parts.cpp:_VuVec_Down,16,const VuVec
 0x8034a0,legoapi/parts.cpp:_VuVec_Zero,16,const VuVec
-0x8034b0,_PartVectorSpreadDegrees,4,i32
+0x8034b0,?PartVectorSpreadDegrees@?1??MakePartVector@@9@4HA,4,i32
 0x8034c0,legoapi/surfaces.cpp:__bad_alloc_Message,4,const char *
 0x008034c4,_GetSurfaceInfoDefaultMask,4,PC_SURFACE_MASK
 0x008034c8,_TerSurface,384,TERRAIN_SURFACE[32]
-0x803648,_dat_00803648,4,f32
-0x0080364c,_TerLayer,204,TERRAIN_LAYER[17]
+0x803648,_TerLayer,204,TERRAIN_LAYER[17]
 0x803720,legoapi/surfaces.cpp:_VuVec_X,16,const VuVec
 0x803730,legoapi/surfaces.cpp:_VuVec_Y,16,const VuVec
 0x803740,legoapi/surfaces.cpp:_VuVec_Z,16,const VuVec
@@ -39721,9 +39710,7 @@ address,symbol,size,ctype
 0x803a60,legoapi/minicamcut.cpp:_VuVec_Zero,16,const VuVec
 0x803a70,legoapi/netplay.cpp:__bad_alloc_Message,4,const char *
 0x803a74,_dat_00803a74,4,u8[4]
-0x803a78,_dat_00803a78,8,char[8]
-0x803a80,_dat_00803a80,4,u8[4]
-0x803a84,_dat_00803a84,124,u8[124]
+0x803a78,_dat_00803a78,136,u8[136]
 0x803b00,legoapi/netplay.cpp:_VuVec_X,16,const VuVec
 0x803b10,legoapi/netplay.cpp:_VuVec_Y,16,const VuVec
 0x803b20,legoapi/netplay.cpp:_VuVec_Z,16,const VuVec
@@ -39943,11 +39930,11 @@ address,symbol,size,ctype
 0x804d70,legoapi/animation.cpp:_VuVec_Up,16,const VuVec
 0x804d80,legoapi/animation.cpp:_VuVec_Down,16,const VuVec
 0x804d90,legoapi/animation.cpp:_VuVec_Zero,16,const VuVec
-0x804da0,_CloakMovementRecoverRate,4,f32
-0x804da4,_CloakMovementFallRate,4,f32
-0x804da8,_HairMovementRecoverRate,4,f32
-0x804dac,_HairMovementFallRate,4,f32
-0x804db0,_HairMovementFallAngle,4,f32
+0x804da0,?CloakMovementRecoverRate@?1??CloakMovement@@9@4MA,4,f32
+0x804da4,?CloakMovementFallRate@?1??CloakMovement@@9@4MA,4,f32
+0x804da8,?HairMovementRecoverRate@?1??HairMovement@@9@4MA,4,f32
+0x804dac,?HairMovementFallRate@?1??HairMovement@@9@4MA,4,f32
+0x804db0,?HairMovementFallAngle@?1??HairMovement@@9@4MA,4,f32
 0x804dc0,legoapi/fighting.cpp:__bad_alloc_Message,4,const char *
 0x804dc4,_PUNCHGAP,4,f32
 0x804dc8,_PUNCHCHARGAP,4,f32
@@ -39968,7 +39955,7 @@ address,symbol,size,ctype
 0x804e80,legoapi/gizbuildit.cpp:_VuVec_Up,16,const VuVec
 0x804e90,legoapi/gizbuildit.cpp:_VuVec_Down,16,const VuVec
 0x804ea0,legoapi/gizbuildit.cpp:_VuVec_Zero,16,const VuVec
-0x804eb0,_GizmoRegistryGizBuildItsNamePtr,4,char *
+0x804eb0,?GizmoRegistryGizBuildItsNamePtr@?1??GizBuildIts_RegisterGizmo@@9@4PADA,4,char *
 0x804ec0,legoapi/customiser.cpp:__bad_alloc_Message,4,const char *
 0x804ec4,_CustomiserUseBigScenes,4,i32
 0x804ec8,_CustomiserSetDataPrivate,108,CUSTOM_CATEGORY_CONFIG[9]
@@ -40008,14 +39995,14 @@ address,symbol,size,ctype
 0x8050d0,legoapi/lighting.cpp:_VuVec_Up,16,const VuVec
 0x8050e0,legoapi/lighting.cpp:_VuVec_Down,16,const VuVec
 0x8050f0,legoapi/lighting.cpp:_VuVec_Zero,16,const VuVec
-0x805100,_ShadowLightSplitScale,4,genuine native data owner
-0x805104,_ShadowLightWarp,4,genuine native data owner
-0x805108,_ShadowLightUp,12,genuine native data owner
-0x805114,_ShadowLightNearOffset,4,genuine native data owner
-0x805118,_ShadowLightBlendPower,4,genuine native data owner
-0x80511c,_ShadowLightFallbackHeight,4,genuine native data owner
-0x805120,_ShadowLightEyeDistance,4,genuine native data owner
-0x805124,_ShadowLightFocusHeight,4,genuine native data owner
+0x805100,?ShadowLightSplitScale@?1??SetShadowLight@@9@4MA,4,genuine native data owner
+0x805104,?ShadowLightWarp@?1??SetShadowLight@@9@4MA,4,genuine native data owner
+0x805108,?ShadowLightUp@?1??SetShadowLight@@9@4Unuvec_s@@A,12,genuine native data owner
+0x805114,?ShadowLightNearOffset@?1??SetShadowLight@@9@4MA,4,genuine native data owner
+0x805118,?ShadowLightBlendPower@?1??SetShadowLight@@9@4MA,4,genuine native data owner
+0x80511c,?ShadowLightFallbackHeight@?1??SetShadowLight@@9@4MA,4,genuine native data owner
+0x805120,?ShadowLightEyeDistance@?1??SetShadowLight@@9@4MA,4,genuine native data owner
+0x805124,?ShadowLightFocusHeight@?1??SetShadowLight@@9@4MA,4,genuine native data owner
 0x805130,legoapi/snake.cpp:__bad_alloc_Message,4,const char *
 0x805134,_SnakeSegmentSpacing,4,f32
 0x805138,_SnakeHeadHeight,4,f32
@@ -40177,18 +40164,18 @@ address,symbol,size,ctype
 0x805ad0,legoapi/pushblocks.cpp:_VuVec_Up,16,const VuVec
 0x805ae0,legoapi/pushblocks.cpp:_VuVec_Down,16,const VuVec
 0x805af0,legoapi/pushblocks.cpp:_VuVec_Zero,16,const VuVec
-0x805b00,_PushBlockFacingTolerance,2,u16
-0x805b04,_PushRumbleWindow,4,f32
-0x805b08,_PushRumblePeriod,4,f32
-0x805b0c,_PushFallingSpeed,4,f32
-0x805b10,_PushVelocitySeekRate,4,f32
-0x805b14,_PushGroundOffset,4,f32
-0x805b18,_PushCornerInset,4,f32
+0x805b00,?PushBlockFacingTolerance@?1??NearestFacingPushBlock@@9@4GA,2,u16
+0x805b04,?PushRumbleWindow@?1??MoveBlocks@@9@4MA,4,f32
+0x805b08,?PushRumblePeriod@?1??MoveBlocks@@9@4MA,4,f32
+0x805b0c,?PushFallingSpeed@?1??UpdatePushBlocks@@9@4MA,4,f32
+0x805b10,?PushVelocitySeekRate@?1??UpdatePushBlocks@@9@4MA,4,f32
+0x805b14,?PushGroundOffset@?1??UpdatePushBlocks@@9@4MA,4,f32
+0x805b18,?PushCornerInset@?1??UpdatePushBlocks@@9@4MA,4,f32
 0x805b1c,?snap_time@?1??UpdatePushBlocks@@9@4MA,4,
 0x805b20,?version@?1??edpush_Load@@YAHPAX0@Z@4HA,4,
-0x805b24,_PushBlocksName,4,char *
-0x805b28,_PushInitGroundOffset,4,f32
-0x805b2c,_PushInitCornerInset,4,f32
+0x805b24,?PushBlocksName@?1??Push_RegisterGizmo@@9@4PADA,4,char *
+0x805b28,?PushInitGroundOffset@?1??GizmoPushBlockInitAndReset@@9@4MA,4,f32
+0x805b2c,?PushInitCornerInset@?1??GizmoPushBlockInitAndReset@@9@4MA,4,f32
 0x805b30,legoapi/particles.cpp:__bad_alloc_Message,4,const char *
 0x805b34,_DEBPAGE_GENERAL,4,i32
 0x805b38,_DEBPAGE_CHARACTER,4,i32
@@ -40224,9 +40211,9 @@ address,symbol,size,ctype
 0x805d00,legoapi/simpletons.cpp:_VuVec_Up,16,const VuVec
 0x805d10,legoapi/simpletons.cpp:_VuVec_Down,16,const VuVec
 0x805d20,legoapi/simpletons.cpp:_VuVec_Zero,16,const VuVec
-0x805d30,_MiniTrooperTurnRate,4,f32
-0x805d34,_MiniTrooperHopHeight,4,f32
-0x805d38,_MiniTrooperGroundRefreshMask,4,i32
+0x805d30,?MiniTrooperTurnRate@?1??UpdateMiniSnowTroopers@@9@4MA,4,f32
+0x805d34,?MiniTrooperHopHeight@?1??DrawMiniSnowTroopers@@9@4MA,4,f32
+0x805d38,?MiniTrooperGroundRefreshMask@?1??DrawMiniSnowTroopers@@9@4HA,4,i32
 0x805d40,legoapi/gizmessage.cpp:__bad_alloc_Message,4,const char *
 0x805d44,_gizaimessage_gizmotype_id,4,i32
 0x00805d48,_gizaimessage_prefix,5,char[5]
@@ -40254,8 +40241,8 @@ address,symbol,size,ctype
 0x805e70,legoapi/gizturret.cpp:_VuVec_Up,16,const VuVec
 0x805e80,legoapi/gizturret.cpp:_VuVec_Down,16,const VuVec
 0x805e90,legoapi/gizturret.cpp:_VuVec_Zero,16,const VuVec
-0x805ea0,_gizturret_aim_tolerance,2,u16
-0x805ea4,_GizmoRegistryGizTurretsNamePtr,4,char *
+0x805ea0,?gizturret_aim_tolerance@?1??GizTurrets_Update@@9@4GA,2,u16
+0x805ea4,?GizmoRegistryGizTurretsNamePtr@?1??GizTurrets_RegisterGizmo@@9@4PADA,4,char *
 0x805eb0,legoapi/gizspecial.cpp:__bad_alloc_Message,4,const char *
 0x00805eb4,_gizspecial_prefix,8,
 0x00805ebc,_gizspecial_gizmotype_id,4,i32
@@ -40280,7 +40267,7 @@ address,symbol,size,ctype
 0x805fd0,legoapi/gizportal.cpp:_VuVec_Up,16,const VuVec
 0x805fe0,legoapi/gizportal.cpp:_VuVec_Down,16,const VuVec
 0x805ff0,legoapi/gizportal.cpp:_VuVec_Zero,16,const VuVec
-0x806000,_portal_output_name,64,
+0x806000,?portal_output_name@?1??Portal_GetOutputName@@YAPADPAUgizmo_s@@H@Z@4PADA,64,
 0x806040,legoapi/edgizshadow.cpp:__bad_alloc_Message,4,const char *
 0x806050,legoapi/edgizshadow.cpp:_VuVec_X,16,const VuVec
 0x806060,legoapi/edgizshadow.cpp:_VuVec_Y,16,const VuVec
@@ -40288,8 +40275,8 @@ address,symbol,size,ctype
 0x806080,legoapi/edgizshadow.cpp:_VuVec_Up,16,const VuVec
 0x806090,legoapi/edgizshadow.cpp:_VuVec_Down,16,const VuVec
 0x8060a0,legoapi/edgizshadow.cpp:_VuVec_Zero,16,const VuVec
-0x8060b0,_ShadowGizmoName,4,const char *
-0x8060b4,_ShadowOutputName,4,const char *
+0x8060b0,?ShadowGizmoName@?1??Shadow_GetGizmoName@@YAPADPAUgizmo_s@@@Z@4PADA,4,const char *
+0x8060b4,?ShadowOutputName@?1??Shadow_GetOutputName@@YAPADPAUgizmo_s@@H@Z@4PADA,4,const char *
 0x8060c0,legoapi/plugs.cpp:__bad_alloc_Message,4,const char *
 0x8060c4,_plug_gizmotype_id,4,i32
 0x8060c8,_PlugOutputName,4,const char *
@@ -40299,7 +40286,7 @@ address,symbol,size,ctype
 0x806100,legoapi/plugs.cpp:_VuVec_Up,16,const VuVec
 0x806110,legoapi/plugs.cpp:_VuVec_Down,16,const VuVec
 0x806120,legoapi/plugs.cpp:_VuVec_Zero,16,const VuVec
-0x806130,_PlugGizmoName,4,const char *
+0x806130,?PlugGizmoName@?1??Plugs_RegisterGizmo@@9@4PADA,4,const char *
 0x806140,legoapi/gizrandom.cpp:__bad_alloc_Message,4,const char *
 0x806144,_gizrandom_gizmotype_id,4,i32
 0x806150,legoapi/gizrandom.cpp:_VuVec_X,16,const VuVec
@@ -40386,10 +40373,10 @@ address,symbol,size,ctype
 0x008066c0,_global_rand,4,NURAND
 0x8066c4,_NuPowFirstTime,4,i32
 0x008066c8,_ang,1026,u16[513]
-0x806acc,_RenderPostLogFirst,4,i32
-0x806ad0,_NuExp10FirstTime,4,i32
-0x806ad4,_dat_00806ad4,40,i32[10]
-0x806afc,_dat_00806afc,4,f32
+0x806acc,?RenderPostLogFirst@?1??RenderPostLog@@9@4HA,4,i32
+0x806ad0,?NuExp10FirstTime@?1??NuExp10@@9@4HA,4,i32
+0x806ae0,_dat_00806ae0,16,i32[4]
+0x806af0,_dat_00806af0,16,f32[4]
 0x806b00,_dat_00806b00,16,u32[4]
 0x806b10,nu2api/nufloat_pc.cpp:_VuVec_X,16,const VuVec
 0x806b20,nu2api/nufloat_pc.cpp:_VuVec_Y,16,const VuVec
@@ -40479,9 +40466,10 @@ address,symbol,size,ctype
 0x80bb68,_PostProxyDepthBuffer,12,PC_POST_BUFFER_PROXY
 0x80bb74,_PostLocalPortMainNormalBuffer,8,PC_POST_DATA_PORT<PC_POST_BUFFER_PROXY *>
 0x80bb7c,_PostLocalPortMainDepthBuffer,8,PC_POST_DATA_PORT<PC_POST_BUFFER_PROXY *>
-0x80bb84,_dat_0080bb84,24,i32[6]
+0x80bb84,_dat_0080bb84,12,PC_POST_BUFFER_PROXY
+0x80bb90,_dat_0080bb90,12,PC_POST_BUFFER_PROXY
 0x80bb9c,_PostLocalPortMotionVelocityBuffer,8,PC_POST_DATA_PORT<PC_POST_BUFFER_PROXY *>
-0x80bba4,_dat_0080bba4,12,i32[3]
+0x80bba4,_dat_0080bba4,12,PC_POST_BUFFER_PROXY
 0x80bbb0,_PostPortOutFramebuffer,8,PC_POST_DATA_PORT<PC_FRAMEBUFFER *>
 0x80bbb8,_PostPortColorBuffer,8,PC_POST_DATA_PORT<PC_POST_BUFFER_PROXY *>
 0x80bbc0,_PostPortNormalBuffer,8,PC_POST_DATA_PORT<PC_POST_BUFFER_PROXY *>
@@ -40489,43 +40477,48 @@ address,symbol,size,ctype
 0x80bbd0,_PostPortDepthRTBuffer,8,PC_POST_DATA_PORT<PC_POST_BUFFER_PROXY *>
 0x80bbd8,_PostPortDepthBuffer,8,PC_POST_DATA_PORT<PC_POST_BUFFER_PROXY *>
 0x0080bbe0,_g_OcclusionManager,368,OcclusionManager; same canonical C-visible OCCLUSIONMANAGER layout
-0x80bd50,_dat_0080bd50,292,f32[73]
+0x80bd50,_dat_0080bd50,128,VuVec[8]
+0x80bdd0,_dat_0080bdd0,64,VuVec[4]
+0x80be10,_dat_0080be10,64,VuVec[4]
+0x80be50,_dat_0080be50,16,VuVec
+0x80be60,_dat_0080be60,16,VuVec
+0x80be70,_dat_0080be70,4,f32
 0x80be74,??_R0?AVNuPostFilterGen@@@8,30,native exactVT binding; unimplemented extent unclaimed
 0x80be94,??_R0?AVNuPostFilter@@@8,27,native exactVT binding; unimplemented extent unclaimed
 0x80beb0,?scaleBias@?N@??preprocessBlurTextures@NuMainFilterGen@@QAEXPAUGRAPHICS_RENDER_TEXTURE@@0@Z@4PAMA,16,f32[4]
-0x80bec0,_NuMainFilterDofBlurScale,4,f32
+0x80bec0,?NuMainFilterDofBlurScale@?1??preprocessDofMotionBlur@NuMainFilterGen@@QAEXPAUGRAPHICS_RENDER_TEXTURE@@@Z@4MA,4,f32
 0x80bec4,??_R0?AVNuMotionFilterGen@@@8,32,native exactVT binding; unimplemented extent unclaimed
 0x80bee4,??_R0?AVNuMotionFilter@@@8,29,native exactVT binding; unimplemented extent unclaimed
 0x80bf04,??_R0?AVNuCopyFilter@@@8,27,native exactVT binding; unimplemented extent unclaimed
-0x80bf20,_NuPostEffectBackBufferFrame,4,i32
-0x80bf24,_NuPostDepthBufferFrame,4,i32
-0x80bf28,_PostBlurHighOutputBias,4,f32
-0x80bf2c,_PostBlurHighInputBias,4,f32
+0x80bf20,?NuPostEffectBackBufferFrame@?1??NuPostEffectGetBackBuffer@@9@4HA,4,i32
+0x80bf24,?NuPostDepthBufferFrame@?1??NuPostEffectGetDepthBuffer@@9@4HA,4,i32
+0x80bf28,?PostBlurHighOutputBias@?1??PostBlur7x7High@@9@4MA,4,f32
+0x80bf2c,?PostBlurHighInputBias@?1??PostBlur7x7High@@9@4MA,4,f32
 0x80bf30,??_R0?AVNuMotionAccumFilterGen@@@8,37,native exactVT binding; unimplemented extent unclaimed
 0x80bf58,??_R0?AVNuSpeedBlurFilterGen@@@8,35,native exactVT binding; unimplemented extent unclaimed
-0x80bf7c,_PostShadowPlaneExtrusion,4,f32
+0x80bf7c,?PostShadowPlaneExtrusion@?1??PostShadowComputePlanes@@9@4MA,4,f32
 0x80bf80,??_R0?AVNuDeferredFilterGen@@@8,34,native exactVT binding; unimplemented extent unclaimed
-0x80bfa8,_debris_box_corners,96,NUVEC[8]
-0x80c008,_PCShadowSurfaceSamplingEnabled,4,i32
+0x80bfa8,?debris_box_corners@?1??NuRndrSetDebBox@@9@4PAUnuvec_s@@A,96,NUVEC[8]
+0x80c008,?PCShadowSurfaceSamplingEnabled@?1??NuHGobjRndrRandShadowSurfacePoints@@9@4HA,4,i32
 0x80c010,?vp@?1??NuViewPortSet@@9@4UNUVIEWPORT2@@A,64,NUVIEWPORT2
 0x80c050,?first@?1??DrawAlphaGrid@@9@4HA,4,i32
 0x80c054,??_R0?AVNuMainFilterGen@@@8,30,native exactVT binding; unimplemented extent unclaimed
-0x80c074,_NuMainFilterDofWeight,4,f32
-0x80c078,_NuMotionFilterCentre,4,f32
+0x80c074,?NuMainFilterDofWeight@?1??render@NuMainFilterGen@@UAEXXZ@4MA,4,f32
+0x80c078,?NuMotionFilterCentre@?1??render@NuMotionFilterGen@@UAEXXZ@4MA,4,f32
 0x80c07c,??_R0?AVNuMotionAccumFilter@@@8,34,native exactVT binding; unimplemented extent unclaimed
 0x80c0a0,??_R0?AVNuSpeedBlurFilter@@@8,32,native exactVT binding; unimplemented extent unclaimed
 0x80c0c0,??_R0?AVNuDeferredFilter@@@8,31,native exactVT binding; unimplemented extent unclaimed
-0x80c0e0,_PCDynamicDisplaySceneNamePointer,4,const char *
+0x80c0e0,?PCDynamicDisplaySceneNamePointer@?1??NuDisplayListCreateDynMtlList_candidate@@9@4PBDB,4,const char *
 0x80c0e4,?first@?1??DrawAlphaImage@@9@4HA,4,i32
-0x0080c0e8,_NuTimeBarRenderPeakReset,4,i32
-0x0080c0ec,_NuTimeBarHorizontalPeakReset,4,i32
+0x0080c0e8,?NuTimeBarRenderPeakReset@?1??NuTimeBarSetRender@@9@4HA,4,i32
+0x0080c0ec,?NuTimeBarHorizontalPeakReset@?1??NuTimeBarSetRenderHorizontal@@9@4HA,4,i32
 0x0080c0f0,_NuUnresolvedTextureDds,8320,u8[8320]
 0x80e170,_dat_0080e170,4,f32
 0x80e174,_dat_0080e174,4,f32
 0x80e178,_RendererStencilFunc,4,u32
 0x80e17c,_RendererStencilPass,4,u32
 0x80e180,_RendererStencilRef,4,u32
-0x80e184,_dat_0080e184,4,const char *
+0x80e184,nu2api/nu3d_pc_includes.cpp:__bad_alloc_Message,4,const char *
 0x80e188,_PCGraphicsPostEffectWidth,4,u32
 0x80e18c,_PCGraphicsPostEffectHeight,4,u32
 0x80e190,_RndrStateTransformScale,4,f32
@@ -40584,27 +40577,21 @@ address,symbol,size,ctype
 0x0080e8d0,_ClipOutcodeMinusOne,16,f32[4]
 0x80e8e0,_dat_0080e8e0,16,u8[16]
 0x0080e8f0,_ClipFarLimits,16,f32[4]
-0x80e900,_dat_0080e900,8,u8[8]
-0x80e908,_dat_0080e908,4,u8[4]
-0x80e90c,_dat_0080e90c,4,u8[4]
-0x80e910,_dat_0080e910,4,u8[4]
-0x80e914,_dat_0080e914,4,u8[4]
-0x80e918,_dat_0080e918,16,u8[16]
-0x80e928,_dat_0080e928,8,u8[8]
+0x80e900,_dat_0080e900,48,f32[12]
 0x80e930,_dat_0080e930,80,u8[80]
-0x80e980,_NuUnresolvedTextureIDPC,4,i32
+0x80e980,?NuUnresolvedTextureIDPC@?1??NuTexGetUnresolvedTextureTIDPS@@9@4HA,4,i32
 0x0080e984,??_R0?AVbad_alloc@std@@@8,28,
 0x0080e9a0,??_R0?AVexception@std@@@8,28,
 0x80e9bc,?camvec@?1??NuRndrSetSpecularLightPS@@9@4Unuvec_s@@A,12,NUVEC
 0x80e9c8,?rndrstream_specular_intensity@?1??NuRndrSetSpecularLightPS@@9@4UNUVEC4@@A,16,NUVEC4
 0x80e9d8,?rndrstream_specular_dir@?1??NuRndrSetSpecularLightPS@@9@4Unuvec_s@@A,12,NUVEC
-0x80e9e4,_FrameShaderMaterialFirstCall,4,i32
-0x80e9e8,_NuDisplayHandlerDefaultTint,16,NUVEC4
-0x80e9f8,_NuDisplayHandlerCameraId,4,i32
-0x80e9fc,_PostBlurOutputBias,4,f32
-0x80ea00,_NuSpeedBlurVertexScale,4,writable f32 initial40000
+0x80e9e4,?FrameShaderMaterialFirstCall@?1??NuMtlAnimateShaderMtlTextures@@9@4HA,4,i32
+0x80e9e8,?NuDisplayHandlerDefaultTint@?1??NuMtlSetRenderStatesPS@@9@4UNUVEC4@@A,16,NUVEC4
+0x80e9f8,?NuDisplayHandlerCameraId@?1??NuDisplayListCamera@@9@4HA,4,i32
+0x80e9fc,?PostBlurOutputBias@?1??PostBlur7x7Low@@9@4MA,4,f32
+0x80ea00,?NuSpeedBlurVertexScale@?1??render@NuSpeedBlurFilter@@UAEXXZ@4MA,4,writable f32 initial40000
 0x80ea04,??_R0?AVNuMainFilter@@@8,27,native exactVT binding; unimplemented extent unclaimed
-0x80ea1f,_PostBloomAttachPending,1,u8 native initial 1
+0x80ea1f,?PostBloomAttachPending@?1??RenderBloom@NuMainFilter@@QAEXXZ@4EA,1,u8 native initial 1
 0x0080ea20,??_R0?AVlogic_error@std@@@8,30,
 0x0080ea40,??_R0?AVlength_error@std@@@8,31,
 0x80ea60,gamelib/net/Transporter.cpp:__bad_alloc_Message,4,const char *
@@ -40753,8 +40740,8 @@ address,symbol,size,ctype
 0x80fb40,gameapi/edtoolsall.cpp:_VuVec_Up,16,const VuVec
 0x80fb50,gameapi/edtoolsall.cpp:_VuVec_Down,16,const VuVec
 0x80fb60,gameapi/edtoolsall.cpp:_VuVec_Zero,16,const VuVec
-0x80fb70,_EduiGraphDebugIterations,4,i32
-0x80fb74,_EduiGraphDebugBoundIterations,4,i32
+0x80fb70,?EduiGraphDebugIterations@?1??eduiRenderGraphLine@@9@4HA,4,i32
+0x80fb74,?EduiGraphDebugBoundIterations@?1??eduiRenderGraphLine@@9@4HA,4,i32
 0x80fb78,?accel@?1??eduicbProcessSlider@@9@4MA,4,f32
 0x80fb7c,?rep_timer@?1??eduicbProcessSlider@@9@4HA,4,i32
 0x80fb80,?rep_timer@?1??eduicbProcessColourSlider@@9@4HA,4,i32; minimum4B view Native extent unknown
@@ -40782,7 +40769,7 @@ address,symbol,size,ctype
 0x80fca0,nu2api/nufmv/pc/Bink/dsplay_bink.cpp:_VuVec_Up,16,const VuVec
 0x80fcb0,nu2api/nufmv/pc/Bink/dsplay_bink.cpp:_VuVec_Down,16,const VuVec
 0x80fcc0,nu2api/nufmv/pc/Bink/dsplay_bink.cpp:_VuVec_Zero,16,const VuVec
-0x80fcd0,_FmvFrequency,8,LARGE_INTEGER
+0x80fcd0,?FmvFrequency@?1??FmvSleep@@9@4T_LARGE_INTEGER@@A,8,LARGE_INTEGER
 0x80fce0,gameapi/supportall.cpp:__bad_alloc_Message,4,const char *
 0x80fce4,_EdAttr,16,u32[4]
 0x80fcf4,_edTimingDesc,56,ed_module_s
@@ -40820,7 +40807,7 @@ address,symbol,size,ctype
 0x80fef4,_def_fr,4,f32
 0x80fef8,_dat_0080fef8,12,char *[3]
 0x80ff04,_rtl_ext,4,char *
-0x0080ff08,?help_text@?1??edrtlDrawHelp@@9@4PAY05PBDA,48,const char *[2][6]
+0x0080ff08,_help_text,48,const char *[2][6]
 0x0080ff38,_lockflash_rate,4,f32
 0x80ff3c,_cursor_size,4,f32
 0x80ff40,_numsegs,4,i32
@@ -40844,7 +40831,7 @@ address,symbol,size,ctype
 0x008100ac,??_R0?AVEdRef@@@8,20,
 0x008100c0,??_R0?AV?$CSListLink@VEdRef@@@@@8,36,
 0x008100e4,??_R0?AVEdRefFog@@@8,23,
-0x8100fc,_edrtl_dragundo,4,i32
+0x8100fc,?edrtl_dragundo@?1??edrtlProcRTL@@9@4HA,4,i32
 0x00810100,??_R0?AV?$EdValueControl@H@@@8,33,
 0x00810124,??_R0?AV?$EdValueControl@M@@@8,33,
 0x00810148,??_R0?AVEdIntControl@@@8,27,
@@ -40955,7 +40942,7 @@ address,symbol,size,ctype
 0x810bb0,gameapi/gameliball.cpp:_VuVec_Up,16,const VuVec
 0x810bc0,gameapi/gameliball.cpp:_VuVec_Down,16,const VuVec
 0x810bd0,gameapi/gameliball.cpp:_VuVec_Zero,16,const VuVec
-0x810be0,_DebrisDmaCleanupIndex,4,i32
+0x810be0,?DebrisDmaCleanupIndex@?1??DebrisCleanUpDmaDebTypeTables@@9@4HA,4,i32
 0x810bf0,_PCMusicDuckOverride,4,f32
 0x810bf4,_NuMusicVoiceStatusText,32,const char *[8]
 0x810c14,_NuMusicDebugColour,4,u32
@@ -41120,7 +41107,7 @@ address,symbol,size,ctype
 0x008200b0,??_R0?AVEdManScale@@@8,25,
 0x008200cc,??_R0?AVPlaceableNameControl@@@8,35,
 0x008200f0,??_R0?AVEdSpecialObjectControl@@@8,37,
-0x820118,?BezierDrawTolerance@@3MA,4,f32
+0x820118,?BezierDrawTolerance@?1??DrawBezierLine@@YAXAAUVuVec@@000PAUnumtl_s@@H@Z@4MA,4,f32
 0x0082011c,??_R0?AVSplinePointBlock@@@8,31,
 0x0082013c,??_R0?AV?$CSListLink@VSplinePointBlock@@@@@8,47,
 0x0082016c,??_R0?AVEdFileInputStream@@@8,32,
@@ -41130,8 +41117,8 @@ address,symbol,size,ctype
 0x008201e4,??_R0?AVSplineObject@@@8,27,
 0x00820200,??_R0?AV?$CSListLink@VSplineObject@@@@@8,43,
 0x0082022c,??_R0?AVEdClassObjectNameControl@@@8,39,
-0x820254,?EdInputMouseY@@3MA,4,f32
-0x820258,?EdInputMouseX@@3MA,4,f32
+0x820254,?EdInputMouseY@?1??Update@EdInputContext@@QAEXPAUnucamera_s@@PAUFRAME_PAD@@M_N@Z@4MA,4,f32
+0x820258,?EdInputMouseX@?1??Update@EdInputContext@@QAEXPAUnucamera_s@@PAUFRAME_PAD@@M_N@Z@4MA,4,f32
 0x0082025c,??_R0?AVSpecialObject@@@8,28,
 0x00820278,??_R0?AVEdRefSpecialObject@@@8,33,
 0x0082029c,??_R0?AVSceneObject@@@8,26,
@@ -41143,12 +41130,12 @@ address,symbol,size,ctype
 0x00820354,??_R0?AVSplineHelper@@@8,27,
 0x00820370,??_R0?AVSceneObjectHelper@@@8,32,
 0x00820390,??_R0?AVClassEditor@@@8,26,
-0x8203ac,?ClassEditorArrowMinRadius@@3MA,4,f32
-0x8203b0,?ClassEditorArrowMaxRadius@@3MA,4,f32
-0x8203b4,?ClassEditorArrowRadiusScale@@3MA,4,f32
-0x8203b8,?ClassEditorArrowRadiusBias@@3MA,4,f32
+0x8203ac,?ClassEditorArrowMinRadius@?1??DrawObjectSphere@ClassEditor@@QAEXAAUClassObject@@H@Z@4MA,4,f32
+0x8203b0,?ClassEditorArrowMaxRadius@?1??DrawObjectSphere@ClassEditor@@QAEXAAUClassObject@@H@Z@4MA,4,f32
+0x8203b4,?ClassEditorArrowRadiusScale@?1??DrawObjectSphere@ClassEditor@@QAEXAAUClassObject@@H@Z@4MA,4,f32
+0x8203b8,?ClassEditorArrowRadiusBias@?1??DrawObjectSphere@ClassEditor@@QAEXAAUClassObject@@H@Z@4MA,4,f32
 0x008203bc,??_R0?AVLevelEditor@@@8,26,
-0x8203d8,_rotation_axis,4,i32
+0x8203d8,?rotation_axis@?1??Process@EdManRotate@@UAEHAAUEdInputContext@@AAUClassObjectList@@@Z@4HA,4,i32
 0x008203dc,??_R0?AVPropertyTool@@@8,27,
 0x008203f8,??_R0?AVSplineTool@@@8,25,
 0x820420,nu2api/input_runtime.cpp:_VuVec_X,16,const VuVec
@@ -41215,10 +41202,10 @@ address,symbol,size,ctype
 0x825e90,nu2api/PCInput.cpp:_VuVec_Up,16,const VuVec
 0x825ea0,nu2api/PCInput.cpp:_VuVec_Down,16,const VuVec
 0x825eb0,nu2api/PCInput.cpp:_VuVec_Zero,16,const VuVec
-0x825ec0,?PcInputBindingKindNames@@3PAPBDA,56,
-0x825ef8,_PcInputPovBits,8,char[8]
-0x825f00,_TextInputAxisLabelIndex,16,i8[16]
-0x825f10,_TextInputButtonLabelIndex,11,i8[11]
+0x825ec0,?PcInputBindingKindNames@?1??FormatConfigText@PC_INPUT_RUNTIME@@QAEXPADPAUPC_INPUT_CONFIG@@@Z@4PAPBDA,56,
+0x825ef8,?PcInputPovBits@?1??SampleDevice@PC_INPUT_RUNTIME@@QAEHHPAUPC_INPUT_RAW_SAMPLE@@@Z@4PADA,8,char[8]
+0x825f00,?TextInputAxisLabelIndex@?1??ButtonName@PC_INPUT_RUNTIME@@QAEHHHPADHHHH0@Z@4PACA,16,i8[16]
+0x825f10,?TextInputButtonLabelIndex@?1??ButtonName@PC_INPUT_RUNTIME@@QAEHHHPADHHHH0@Z@4PACA,11,i8[11]
 0x825f20,_PCOptionsCommands,224,NUFPCOMJMP[28]
 0x826000,_PCOptionsFileVersion,4,i32
 0x826010,nu2api/pc_options.cpp:_VuVec_X,16,const VuVec
@@ -41235,8 +41222,8 @@ address,symbol,size,ctype
 0x826550,nu2api/nuwin32/pcapi.cpp:_VuVec_Up,16,const VuVec
 0x826560,nu2api/nuwin32/pcapi.cpp:_VuVec_Down,16,const VuVec
 0x826570,nu2api/nuwin32/pcapi.cpp:_VuVec_Zero,16,const VuVec
-0x826580,_NuHwSoundDfsName,4,const char *
-0x826584,_NuHwDfsName,4,const char *
+0x826580,?NuHwSoundDfsName@?1??NuInitHardware@@9@4PBDB,4,const char *
+0x826584,?NuHwDfsName@?1??NuInitHardware@@9@4PBDB,4,const char *
 0x00826590,_PcCursorImage,4224,u8[0x1080]
 0x00827610,_SoundVoiceEnabledGate,4,i32
 0x827614,_NuHwDefaultParameter,4,const char *
@@ -41267,7 +41254,8 @@ address,symbol,size,ctype
 0x00827730,_ps2_scratch_free,4,
 0x827734,_dat_00827734,8,i32[2]
 0x82773c,_dat_0082773c,16,f32[4]
-0x82774c,_dat_0082774c,68,u32[17]
+0x82774c,_dat_0082774c,4,u32
+0x827750,_dat_00827750,64,u32[16]
 0x827790,nu2api/nuwin32/Stubs.cpp:_VuVec_X,16,const VuVec
 0x8277a0,nu2api/nuwin32/Stubs.cpp:_VuVec_Y,16,const VuVec
 0x8277b0,nu2api/nuwin32/Stubs.cpp:_VuVec_Z,16,const VuVec
@@ -41506,9 +41494,9 @@ address,symbol,size,ctype
 0x82b140,nu2api/nushaderobjectbase.cpp:_VuVec_Up,16,const VuVec
 0x82b150,nu2api/nushaderobjectbase.cpp:_VuVec_Down,16,const VuVec
 0x82b160,nu2api/nushaderobjectbase.cpp:_VuVec_Zero,16,const VuVec
-0x82b170,_PCShaderWaterAmplitudeScale,4,f32
-0x82b174,_PCShaderWaterTheta,4,f32
-0x82b178,_PCShaderWaterLastFrame,4,i32
+0x82b170,?PCShaderWaterAmplitudeScale@?1??NuShaderObjectBaseUpdateWaterTable@@9@4MA,4,f32
+0x82b174,?PCShaderWaterTheta@?1??NuShaderObjectBaseUpdateWaterTable@@9@4MA,4,f32
+0x82b178,?PCShaderWaterLastFrame@?1??NuShaderObjectBaseUpdateWaterTable@@9@4HA,4,i32
 0x82b180,nu2api/nushaderobject_pc.cpp:_VuVec_X,16,const VuVec
 0x82b190,nu2api/nushaderobject_pc.cpp:_VuVec_Y,16,const VuVec
 0x82b1a0,nu2api/nushaderobject_pc.cpp:_VuVec_Z,16,const VuVec
@@ -41596,7 +41584,7 @@ address,symbol,size,ctype
 0x8546a4,_testrain,4,i32
 0x8546a8,_NuRainOldCameraMtx,64,NUMTX
 0x8546e8,_NuRainUVs,32,f32[8]
-0x854708,_dat_00854708,28,i32[7]
+0x854720,_dat_00854720,4,i32
 0x854724,_InitOnceSelector34,4,i32
 0x00854728,_InitOnceCurrentDirectory,260,char[260]
 0x85482c,_InitOnceDvd,4,i32
@@ -41647,9 +41635,11 @@ address,symbol,size,ctype
 0x855f98,_dat_00855f98,4,i32
 0x855f9c,_makeplayerlist_freeplay,4,i32
 0x855fa0,_addcreature_override_id_check,4,i32
+0x855fa4,_dat_00855fa4,4,i32
 0x855fa8,_GameKeepMergeAction,4,i32
 0x855fb0,_PcControlText,180,char*[45]
-0x856064,_dat_00856064,2052,u8[0x804]
+0x856064,_dat_00856064,4,i32
+0x856068,_dat_00856068,2048,u8[0x800]
 0x856868,_PcControlTextId,2,i16
 0x85686c,_PcControlBaselineAdjust,4,f32
 0x856870,_PcControlButtons,4,u32
@@ -41701,6 +41691,7 @@ address,symbol,size,ctype
 0x86e73c,_BonusWinFlag,4,i32
 0x86e740,_BackupGame,32332,GAMESAVE
 0x0087658c,_TempOptions,13,OPTIONSSAVE
+0x87659c,_dat_0087659c,4,i32
 0x008765a0,_StartupGameFlag0,4,i32
 0x008765a4,_LSW1,4,i32
 0x8765a8,_LSW2,4,i32
@@ -41749,11 +41740,12 @@ address,symbol,size,ctype
 0x876d00,_timetogetlos,4,f32
 0x00876d04,_drop_back_in_timer,4,f32
 0x876d08,_active_neutral_count,4,i32
+0x876d0c,_dat_00876d0c,4,i32
 0x876d10,_test_new_interaction,4,i32
 0x876d14,_debug_ignore_players,4,i32
 0x876d18,_dat_00876d18,4,i32
 0x876d1c,_AIGizmoNameBuffer,16,char[16]
-0x876d30,_GizmoRegistryAIAddType,120,ADDGIZMOTYPE
+0x876d30,?addtype@?1??AI_RegisterGizmo@@9@4Uaddgizmotype_s@@A,120,
 0x876da8,?AINetSendFilter@@3P6AHXZA,4,i32 (*)(void)
 0x876dac,?AINetReceiveFilter@@3P6AHXZA,4,i32 (*)(void)
 0x00876db0,_debug_condition,4,f32
@@ -41771,8 +41763,8 @@ address,symbol,size,ctype
 0x00876de8,_StatusAltSuitSlideSfxPlayed,4,i32
 0x00876dec,_StatusPacketAlt,4,struct STATUSPACKET_LSW_s
 0x00876df0,_StatusAltTextScale,4,f32
-0x00876df4,_dat_00876df4,4,f32
-0x00876df8,_StatusAltCoinsDone,4,i32
+0x00876df4,?dat_00876df4@?1??MiniKit_Alt_Update@@9@4MA,4,
+0x00876df8,?StatusAltCoinsDone@?1??Coins_Alt_Update@@9@4HA,4,
 0x876dfc,_StatusMiniKitX,4,f32
 0x876e00,_StatusMiniKitY,4,f32
 0x876e04,_StatusCollectionAppearSoundPlayed,4,i32
@@ -41780,7 +41772,7 @@ address,symbol,size,ctype
 0x00876e0c,_StatusPacketLsw,4,struct STATUSPACKET_LSW_s
 0x876e10,_StatusTrueHeroSpDelay,4,f32
 0x876e14,_BombGenerator_PlayerBomb,8,GAMEOBJECT *[2]
-0x876e20,_GizmoRegistryGizBombGenAddType,120,ADDGIZMOTYPE
+0x876e20,?addtype@?1??GizBombGen_RegisterGizmo@@9@4Uaddgizmotype_s@@A,120,
 0x876e98,_GizForceLOSInfo,3168,PLAYER_FORCE_LOS_SLOT[2]
 0x877af8,_GizForceSFX_force,4,
 0x877afc,_GizForceSFX_worldinfo,4,
@@ -41793,7 +41785,7 @@ address,symbol,size,ctype
 0x0087938c,_PanelStormActive,1,u8
 0x0087938d,_PanelDroidActive,1,u8
 0x0087938e,_PanelBountyHunterActive,1,u8
-0x879390,_GizmoRegistryGizPanelAddType,120,ADDGIZMOTYPE
+0x879390,?addtype@?1??GizPanel_RegisterGizmo@@9@4Uaddgizmotype_s@@A,120,
 0x879408,_giztorpmachine_gizmotype_id,4,i32
 0x879410,_GizmoRegistryGizTorpMachineAddType,120,ADDGIZMOTYPE
 0x879488,_Grab_grabber,4,
@@ -41823,6 +41815,7 @@ address,symbol,size,ctype
 0x87958c,_Arcade_Score,8,i32[2]
 0x879594,_HubAreaTime,4,f32
 0x879598,_HubMiniKitViewerGizmo,4,void *
+0x87959c,_dat_0087959c,4,i32
 0x8795a0,_hub_bonusarea,4,i32
 0x8795a4,_hub_bonusmode,4,i32
 0x8795a8,_HubDoorNewLevel,4,i32
@@ -41839,7 +41832,7 @@ address,symbol,size,ctype
 0x879b2c,_freeplay_time,8,f32[2]
 0x879b34,_bonusmodemode,4,i32
 0x879b38,_bonusmodeduration,4,f32
-0x00879b3c,_HubEpisodeBlue,1,u8
+0x00879b3c,_HubEpisodeBlue,4,i32
 0x879b40,_dat_00879b40,4,i32
 0x879b44,_HubHologramAlpha,4,f32
 0x879b48,_HubHologramTargetAlpha,4,f32
@@ -41857,6 +41850,7 @@ address,symbol,size,ctype
 0x879b78,_HubIconWibbleAngle,8,u16[4]
 0x879b80,_HubIconWibbleTime,16,f32[4]
 0x00879b90,_HubDrawMiniKitCharacter,4,i32
+0x879b94,_dat_00879b94,4,i32
 0x879b98,_HubBuildItsReset,4,i32
 0x879b9c,_HubStatsLowColour,1,u8
 0x00879ba0,?list@?1??Hub_DrawFreePlaySelect@@YAXXZ@4PAUapicharactermodellist_s@@A,1364,APICHARACTERMODELLIST[341]
@@ -41876,7 +41870,8 @@ address,symbol,size,ctype
 0x0087a200,_DrawGoldBrick_Stage,4,i32
 0x0087a204,_StatusDrawPlayerIcons,4,i32
 0x87a208,_StatusMiniKitPartLighting,204,PART_LIGHTING_DATA
-0x87a2d4,_dat_0087a2d4,120,u8[0x78]
+0x87a2d4,_dat_0087a2d4,4,i32
+0x87a2d8,_dat_0087a2d8,116,u8[0x74]
 0x0087a34c,_DrawGoldBrick_Phase,4,i32
 0x0087a350,_StatusMiniKitDrawCache,720,STATUS_MINIKIT_DRAW_CACHE[10]
 0x87a620,_StatusStages,4,struct STATUS_STAGE_s *
@@ -41894,11 +41889,13 @@ address,symbol,size,ctype
 0x0087a7f4,_do_player_tag,4,i32
 0x0087a7f8,_Tag_DrawIconFn,4,TAG_DRAW_ICON
 0x87a800,_HubBuildIt,4,void *
+0x87a804,_dat_0087a804,12,i32[3]
 0x0087a810,_LevGameObject,32,GAMEOBJECT *[8]
 0x87a830,_LevInstAnim,32,NUINSTANIM *[8]
 0x87a850,_MiscTime,4,f32
 0x87a854,_TargetDeg_Mid,2,u16
 0x87a858,_TargetDeg_Far,2,u16
+0x87a85c,_dat_0087a85c,4,i32
 0x87a860,_FreePlayModelList,196,APICHARACTERMODELLIST[49]
 0x87a924,_FreePlayResidentCount,4,i32
 0x0087a928,_LevGizObst,32,GIZOBSTACLE *[8]
@@ -41921,6 +41918,7 @@ address,symbol,size,ctype
 0x87aa00,_LevPathCnx,64,void *[16]
 0x0087aa40,_LevFlag,16,i32[4]
 0x87aa50,_CharacterDataLoad,4,i32
+0x87aa54,_dat_0087aa54,4,i32
 0x87aa58,_LevSfxFlag,16,i32[4]
 0x87aa68,_LevBlowUp,8,GIZMOBLOWUP *[2]
 0x87aa70,_LevAlpha,4,f32
@@ -42176,6 +42174,7 @@ address,symbol,size,ctype
 0x87b528,_dat_0087b528,4,i32
 0x87b52c,_NOTERRAINSTOP,4,i32
 0x87b530,_DRAWBGLOAD,4,i32
+0x87b534,_dat_0087b534,4,i32
 0x87b538,_NuMainSkipCutBorders,4,i32
 0x0087b53c,_LOADEROFF,4,i32
 0x87b540,_dat_0087b540,4,i32
@@ -42184,6 +42183,7 @@ address,symbol,size,ctype
 0x87b550,_dat_0087b550,12,i32[3]
 0x0087b55c,_HubMainRenderTimeHack,4,i32
 0x0087b560,_NuDatHandles,28,DAT_HANDLES
+0x87b57c,_dat_0087b57c,4,i32
 0x0087b580,_NuMainSplineDebugMode,4,i32
 0x0087b584,_NuMainSplineDebugPhase,4,i32
 0x87b588,_dat_0087b588,4,i32
@@ -42208,6 +42208,7 @@ address,symbol,size,ctype
 0x87b738,_MenuKeyboardPending,4,i32
 0x0087b73c,_new_level_from_menu,4,i32
 0x87b740,_PauseSaveAndExit,4,i32
+0x87b744,_dat_0087b744,4,i32
 0x87b748,_AlternateHudRgb,3,u8[3]
 0x87b74c,_MenuSaveSlotsStepY,4,f32
 0x0087b750,_opts_sfx_i,4,i32
@@ -42219,7 +42220,7 @@ address,symbol,size,ctype
 0x87b768,_shop_quit,4,i32
 0x87b76c,_shop_save_done,4,i32
 0x87b770,_dat_0087b770,60,u32[15]
-0x87b7ac,_MenuKeyboardOverrideActive,1,u8
+0x87b7ac,?MenuKeyboardOverrideActive@?1??UpdateGameMenu@@9@4EA,1,
 0x87b7b0,_MissionIconScale,80,f32[20]
 0x87b800,_MissionIconX,80,f32[20]
 0x87b850,_MissionIconTargetX,80,f32[20]
@@ -42256,7 +42257,7 @@ address,symbol,size,ctype
 0x87b934,_VehicleGunshipAngleBPlayer2,4,i32
 0x87b938,_magdif,4,private f32
 0x87b93c,?myang@?1??TurnCodeCamSafe@@9@4FA,2,
-0x87b940,_PodCollisionMagnitude,4,f32
+0x87b940,?PodCollisionMagnitude@?1??PodCollisionCode@@9@4MA,4,
 0x0087b944,_DoubleScore,4,i32
 0x87b948,_statstime,4,f32
 0x87b94c,_BuildUpScale,4,f32
@@ -42301,6 +42302,7 @@ address,symbol,size,ctype
 0x87bba8,_infoblank,12,nuhspecial_s
 0x87bbb4,_ShopSubInitA,4,f32
 0x87bbb8,_ShopSubInitB,4,f32
+0x87bbbc,_dat_0087bbbc,4,i32
 0x87bbc0,_splshelf,4,struct nugspline_s *
 0x87bbc4,_dat_0087bbc4,12,i32[3]
 0x87bbd0,_pickedbing,4,f32
@@ -43003,7 +43005,7 @@ address,symbol,size,ctype
 0x00880f48,_dat_00880f48,2,i16
 0x00880f4c,_dat_00880f4c,2,i16
 0x00880f50,_dat_00880f50,2,i16
-0x880f52,_dat_00880f52,18,u8[0x12]
+0x880f54,_dat_00880f54,16,u8[0x10]
 0x00880f64,_dat_00880f64,2,i16
 0x00880f68,_dat_00880f68,2,i16
 0x00880f6c,_dat_00880f6c,2,i16
@@ -43180,8 +43182,8 @@ address,symbol,size,ctype
 0x881c50,_parse_worldinfo,4,WORLDINFO *
 0x881c54,_ropemtl,4,NUMTL *
 0x881c58,_CanDrawZipUpSwirls,4,i32
-0x881c60,_ZipUpAddType,120,ADD_GIZMO_CONFIG_TYPE_PC
-0x881cd8,_ZipUpRopeModulation,4,i32
+0x881c60,?addtype@?1??ZipUps_RegisterGizmo@@9@4Uaddgizmotype_s@@A,120,
+0x881cd8,?ZipUpRopeModulation@?1??DrawRopeSingle@@9@4HA,4,
 0x881cdc,?ROPELEN@?1??DrawRopeSingle@@9@4MA,4,f32
 0x881ce0,_PodCamDist,4,f32
 0x881ce4,_podhurry_i,4,i32
@@ -43217,10 +43219,10 @@ address,symbol,size,ctype
 0x882aac,_Maul_obj,4,struct gameobject_s *
 0x882ab0,_MaulA_ai_message,4,struct gizaimessage_s *
 0x882ab4,_MaulA_hits_message,4,GIZAIMESSAGE *
-0x882ab8,?player_ix@?1??PodRaceSnipersUpdate@@9@4HA,4,
+0x882ab8,_player_ix,4,i32
 0x882abc,_SebulbaMineSpecial,12,nuhspecial_s
 0x882ac8,_paintobst,24,GIZMO *[6]
-0x882ae0,_dat_00882ae0,4,i32
+0x882ae0,_jedic_netpacket,4,void *
 0x882ae4,_ObiWan,4,GAMEOBJECT *
 0x882ae8,_LevForce,4,i32
 0x882aec,_forcetube,4,struct gizmo_s *
@@ -43249,18 +43251,6 @@ address,symbol,size,ctype
 0x889000,_painttargetcolour,36,nuhspecial_s[3]
 0x889024,_discorm_wall_on,12,nuhspecial_s
 0x889030,_kamino_e,120,KAMINO_E
-0x88903c,_kaminoe_show_hearts_msg,4,GIZAIMESSAGE *
-0x88904c,_kaminoe_slave1,12,nuhspecial_s
-0x00889058,_kamino_plate_1,4,KAMINOEPLATE *
-0x0088905c,_kamino_plate_2,4,KAMINOEPLATE *
-0x00889060,_kamino_plate_3,4,KAMINOEPLATE *
-0x00889064,_kamino_plate_4,4,KAMINOEPLATE *
-0x00889068,_kamino_plate_hit,4,KAMINOEPLATE *
-0x0088906c,_kamino_plate_1_active,4,i32
-0x00889070,_kamino_plate_2_active,4,i32
-0x00889074,_kamino_plate_3_active,4,i32
-0x00889078,_kamino_plate_4_active,4,i32
-0x008890a6,_kamino_plate_id,2,u16
 0x8890a8,_BonusGunshipBNetPacket,4,BONUS_GUNSHIP_B_NETPACKET *
 0x8890ac,_disco_off_spina,12,GIZMO *[3]
 0x8890b8,_GunshipPlayerDead,4,i32
@@ -43271,6 +43261,7 @@ address,symbol,size,ctype
 0x8894c0,_paintmixed,4,i32
 0x8894c4,_played_sound,4,i32
 0x8894c8,_PAINTPUZZLESTAGE,4,i32
+0x8894cc,_dat_008894cc,4,i32
 0x8894d0,_JediBActiveCount,4,i32
 0x8894d4,_FactoryBConveyorXSpeed,4,f32
 0x8894d8,_FactoryBConveyorZSpeed,4,f32
@@ -43304,7 +43295,7 @@ address,symbol,size,ctype
 0x00889658,_DeathStarEscapeBNetPacket,4,i8 *
 0x889660,_asteroids,3072,ASTEROID[128]
 0x88a260,_asteroidc_netpacket,4,ASTEROIDC_NETPACKET *
-0x88a264,_HothBattleENetPacket,4,HOTHBATTLEE_NETPACKET *
+0x88a264,_hothbattlee_netpacket,4,HOTHBATTLEE_NETPACKET *
 0x88a268,_finalAsteroid,60,FINAL_ASTEROID
 0x88a2a4,_nasteroids,4,i32
 0x88a2a8,_minikitCounter_A,1,u8
@@ -43330,7 +43321,7 @@ address,symbol,size,ctype
 0x88a570,_Vader_obj,4,GAMEOBJECT *
 0x88a574,_Vader_ai_message,4,GIZAIMESSAGE *
 0x88a578,_HothBattleC_BombGenerator,4,struct GIZBOMBGEN_s *
-0x88a580,_SarlaccLevelBuildits,8,void *[2]
+0x88a580,_SarlaccBuildIts,8,void *[2]
 0x88a588,_runningTotalPos,4,f32
 0x88a58c,_prevOnFireTruck,1,u8
 0x88a58d,_prevOnLifeBoat,1,u8
@@ -43389,7 +43380,7 @@ address,symbol,size,ctype
 0x8cf3b4,_subbitbuf,4,u32
 0x8cf3b8,_ImplodeOffsetTable,512,u16[256]
 0x8cf5b8,_decode_buffer,262144,u8[262144]
-0x90f5b8,_ImplodeLiteralLengths,510,u8[510]
+0x90f5b8,_ImplodeLiteralLengths,512,u8[512]
 0x0090f7b8,_implode_heapsize,4,i32
 0x90f7bc,_bitcount,4,u32
 0x0090f7c0,_implode_heap,1024,i16[0x200]
@@ -43404,7 +43395,7 @@ address,symbol,size,ctype
 0x916ff0,_inlen,4,i32
 0x00916ff4,_implode_len,4,u8 *
 0x00916ff8,_implode_freq,4,u16 *
-0x00916ffc,_implode_len_cnt,34,u16[17]
+0x916ffc,_implode_len_cnt,36,u16[18]
 0x917020,_g_nupadScannedPads,2112,FRAME_SCANNED_PAD[16]
 0x00917860,_read_buffer_size,4,volatile i32
 0x00917864,_unpack_file_odi,4,NUDATOPENFILEINFO *
@@ -43414,7 +43405,7 @@ address,symbol,size,ctype
 0x00918e80,_nufile_wblkinfo,16384,NUFILE_WRITEBLOCK[1024]
 0x0091ce80,_unpack_file_info,4,PC_NUDATFILEINFO *
 0x0091ce84,_pos_count,4,i32
-0x91ce88,_ImplodeOffsetLengths,19,u8[19]
+0x91ce88,_ImplodeOffsetLengths,24,u8[24]
 0x91cea0,_ImplodeRingBuffer,8192,u8[8192]
 0x0091eea0,_ref_count,4,i32
 0x0091eea4,_DontDoFileUpperCaseHack,4,i32
@@ -43451,7 +43442,7 @@ address,symbol,size,ctype
 0x91ef4c,_FramePadDirectMapping,4,i32
 0x91ef50,_FramePadActivated,4,i32
 0x91ef54,?ImplodeRingCursor@?1??decode@@9@9,4,u32
-0x0091ef58,_implode_depth,4,i32
+0x91ef58,?implode_depth@?1??count_len@@9@9,4,i32
 0x0091ef60,_FileDirectoryHostHandles,64,HANDLE[16]
 0x0091efa0,_NuTime_PerformanceFrequency,8,i64
 0x91efa8,_PCThreadCriticalSections,288,CRITICAL_SECTION[12]
@@ -43475,6 +43466,7 @@ address,symbol,size,ctype
 0x921224,_err_msg_filter,32,char[32]
 0x921244,_DisableDebugMsg,4,i32
 0x00921248,_bHaveErr,4,i32
+0x92124c,_dat_0092124c,4,i32
 0x00921250,_bgproc_active,4,BGPROCINFO *
 0x00921254,_bgproc_thread_handle,4,HANDLE
 0x00921258,_bgproc_thread_id,4,DWORD
@@ -43508,6 +43500,7 @@ address,symbol,size,ctype
 0x921368,_dat_00921368,4,i32
 0x92136c,_CutSceneLookupAllDebrisPages,4,i32
 0x921370,_cutscene_synchro_counter,4,i32
+0x921374,_dat_00921374,4,i32
 0x921378,_CutSceneCameraMatrixSet,1,u8
 0x921379,_CutSceneCameraCTRL,1,u8
 0x92137a,_CutSceneUseFocusLocation,1,u8
@@ -43537,6 +43530,7 @@ address,symbol,size,ctype
 0x9213d8,_NuCutSceneSFXUpdate,4,"void (__cdecl *)(CUT_LOAD_LOCATOR_SYSTEM *,CUT_LOAD_LOCATOR_INSTANCE *,CUT_LOAD_LOCATOR *,f32,NUMTX *,i32)"
 0x9213dc,_NuCutSceneSFXFixUp,4,void (__cdecl *)(INSTNUGCUTSCENE *)
 0x9213e0,_CutSceneLocatorFunctions,4,CUT_LOCATOR_FUNCTION_ENTRY *
+0x9213e4,_dat_009213e4,4,i32
 0x9213e8,_CutSceneStreamLoadGuard,4,i32
 0x9213ec,_CutSceneDebrisAxisSize,4,f32
 0x9213f0,_CutSceneDebrisProcessMode,4,i32
@@ -43545,6 +43539,7 @@ address,symbol,size,ctype
 0x921400,_dme_b,1,u8
 0x921401,_dme_r,1,u8
 0x921402,_dme_g,1,u8
+0x921403,_dat_00921403,1,u8
 0x00921404,_menu_flash,4,i32
 0x00921408,_header_g,4,i32
 0x92140c,_SmartTextLongestWidth,4,f32
@@ -43763,13 +43758,17 @@ address,symbol,size,ctype
 0x924510,_SaveCreateFolderPath,256,char[256]
 0x924610,_SaveFullSlotPath,256,char[256]
 0x924710,_savetimer,4,u32
+0x924714,_dat_00924714,4,i32
 0x924718,_SaveSlotName,256,char[256]
 0x924818,_dat_00924818,8,i32[2]
 0x00924820,_saveload_status,4,i32
 0x924824,_saveload_error,4,i32
 0x924828,_saveload_cardchanged,4,i32
+0x92482c,_dat_0092482c,4,i32
 0x924830,_saveload_savepresent,4,i32
+0x924834,_dat_00924834,4,i32
 0x924838,_saveload_autosavedisabled,4,i32
+0x92483c,_dat_0092483c,4,i32
 0x924840,_MenuOptionsPlayerFlag,4,i32
 0x924844,_saveload_filecorrupt,4,i32
 0x924848,_SaveloadPending,4,i32
@@ -43930,7 +43929,7 @@ address,symbol,size,ctype
 0x93b128,_ZipUpLineMaterial,4,NUMTL *
 0x93b12c,_thingsSceneArm,12,nuhspecial_s
 0x93b138,_thingsSceneBase,12,nuhspecial_s
-0x93b148,_GizmoRegistrySpinnerAddType,120,ADDGIZMOTYPE
+0x93b148,?addtype@?1??Spinner_RegisterGizmo@@9@4Uaddgizmotype_s@@A,120,
 0x93b1c0,_GizObstacleTriggers,64,NUVEC *[16]
 0x93b200,_ngizobstacletriggers,4,i32
 0x93b204,_GizObstacleExcludeFn,4,"i32 (__cdecl *)(GIZOBSTACLE *, GAMEOBJECT *)"
@@ -44122,7 +44121,7 @@ address,symbol,size,ctype
 0x950f8c,_dat_00950f8c,8,i32[2]
 0x950f94,_ConvertOldPickups,4,i32
 0x950f98,_GizmoPickups_Collide2DFn,4,f32 (__cdecl *)(GAMEOBJECT *)
-0x950fa0,_GizmoRegistryGizmoPickupsAddType,120,ADDGIZMOTYPE
+0x950fa0,?addtype@?1??GizmoPickups_RegisterGizmo@@9@4Uaddgizmotype_s@@A,120,
 0x00951018,_part_debris_count,4,i32
 0x95101c,_PDebNameList,4,char **
 0x951020,_brickimpactwait,4,f32
@@ -44147,6 +44146,7 @@ address,symbol,size,ctype
 0x9512b0,_Area_MissionModelList,196,APICHARACTERMODELLIST[49]
 0x00951374,_ADataList,4,AREA_DATA *
 0x00951378,_LastAData,4,AREA_DATA *
+0x95137c,_dat_0095137c,4,i32
 0x00951380,_AREACOUNT,4,i32
 0x00951384,_HUB_ADATA,4,AREA_DATA *
 0x00951388,_reset_area,4,i32
@@ -44201,6 +44201,7 @@ address,symbol,size,ctype
 0x00951b70,_netclient,4,i32
 0x00951b74,_nethost,4,i32
 0x951b78,_netcamera,4,i32
+0x951b7c,_dat_00951b7c,4,i32
 0x951b80,_netnewgame,4,i32
 0x951b84,_dat_00951b84,8,i32[2]
 0x951b8c,_net_recievedFreePlayList,1,u8
@@ -44331,6 +44332,7 @@ address,symbol,size,ctype
 0x009558a4,_TempCollectID,4,COLLECTID *
 0x9558a8,_Collection_GetSelectingPlayerIDsFn,4,void (__cdecl *)(i16 *ids)
 0x9558b0,_KillPartsZeroLighting,324,RTL_DATA
+0x9559f4,_dat_009559f4,4,i32
 0x9559f8,_LevelLightingData,324,RTL_DATA
 0x955b3c,_Lighting_FlashRedOnLastHeart,4,i32
 0x955b40,_Lighting_HighlightFlash,4,i32
@@ -44450,7 +44452,7 @@ address,symbol,size,ctype
 0x95df78,?addtype@?1??GizAIMessage_RegisterGizmo@@9@4Uaddgizmotype_s@@A,120,
 0x95dff0,_AIPathCnxHelperSysInitFn,4,void (__cdecl *)(WORLDINFO *)
 0x0095dff4,_TurretOutputBuffer,32,char[32]
-0x95e018,_GizmoRegistryGizTurretsAddType,120,ADDGIZMOTYPE
+0x95e018,?addtype@?1??GizTurrets_RegisterGizmo@@9@4Uaddgizmotype_s@@A,120,
 0x95e090,?addtype@?1??GizSpecial_RegisterGizmo@@9@4Uaddgizmotype_s@@A,120,
 0x95e108,_portal_gizmotype_id,4,i32
 0x95e10c,_portal_gizmo_name,16,
@@ -44499,24 +44501,30 @@ address,symbol,size,ctype
 0x963e20,_NuPortalFrusta,4,NUPORTAL_FRUSTUM **
 0x963e24,_xdeflabtabcnt,4,i32
 0x963e28,_NuPostEffectBackBufferTexture,4,GRAPHICS_RENDER_TEXTURE *
+0x963e2c,_dat_00963e2c,4,i32
 0x963e30,_vpCurrent,64,NUVPCURRENT
 0x963e70,_TextureAnimationLabelOffsetsPrivate,256,i32[64]
 0x963f70,_nta_iframetime,4,i32
 0x963f74,_NuPortalRoomsVisited,32,i16[16]
+0x963f94,_dat_00963f94,4,i32
 0x963f98,_NuPortalCameraPlane,16,NUPLANE
 0x963fa8,_RendererArenaOffsets,4,u32 *
+0x963fac,_dat_00963fac,4,i32
 0x00963fb0,_fstack,4,VARIPTR
 0x963fb4,_RendererArenaData,4,u8 *
 0x963fb8,_NuPortalFrustumCount,4,i32 *
+0x963fbc,_dat_00963fbc,4,i32
 0x963fc0,_CameraClipPlanes,336,CAMERA_CLIP_PLANES
 0x00964110,_sceneParameters,8576,NURNDRLIBSCENE[16]
 0x966290,_zxs,4,f32
+0x966294,_dat_00966294,4,i32
 0x966298,_cacheValues,256,u8[256]
 0x00966398,_zx,4,f32
 0x96639c,_dx,4,f32
 0x009663a0,_NuTextureLoadCountPC,4,i32
 0x9663a4,_PCSpecialActiveShadowLights,4,i32
 0x009663a8,_fstack_limit,4,VARIPTR
+0x9663ac,_dat_009663ac,4,i32
 0x9663b0,_OcclusionBitArray,800,u8[800]
 0x9666d0,_PCShadowPackets,29120,PC_HG_SHADOW_PACKET[280]
 0x0096d890,_NuQFntModeStack,64,u32[16]
@@ -44556,6 +44564,7 @@ address,symbol,size,ctype
 0x9715a0,_TextureAnimationParseProgramPrivate,4,TEXTURE_ANIM_PROGRAM *
 0x9715a4,_NuRndrDebRangeInv,12,NUVEC
 0x9715b0,_PCMaterialPoolCount,4,i32
+0x9715b4,_dat_009715b4,4,i32
 0x9715b8,_NuPostEffectInitialisedFlags,4,u32
 0x9715bc,_cury,4,f32
 0x9715c0,_PCSpecialShadowClipResultsPresent,4,i32
@@ -44571,15 +44580,17 @@ address,symbol,size,ctype
 0x00971780,_NuAnimDataBitCount,256,u8[256]
 0x971880,_NuPortalNearPlane,16,NUPLANE
 0x971890,_nextx,4,f32
+0x971894,_dat_00971894,4,i32
 0x971898,_RendererArenaIndexCount,4,i32
+0x97189c,_dat_0097189c,4,i32
 0x9718a0,_VisibilityDepthPlane,16,NUPLANE
 0x009718b0,_PCDisplayCaptureFlushLimit,4,char *
 0x9718b4,_NuPortalWorldCamera,12,NUVEC
 0x009718c0,_currentScene,536,NURNDRLIBSCENE
-0x9718fc,_PCDisplayClipSet,4,void *
-0x971900,_PCDisplayClipGroupIndex,4,i32
 0x971ad8,_NuTexScratchBlock,4,void *
 0x971adc,_NuPortalCameraRoom,2,i16
+0x971ade,_dat_00971ade,1,u8
+0x971adf,_dat_00971adf,1,u8
 0x971ae0,_VisibilityPrimaryAbsoluteMatrix,64,NUMTX
 0x971b20,_NuPortalRestoreCamera,120,NUCAMERA
 0x971b98,_TextureAnimationLabelsPrivate,1344,char[64][21]
@@ -44589,6 +44600,8 @@ address,symbol,size,ctype
 0x973160,_dat_00973160,1440,u8[0x5a0]
 0x00973700,_NuDisplayListStreamCursor,4,VARIPTR *
 0x973704,_nta_script_mask,2,u16
+0x973706,_dat_00973706,1,u8
+0x973707,_dat_00973707,1,u8
 0x00973708,_global_camera,120,NUCAMERA
 0x973780,_NuPortalDebugCamera,120,NUCAMERA
 0x9737f8,_NuPostEffectsRan,4,i32
@@ -44605,6 +44618,7 @@ address,symbol,size,ctype
 0x973818,_NuPostShaderEngineFlags,4,native BSS
 0x97381c,_PostCopyTexProgram,4,POST_SHADER_PROGRAM*
 0x973820,_PostDepthResolveProgram,4,POST_SHADER_PROGRAM*
+0x973824,_dat_00973824,4,i32
 0x973828,_PostCopyTexLodProgram,4,POST_SHADER_PROGRAM*
 0x97382c,_PostCombineProgram,4,POST_SHADER_PROGRAM*
 0x973830,_PostBlendTexProgram,4,POST_SHADER_PROGRAM*
@@ -44626,6 +44640,7 @@ address,symbol,size,ctype
 0x973878,_PcGeometryTransforms,4,PC_GEOMETRY_BASIS *
 0x97387c,_PcGeometryOutputCapacity,4,i32
 0x973880,_PcGeometryOutput,4,PC_GEOMETRY_OUTPUT *
+0x973884,_dat_00973884,4,i32
 0x00973888,_NuAnimDataBitCountInitialized,4,i32
 0x0097388c,_nu2api_paused,4,f32
 0x973890,_MaxAnimJoints,4,i32
@@ -44704,7 +44719,9 @@ address,symbol,size,ctype
 0x9739b8,_dat_009739b8,4,i32
 0x9739bc,_dat_009739bc,4,i32
 0x9739c0,_dat_009739c0,4,i32
+0x9739c4,_dat_009739c4,4,i32
 0x9739c8,_CutSceneBoundingBoxTrackRoot,1,u8
+0x9739cc,_dat_009739cc,4,i32
 0x009739d0,_nudlist_field_9d0,4,i32
 0x9739d4,_NuWindDlistValue,4,i32
 0x009739d8,_display_list_manager,1524,NUDISPLAYLISTMANAGER
@@ -44724,30 +44741,31 @@ address,symbol,size,ctype
 0x974018,_g_overrideList,4,NULSTHDR *
 0x97401c,_dat_0097401c,4,i32
 0x974020,_dat_00974020,4,i32
-0x974030,_NuPostFilterAllocator,16,native allocator
+0x974024,_dat_00974024,12,i32[3]
+0x974030,_NuPostFilterAlloc,16,native allocator
 0x974040,_dlistItemPool,136,"NuObjectPool<NUDISPLAYLISTITEM, 8>"
 0x9740c8,_dynamicLightPool,16776,"NuObjectPool<PC_SPECIAL_SHADOW_LIGHT, 8>"
 0x978250,_rndrStatePool,520,"NuObjectPool<NURNDRLIBSTATE, 8>"
-0x978460,_PostShadowProjection,64,NUMTX standalone BSS; native outputs5e8950 and copysetter5c6d90
+0x978460,_NuPostShadowProjection,64,NUMTX standalone BSS; native outputs5e8950 and copysetter5c6d90
 0x9784a0,_PostResourceManager,10240,PC_POST_DATA_PORT_MANAGER
-0x97aca0,_PostShadowView,64,NUMTX standalone BSS; native outputs5e8950 and copysetter5c6d90
-0x97ace0,_NuPostEffectBackBufferCopy,4,GRAPHICS_RENDER_TEXTURE *
-0x97ace4,_NuPostDepthBuffer,4,GRAPHICS_RENDER_TEXTURE *
-0x97ace8,_PostBlurDirectOutputBias,4,f32 BSS; only read by PostBlur7x7Direct
-0x97acec,_PostBlurDirectInputBias,4,f32 BSS; only read by PostBlur7x7Direct
-0x97acf0,_debris_box_camera_cache,64,NUMTX
+0x97aca0,_NuPostShadowView,64,NUMTX standalone BSS; native outputs5e8950 and copysetter5c6d90
+0x97ace0,?NuPostEffectBackBufferCopy@?1??NuPostEffectGetBackBuffer@@9@4PAUGRAPHICS_RENDER_TEXTURE@@A,4,GRAPHICS_RENDER_TEXTURE *
+0x97ace4,?NuPostDepthBuffer@?1??NuPostEffectGetDepthBuffer@@9@4PAUGRAPHICS_RENDER_TEXTURE@@A,4,GRAPHICS_RENDER_TEXTURE *
+0x97ace8,?PostBlurDirectOutputBias@?1??PostBlur7x7Direct@@9@4MA,4,f32 BSS; only read by PostBlur7x7Direct
+0x97acec,?PostBlurDirectInputBias@?1??PostBlur7x7Direct@@9@4MA,4,f32 BSS; only read by PostBlur7x7Direct
+0x97acf0,?debris_box_camera_cache@?1??NuRndrSetDebBox@@9@4Unumtx_s@@A,64,NUMTX
 0x97ad30,?clip_inverse@?1??NuCameraCalcClipMtx@@9@4Unumtx_s@@A,64,NUMTX
-0x97ad70,_NuPortalProjectionInverse,64,NUMTX
-0x97adb0,_NuPortalProjectionScratch,64,NUMTX
-0x97adf0,_FrameMaterialAnimationTime,4,f32
+0x97ad70,?NuPortalProjectionInverse@?1??computePortalExtents@@9@4Unumtx_s@@A,64,NUMTX
+0x97adb0,?NuPortalProjectionScratch@?1??computePortalExtents@@9@4Unumtx_s@@A,64,NUMTX
+0x97adf0,?FrameMaterialAnimationTime@?1??NuDisplayListAnimateMtls@@9@4MA,4,f32
 0x97adf4,?col@?1??DrawAlphaGrid@@9@4HA,4,i32
 0x97adf8,?row@?1??DrawAlphaGrid@@9@4HA,4,i32
 0x97adfc,?adjacent@?1??DrawAlphaGrid@@9@4MA,4,f32
 0x97ae00,?saved_fov@?1??DrawAlphaGrid@@9@4MA,4,f32
-0x97ae04,_PostGaussianTexelBias,4,f32
-0x0097ae08,_ANI3_EVAL_SCALE_ARRAY,3072,NUVEC[]
-0x97ba08,_NuLightSpeedBlurViewProjection,64,private NUMTX zero
-0x97ba48,_NuLightSpeedBlurPreviousViewProjection,64,private NUMTX zero
+0x97ae04,?PostGaussianTexelBias@?1??PostBlurGaussianChain@@9@4MA,4,f32
+0x0097ae08,?ANI3_EVAL_SCALE_ARRAY@?1??NuAnimBuffEvaluate_3@@9@4PAUnuvec_s@@A,3072,NUVEC[]
+0x97ba08,?NuLightSpeedBlurViewProjection@?1??NuLightSpeedBlur@@9@4Unumtx_s@@A,64,private NUMTX zero
+0x97ba48,?NuLightSpeedBlurPreviousViewProjection@?1??NuLightSpeedBlur@@9@4Unumtx_s@@A,64,private NUMTX zero
 0x97ba88,?xOffsetHack@?1??NuRndrHighResScreenGrab@@9@4HA,4,i32
 0x97ba8c,?delay@?1??NuRndrHighResScreenGrab@@9@4HA,4,i32
 0x97ba90,?header_size@?1??NuRndrHighResScreenGrab@@9@4HA,4,i32
@@ -44757,7 +44775,7 @@ address,symbol,size,ctype
 0x97baa0,?params@?1??NuRndrHighResScreenGrab@@9@4Uscreengrab_tile_params_s@@A,6,SCREENGRAB_TILE_PARAMS
 0x97baa8,?xTiles@?1??NuRndrHighResScreenGrab@@9@4MA,4,f32
 0x97baac,?yTiles@?1??NuRndrHighResScreenGrab@@9@4MA,4,f32
-0x0097bab0,_NuCameraScissorProjectionScratch,64,NUMTX
+0x0097bab0,?NuCameraScissorProjectionScratch@?1??NuCameraSetScissorClipMtx@@9@4Unumtx_s@@A,64,NUMTX
 0x97baf0,?col@?1??DrawAlphaImage@@9@4HA,4,i32
 0x97baf4,?row@?1??DrawAlphaImage@@9@4HA,4,i32
 0x97baf8,?adjacent@?1??DrawAlphaImage@@9@4MA,4,f32
@@ -44769,8 +44787,10 @@ address,symbol,size,ctype
 0x0097bb54,_nurndr_tritot_this_frame,4,i32
 0x97bb58,_dat_0097bb58,1536,u8[0x600]
 0x97c158,_dat_0097c158,4,i32
-0x97c15c,_dat_0097c15c,100,u8[0x64]
+0x97c15c,_dat_0097c15c,4,i32
+0x97c160,_dat_0097c160,96,u8[0x60]
 0x97c1c0,_dat_0097c1c0,4,void *
+0x97c1c4,_dat_0097c1c4,4,i32
 0x97c1c8,_dat_0097c1c8,4,void *
 0x0097c1cc,_nudlist_stream_cursor,8,VARIPTR
 0x0097c1d0,_clip_outcode_workspace_prefix,32,u32[8] (minimum source prefix; full extent unknown)
@@ -44788,15 +44808,18 @@ address,symbol,size,ctype
 0x97fc60,_dat_0097fc60,8192,u8[0x2000]
 0x981c60,_dat_00981c60,8,i32[2]
 0x981c68,_NuCameraProjectionGlobalScaleY,4,
+0x981c6c,_dat_00981c6c,4,i32
 0x00981c70,_NuPrimCoordSystemStack,8,i32[2]
 0x981c78,_dat_00981c78,56,u8[0x38]
 0x981cb0,_NuLgtArcLaserOldCnt,4,i32
 0x981cb4,_NuCameraProjectionGlobalOffsetY,4,
+0x981cb8,_dat_00981cb8,8,i32[2]
 0x981cc0,_RendererClearRecords,1280,RENDERER_CLEAR_RECORD[32]
 0x9821c0,_dat_009821c0,17088,u8[0x42c0]
 0x986480,_NuLgtArcLaserData,1088,NULGTARCLASER[16]
 0x009868c0,_render_state,420,NUGLOBALRNDRSTATE
-0x986a64,_dat_00986a64,68,u8[0x44]
+0x986a64,_dat_00986a64,4,i32
+0x986a68,_dat_00986a68,64,u8[0x40]
 0x986aa8,_PcSurfaceRegistry,1024,PC_EFFECT_SURFACE *[256]
 0x986ea8,_SceneVideoResourcesPC,24,SCENE_VIDEO_RESOURCE_HEADER
 0x986ec0,_NuDisplayHandlerTint,16,NUVEC4
@@ -44810,6 +44833,7 @@ address,symbol,size,ctype
 0x987530,_dat_00987530,43152,u8[0xa890]
 0x991dc0,_NuQFntScanY,4,i32
 0x991dc4,_NuDisplayMaterialLast,4,void *
+0x991dc8,_dat_00991dc8,8,i32[2]
 0x991dd0,_NuLgtStateSlots,1248,PC_LIGHT_STATE_SLOT[8]
 0x9922b0,_rndrstream_b,4,VARIPTR
 0x9922b4,_NuCameraProjectionGlobalOffsetX,4,
@@ -44819,9 +44843,10 @@ address,symbol,size,ctype
 0x280a2b8,_NuLgtArcMtl,80,NULGTARCMATERIAL[4]
 0x280a308,_dat_0280a308,4,i32
 0x280a30c,_rndrstream_used,4,u32
-0x280a310,_NuPortalVisibilityBits,625,u8[625]
-0x280a581,_dat_0280a581,23,u8[0x17]
+0x280a310,_NuPortalVisibilityBits,628,u8[628]
+0x280a584,_dat_0280a584,20,u8[0x14]
 0x280a598,_NuCameraStack,7936,NU_CAMERA_STACK_ENTRY[64]
+0x280c498,_dat_0280c498,8,i32[2]
 0x0280c4a0,_clip_test_mtx,64,NUMTX
 0x280c4e0,_dat_0280c4e0,640,u8[0x280]
 0x280c760,_NuRndrShadPolDat,3072,PC_SHADOW_QUEUE_RECORD[128]
@@ -44838,12 +44863,14 @@ address,symbol,size,ctype
 0x280d824,_dat_0280d824,4,void *
 0x280d828,_PcGeometryDistanceOrigin,16,NUVEC4
 0x280d838,_PCFogColour,4,u32
+0x280d83c,_dat_0280d83c,4,i32
 0x280d840,_PcGeometryProjectionMatrix,64,NUMTX
 0x280d880,_PcGeometryInverseViewProjectionMatrix,64,NUMTX
 0x280d8c0,_dat_0280d8c0,163840,u8[0x28000]
 0x28358c0,_PCStartupMaterial1,4,NUMTL *
 0x28358c4,_NuLgtArcLaserCnt,4,i32
 0x28358c8,_dat_028358c8,512,NUVEC4[32]
+0x2835ac8,_dat_02835ac8,8,i32[2]
 0x2835ad0,_NuLgtLaserData,3584,NULGTLASER[64]
 0x28368d0,_dat_028368d0,75776,u8[0x12800]
 0x28490d0,_PcFramebufferActive,32,u8[32]
@@ -44851,18 +44878,21 @@ address,symbol,size,ctype
 0x28490f8,_PCStartupMaterial2,4,NUMTL *
 0x28490fc,_rndrstream_max_used,4,u32
 0x2849100,_dat_02849100,4,void *
+0x2849104,_dat_02849104,4,i32
 0x2849108,_NuQFntScanX,4,i32
 0x284910c,_rndrstream_a,4,VARIPTR
 0x2849110,_dat_02849110,512,u8[0x200]
 0x2849310,_PcBootFramebuffers,8,PC_BOOT_FRAMEBUFFERS
 0x2849318,_NuCameraProjectionGlobalScaleX,4,
-0x284931c,_dat_0284931c,47176,u8[0xb848]
+0x284931c,_dat_0284931c,4,i32
+0x2849320,_dat_02849320,47172,u8[0xb844]
 0x2854b64,_NuLgtArcLaserFrame,4,i32
 0x2854b68,_RendererConfigMatrix,64,NUMTX
 0x02854ba8,_nuprim_field_ba8,4,u32
 0x2854bac,_NuDebrisSystemBuffers,32,void *[8]
 0x2854bcc,_dat_02854bcc,4,void *
 0x2854bd0,_RenderFrameSceneFlags,4,u32
+0x2854bd4,_dat_02854bd4,12,i32[3]
 0x2854be0,_PCGraphicsRenderTextureBytes,4,i32 workingview
 0x2854be4,_PcBoundFramebuffer,4,PC_FRAMEBUFFER *
 0x2854be8,_PcDefaultFramebuffer,4,PC_FRAMEBUFFER *
@@ -44896,7 +44926,8 @@ address,symbol,size,ctype
 0x2854c60,_dat_02854c60,4,i32
 0x2854c64,_RendererConfigEnabled,4,i32
 0x2854c68,_RendererConfigSecondEnabled,4,i32
-0x2854c6c,_dat_02854c6c,36,u8[0x24]
+0x2854c6c,_dat_02854c6c,4,i32
+0x2854c70,_dat_02854c70,32,u8[0x20]
 0x2854c90,_dat_02854c90,4,i32
 0x2854c94,_dat_02854c94,4,i32
 0x2854c98,_dat_02854c98,12,i32[3]
@@ -44904,12 +44935,14 @@ address,symbol,size,ctype
 0x2854ca8,_dat_02854ca8,4,i32
 0x2854cac,_PCFogEnabled,4,i32
 0x2854cb0,_PCFogColourSuppressed,4,i32
-0x2854cb4,_dat_02854cb4,40,u8[0x28]
+0x2854cb4,_dat_02854cb4,4,i32
+0x2854cb8,_dat_02854cb8,36,u8[0x24]
 0x02854cdc,_PCFramePresentationState,4,i32
 0x2854ce0,_dat_02854ce0,12,i32[3]
 0x02854cec,_NuRndrFxHeightOverride,4,f32
 0x2854cf0,_dat_02854cf0,4,void *
 0x2854cf4,_dat_02854cf4,4,i32
+0x2854cf8,_dat_02854cf8,8,i32[2]
 0x2854d00,_NuRndrRectMaterial,4,NUMTL *
 0x2854d04,_RenderFrameCallback,4,void (__cdecl*)(void)
 0x2854d08,_NuRndr_DebrisRotMtxPtr,4,NUMTX *
@@ -44944,6 +44977,7 @@ address,symbol,size,ctype
 0x2854d80,_NuRndrFogFar,4,f32
 0x2854d84,_NuRndrFogColour,4,u32
 0x2854d88,_dat_02854d88,4,u32
+0x2854d8c,_dat_02854d8c,4,i32
 0x2854d90,_NuLgtStateEnabled,4,i32
 0x2854d94,_NuLgtStateUnknown,4,i32
 0x2854d98,_dat_02854d98,20,u8[0x14]
@@ -44962,24 +44996,22 @@ address,symbol,size,ctype
 0x02854ff0,_ClipTransformedBlocks,96,NUVEC4BLOCK[2] (minimum source prefix; full extent unknown)
 0x2855050,_dat_02855050,32,u8[0x20]
 0x2855070,_FrameNativeTexturePool,776,"NuObjectPool<FRAME_NATIVE_TEXTURE, 16>"
-0x2855378,_PcFramebufferPool,5248,PC_FRAMEBUFFER[32]
+0x2855378,_PcFramebufferSlots,5248,PC_FRAMEBUFFER[32]
 0x28567f8,_PostShaderProgramPool,1036,"NuObjectPool<POST_SHADER_PROGRAM, 64>"
 0x2856c04,_PostVertexShaderCache,16,std::vector<POST_VERTEX_SHADER_CACHE_ENTRY>
 0x2856c14,_PostPixelShaderCache,16,std::vector<POST_PIXEL_SHADER_CACHE_ENTRY>
-0x2856c28,_NuTexBmpErrorText,128,char[128]
-0x2856ca8,_NuTexBmpPalette,1024,NUTEXBMP_COLOUR[256]
-0x28570a8,_PcGeometryAdjustedProjectionMatrix,64,NUMTX
-0x28570e8,_PcGeometryTranslationMatrix,64,NUMTX
-0x2857128,_PcGeometryScaleMatrix,64,NUMTX
-0x2857168,_NuDisplayHandlerShadow,4,f32
-0x285716c,_dat_0285716c,12,i32[3]
-0x2857178,_NuRndrShadowVertices,144,NURND_VERTEX3D[4]
-0x2857208,_FrameShaderMaterialAnimationTime,4,f32
-0x2857210,_PCSpecialProjectionTranslate,64,NUMTX
-0x2857250,_PCSpecialProjectionScale,64,NUMTX
-0x2857290,_PostBlurInputBias,4,f32 private BSS scalar only native read60635a
-0x2857294,_RenderFrameShaderTime,4,f32
-0x2857298,_dat_02857298,12,i32[3]
+0x2856c28,?NuTexBmpErrorText@?1??NuTexLoadBmp@@9@4PADA,128,char[128]
+0x2856ca8,?NuTexBmpPalette@?1??NuTexLoadBmp@@9@4PAUnutexbmp_colour_s@@A,1024,NUTEXBMP_COLOUR[256]
+0x28570a8,?PcGeometryAdjustedProjectionMatrix@?1??PcUpdateGeometryCameraOrigin@@9@4Unumtx_s@@A,64,NUMTX
+0x28570e8,?PcGeometryTranslationMatrix@?1??PcUpdateGeometryCameraOrigin@@9@4Unumtx_s@@A,64,NUMTX
+0x2857128,?PcGeometryScaleMatrix@?1??PcUpdateGeometryCameraOrigin@@9@4Unumtx_s@@A,64,NUMTX
+0x2857168,?constant@?1??NuDisplayHandlerSetShadow@@9@4PAMA,16,f32[4]
+0x2857178,?NuRndrShadowVertices@?1??NuRndrShadPolys@@9@4PAUnurnd_vertex3d_s@@A,144,NURND_VERTEX3D[4]
+0x2857208,?FrameShaderMaterialAnimationTime@?1??NuMtlAnimateShaderMtlTextures@@9@4MA,4,f32
+0x2857210,?PCSpecialProjectionTranslate@?1??DisplayListCreateGeomTransformPS@@9@4Unumtx_s@@A,64,NUMTX
+0x2857250,?PCSpecialProjectionScale@?1??DisplayListCreateGeomTransformPS@@9@4Unumtx_s@@A,64,NUMTX
+0x2857290,?PostBlurInputBias@?1??PostBlur7x7Low@@9@4MA,4,f32 private BSS scalar only native read60635a
+0x2857294,?RenderFrameShaderTime@?1??NuRndrSwapScreen@@9@4PAMA,16,f32[4]
 0x28572a4,?surface@?1??copy@NuPostFilterGen@@SAXPAUGRAPHICS_RENDER_TEXTURE@@PAUPC_FRAMEBUFFER@@@Z@4UPC_EFFECT_SURFACE@@A,28,PC_EFFECT_SURFACE
 0x28572c0,?$S1@?1??copy@NuPostFilterGen@@SAXPAUGRAPHICS_RENDER_TEXTURE@@PAUPC_FRAMEBUFFER@@@Z@4IA,4,u32
 0x28572c4,?destination_surface@?4??PostFilterCopyTexture@@9@4UPC_EFFECT_SURFACE@@A,28,PC_EFFECT_SURFACE
@@ -45112,7 +45144,7 @@ address,symbol,size,ctype
 0x29130f0,?gpcfg@?1??eduicbProcessGradPick@@9@4PAUeduimenu_s@@A,4,eduimenu_s *
 0x29130f4,?down_rept@?1??eduiMenuProcessInput@@9@4MA,4,
 0x29130f8,?up_rept@?1??eduiMenuProcessInput@@9@4MA,4,
-0x029130fc,_EduiColourPickerInitialized,4,"i32; minimum4Bworkingview Nativeextentunknown"
+0x029130fc,?EduiColourPickerInitialized@?1??CreateColourPicker@@9@4HA,4,i32
 0x2913100,_dat_02913100,4,i32
 0x02913104,_apicharsys,4,APICHARSYS *
 0x2913108,_append,4,i32
@@ -45132,7 +45164,7 @@ address,symbol,size,ctype
 0x02913140,_APIExtraActionData,4,API_EXTRA_ACTION *
 0x2913144,_dat_02913144,44,u8[0x2c]
 0x2913170,_FmvDrawCallback,4,void (__cdecl *)(void)
-0x2913174,_dat_02913174,36,u8[0x24]
+0x2913178,_dat_02913178,32,u8[0x20]
 0x2913198,_FmvMovie,72,PC_FMV_MOVIE
 0x29131e0,_FmvInitialized,4,i32
 0x29131e4,_FmvState1,4,i32
@@ -45143,14 +45175,13 @@ address,symbol,size,ctype
 0x291321c,_FmvWindow,4,HWND
 0x2913220,_FmvMuted,4,i32
 0x2913224,?FmvSurface@@3UPC_EFFECT_SURFACE@@A,28,PC_EFFECT_SURFACE
-0x2913240,_FmvSleepError,4,i32
-0x2913244,_FmvSleepCarry,4,i32
-0x2913248,_FmvFrequencyReady,4,i32
-0x291324c,_dat_0291324c,4,i32
+0x2913240,?FmvSleepError@?1??FmvSleep@@9@4HA,4,i32
+0x2913244,?FmvSleepCarry@?1??FmvSleep@@9@4HA,4,i32
+0x2913248,?FmvFrequencyReady@?1??FmvSleep@@9@4HA,4,i32
 0x2913250,?MemoryManagerTraceFailures@@3HA,4,i32
 0x2913254,_theThingManager,4,ThingManager *
 0x2913258,_edTimingMenu,4,eduimenu_s *
-0x291325c,?dat_0291325c@@3UMemoryBuffer@@A,16,MemoryBuffer
+0x291325c,?NullMemoryBuffer@@3UMemoryBuffer@@A,16,MemoryBuffer
 0x002913270,_theMemoryManager,584,MEMORYMANAGER
 0x29134b8,_rt_low_item,4,eduiitem_s *
 0x29134bc,_modifierid_item,4,eduiitem_s *
@@ -45180,6 +45211,7 @@ address,symbol,size,ctype
 0x2913524,_hide_camdir_item,4,eduiitem_s *
 0x2913528,_redo_item,4,eduiitem_s *
 0x291352c,_hide_types,32,i32[8]
+0x291354c,_dat_0291354c,4,i32
 0x2913550,_camdir_item,4,eduiitem_s *
 0x2913554,_global_confirm_menu,4,eduimenu_s *
 0x2913558,_global_scale_item,4,eduiitem_s *
@@ -45247,6 +45279,7 @@ address,symbol,size,ctype
 0x29138e0,_base_rtl_undo,4,RTL_LIGHT **
 0x29138e4,_dof_fstop_item,4,eduiitem_s *
 0x29138e8,_blurdensity_item,4,eduiitem_s *
+0x29138ec,_dat_029138ec,4,i32
 0x29138f0,_modifier_adj_items,128,eduiitem_s *[32]
 0x2913970,_rtl_helper_radius_mode,4,i32
 0x2913974,_edrtl_active_menu,4,eduimenu_s *
@@ -45292,8 +45325,8 @@ address,symbol,size,ctype
 0x2913a24,?dragoff@?1??edrtlProcFog@@9@4Unuvec_s@@A,12,NUVEC
 0x2913a30,?dragstart@?1??edrtlProcFog@@9@4Unuvec_s@@A,12,NUVEC
 0x2913a3c,?dragging@?1??edrtlProcFog@@9@4HA,4,i32
-0x2913a40,_rtl_ui_initialised,4,i32
-0x2913a44,_dat_02913a44,8,i32[2]
+0x2913a40,?rtl_ui_initialised@?1??InitUI@@9@4HA,4,i32
+0x2913a48,_dat_02913a48,4,i32
 0x02913a4c,_part_page_on,32,i32[8]
 0x2913a6c,_edpart_varstart_menu,4,struct eduimenu_s *
 0x2913a70,_edpart_boxmtl,4,struct PC_SCENE_MTL_VIEW *
@@ -45333,7 +45366,9 @@ address,symbol,size,ctype
 0x29208b4,_edpart_cam_ax,4,i32
 0x29208b8,_edpart_changegenrate_menu,4,struct eduimenu_s *
 0x029208bc,_part_page_used,32,i32[8]
+0x29208dc,_dat_029208dc,4,i32
 0x29208e0,_edpart_emitvel_menu,4,struct eduimenu_s *
+0x29208e4,_dat_029208e4,4,i32
 0x29208e8,_edpart_cam_ay,4,i32
 0x29208ec,_edpart_grav_menu,4,struct eduimenu_s *
 0x29208f0,_part_scene,128,NUGSCN *[32]
@@ -45341,6 +45376,7 @@ address,symbol,size,ctype
 0x2920974,_edpart_varemit_menu,4,struct eduimenu_s *
 0x2920978,_edpart_data_menu,4,struct eduimenu_s *
 0x292097c,_PartPlatformImpactList,8,i16[4]
+0x2920984,_dat_02920984,4,i32
 0x2920988,_edpart_set_debris,4,i32
 0x292098c,_edpart_nearest_emit,4,PART_EMIT*
 0x2920990,_edpart_nearest_type,4,PARTTYPE_LOOKUP*
@@ -45441,6 +45477,7 @@ address,symbol,size,ctype
 0x2921218,_ptlreadoutmenu,4,struct eduimenu_s *
 0x0292121c,_freedebchunksglass,4,DEBRIS_PARTICLE_CHUNK **
 0x02921220,_freedebchunks,4,DEBRIS_PARTICLE_CHUNK **
+0x2921224,_dat_02921224,4,i32
 0x02921228,_TerrainCastAuxNormal,12,
 0x2921234,_emittimemenu,4,struct eduimenu_s *
 0x2921238,_PlatCallback,64,TERRAIN_CALLBACK_LIFECYCLE[8]
@@ -45479,6 +45516,7 @@ address,symbol,size,ctype
 0x2924adc,_edbri_cam_pos,12,NUVEC
 0x2924ae8,_edanim_particle_type,4,i32
 0x2924aec,_edpp_copy_source,32,i32[8]
+0x2924b0c,_dat_02924b0c,4,i32
 0x2924b10,_effectlistmenu,4,struct eduimenu_s *
 0x2924b14,_PickupTerr,4,TERRAIN_PICKUP_SET *
 0x2924b18,_edanim_sound_mode,4,i32
@@ -45499,7 +45537,9 @@ address,symbol,size,ctype
 0x292fb70,_WallSplList,4,void *
 0x0292fb74,_NuTerrPlatsOff,2,
 0x292fb78,_edptl_damage_menu,4,struct eduimenu_s *
+0x292fb7c,_dat_0292fb7c,4,i32
 0x292fb80,_edbri_cam_ay,4,i32
+0x292fb84,_dat_0292fb84,4,i32
 0x292fb88,_plathitid,4,i32
 0x292fb8c,_edanim_cam_ay,4,i32
 0x292fb90,_debris_object_switches,128,u8[128]
@@ -45556,6 +45596,7 @@ address,symbol,size,ctype
 0x2947b74,_TerrainSkinArenaEnd,4,u8 *
 0x2947b78,_ptlrepeatboxmenu,4,eduimenu_s *
 0x2947b7c,_TerrLastImpact,16,TERRAIN_LAST_IMPACT
+0x2947b8c,_dat_02947b8c,4,i32
 0x2947b90,_freechunkcontrolsptr,4,i32
 0x02947b94,_SfxInfo,4,SFX_RECORD *
 0x2947b98,_TerrPolyInfo,100,TERRAIN_POLYGON_INFO
@@ -45580,6 +45621,7 @@ address,symbol,size,ctype
 0x02947c9c,_edanim_page_scene,32,NUGSCN *[8]
 0x2947cbc,_edbri_mtl_zoff,4,struct PC_SCENE_MTL_VIEW *
 0x2947cc0,_TempScanStack,4,void *
+0x2947cc4,_dat_02947cc4,4,i32
 0x02947cc8,_GlobalSfxBits,200,u16[100]
 0x2947d90,_SfxFileInfo,4,SFX_FILE_INFO *
 0x2947d94,_collmenu,4,struct eduimenu_s *
@@ -45604,6 +45646,7 @@ address,symbol,size,ctype
 0x2948f00,_ptlclipmenu,4,struct eduimenu_s *
 0x2948f04,_edpp_curr,4,i32
 0x2948f08,_edgra_size,4,f32
+0x2948f0c,_dat_02948f0c,4,i32
 0x2948f10,_edbri_page_on,32,i32[8]
 0x2948f30,_SfxFilenameSlots,102464,char[1601][64]
 0x2961f70,_curPickInst,4,i32
@@ -45643,6 +45686,7 @@ address,symbol,size,ctype
 0x2962068,_dat_02962068,4,i32
 0x0296206c,_DebrisCutSceneMode,4,i32
 0x2962070,_debris_suspended,4,i32
+0x2962074,_dat_02962074,4,i32
 0x2962078,_debris_control_stack_lock,4,volatile i32
 0x296207c,_globaltime,4,f32
 0x2962080,_panelglobaltime,4,f32
@@ -45655,6 +45699,7 @@ address,symbol,size,ctype
 0x296209c,_DebrisArenaInitialized,4,i32
 0x029620a0,_debris_cutoff_camera_vec,4,void *
 0x29620a4,_freedebkeys,4,i16 *
+0x29620a8,_dat_029620a8,8,i32[2]
 0x29620b0,_DmaDebTypes,4,DEBRIS_PART_HEADER **
 0x29620b4,_maxdebkeys,4,i32
 0x029620b8,_debinf_count,4,i32
@@ -45746,7 +45791,9 @@ address,symbol,size,ctype
 0x29629f0,_gra_ptr,4,VARIPTR *
 0x29629f4,_edgra_filter,4,i32
 0x29629f8,_edgra_units_used,4,i32
+0x29629fc,_dat_029629fc,4,i32
 0x2962a00,_edgra_clumps_used,4,i32
+0x2962a04,_dat_02962a04,4,i32
 0x2962a08,_edgra_pageid,4,i32
 0x2962a0c,_edgra_rotz,4,i32
 0x2962a10,_edgra_roty,4,i32
@@ -45841,6 +45888,7 @@ address,symbol,size,ctype
 0x02972bec,_SoundVoiceCriticalSection,24,CRITICAL_SECTION
 0x2972c04,_SoundSampleCount,4,i32
 0x2972c08,_PCSoundMixSource,4,void *
+0x2972c0c,_dat_02972c0c,4,i32
 0x2972c10,_PCSoundMixSampleCount,4,i32
 0x2972c14,_PCSoundMixDestination,4,void *
 0x2972c18,_PCStereoChannel0A,4,i32
@@ -45859,6 +45907,7 @@ address,symbol,size,ctype
 0x02972c50,_NuSoundDat,4,NUDATHDR *
 0x2972c54,_PCSoundCommitTarget,4,PC_SOUND_COMMIT *
 0x02972c58,_NuSound3Listener,4,NUMTX *
+0x2972c5c,_dat_02972c5c,4,i32
 0x2972c60,_NuSound3SfxLoading,4,i32
 0x02972c68,_SoundVoiceManager,3496,SoundVoiceManagerPC
 0x2973a10,_PCSoundStreamSerial,4,i32
@@ -45895,6 +45944,7 @@ address,symbol,size,ctype
 0x2973ab0,_edLevelDestroyThisMenu2,4,struct eduimenu_s *
 0x2973ab4,_pad_disabled,4,i32
 0x2973ab8,_edlevel_mouseandkeyboard,4,i32
+0x2973abc,_dat_02973abc,4,i32
 0x2973ac0,?CurrentLedFile@Placeable@@2FA,2,i16
 0x2973ac4,_edObjectNameControl,4,EdStringControl *
 0x2973ac8,?EdType_Char@@3HA,4,i32
@@ -45920,10 +45970,9 @@ address,symbol,size,ctype
 0x2973bf0,?SpherePos2@@3UVuVec@@A,16,VuVec
 0x2973c00,?SpherePos1@@3UVuVec@@A,16,VuVec
 0x2973c10,?theLevelEditor@@3VLevelEditor@@A,4272,LevelEditor
-0x2974cc0,_bezierdraw_depth,4,i32
-0x2974cc4,?EdInputUseMouse@@3EA,1,u8
-0x2974cc8,_dat_02974cc8,4,i32
-0x2974ccc,_PcFrameStats,72,PC_FRAME_STATS
+0x2974cc0,?bezierdraw_depth@?1??DrawBezierLine@@YAXAAUVuVec@@000PAUnumtl_s@@H@Z@4HA,4,i32
+0x2974cc4,?EdInputUseMouse@?1??Update@EdInputContext@@QAEXPAUnucamera_s@@PAUFRAME_PAD@@M_N@Z@4EA,1,u8
+0x2974cc8,_PcFrameStats,76,PC_FRAME_STATS
 0x02974d14,_StartupDatList,40,NUDATHDR *[10]
 0x2974d3c,_PCDeviceHardwareVertexProcessingPC,4,i32
 0x2974d40,_PcIntelShaderFallback,4,i32
@@ -45972,11 +46021,10 @@ address,symbol,size,ctype
 0x2975928,_PcKeyboardHeldKey,4,i32
 0x297592c,?axis_remap@?M@??AssignBinding@PC_INPUT_RUNTIME@@QAEXHHHHHHHI@Z@4PAEA,16,
 0x297593c,?$S1@?M@??AssignBinding@PC_INPUT_RUNTIME@@QAEXHHHHHHHI@Z@4IA,4,u32
-0x2975940,?PcKeyboardCapabilities@@3UPC_DI_CAPS@@A,44,PC_DI_CAPS
-0x02975970,_TextInputActionLabelBuffer,128,char[128]
+0x2975940,?PcKeyboardCapabilities@?1??InputEnumDevices@@9@8@4UPC_DI_CAPS@@A,44,PC_DI_CAPS
+0x2975970,?TextInputActionLabelBuffer@?1??TextInputActionLabel@@9@4PADA,128,char[128]
 0x29759f0,_NuHwParameter19,4,u32
-0x29759f8,_PcWindowCallbacks,4,PC_WINDOW_CALLBACK[1]
-0x29759fc,_dat_029759fc,28,u8[0x1c]
+0x29759f8,_PcWindowCallbacks,32,PC_WINDOW_CALLBACK[8]
 0x2975a18,_NuWindowsConfigValues,76,i32[19]
 0x2975a64,_PcWindowClass,48,WNDCLASSEXA
 0x02975a94,_win_message,28,MSG
@@ -45999,13 +46047,14 @@ address,symbol,size,ctype
 0x2975d90,?PcUserFolder@@3PADA,260,char[260]
 0x2975e98,?PcFilePath@@3PADA,256,char[256]
 0x2975f98,?PcFileDirectory@@3PADA,256,char[256]
-0x2976098,_PCNativeWarningDebugState,1288,PC_NATIVE_DEBUG_STATE
-0x29765a0,_nu_keyboard_owner,68,NuKeyboardOwner
+0x2976098,_PcDebugState,1288,PC_NATIVE_DEBUG_STATE
+0x29765a0,_PcKeyboard,68,NuKeyboardOwner
 0x29765e8,_PCDeviceBackend,1792,PC_DEVICE_BACKEND
 0x2976ce8,_dat_02976ce8,4,i32
 0x2976cec,_dat_02976cec,20,u8[0x14]
 0x02976d00,_NuScratchBackingAccess,16384,u8[0x4000]
 0x297ad00,_dat_0297ad00,4,u32 *
+0x297ad04,_dat_0297ad04,4,i32
 0x297ad08,_dat_0297ad08,64,NUMTX
 0x297ad48,_dat_0297ad48,4,i32
 0x297ad4c,_PcHandlersRunning,4,i32
@@ -46013,6 +46062,7 @@ address,symbol,size,ctype
 0x297ad58,_PcFrameHandlers,4,BGPROC_HANDLER *
 0x297ad5c,_PcFrameHandlersEnabled,4,i32
 0x297ad60,_PcVBlankHandlersEnabled,4,i32
+0x297ad64,_dat_0297ad64,4,i32
 0x297ad68,_PcVBlankHandlers,4,BGPROC_HANDLER *
 0x297ad6c,_dat_0297ad6c,8,i32[2]
 0x00297ad74,_nu_current_thread_id,4,volatile u32
@@ -46183,77 +46233,70 @@ address,symbol,size,ctype
 0x297dab8,?CRC16InstancePC@@3VCRC16@@A,1,CRC16
 0x297dac0,_ShaderLexicalClasses,256,
 0x297dbc0,_NuRainFall,4,f32
+0x297dbc4,_dat_0297dbc4,4,i32
 0x297dbc8,_NuFmvTextureActive,4,i32
-0x297dbcc,_dat_0297dbcc,20,u8[0x14]
+0x297dbcc,_get_next_block,4,void *
 0x0297dbe0,_nuapi,144,NUAPI
-0x297dbf0,_MenuAppliedAspect,4,i32
 0x0297dc00,_NuVideoFrameRate,4,f32
 0x297dc70,_implode_inbuffer,4,char *
-0x297dc74,_dat_0297dc74,12,i32[3]
-0x0297dc80,_pc_dat_file_infos,960,PC_NUDATFILEINFO[20]
+0x0297dc80,_dat_file_infos,960,PC_NUDATFILEINFO[20]
 0x297e040,_implode_outbuffer,4,char *
 0x297e044,_implode_bitbuf,4,u32
-0x297e048,_dat_0297e048,24,u8[0x18]
 0x297e060,_g_nupadMapping,36,NUPADMAPPING[3]
 0x0297e084,_numdevices,4,i32
-0x297e088,_dat_0297e088,24,u8[0x18]
 0x297e0a0,_enum_devices,9024,"NUFILE_DEVICE[16]"
-0x029803e0,_NuFrameAccumulatedTime,4,f32
-0x29803e4,_dat_029803e4,28,u8[0x1c]
+0x029803e0,_elapsedShaderTimeAPI,4,f32
 0x02980400,_devices,9024,NUFILE_DEVICE[16]
-0x2982740,_dat_02982740,4,i32
+0x2982740,_PadDemoEnd,4,i32
 0x2982744,_implode_compsize,4,u32
-0x2982748,_dat_02982748,24,u8[0x18]
 0x2982760,_implode_left,2038,u16[0x3fb]
-0x2982f58,_dat_02982f58,8,i32[2]
 0x2982f60,_implode_right,2038,u16[0x3fb]
-0x2983758,_dat_02983758,8,i32[2]
-0x02983760,_pc_memfiles,400,PC_NUMEMFILE[20]
+0x02983760,_memfiles,400,PC_NUMEMFILE[20]
 0x29838f0,_enum_numdevices,4,"i32"
 0x29838f4,_implode_origsize,4,u32
-0x29838f8,_dat_029838f8,8,i32[2]
+0x29838f8,_write_byte,4,void *
+0x29838fc,_nuapi_deferspotfxload,4,i32
 0x02983900,_sockpar_scene,4,NUGSCN *
 0x2983904,_TempSPosCount,4,i32
-0x2983908,_dat_02983908,8,i32[2]
 0x2983910,_temp_pos,12,NUVEC
 0x0298391c,_sockpar_sock,4,SOCK *
 0x2983920,_TempSPosList,224,SOCKPOSITION[4]
-0x2983a00,_dat_02983a00,56,i32[14]
+0x2983a00,_TempSPos,56,i32[14]
 0x2983a38,_TempBestSPos,4,SOCKPOSITION *
 0x2983a40,_TempSLoc,8,u32[2]
 0x2983a48,_NuRainTwist,4,i32
-0x2983a4c,_NuRainYaw,4,i32
-0x2983a50,_NuRainTilt,4,i32
-0x2983a54,_NuRainPitch,4,i32
+0x2983a4c,_NuCamAngy,4,i32
+0x2983a50,_NuCamAngxEx,4,i32
+0x2983a54,_NuCamAngx,4,i32
 0x2983a58,_NuRainInactive,4,i32
 0x2983a5c,_NuRainWob,4,i32
 0x2983a60,_NuWindWave,4,i32
-0x2983a64,_NuWindDir,4,i32
-0x2983a68,_NuWindDir2,4,i32
+0x2983a64,_NuWindDir2,4,i32
+0x2983a68,_NuWindDir,4,i32
 0x2983a6c,_NuFadeObjWave,4,i32
 0x2983a70,_NuFadeObjDataIndex,4,i32
 0x2983a74,_NuFadeObjDir,4,i32
 0x2983a78,_NuFadeObjDir2,4,i32
 0x02983a80,_Bridges,22624,NUBRIDGE[8]
 0x029892e0,_NuBridgeProc,4,i32
-0x29892e4,_dat_029892e4,92,u8[0x5c]
+0x2989300,_NuBridgeMtx,64,NUMTX
 0x2989340,_saveload_slotcode,24,i32[6]
-0x2989358,_dat_02989358,520,u8[0x208]
+0x2989358,_saveload_handle,4,i32
+0x2989360,_saveload_slotname,512,char[512]
 0x2989560,_saveload_slotused,24,i32[6]
 0x2989578,_saveload_slotid,4,i32
-0x298957c,_dat_0298957c,36,u8[0x24]
-0x29895a0,_PcExecutableFilename,260,char[260]
-0x29896a4,_dat_029896a4,764,u8[0x2fc]
+0x298957c,_saveload_datasize,4,i32
+0x2989580,_saveload_data,4,void *
+0x29895a0,_g_ExePath,1024,char[1024]
 0x29899a0,_tempvec,12,NUVEC
-0x29899ac,_dat_029899ac,4,i32
 0x29899b0,_tempvec4,16,NUVEC4
 0x029899c0,_NuTrigTable,131072,f32[32768]
 0x29a99c0,_Temphgobj,4,PC_HG_RENDER_VIEW *
 0x029a99c4,_animduration_blendouttime,4,f32
 0x29a99c8,_APITrans_Mtl,8,NUMTL *[2]
 0x029a99d0,_APIObjPlaySfxByIdFn,4,"void (__cdecl *)(i32, NUVEC *)"
-0x29a99d4,_dat_029a99d4,12,i32[3]
 0x29a99e0,_NuFmvTexture,96,NU_FMV_TEXTURE
+0x29a9a40,_dat_029a9a40,224,u8[0xe0]
 0x29a9b20,___setlc_active,4,
 0x29a9b24,___unguarded_readlc_active,4,
 0x29a9b28,__debugger_hook_dummy,4,u32[1]

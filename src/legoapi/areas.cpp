@@ -289,8 +289,8 @@ void Areas_ConfigureResidents(VARIPTR *buffer, VARIPTR *buffer_end) {
 }
 
 extern "C" {
-    APICHARACTERMODELLIST Area_StoryModelList[49] = {0};
-    i32 BonusArea = 0;
+    APICHARACTERMODELLIST Area_StoryModelList[49];
+    i32 BonusArea;
 }
 
 AREA_DATA *Area_FindByName(char *name, i32 *index_out) {
@@ -923,11 +923,6 @@ extern "C" void Areas_CompleteAllBuildUps(AREASAVE_s *save) {
     }
 }
 
-extern "C" {
-    APICHARACTERMODELLIST *CurrentCList = NULL;
-    APICHARACTERMODELLIST *CurrentStoryCList = NULL;
-}
-
 extern "C" i8 Area_CharIDInCurrentList(i32 character_id) {
     i32 index;
     if (CurrentCList != NULL) {
@@ -944,28 +939,31 @@ extern "C" i8 Area_CharIDInCurrentList(i32 character_id) {
 }
 
 extern "C" {
-    APICHARACTERMODELLIST Area_PlayerModelList[9] = {0};
-    i32 LevelLoadCount = 0;
+    APICHARACTERMODELLIST Area_PlayerModelList[9];
+    i32 LevelLoadCount;
 }
 
 extern "C" {
-    AREA_LEVEL_LOAD LevelLoad[12] = {0};
-    i32 Area_PlayerModelCount = 0;
-    i16 Area_PlayerIDList[9] = {0};
-    APICHARACTERMODELLIST Area_FreePlayModelList[49] = {0};
-    i32 last_area = 0;
-    i32 Area_FreePlayModelCount = 0;
-    AREA_GLOBALS AreaGlobals = {0};
-    i32 Area_MissionModelCount = 0;
-    i32 Area_StoryModelCount = 0;
-    i32 VehicleArea = 0;
-    APICHARACTERMODELLIST Area_MissionModelList[49] = {0};
+    AREA_LEVEL_LOAD LevelLoad[12];
+    i32 Area_PlayerModelCount;
+    i16 Area_PlayerIDList[9];
+    APICHARACTERMODELLIST Area_FreePlayModelList[49];
+    i32 last_area;
+    i32 Area_FreePlayModelCount;
+    AREA_GLOBALS AreaGlobals;
+    i32 Area_MissionModelCount;
+    i32 Area_StoryModelCount;
+    i32 VehicleArea;
+    APICHARACTERMODELLIST Area_MissionModelList[49];
     AREA_DATA *ADataList = 0;
     AREA_DATA *LastAData = 0;
+    i32 dat_0095137c = 0;
     i32 AREACOUNT = 0;
     AREA_DATA *HUB_ADATA = 0;
     i32 reset_area = 0;
     COLLECTION_AREA_SAVE *Game_AreaSave = 0;
+    APICHARACTERMODELLIST *CurrentCList = NULL;
+    APICHARACTERMODELLIST *CurrentStoryCList = NULL;
 }
 
 extern "C" struct LEVELSAVE_s *Game_LevelSave;

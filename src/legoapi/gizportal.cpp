@@ -16,7 +16,6 @@ SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 char *PortalRegistrationPrefix = "portal_";
-static char portal_output_name[64] = "Active";
 i32 portal_gizmotype_id = 0;
 static char portal_gizmo_name[16] = {0};
 
@@ -61,6 +60,7 @@ static i32 Portal_GetNumOutputs(GIZMO *gizmo) {
 }
 
 static char *Portal_GetOutputName(GIZMO *gizmo, i32 output) {
+    static char portal_output_name[64] = "Active";
     return portal_output_name;
 }
 

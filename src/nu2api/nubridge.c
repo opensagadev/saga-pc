@@ -15,6 +15,8 @@
 #include "nu2api/numath/nuvec4.h"
 #include <stdio.h>
 
+const i32 dat_00761560 = 10;
+
 void NuBridgeDrawRopeSegment(NUMTL *material, NUVEC *points, i32 count, i32 colour);
 
 void NuBrdigeDrawRope(NUMTL *material, NUVEC *first, NUVEC *second, i32 count, i32 *boundaries, i32 colour) {
@@ -25,8 +27,8 @@ void NuBrdigeDrawRope(NUMTL *material, NUVEC *first, NUVEC *second, i32 count, i
     }
 }
 
-NUBRIDGE Bridges[8] = {0};
-i32 NuBridgeProc = 0;
+NUBRIDGE Bridges[8];
+i32 NuBridgeProc;
 
 void NuBridgeDraw(NUMTL *material) {
     i32 b;
@@ -588,3 +590,5 @@ void NuBridgeDrawRopeSegment(NUMTL *material, NUVEC *points, i32 count, i32 colo
         corner.z *= 0.08f;
     }
 }
+
+NUMTX NuBridgeMtx;

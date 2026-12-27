@@ -73,33 +73,33 @@ extern "C" void CutSceneConfigMissing(char *path, ...) {
     *out = 0;
 }
 
-static i32 CS_area = 0;
-static i32 CS_fadefogcount = 0;
+static i32 CS_area;
+static i32 CS_fadefogcount;
 extern "C" {
-    i32 CUTNOFOG = 0;
+    i32 CUTNOFOG;
 }
-static i32 CS_texanimcount = 0;
+static i32 CS_texanimcount;
 extern "C" {
-    static CUTINFO *NewCutInfo[8] = {0};
+    static CUTINFO *NewCutInfo[8];
 }
-static VARIPTR *CS_buffptr = 0;
-static CUTINFO *CS_CutInfo = 0;
-static WORLDINFO *CS_worldinfo = 0;
-static CUTSYS *CS_cutsys = 0;
+static VARIPTR *CS_buffptr;
+static CUTINFO *CS_CutInfo;
+static WORLDINFO *CS_worldinfo;
+static CUTSYS *CS_cutsys;
 extern "C" {
-    i32 CUTDRAWWORLD = 0;
+    i32 CUTDRAWWORLD;
 }
 extern "C" {
-    GAMEOBJECT *CutDeadVehiclePlayer = 0;
-    i32 CUTSTOPGAME = 0;
-    static i32 cutaudiopaused = 0;
+    GAMEOBJECT *CutDeadVehiclePlayer;
+    i32 CUTSTOPGAME;
+    static i32 cutaudiopaused;
 }
-static VARIPTR *CS_buffend = 0;
+static VARIPTR *CS_buffend;
 extern "C" {
-    CUTINFO *CutStopInfo = 0;
+    CUTINFO *CutStopInfo;
 }
-static u8 CutBlobShadowAlpha = 0;
-static f32 CutBlobShadowFadeFar = 0;
+static u8 CutBlobShadowAlpha;
+static f32 CutBlobShadowFadeFar;
 extern "C" {
     i32 cut_waiting_for_new_level = 0;
     void *newmode_cutinfo = 0;
@@ -120,8 +120,8 @@ extern "C" {
     CUT_PLAYER_ACTIVE *CutScenePlayer = NULL;
     i32 (*CutScenePlayer_AcceptFn)(struct cut_player_clip_config_s *) = NULL;
 }
-static f32 CutBlobShadowFadeNear = 0;
-static f32 CutReflectRange2 = 0;
+static f32 CutBlobShadowFadeNear;
+static f32 CutReflectRange2;
 
 /* The SDK's inline NuFabs (nufloat.h): a masked copy of the float bits. */
 static f32 CutscenesFabs(f32 f) {
@@ -1252,7 +1252,7 @@ extern "C" {
         }
     }
 
-    static f32 CutReflectRange = 0;
+    static f32 CutReflectRange;
 
     void CutScenes_Draw(WORLDINFO *world) {
         if (world->cutscene_sys == NULL || ACTIVECUTCOUNT <= 0) {
@@ -1732,6 +1732,7 @@ extern "C" {
         }
     }
 
+    i32 CutSceneMusicStartFrame = -1;
     static CUT_LOCATOR_FUNCTION_ENTRY cutscene_locatorfns[] = {{const_cast<char *>("blaster"), 0, NULL, 0, LocatorFunction_Blaster},
                                                                {NULL, 0, NULL, 0, NULL}};
 
@@ -1988,12 +1989,11 @@ extern "C" {
         }
     }
 
-    i32 CUTCAMONLY = 0;
-    i32 CUTCAM = 0;
-    static i32 CutFrame = 0;
-    i32 CutSceneWaiting = 0;
-    i32 CUTSKIPLOCK = 0;
-    i32 CutSceneMusicStartFrame = -1;
+    i32 CUTCAMONLY;
+    i32 CUTCAM;
+    static i32 CutFrame;
+    i32 CutSceneWaiting;
+    i32 CUTSKIPLOCK;
 
     static i32 CutScene_Start(WORLDINFO *world, CUTINFO *cut) {
         if (cut == NULL || cut->instance == NULL || CutScenePlayOncePrivate(world, cut) != 0) {
@@ -2119,8 +2119,8 @@ extern "C" {
         cut_waiting_for_new_level = 0;
     }
 
-    static INSTNUGCUTSCENE *CutInstEnd[4] = {0};
-    static i32 CutInstEndStop = 0;
+    static INSTNUGCUTSCENE *CutInstEnd[4];
+    static i32 CutInstEndStop;
 
     void CutScenes_End(void) {
         if (CutScenePlayer != NULL && CutScenePlayer->active != NULL && NewLData != NULL && NewLData == HUB_LDATA) {

@@ -53,10 +53,6 @@ extern "C" {
     i32 eduicbProcessGradPickItem(eduimenu_s *menu, eduiitem_s *item, f32 delta_time, FRAME_PAD *pad);
     static void EduiClearInteractions(eduimenu_s *menu, eduiitem_s *item);
     extern NUMTL *uimtls[5];
-    static f32 edui_cursor_dx;
-    static f32 edui_cursor_dy;
-    static u32 edui_cursor_buttons_old;
-    static i32 edui_cursor_locked;
 }
 
 typedef struct EDUI_EXPANDER {                                        // size 0x6c
@@ -169,33 +165,6 @@ typedef struct edui_colour_pick_flags_s { // size 0x74
 extern "C" i32 near_clip_at_cursor;
 
 extern "C" {
-    edcam_s edcam_default = {{0.0f, 0.0f, 0.0f},
-                             0,
-                             0,
-                             -2.0f,
-                             {0.0f, 0.0f, 0.0f},
-                             {0.0f, 0.0f, 0.0f},
-                             {1.0f, 1.0f, 1.0f},
-                             1,
-                             1,
-                             {0.0f, 0.0f, 0.0f},
-                             0,
-                             0,
-                             {0.0015625f, 0.0015625f, 0.0015625f},
-                             2,
-                             2,
-                             0.0078125f,
-                             0.5f,
-                             0.2f,
-                             0.2f,
-                             4.0f,
-                             0.15f,
-                             0.2f,
-                             0.01f,
-                             0.1f,
-                             {0x3f}};
-}
-extern "C" {
 
     /* The SDK's inline NuFabs (nufloat.h): a masked copy of the float bits. Retail keeps this
      * TU's out-of-line copy at 0x617c20. */
@@ -250,11 +219,55 @@ extern "C" {
         NuPrimSetCoordinateSystem(NuPrimCoordSystemStack[--NuPrimCSPos]);
     }
 
+    f32 EduiColourTempBlue = 0.0f;
+    i32 dat_02900a88 = 0;
     static i32 editor_return = 0;
 
     void edmainSetReturn(i32 result) {
         editor_return = result;
     }
+
+    /* Property items: a label, a divider the cursor can drag, an editable value
+     * and an optional button (1 arrow, 2 up/down arrows, 3 colour swatch). */
+    static char eduiPropTextStore[256] = {0};
+    static char eduiPropTextEdit[256] = {0};
+    NUMTL *uimtls[5] = {0};
+    struct eduiitem_s *edui_last_item = 0;
+    char FS_FileList[65536] = {0};
+    f32 EduiColourTempGreen = 0.0f;
+    f32 FS_W = 0.0f;
+    static eduiitem_s *cp_info = NULL;
+    static struct eduimenu_s *submenu1 = 0;
+    static f32 *EduiColourTargetRed = NULL;
+    i32 edfile_lock[2] = {0};
+    i32 numInteracts = 0;
+    char FileSelVolumeNames[1024] = {0};
+    i32 dat_029110c8 = 0;
+    static edui_colour_pick_s *cp_item = NULL;
+    f32 FS_H = 0.0f;
+    static eduiitem_s *cp_paste = NULL;
+    char edfile_buffer[0x1000] = {0};
+    char FileSelFilterOutBlocks[8][12] = {0};
+    static char *textrow[4] = {0};
+    static eduiitem_s *cp_copy = NULL;
+    static struct eduimenu_s *testmenu0 = 0;
+    static u32 *EduiColourTargetPacked = NULL;
+    static eduimenu_s *submenu0 = NULL;
+    static edui_interact_s eduiInteracts[64] = {0};
+    static char ed_levelfile[256] = {0};
+    static VUFNT *edui_font = 0;
+    static edui_file_pick_s *filepick_item = 0;
+    static i32 EduiRenderWidth = 0;
+    /* File picker directory menu: the picker and menu it was opened for. */
+    static eduimenu_s *filepick_menu = 0;
+    char FileSelFilterBlocks[8][96] = {0};
+    static f32 *EduiColourTargetAlpha = NULL;
+    static f32 *EduiColourTargetGreen = NULL;
+    struct numtx_s *ed_remap_mtx = 0;
+    f32 EduiColourTempAlpha = 0.0f;
+    f32 EduiColourTempRed = 0.0f;
+    static i32 ed_init = 0;
+    static struct ed_module_s *ed_list = 0;
     static struct ed_module_s *ed_curr = 0;
     static i32 ed_module_active = 0;
 
@@ -264,7 +277,6 @@ extern "C" {
         }
         return NULL;
     }
-    static struct ed_module_s *ed_list = 0;
 
     i32 edmainActivate(ed_module_s *module, i32 notify) {
         ed_module_s *entry;
@@ -302,14 +314,14 @@ extern "C" {
         return EdMainCurrentCamera;
     }
 
-    NUCAMERA *EdMainCurrentCamera = 0;
+    static struct eduimenu_s *ed_main_menu = 0;
+    static struct eduimenu_s *ed_cfg_menu = 0;
     static NUCAMERA *edinternalcam = 0;
+    NUCAMERA *EdMainCurrentCamera = 0;
 
     void edmainExtCamera(NUCAMERA *camera) {
         EdMainCurrentCamera = camera != NULL ? camera : edinternalcam;
     }
-
-    i32 edmain_cursor_enabled = 0;
 
     void edmainSetCursorEnabled(i32 enabled) {
         edmain_cursor_enabled = enabled;
@@ -319,8 +331,6 @@ extern "C" {
     i32 edmainGetCursorEnabled(void) {
         return edmain_cursor_enabled;
     }
-
-    static char ed_levelfile[256] = {0};
 
     void edmainReadConfig(void) {
         NUFILE file;
@@ -366,7 +376,6 @@ extern "C" {
     void cbMMReturnToApp(eduimenu_s *menu, eduiitem_s *item, u32 buttons) {
         edmainSetReturn(1);
     }
-    static struct eduimenu_s *ed_main_menu = 0;
 
     eduimenu_s *edGetMainMenu(void) {
         return ed_main_menu;
@@ -383,8 +392,6 @@ extern "C" {
         return ed_loc;
     }
 
-    f32 EduiSliderGlobalAcceleration = 0.0f;
-
     void eduiSetGlobalSliderAccel(f32 acceleration) {
         if (acceleration < 0.0f) {
             acceleration = 0.0f;
@@ -394,12 +401,28 @@ extern "C" {
         EduiSliderGlobalAcceleration = acceleration;
     }
 
-    f32 EduiScaleX = 16.0f;
-
     i32 EduiScaledX(f32 x) {
         return EduiScaleX * x;
     }
 
+    static f32 edmain_menu_scale = 1.0f;
+    static eduiiattr_s ed_attr = {0x80000000, 0x80ff0000, 0x80808080, 0x80404040};
+    static i32 ed_main_menu_x = 220;
+    static i32 ed_main_menu_y = 50;
+    static i32 ed_main_menu_w = 180;
+    static i32 ed_main_menu_h = 320;
+    static f32 edmain_default_camera_speed = 1.0f;
+    i32 edmain_auto_speed = 1;
+    u32 eduimenu_outline_colour = 0x80404040;
+    u32 eduimenu_selected_outline_colour = 0x80ffffff;
+    u32 EduiItemOutlineColour = 0x80ffffff;
+    static u32 EduiMarkedItemOutlineColour = 0x0000ff00;
+    f32 EduiNominalFrameTime = 1.0f / 60.0f;
+    static f32 edui_cursor_x = 50.0f;
+    static f32 edui_cursor_y = 50.0f;
+    static f32 edui_font_scale_x = 0.9f;
+    static f32 edui_font_scale_y = 0.9f;
+    f32 EduiScaleX = 16.0f;
     static f32 EduiScaleY = 8.0f;
 
     i32 EduiScaledY(f32 y) {
@@ -482,9 +505,21 @@ static void eduiHSVToRGB(f32 hue, f32 saturation, f32 value, f32 &red, f32 &gree
     }
 }
 
-extern "C" {
-    static i32 edui_donotdraw = 0;
-}
+extern "C" struct vufnt_s *ed_fnt = 0;
+extern "C" i32 edmain_render_interacts = 0;
+extern "C" i32 edmain_cursor_enabled = 0;
+extern "C" struct edui_interact_s *eduiInteractLocked = 0;
+i32 ui_bgmtl = 0;
+extern "C" i32 EduiSelectionMaterial = 0;
+static f32 cliph = 0;
+static f32 clips = 0;
+static f32 clipv = 0;
+static f32 clipg = 0;
+extern "C" f32 EduiSliderGlobalAcceleration = 0.0f;
+static struct eduimenu_s *active_menu = 0;
+static struct eduimenu_s *processing_menu = 0;
+static struct eduimenu_s *default_active_menu = 0;
+static i32 edui_donotdraw = 0;
 
 /* The drawing calls of the menu renderers, skipped while edui_donotdraw is set. */
 static void EduiQFntSet(VUFNT *font) {
@@ -696,11 +731,6 @@ static void EduiRndrRectUV2di(i32 x, i32 y, i32 width, i32 height, f32 u0, f32 v
     }
 }
 
-extern "C" {
-    NUMTL *uimtls[5] = {0};
-}
-i32 ui_bgmtl = 0;
-
 static void EduiDrawGradientSpan(i32 x, i32 y, i32 width, i32 height, f32 start, f32 end, i32 first_colour, i32 second_colour) {
     u32 colours[4];
     width <<= 4;
@@ -792,7 +822,45 @@ extern "C" {
             NuMtlSetRenderPlaneUi(uimtls[i], plane);
         }
     }
-    struct eduiitem_s *edui_last_item = 0;
+
+    static eduimenu_s *colourmenu;
+    struct eduimenu_s *edui_messagemenu;
+    static i32 (*cp_process)(eduimenu_s *, eduiitem_s *, f32, FRAME_PAD *);
+    i32 edfile_buffer_pointer;
+    static f32 *EduiColourTargetBlue;
+    static f32 edui_cursor_dx = 0;
+    static f32 edui_cursor_dy = 0;
+    static u32 edui_cursor_buttons = 0;
+    static u32 edui_cursor_buttons_db = 0;
+    static u32 edui_cursor_buttons_old = 0;
+    static i32 edui_cursor_locked = 0;
+    i32 EduiTextCursorCountdown = 0;
+    char EduiTextCopyBuffer[64] = {0};
+    static struct FILE_DIRECTORY_ENTRY *dir_list = 0;
+    static i32 dir_size = 0;
+    static i32 show_x_scale_help = 0;
+    static i32 show_y_scale_help = 0;
+    i32 EduiGraphDrawDebug = 0;
+    i32 EduiGraphDrawDebugBound = 0;
+    i32 EduiUsingMenuFocus = 0;
+    static i32 selection_value = 0;
+    i32 PadFlyMode = 0;
+    static i32 edfile_media = 0;
+    static void *edfile_pakfile = 0;
+    i32 edfile_write_flag = 0;
+    i32 edfile_readwrongendianess = 0;
+    u8 FS_ShowVolumes = 0;
+    u8 FS_Active = 0;
+    u8 FS_RefreshDir = 0;
+    char FS_Path[256] = {0};
+    i32 FS_CursorLine = 0;
+    i32 FS_CurrentPosFileNum = 0;
+    i32 FS_NumFiles = 0;
+    void (*FS_Callback)(char *arg0, char *arg1) = 0;
+    char FS_LastFileName[64] = {0};
+    i32 FileSelFilterBlockCount = 0;
+    i32 FileSelFilterOutBlockCount = 0;
+    i32 near_clip_at_cursor = 0;
 
     eduiitem_s *eduiMenuAddItem(eduimenu_s *menu, eduiitem_s *item) {
         if (menu->last != NULL) {
@@ -1016,7 +1084,6 @@ extern "C" {
         }
         return value;
     }
-    static struct eduimenu_s *active_menu = 0;
 
     eduimenu_s *eduiMenuCreate(i32 x, i32 y, i32 width, i32 height, struct vufnt_s *font, void *callback, char *title) {
         u32 bytes;
@@ -1118,9 +1185,6 @@ extern "C" {
         return 0;
     }
 
-    static u32 edui_cursor_buttons = 0;
-    static u32 edui_cursor_buttons_db = 0;
-
     i32 eduicbInteractSel(edui_interact_s *interact) {
         edui_sel_s *item = (edui_sel_s *)interact->item;
         eduimenu_s *menu = interact->menu;
@@ -1172,8 +1236,6 @@ extern "C" {
             }
         }
     }
-
-    static VUFNT *edui_font = 0;
 }
 
 i32 eduicbRenderSel(eduimenu_s *unused_menu, eduiitem_s *item, i32 x, i32 y, i32 width, i32 unused_height) {
@@ -1198,11 +1260,6 @@ i32 eduicbRenderSel(eduimenu_s *unused_menu, eduiitem_s *item, i32 x, i32 y, i32
     }
     return height;
 }
-
-static f32 cliph;
-static f32 clips;
-static f32 clipv;
-static f32 clipg;
 
 extern "C" i32 eduicbRenderSelWithClipColour(eduimenu_s *menu, eduiitem_s *item, i32 x, i32 y, i32 width, i32 selected) {
     i32 height = (i32)(NuQFntHeight(edui_font) * 1.25) >> 3;
@@ -1301,8 +1358,6 @@ extern "C" {
         }
     }
 
-    static char *textrow[4] = {0};
-
     static void EduiTextPickPreviousColumn(edui_textpicker_s *picker) {
         if (picker->keyboard_row >= 4) {
             return;
@@ -1326,8 +1381,6 @@ extern "C" {
             picker->callback(menu, item, pad->digital_buttons);
         }
     }
-
-    char EduiTextCopyBuffer[64] = {0};
 
     /* Copies the text into the copy buffer when copying is allowed. */
     static void EduiTextPickCopy(edui_textpicker_s *picker) {
@@ -1400,10 +1453,10 @@ extern "C" {
     i32 fun_00619fe0(void) {
         return 0;
     }
-
-    i32 EduiTextCursorPeriod = 32;
-    i32 EduiTextCursorCountdown = 0;
 }
+
+extern "C" char *EduiTextCopyHelp = "Copy L2+R2 Paste L1+R1";
+extern "C" i32 EduiTextCursorPeriod = 32;
 
 static void EduiRenderTextCursor(char *value, i32 position, i32 x, i32 y, u32 colour) {
     char at_cursor[2] = "@";
@@ -1429,7 +1482,6 @@ static void EduiRenderTextCursor(char *value, i32 position, i32 x, i32 y, u32 co
 }
 
 extern "C" {
-    static struct FILE_DIRECTORY_ENTRY *dir_list = 0;
     i32 edui_filepick_listsize = 8;
 
     static void eduiFilePickAllocDirList(void) {
@@ -1660,10 +1712,6 @@ extern "C" void eduicbItemGradPickDestroy(eduimenu_s *unused_menu, eduiitem_s *i
     NuFree(gradient, "d:\\projects\\game_saga\\gameapi.saga\\edtools\\edui.cpp", 0xa9b);
 }
 
-extern "C" {
-    i32 EduiSelectionMaterial = 0;
-}
-
 i32 eduicbRenderGradPick(eduimenu_s *unused_menu, eduiitem_s *item, i32 x, i32 y, i32 width, i32 unused_selected) {
     edui_gradient_pick_s *gradient = (edui_gradient_pick_s *)item;
     i32 height = (i32)(NuQFntHeight(edui_font) * 1.25) >> 2;
@@ -1806,11 +1854,6 @@ extern "C" i32 eduicbProcessGreyPick(eduimenu_s *menu, eduiitem_s *item, f32 del
         pick->changed(menu, item, pad->digital_buttons);
     }
     return 0;
-}
-
-extern "C" {
-    static f32 edui_cursor_x = 50.0f;
-    static f32 edui_cursor_y = 50.0f;
 }
 
 static i32 EduiColourPickWithinHue(edui_interact_s *interact) {
@@ -2111,11 +2154,6 @@ extern "C" void eduiItemGraphSetLabels(eduiitem_s *item, char *x_label, char *y_
     }
 }
 
-extern "C" {
-    static i32 show_x_scale_help = 0;
-    static i32 show_y_scale_help = 0;
-}
-
 /* Moves the graph cursor with the left stick, scales the axes with the shoulder buttons and edits points. */
 extern "C" i32 eduicbProcessGraph(eduimenu_s *menu, eduiitem_s *item, f32 delta_time, FRAME_PAD *pad) {
     edui_graph_s *picker = (edui_graph_s *)item;
@@ -2222,12 +2260,10 @@ extern "C" i32 eduicbProcessGraph(eduimenu_s *menu, eduiitem_s *item, f32 delta_
 
 extern "C" {
     i32 EduiGraphDrawCurve = 1;
-    i32 EduiGraphDrawDebug = 0;
-    i32 EduiGraphDrawDebugBound = 0;
-    i32 EduiGraphDebugIterations = 3;
-    i32 EduiGraphDebugBoundIterations = 10;
 
     void eduiRenderGraphLine(nugraph_s *graph, i32 x, i32 y, i32 width, i32 height, u32 colour) {
+        static i32 EduiGraphDebugIterations = 3;
+        static i32 EduiGraphDebugBoundIterations = 10;
         i32 px[2];
         i32 py[2];
         if (EduiGraphDrawCurve != 0) {
@@ -2446,8 +2482,6 @@ extern "C" {
         eduiItemSliderSetVal(slider, value * slider->range);
         return (edui_cursor_buttons >> 6) & 1;
     }
-
-    f32 EduiNominalFrameTime = 1.0f / 60.0f;
 }
 
 extern "C" i32 eduicbProcessSlider(eduimenu_s *menu, eduiitem_s *item, f32 delta_time, FRAME_PAD *pad) {
@@ -2737,27 +2771,6 @@ extern "C" {
         return 0;
     }
 
-    // PC walks 8-byte entries to a zero key.
-    NUKEYCHAR NuKeyChar[65] = {
-        {0x2, 0x31, 0x21, {0, 0}},  {0x3, 0x32, 0x22, {0, 0}},  {0x4, 0x33, 0xa3, {0, 0}},  {0x5, 0x34, 0x24, {0, 0}},
-        {0x6, 0x35, 0x25, {0, 0}},  {0x7, 0x36, 0x5e, {0, 0}},  {0x8, 0x37, 0x26, {0, 0}},  {0x9, 0x38, 0x2a, {0, 0}},
-        {0xa, 0x39, 0x28, {0, 0}},  {0xb, 0x30, 0x29, {0, 0}},  {0xc, 0x2d, 0x5f, {0, 0}},  {0xd, 0x3d, 0x2b, {0, 0}},
-        {0xf, 0x09, 0x09, {0, 0}},  {0x10, 0x71, 0x51, {0, 0}}, {0x11, 0x77, 0x57, {0, 0}}, {0x12, 0x65, 0x45, {0, 0}},
-        {0x13, 0x72, 0x52, {0, 0}}, {0x14, 0x74, 0x54, {0, 0}}, {0x15, 0x79, 0x59, {0, 0}}, {0x16, 0x75, 0x55, {0, 0}},
-        {0x17, 0x69, 0x49, {0, 0}}, {0x18, 0x6f, 0x4f, {0, 0}}, {0x19, 0x70, 0x50, {0, 0}}, {0x1a, 0x5b, 0x7b, {0, 0}},
-        {0x1b, 0x5d, 0x7d, {0, 0}}, {0x1e, 0x61, 0x41, {0, 0}}, {0x1f, 0x73, 0x53, {0, 0}}, {0x20, 0x64, 0x44, {0, 0}},
-        {0x21, 0x66, 0x46, {0, 0}}, {0x22, 0x67, 0x47, {0, 0}}, {0x23, 0x68, 0x48, {0, 0}}, {0x24, 0x6a, 0x4a, {0, 0}},
-        {0x25, 0x6b, 0x4b, {0, 0}}, {0x26, 0x6c, 0x4c, {0, 0}}, {0x27, 0x3b, 0x3a, {0, 0}}, {0x28, 0x27, 0x40, {0, 0}},
-        {0x2b, 0x5c, 0x3f, {0, 0}}, {0x2c, 0x7a, 0x5a, {0, 0}}, {0x2d, 0x78, 0x58, {0, 0}}, {0x2e, 0x63, 0x43, {0, 0}},
-        {0x2f, 0x76, 0x56, {0, 0}}, {0x30, 0x62, 0x42, {0, 0}}, {0x31, 0x6e, 0x4e, {0, 0}}, {0x32, 0x6d, 0x4d, {0, 0}},
-        {0x33, 0x2c, 0x3c, {0, 0}}, {0x34, 0x2e, 0x3e, {0, 0}}, {0x35, 0x2f, 0x00, {0, 0}}, {0x37, 0x2a, 0x2a, {0, 0}},
-        {0x39, 0x20, 0x20, {0, 0}}, {0x47, 0x37, 0x37, {0, 0}}, {0x48, 0x38, 0x38, {0, 0}}, {0x49, 0x39, 0x39, {0, 0}},
-        {0x4a, 0x2d, 0x2d, {0, 0}}, {0x4b, 0x34, 0x34, {0, 0}}, {0x4c, 0x35, 0x35, {0, 0}}, {0x4d, 0x36, 0x36, {0, 0}},
-        {0x4e, 0x2b, 0x2b, {0, 0}}, {0x4f, 0x31, 0x31, {0, 0}}, {0x50, 0x32, 0x32, {0, 0}}, {0x51, 0x33, 0x33, {0, 0}},
-        {0x52, 0x30, 0x30, {0, 0}}, {0x53, 0x2e, 0x2e, {0, 0}}, {0x8d, 0x3d, 0x3d, {0, 0}}, {0xb5, 0x2f, 0x2f, {0, 0}},
-        {0x0, 0x00, 0x00, {0, 0}},
-    };
-
     char NuKeyToAscii(u32 key, i32 shifted) {
         NUKEYCHAR *entry;
 
@@ -2820,12 +2833,27 @@ extern "C" {
                edui_cursor_y < (property->button_y + property->button_size) * 0.5;
     }
 
+    // PC walks 8-byte entries to a zero key.
+    NUKEYCHAR NuKeyChar[65] = {
+        {0x2, 0x31, 0x21, {0, 0}},  {0x3, 0x32, 0x22, {0, 0}},  {0x4, 0x33, 0xa3, {0, 0}},  {0x5, 0x34, 0x24, {0, 0}},
+        {0x6, 0x35, 0x25, {0, 0}},  {0x7, 0x36, 0x5e, {0, 0}},  {0x8, 0x37, 0x26, {0, 0}},  {0x9, 0x38, 0x2a, {0, 0}},
+        {0xa, 0x39, 0x28, {0, 0}},  {0xb, 0x30, 0x29, {0, 0}},  {0xc, 0x2d, 0x5f, {0, 0}},  {0xd, 0x3d, 0x2b, {0, 0}},
+        {0xf, 0x09, 0x09, {0, 0}},  {0x10, 0x71, 0x51, {0, 0}}, {0x11, 0x77, 0x57, {0, 0}}, {0x12, 0x65, 0x45, {0, 0}},
+        {0x13, 0x72, 0x52, {0, 0}}, {0x14, 0x74, 0x54, {0, 0}}, {0x15, 0x79, 0x59, {0, 0}}, {0x16, 0x75, 0x55, {0, 0}},
+        {0x17, 0x69, 0x49, {0, 0}}, {0x18, 0x6f, 0x4f, {0, 0}}, {0x19, 0x70, 0x50, {0, 0}}, {0x1a, 0x5b, 0x7b, {0, 0}},
+        {0x1b, 0x5d, 0x7d, {0, 0}}, {0x1e, 0x61, 0x41, {0, 0}}, {0x1f, 0x73, 0x53, {0, 0}}, {0x20, 0x64, 0x44, {0, 0}},
+        {0x21, 0x66, 0x46, {0, 0}}, {0x22, 0x67, 0x47, {0, 0}}, {0x23, 0x68, 0x48, {0, 0}}, {0x24, 0x6a, 0x4a, {0, 0}},
+        {0x25, 0x6b, 0x4b, {0, 0}}, {0x26, 0x6c, 0x4c, {0, 0}}, {0x27, 0x3b, 0x3a, {0, 0}}, {0x28, 0x27, 0x40, {0, 0}},
+        {0x2b, 0x5c, 0x3f, {0, 0}}, {0x2c, 0x7a, 0x5a, {0, 0}}, {0x2d, 0x78, 0x58, {0, 0}}, {0x2e, 0x63, 0x43, {0, 0}},
+        {0x2f, 0x76, 0x56, {0, 0}}, {0x30, 0x62, 0x42, {0, 0}}, {0x31, 0x6e, 0x4e, {0, 0}}, {0x32, 0x6d, 0x4d, {0, 0}},
+        {0x33, 0x2c, 0x3c, {0, 0}}, {0x34, 0x2e, 0x3e, {0, 0}}, {0x35, 0x2f, 0x00, {0, 0}}, {0x37, 0x2a, 0x2a, {0, 0}},
+        {0x39, 0x20, 0x20, {0, 0}}, {0x47, 0x37, 0x37, {0, 0}}, {0x48, 0x38, 0x38, {0, 0}}, {0x49, 0x39, 0x39, {0, 0}},
+        {0x4a, 0x2d, 0x2d, {0, 0}}, {0x4b, 0x34, 0x34, {0, 0}}, {0x4c, 0x35, 0x35, {0, 0}}, {0x4d, 0x36, 0x36, {0, 0}},
+        {0x4e, 0x2b, 0x2b, {0, 0}}, {0x4f, 0x31, 0x31, {0, 0}}, {0x50, 0x32, 0x32, {0, 0}}, {0x51, 0x33, 0x33, {0, 0}},
+        {0x52, 0x30, 0x30, {0, 0}}, {0x53, 0x2e, 0x2e, {0, 0}}, {0x8d, 0x3d, 0x3d, {0, 0}}, {0xb5, 0x2f, 0x2f, {0, 0}},
+        {0x0, 0x00, 0x00, {0, 0}},
+    };
     i32 eduiPropTextPos = -1;
-    /* Property items: a label, a divider the cursor can drag, an editable value
-     * and an optional button (1 arrow, 2 up/down arrows, 3 colour swatch). */
-    static char eduiPropTextStore[256] = {0};
-    static char eduiPropTextEdit[256] = {0};
-    struct edui_interact_s *eduiInteractLocked = 0;
 
     static i32 eduicbInteractProp(edui_interact_s *interact) {
         eduimenu_s *menu = interact->menu;
@@ -3100,10 +3128,6 @@ extern "C" {
         eduicbItemDestroyProp(menu, item);
     }
 
-    static i32 EduiRenderWidth = 0;
-    u32 EduiItemOutlineColour = 0x80ffffff;
-    static u32 EduiMarkedItemOutlineColour = 0x0000ff00;
-
     i32 EduiRenderItem(eduiitem_s *item, eduimenu_s *menu, i32 x, i32 y, i32 width, i32 selected) {
         i32 height;
         EduiRenderWidth = width;
@@ -3122,8 +3146,6 @@ extern "C" {
         return height;
     }
 
-    i32 EduiUsingMenuFocus = 0;
-
     void eduiSetUsingMenuFocus(i32 enabled) {
         EduiUsingMenuFocus = enabled;
     }
@@ -3131,7 +3153,6 @@ extern "C" {
     i32 eduiGetUsingMenuFocus(void) {
         return EduiUsingMenuFocus;
     }
-    static struct eduimenu_s *default_active_menu = 0;
 
     void eduiSetDefaultActiveMenu(eduimenu_s *menu) {
         default_active_menu = menu;
@@ -3200,8 +3221,6 @@ extern "C" {
         }
         return 0;
     }
-
-    static i32 selection_value = 0;
 
     void cbSel(eduimenu_s *unused0, eduiitem_s *item) {
         selection_value = item->data;
@@ -3282,9 +3301,6 @@ extern "C" {
         }
         return 0;
     }
-
-    i32 numInteracts = 0;
-    static edui_interact_s eduiInteracts[64] = {0};
 }
 
 static void EduiAddInteraction(f32 x, f32 y, f32 width, f32 height, eduimenu_s *menu, eduiitem_s *item, i32 (*callback)(edui_interact_s *),
@@ -3425,6 +3441,7 @@ extern "C" {
         NuPrimSetCoordinateSystem(NuPrimCoordSystemStack[--NuPrimCSPos]);
     }
 
+    f32 EduiPropLabelWidth = 50.0f;
     static i32 bShowCursor = 1;
     f32 dat_0080f7b0[14] = {0.0f, 0.0f, 1.0f, 0.5f, 0.5f, 1.0f, 0.0f, 0.0f, 1.5f, 1.35f, 1.35f, 1.5f, 8.0f, 4.0f};
 
@@ -3492,9 +3509,6 @@ extern "C" {
     void eduiSetFont(struct vufnt_s *font) {
         edui_font = font;
     }
-
-    static f32 edui_font_scale_x = 0.9f;
-    static f32 edui_font_scale_y = 0.9f;
 
     void eduiSetFontScale(f32 x, f32 y) {
         edui_font_scale_x = x;
@@ -3641,6 +3655,31 @@ i32 eduicbRenderColourSlider(eduimenu_s *unused_menu, eduiitem_s *item, i32 x, i
 }
 
 extern "C" {
+    edcam_s edcam_default = {{0.0f, 0.0f, 0.0f},
+                             0,
+                             0,
+                             -2.0f,
+                             {0.0f, 0.0f, 0.0f},
+                             {0.0f, 0.0f, 0.0f},
+                             {1.0f, 1.0f, 1.0f},
+                             1,
+                             1,
+                             {0.0f, 0.0f, 0.0f},
+                             0,
+                             0,
+                             {0.0015625f, 0.0015625f, 0.0015625f},
+                             2,
+                             2,
+                             0.0078125f,
+                             0.5f,
+                             0.2f,
+                             0.2f,
+                             4.0f,
+                             0.15f,
+                             0.2f,
+                             0.01f,
+                             0.1f,
+                             {0x3f}};
     static edcam_s *gp_cam = &edcam_default;
 
     void edcamSetSpeedPos(f32 position_x, f32 position_y, f32 position_z) {
@@ -3984,8 +4023,6 @@ extern "C" {
         }
     }
 
-    i32 PadFlyMode = 0;
-
     void edcamMoveEx(FRAME_PAD *pad, f32 delta_time) {
         if (edmain_cursor_enabled != 0) {
             if (PadFlyMode == 0 || NuKeyboard(0x38) != 0) {
@@ -4077,7 +4114,6 @@ extern "C" {
         edcam_s *camera = gp_cam;
         *offset = camera->offset;
     }
-    struct numtx_s *ed_remap_mtx = 0;
 
     void edcamMtx(NUMTX *matrix) {
         NUVEC distance = {0.0f, 0.0f, gp_cam->distance};
@@ -4125,21 +4161,13 @@ extern "C" {
     void EdFileSetReadWrongEndianess(i32 value) {
     }
 
-    static i32 edfile_media = 0;
-
     void EdFileSetMedia(i32 media) {
         edfile_media = media;
     }
 
-    static void *edfile_pakfile = 0;
-
     void EdFileSetPakFile(void *pak) {
         edfile_pakfile = pak;
     }
-
-    char edfile_buffer[0x1000] = {0};
-    i32 edfile_buffer_pointer = 0;
-    i32 edfile_lock[2] = {0};
 
     void EdFileResetBuffers(void) {
         memset(edfile_buffer, 0, sizeof(edfile_buffer));
@@ -4163,8 +4191,6 @@ extern "C" {
             }
         }
     }
-
-    i32 edfile_write_flag = 0;
 
     i32 EdFileOpen(char *filepath, i32 mode) {
         i32 item_handle;
@@ -4266,8 +4292,6 @@ extern "C" {
             }
         }
     }
-
-    i32 edfile_readwrongendianess = 0;
 
     void EdFileWriteFloat(f32 value) {
         f32 data = value;
@@ -4532,12 +4556,6 @@ extern "C" {
         NuSPrintf(output, " %.2d/%.2d/%d", entry->encoded_day - 'A', entry->encoded_month - 'A', entry->encoded_year + 1915);
     }
 
-    char *FS_CurrentPos = FS_FileList;
-    char *FS_CurrentCursorPos = FS_FileList;
-    i32 FS_CursorLine = 0;
-    i32 FS_CurrentPosFileNum = 0;
-    char *FS_FileListEnd = FS_FileList;
-
     void FS_MoveCursorDown(i32 steps) {
         while (steps > 0) {
             i32 top_length = NuStrLen(FS_CurrentPos) + 1;
@@ -4558,8 +4576,6 @@ extern "C" {
             --steps;
         }
     }
-
-    char FS_FileList[65536] = {0};
 
     i32 FS_PrevNameLen(char *name) {
         i32 length = 0;
@@ -4594,18 +4610,17 @@ extern "C" {
         }
     }
 
-    u8 FS_ShowVolumes = 0;
-    u8 FS_Active = 0;
-    char FS_Path[256] = {0};
-    char FS_Filter[256] = "*.nup | *.hgp   ";
-    f32 FS_Width = 248.0f;
-    i32 FS_NumFiles = 0;
     /* PC file-selector rendering, each string in its own section. */
     char FS_Title[64] = "Title";
+    char FS_Filter[256] = "*.nup | *.hgp   ";
+
+    char FS_FilterOut[256] = "_PC. | _360. | _PS3.";
+    char *FS_FileListEnd = FS_FileList;
+    char *FS_CurrentPos = FS_FileList;
+    char *FS_CurrentCursorPos = FS_FileList;
+    f32 FS_Width = 248.0f;
     f32 FS_X = 50.0f;
     f32 FS_Y = 40.0f;
-    f32 FS_W = 0.0f;
-    f32 FS_H = 0.0f;
     char *SortStrings[4] = {"A to Z", "Z to A", "Old to New", "New To Old"};
     i32 FS_SortMode = 3;
 
@@ -4856,11 +4871,6 @@ extern "C" {
         return end;
     }
 
-    char FileSelFilterBlocks[8][96] = {0};
-    char FileSelFilterOutBlocks[8][12] = {0};
-    i32 FileSelFilterBlockCount = 0;
-    i32 FileSelFilterOutBlockCount = 0;
-
     i32 FS_FileNameFilter(char *name) {
         char lower[256];
         i32 i;
@@ -5006,8 +5016,6 @@ extern "C" {
         }
     }
 
-    char FS_LastFileName[64] = {0};
-
     void FS_SetCursorToLastFileName(void) {
         char *entry = FS_FileList;
         i32 index;
@@ -5046,8 +5054,6 @@ extern "C" {
         }
     }
 
-    char FileSelVolumeNames[1024] = {0};
-    i32 dat_029110c8 = 0;
     char FS_ParentEntry[8] = "D######";
 
     void FS_GetDirList(char *path, char *filter, char *filter_out) {
@@ -5170,10 +5176,6 @@ extern "C" {
         }
         return 0;
     }
-
-    u8 FS_RefreshDir = 0;
-    char FS_FilterOut[256] = "_PC. | _360. | _PS3.";
-    void (*FS_Callback)(char *arg0, char *arg1) = 0;
 
     i32 ProcessFileSel3(f32 elapsed, FRAME_PAD *pad) {
         i32 buttons;
@@ -5356,8 +5358,6 @@ extern "C" {
         menu->width = (i32)FS_W;
         return menu->height;
     }
-
-    i32 near_clip_at_cursor = 0;
 }
 
 extern "C" void cbNearClipAtCursor(eduimenu_s *menu, eduiitem_s *item, u32 buttons) {
@@ -5374,12 +5374,6 @@ extern "C" void EduiDrawCross(NUVEC *position, u8 red, u8 green, u8 blue) {
 extern "C" void fun_00623a10(void) {
 }
 
-extern "C" {
-    static edui_colour_pick_s *cp_item = NULL;
-    static eduiitem_s *cp_info = NULL;
-    static i32 (*cp_process)(eduimenu_s *, eduiitem_s *, f32, FRAME_PAD *) = NULL;
-}
-
 i32 cbProcessColourPick(eduimenu_s *menu, eduiitem_s *item, f32 delta_time, FRAME_PAD *pad) {
     edui_colour_pick_s *picker = cp_item;
     i32 result = cp_process(menu, item, delta_time, pad);
@@ -5394,10 +5388,6 @@ i32 cbProcessColourPick(eduimenu_s *menu, eduiitem_s *item, f32 delta_time, FRAM
 }
 
 extern "C" {
-    static eduiitem_s *cp_paste = NULL;
-    static f32 *EduiColourTargetRed = NULL;
-    static f32 *EduiColourTargetGreen = NULL;
-    static f32 *EduiColourTargetBlue = NULL;
     static f32 EduiColourClipboardRed = 0.5f;
     static f32 EduiColourClipboardGreen = 0.5f;
     static f32 EduiColourClipboardBlue = 0.5f;
@@ -5415,11 +5405,6 @@ void cbCopy(eduimenu_s *, eduiitem_s *, u32) {
     packed = (packed << 8) | ((i32)(EduiColourClipboardGreen * 255.0) & 0xff);
     packed = (packed << 8) | ((i32)(EduiColourClipboardRed * 255.0) & 0xff);
     cp_paste->colours[2] = packed;
-}
-
-extern "C" {
-    static f32 *EduiColourTargetAlpha = NULL;
-    static u32 *EduiColourTargetPacked = NULL;
 }
 
 void cbPaste(eduimenu_s *, eduiitem_s *, u32) {
@@ -5555,8 +5540,6 @@ extern "C" {
         cam->distance_speed = 1.0f / divisor;
     }
 
-    i32 edmain_auto_speed = 1;
-
     void cbSetAutoSpeed(eduimenu_s *menu, eduiitem_s *item, u32 buttons) {
         edcam_s *cam;
         edmain_auto_speed = item->highlighted;
@@ -5598,7 +5581,6 @@ extern "C" {
             menu->last_visible = NULL;
         }
     }
-    static struct eduimenu_s *processing_menu = 0;
 
     void eduiMenuDestroy(eduimenu_s *menu) {
         eduimenu_s *parent;
@@ -5754,8 +5736,6 @@ extern "C" {
         }
         return 0;
     }
-
-    char *EduiTextCopyHelp = "Copy L2+R2 Paste L1+R1";
 }
 
 extern "C" i32 eduicbRenderTextPick(eduimenu_s *unused_menu, eduiitem_s *item, i32 x, i32 y, i32 width, i32 unused_selected) {
@@ -6239,8 +6219,6 @@ extern "C" {
         return (i32)row_height;
     }
 
-    f32 EduiPropLabelWidth = 50.0f;
-
     eduiitem_s *eduiItemPropCreateEx(u32 data, void *colours, void *selected, void *changed, void *button, i32 button_type, char *text,
                                      char *value, i32 extra_data) {
         edui_prop_s *item = (edui_prop_s *)NuAlloc(sizeof(edui_prop_s), "d:\\projects\\game_saga\\gameapi.saga\\edtools\\edui.cpp", 0x1327);
@@ -6494,15 +6472,11 @@ extern "C" {
         }
         return NULL;
     }
-    struct eduimenu_s *edui_messagemenu = 0;
 
     void eduicbCancelMessageMenu(eduimenu_s *unused0, eduimenu_s *unused1) {
         eduiMenuDestroy(edui_messagemenu);
         edui_messagemenu = NULL;
     }
-
-    u32 eduimenu_outline_colour = 0x80404040;
-    u32 eduimenu_selected_outline_colour = 0x80ffffff;
 }
 
 extern "C" void eduiMenuRender(eduimenu_s *menu) {
@@ -6815,8 +6789,6 @@ extern "C" {
         }
         return NULL;
     }
-    static struct eduimenu_s *ed_cfg_menu = 0;
-    static i32 ed_init = 0;
 
     void edmainClose(void) {
         if (ed_init != 0) {
@@ -6841,8 +6813,6 @@ extern "C" {
             ed_init = 0;
         }
     }
-
-    static f32 edmain_menu_scale = 1.0f;
 
     void edmainRender(void) {
         if (ed_main_menu != NULL) {
@@ -7017,8 +6987,6 @@ extern "C" {
         }
     }
 
-    static eduiiattr_s ed_attr = {0x80000000, 0x80ff0000, 0x80808080, 0x80404040};
-
     edui_textpicker_s *eduiAddTextPickEntEx(eduimenu_s *menu, eduiitem_s *source, EdUiItemCallback callback) {
         struct edui_textpicker_s *picker;
         static eduimenu_s *tpent = 0;
@@ -7122,10 +7090,6 @@ extern "C" {
         eduiMenuDestroy(menu);
     }
 
-    /* File picker directory menu: the picker and menu it was opened for. */
-    static eduimenu_s *filepick_menu = 0;
-    static edui_file_pick_s *filepick_item = 0;
-
     /* Steps into a directory (or up for the "<..>" entry 9999), or picks a file. */
     static void eduicbSelectDirectoryEntry(eduimenu_s *menu, eduiitem_s *item, u32 value) {
         if (dir_list == NULL) {
@@ -7156,8 +7120,6 @@ extern "C" {
         eduiMenuDetach(menu);
         eduiMenuDestroy(menu);
     }
-
-    static i32 dir_size = 0;
 
     /* Lists the picker's directory (filtered by its filter text) in a menu. */
     static void eduicbAttachDirectoryList(eduimenu_s *menu, edui_file_pick_s *picker) {
@@ -7722,15 +7684,6 @@ void cbColourPickSel(eduimenu_s *menu, eduiitem_s *, u32) {
     eduiMenuDetach(menu);
 }
 
-extern "C" {
-    static eduimenu_s *colourmenu = NULL;
-    f32 EduiColourTempRed = 0.0f;
-    f32 EduiColourTempGreen = 0.0f;
-    f32 EduiColourTempBlue = 0.0f;
-    i32 dat_02900a88 = 0;
-    f32 EduiColourTempAlpha = 0.0f;
-}
-
 extern "C" void AddColourPick(eduimenu_s *parent, eduiitem_s *item, f32 *red, f32 *green, f32 *blue, u32 *rgba) {
     eduimenu_s *picker_menu = colourmenu;
     f32 *target_red;
@@ -7795,12 +7748,8 @@ extern "C" void AddColourPick(eduimenu_s *parent, eduiitem_s *item, f32 *red, f3
     eduiItemSetText(cp_info, text);
 }
 
-extern "C" {
-    static eduiitem_s *cp_copy = NULL;
-    i32 EduiColourPickerInitialized = 0;
-}
-
 extern "C" void CreateColourPicker(void) {
+    static i32 EduiColourPickerInitialized;
     u32 colours[4] = {0x80000000, 0x800000ff, 0x80808080, 0x80f0f0f0};
     if (EduiColourPickerInitialized != 0) {
         return;
@@ -7881,8 +7830,6 @@ extern "C" {
         return 1;
     }
 
-    i32 edmain_render_interacts = 0;
-
     /* Renders the active editor module (the main menu without one) and the
      * cursor's interact boxes. */
     void edmainRenderAll(void) {
@@ -7910,12 +7857,6 @@ extern "C" {
     void cbmcfgCancel(eduimenu_s *menu, eduimenu_s *unused1) {
         eduiMenuDetach(menu);
     }
-    struct vufnt_s *ed_fnt = 0;
-    static i32 ed_main_menu_h = 320;
-    static i32 ed_main_menu_w = 180;
-    static i32 ed_main_menu_x = 220;
-    static i32 ed_main_menu_y = 50;
-    static f32 edmain_default_camera_speed = 1.0f;
 
     void edmainCreateMenus(void) {
         ed_module_s *module;
@@ -8002,10 +7943,6 @@ extern "C" {
         }
         return eduiProcessInteracts(menu, pad);
     }
-
-    static eduimenu_s *submenu0 = NULL;
-    static struct eduimenu_s *submenu1 = 0;
-    static struct eduimenu_s *testmenu0 = 0;
 
     void CreateTestMenu(struct vufnt_s *font) {
         u32 colours[4] = {0x80000000u, 0x80ff0000u, 0x80808080u, 0x80404040u};

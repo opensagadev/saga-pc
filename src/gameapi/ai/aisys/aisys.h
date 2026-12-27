@@ -179,7 +179,6 @@ extern "C" {
     extern f32 AIMovementInstructionPositiveThreshold;
     extern f32 AIMovementInstructionNegativeThreshold;
     extern i32 AIActionDiagnosticMode;
-    extern i32 AIPathDefaultChecks;
     void AIAntinodeCullSingleFrame(void);
     extern NULISTHDR global_aiscripts;
     void *AISysBufferAlloc(VARIPTR *cursor, VARIPTR *end, i32 size);

@@ -605,6 +605,7 @@ void Tag_Check(GAMEOBJECT *object) {
     }
 }
 
+f32 TakeOverATATJumpScale = 0.75f;
 f32 SpeederChaseATATExitSpeed = 4.0f;
 f32 SpeederChaseATATExitHeight = 2.5f;
 static NUVEC SpeederChaseATATExitLandPos = {-159.0f, 6.87f, -17.6f};
@@ -723,8 +724,6 @@ void TakeOverGameObject(GAMEOBJECT *rider, GAMEOBJECT *vehicle, i32 blend_camera
         TakeOver2GetIn(rider, vehicle);
     }
 }
-
-f32 TakeOverATATJumpScale = 0.75f;
 
 void TakeOverCode(GAMEOBJECT *object, i32 tag_pressed) {
     GAMEOBJECT *target;

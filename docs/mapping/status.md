@@ -115,18 +115,12 @@ pointers, so a pointer to an unmapped local compares by the bytes it points to. 
 disagrees with the blob comparison of the data rows in `matching.json`
 (`progress.reproduced_data_comparison`).
 
-## Unreferenced data: `src/unreferenced_data.c`
+## Unreferenced data
 
 Ranges that no mapped function reads (no decoded operand of mapped code points into them) and no mapped
-table points into have nothing that tells their type, name or owning unit. `src/unreferenced_data.c`
-defines each of them once under its original address (`dat_XXXXXXXX`) with the original bytes. Zero fill
-that an alignment explains stays out (it is padding). A pointer to a string literal is its own
-`const char *` variable, so the literal is shared with the code that owns it; tables that point to anything
-else stay unmapped. Ranges were selected by decoded references, not by byte patterns, since float and
-integer constants can look like addresses. Move a range to its real unit, with its name and type, once a
-function that uses it is recovered. A range with globals of one unit on both sides belongs to that unit even
-without a reader: it is defined there, and the unit's symbol numbers are then
-right for functions like `NuRndrParticleGroup` (exact with them).
+table points into have nothing that tells their type or name. The unit whose data stands on both sides
+defines each of them under its original address (`dat_XXXXXXXX`) with the original bytes. Zero fill
+that an alignment explains stays out (it is padding).
 
 `python3 tools/decomp.py unmapped --worklist` lists the unmapped code and data bytes per original compiland, with
 the compilands whose mapped code references each range; `--list "unknown data, referenced"` and

@@ -484,10 +484,8 @@ static void ForceResetSingle(WORLDINFO *world, GIZFORCE *force) {
     GameAnimSet_EvaluateState(force->anim_set);
 }
 
-extern "C" f32 ForceAnimationSeekRate = 5.0f;
-NUVEC ForceThrowMaulPosition = {19.05f, 4.0f, -105.23f};
-
 static f32 ForceUpdateSpeed(GIZFORCE *force, GAMEOBJECT *object) {
+    static f32 ForceAnimationSeekRate = 5.0f;
     f32 target = 1.0f;
     if (force != NULL) {
         // MATCH-EXCEPTION: the original stores the default speed again once force is known (second fstp of 1.0).
@@ -716,6 +714,7 @@ i32 GizForce_GameObjUsingForce(GAMEOBJECT *object, GIZFORCE *force) {
 }
 
 PART *GizForce_Throw(GAMEOBJECT *object, GIZFORCE *force, f32 speed, f32 gravity, i32 unused) {
+    static NUVEC ForceThrowMaulPosition = {19.05f, 4.0f, -105.23f};
     nuhspecial_s *special = &force->anim_set->objects->special;
     NUMTX translated;
     NUMTX *matrix;
@@ -1812,10 +1811,10 @@ i32 GizForce_FindBestForceTarget(void *system_ptr, GAMEOBJECT *object) {
     return 0;
 }
 
-extern "C" char *GizmoRegistryGizForceNamePtr = "GizForce";
 static ADDGIZMOTYPE GizmoRegistryGizForceAddType = {0};
 
 extern "C" ADDGIZMOTYPE *GizForce_RegisterGizmo(i32 type_id) {
+    static char *GizmoRegistryGizForceNamePtr = "GizForce";
     ADDGIZMOTYPE *addtype = &GizmoRegistryGizForceAddType;
     *addtype = Default_ADDGIZMOTYPE;
     addtype->name = GizmoRegistryGizForceNamePtr;

@@ -21,9 +21,8 @@ static void Shadow_AddGizmos(void *system, i32 type_id, void *world_ptr, void *d
     AddGizmo(system, type_id, NULL, &world->shadow_editor);
 }
 
-char *ShadowGizmoName = "ShadowDirection";
-
 static char *Shadow_GetGizmoName(GIZMO *gizmo) {
+    static char *ShadowGizmoName = "ShadowDirection";
     return ShadowGizmoName;
 }
 
@@ -31,9 +30,8 @@ static i32 Shadow_GetOutput(GIZMO *gizmo, i32 output, i32 include_inactive) {
     return 0;
 }
 
-char *ShadowOutputName = "Dont Use Me!";
-
 static char *Shadow_GetOutputName(GIZMO *gizmo, i32 output) {
+    static char *ShadowOutputName = "Dont Use Me!";
     return ShadowOutputName;
 }
 
@@ -152,6 +150,7 @@ static i32 Shadow_Load(void *world_ptr, void *data) {
     return 1;
 }
 
+extern "C" u8 dat_0095e198[0x38] = {0};
 extern "C" i32 edGizShadow_gizmotype_id = 0;
 
 ADDGIZMOTYPE *EdGizShadowMachine_RegisterGizmo(i32 type_id) {

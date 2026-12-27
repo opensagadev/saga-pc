@@ -68,8 +68,6 @@
 extern "C" void LegoapiStatusNuError(void) {
 }
 
-static i32 goldbrickmsgcount = 0;
-
 /* Walks the two adjacent 0x14-byte rumble records. */
 
 extern "C" i16 dat_00880bc0;
@@ -143,7 +141,23 @@ static void StatusMiniKitRotateZ(NUMTX *m, i32 a) {
 }
 
 extern "C" {
+
+    f32 StatusIconY = 0;
+    i32 StatusNewMinikitCount = 0;
+    i16 StatusNewCharacterIds[8] = {0};
+    i32 currentminikit = 0;
+    u32 StatusCollectedSuitBits = 0;
+    f32 pop_timer = 0.0f;
+    f32 slideseek = 0.0f;
+    u8 dat_0087a1d0[0x20] = {0};
+    f32 iconalphaoverride = 0;
+    static i32 goldbrickmsgcount = 0;
+    u8 StatusPlayerActive[8] = {0};
     static i32 DrawGoldBrick_Stage = 0;
+    i32 StatusDrawPlayerIcons = 0;
+    PART_LIGHTING_DATA StatusMiniKitPartLighting = {0};
+    i32 dat_0087a2d4 = 0;
+    u8 dat_0087a2d8[0x74] = {0};
     static i32 DrawGoldBrick_Phase = 0;
 
     void SetDrawGoldBrick(STATUSPACKET_s *packet, i32 unused) {
@@ -155,6 +169,14 @@ extern "C" {
         }
     }
 
+    STATUS_MINIKIT_DRAW_CACHE StatusMiniKitDrawCache[10] = {0};
+    struct STATUS_STAGE_s *StatusStages = 0;
+    i32 status_prompt = 0;
+
+    u8 dat_0087a628[0x20] = {0};
+    STATUSPACKET_s StatusPacket = {0};
+    i32 StatusBlue = 0;
+    i32 StatusDemoOption = 0;
     static NUMTX RenderStatusMatrixPrivate = {0};
 
     void DrawStatusText(char *text, u16 angle, f32 x, f32 y, f32 scale, u32 colour, i32 alignment) {
@@ -372,8 +394,6 @@ extern "C" {
         ++packet->stage_count;
     }
 
-    i16 StatusNewCharacterIds[8] = {0};
-
     i32 newCharactersCollected(STATUSPACKET_s *packet) {
         i32 count = 0;
         if (StartupGameFlag1 == 0) {
@@ -432,11 +452,6 @@ extern "C" {
         packet->stage_delay = delay;
         packet->init_callback = init;
     }
-
-    f32 StatusIconY = 0;
-    i32 StatusNewMinikitCount = 0;
-    i32 currentminikit = 0;
-    u32 StatusCollectedSuitBits = 0;
 
     void InitStatusScreen(WORLDINFO *world) {
         STATUSPACKET_s *p = &StatusPacket;
@@ -954,14 +969,6 @@ extern "C" {
         f32 position = (STATSPOSY - STATSPOS2Y) * NuTrigTable[(angle >> 1) & 0x7fff] + STATSPOS2Y;
         return position;
     }
-
-    f32 slidetime = 0.25f;
-    f32 pop_timer = 0.0f;
-    f32 slideseek = 0.0f;
-    u8 dat_0087a1d0[0x20] = {0};
-    f32 iconalphaoverride = 0;
-    u8 StatusPlayerActive[8] = {0};
-    i32 StatusDrawPlayerIcons = 0;
 }
 
 i32 UpdateNewMiniKits(STATUSPACKET_s *packet, STATUS_STAGE_s *stage) {
@@ -976,15 +983,6 @@ i32 UpdateNewMiniKits(STATUSPACKET_s *packet, STATUS_STAGE_s *stage) {
         slideseek = (stage->step_duration - stage->step_time - jibberlen) / slidetime;
     }
     return 0;
-}
-
-extern "C" {
-    f32 StatusMiniKitDirectionOffset = 0.035f;
-    STATUS_MINIKIT_DRAW_CACHE StatusMiniKitDrawCache[10] = {0};
-    struct STATUS_STAGE_s *StatusStages = 0;
-    i32 status_prompt = 0;
-    STATUSPACKET_s StatusPacket = {0};
-    i32 StatusBlue = 0;
 }
 
 void DrawStatusMiniKit(f32 x, f32 y, f32 z, f32 scale, f32 collected_scale, i32 max_pieces, STATUSPACKET_s *packet, f32 phase) {
@@ -1072,11 +1070,6 @@ void DrawStatusMiniKit(f32 x, f32 y, f32 z, f32 scale, f32 collected_scale, i32 
     }
 }
 
-extern "C" {
-    PART_LIGHTING_DATA StatusMiniKitPartLighting = {0};
-    u8 dat_0087a2d4[0x78] = {0};
-}
-
 void AddStatusMiniKitParts(void) {
     f32 delay = 0.0f;
     NUVEC target_position = {0.0f, STATSPOSY, 1.0f};
@@ -1136,6 +1129,20 @@ void AddStatusMiniKitParts(void) {
 }
 
 extern "C" {
+
+    f32 StatusCountdownLimit = 6.0f;
+    f32 jibberlen = 0.1f;
+    f32 slidetime = 0.25f;
+    f32 StatusCoinsTitleY = 0.5f;
+    i32 dat_007fa4c4 = -1;
+    i32 StatusRed = 255;
+    i32 StatusGreen = 191;
+    f32 StatusGoldBrickX = 0.715f;
+    f32 StatusGoldBrickY = -0.666f;
+    f32 StatusGoldBrickScale = 0.6f;
+    f32 DrawStatusScaleX = 350.0f;
+    f32 DrawStatusScaleY = 300.0f;
+    f32 StatusMiniKitDirectionOffset = 0.035f;
     f32 StatusPromptSingleY = 0.125f;
     f32 StatusPromptHintY = 0.39f;
     f32 StatusPromptStepY = -0.2f;
@@ -1275,27 +1282,6 @@ extern "C" {
             f32 previous_y = (f64)y - (f64)0.15f;
             Text3DEx(previous, 0.0f, previous_y, 1.0f, 0.7f, 0.7f, 0.7f, 0, 255, 255, 255, (u8)alpha >> 1);
         }
-    }
-
-    i32 StatusDemoOption = 0;
-    extern "C" {
-        f32 StatusCountdownLimit = 6.0f;
-        f32 jibberlen = 0.1f;
-        f32 StatusCoinsTitleY = 0.5f;
-        i32 dat_007fa4c4 = -1;
-        i32 StatusRed = 255;
-        i32 StatusGreen = 191;
-    }
-    extern "C" {
-        f32 StatusGoldBrickX = 0.715f;
-    }
-    extern "C" {
-        f32 StatusGoldBrickY = -0.666f;
-    }
-    extern "C" {
-        f32 StatusGoldBrickScale = 0.6f;
-        f32 DrawStatusScaleX = 350.0f;
-        f32 DrawStatusScaleY = 300.0f;
     }
 }
 

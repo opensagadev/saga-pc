@@ -23,8 +23,6 @@
 SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
-i32 do_multiframe_update = 0;
-
 void ResetTimer(TIMER *timer, f32 reset_time) {
     timer->last_time_elapsed = reset_time;
     timer->time_elapsed = reset_time;
@@ -48,22 +46,22 @@ void UpdateTimer(TIMER *timer) {
     timer->update_count++;
 }
 
-TIMER GamePlayTimer = {0};
-i32 app_tbplayerset = 0;
-i32 app_tbaiset = 0;
-i32 app_tbdrawset = 0;
-TIMER PauseTimer = {0};
-TIMER BonusTimer = {0};
-f32 FRAMETIME = 0;
-f32 DEFAULTFRAMETIME = 0;
-i32 app_tbgameset = 0;
-f32 DEFAULTFPS = 0;
-TIMER GlobalTimer = {0};
-MAINFRAMECOUNTERS MainFrameCounters = {0};
-f32 DoubleScoreTime = 0;
-TIMER JoinInTimer = {0};
-f32 MAXFRAMETIME = 0;
-f32 LevelNameMul = 0.0f;
+TIMER GamePlayTimer;
+i32 app_tbplayerset;
+i32 app_tbaiset;
+i32 app_tbdrawset;
+TIMER PauseTimer;
+TIMER BonusTimer;
+f32 FRAMETIME;
+f32 DEFAULTFRAMETIME;
+i32 app_tbgameset;
+f32 DEFAULTFPS;
+TIMER GlobalTimer;
+MAINFRAMECOUNTERS MainFrameCounters;
+f32 DoubleScoreTime;
+TIMER JoinInTimer;
+f32 MAXFRAMETIME;
+f32 LevelNameMul;
 TIMER GameTimer = {0};
 TIMER SuperStoryTimer = {0};
 TIMER AreaTimer = {0};
@@ -78,6 +76,7 @@ extern "C" {
 }
 f32 global_pulse = 0.0f;
 extern "C" i32 dat_009250e0[2] = {0};
+i32 do_multiframe_update = 0;
 
 void GameTiming(WORLDINFO *world, f32 *game_time) {
     f32 target;

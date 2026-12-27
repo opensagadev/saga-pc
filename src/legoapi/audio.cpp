@@ -34,6 +34,10 @@
 #include <stdio.h>
 #include "nu2api/nucore/nuvuvec.h"
 
+extern "C" {
+    extern const char dat_007615e4[2] = "\n";
+}
+
 extern "C" void (*ExtraDieSfxFn)(GAMEOBJECT *);
 
 /* The SDK's inline NuFabs (nufloat.h): a masked copy of the float bits. */
@@ -57,6 +61,16 @@ extern "C" {
         return 0;
     }
 
+    f32 ActionMusicStickyTimeout[2] = {1.0f, 6.0f};
+    static i32 MusicPlrsUnderAttack = 0;
+    i32 PlayersUnderAttack = 0;
+    static PC_MUSIC_ACTION_PAIR *ActionPairTab = 0;
+    static f32 MusicSwapDelay = 0;
+    static i32 MusicPlrsHoldAttack = 0;
+    struct nusound_filename_info_s *MusicInfo = 0;
+    i32 AreaMusic = 0;
+    i32 LevMusicOtherAmbient = 0;
+    GAMEAUDIO GameAudioStorage = {0};
     static GAMEAUDIO *GameAudio = &GameAudioStorage;
 
     void GameAudio_Reset(void) {
@@ -125,8 +139,6 @@ extern "C" {
         ids[*count] = id;
         ++*count;
     }
-
-    f32 ActionMusicStickyTimeout[2] = {1.0f, 6.0f};
 
     void GameAudio_SetActionMusicTimes(f32 initial_delay, f32 hold_time) {
         ActionMusicStickyTimeout[0] = initial_delay;
@@ -556,15 +568,6 @@ extern "C" {
     }
 }
 extern "C" {
-    static i32 MusicPlrsUnderAttack = 0;
-    i32 PlayersUnderAttack = 0;
-    static PC_MUSIC_ACTION_PAIR *ActionPairTab = 0;
-    static f32 MusicSwapDelay = 0;
-    static i32 MusicPlrsHoldAttack = 0;
-    struct nusound_filename_info_s *MusicInfo = 0;
-    i32 AreaMusic = 0;
-    i32 LevMusicOtherAmbient = 0;
-    GAMEAUDIO GameAudioStorage = {0};
     static i32 MusicRestoreTrack = 0;
     i32 RepeatSfxQueueHead = 0;
     i32 LevMusicAmbient = 0;
@@ -752,10 +755,10 @@ extern "C" nusound_filename_info_s *ConfigureMusic(char *ignored_file, VARIPTR *
     return files;
 }
 
-extern "C" {
-    static i32 CurrentMusicPair_Quiet = -1;
-    static i32 last_currentmusicpair_quiet = -1;
-}
+static i32 MusicActive = -1;
+static i32 MusicOnFlag = 1;
+static i32 CurrentMusicPair_Quiet = -1;
+static i32 last_currentmusicpair_quiet = -1;
 
 extern "C" void GamePlayMusic(LEVELDATA *level, i32 check, OPTIONSSAVE *options) {
     i32 other = MusicOther;
@@ -873,11 +876,6 @@ extern "C" void ProcessMusicChanges(LEVELDATA *level, OPTIONSSAVE *options) {
         }
     }
     music_man.Process(FRAMETIME);
-}
-
-extern "C" {
-    static i32 MusicActive = -1;
-    static i32 MusicOnFlag = 1;
 }
 
 extern "C" void MusicClearAll() {

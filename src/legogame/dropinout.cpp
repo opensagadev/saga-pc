@@ -222,11 +222,11 @@ void DropOut(i32 player, i32 resume, i32 silent, i32 unused) {
     }
 }
 
-i8 DropInPendingPlayer = -1;
-i8 DropInConfigurationPlayer = -1;
 extern "C" f32 DropBackInDelay;
 i32 drop_in_teleport = 3;
 i32 teleport_all_freeplay_modes = 1;
+i8 DropInPendingPlayer = -1;
+i8 DropInConfigurationPlayer = -1;
 
 i32 PlayersDropInOut(void) {
     static u8 Debounce[2] = {5, 5};

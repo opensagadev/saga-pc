@@ -49,7 +49,7 @@ extern "C" {
     extern i32 PcWindowCallbackCount;
     extern BOOL PcScreenSaverEnabled;
     extern char PcModuleFilename[260];
-    extern char PcExecutableFilename[260];
+    extern char g_ExePath[1024];
     i32 CreateGameWindow(HINSTANCE, i32, u16);
     extern char *PcArgv[];
     extern PC_WINDOW_CALLBACK PcWindowCallbacks[];

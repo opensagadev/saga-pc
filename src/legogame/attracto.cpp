@@ -295,6 +295,7 @@ extern "C" i32 Attracto_GetOutput(GIZMO *gizmo, i32 output, i32 mode) {
     return gizmo->attracto->filled;
 }
 
+static NUVEC AttractoBackPackCountPos = {0.0f, 0.45f, 0.15f};
 extern "C" char *Attracto_OutputName = "Filled";
 
 extern "C" char *Attracto_GetOutputName(GIZMO *gizmo, i32 output) {
@@ -360,10 +361,10 @@ void Attracto_GetPos_Top(ATTRACTO *attracto, NUVEC *position) {
     }
 }
 
-extern "C" char *AttractoRegistryName = "Attracto";
 extern "C" ADDGIZMOTYPE AttractoAddType = {0};
 
 ADDGIZMOTYPE *Attractos_RegisterGizmo(i32 unused_type_id) {
+    static char *AttractoRegistryName = "Attracto";
     char *name = AttractoRegistryName;
     AttractoAddType = Default_ADDGIZMOTYPE;
     AttractoAddType.name = name;
@@ -467,8 +468,6 @@ static void AttractoStartSuction(GAMEOBJECT *object) {
     object->player.external_force.z = 1.0f;
     object->player.launch_origin = v000;
 }
-
-static NUVEC AttractoBackPackCountPos = {0.0f, 0.45f, 0.15f};
 
 void Attracto_MoveCode(WORLDINFO *world, GAMEOBJECT *object) {
     i32 available;

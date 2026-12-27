@@ -29,8 +29,8 @@ struct nugspline_s;
 struct vufnt_s;
 
 typedef struct terrain_layer_s { // size 0xc
-    u32 flags;                   // 0x0
-    u32 unknown_04;              // 0x4
+    f32 unknown_00;              // 0x0
+    u32 flags;                   // 0x4
     u32 unknown_08;              // 0x8
 } TERRAIN_LAYER;
 

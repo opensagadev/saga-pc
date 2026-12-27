@@ -27,6 +27,13 @@
 #define CHEAT_DEFLECT_BOLTS 0x80000      /* Player_HasDeflectBolts */
 #define CHEAT_POWERUP 0x200000           /* turned off by Cheats_TurnOff(only_powerups) */
 
+/* Places in ExtrasCheats. */
+#define CHEAT_ID_POO 1
+#define CHEAT_ID_C3POBITS 4
+#define CHEAT_ID_POOMONEY 9
+#define CHEAT_ID_TRACTORBEAM 29
+#define CHEAT_ID_SELFDESTRUCT 32
+
 typedef struct cheat_s { // size 0x20
     char *name;          // 0x00
     i16 *text_id;        // 0x04

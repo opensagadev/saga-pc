@@ -297,10 +297,10 @@ extern "C" {
 
 extern "C" {
     char *LedgeOutputName = "CanUse";
-    char *LedgeRegistryName = "Ledge";
     ADDGIZMOTYPE LedgeAddType = {0};
 
     ADDGIZMOTYPE *Ledges_RegisterGizmo(i32 unused_type_id) {
+        static char *LedgeRegistryName = "Ledge";
         char *name = LedgeRegistryName;
         LedgeAddType = Default_ADDGIZMOTYPE;
         LedgeAddType.name = name;

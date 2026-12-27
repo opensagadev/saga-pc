@@ -118,14 +118,13 @@ static void BlockadeRunnerDKillEjectedCreature(PART *part, i32 reason) {
     }
 }
 
-static NUVEC BlockadeRunnerDEjectVec[2] = {{13.0f, 1.6f, 7.93f}, {13.0f, 1.6f, 6.55f}};
-static NUVEC BlockadeRunnerDEjectMom = {-0.5f, 0.0f, 0.0f};
-
 static i32 BlockadeRunnerDDrawCreature(PART *part) {
     return 0;
 }
 
 static void BlockadeRunnerDEjectCreature(i32 eject_index) {
+    static NUVEC BlockadeRunnerDEjectMom = {-0.5f, 0.0f, 0.0f};
+    static NUVEC BlockadeRunnerDEjectVec[2] = {{13.0f, 1.6f, 7.93f}, {13.0f, 1.6f, 6.55f}};
     i32 side = eject_index;
     i32 models[4];
     NUMTX matrix;
@@ -449,18 +448,20 @@ typedef struct trenchrun_s { // size 0x20
 } TRENCHRUN;
 
 /* Death Star trench run state. */
-GAMEOBJECT *CarWashHack = 0;
+GAMEOBJECT *CarWashHack;
 static TRENCHRUN trenchrun;
 
+/* Mutable tuning values. */
+extern "C" f32 TrenchBaseHeight = -10.5f;
+extern "C" f32 TrenchVerticalOffset = 1.0f;
+extern "C" f32 TrenchLateralOffset = 2.0f;
 extern "C" f32 TrenchSeekX = 4.0f;
-
-extern "C" f32 TrenchMaxHeightMove = 5.0f;
-
 extern "C" f32 TrenchSeekY = 0.5f;
-
 extern "C" f32 TrenchSeekZ = 0.5f;
-
 extern "C" f32 TrenchRollScale = 5000.0f;
+extern "C" f32 TrenchSpawnDistance = 20.0f;
+extern "C" f32 TrenchSpawnHeight = 40.0f;
+extern "C" f32 TrenchMaxHeightMove = 5.0f;
 
 extern "C" void TrenchMove(GAMEOBJECT *object) {
     NUVEC target;
@@ -569,13 +570,6 @@ void DeathStarBattleDReset(WORLDINFO *world) {
 /* Asteroid field. */
 
 /* Rotating rock at the end of AsteroidChase C. */
-
-/* Mutable tuning values. */
-extern "C" f32 TrenchBaseHeight = -10.5f;
-extern "C" f32 TrenchVerticalOffset = 1.0f;
-extern "C" f32 TrenchLateralOffset = 2.0f;
-extern "C" f32 TrenchSpawnDistance = 20.0f;
-extern "C" f32 TrenchSpawnHeight = 40.0f;
 
 static void TrenchKilledCallback(GAMEOBJECT *object) {
     i32 index;

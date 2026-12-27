@@ -43,9 +43,6 @@ extern "C" {
     static i32 TrooperStepFrames[4] = {1, 2, 1, 0};
     static f32 trooperspeedtab[4] = {0.3f, 0.4f, 0.5f, 0.6f};
     i32 TrooperGameDebris[4] = {-1, -1, -1, -1};
-    f32 MiniTrooperTurnRate = 3.0f;
-    f32 MiniTrooperHopHeight = 0.04f;
-    i32 MiniTrooperGroundRefreshMask = 15;
 
     /* The SDK's inline NuFabs (nufloat.h): a masked copy of the float bits. */
     static f32 SimpletonsFabs(f32 f) {
@@ -521,6 +518,7 @@ extern "C" {
     }
 
     void UpdateMiniSnowTroopers(WORLDINFO *world) {
+        static f32 MiniTrooperTurnRate = 3.0f;
         if (hothtroopers == NULL) {
             return;
         }
@@ -791,6 +789,8 @@ extern "C" {
     }
 
     void DrawMiniSnowTroopers(WORLDINFO *world) {
+        static f32 MiniTrooperHopHeight = 0.04f;
+        static i32 MiniTrooperGroundRefreshMask = 15;
         NUVEC position;
         if (hothtroopers == NULL) {
             return;

@@ -34,6 +34,7 @@ void ClearGizAIMessageSys(GIZAIMESSAGESYS *sys) {
     }
 }
 
+i32 gizaimessage_gizmotype_id = -1;
 static char gizaimessage_prefix[5] = "msg_";
 
 GIZAIMESSAGE *CheckGizAIMessage(GIZAIMESSAGESYS *sys, const char *name, GIZAIMESSAGE *message) {
@@ -83,8 +84,6 @@ static i32 GizAIMessage_GetMaxGizmos(void *unused0) {
 }
 
 GIZAIMESSAGESYS *gizaimessagesys = 0;
-
-i32 gizaimessage_gizmotype_id = -1;
 
 void GizAIMessage_AddGizmos(GIZMOSYS *giz, i32 type, void *world, void *data) {
     GIZAIMESSAGE *message;

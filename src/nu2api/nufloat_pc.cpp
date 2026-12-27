@@ -4,6 +4,9 @@
 
 SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
+extern "C" i32 dat_00806ae0[4] = {-1, -1, -1, 0};
+extern "C" f32 dat_00806af0[4] = {0.0f, 0.0f, 0.0f, 1.0f};
+extern "C" u32 dat_00806b00[4] = {0x7fffffff, 0x7fffffff, 0x7fffffff, 0x7fffffff};
 
 f32 NuFsqrt(f32 f) {
     if (f < 0.0f) {

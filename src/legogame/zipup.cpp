@@ -55,18 +55,13 @@ static __inline f32 ZipUpFabs(f32 value) {
     return *(f32 *)&bits;
 }
 
-static f32 ZipUpRiderHeight = 0.5f;
-static f32 ZipUpRiderOffsetScale = 0.9f;
-static f32 ZipUpSwingDuration = 1.5f;
-char *ZipUpTypeNamePtr = "ZipUp";
-u32 ZipUpRopeCheatColour = 0xff103f10;
-static f32 ZipUpSwingOffsetHeight = 0.251503f;
 static NUVEC ZipUpHookOffset = {0.0f, -0.1143f, -0.0859f};
 i32 zipup_gizmotype_id = -1;
 f32 ZipUpRopeHalfWidth = 0.01f;
+static f32 ZipUpSwingOffsetLength = 1.9236159f;
+static f32 ZipUpSwingOffsetHeight = 0.251503f;
 f32 ZipUpMarkerOffsetZ = 0.9229f;
 f32 ZipUpMarkerOffsetY = 0.84f;
-static f32 ZipUpSwingOffsetLength = 1.9236159f;
 
 typedef struct zipup_progress_s { // size 0x8
     u32 active_mask[1];           // 0x0
@@ -394,6 +389,9 @@ static i32 ZipUpFree(ZIPUP *zipup) {
 }
 
 void ZipUp_MoveCode(GAMEOBJECT *object, i32 special_pressed) {
+    static f32 ZipUpRiderOffsetScale = 0.9f;
+    static f32 ZipUpRiderHeight = 0.5f;
+    static f32 ZipUpSwingDuration = 1.5f;
     NUVEC delta;
     NUVEC offset;
     NUVEC end_offset;
@@ -994,43 +992,43 @@ static i32 ZipUp_GetNumOutputs(GIZMO *gizmo) {
 
 NUMTL *ropemtl = 0;
 i32 CanDrawZipUpSwirls = 0;
-static ADDGIZMOTYPE ZipUpAddType = {0};
-i32 ZipUpRopeModulation = 0;
 
 extern "C" ADDGIZMOTYPE *ZipUps_RegisterGizmo(i32 type_id) {
-    ZipUpAddType = Default_ADDGIZMOTYPE;
-    ZipUpAddType.name = ZipUpTypeNamePtr;
-    ZipUpAddType.prefix = "";
-    ZipUpAddType.fns.options = sizeof(ZIPUP_PROGRESS);
-    ZipUpAddType.fns.get_max_gizmos_fn = ZipUps_GetMaxGizmos;
-    ZipUpAddType.fns.add_gizmos_fn = (void *)ZipUps_AddGizmos;
-    ZipUpAddType.fns.early_update_fn = NULL;
-    ZipUpAddType.fns.late_update_fn = (void (*)(void *, void *, f32))ZipUps_Update;
-    ZipUpAddType.fns.draw_fn = (void (*)(void *, void *, f32))ZipUps_Draw;
-    ZipUpAddType.fns.panel_draw_fn = NULL;
-    ZipUpAddType.fns.get_gizmo_name_fn = (char *(*)(GIZMO *))ZipUp_GetGizmoName;
-    ZipUpAddType.fns.get_output_fn = (i32(*)(GIZMO *, i32, i32))ZipUp_GetOutput;
-    ZipUpAddType.fns.get_output_name_fn = (char *(*)(GIZMO *, i32))ZipUp_GetOutputName;
-    ZipUpAddType.fns.get_num_outputs_fn = (void *)ZipUp_GetNumOutputs;
-    ZipUpAddType.fns.activate_fn = (void (*)(GIZMO *, i32))ZipUp_Activate;
-    ZipUpAddType.fns.activate_rev_fn = (i32(*)(GIZMO *, i32, i32))ZipUp_ActivateRev;
-    ZipUpAddType.fns.set_visibility_fn = (void (*)(GIZMO *, i32))ZipUp_SetVisibility;
-    ZipUpAddType.fns.get_visibility_fn = NULL;
-    ZipUpAddType.fns.get_pos_fn = NULL;
-    ZipUpAddType.fns.using_special_fn = NULL;
-    ZipUpAddType.fns.bolt_hit_plat_fn = NULL;
-    ZipUpAddType.fns.get_best_bolt_target_fn = NULL;
-    ZipUpAddType.fns.bolt_hit_fn = NULL;
-    ZipUpAddType.fns.allocate_progress_data_fn = ZipUps_AllocateProgressData;
-    ZipUpAddType.fns.clear_progress_fn = (void (*)(void *, void *))ZipUps_ClearProgress;
-    ZipUpAddType.fns.store_progress_fn = (void (*)(void *, void *, void *))ZipUps_StoreProgress;
-    ZipUpAddType.fns.reset_fn = (void (*)(void *, void *, void *))ZipUps_Reset;
-    ZipUpAddType.fns.reserve_buffer_space_fn = (void *(*)(void *))ZipUps_ReserveBufferSpace;
-    ZipUpAddType.fns.load_fn = (i32(*)(void *, void *))ZipUps_Load;
-    ZipUpAddType.fns.post_load_fn = NULL;
-    ZipUpAddType.fns.add_level_sfx_fn = NULL;
+    static char *ZipUpTypeNamePtr = "ZipUp";
+    static ADDGIZMOTYPE addtype = {0};
+    addtype = Default_ADDGIZMOTYPE;
+    addtype.name = ZipUpTypeNamePtr;
+    addtype.prefix = "";
+    addtype.fns.options = sizeof(ZIPUP_PROGRESS);
+    addtype.fns.get_max_gizmos_fn = ZipUps_GetMaxGizmos;
+    addtype.fns.add_gizmos_fn = (void *)ZipUps_AddGizmos;
+    addtype.fns.early_update_fn = NULL;
+    addtype.fns.late_update_fn = (void (*)(void *, void *, f32))ZipUps_Update;
+    addtype.fns.draw_fn = (void (*)(void *, void *, f32))ZipUps_Draw;
+    addtype.fns.panel_draw_fn = NULL;
+    addtype.fns.get_gizmo_name_fn = (char *(*)(GIZMO *))ZipUp_GetGizmoName;
+    addtype.fns.get_output_fn = (i32(*)(GIZMO *, i32, i32))ZipUp_GetOutput;
+    addtype.fns.get_output_name_fn = (char *(*)(GIZMO *, i32))ZipUp_GetOutputName;
+    addtype.fns.get_num_outputs_fn = (void *)ZipUp_GetNumOutputs;
+    addtype.fns.activate_fn = (void (*)(GIZMO *, i32))ZipUp_Activate;
+    addtype.fns.activate_rev_fn = (i32(*)(GIZMO *, i32, i32))ZipUp_ActivateRev;
+    addtype.fns.set_visibility_fn = (void (*)(GIZMO *, i32))ZipUp_SetVisibility;
+    addtype.fns.get_visibility_fn = NULL;
+    addtype.fns.get_pos_fn = NULL;
+    addtype.fns.using_special_fn = NULL;
+    addtype.fns.bolt_hit_plat_fn = NULL;
+    addtype.fns.get_best_bolt_target_fn = NULL;
+    addtype.fns.bolt_hit_fn = NULL;
+    addtype.fns.allocate_progress_data_fn = ZipUps_AllocateProgressData;
+    addtype.fns.clear_progress_fn = (void (*)(void *, void *))ZipUps_ClearProgress;
+    addtype.fns.store_progress_fn = (void (*)(void *, void *, void *))ZipUps_StoreProgress;
+    addtype.fns.reset_fn = (void (*)(void *, void *, void *))ZipUps_Reset;
+    addtype.fns.reserve_buffer_space_fn = (void *(*)(void *))ZipUps_ReserveBufferSpace;
+    addtype.fns.load_fn = (i32(*)(void *, void *))ZipUps_Load;
+    addtype.fns.post_load_fn = NULL;
+    addtype.fns.add_level_sfx_fn = NULL;
     zipup_gizmotype_id = type_id;
-    return &ZipUpAddType;
+    return &addtype;
 }
 
 void InitRopeMtl(char *name, VARIPTR *buffer, VARIPTR *buffer_end) {
@@ -1059,6 +1057,7 @@ void InitRopeMtl(char *name, VARIPTR *buffer, VARIPTR *buffer_end) {
 }
 
 void DrawRopeSingle(NUVEC *start, NUVEC *end, float amount, NUMTL *material, float time, float grow_time, float spacing, float scale) {
+    static u32 ZipUpRopeCheatColour = 0xff103f10;
     NUVEC direction;
     f32 length;
     f32 repeats;
@@ -1073,6 +1072,7 @@ void DrawRopeSingle(NUVEC *start, NUVEC *end, float amount, NUMTL *material, flo
     i32 segment_index;
     i32 segment_count;
 
+    static i32 ZipUpRopeModulation = 0;
     static f32 ROPELEN = 0;
     static u32 ropedif = 0xff505050;
     ROPELEN = ZipUpRopeHalfWidth * 4.0;

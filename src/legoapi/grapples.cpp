@@ -758,12 +758,12 @@ extern "C" void Grapples_Update(WORLDINFO *world_pointer, void *unused_system, f
 }
 
 extern "C" {
-    char *GizmoRegistryGrapplesNamePtr = "Grapple";
     GRAPPLE_MOTION DynamicGrapple[4] = {0};
     i32 Grapple_RopeSwingsAvailable = 0;
     static ADDGIZMOTYPE GizmoRegistryGrapplesAddType = {0};
 
     ADDGIZMOTYPE *Grapples_RegisterGizmo(i32 type_id) {
+        static char *GizmoRegistryGrapplesNamePtr = "Grapple";
         ADDGIZMOTYPE *addtype = &GizmoRegistryGrapplesAddType;
         *addtype = Default_ADDGIZMOTYPE;
         addtype->name = GizmoRegistryGrapplesNamePtr;

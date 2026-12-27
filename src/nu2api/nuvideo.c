@@ -9,7 +9,3 @@
 #include "nu2api/nuerror_gen.h"
 #include <stdarg.h>
 #include <stdio.h>
-
-static GAMECAMERA GameCamera = {0};
-GAMECAMERA *GameCam = &GameCamera;
-i32 part_debris_count = 0;

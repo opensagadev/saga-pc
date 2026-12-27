@@ -76,10 +76,8 @@ extern "C" {
     void BuildRippleMtx(struct numtx_s *, NUVEC *, NUVEC *, u16, u16);
 
     extern struct ripple_set_s *RippleSet;
-    extern f32 RipplePerturbation;
-    extern f32 RippleSfxCooldown;
-    extern f32 ForceFieldRippleRate;
     extern f32 GunshipDustEmissionRate;
+    extern char *partdebris_name[64];
     void InitRippleMtl(char *, struct numtl_s **, VARIPTR *, VARIPTR *);
     void BurnoutApply(i32);
 #ifdef __cplusplus

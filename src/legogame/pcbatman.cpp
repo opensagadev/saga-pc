@@ -22,17 +22,14 @@
 #include "nu2api/nucore/nustring.h"
 
 extern "C" {
-    i32 CHARACTERBUFFERSIZE = 0x02800000;
+    extern const i32 dat_007514a0[8] = {5, 8, 14, 4, 12, 32, 139, 4};
 }
 
 /* Unread title string. */
 const char *dat_007ef004 = "Lego Starwars";
+extern "C" char dat_007ef008[2] = "d";
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
-
-extern "C" {
-    i32 SUPERBUFFERSIZE = 0x09600000;
-}
 
 /* Allocates the permanent arena (InitOnce does the same inline). */
 extern "C" void fun_004010c0(void) {
@@ -86,11 +83,12 @@ i32 PcInputCommandAllowed(i32 port, i32 command) {
 
 extern "C" {
     i32 InitOnceFileMode = 1;
-    i32 dat_007ef018 = 1;
     i32 dat_007ef010 = 0x140000;
-    const char *StartupDatNames[7] = {
-        "GAME.DAT", "Episode_I.DAT", "Episode_II.DAT", "Episode_III.DAT", "Episode_IV.DAT", "Episode_V.DAT", "Episode_VI.DAT",
-    };
+    const char *dat_007ef014 = "stuff\\pc_bits.gsc";
+    i32 dat_007ef018 = 1;
+    i32 SUPERBUFFERSIZE = 0x09600000;
+    i32 CHARACTERBUFFERSIZE = 0x02800000;
+    i32 dat_00854720 = 0;
     i32 InitOnceSelector34 = 0;
     char InitOnceCurrentDirectory[260] = {0};
     i32 InitOnceDvd = 0;
@@ -100,6 +98,9 @@ extern "C" {
 }
 
 extern "C" void InitOnce(i32 argc, char **argv) {
+    static const char *StartupDatNames[7] = {
+        "GAME.DAT", "Episode_I.DAT", "Episode_II.DAT", "Episode_III.DAT", "Episode_IV.DAT", "Episode_V.DAT", "Episode_VI.DAT",
+    };
     PcNativeSelectLanguage("LUCASARTS\\LEGOSTARWARSSAGA");
     permbuffer_base.void_ptr = NuAlloc(SUPERBUFFERSIZE, ".\\pcbatman.cpp", 0x112);
     superbuffer_end.addr = permbuffer_base.addr + (u32)SUPERBUFFERSIZE;

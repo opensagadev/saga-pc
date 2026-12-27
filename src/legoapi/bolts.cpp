@@ -103,12 +103,6 @@ extern "C" {
     static void BT_speed(NUFPAR *parser);
     static void BT_trooper_bolt(NUFPAR *parser);
 }
-extern "C" {
-    /* 44 records; the configuration is published in InitGameAfterConfig. */
-    BOLTSYS GlobalBoltSystem_Default = {
-        &GlobalBoltType_Default, 1, NULL, Bolt_Debris_Default, Bolt_GetShootOrigin_Default, Bolt_GetShootDirection_Default, NULL, NULL,
-    };
-}
 
 /* The SDK's inline NuFdiv: a quotient that is 0 when either operand is 0. */
 static f32 BoltsFdiv(f32 a, f32 b) {
@@ -509,6 +503,18 @@ extern "C" {
         }
     }
 
+    static WORLDINFO *BT_worldinfo;
+
+    static BOLTTYPE *BT_bolttype;
+
+    static NUGSCN *BT_scene;
+
+    static i32 BT_gdeb_moving_count;
+
+    f32 BoltShootParameter = 0.1f;
+    BOLTTYPE GlobalBoltType_Default = {
+        "null", 4.0f,   2.0f,   0.0f, 0.125f, 1.0f, 0.1f, {{-1, -1, -1, 0}}, -1, 0, 1, -1, 0, 0, NULL, NULL, NULL, NULL,
+        NULL,   {NULL}, {NULL}, 0,    {-1},   {-1}, {0}};
     static NUFPCOMJMP BoltType_ConfigKeywords[] = {
         {("name"), BT_name},
         {("speed"), BT_speed},
@@ -538,14 +544,11 @@ extern "C" {
         {("single_debris"), BT_single_debris},
         {NULL, NULL},
     };
-
-    static WORLDINFO *BT_worldinfo = 0;
-
-    static BOLTTYPE *BT_bolttype = 0;
-
-    static NUGSCN *BT_scene = 0;
-
-    static i32 BT_gdeb_moving_count = 0;
+    /* 44 records; the configuration is published in InitGameAfterConfig. */
+    BOLTSYS GlobalBoltSystem_Default = {
+        &GlobalBoltType_Default, 1, NULL, Bolt_Debris_Default, Bolt_GetShootOrigin_Default, Bolt_GetShootDirection_Default, NULL, NULL,
+    };
+    BOLTSYS *BoltSys = &GlobalBoltSystem_Default;
 
     void BoltTypes_Configure(WORLDINFO *world, char *config) {
         memset(world->bolt_types, 0, sizeof(world->bolt_types));
@@ -627,10 +630,8 @@ extern "C" {
         return m;
     }
 
-    i32 i_bolt = 0;
-    BOLT Bolt[32] = {0};
-    f32 BOLT_OVERRIDE_PLAYERBOLTSPEED = 0;
-    f32 BOLT_OVERRIDE_PLAYERBOLTDURATION = 0;
+    i32 i_bolt;
+    BOLT Bolt[32];
 }
 
 extern "C" void Bolts_Reset() {
@@ -721,7 +722,6 @@ extern "C" void Bolt_Reflect(NUVEC *normal, NUVEC *incoming, NUVEC *out) {
 
 extern "C" {
     i32 BoltNoSfx = 0;
-    BOLTSYS *BoltSys = &GlobalBoltSystem_Default;
 }
 
 extern "C" void Bolt_AddDeflectedBolt(BOLT *bolt, NUVEC *incoming, NUVEC *normal, u8 *processed) {
@@ -1193,17 +1193,13 @@ extern "C" {
 }
 
 extern "C" {
-    BOLTTYPE GlobalBoltType_Default = {
-        "null", 4.0f,   2.0f,   0.0f, 0.125f, 1.0f, 0.1f, {{-1, -1, -1, 0}}, -1, 0, 1, -1, 0, 0, NULL, NULL, NULL, NULL,
-        NULL,   {NULL}, {NULL}, 0,    {-1},   {-1}, {0}};
-}
-
-extern "C" {
-    NUVEC BoltShootPositionScratch = {0};
+    NUVEC BoltShootPositionScratch;
     i32 BoltNoObjectMomentum = 0;
     i32 (*InitBolt_AddMomentumType)(BOLT *bolt, GAMEOBJECT *object, NUVEC *momentum) = 0;
+    f32 BOLT_OVERRIDE_PLAYERBOLTSPEED = 0;
+    f32 BOLT_OVERRIDE_PLAYERBOLTDURATION = 0;
     i32 (*BoltInitSfxFn)(GAMEOBJECT *) = 0;
-    i32 BoltShootIdScratch = 0;
+    i32 BoltShootIdScratch;
 }
 
 extern "C" void Bolt_Init(void *storage, NETMESSAGE &message) {
@@ -1456,8 +1452,8 @@ extern "C" BOLT *Bolt_Add(GAMEOBJECT *owner, NUVEC *position, NUMTX *matrix, i32
 }
 
 extern "C" {
-    i32 (*Bolt_HitPlatFn)(BOLT *bolt) = 0;
-    i32 (*Bolt_HitCustomFn)(void *bolt, void *points) = 0;
+    i32 (*Bolt_HitPlatFn)(BOLT *bolt);
+    i32 (*Bolt_HitCustomFn)(void *bolt, void *points);
 }
 
 extern "C" void Bolts_Update(WORLDINFO *world) {
@@ -1856,10 +1852,6 @@ extern "C" void Bolt_Shoot(GAMEOBJECT *object, i32 type_id, i32 fire_flags) {
             }
         }
     }
-}
-
-extern "C" {
-    f32 BoltShootParameter = 0.1f;
 }
 
 // Private rotation leaves take the matrix in EAX and angle in ECX (VC8 internal ABI).

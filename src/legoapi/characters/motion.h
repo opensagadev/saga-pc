@@ -40,7 +40,6 @@ extern "C" {
     i32 SetGizmoBlowUpTarget(GAMEOBJECT *, GIZMOBLOWUP *);
     i32 SetPartTarget(GAMEOBJECT *, PART *);
     PART *TargetPart(GAMEOBJECT *, NUVEC *, NUVEC *, f32, f32, i32, i32);
-    extern i32 (*BigJump_LandActionFn)(GAMEOBJECT *);
     extern void (*BigJump_EndOfLandFn)(GAMEOBJECT *);
     i32 Glide_SetTargetMom(GAMEOBJECT *);
     i32 Hang_SetTargetMom(GAMEOBJECT *);

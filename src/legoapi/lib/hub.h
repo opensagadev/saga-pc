@@ -152,13 +152,13 @@ extern "C" {
     extern f32 HubTrueJediLabelOffset;
     extern f32 HubTrueJediLabelScale;
     extern f32 HubTrueJediLabelWidth;
-    extern u8 HubEpisodeRed;
-    extern u8 HubEpisodeGreen;
-    extern u8 HubTrueJediLabelRed;
-    extern u8 HubTrueJediLabelGreen;
-    extern u8 HubTrueJediLabelBlue;
+    extern i32 HubEpisodeRed;
+    extern i32 HubEpisodeGreen;
+    extern i32 HubTrueJediLabelRed;
+    extern i32 HubTrueJediLabelGreen;
+    extern i32 HubTrueJediLabelBlue;
     extern i32 HubDrawMiniKitCharacter;
-    extern u8 HubEpisodeBlue;
+    extern i32 HubEpisodeBlue;
     extern f32 HubArcadeMenuY;
 
     /* Existing mapped text IDs; definitions remain in their canonical owner. */

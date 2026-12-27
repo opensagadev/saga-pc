@@ -248,8 +248,6 @@ enum NUAPI_SETUP {
 #ifdef __cplusplus
 extern "C" {
 #endif
-    extern const char *NuHwSoundDfsName;
-    extern const char *NuHwDfsName;
     extern i32 NuHwShowCommand;
     extern u32 NuHwParameter19;
     extern u32 NuHwParameter4f;

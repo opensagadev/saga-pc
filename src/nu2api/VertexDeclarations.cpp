@@ -36,6 +36,7 @@ inline bool PC_VERTEX_DECL_ENTRY::operator>(const PC_VERTEX_DECL_ENTRY &other) c
 
 SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
+extern "C" f32 PCShaderShininessFactorStorage = 1.0f;
 
 extern "C" {
     PC_VERTEX_DECL_ENTRY *PCVertexDeclarationFindSlot(const PC_VERTEX_DECL_ENTRY *key, PC_VERTEX_DECL_ENTRY *first, i32 count, u8 *found) {

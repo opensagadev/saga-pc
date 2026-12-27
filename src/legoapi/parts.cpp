@@ -75,8 +75,8 @@ SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 i32 PARTPAGE_GENERAL = -1;
+i32 part_debris_count = 0;
 char **PDebNameList = NULL;
-static i32 PartVectorSpreadDegrees = 30;
 
 void InitPartTable(char **names) {
     i32 count = 0;
@@ -262,6 +262,7 @@ PART *FindIncomingPart(void *owner, NUVEC *position, f32 radius, u32 flags, f32 
 }
 
 void MakePartVector(NUVEC *velocity, NUVEC *direction, f32 scale) {
+    static i32 PartVectorSpreadDegrees = 30;
     if (direction != NULL) {
         i32 spread;
         u16 z_random;

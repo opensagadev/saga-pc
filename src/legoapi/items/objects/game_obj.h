@@ -40,8 +40,6 @@ extern "C" {
     extern f32 CombatPlayerDeathDifficultyAmount;
     extern i16 id_OBIWANKENOBIEP3;
     extern i16 id_ANAKINJEDI;
-    extern f32 KillPartsTieTrailScale;
-    extern NUVEC KillPartsTieSpinTranslation;
     extern NUVEC GAMEOBJECT_ROTATION_BUGGY_OFFSETS[4];
     extern NUVEC GAMEOBJECT_ROTATION_RADIOCAR_OFFSETS[4];
     extern NUVEC GAMEOBJECT_ROTATION_POLICECAR_OFFSETS[4];

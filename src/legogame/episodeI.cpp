@@ -126,8 +126,6 @@ typedef struct podrace_netpacket_s {
     i32 lap;
 } PODRACE_NETPACKET;
 
-extern "C" f32 sebulba_goal_ahead = 10.0f;
-
 extern "C" void EpisodeINuError(void) {
 }
 
@@ -191,7 +189,9 @@ static void EpisodeIVuVecInvMtxRotate(NUVEC4 *destination, NUVEC4 *v, NUMTX *mat
     NuVecInvMtxRotate(&destination->xyz, &v->xyz, matrix);
 }
 
-extern "C" GUNGAN_A gungan_a = {0};
+extern "C" {
+    GUNGAN_A gungan_a;
+}
 
 void GunganA_Init(WORLDINFO *world) {
     char name[32];
@@ -215,7 +215,57 @@ void GunganA_Init(WORLDINFO *world) {
     }
 }
 
+f32 sockstep = 10.0f;
 extern "C" f32 gungan_a_time = 0.5f;
+f32 PodRace_sniper_fire_time = 0.25f;
+f32 PodRace_sniper_fire_range_time = 2.0f;
+f32 PodRace_sniper_fire_radius = 2.5f;
+f32 PodRace_sniper_start_fire_radius = 90.0f;
+static f32 PodMineSockAlong[4] = {0.0f, 1.5f, 0.75f, 1.5f};
+static f32 PodMineSpread = 30.0f;
+static f32 PodMineAhead = 100.0f;
+static f32 PodMineMaxSock = 100.0f;
+static f32 PodMineGrowTime = 1.0f;
+static f32 PodMineAreaScale = 1.0f;
+static f32 PodMineHeightScale = 0.5f;
+static u32 mine_max_tile = 0x2000;
+static f32 PodSebulbaThrowTime = 2.0f;
+static f32 PodSebulbaThrowJitter = 1.0f;
+static f32 PodSebulbaThrowSpeed = 20.0f;
+static f32 PodSebulbaThrowGravity = -10.0f;
+extern "C" f32 dat_007ffd18 = 0.1f;
+/* Pod sprint HUD and boulder tuning. */
+static f32 PodSprintLapIconScale = 0.16f;
+static f32 PodSprintCountdownY = 0.425f;
+static f32 PodSprintCountdownScale = 0.75f;
+static f32 PodPacemakerTextScale = 0.08f;
+f32 mushroom0_along = 65.0f;
+f32 mushroom2_along = 85.0f;
+/* Mushroom collapse retry window. */
+static f32 mushroom_time_available = 15.0f;
+f32 mushroom_max_time_available = 15.0f;
+static f32 mushroom_countdown = 15.0f;
+f32 mushroom_time_increment = 1.0f;
+f32 sebulba_lerpf = 0.5f;
+f32 test_factor = 10.0f;
+f32 test_seek_rate = 0.01f;
+f32 max_speed_mul = 1.3f;
+f32 min_speed_mul = 0.5f;
+i32 PodDustLocatorIndices[2] = {1, 2};
+f32 PodDustEmissionRate = 100.0f;
+f32 PodDustHeightScale = 2.0f;
+extern "C" i32 PodRaceKey[8] = {-1, -1, -1, -1, -1, -1, -1, -1};
+static f32 PodSprintArrowSize = 0.05f;
+static f32 PodSprintArrowHeight = 0.75f;
+static f32 boulder_offset_y = 1.0f;
+static f32 boulder_offset_y_seek = 1.0f;
+extern "C" f32 sebulba_goal_ahead = 10.0f;
+extern "C" f32 sebulba_catchup_dist = -3.0f;
+extern "C" f32 sebulba_catchup_speed_mul = 1.5f;
+extern "C" f32 sebulba_catchup_lerpf = 5.0f;
+extern "C" f32 sebulba_fallback_dist = 150.0f;
+extern "C" f32 sebulba_fallback_lerpf = 5.0f;
+extern "C" f32 sebulba_goal_ahead_vals[4] = {100.0f, 75.0f, 50.0f, 25.0f};
 
 void GunganA_Update(WORLDINFO *world) {
     GAMEOBJECT *object;
@@ -253,10 +303,22 @@ void GunganA_Update(WORLDINFO *world) {
     }
 }
 
-f32 PodRace_sniper_fire_time = 0.25f;
-i32 PodRace_nsnipers = 0;
+i32 PodRace_nsnipers;
+SNIPER_s PodRace_snipers[10];
+
+static GAMEOBJECT *PodPacemaker = 0;
+/* Private owner of the active PodRace block. */
+static PODRACE_RESOURCE *ActivePodRace = NULL;
 i32 Lap = 0;
-SNIPER_s PodRace_snipers[10] = {0};
+static CUTINFO *mushroom0_cut = NULL;
+static i32 mushroom_collapse = 0;
+i32 do_mine = 0;
+extern "C" f32 sebulba_fallback_speed_mul = 0;
+static GIZAIMESSAGE *RetakeG_TotalGuards_msg = NULL;
+static GIZAIMESSAGE *RetakeG_GuardsToRescue_msg = NULL;
+static struct gameobject_s *Maul_obj = 0;
+static struct gizaimessage_s *MaulA_ai_message = 0;
+static GIZAIMESSAGE *MaulA_hits_message = NULL;
 
 void PodRaceSnipersReset(void) {
     PodRace_nsnipers = 0;
@@ -279,14 +341,11 @@ void PodRaceSnipersReset(void) {
     }
 }
 
-f32 PodRace_sniper_fire_range_time = 2.0f;
-f32 PodRace_sniper_fire_radius = 2.5f;
-f32 PodRace_sniper_start_fire_radius = 90.0f;
+static i32 player_ix = 0;
 
 extern "C" void PodRaceSnipersUpdate(void) {
     i32 i;
     NUVEC direction;
-    static i32 player_ix = 0;
     i32 bolttype = (WORLD->current_level == PODSPRINTA_LDATA) ? 0x29 : 0x28;
     BOLTTYPE *type = BoltType_FindByID(bolttype, WORLD);
     SNIPER_s *sniper = PodRace_snipers;
@@ -353,7 +412,9 @@ extern "C" void PodRaceSnipersUpdate(void) {
     }
 }
 
-extern "C" CLIENT_MINES client_mines = {0};
+extern "C" {
+    CLIENT_MINES client_mines;
+}
 
 extern "C" void fun_004d8970(NUVEC **positions, u32 **present_words, u32 **exploded_words) {
     *positions = client_mines.positions;
@@ -361,7 +422,9 @@ extern "C" void fun_004d8970(NUVEC **positions, u32 **present_words, u32 **explo
     *exploded_words = client_mines.exploded.words;
 }
 
-extern "C" MINESYS minesys = {0};
+extern "C" {
+    MINESYS minesys;
+}
 
 static void InitPodRaceMines(void) {
     char name[32];
@@ -380,9 +443,15 @@ static void InitPodRaceMines(void) {
     }
 }
 
-extern "C" MINE_BITS pod_mines_bitfield = {0};
-extern "C" i32 clients_mines_bitfield[2] = {0};
-extern "C" i32 mine_count = 0;
+extern "C" {
+    MINE_BITS pod_mines_bitfield;
+}
+extern "C" {
+    i32 clients_mines_bitfield[2];
+}
+extern "C" {
+    i32 mine_count;
+}
 
 static void PodRaceResetMines(void) {
     clients_mines_bitfield[0] = 0;
@@ -395,10 +464,6 @@ static void PodRaceResetMines(void) {
     mine_count = 0;
     minesys.update_timer = 0.0f;
 }
-
-static f32 PodMineAreaScale = 1.0f;
-static f32 PodMineHeightScale = 0.5f;
-static u32 mine_max_tile = 0x2000;
 
 static void *CreatePodRaceMine(NUVEC *pos) {
     NUVEC mine_pos;
@@ -482,9 +547,6 @@ static void PodRaceExplodeClientMine(NUVEC *position, GAMEOBJECT *object) {
     GameCam_NewShake(NULL, 0.75f, 1.0f, 1.0f);
     PlaySfx("Explode1", &object->collision_position);
 }
-
-static GAMEOBJECT *PodPacemaker = 0;
-static f32 PodMineGrowTime = 1.0f;
 
 extern "C" void UpdatePodRaceMines(void) {
     GAMEOBJECT *objects[64];
@@ -596,11 +658,6 @@ extern "C" void PodRaceADraw(WORLDINFO *world) {
     }
 }
 
-static f32 PodMineSockAlong[4] = {0.0f, 1.5f, 0.75f, 1.5f};
-static f32 PodMineSpread = 30.0f;
-static f32 PodMineAhead = 100.0f;
-static f32 PodMineMaxSock = 100.0f;
-
 extern "C" void PodRaceAUpdate(void) {
     NUVEC vec;
     if (Lap < 4 && MiniCutCam == 0) {
@@ -622,9 +679,6 @@ extern "C" void PodRaceAUpdate(void) {
         }
     }
 }
-
-/* Private owner of the active PodRace block. */
-static PODRACE_RESOURCE *ActivePodRace = NULL;
 
 static RACEPOD_RESOURCE *RacePodAllocatePrivate(void) {
     PODRACE_RESOURCE *race = ActivePodRace;
@@ -694,16 +748,10 @@ static void PodRaceMineKill(PART *part, i32 reason) {
     }
 }
 
-static f32 PodSebulbaThrowTime = 2.0f;
-static f32 PodSebulbaThrowJitter = 1.0f;
-static f32 PodSebulbaThrowSpeed = 20.0f;
-static f32 PodSebulbaThrowGravity = -10.0f;
-extern "C" f32 dat_007ffd18 = 0.1f;
-static f32 PodSebulbaFarThrow = 10.0f;
-static f32 PodSebulbaThrowSpread = 3.0f;
-static f32 PodSebulbaThrowAhead = 3.0f;
-
 static i32 PodRaceUpdatePod(RACEPOD_RESOURCE *pod, WORLDINFO *world) {
+    static f32 PodSebulbaFarThrow = 10.0f;
+    static f32 PodSebulbaThrowSpread = 3.0f;
+    static f32 PodSebulbaThrowAhead = 3.0f;
     __declspec(align(16)) NUVEC4 direction;
     NUVEC origin;
     NUVEC velocity;
@@ -861,7 +909,9 @@ void PodRace_IncreaseLap(void) {
     Lap = (i32)((u32)Lap + 1u);
 }
 
-extern "C" PODRACE_NETPACKET *podrace_netpacket = NULL;
+extern "C" {
+    PODRACE_NETPACKET *podrace_netpacket;
+}
 
 extern "C" void PodRaceUpdate(WORLDINFO *world, f32 dt) {
     char reason[128];
@@ -947,13 +997,9 @@ extern "C" void PodRaceUpdate(WORLDINFO *world, f32 dt) {
     }
 }
 
-static f32 podhurryalpha = 0.0f;
-static f32 podstartracealpha = 0.0f;
-static f32 podlapalpha = 0.0f;
-/* Pod sprint HUD and boulder tuning. */
-static f32 PodSprintLapIconScale = 0.16f;
-static f32 PodSprintCountdownY = 0.425f;
-static f32 PodSprintCountdownScale = 0.75f;
+static f32 podhurryalpha;
+static f32 podstartracealpha;
+static f32 podlapalpha;
 
 void PodRacePanel(WORLDINFO *world) {
     char text[256];
@@ -998,9 +1044,9 @@ void PodRacePanel(WORLDINFO *world) {
 }
 
 extern "C" {
-    f32 PodCamDist = 0;
+    f32 PodCamDist;
 }
-static i32 podhurry_i = 0;
+static i32 podhurry_i;
 
 extern "C" void UpdatePodRaceLapDisplay(f32 dt) {
     f32 target;
@@ -1042,8 +1088,7 @@ extern "C" void UpdatePodRaceLapDisplay(f32 dt) {
     }
 }
 
-static f32 pod_pacemaker_alpha = 0.0f;
-static f32 PodPacemakerTextScale = 0.08f;
+static f32 pod_pacemaker_alpha;
 
 extern "C" void UpdatePacemakerDisplay(WORLDINFO *world) {
     NUVEC position;
@@ -1112,14 +1157,7 @@ void PodRaceA_Draw(WORLDINFO *world) {
     PodRaceADraw(world);
 }
 
-f32 mushroom0_along = 65.0f;
-f32 mushroom2_along = 85.0f;
-/* Mushroom collapse retry window. */
-static f32 mushroom_time_available = 15.0f;
-f32 mushroom_max_time_available = 15.0f;
-static i32 mushroom_nattempts_per_increment = 0;
-static i32 mushroom_collapse = 0;
-f32 mushroom_time_increment = 1.0f;
+static i32 mushroom_nattempts_per_increment;
 
 i32 Action_MushroomCollapse(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, i32 count, i32 first_time,
                             f32 elapsed) {
@@ -1177,9 +1215,7 @@ extern "C" i32 PodSeekTuskanCutSound(void) {
     return 0;
 }
 
-static i32 mushroom_n_attempts = 0;
-static CUTINFO *mushroom0_cut = NULL;
-static f32 mushroom_countdown = 15.0f;
+static i32 mushroom_n_attempts;
 
 void PodRaceBUpdate(WORLDINFO *world) {
     if (Lap == 2 && ActivePodRace->mushroom_timer > 1.0f && mushroom_collapse != 0) {
@@ -1276,15 +1312,6 @@ i32 Action_SetLapTime(AISYS *system, AISCRIPTPROCESS *process, AIPACKET *packet,
     return 1;
 }
 
-f32 sockstep = 10.0f;
-extern "C" f32 SebulbaThrowInterval = 1.0f;
-extern "C" f32 SebulbaDistanceBias = 25.0f;
-i32 do_mine = 0;
-f32 sebulba_lerpf = 0.5f;
-f32 test_factor = 10.0f;
-f32 test_seek_rate = 0.01f;
-f32 max_speed_mul = 1.3f;
-f32 min_speed_mul = 0.5f;
 extern "C" nuhspecial_s SebulbaMineSpecial = {0};
 
 /* The throw timer is read through the process argument. This is the
@@ -1292,6 +1319,8 @@ extern "C" nuhspecial_s SebulbaMineSpecial = {0};
    first frame. It is often packet->script_processor but can be an alternate processor,
    so it is not always an alias of the packet's own timer. */
 i32 Action_Sebulba(AISYS *unused0, AISCRIPTPROCESS *process, AIPACKET *packet, char **unused3, i32 unused4, i32 first_time, float unused6) {
+    static f32 SebulbaThrowInterval = 1.0f;
+    static f32 SebulbaDistanceBias = 25.0f;
     NUVEC target_offset;
     NUVEC object_offset;
     NUVEC origin;
@@ -1404,8 +1433,6 @@ i32 Action_Sebulba(AISYS *unused0, AISCRIPTPROCESS *process, AIPACKET *packet, c
     return 0;
 }
 
-extern "C" i32 PodRaceKey[8] = {-1, -1, -1, -1, -1, -1, -1, -1};
-
 extern "C" void PodKeyReset(void) {
     PodRaceKey[0] = -1;
     PodRaceKey[1] = -1;
@@ -1416,10 +1443,6 @@ extern "C" void PodKeyReset(void) {
     PodRaceKey[6] = -1;
     PodRaceKey[7] = -1;
 }
-
-i32 PodDustLocatorIndices[2] = {1, 2};
-f32 PodDustEmissionRate = 100.0f;
-f32 PodDustHeightScale = 2.0f;
 
 void PodDust(WORLDINFO *world, GAMEOBJECT *object) {
     NUVEC positions[2];
@@ -1516,7 +1539,7 @@ void PodDust(WORLDINFO *world, GAMEOBJECT *object) {
     }
 }
 
-PODSPRINT podsprint = {0};
+PODSPRINT podsprint;
 
 f32 PodSprint_InStartCountdown(WORLDINFO *world) {
     if (world->current_level == PODSPRINTA_LDATA) {
@@ -1571,7 +1594,7 @@ static void PodSprint_InitAISpline(WORLDINFO *world, PODSPRINT_AI *ai, char *nam
     }
 }
 
-PODSPRINT_NETPACKET *podsprint_netpacket = 0;
+PODSPRINT_NETPACKET *podsprint_netpacket;
 
 void PodSprintA_Init(WORLDINFO *world) {
     memset(&podsprint, 0, sizeof(podsprint));
@@ -1637,9 +1660,6 @@ void PodSprintA_Reset(WORLDINFO *world) {
     PodRaceSnipersReset();
     podsprint.boulders = AISysFindArea(world->ai_sys, "Boulders");
 }
-
-static f32 PodSprintArrowSize = 0.05f;
-static f32 PodSprintArrowHeight = 0.75f;
 
 static void PodSprint_UpdatePacemaker(WORLDINFO *world) {
     NUVEC position;
@@ -1794,9 +1814,6 @@ static void PodSprint_UpdateAlpha(void) {
     }
 }
 
-static f32 boulder_offset_y = 1.0f;
-static f32 boulder_offset_y_seek = 1.0f;
-
 void PodSprintA_Update(WORLDINFO *world) {
     i32 i;
     GAMEOBJECT *object;
@@ -1893,14 +1910,6 @@ void PodSprint_GetIAlongVals(NUGSPLINE *spline, i16 *out1, i16 *out2) {
     }
 }
 
-extern "C" f32 sebulba_fallback_speed_mul = 0;
-extern "C" f32 sebulba_catchup_dist = -3.0f;
-extern "C" f32 sebulba_catchup_speed_mul = 1.5f;
-extern "C" f32 sebulba_catchup_lerpf = 5.0f;
-extern "C" f32 sebulba_fallback_dist = 150.0f;
-extern "C" f32 sebulba_fallback_lerpf = 5.0f;
-extern "C" f32 sebulba_goal_ahead_vals[4] = {100.0f, 75.0f, 50.0f, 25.0f};
-
 i32 Action_NewSebulba(AISYS *sys, AISCRIPTPROCESS *process, AIPACKET *packet, char **params, i32 param_count, i32 first_time,
                       f32 delta_time) {
     GAMEOBJECT *object;
@@ -1995,9 +2004,9 @@ i32 Action_NewSebulba(AISYS *sys, AISCRIPTPROCESS *process, AIPACKET *packet, ch
     return 0;
 }
 
-extern "C" RETAKEG_NETPACKET *retakeg_netpacket = NULL;
-static GIZAIMESSAGE *RetakeG_TotalGuards_msg = NULL;
-static GIZAIMESSAGE *RetakeG_GuardsToRescue_msg = NULL;
+extern "C" {
+    RETAKEG_NETPACKET *retakeg_netpacket;
+}
 
 void RetakeG_Init(WORLDINFO *world) {
     retakeg_netpacket = (RETAKEG_NETPACKET *)SetLevelHack(4);
@@ -2039,8 +2048,6 @@ void RetakeG_Panel(WORLDINFO *world) {
         }
     }
 }
-static struct gizaimessage_s *MaulA_ai_message = 0;
-static GIZAIMESSAGE *MaulA_hits_message = NULL;
 
 void MaulA_Init(WORLDINFO *world) {
     MaulA_ai_message = CheckGizAIMessage(gizaimessagesys, "MaulOnTheRun", NULL);
@@ -2050,7 +2057,6 @@ void MaulA_Init(WORLDINFO *world) {
     NuSpecialFind(world->current_gscn, &LevHSpecial[6], "engine_1d", 1);
     NuSpecialFind(world->current_gscn, &LevHSpecial[7], "engine_2d", 1);
 }
-static struct gameobject_s *Maul_obj = 0;
 
 void MaulA_Reset(WORLDINFO *world) {
     nuhspecial_s *slots = LevHSpecial;
@@ -2187,7 +2193,7 @@ void PodRaceAInit(WORLDINFO *world) {
     PodRaceInit(world);
 }
 
-i32 podrace_section = 0;
+i32 podrace_section;
 
 void PodRaceAReset(WORLDINFO *world) {
     PodRaceReset();

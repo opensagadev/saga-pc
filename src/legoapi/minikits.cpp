@@ -147,10 +147,10 @@ void CharMiniKit_Draw(i32 id, NUMTX *matrix, i32 reflection_axis, f32 reflection
     }
 }
 
-static VARIPTR minikits_savecharacterbufferptr = {0};
+static VARIPTR minikits_savecharacterbufferptr;
 
 extern "C" {
-    NEW_MINI_PIECE NewMiniPiece[10] = {0};
+    NEW_MINI_PIECE NewMiniPiece[10];
 }
 
 void CharacterMiniKits_Load(COLLECTION_BUILD *collection, WORLDINFO *world, VARIPTR *buffer, VARIPTR *end) {
@@ -291,7 +291,7 @@ void MiniKit_GameMsg_Update(GAME_MESSAGE *message) {
     message->parameter_e0 = (u16)(NU_SIN_LUT(message->parameter_e2 * 2) * 1820.0);
 }
 
-f32 MiniKitScale = 0;
+f32 MiniKitScale;
 
 void MiniKit_GameMsg_End(GAME_MESSAGE *message) {
     MiniKitScale = 2.0f;
@@ -311,4 +311,8 @@ void MiniKit_GameMsg_End(GAME_MESSAGE *message) {
     GameAudio_PlaySfx(0x26, NULL, 0, 0);
     NewRumbleAllPlayers(0.6f, 0.0f, 0, 0);
     GameCam_Judder(GameCam, -0.2f, 0, NULL);
+}
+
+extern "C" {
+    i32 dat_00955fe8[2];
 }

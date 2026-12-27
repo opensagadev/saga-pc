@@ -71,6 +71,7 @@ NetTransportEntry *NetTransportList::Find(const NetTransportEntry &key) {
 void NetTransporter::AddListener(NetListenerInterface *client, u8 channel, const char *name) {
     NetTransportEntry *entry = new NetTransportEntry(client, channel, name);
     if (clients.Find(*entry) != NULL) {
+        NuError(__FUNCTION__);
         delete entry;
         return;
     }

@@ -136,7 +136,6 @@ extern "C" {
 
     void ClearLevData(void);
     extern i32 KNOBS;
-    extern i32 WorldLightUserId;
     extern i32 numtl_force_mipmode;
     extern u64 LevHSpecialExists;
     void LoadAreaCharacters(void);

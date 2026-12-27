@@ -53,15 +53,15 @@ SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" {
-    f32 PCShaderWaterAmplitudeScale = 4.0f;
-    f32 PCShaderWaterTheta = 0.7f;
-    i32 PCShaderWaterLastFrame = -1;
     __declspec(align(16)) NUVEC4 PCShaderWaterTable[32] = {0};
     struct numtl_s *PCShaderWaterPreviousMaterial = NULL;
     u32 PCShaderWaterInitializationBits = 0;
 }
 
 extern "C" void NuShaderObjectBaseUpdateWaterTable(NuShaderObject *shader, NUMTL *material) {
+    static f32 PCShaderWaterAmplitudeScale = 4.0f;
+    static f32 PCShaderWaterTheta = 0.7f;
+    static i32 PCShaderWaterLastFrame = -1;
     if (!NuShaderObjectHasUniform(shader, SHADER_UNIFORM_WATER_TABLE)) {
         return;
     }

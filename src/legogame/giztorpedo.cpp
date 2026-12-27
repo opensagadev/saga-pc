@@ -27,6 +27,8 @@ SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" {
     f32 TorpedoGrabRangeSquared = 36.0f;
+    f32 dat_007f9148 = 1.0f;
+    i32 dat_007f914c = -1;
 }
 
 extern "C" i32 GizTorp_Load(void *world_pointer, void *unused) {
@@ -251,7 +253,7 @@ i32 GizTorp_GetNumOutputs(void *unused) {
 }
 
 static ADDGIZMOTYPE GizmoRegistryGizTorpMachineAddType = {0};
-i32 giztorpmachine_gizmotype_id = 0;
+i32 giztorpmachine_gizmotype_id;
 
 ADDGIZMOTYPE *GizTorpMachine_RegisterGizmo(i32 type_id) {
     ADDGIZMOTYPE *addtype = &GizmoRegistryGizTorpMachineAddType;

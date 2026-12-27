@@ -12,7 +12,6 @@
 extern "C" {
 #endif
     i32 Push_UpdateHints(HINT *);
-    extern u16 PushBlockFacingTolerance;
     PUSH_BLOCK *NearestFacingPushBlock(WORLDINFO *, GAMEOBJECT *, f32);
     i32 PushBlock(GAMEOBJECT *);
 
@@ -25,24 +24,12 @@ extern "C" {
     void MoveBlocksOverBlock(WORLDINFO *, PUSH_BLOCK *, i32, NUVEC *);
     void MoveBlocks(WORLDINFO *, PUSH_BLOCK *, i32, NUVEC *);
     void UpdatePushBlocks(void *, void *, f32);
-    extern f32 PushVelocitySeekRate;
-    extern f32 PushFallingSpeed;
-    extern f32 PushCornerInset;
-    extern f32 PushGroundOffset;
     extern f32 PushRumblePeriod;
-    extern f32 PushRumbleWindow;
     extern i32 PushBlockHintId;
     void KnockPushBlock(PUSH_BLOCK *, NUVEC *);
     PUSH_BLOCK *NearestPushBlock(WORLDINFO *, NUVEC *, f32);
-    extern char *PushBlocksName;
-    extern f32 PushRumbleWindow;
     extern f32 PushRumblePeriod;
-    extern f32 PushFallingSpeed;
-    extern f32 PushVelocitySeekRate;
-    extern f32 PushGroundOffset;
-    extern f32 PushCornerInset;
     extern i32 PushBlockHintId;
-    extern char *PushBlocksName;
     extern u32 (*CanPushBlocksFn)(GAMEOBJECT *);
     void ResetSinglePushBlock(struct WORLDINFO_s *world, struct pushblock_s *block, i32 index);
     void ResetPushProgress(struct WORLDINFO_s *world, void *progress);

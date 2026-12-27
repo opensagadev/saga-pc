@@ -91,7 +91,7 @@ extern "C" {
 /* Editor "Timings" menu: per-pass time bars, globally or per thing. */
 static eduimenu_s *edTimingMenu = NULL;
 /* Not used by any code. */
-MemoryBuffer dat_0291325c;
+MemoryBuffer NullMemoryBuffer;
 extern "C" {
     MEMORYMANAGER theMemoryManager;
 }

@@ -132,6 +132,9 @@ i32 gizmopickup_typeid = -1;
 f32 COINMSGTIME = 1.0f;
 f32 COINMAGNETSCALE = 3.0f;
 static PICKUP_TYPE_SYSTEM *GizmoPickupSys = &GizmoPickupSys_Game;
+extern "C" char dat_008033b4[4] = "sgb";
+extern "C" char dat_008033b8[3] = "hm";
+extern "C" char dat_008033bc[8] = "sgbhmrp";
 extern "C" u8 dat_008033c4[8] = {0x00, 0x63, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00};
 
 void GizmoPickups_InitSys(PICKUP_TYPE_SYSTEM *system) {
@@ -1300,50 +1303,48 @@ extern "C" void GizmoPickups_Update(void *world_pointer, void *unused_system, f3
     GizmoPickups_UpdateList(world, system->temporary_pickups, 64, 0);
 }
 
-extern "C" char *GizmoRegistryGizmoPickupsNamePtr = "GizmoPickup";
 f32 AreaPickupGravity = 0;
 f32 AreaPickupScale = 0;
 f32 AddCoinDelay[2] = {0};
 
-extern "C" {
-    i32 ConvertOldPickups = 0;
-}
+extern "C" i32 dat_00950f8c[2] = {0};
+extern "C" i32 ConvertOldPickups = 0;
 f32 (*GizmoPickups_Collide2DFn)(GAMEOBJECT *) = NULL;
-static ADDGIZMOTYPE GizmoRegistryGizmoPickupsAddType = {0};
 
 ADDGIZMOTYPE *GizmoPickups_RegisterGizmo(i32 type_id) {
-    ADDGIZMOTYPE *addtype = &GizmoRegistryGizmoPickupsAddType;
-    *addtype = Default_ADDGIZMOTYPE;
-    addtype->name = GizmoRegistryGizmoPickupsNamePtr;
-    addtype->fns.early_update_fn = NULL;
-    addtype->fns.panel_draw_fn = NULL;
-    addtype->fns.activate_rev_fn = NULL;
-    addtype->fns.get_visibility_fn = NULL;
-    addtype->fns.using_special_fn = NULL;
-    addtype->fns.bolt_hit_plat_fn = NULL;
-    addtype->fns.get_best_bolt_target_fn = NULL;
-    addtype->fns.bolt_hit_fn = NULL;
-    addtype->fns.add_level_sfx_fn = NULL;
-    addtype->prefix = "";
-    addtype->fns.options = 0x100;
-    addtype->fns.get_max_gizmos_fn = (i32(*)(void *))GizmoPickups_GetMaxGizmos;
-    addtype->fns.add_gizmos_fn = (void *)GizmoPickups_AddGizmos;
-    addtype->fns.late_update_fn = (void (*)(void *, void *, f32))GizmoPickups_Update;
-    addtype->fns.draw_fn = (void (*)(void *, void *, f32))GizmoPickups_Draw;
-    addtype->fns.get_gizmo_name_fn = (char *(*)(GIZMO *))GizmoPickup_GetGizmoName;
-    addtype->fns.get_output_fn = (i32(*)(GIZMO *, i32, i32))GizmoPickup_GetOutput;
-    addtype->fns.get_output_name_fn = (char *(*)(GIZMO *, i32))GizmoPickup_GetOutputName;
-    addtype->fns.get_num_outputs_fn = (void *)GizmoPickup_GetNumOutputs;
-    addtype->fns.activate_fn = (void (*)(GIZMO *, i32))GizmoPickup_Activate;
-    addtype->fns.set_visibility_fn = (void (*)(GIZMO *, i32))GizmoPickup_SetVisibility;
-    addtype->fns.get_pos_fn = (void *)GizmoPickup_GetPos;
-    addtype->fns.allocate_progress_data_fn = (void *(*)(VARIPTR *, VARIPTR *))GizmoPickups_AllocateProgressData;
-    addtype->fns.clear_progress_fn = (void (*)(void *, void *))GizmoPickups_ClearProgress;
-    addtype->fns.store_progress_fn = (void (*)(void *, void *, void *))GizmoPickups_StoreProgress;
-    addtype->fns.reset_fn = (void (*)(void *, void *, void *))GizmoPickups_ResetAll;
-    addtype->fns.reserve_buffer_space_fn = (void *(*)(void *))GizmoPickups_ReserveBufferSpace;
-    addtype->fns.load_fn = (i32(*)(void *, void *))GizmoPickups_Load;
-    addtype->fns.post_load_fn = (void (*)(void *, void *))GizmoPickups_PostLoad;
+    static char *GizmoRegistryGizmoPickupsNamePtr = "GizmoPickup";
+    static ADDGIZMOTYPE addtype = {0};
+    addtype = Default_ADDGIZMOTYPE;
+    addtype.name = GizmoRegistryGizmoPickupsNamePtr;
+    addtype.fns.early_update_fn = NULL;
+    addtype.fns.panel_draw_fn = NULL;
+    addtype.fns.activate_rev_fn = NULL;
+    addtype.fns.get_visibility_fn = NULL;
+    addtype.fns.using_special_fn = NULL;
+    addtype.fns.bolt_hit_plat_fn = NULL;
+    addtype.fns.get_best_bolt_target_fn = NULL;
+    addtype.fns.bolt_hit_fn = NULL;
+    addtype.fns.add_level_sfx_fn = NULL;
+    addtype.prefix = "";
+    addtype.fns.options = 0x100;
+    addtype.fns.get_max_gizmos_fn = (i32(*)(void *))GizmoPickups_GetMaxGizmos;
+    addtype.fns.add_gizmos_fn = (void *)GizmoPickups_AddGizmos;
+    addtype.fns.late_update_fn = (void (*)(void *, void *, f32))GizmoPickups_Update;
+    addtype.fns.draw_fn = (void (*)(void *, void *, f32))GizmoPickups_Draw;
+    addtype.fns.get_gizmo_name_fn = (char *(*)(GIZMO *))GizmoPickup_GetGizmoName;
+    addtype.fns.get_output_fn = (i32(*)(GIZMO *, i32, i32))GizmoPickup_GetOutput;
+    addtype.fns.get_output_name_fn = (char *(*)(GIZMO *, i32))GizmoPickup_GetOutputName;
+    addtype.fns.get_num_outputs_fn = (void *)GizmoPickup_GetNumOutputs;
+    addtype.fns.activate_fn = (void (*)(GIZMO *, i32))GizmoPickup_Activate;
+    addtype.fns.set_visibility_fn = (void (*)(GIZMO *, i32))GizmoPickup_SetVisibility;
+    addtype.fns.get_pos_fn = (void *)GizmoPickup_GetPos;
+    addtype.fns.allocate_progress_data_fn = (void *(*)(VARIPTR *, VARIPTR *))GizmoPickups_AllocateProgressData;
+    addtype.fns.clear_progress_fn = (void (*)(void *, void *))GizmoPickups_ClearProgress;
+    addtype.fns.store_progress_fn = (void (*)(void *, void *, void *))GizmoPickups_StoreProgress;
+    addtype.fns.reset_fn = (void (*)(void *, void *, void *))GizmoPickups_ResetAll;
+    addtype.fns.reserve_buffer_space_fn = (void *(*)(void *))GizmoPickups_ReserveBufferSpace;
+    addtype.fns.load_fn = (i32(*)(void *, void *))GizmoPickups_Load;
+    addtype.fns.post_load_fn = (void (*)(void *, void *))GizmoPickups_PostLoad;
     gizmopickup_typeid = type_id;
-    return addtype;
+    return &addtype;
 }

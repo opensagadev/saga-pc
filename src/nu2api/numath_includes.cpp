@@ -23,6 +23,10 @@
 #include <xmmintrin.h>
 #include "nu2api/nucore/nuvuvec.h"
 
+extern "C" {
+    extern const char dat_00763fa4[2] = "\n";
+}
+
 SAGA_DEFINE_VUVEC_SET()
 
 NUVEC NuPortalBoundsOne = {1.0f, 1.0f, 1.0f};
@@ -30,22 +34,26 @@ NUVEC NuPortalBoundsMinusOne = {-1.0f, -1.0f, -1.0f};
 NUVEC LightingUnitDirection = {1.0f, 0.0f, 0.0f};
 NUVEC RtlUnitDirectionYPc = {0.0f, 1.0f, 0.0f};
 NUVEC RtlUnitDirectionZPc = {0.0f, 0.0f, 1.0f};
+extern "C" f32 dat_008065ac[3] = {0.5f, 0.5f, 0.5f};
 static f32 fetol = 0.01f;
 u32 NuWindQS = 0x1365;
 __declspec(align(16)) NUMTX ANI3_EVAL_IDENTITY_MATRIX = {
     1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f,
 };
+extern "C" f32 dat_00806600[12] = {1.0f, 1.0f, 1.0f, 1.0f, -1.0f, -1.0f, -1.0f, 1.0f, -1.0f, -1.0f, -1.0f, -1.0f};
 __declspec(align(16)) NUVEC4 PostShadowWhite = {1.0f, 1.0f, 1.0f, 1.0f};
+extern "C" f32 dat_00806640[16] = {1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f};
 __declspec(align(16)) NUMTX NuMtxSetIdentityTemplate = {1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,
                                                         0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f};
-static i32 NuExp10FirstTime = 1;
-static f32 *NuExp10Table = 0;
-f32 NuPowBases[32] = {0};
-NUVEC APIObjectZeroMomentumPC = {0};
-static i32 RenderPostLogFirst = 1;
+static NURAND global_rand = {1};
+i32 NuPowFirstTime = 1;
 f32 NuPowExponents[32] = {0};
 f32 NuPowResults[32] = {0};
 static f32 *RenderPostLogTable = 0;
+static f32 *NuExp10Table = 0;
+f32 NuPowBases[32] = {0};
+NUVEC APIObjectZeroMomentumPC = {0};
+u32 fseed = 0;
 
 typedef struct NuMtxIndexedView { // size 0x40
     f32 elements[4][4];           // 0x00
@@ -71,16 +79,13 @@ static f32 NumathIncludesFdiv(f32 a, f32 b) {
     return a / b;
 }
 
-static i32 curve_points;
-static NUVEC *curve;
+static i32 curve_points = 0;
+static NUVEC *curve = 0;
 extern "C" u8 dat_0095e600[0x10] = {0};
 NUVEC4 PcGeometryDefaultOrigin = {0};
 NUMTX VisibilityZeroMatrixTemplate = {0};
-static NUVEC *control;
+static NUVEC *control = 0;
 i32 NuPowCacheIndex = 0;
-u32 fseed = 0;
-static NURAND global_rand = {1};
-i32 NuPowFirstTime = 1;
 u16 ang[513] = {
     0x0000, 0x0014, 0x0029, 0x003d, 0x0051, 0x0066, 0x007a, 0x008f, 0x00a3, 0x00b7, 0x00cc, 0x00e0, 0x00f4, 0x0109, 0x011d, 0x0131, 0x0146,
     0x015a, 0x016f, 0x0183, 0x0197, 0x01ac, 0x01c0, 0x01d4, 0x01e9, 0x01fd, 0x0211, 0x0226, 0x023a, 0x024e, 0x0262, 0x0277, 0x028b, 0x029f,
@@ -314,8 +319,6 @@ void NuVecInvMtxScale(NUVEC *out, NUVEC *v, NUMTX *matrix) {
     out->y = v->y / matrix->m11;
     out->z = v->z / matrix->m22;
 }
-
-f32 NuTrigTable[32768] = {0};
 
 void NuVecRotateX(NUVEC *out, NUVEC *vector, NUANG angle) {
     f32 cosine = NuTrigTable[((angle + 0x4000) >> 1) & 0x7fff];
@@ -4113,6 +4116,7 @@ f32 NuPow(f32 base, f32 exponent) {
 }
 
 f32 RenderPostLog(f32 value) {
+    static i32 RenderPostLogFirst = 1;
     f32 exponent;
     f32 counter;
     f32 position;
@@ -4153,6 +4157,7 @@ f32 RenderPostLog(f32 value) {
 }
 
 f32 NuExp10(f32 value) {
+    static i32 NuExp10FirstTime = 1;
     f32 result;
     f32 counter;
     f32 position;
@@ -4660,4 +4665,8 @@ extern "C" i32 NuPlnLine2(NUPLANE *plane, NUVEC *a, NUVEC *b, NUVEC *c, NUVEC *s
 
 extern "C" f32 NuFsqrtf(f32 value) {
     return static_cast<f32>(sqrt(static_cast<f64>(value)));
+}
+
+extern "C" {
+    u8 dat_0095e668[0x28] = {0};
 }
