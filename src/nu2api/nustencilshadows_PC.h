@@ -92,6 +92,15 @@ extern "C" {
         f32 y_offset;                             // 0xc
     } PC_SPECIAL_PROJECTION_ADJUST;
 
+    /* zero-filled data that no recovered code reads */
+    extern u8 dat_0097fc60[0x2000];
+    extern i32 dat_0097c15c;
+    extern u8 dat_0097c160[0x60];
+    extern i32 dat_0097c1c4;
+    extern u8 dat_0097c1f0[0x60];
+    extern u8 dat_0097e290[0x1700];
+    extern i32 dat_0097fa58;
+    extern u8 dat_0097fa60[0x200];
     extern i32 PCShadowSubmissionEnabled;
     extern i32 dat_0097391c;
     extern u32 PCFogColour;
@@ -136,7 +145,7 @@ extern "C" {
     extern i32 nu_water_reset_state;
     extern i32 nu_water_reset_status;
     extern i32 nu_water_flow_state;
-    extern u8 NuPortalVisibilityBits[625];
+    extern u8 NuPortalVisibilityBits[628];
     extern f32 NuCameraProjectionGlobalScaleX;
     extern f32 NuCameraProjectionGlobalScaleY;
     extern f32 NuCameraProjectionGlobalOffsetX;
@@ -156,10 +165,7 @@ extern "C" {
     extern i32 PCDeviceSamplerInvalidation[16][2];
     extern struct DWA_WEIGHT_BLOCK *DwaPointerPool[2048];
     extern u8 NuPrimNeedsOverbrightening;
-    extern i32 NuUnresolvedTextureIDPC;
     extern u8 NuUnresolvedTextureDds[0x2080];
-    extern char NuTexBmpErrorText[0x80];
-    extern NUTEXBMP_COLOUR NuTexBmpPalette[0x100];
     extern i32 NuQFntScanX;
     extern i32 NuQFntScanY;
     extern i32 SceneUploadBufferSizePC;
@@ -215,8 +221,6 @@ extern "C" {
 extern "C" {
 #endif
     extern struct numtl_s *NuDisplayHandlerMaterial;
-    extern i32 NuDisplayHandlerCameraId;
-    extern f32 NuDisplayHandlerShadow;
     extern i32 PCGraphicsBoundShader;
     void PCDeviceDrawPrimitive(i32, u32, u32);
     void PCDeviceDrawIndexedPrimitive(i32, i32, u32, u32, u32, u32);
@@ -385,8 +389,6 @@ typedef struct NU_CAMERA_STACK_ENTRY { // size 0x7c
 #ifdef __cplusplus
 extern "C" {
 #endif
-    extern NUMTX PCSpecialProjectionTranslate;
-    extern NUMTX PCSpecialProjectionScale;
 
     typedef struct PC_HG_SHADOW_SHAPE48 PC_HG_SHADOW_SHAPE48;
     typedef struct PC_HG_SHADOW_SHAPE64 PC_HG_SHADOW_SHAPE64;
@@ -462,9 +464,6 @@ extern "C" {
     extern NUMTX PcGeometryProjectionMatrix;
     extern NUMTX PcGeometryInverseViewProjectionMatrix;
     extern NUMTX PcGeometryResetMatrix;
-    extern NUMTX PcGeometryAdjustedProjectionMatrix;
-    extern NUMTX PcGeometryTranslationMatrix;
-    extern NUMTX PcGeometryScaleMatrix;
 #ifdef __cplusplus
 }
 #endif
@@ -585,7 +584,7 @@ extern "C" {
     extern PC_EFFECT_SURFACE *PcSurfaceRegistry[256];
     extern PC_FRAMEBUFFER *PcBoundFramebuffer;
     extern PC_FRAMEBUFFER *PcSecondaryFramebuffer;
-    extern PC_FRAMEBUFFER PcFramebufferPool[32];
+    extern PC_FRAMEBUFFER PcFramebufferSlots[32];
     extern u32 PCGraphicsPostEffectHeight;
     extern u32 PCGraphicsPostEffectWidth;
     extern u8 DwaBlockTable[0x400];

@@ -213,6 +213,7 @@ f32 CamWalkerRadius = 5.0f;
 f32 CamWalkerLift = 4.0f;
 f32 CamDewbackRadius = 5.0f;
 f32 CamDewbackLift = 1.5f;
+extern "C" f32 dat_007f114c[3] = {3.0f, 1.75f, 0.0f};
 
 extern "C" {
     NARROWSOCKEXCEPTION NarrowSockExceptionsLsw[4] = {
@@ -1389,4 +1390,8 @@ i32 GoingForwardsAlongNarrowSock(GAMEOBJECT *object) {
         return forwards;
     }
     return 0;
+}
+
+extern "C" {
+    i32 dat_00855e08[2] = {0};
 }

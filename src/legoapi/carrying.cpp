@@ -789,9 +789,6 @@ void SuperCarry_Release(GAMEOBJECT *object) {
     }
 }
 
-i32 SuperCarry_PutDownDrop = 1;
-f32 SUPERCARRY_JUMPSPEED = 1.4f;
-f32 SuperCarryImpactSpeed = 4.0f;
 f32 SUPERCARRY_THROWSPEED_XZ = 3.0f;
 f32 SUPERCARRY_THROWSPEED_Y = 3.0f;
 f32 SUPERCARRY_RELEASESPEED_XZ = 2.0f;
@@ -800,3 +797,6 @@ f32 SUPERCARRY_DROPSPEED_Y = 1.0f;
 f32 SUPERCARRY_OBJGRAVITY = -6.0f;
 i32 SuperCarry_KeepObjectLevel = 1;
 i32 SuperCarry_AlignObject = 1;
+i32 SuperCarry_PutDownDrop = 1;
+f32 SUPERCARRY_JUMPSPEED = 1.4f;
+f32 SuperCarryImpactSpeed = 4.0f;

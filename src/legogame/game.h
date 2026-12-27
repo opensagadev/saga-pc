@@ -210,7 +210,6 @@ extern "C" {
 
     extern ADAPTIVEDIFFICULTY adaptivedifficulty;
 
-    extern f32 AdaptiveDifficultyRecoveryTime;
     f32 AdaptiveDifficultyUpdate(ADAPTIVEDIFFICULTY *);
     f32 AdaptiveDifficultyChange(ADAPTIVEDIFFICULTY *difficulty, f32 amount);
     extern f32 SUPERCARRY_THROWSPEED_XZ;
@@ -252,7 +251,6 @@ extern "C" {
     extern struct area_data_s *BONUSKASHYYYK_ADATA;
     void NewGame(void);
 
-    extern u8 CheatC3poBitsEnabled;
     extern i32 deathstar_hold_count;
     extern i32 (*PauseRenderOffFn)(void);
     extern f32 minikittime;

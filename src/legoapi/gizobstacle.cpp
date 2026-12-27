@@ -280,7 +280,7 @@ NUVEC *GizmoObstacle_GetPos(GIZMO *gizmo) {
     return obstacle ? &obstacle->position : NULL;
 }
 
-void (*GizObstacle_SetDefaultSFXFn)(void *world, GIZOBSTACLE *obstacle) = 0;
+void (*GizObstacle_SetDefaultSFXFn)(void *world, GIZOBSTACLE *obstacle);
 
 static void GizObstacle_EvalAveragePosAndRadius(GIZOBSTACLE *obstacle, i32 state) {
     obstacle->evaluated_position = obstacle->position;
@@ -320,8 +320,8 @@ static void GizObstacle_ResetOnePrivate(WORLDINFO *world, GIZOBSTACLE *obstacle)
     GizObstacle_EvalAveragePosAndRadius(obstacle, 2);
 }
 
-static i32 ngizobstacletriggers = 0;
-i32 (*GizObstacleExcludeFn)(GIZOBSTACLE *, GAMEOBJECT *) = 0;
+static i32 ngizobstacletriggers;
+i32 (*GizObstacleExcludeFn)(GIZOBSTACLE *, GAMEOBJECT *);
 
 void GizObstacles_Reset(void *world_ptr, void *data, void *progress_ptr) {
     WORLDINFO *world = (WORLDINFO *)world_ptr;
@@ -441,7 +441,7 @@ static i32 GizObstacle_SatisfyingTerrainChecks(GIZOBSTACLE *obstacle, GAMEOBJECT
     return 1;
 }
 
-NUVEC *GizObstacleTriggers[16] = {0};
+NUVEC *GizObstacleTriggers[16];
 
 static void GizObstacleUpdate_Proximity(GIZOBSTACLE *obstacle) {
     i32 state;
@@ -586,7 +586,6 @@ static void GizObstacleUpdate_AutoStart(GIZOBSTACLE *obstacle);
 static void (*GizObstacleUpdateFns[8])(GIZOBSTACLE *) = {
     GizObstacleUpdate_AutoStart,  GizObstacleUpdate_Proximity, GizObstacleUpdate_Proximity, GizObstacleUpdate_NoTrigger,
     GizObstacleUpdate_TechnoOnly, GizObstacleUpdate_Proximity, GizObstacleUpdate_Proximity, GizObstacleUpdate_PushOnly};
-char *GizObstacleRegistrationNamePtr = "GizObstacle";
 
 void GizObstacles_Update(void *world_ptr, void *data, f32 time) {
     WORLDINFO *world = (WORLDINFO *)world_ptr;
@@ -1251,6 +1250,7 @@ static void GizObstacleUpdate_AutoStart(GIZOBSTACLE *obstacle) {
 }
 
 ADDGIZMOTYPE *GizObstacles_RegisterGizmo(i32 type_id) {
+    static char *GizObstacleRegistrationNamePtr = "GizObstacle";
     static ADDGIZMOTYPE GizObstaclesAddType = {0};
     ADDGIZMOTYPE *addtype = &GizObstaclesAddType;
     *addtype = Default_ADDGIZMOTYPE;

@@ -124,7 +124,7 @@ typedef struct kamino_e_s {
     f32 elapsed_time;
     i8 fire_index;
     u8 departing;
-    i16 platform;
+    u16 platform;
 } KAMINO_E;
 
 static i32 PaintMixColour(i32 first, i32 second) {
@@ -140,6 +140,12 @@ static i32 PaintMixColour(i32 first, i32 second) {
     return -1;
 }
 
+extern "C" KAMINO_E kamino_e = {0};
+BONUS_GUNSHIP_B_NETPACKET *BonusGunshipBNetPacket = NULL;
+extern "C" GIZMO *disco_off_spina[3] = {0};
+i32 GunshipPlayerDead = 0;
+struct gizmo_s *paintpanel[3] = {0};
+extern "C" KAMINODISCO kaminodisco = {0};
 extern "C" i32 randpaints[3] = {0};
 
 static void RandomisePaints(void) {
@@ -157,8 +163,8 @@ static void RandomisePaints(void) {
     randpaints[2] = 3 - randpaints[1] - randpaints[0];
 }
 
-nuhspecial_s paintlights[3] = {0};
-nuhspecial_s painttargetcolour[3] = {0};
+nuhspecial_s paintlights[3];
+nuhspecial_s painttargetcolour[3];
 
 extern "C" void DrawPaintLights(void) {
     i32 i;
@@ -177,11 +183,19 @@ extern "C" void DrawPaintLights(void) {
     }
 }
 
+extern "C" {
+    i32 painttry;
+}
+struct gizmo_s *paintobst[6];
+extern "C" {
+    void *jedic_netpacket; // Nothing uses it; the name is a guess from its place in the order.
+}
+
+extern "C" i32 painttarget = 0;
+extern "C" i32 paintmixed = 0;
+extern "C" i32 played_sound = 0;
 extern "C" i32 PAINTPUZZLESTAGE = 0;
-static i32 JediBActiveCount = 0;
-extern "C" i32 painttry = 0;
-struct gizmo_s *paintobst[6] = {0};
-extern "C" i32 dat_00882ae0 = 0;
+extern "C" i32 dat_008894cc = 0;
 
 void ResetPaintPuzzle(WORLDINFO *world) {
     i32 i;
@@ -193,11 +207,14 @@ void ResetPaintPuzzle(WORLDINFO *world) {
     RandomisePaints();
 }
 
-extern "C" i32 paintmixed = 0;
-extern "C" i32 painttarget = 0;
-extern "C" i32 paintsused[2] = {0};
-extern "C" i32 played_sound = 0;
-struct gizmo_s *paintpanel[3] = {0};
+extern "C" {
+    i32 paintsused[2];
+}
+
+static i32 JediBActiveCount = 0;
+static f32 FactoryBConveyorXSpeed = 0.0f;
+static f32 FactoryBConveyorZSpeed = 0.0f;
+i32 bonus_gunship_store_progress_flag = 0;
 
 extern "C" void UpdatePaintPuzzle(WORLDINFO *world) {
     i32 i;
@@ -340,19 +357,40 @@ static void JediBResetRecord(JEDIB_CREATURE *record) {
     record->saved_layer_mask = 0;
 }
 
+char *paint_name[6] = {"red_juice", "yellow_juice", "blue_juice", "orange_juice", "green_juice", "purple_juice"};
+char *paint_panel_name[3] = {"redp", "yellp", "bluep"};
+char *paint_target_colour[3] = {"but_orange", "but_green", "but_purple"};
+char *paint_light_name[3] = {"off_purple", "off_green", "off_orange"};
+JEDIB_PHASE jedi_b_phase1[8] = {{&id_DROIDEKA, "phase_droids"},
+                                {&id_DROIDEKA, "phase_droids"},
+                                {&id_BATTLEDROIDSECURITY, "phase_droids"},
+                                {&id_BATTLEDROIDSECURITY, "phase_droids"},
+                                {&id_BATTLEDROIDSECURITY, "phase_droids"},
+                                {&id_BATTLEDROIDSECURITY, "phase_droids"},
+                                {&id_BATTLEDROIDSECURITY, "phase_droids"},
+                                {NULL, NULL}};
+JEDIB_PHASE jedi_b_phase2[8] = {{&id_DROIDEKA, "phase_droids"},         {&id_DROIDEKA, "phase_droids"},
+                                {&id_SUPERBATTLEDROID, "phase_droids"}, {&id_SUPERBATTLEDROID, "phase_droids"},
+                                {&id_SUPERBATTLEDROID, "phase_droids"}, {&id_SUPERBATTLEDROID, "phase_droids"},
+                                {&id_SUPERBATTLEDROID, "phase_droids"}, {NULL, NULL}};
+JEDIB_PHASE jedi_b_phase3[8] = {{&id_SUPERBATTLEDROID, "phase_droids"}, {&id_SUPERBATTLEDROID, "phase_droids"},
+                                {&id_DROIDEKA, "phase_droids"},         {&id_DROIDEKA, "phase_droids"},
+                                {&id_DROIDEKA, "phase_droids"},         {&id_DROIDEKA, "phase_droids"},
+                                {&id_DROIDEKA, "phase_droids"},         {NULL, NULL}};
+static i32 jedib_seed = 17;
+extern "C" char dat_007fff44[2] = "@";
+static i32 jedib_min_baddies_per_goody = 1;
+static i32 jedib_max_baddies_per_goody = 3;
+static f32 jedib_outer_r = 8.0f;
+f32 jedib_safe_r = 9.0f;
+static f32 jedib_inner = 3.0f;
+static f32 jedib_offset = 0.5f;
+static f32 jedib_proximity = 0.5f;
 static f32 jedib_create_step_Normal = 2.0f;
 extern "C" f32 dat_007fff68 = 3.0f;
 NUVEC jedib_offsets[3] = {{0.1f, -0.1f, -0.1f}, {-0.1f, -0.1f, -0.1f}, {-0.1f, -0.1f, 0.1f}};
 i32 jedib_yrot[3] = {0x6000, 0xa000, 0xe000};
 i16 *JediB_playerids[3] = {&id_PADMECLAWED, &id_ANAKINPADAWAN, &id_OBIWANKENOBIJEDIMASTER};
-static f32 jedib_inner = 3.0f;
-static i32 jedib_max_baddies_per_goody = 3;
-static i32 jedib_min_baddies_per_goody = 1;
-static f32 jedib_offset = 0.5f;
-static f32 jedib_outer_r = 8.0f;
-f32 jedib_safe_r = 9.0f;
-static f32 jedib_proximity = 0.5f;
-static i32 jedib_seed = 17;
 
 void JediB_Init(WORLDINFO *world) {
     NUVEC position;
@@ -994,8 +1032,12 @@ void JediB_DrawPanel(WORLDINFO *world) {
     }
 }
 
-extern "C" CUTINFO *factoryb_cut = NULL;
-extern "C" GIZAIMESSAGE *factoryb_conveyor_stopped_msg = NULL;
+extern "C" {
+    CUTINFO *factoryb_cut;
+}
+extern "C" {
+    GIZAIMESSAGE *factoryb_conveyor_stopped_msg;
+}
 
 void FactoryB_Reset(WORLDINFO *world) {
     ResetPaintPuzzle(world);
@@ -1008,9 +1050,6 @@ void FactoryB_Reset(WORLDINFO *world) {
 }
 
 extern "C" f32 FactoryBConveyorStopFrame = 28.0f;
-static f32 FactoryBConveyorXSpeed = 0.0f;
-static f32 FactoryBConveyorZSpeed = 0.0f;
-i32 bonus_gunship_store_progress_flag = 0;
 
 void FactoryB_Update(WORLDINFO *world) {
     GIZAIMESSAGE *message;
@@ -1035,7 +1074,7 @@ void FactoryB_Draw(WORLDINFO *world) {
     DrawPaintLights();
 }
 
-static DOOKU_C dooku_c = {0};
+static DOOKU_C dooku_c;
 
 void DookuC_Reset(WORLDINFO *world) {
     memset(&dooku_c, 0, sizeof(dooku_c));
@@ -1091,9 +1130,11 @@ void FactoryG_Init(WORLDINFO *world) {
     }
 }
 
-extern "C" GAMEOBJECT *ObiWan = NULL;
-i32 LevForce = 0;
-struct gizmo_s *forcetube = 0;
+extern "C" {
+    GAMEOBJECT *ObiWan;
+}
+i32 LevForce;
+struct gizmo_s *forcetube;
 
 void FactoryG_Update(WORLDINFO *world) {
     i32 complete = 0;
@@ -1131,25 +1172,43 @@ void KaminoA_AlwaysUpdate(WORLDINFO *world) {
     debris_object_switches[1] = CUTSTOPGAME == 0 && GameCam->sock_position.sock_index != 5 && GameCam->sock_position.sock_index != 6;
 }
 
-extern "C" KAMINODISCO kaminodisco = {0};
-extern "C" KAMINOC_PACKET *kaminoc_netpacket = NULL;
-extern "C" nuhspecial_s disco_on_spin[3] = {0};
-extern "C" GIZMO *disco_off_spina[3] = {0};
-extern "C" nuhspecial_s walllights[2] = {0};
-FACTORYB_NETPACKET *factoryb_netpacket = 0;
-extern "C" nuhspecial_s walllights_disco[2] = {0};
-nuhspecial_s green_light = {0};
-extern "C" nuhspecial_s striplights[2] = {0};
-NUVEC GunshipANorm = {0};
-JEDIB_STATE jedi_b = {0};
-void *kaminoe_netpacket = 0;
-struct gizforce_s *force_array[4] = {0};
-extern "C" nuhspecial_s discolights[2] = {0};
-JEDIB_NETPACKET *jedib_netpacket = NULL;
-extern "C" nuhspecial_s discorm_wall_on = {0};
-extern "C" nuhspecial_s discorm_wall_off = {0};
-extern "C" GIZMO *gizTurrets[2] = {0};
-extern "C" i32 last = 0;
+extern "C" {
+    KAMINOC_PACKET *kaminoc_netpacket;
+}
+extern "C" {
+    nuhspecial_s disco_on_spin[3];
+}
+extern "C" {
+    nuhspecial_s walllights[2];
+}
+FACTORYB_NETPACKET *factoryb_netpacket;
+extern "C" {
+    nuhspecial_s walllights_disco[2];
+}
+nuhspecial_s green_light;
+extern "C" {
+    nuhspecial_s striplights[2];
+}
+NUVEC GunshipANorm;
+JEDIB_STATE jedi_b;
+void *kaminoe_netpacket;
+struct gizforce_s *force_array[4];
+extern "C" {
+    nuhspecial_s discolights[2];
+}
+JEDIB_NETPACKET *jedib_netpacket;
+extern "C" {
+    nuhspecial_s discorm_wall_on;
+}
+extern "C" {
+    nuhspecial_s discorm_wall_off;
+}
+extern "C" {
+    GIZMO *gizTurrets[2];
+}
+extern "C" {
+    i32 last;
+}
 
 void KaminoC_Init(WORLDINFO *world) {
     char name[32];
@@ -1318,10 +1377,9 @@ static void KaminoDiscoUpdateVisuals(WORLDINFO *world) {
     }
 }
 
-static f32 KaminoDiscoTileTime = 2.5f;
-static f32 KaminoDiscoTileRadius = 0.2f;
-
 void KaminoC_Update(WORLDINFO *world) {
+    static f32 KaminoDiscoTileTime = 2.5f;
+    static f32 KaminoDiscoTileRadius = 0.2f;
     KAMINO_PROGRESS_GIZMO_READER *progress = (KAMINO_PROGRESS_GIZMO_READER *)LevGizmo[0]->object;
     i32 i;
     if (GizmoGetOutput(world->gizmo_sys, LevGizmo[0], 0, 0) == 0) {
@@ -1492,15 +1550,13 @@ void KaminoE_Init(WORLDINFO *world) {
     }
 }
 
-extern "C" KAMINO_E kamino_e = {0};
-
 void KaminoE_Reset(WORLDINFO *world) {
     char name[16];
     i32 i;
     memset(&kamino_e, 0, sizeof(kamino_e));
     kamino_e.landing_area = AISysFindArea(WORLD->ai_sys, "landing_pad");
     if (NuSpecialFind(world->current_gscn, &kamino_e.slave1, "slave1", 1) != 0) {
-        kamino_e.platform = (i16)FindPlatInst(NuSpecialGetInstanceix(&kamino_e.slave1));
+        kamino_e.platform = FindPlatInst(NuSpecialGetInstanceix(&kamino_e.slave1));
     }
     for (i = 0; i < 4; i++) {
         GIZMO *gizmo;
@@ -1531,44 +1587,33 @@ void KaminoE_Reset(WORLDINFO *world) {
     kamino_e.intro_cutscene = CutScene_Find(world->cutscene_sys, "Ep2_Kamino_Intro2");
 }
 
-static KAMINOEPLATE *kamino_plate_1 = 0;
-static i32 kamino_plate_1_active = 0;
-static KAMINOEPLATE *kamino_plate_2 = 0;
-static i32 kamino_plate_2_active = 0;
-static KAMINOEPLATE *kamino_plate_3 = 0;
-static i32 kamino_plate_3_active = 0;
-static KAMINOEPLATE *kamino_plate_4 = 0;
-static i32 kamino_plate_4_active = 0;
-static KAMINOEPLATE *kamino_plate_hit = 0;
-static u16 kamino_plate_id = 0;
-
 i32 KaminoE_CheckPlatHit(BOLT *bolt) {
-    if (bolt->hit_platform_id == kamino_plate_id) {
-        if (kamino_plate_1 != NULL && kamino_plate_1_active != 0) {
-            if ((kamino_plate_1->flags_13a & 0x30) == 0 && (kamino_plate_1->flags_13a & 0x2) != 0) {
-                if (kamino_plate_hit == NULL) {
-                    kamino_plate_hit = kamino_plate_1;
+    if (bolt->hit_platform_id == kamino_e.platform) {
+        if (kamino_e.turrets[0] != NULL && kamino_e.panels[0] != NULL) {
+            if ((kamino_e.turrets[0]->flags & 0x30) == 0 && (kamino_e.turrets[0]->flags & 0x2) != 0) {
+                if (kamino_e.active_turret == NULL) {
+                    kamino_e.active_turret = kamino_e.turrets[0];
                 }
             }
         }
-        if (kamino_plate_2 != NULL && kamino_plate_2_active != 0) {
-            if ((kamino_plate_2->flags_13a & 0x30) == 0 && (kamino_plate_2->flags_13a & 0x2) != 0) {
-                if (kamino_plate_hit == NULL) {
-                    kamino_plate_hit = kamino_plate_2;
+        if (kamino_e.turrets[1] != NULL && kamino_e.panels[1] != NULL) {
+            if ((kamino_e.turrets[1]->flags & 0x30) == 0 && (kamino_e.turrets[1]->flags & 0x2) != 0) {
+                if (kamino_e.active_turret == NULL) {
+                    kamino_e.active_turret = kamino_e.turrets[1];
                 }
             }
         }
-        if (kamino_plate_3 != NULL && kamino_plate_3_active != 0) {
-            if ((kamino_plate_3->flags_13a & 0x30) == 0 && (kamino_plate_3->flags_13a & 0x2) != 0) {
-                if (kamino_plate_hit == NULL) {
-                    kamino_plate_hit = kamino_plate_3;
+        if (kamino_e.turrets[2] != NULL && kamino_e.panels[2] != NULL) {
+            if ((kamino_e.turrets[2]->flags & 0x30) == 0 && (kamino_e.turrets[2]->flags & 0x2) != 0) {
+                if (kamino_e.active_turret == NULL) {
+                    kamino_e.active_turret = kamino_e.turrets[2];
                 }
             }
         }
-        if (kamino_plate_4 != NULL && kamino_plate_4_active != 0) {
-            if ((kamino_plate_4->flags_13a & 0x30) == 0 && (kamino_plate_4->flags_13a & 0x2) != 0) {
-                if (kamino_plate_hit == NULL) {
-                    kamino_plate_hit = kamino_plate_4;
+        if (kamino_e.turrets[3] != NULL && kamino_e.panels[3] != NULL) {
+            if ((kamino_e.turrets[3]->flags & 0x30) == 0 && (kamino_e.turrets[3]->flags & 0x2) != 0) {
+                if (kamino_e.active_turret == NULL) {
+                    kamino_e.active_turret = kamino_e.turrets[3];
                 }
             }
         }
@@ -1593,23 +1638,23 @@ extern "C" i32 KaminoShipOrbitPitch = -3640;
 extern "C" i32 KaminoShipOrbitYaw = 0x4000;
 extern "C" NUVEC KaminoShipGunOffset[2] = {{0.2f, -1.1f, 0.9f}, {-0.2f, -1.1f, 0.9f}};
 extern "C" f32 KaminoShipFireInterval = 0.15f;
-extern "C" f32 KaminoShipSeekRate = 1.0f;
-extern "C" f32 KaminoShipAimScale = 30.0f;
-extern "C" f32 KaminoShipAimLift = 0.5f;
-extern "C" i32 KaminoShipTargetPitch = 0xb60;
-extern "C" i32 KaminoShipTargetYaw = -0x4000;
-extern "C" f32 KaminoShipYawRate = 4.0f;
-extern "C" f32 KaminoShipPitchRate = 4.0f;
-extern "C" f32 KaminoShipLiftTime = 4.0f;
-extern "C" i32 KaminoShipStartPitch = -0x4000;
-extern "C" f32 KaminoShipStartHeight = -2.8f;
-extern "C" f32 KaminoShipZAmplitude = 0.2f;
-extern "C" f32 KaminoShipZPeriod = 4.0f;
-extern "C" f32 KaminoShipYAmplitude = 0.2f;
-extern "C" f32 KaminoShipYPeriod = 3.0f;
 extern "C" KAMINO_SHIP_ZERO_ANGLES KaminoShipZeroAngles = {0};
 
 extern "C" void KaminoE_UpdateSlave1(WORLDINFO *world) {
+    static f32 KaminoShipSeekRate = 1.0f;
+    static f32 KaminoShipAimScale = 30.0f;
+    static f32 KaminoShipAimLift = 0.5f;
+    static i32 KaminoShipTargetPitch = 0xb60;
+    static i32 KaminoShipTargetYaw = -0x4000;
+    static f32 KaminoShipYawRate = 4.0f;
+    static f32 KaminoShipPitchRate = 4.0f;
+    static f32 KaminoShipLiftTime = 4.0f;
+    static i32 KaminoShipStartPitch = -0x4000;
+    static f32 KaminoShipStartHeight = -2.8f;
+    static f32 KaminoShipZAmplitude = 0.2f;
+    static f32 KaminoShipZPeriod = 4.0f;
+    static f32 KaminoShipYAmplitude = 0.2f;
+    static f32 KaminoShipYPeriod = 3.0f;
     f32 best_distance = 1000000000.0f;
     GAMEOBJECT *nearest = NULL;
     NUMTX *matrix;
@@ -2013,8 +2058,6 @@ void GunShip_DragBombSeekBlowUp(GAMEOBJECT *object) {
     object->velocity.z = SeekValF(object->velocity.z, direction.z, gunshipb_seekmomseek);
 }
 
-i32 GunshipPlayerDead = 0;
-
 void BonusGunshipA_Reset(WORLDINFO *world) {
     GunshipPlayerDead = 0;
     LevFlag.gunship.secondary = 0;
@@ -2046,8 +2089,6 @@ void BonusGunshipA_Update(WORLDINFO *world) {
         ResetLevel(world, "ep2_bonus_gunshipcavalry_explode", 1);
     }
 }
-
-BONUS_GUNSHIP_B_NETPACKET *BonusGunshipBNetPacket = NULL;
 
 void BonusGunshipB_Init(WORLDINFO *world) {
     BonusGunshipBNetPacket = (BONUS_GUNSHIP_B_NETPACKET *)SetLevelHack(12);
@@ -2124,27 +2165,6 @@ void BonusGunshipB_Panel(WORLDINFO *world) {
         }
     }
 }
-
-char *paint_name[6] = {"red_juice", "yellow_juice", "blue_juice", "orange_juice", "green_juice", "purple_juice"};
-char *paint_panel_name[3] = {"redp", "yellp", "bluep"};
-char *paint_target_colour[3] = {"but_orange", "but_green", "but_purple"};
-char *paint_light_name[3] = {"off_purple", "off_green", "off_orange"};
-JEDIB_PHASE jedi_b_phase1[8] = {{&id_DROIDEKA, "phase_droids"},
-                                {&id_DROIDEKA, "phase_droids"},
-                                {&id_BATTLEDROIDSECURITY, "phase_droids"},
-                                {&id_BATTLEDROIDSECURITY, "phase_droids"},
-                                {&id_BATTLEDROIDSECURITY, "phase_droids"},
-                                {&id_BATTLEDROIDSECURITY, "phase_droids"},
-                                {&id_BATTLEDROIDSECURITY, "phase_droids"},
-                                {NULL, NULL}};
-JEDIB_PHASE jedi_b_phase2[8] = {{&id_DROIDEKA, "phase_droids"},         {&id_DROIDEKA, "phase_droids"},
-                                {&id_SUPERBATTLEDROID, "phase_droids"}, {&id_SUPERBATTLEDROID, "phase_droids"},
-                                {&id_SUPERBATTLEDROID, "phase_droids"}, {&id_SUPERBATTLEDROID, "phase_droids"},
-                                {&id_SUPERBATTLEDROID, "phase_droids"}, {NULL, NULL}};
-JEDIB_PHASE jedi_b_phase3[8] = {{&id_SUPERBATTLEDROID, "phase_droids"}, {&id_SUPERBATTLEDROID, "phase_droids"},
-                                {&id_DROIDEKA, "phase_droids"},         {&id_DROIDEKA, "phase_droids"},
-                                {&id_DROIDEKA, "phase_droids"},         {&id_DROIDEKA, "phase_droids"},
-                                {&id_DROIDEKA, "phase_droids"},         {NULL, NULL}};
 
 extern "C" void InitPaintPuzzle(WORLDINFO *world) {
     i32 i;

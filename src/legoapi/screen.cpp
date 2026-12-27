@@ -52,26 +52,17 @@ SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" {
     FadeSystem FadeSys;
-    Fade fade;
-    FadeWipe fadeWipe;
-    FadeStillWipe fadeStillWipe;
-    FadeStill fadeStill;
 }
 
 extern "C" void fun_005644b0() {
 }
 
+nuhspecial_s RenderBackdropSpecials[4] = {0};
+static f32 GameFogTime = 0;
+static void *GameFogSet = 0;
+static f32 GameFogDuration = 0;
+static GAMEFOG_STATE GameFogOld = {{0}};
 static NUMTL *pause_rndr_mtl = 0;
-static i32 pause_rt = 0;
-extern "C" {
-    // Eight queue slots are a source access view; the complete original extent is unknown.
-    u32 LevelCompletionFallbackFlagPC = 0;
-}
-extern "C" {
-    f32 pause_fade = 0;
-    i32 (*PauseRenderOffFn)(void) = NULL;
-}
-
 extern "C" NUMTL *FadeMtl;
 extern "C" NUMTL *FadeMtl2;
 extern "C" NUMTL *ScreenFadeMtl;
@@ -147,19 +138,34 @@ extern "C" void CreateFadeMaterials(void) {
 }
 
 extern "C" {
+    static f32 dof_fstop = 0;
+    static i32 GameFogSnap = 0;
+    nuhspecial_s FadeLoop_ObjHSpecial = {0};
+    f32 MainRenderTime = 0;
+    f32 MainRenderTargetTime = 0;
+    static GAMEFOG_STATE GameFogNew = {{0}};
+    GAMEFOG_STATE GameFog = {{0}};
+    i32 back_rgba[2] = {0};
+    i32 FinishLoop_On = 1;
+    static f32 RenderBackdropTargetBottomB = 24.0f;
+    f32 RenderBackdropBottomB = 24.0f;
+
+    i32 dat_00950718 = 0;
+    NUMTL *FadeMtl = 0;
+    NUMTL *FadeMtl2 = 0;
+    NUMTL *ScreenFadeMtl = 0;
+    struct NUGSCN_s *FadeLoop_ObjScene = 0;
+    NUGSCN *backdrop_scene = 0;
     static f32 RenderBackdropTargetTopR = 0.0f;
     static f32 RenderBackdropTargetTopG = 0.0f;
     static f32 RenderBackdropTargetTopB = 0.0f;
     static f32 RenderBackdropTargetBottomR = 0.0f;
     static f32 RenderBackdropTargetBottomG = 0.0f;
-    i32 FinishLoop_On = 1;
     f32 RenderBackdropTopR = 0.0f;
     f32 RenderBackdropTopG = 0.0f;
     f32 RenderBackdropTopB = 0.0f;
     f32 RenderBackdropBottomR = 0.0f;
     f32 RenderBackdropBottomG = 0.0f;
-    static f32 RenderBackdropTargetBottomB = 24.0f;
-    f32 RenderBackdropBottomB = 24.0f;
 
     void BackDrop_ClearColourTargets(void) {
         RenderBackdropTargetTopR = 0.0f;
@@ -182,6 +188,11 @@ extern "C" {
     f32 CutBorderScale = 0;
     i32 dat_00950784 = 0;
     static i32 old_pause_state = 0;
+    static i32 pause_rt = 0;
+    // Eight queue slots are a source access view; the complete original extent is unknown.
+    u32 LevelCompletionFallbackFlagPC = 0;
+    f32 pause_fade = 0;
+    i32 (*PauseRenderOffFn)(void) = NULL;
 
     void BackDrop_ResetColours(void) {
         RenderBackdropTopR = 0.0f;
@@ -309,16 +320,6 @@ extern "C" {
         NuSpecialDrawAt(special, &matrix);
     }
 
-    static f32 GameFogDuration = 0;
-    static GAMEFOG_STATE GameFogOld = {{0}};
-    static void *GameFogSet = 0;
-    static i32 GameFogSnap = 0;
-    nuhspecial_s RenderBackdropSpecials[4] = {0};
-    nuhspecial_s FadeLoop_ObjHSpecial = {0};
-    f32 MainRenderTime = 0;
-    f32 MainRenderTargetTime = 0;
-    static f32 GameFogTime = 0;
-
     void GameFog_Reset() {
         GameFogSnap = 1;
         GameFogDuration = 0.0f;
@@ -328,22 +329,13 @@ extern "C" {
 
     static f32 GameFogDefaultFStop = 22.0f;
     f32 ScreenPauseFadeSpeed = 2.0f;
-    i32 dat_00802e2c = -1;
     f32 dat_00802e28 = 32.0f;
+    i32 dat_00802e2c = -1;
     i32 clear_screen_onstill = 1;
-    i32 ScreenStillX = -32;
-    i32 ScreenStillY = -12;
-    i32 ScreenStillWidth = 10260;
-    i32 ScreenStillHeight = 3592;
-    static GAMEFOG_STATE GameFogNew = {{0}};
-    GAMEFOG_STATE GameFog = {{0}};
-    i32 back_rgba[2] = {0};
-    NUMTL *FadeMtl = 0;
-    NUMTL *FadeMtl2 = 0;
-    NUMTL *ScreenFadeMtl = 0;
-    struct NUGSCN_s *FadeLoop_ObjScene = 0;
-    NUGSCN *backdrop_scene = 0;
-    static f32 dof_fstop = 0;
+    Fade fade;
+    FadeWipe fadeWipe;
+    FadeStillWipe fadeStillWipe;
+    FadeStill fadeStill;
 
     void GameFog_Update(WORLDINFO *world) {
         RTL_FOG_MIGRATION *previous = (RTL_FOG_MIGRATION *)GameFogSet;
@@ -701,6 +693,10 @@ extern "C" u8 IsGrabbingScreen(void) {
 }
 
 extern "C" void DrawStillScreen(i32 clear) {
+    static i32 ScreenStillX = -32;
+    static i32 ScreenStillY = -12;
+    static i32 ScreenStillWidth = 10260;
+    static i32 ScreenStillHeight = 3592;
     NuRndrBeginScene(1);
     NuVpGetCurrentViewport();
     if (clear != 0) {

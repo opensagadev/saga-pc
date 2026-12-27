@@ -23,10 +23,6 @@
 #include "nu2api/nucore/nustring.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-extern "C" {
-    u32 ShaderProgramHashPC[4] = {1482109315U, 2845988928U, 4140572740U, 1211123114U};
-}
-
 PC_SHADER_LAYER_WORD PC_SHADER_MATERIAL_FILTER::GetLayerWord() const {
     PC_SHADER_LAYER_WORD layers;
     if (variant != 0) {
@@ -96,6 +92,7 @@ extern "C" void NuShaderObjectKeySetUberShaderHash(const u8 *hash) {
 }
 
 SAGA_DEFINE_VUVEC_SET()
+extern "C" u32 dat_0082d690[4] = {0xf453a813, 0x97e22ad2, 0x81f64b85, 0x0963ae07};
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 inline u8 PC_SHADER_MATERIAL_FILTER::HasSurfaceLayerAbove() const {

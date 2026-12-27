@@ -81,7 +81,12 @@ static void AsteroidMtxSetRotateXYZ(NUMTX *matrix, NUANG x, NUANG y, NUANG z) {
 SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
+struct GIZTURRET_s *StarDestroyerTurrets[16] = {0};
+extern "C" AILOCATOR *HothEscapeBLocator = NULL;
+extern "C" GAMEOBJECT *HothEscapeBSnowmob = NULL;
 TROOPERCANNON troopercannons[4] = {0};
+extern "C" GIZMOBLOWUP *classicBlowups[8] = {0};
+extern "C" f32 HothBattleEPanelAlpha[16] = {0};
 
 static void KilledTrooperCannon(GAMEOBJECT *object) {
     i32 index;
@@ -107,6 +112,18 @@ void InitTrooperCannons(WORLDINFO *unused) {
 }
 
 u8 troopercannons_beenReset = 0;
+static u8 drawLights = 0;
+static u8 turretAliveCount = 0;
+/* Falcon spotlight phases. */
+static f32 spotLightA_yrot[2] = {0};
+static f32 spotLightA_zrot[2] = {0};
+extern "C" NUMTX *mtxOrig = NULL;
+static f32 melee_waveDelay = 0;
+i32 dagobah_training = 0;
+/* Episode V FixUpLevels callbacks (Hoth escape, Dagobah, Cloud City trap). */
+static GAMEOBJECT *Vader_obj = NULL;
+static GIZAIMESSAGE *Vader_ai_message = NULL;
+struct GIZBOMBGEN_s *HothBattleC_BombGenerator = 0;
 
 void ResetTrooperCannons(WORLDINFO *world, i32 trooper_id) {
     i32 cannon;
@@ -206,9 +223,6 @@ void HothEscapeA_Update(WORLDINFO *world) {
     ResetTrooperCannons(world, id_SNOWTROOPER);
     UpdateTrooperCannons(world);
 }
-
-extern "C" AILOCATOR *HothEscapeBLocator = NULL;
-extern "C" GAMEOBJECT *HothEscapeBSnowmob = NULL;
 
 void HothEscapeB_Init(WORLDINFO *world) {
     if (netclient == 0) {
@@ -337,11 +351,15 @@ static void Asteroid_AddParts(GIZMOBLOWUP *blowup) {
     }
 }
 
-extern "C" ASTEROID asteroids[128] = {0};
-extern "C" i32 nasteroids = 0;
-extern "C" i32 maxrotspd[3] = {0x1555, 0x38e, 0x16c};
+extern "C" {
+    ASTEROID asteroids[128];
+}
+extern "C" {
+    i32 nasteroids;
+}
 
 extern "C" void Asteroids_Reset(WORLDINFO *world) {
+    static i32 maxrotspd[3] = {0x1555, 0x38e, 0x16c};
     nuhspecial_s specials[128];
     ASTEROID *asteroid;
     GIZMOBLOWUP *blowup;
@@ -446,9 +464,6 @@ extern "C" void Asteroids_Update(void) {
     }
 }
 
-/* Falcon spotlight phases. */
-static f32 spotLightA_yrot[2] = {0};
-static f32 spotLightA_zrot[2] = {0};
 static f32 spotLightB_yrot[2] = {0.5f, 0.5f};
 static f32 spotLightB_zrot[2] = {0.5f, 0.5f};
 
@@ -495,9 +510,6 @@ void AsteroidChaseA_Reset(WORLDINFO *world) {
 void AsteroidChaseA_Update(WORLDINFO *world) {
     Asteroids_Update();
 }
-
-extern "C" GIZMOBLOWUP *classicBlowups[8] = {0};
-static u8 drawLights = 0;
 
 void AsteroidChaseB_Init(WORLDINFO *world) {
     GIZMOBLOWUP *blowup;
@@ -578,8 +590,13 @@ extern "C" void AsteroidChaseB_Draw(WORLDINFO *world) {
     }
 }
 
-extern "C" FINAL_ASTEROID finalAsteroid = {0};
-extern "C" ASTEROIDC_NETPACKET *asteroidc_netpacket = NULL;
+extern "C" {
+    FINAL_ASTEROID finalAsteroid;
+}
+extern "C" {
+    ASTEROIDC_NETPACKET *asteroidc_netpacket;
+    HOTHBATTLEE_NETPACKET *hothbattlee_netpacket;
+}
 
 void AsteroidChaseC_Init(WORLDINFO *world) {
     GIZMOBLOWUP *blowup;
@@ -614,8 +631,6 @@ void AsteroidChaseC_Init(WORLDINFO *world) {
 void AsteroidChaseC_Reset(WORLDINFO *world) {
     Asteroids_Reset(world);
 }
-
-extern "C" NUMTX *mtxOrig = NULL;
 
 void AsteroidChaseC_Update(WORLDINFO *world) {
     NUMTX matrix;
@@ -660,11 +675,14 @@ void AsteroidChaseC_Update(WORLDINFO *world) {
     }
 }
 
-nuhspecial_s escape[8] = {0};
+nuhspecial_s escape[8];
 static i8 melee_wavePhase = -1;
-static u8 turretAliveCount = 0;
-extern "C" i32 lastPlaying = 0;
-extern "C" nuhspecial_s specialIcon = {0};
+extern "C" {
+    i32 lastPlaying;
+}
+extern "C" {
+    nuhspecial_s specialIcon;
+}
 
 void AsteroidChaseD_Init(WORLDINFO *world) {
     i16 targets = -1;
@@ -698,8 +716,6 @@ void AsteroidChaseD_Init(WORLDINFO *world) {
     DrawMeleeTargetsNumber(&targets, &turretAliveCount, 1, 1, NULL);
     melee_wavePhase = 0;
 }
-
-static f32 melee_waveDelay = 0;
 
 void AsteroidChaseD_Update(WORLDINFO *unused0) {
     struct nuvec_s *position;
@@ -971,8 +987,6 @@ void CloudCityEscapeC_Update(WORLDINFO *world) {
     }
 }
 
-i32 dagobah_training = 0;
-
 i32 TakeOverYodaSeekDistanceHack(GAMEOBJECT *object, GAMEOBJECT *luke, NUVEC *offset) {
     if ((object->flags_ef4 & APIOBJECT_CAN_BE_CARRIED) == 0 || dagobah_training == 0 || object->player.rider != NULL || luke == NULL ||
         (luke->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) == 0 ||
@@ -1032,15 +1046,10 @@ void DagobahE_Init(WORLDINFO *world) {
     SetGizAIMessage(gizaimessagesys, NULL, 1.0f, completed);
 }
 
-/* Episode V FixUpLevels callbacks (Hoth escape, Dagobah, Cloud City trap). */
-static GAMEOBJECT *Vader_obj = NULL;
-
 void DagobahC_Init(WORLDINFO *world) {
     Vader_obj = FindGameObject(id_DARTHVADER, APIOBJECT_SIDE_BADDIE, 1, 0, 0);
     LevGizmo[0] = GizmoFindByName(world->gizmo_sys, force_gizmotype_id, "force20");
 }
-
-static GIZAIMESSAGE *Vader_ai_message = NULL;
 
 void DagobahC_Panel(WORLDINFO *world) {
     if (netclient == 0) {
@@ -1051,8 +1060,8 @@ void DagobahC_Panel(WORLDINFO *world) {
     }
 }
 
-u8 minikitCounter_A = 0;
-u8 minikitCounter_C = 0;
+u8 minikitCounter_A;
+u8 minikitCounter_C;
 
 void ResetMinikitCounter(void) {
     minikitCounter_C = 0;
@@ -1188,7 +1197,6 @@ void HothBattleC_Init(WORLDINFO *world) {
         hothtroopers = LevHSpecial;
     }
 }
-struct GIZBOMBGEN_s *HothBattleC_BombGenerator = 0;
 
 void HothBattleC_Reset(WORLDINFO *world) {
     struct gizmo_s *gizmo;
@@ -1237,9 +1245,7 @@ void HothBattleE_Draw(WORLDINFO *world) {
     DrawMiniSnowTroopers(world);
 }
 
-HOTHBATTLE_MELEE_s melee = {0};
-extern "C" f32 HothBattleEPanelAlpha[16] = {0};
-extern "C" HOTHBATTLEE_NETPACKET *HothBattleENetPacket = NULL;
+HOTHBATTLE_MELEE_s melee;
 
 void HothBattleE_Panel(WORLDINFO *world) {
     i16 targets[16];
@@ -1303,8 +1309,8 @@ void HothBattleE_Panel(WORLDINFO *world) {
         }
         DrawMeleeTargetsRows(targets, defeated, HothBattleEPanelAlpha, count);
     } else {
-        DrawMeleeTargetsRows(HothBattleENetPacket->targets, (char *)HothBattleENetPacket->defeated, HothBattleENetPacket->alpha,
-                             HothBattleENetPacket->count);
+        DrawMeleeTargetsRows(hothbattlee_netpacket->targets, (char *)hothbattlee_netpacket->defeated, hothbattlee_netpacket->alpha,
+                             hothbattlee_netpacket->count);
     }
 }
 
@@ -1537,7 +1543,7 @@ void HothBattleE_Init(WORLDINFO *world) {
     if (netclient == 0) {
         HothBattle_ManageBackgroundCreatures();
     }
-    HothBattleENetPacket = (HOTHBATTLEE_NETPACKET *)SetLevelHack(0x58);
+    hothbattlee_netpacket = (HOTHBATTLEE_NETPACKET *)SetLevelHack(0x58);
 }
 
 extern "C" i32 HothBattle_StartNewWave() {

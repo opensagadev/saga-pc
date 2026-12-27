@@ -21,9 +21,10 @@ typedef struct nurnd_vertex3d_s { // size 0x24
 #ifdef __cplusplus
 extern "C" {
 #endif
-    extern NURND_VERTEX3D NuRndrShadowVertices[4];
 
     void WindShear(struct numtx_s *, struct numtx_s *, i32, i32);
+    /* zero-filled data that no recovered code reads */
+    extern i32 dat_009715b4;
     extern f32 global_windscale;
     extern f32 global_windspeed;
     void NuRndrShadowDirCol(const NUVEC *direction, u32 colour, f32 near_distance, f32 far_distance);

@@ -188,12 +188,6 @@ struct cut_trigger_set_s {     // size 0x3c
 
 extern "C" {
 
-    void (*ReleaseLocatorVfxFn)(i32) = 0;
-    NUVEC CutSceneFocusLocation = {0};
-    i32 (*TriggerLocatorVfxFn)(i32, NUMTX *) = 0;
-    void (*UpdateLocatorVfxFn)(i32, NUMTX *) = 0;
-    i32 (*LookupLocatorVfxFn)(char *) = 0;
-
     /* The unit's report functions. Their prints are compiled out of the shipped build; what is left stores through a pointer to
      * its own local, which emits nothing but keeps every call, and callers keep eax/ecx/edx across it. */
     void CutSceneLoadDiagnostic(void *unused, ...) {
@@ -278,14 +272,69 @@ extern "C" {
         NuPrimSetCoordinateSystem(NuPrimCoordSystemStack[--NuPrimCSPos]);
     }
 
+    NUMTX CutSceneCameraMatrix = {0};
     static INSTNUGCUTSCENE *CutSceneBackgroundInstances = 0;
+    static CUT_TRIGGER_SET *CutTriggerSetList = NULL;
+    u8 dat_00921300[0x20] = {0};
+    INSTNUGCUTSCENE *(*DefragCreateInstFn)(void *, CUT_SCENE_LOAD *, VARIPTR *) = NULL;
+    void (*UpdateLocatorVfxFn)(i32, NUMTX *) = 0;
+    CUT_CLEANUP_ENTRY *DefragCutSceneListBase = NULL;
+    i32 (*TriggerLocatorVfxFn)(i32, NUMTX *) = 0;
+    void *DefragCutSceneEndMem = NULL;
+    void (*ReleaseLocatorVfxFn)(i32) = 0;
+    NUVEC CutSceneFocusLocation = {0};
+    static CUT_TRIGGER_SET *CutTriggerPendingSetList = NULL;
+    i32 (*LookupLocatorVfxFn)(char *) = 0;
+    void *DefragInstEndMem = NULL;
+    void *DefragCutSceneBaseMem = NULL;
+    void *DefragInstBaseMem = NULL;
+    INSTNUGCUTSCENE *(*DefragGetInstFn)(void *) = NULL;
+    static INSTNUGCUTSCENE *active_cutscene_instances = 0;
+    CUT_CLEANUP_ENTRY *DefragCutSceneList = NULL;
+    void (*DefragInstDestroyedFn)(void *) = NULL;
+    i32 dat_00921368 = 0;
+    i32 CutSceneLookupAllDebrisPages = 0;
+    static i32 cutscene_synchro_counter = 0;
+    i32 dat_00921374 = 0;
+    u8 CutSceneCameraMatrixSet = 0;
+    u8 CutSceneCameraCTRL = 0;
+    u8 CutSceneUseFocusLocation = 0;
+    i32 CutSceneCameraDofMode = 0;
+    f32 CutSceneCameraFocalLength = 0;
+    f32 CutSceneFocusDistance = 0.0f;
+    f32 CutSceneFStop = 0.0f;
+    i32 CutSceneCameraChanged = 0;
+    i32 CutSceneQuitPrompt = 0;
+    i32 CutSceneHasQuit = 0;
+    volatile INSTNUGCUTSCENE *CutSceneLoadingInstance = NULL;
+    i32 CutSceneLockPlayer = 0;
+    static i32 CutSceneTerminateStream = 0;
+    NUHGOBJ_EVAL *(*NuCutSceneGetHGObj)(INSTNUGCUTSCENE *, i32) = 0;
+    void (*NuCutSceneCharacterProcess)(INSTNUGCUTSCENE *, void *, void *, void *, f32, i32) = NULL;
+    void (*NuCutSceneCharacterRender)(INSTNUGCUTSCENE *, void *, void *, void *, f32, i32) = 0;
+    void (*NuCutSceneCharacterRelease)(void *, void *) = 0;
+    void (*NuCutSceneCharacterEval)(INSTNUGCUTSCENE *, void *, void *, void *, f32) = 0;
+    void (*NuCutSceneFindCharacters)(CUT_SCENE_LOAD *) = 0;
+    void (*NuCutSceneDestroyCharacters)(void *) = 0;
+    void (*NuCutSceneResetCharacters)(INSTNUGCUTSCENE *) = 0;
+    void (*NuCutSceneCharacterCreateData)(CUT_LOAD_CHARACTER *, CUT_LOAD_CHARACTER_INSTANCE *, VARIPTR *) = 0;
+    void (*NuCutSceneCharacterDestroyData)(void *, void *) = 0;
+    void (*NuCutSceneRigidCollisionCheck)(struct cut_load_rigid_s *, NUMTX *) = NULL;
+    void (*NuCutSceneRigidPostRender)(void *, nuhspecial_s *, NUMTX *) = 0;
+    i32 (*NuCutSceneRequestSFX)(char *) = 0;
+    void (*NuCutSceneSFXUpdate)(CUT_LOAD_LOCATOR_SYSTEM *, CUT_LOAD_LOCATOR_INSTANCE *, CUT_LOAD_LOCATOR *, f32, NUMTX *, i32) = 0;
+    void (*NuCutSceneSFXFixUp)(INSTNUGCUTSCENE *) = NULL;
+    CUT_LOCATOR_FUNCTION_ENTRY *CutSceneLocatorFunctions = 0;
+    i32 dat_009213e4 = 0;
+    i32 CutSceneStreamLoadGuard = 0;
+    f32 CutSceneDebrisAxisSize = 0;
+    i32 CutSceneDebrisProcessMode = 0;
+    i32 DefragCutSceneListSize = 0;
+    CUT_APP_COMMAND *CutScriptAppCommands = NULL;
 
     void CutSceneClearBackgroundInstances(void) {
         CutSceneBackgroundInstances = NULL;
     }
-
-    static INSTNUGCUTSCENE *active_cutscene_instances = 0;
-    CUT_LOCATOR_FUNCTION_ENTRY *CutSceneLocatorFunctions = 0;
 
     void NuGCutSceneSysInit(CUT_LOCATOR_FUNCTION_ENTRY *functions) {
         CutSceneBackgroundInstances = NULL;
@@ -299,8 +348,6 @@ extern "C" {
         ReleaseLocatorVfxFn = release;
         UpdateLocatorVfxFn = update;
     }
-
-    u8 CutSceneCameraCTRL = 0;
 
     void instNuGCutSceneResetCamLock(INSTNUGCUTSCENE *owner) {
         INSTNUGCUTSCENE *instance = owner;
@@ -396,6 +443,12 @@ extern "C" {
         return CutSceneFdiv((f32)instance->saved_scene->total_stream_frames, instance->rate);
     }
 
+    i32 CutSceneSingleStreamBuffer = 2;
+    i32 CutSceneUpdateCameras = 1;
+    i32 CutSceneRenderRigids = 1;
+    i32 CutSceneRenderCharacters = 1;
+    i32 CutSceneRenderLocators = 1;
+    i32 dat_008008a4 = 2;
     i32 gcutSoundVol = 100;
     i32 gcutSoundMusVol = 30;
 
@@ -662,8 +715,6 @@ extern "C" {
     i32 NuGCutSceneIsBackgroundLoading(void) {
         return 1;
     }
-
-    volatile INSTNUGCUTSCENE *CutSceneLoadingInstance = NULL;
 
     i32 instNuGCutScenePreload(INSTNUGCUTSCENE *owner) {
         if (CutSceneLoadingInstance != NULL) {
@@ -997,8 +1048,6 @@ extern "C" {
         return 0;
     }
 
-    NUHGOBJ_EVAL *(*NuCutSceneGetHGObj)(INSTNUGCUTSCENE *, i32) = 0;
-
     void instGetLookAtLocatorInfo(INSTNUGCUTSCENE *instance, CUT_LOOKAT_STATE *state) {
         CUT_LOOKAT_LOCATOR_INFO *locator = state->locator;
         CUT_SCENE_LOAD *scene;
@@ -1111,10 +1160,6 @@ extern "C" {
             }
         }
     }
-
-    i32 dat_00921368 = 0;
-    i32 CutSceneLookupAllDebrisPages = 0;
-    i32 (*NuCutSceneRequestSFX)(char *) = 0;
 
     static void CutSceneLocatorFixUp(CUT_SCENE_LOAD *scene, i32 page) {
         CUT_LOAD_LOCATOR_SYSTEM *system = scene->locator_system;
@@ -1264,9 +1309,6 @@ extern "C" {
         matrix->m32 = -matrix->m32;
         NuMtxTransposeR(matrix, matrix);
     }
-
-    f32 CutSceneDebrisAxisSize = 0;
-    i32 CutSceneDebrisProcessMode = 0;
 
     static void CutSceneLocatorDebrisUpdate(CUT_LOAD_LOCATOR *locator, CUT_LOAD_LOCATOR_SYSTEM *system, CUT_LOAD_LOCATOR_INSTANCE *instance,
                                             f32 frame, NUMTX *parent) {
@@ -1744,23 +1786,17 @@ extern "C" {
         }
     }
 
-    void (*NuCutSceneFindCharacters)(CUT_SCENE_LOAD *) = 0;
-
     static void CutSceneFindCharacters(CUT_SCENE_LOAD *scene) {
         if (NuCutSceneFindCharacters != NULL) {
             NuCutSceneFindCharacters(scene);
         }
     }
 
-    void (*NuCutSceneDestroyCharacters)(void *) = 0;
-
     static void CutSceneDestroyCharacterSys(CUT_SCENE_LOAD *scene) {
         if (NuCutSceneDestroyCharacters != NULL) {
             NuCutSceneDestroyCharacters(scene);
         }
     }
-
-    void (*NuCutSceneCharacterCreateData)(CUT_LOAD_CHARACTER *, CUT_LOAD_CHARACTER_INSTANCE *, VARIPTR *) = 0;
 
     static CUT_LOAD_CHARACTER_INSTANCE_SYSTEM *CutCharacterInstanceCreate(CUT_SCENE_LOAD *scene, VARIPTR *buffer) {
         CUT_LOAD_CHARACTER_SYSTEM *system = scene->character_system;
@@ -1792,8 +1828,6 @@ extern "C" {
         return instance;
     }
 
-    void (*NuCutSceneCharacterDestroyData)(void *, void *) = 0;
-
     static void CutSceneDestroyCharactersPC(INSTNUGCUTSCENE *instance) {
         CUT_LOAD_CHARACTER_SYSTEM *system = instance->scene->character_system;
         CUT_LOAD_CHARACTER_INSTANCE_SYSTEM *characters = instance->character_instance;
@@ -1808,8 +1842,6 @@ extern "C" {
             }
         }
     }
-
-    void (*NuCutSceneCharacterProcess)(INSTNUGCUTSCENE *, void *, void *, void *, f32, i32) = NULL;
 
     static void CutSceneCharacterSysUpdate(INSTNUGCUTSCENE *instance, f32 frame, i32 paused) {
         CUT_SCENE_LOAD *scene = instance->scene;
@@ -1826,8 +1858,6 @@ extern "C" {
         }
     }
 
-    void (*NuCutSceneCharacterRender)(INSTNUGCUTSCENE *, void *, void *, void *, f32, i32) = 0;
-
     static void CutSceneCharacterSysRender(INSTNUGCUTSCENE *instance, f32 frame, i32 paused) {
         CUT_SCENE_LOAD *scene = instance->scene;
         CUT_LOAD_CHARACTER_SYSTEM *system = scene->character_system;
@@ -1842,9 +1872,6 @@ extern "C" {
             }
         }
     }
-
-    void (*NuCutSceneCharacterRelease)(void *, void *) = 0;
-    void (*NuCutSceneCharacterEval)(INSTNUGCUTSCENE *, void *, void *, void *, f32) = 0;
 
     static void CutSceneEndCharactersPC(INSTNUGCUTSCENE *owner, f32 frame) {
         INSTNUGCUTSCENE *instance = owner;
@@ -2106,8 +2133,6 @@ extern "C" {
         NuCutSceneDestroyCharacters = callback;
     }
 
-    void (*NuCutSceneResetCharacters)(INSTNUGCUTSCENE *) = 0;
-
     void NuSetCutSceneResetCharactersFn(void (*callback)(INSTNUGCUTSCENE *)) {
         NuCutSceneResetCharacters = callback;
     }
@@ -2120,8 +2145,6 @@ extern "C" {
         NuCutSceneCharacterDestroyData = callback;
     }
 
-    void (*NuCutSceneRigidCollisionCheck)(struct cut_load_rigid_s *, NUMTX *) = NULL;
-
     void NuSetCutSceneRigidCollisionCheckFn(void (*callback)(CUT_LOAD_RIGID *, NUMTX *)) {
         NuCutSceneRigidCollisionCheck = callback;
     }
@@ -2130,20 +2153,14 @@ extern "C" {
         NuCutSceneRequestSFX = callback;
     }
 
-    void (*NuCutSceneSFXUpdate)(CUT_LOAD_LOCATOR_SYSTEM *, CUT_LOAD_LOCATOR_INSTANCE *, CUT_LOAD_LOCATOR *, f32, NUMTX *, i32) = 0;
-
     void NuSetCutSceneSFXUpdateFn(void (*callback)(CUT_LOAD_LOCATOR_SYSTEM *, CUT_LOAD_LOCATOR_INSTANCE *, CUT_LOAD_LOCATOR *, f32, NUMTX *,
                                                    i32)) {
         NuCutSceneSFXUpdate = callback;
     }
 
-    void (*NuCutSceneSFXFixUp)(INSTNUGCUTSCENE *) = NULL;
-
     void NuSetCutSceneSFXFixUpFn(void (*callback)(INSTNUGCUTSCENE *)) {
         NuCutSceneSFXFixUp = callback;
     }
-
-    void (*NuCutSceneRigidPostRender)(void *, nuhspecial_s *, NUMTX *) = 0;
 
     void NuSetCutSceneRigidPostRenderFn(CUT_DRAW_RIGID_CALLBACK callback) {
         NuCutSceneRigidPostRender = callback;
@@ -2276,17 +2293,6 @@ extern "C" {
             NuVecMtxTransform(&instance->center, &instance->center, matrix);
         }
     }
-
-    void *DefragCutSceneEndMem = NULL;
-    i32 DefragCutSceneListSize = 0;
-    void *DefragCutSceneBaseMem = NULL;
-    void *DefragInstBaseMem = NULL;
-    void *DefragInstEndMem = NULL;
-    CUT_CLEANUP_ENTRY *DefragCutSceneListBase = NULL;
-    INSTNUGCUTSCENE *(*DefragGetInstFn)(void *) = NULL;
-    CUT_CLEANUP_ENTRY *DefragCutSceneList = NULL;
-    INSTNUGCUTSCENE *(*DefragCreateInstFn)(void *, CUT_SCENE_LOAD *, VARIPTR *) = NULL;
-    void (*DefragInstDestroyedFn)(void *) = NULL;
 
     void instNuGCutSceneResetCleanUp(void *list_storage, void *cut_base, void *cut_end, void *inst_base, void *inst_end,
                                      INSTNUGCUTSCENE *(*get_inst)(void *),
@@ -2705,20 +2711,13 @@ extern "C" {
         return head;
     }
 
-    CUT_APP_COMMAND *CutScriptAppCommands = NULL;
-
     void CutScriptSetAppCommands(CUT_APP_COMMAND *commands) {
         CutScriptAppCommands = commands;
     }
 
-    static CUT_TRIGGER_SET *CutTriggerPendingSetList = NULL;
-
     void CutTriggerClearPending(void) {
         CutTriggerPendingSetList = NULL;
     }
-
-    static CUT_TRIGGER_SET *CutTriggerSetList = NULL;
-    u8 dat_00921300[0x20] = {0};
 
     void CutTriggerClearLists(void) {
         CutTriggerPendingSetList = NULL;
@@ -3106,8 +3105,6 @@ extern "C" {
         }
         scene->bounds = scene->bounds ? (CUT_LOAD_BOUNDS *)((u32)scene->bounds + scene->string_delta) : NULL;
     }
-
-    i32 CutSceneSingleStreamBuffer = 2;
 
     void *NuGCutSceneLoad(char *path, VARIPTR *buffer, VARIPTR *end, i32 no_stream_buffers) {
         char filename[1024];
@@ -3601,8 +3598,6 @@ extern "C" {
         NuGCutSceneUpdateMtx(instance, &instance->matrix);
     }
 
-    i32 CutSceneStreamLoadGuard = 0;
-
     void instNuGCutSceneServiceLoad(void) {
         char path[256];
         char extension[8];
@@ -3684,15 +3679,6 @@ extern "C" {
             CutSceneLoadingInstance = instance;
         }
     }
-
-    NUMTX CutSceneCameraMatrix = {0};
-    u8 CutSceneCameraMatrixSet = 0;
-    u8 CutSceneUseFocusLocation = 0;
-    i32 CutSceneCameraDofMode = 0;
-    f32 CutSceneCameraFocalLength = 0;
-    f32 CutSceneFocusDistance = 0.0f;
-    f32 CutSceneFStop = 0.0f;
-    i32 CutSceneCameraChanged = 0;
 
     static void CutSceneCameraSysUpdate(INSTNUGCUTSCENE *instance, f32 frame) {
         CUT_LOAD_CAMERA_SYSTEM *system = instance->scene->camera_system;
@@ -4528,15 +4514,6 @@ extern "C" {
         return cursor.void_ptr;
     }
 
-    i32 CutSceneRenderRigids = 1;
-    i32 CutSceneRenderCharacters = 1;
-    i32 CutSceneUpdateCameras = 1;
-    static i32 cutscene_synchro_counter = 0;
-    i32 CutSceneQuitPrompt = 0;
-    i32 CutSceneHasQuit = 0;
-    i32 CutSceneLockPlayer = 0;
-    static i32 CutSceneTerminateStream = 0;
-
     static void instNuGCutSceneUpdate(INSTNUGCUTSCENE *instance, i32 paused, i32 skip, f32 elapsed) {
         CUT_SCENE_LOAD *scene = instance->scene;
         f32 overflow;
@@ -4804,9 +4781,6 @@ extern "C" {
             }
         }
     }
-
-    i32 CutSceneRenderLocators = 1;
-    i32 dat_008008a4 = 2;
 
     static void CutSceneInstanceRender(INSTNUGCUTSCENE *instance, i32 paused) {
         INSTNUGCUTSCENE *owner = instance;

@@ -36,9 +36,6 @@
 SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
-TAKEOVEROBJECT takeoverobjects[8] = {0};
-i32 num_takeoverobjects = 0;
-
 void ClearTakeOverObjectSys(void) {
     memset(takeoverobjects, 0, sizeof(takeoverobjects));
     num_takeoverobjects = 0;
@@ -181,7 +178,9 @@ static void TagGetPoint(GAMEOBJECT *object, NUVEC *point, f32 height) {
     point->y = lower + (object->collision_max.y - lower) * height;
 }
 
-TAG_TRANSFER TagTransfers[2];
+TAKEOVEROBJECT takeoverobjects[8] = {0};
+TAG_TRANSFER TagTransfers[2] = {0};
+i32 num_takeoverobjects = 0;
 
 void Tag_ResetTransfers(void) {
     TagTransfers[0].elapsed = 0.5f;

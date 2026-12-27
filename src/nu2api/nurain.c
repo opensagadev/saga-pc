@@ -1,4 +1,4 @@
-#include "pc_fmv_native.h"
+#include "nu2api/pc_fmv_native.h"
 #include "nu2api/nufile/nufile.h"
 #include "nu2api/nucore/nustring.h"
 #include "nu2api/nu3d/nutex.h"
@@ -17,6 +17,8 @@
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/nustencilshadows_PC.h"
 
+const i32 dat_007ea3b8 = 10;
+
 /* PC rain: a DAVE_RAIN debris key fed around the camera. The code is kept but never called. */
 i32 NuRainKey = -1;
 i32 testrain = 1;
@@ -24,24 +26,13 @@ NUMTX NuRainOldCameraMtx = {123456.0f, 123456.0f, 123456.0f, 123456.0f, 123456.0
                             123456.0f, 123456.0f, 123456.0f, 123456.0f, 123456.0f, 123456.0f, 123456.0f, 123456.0f};
 f32 NuRainUVs[8] = {0.7265625f, 0.171875f, 0.75f, 0.20703125f, 0.75f, 0.171875f, 0.7734375f, 0.0087890625f};
 f32 NuRainFall = 0.0f;
-i32 NuRainTwist = 0;
-i32 NuRainYaw = 0;
-i32 NuRainTilt = 0;
-i32 NuRainPitch = 0;
-i32 NuRainInactive = 0;
-i32 NuRainWob = 0;
-
-/* A Bink movie played into a material texture. PC never opens one in the shipped game,
- * but the D3D reset path still releases and restores its image. */
-typedef struct NU_FMV_TEXTURE { // size 0x60
-    NUMTL *material;            // 0x00
-    f32 u0;                     // 0x04
-    f32 u1;                     // 0x08
-    f32 v0;                     // 0x0c
-    f32 v1;                     // 0x10
-    PC_FMV_MOVIE movie;         // 0x14
-    i32 open;                   // 0x5c
-} NU_FMV_TEXTURE;
+i32 dat_0297dbc4 = 0;
+i32 NuRainTwist;
+i32 NuCamAngy;
+i32 NuCamAngxEx;
+i32 NuCamAngx;
+i32 NuRainInactive;
+i32 NuRainWob;
 
 /* An out-of-line copy is kept as well; NuRainProcess inlines it. */
 static f32 NuRainFabs(f32 value) {
@@ -118,13 +109,13 @@ void NuRainProcess(i32 paused) {
                 }
                 NuRainWob += 0x2db;
                 NuRainTwist += 0x377;
-                NuRainPitch = 0x4000 - NuAtan2D(global_camera.mtx.m11, global_camera.mtx.m21);
-                NuRainYaw = NuAtan2D(-global_camera.mtx.m20, -global_camera.mtx.m22) - 0x8000;
-                NuRainTilt = NuRainPitch * 15 / 8;
-                if (NuRainTilt > 0x4000) {
-                    NuRainTilt = 0x4000;
-                } else if (NuRainTilt < -0x4000) {
-                    NuRainTilt = -0x4000;
+                NuCamAngx = 0x4000 - NuAtan2D(global_camera.mtx.m11, global_camera.mtx.m21);
+                NuCamAngy = NuAtan2D(-global_camera.mtx.m20, -global_camera.mtx.m22) - 0x8000;
+                NuCamAngxEx = NuCamAngx * 15 / 8;
+                if (NuCamAngxEx > 0x4000) {
+                    NuCamAngxEx = 0x4000;
+                } else if (NuCamAngxEx < -0x4000) {
+                    NuCamAngxEx = -0x4000;
                 }
                 for (i = 0; i < count; i++) {
                     DEBRISPARTICLE *particle;
@@ -140,20 +131,20 @@ void NuRainProcess(i32 paused) {
                                     .normal->particles[debkeydata[NuRainKey].particle_cursor % 32];
                     particle->start_time = globaltime + debris_time_increment;
                     particle->inverse_lifetime = 106.666664f;
-                    spread = (1.0 - NU_COS_LUT(NuRainTilt)) * 3.0 + 1.0;
+                    spread = (1.0 - NU_COS_LUT(NuCamAngxEx)) * 3.0 + 1.0;
                     angle = (i32)(NuWindRand() * spread * 0.125 - spread * 4096.0);
                     distance = NuWindRand() / spread * (1.0 / 32768.0);
-                    distance = (distance * 8.0 + distance * distance) * (NU_COS_LUT(NuRainTilt) * 0.25 + 0.75);
-                    height = distance * 0.25 + 1.0 + NU_SIN_LUT(NuRainTilt);
-                    particle->momentum.x = NuWindRand() / 131070.0 + NU_COS_LUT(NuRainPitch) * 3.0 - 0.25;
+                    distance = (distance * 8.0 + distance * distance) * (NU_COS_LUT(NuCamAngxEx) * 0.25 + 0.75);
+                    height = distance * 0.25 + 1.0 + NU_SIN_LUT(NuCamAngxEx);
+                    particle->momentum.x = NuWindRand() / 131070.0 + NU_COS_LUT(NuCamAngx) * 3.0 - 0.25;
                     particle->momentum.y = -15.0f;
-                    particle->momentum.z = NuWindRand() / 131070.0 + NU_COS_LUT(NuRainPitch) * 3.0 - 0.25;
-                    particle->position.x = global_camera.mtx.m30 + distance * NU_SIN_LUT(NuRainYaw + angle) -
-                                           NU_SIN_LUT(NuRainYaw) * 2.0 * (NU_COS_LUT(NuRainTilt) * 0.75 + 0.25) +
+                    particle->momentum.z = NuWindRand() / 131070.0 + NU_COS_LUT(NuCamAngx) * 3.0 - 0.25;
+                    particle->position.x = global_camera.mtx.m30 + distance * NU_SIN_LUT(NuCamAngy + angle) -
+                                           NU_SIN_LUT(NuCamAngy) * 2.0 * (NU_COS_LUT(NuCamAngxEx) * 0.75 + 0.25) +
                                            particle->momentum.x * height / particle->momentum.y;
                     particle->position.y = global_camera.mtx.m31 + height;
-                    particle->position.z = global_camera.mtx.m32 + distance * NU_COS_LUT(NuRainYaw + angle) -
-                                           NU_COS_LUT(NuRainYaw) * 2.0 * (NU_COS_LUT(NuRainTilt) * 0.75 + 0.25) +
+                    particle->position.z = global_camera.mtx.m32 + distance * NU_COS_LUT(NuCamAngy + angle) -
+                                           NU_COS_LUT(NuCamAngy) * 2.0 * (NU_COS_LUT(NuCamAngxEx) * 0.75 + 0.25) +
                                            height * particle->momentum.z / particle->momentum.y;
                     particle->momentum.x += (global_camera.mtx.m30 - NuRainOldCameraMtx.m30) * 60.0;
                     particle->momentum.y += (global_camera.mtx.m31 - NuRainOldCameraMtx.m31) * 60.0;
@@ -201,86 +192,5 @@ void NuRainSetFall(f32 fall) {
         NuRainFall = 1.0f;
     } else {
         NuRainFall = fall;
-    }
-}
-
-void NuFmvTextureClose(NU_FMV_TEXTURE *texture) {
-    FmvClose(&texture->movie);
-    if (texture->material != NULL) {
-        NuMtlDestroy(texture->material);
-    }
-    if (texture->movie.texture_id != 0) {
-        NuTexDestroy(texture->movie.texture_id);
-    }
-    memset(texture, 0, sizeof(NU_FMV_TEXTURE));
-}
-
-void NuFmvTextureRestart(NU_FMV_TEXTURE *texture) {
-    BinkGoto(texture->movie.bink, 0, 0);
-    texture->movie.playing = 1;
-}
-
-i32 NuFmvTextureUpdate(NU_FMV_TEXTURE *texture) {
-    Sleep(1);
-    FmvFrame(&texture->movie);
-    return texture->movie.playing == 0;
-}
-
-i32 NuFmvTextureActive = 0;        // 0x0297dbc8
-NU_FMV_TEXTURE NuFmvTexture = {0}; // 0x029a99e0
-
-/* Opens the Bink movie beside the named texture (same name, .bik) and makes a material that shows it. */
-NU_FMV_TEXTURE *NuFmvTextureOpen(char *name, VARIPTR *buffer) {
-    VARIPTR saved = *buffer;
-    NU_FMV_TEXTURE *result;
-    char path[512];
-    i32 length;
-    NuFileGetCurrentDirectory(path);
-    strcat(path, name);
-    length = NuStrLen(path);
-    if (length >= 3) {
-        path[length - 3] = 'b';
-        path[length - 2] = 'i';
-        path[length - 1] = 'k';
-    }
-    result = &NuFmvTexture;
-    memset(result, 0, sizeof(NU_FMV_TEXTURE));
-    if (FmvOpen(&NuFmvTexture.movie, path, 1, 0.0f, 0) == 1) {
-        NuFmvTexture.v0 = 0.0f;
-        NuFmvTextureActive = 1;
-        NuFmvTexture.u0 = 0.0f;
-        NuFmvTexture.open = 1;
-        NuFmvTexture.v1 = 1.0f;
-        NuFmvTexture.u1 = 1.0f;
-        NuFmvTexture.material = NuMtlCreate(1);
-        if (NuFmvTexture.material != NULL) {
-            NuFmvTexture.material->texture_id = (i16)NuFmvTexture.movie.texture_id;
-            NuFmvTexture.material->attribs.z_mode = 0;
-            NuFmvTexture.material->attribs.alpha_mode = 0;
-            NuFmvTexture.material->attribs.lighting = 2;
-            NuFmvTexture.material->attribs.filter_mode = 0;
-            NuMtlUpdate(NuFmvTexture.material);
-        }
-        if (NuFmvTexture.material == NULL) {
-            NuFmvTextureClose(&NuFmvTexture);
-            result = NULL;
-            *buffer = saved;
-        }
-        return result;
-    }
-    NuFmvTexture.open = 0;
-    NuFmvTextureClose(&NuFmvTexture);
-    return NULL;
-}
-
-void NuFmvTextureRelease(void) {
-    if (NuFmvTextureActive != 0) {
-        FmvReleaseImage(&NuFmvTexture.movie);
-    }
-}
-
-void NuFmvTextureRestore(void) {
-    if (NuFmvTextureActive != 0) {
-        FmvRestoreImage(&NuFmvTexture.movie);
     }
 }

@@ -25,6 +25,10 @@ extern "C" {
 #ifdef __cplusplus
 extern "C" {
 #endif
+    /* zero-filled data that no recovered code reads */
+    extern i32 dat_0097bb50;
+    extern u8 dat_0097bb58[0x600];
+    extern i32 dat_0097c158;
     extern NUVEC4 NuDisplayHandlerTint;
     extern i32 NuDisplayHandlerReflection;
 
@@ -39,13 +43,8 @@ struct POST_SHADER_PROGRAM;
 extern "C" {
 #endif
     extern void *NuDisplayMaterialLast;
-    extern NUVEC4 NuDisplayHandlerDefaultTint;
     GRAPHICS_RENDER_TEXTURE *PCGraphicsFrameRenderTexture(i32 texture_id);
     PC_FRAMEBUFFER *PCGraphicsCreateFramebuffer(void);
-    extern f32 PostBlurDirectInputBias;
-    extern f32 PostBlurDirectOutputBias;
-    extern f32 PostBlurInputBias;
-    extern f32 PostBlurOutputBias;
     void PCGraphicsAttachFramebuffer(PC_FRAMEBUFFER *, i32, GRAPHICS_RENDER_TEXTURE *, i32);
     void PCGraphicsCreatePostEffectTextures(u32, u32);
     void PCGraphicsDestroyFramebuffer(PC_FRAMEBUFFER *);

@@ -48,7 +48,6 @@ static f32 PushBlockGapEpsilon = 0.00999999978f;
 const char *dat_00805a78[2] = {"Snap Radius", "Radius = "};
 
 extern "C" ADDGIZMOTYPE Default_ADDGIZMOTYPE;
-extern "C" char *PushBlocksName;
 
 extern "C" {
     extern NUVEC p000;
@@ -57,7 +56,6 @@ extern "C" {
 }
 
 extern "C" {
-    u32 (*CanPushBlocksFn)(GAMEOBJECT *) = NULL;
 
     static __inline f32 PushblocksFabs(f32 value) {
         f32 result;
@@ -78,12 +76,6 @@ extern "C" void KnockPushBlock(PUSH_BLOCK *opaque_block, NUVEC *direction) {
         NuVecScale(&block->velocity, &block->velocity, 0.005f);
         block->packed_state_flags |= 0x80u;
     }
-}
-
-extern "C" {
-    u8 dat_0095de90[0x18] = {0};
-    NUVEC p000 = {0.0f, 0.0f, 0.0f};
-    i32 RunOutOfPosTabSpace = 0;
 }
 
 extern "C" void ResetSinglePushBlock(WORLDINFO *, struct pushblock_s *opaque, i32) {
@@ -164,6 +156,7 @@ extern "C" void ResetPushProgress(WORLDINFO *opaque, void *progress_data) {
 }
 
 extern "C" PUSH_BLOCK *NearestFacingPushBlock(WORLDINFO *world, GAMEOBJECT *object, float range) {
+    static u16 PushBlockFacingTolerance = 910;
     WORLDINFO *push_world = world;
     if (push_world == NULL || push_world->push_blocks == NULL || push_world->push_block_count == 0 || LEGOCONTEXT_PUSH == -1 ||
         object->player.character_context != LEGOCONTEXT_PUSH) {
@@ -341,8 +334,14 @@ extern "C" i32 PushBlock(GAMEOBJECT *object) {
     return 0;
 }
 
+i32 pushblock_gizmotype_id = 0;
 extern "C" {
-
+    u8 dat_0095de90[0x18] = {0};
+    NUVEC p000 = {0.0f, 0.0f, 0.0f};
+    i32 RunOutOfPosTabSpace = 0;
+    i32 pushposincrease = 0;
+    i32 dat_0095debc = 0;
+    u32 (*CanPushBlocksFn)(GAMEOBJECT *) = NULL;
     static f32 PushBlockOverlapShrink = 0.0f;
 
     PUSH_BLOCK *BlockInBlock(WORLDINFO *opaque_world, PUSH_BLOCK *opaque_block, i32 excluded, PUSH_BLOCK **support) {
@@ -499,6 +498,8 @@ extern "C" {
     }
 
     void MoveBlocks(WORLDINFO *opaque_world, PUSH_BLOCK *opaque_block, i32 index, NUVEC *velocity) {
+        static f32 PushRumbleWindow = 0.1f;
+        static f32 PushRumblePeriod = 0.25f;
         PUSH_BLOCK *block = opaque_block;
         NUVEC delta;
         PUSH_BLOCK *hit;
@@ -661,6 +662,10 @@ extern "C" void PushSeekComplete(PUSH_BLOCK *opaque_block, i32 index) {
 }
 
 extern "C" void UpdatePushBlocks(void *world_ptr, void *, f32) {
+    static f32 PushFallingSpeed = 10.0f;
+    static f32 PushVelocitySeekRate = 1.0f;
+    static f32 PushGroundOffset = -0.001f;
+    static f32 PushCornerInset = -0.006f;
     static f32 snap_time = 0.5f;
     WORLDINFO *world = static_cast<WORLDINFO *>(world_ptr);
     i32 target_seen = 0;
@@ -1152,18 +1157,6 @@ static i32 GizPush_GetOutput(GIZMO *gizmo, i32 output_index, i32) {
 
 extern "C" i32 dat_00805a80[2] = {-1, -1};
 static char outputName[13] = "Any Complete";
-extern "C" {
-    u16 PushBlockFacingTolerance = 910;
-    f32 PushRumbleWindow = 0.1f;
-    f32 PushRumblePeriod = 0.25f;
-    f32 PushFallingSpeed = 10.0f;
-    f32 PushVelocitySeekRate = 1.0f;
-    f32 PushGroundOffset = -0.001f;
-    f32 PushCornerInset = -0.006f;
-    char *PushBlocksName = "PushBlocks";
-    f32 PushInitGroundOffset = -0.001f;
-    static f32 PushInitCornerInset = -0.006f;
-}
 
 static char *GizPush_GetOutputName(GIZMO *gizmo, i32 output_index) {
     PUSH_BLOCK *block = gizmo->push_block;
@@ -1365,9 +1358,8 @@ static i32 Pushblocks_BoltHitPlat(void *world_ptr, void *blocks_ptr, BOLT *bolt,
     return 0;
 }
 
-i32 pushblock_gizmotype_id = 0;
-
 extern "C" ADDGIZMOTYPE *Push_RegisterGizmo(i32 type_id) {
+    static char *PushBlocksName = "PushBlocks";
     static ADDGIZMOTYPE addtype = {0};
     char *name = PushBlocksName;
     addtype = Default_ADDGIZMOTYPE;
@@ -1420,12 +1412,9 @@ extern "C" void ResetSinglePushBlockHeight(WORLDINFO *world, struct pushblock_s 
     }
 }
 
-extern "C" {
-    i32 pushposincrease = 0;
-    i32 dat_0095debc = 0;
-}
-
 extern "C" void GizmoPushBlockInitAndReset(WORLDINFO *opaque, void *progress) {
+    static f32 PushInitGroundOffset = -0.001f;
+    static f32 PushInitCornerInset = -0.006f;
     WORLDINFO *world = opaque;
     NUMTX evaluated;
     NUVEC centre;

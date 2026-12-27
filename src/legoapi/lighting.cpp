@@ -143,6 +143,7 @@ extern "C" {
     }
 
     RTL_DATA KillPartsZeroLighting = {0};
+    i32 dat_009559f4 = 0;
     RTL_DATA LevelLightingData = {0};
 
     void SetLevelLights(void *set, f32 scale) {
@@ -320,6 +321,7 @@ extern "C" {
         object->flags_ef0 &= ~0x80u;
     }
 
+    f32 dat_00805024[3] = {-0.5f, -0.5f, 0.5f};
     f32 GhostLightMul = 1.0f;
     f32 GhostLightTargetMul = 1.0f;
     NUVEC PanelLightingColours[3] = {{1.0f, 0.5f, 0.5f}, {0.5f, 1.0f, 0.5f}, {0.5f, 0.5f, 1.0f}};
@@ -569,18 +571,18 @@ extern "C" void LightProcessCharacters(void *set) {
 }
 
 extern "C" {
-    f32 ShadowLightSplitScale = 0.9f;
-    static f32 ShadowLightWarp = 5.0f;
-    NUVEC ShadowLightUp = {0.0f, 1.0f, 0.0f};
-    f32 ShadowLightNearOffset = 1.5f;
-    f32 ShadowLightBlendPower = 3.0f;
-    f32 ShadowLightFallbackHeight = 5.0f;
-    f32 ShadowLightEyeDistance = 20.0f;
-    f32 ShadowLightFocusHeight = -2.0f;
     i32 ShadowLightSplitCount = 0;
 }
 
 extern "C" void SetShadowLight(void) {
+    static f32 ShadowLightSplitScale = 0.9f;
+    static f32 ShadowLightWarp = 5.0f;
+    static NUVEC ShadowLightUp = {0.0f, 1.0f, 0.0f};
+    static f32 ShadowLightNearOffset = 1.5f;
+    static f32 ShadowLightBlendPower = 3.0f;
+    static f32 ShadowLightFallbackHeight = 5.0f;
+    static f32 ShadowLightEyeDistance = 20.0f;
+    static f32 ShadowLightFocusHeight = -2.0f;
     NUVEC center;
     NUVEC target;
     NUVEC eye;

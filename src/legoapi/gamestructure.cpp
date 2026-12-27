@@ -44,7 +44,6 @@ SAGA_DEFINE_VUVEC_CONSTANTS()
 extern "C" {
     i32 SuperStoryEpisode = -1;
     i32 pause_i_pad = -1;
-    void (*PauseGame_ExtraCodeFn)(void) = NULL;
 }
 
 extern "C" void PauseGame(i32 pad) {
@@ -104,10 +103,6 @@ extern "C" void NetworkSyncPause(void) {
 
 extern "C" {
 
-    void (*ResumeGame_ExtraCodeFn)(void) = NULL;
-    i32 GAMEDEMO = 0;
-    i32 dat_0093b35c[2] = {0};
-
     void ResumeGame(i32 play_sound) {
         Paused = 0;
         NetPaused = 0;
@@ -145,11 +140,11 @@ extern "C" {
         }
     }
 
-    u32 SuperStoryScore = 0;
-    i32 NextArea_FreePlay = 0;
-    i32 save_paused = 0;
-    i32 FreePlay = 0;
-    i32 SuperStory = 0;
+    u32 SuperStoryScore;
+    i32 NextArea_FreePlay;
+    i32 save_paused;
+    i32 FreePlay;
+    i32 SuperStory;
     u32 ResetBits = 0;
     CHECK_LOST_DATA CheckLostDataFn = 0;
 
@@ -162,12 +157,6 @@ extern "C" {
         FreePlay = 0;
         Cheats_TurnOff(0);
     }
-}
-
-extern "C" {
-    i32 Arcade = 0;
-    i32 Paused = 0;
-    i32 NetPaused = 0;
 }
 
 extern "C" i32 InStory(void) {
@@ -235,7 +224,6 @@ extern "C" {
     i32 POINTS_PER_CHEAT = 0;
     i32 POINTS_PER_HINT = 0;
     i32 POINTS_PER_GOLDBRICK = 0;
-    void (*Game_100PercentFn)(void) = NULL;
 }
 
 extern "C" void AddToCompletionPoints(u32 points) {
@@ -270,6 +258,14 @@ extern "C" {
     i32 EpisodeGoldBrickForSuperBonus = 0;
     i32 EpisodeGoldBrickForSuperStory = 0;
     i32 EpisodeGoldBrickForChallenge = 0;
+    i32 Arcade = 0;
+    i32 Paused = 0;
+    i32 NetPaused = 0;
+    void (*PauseGame_ExtraCodeFn)(void) = NULL;
+    void (*ResumeGame_ExtraCodeFn)(void) = NULL;
+    i32 GAMEDEMO = 0;
+    i32 dat_0093b35c[2] = {0};
+    void (*Game_100PercentFn)(void) = NULL;
     void (*Game_AllGoldBricksFn)(void) = NULL;
 }
 

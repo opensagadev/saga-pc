@@ -48,8 +48,8 @@ extern "C" {
     extern PC_NUWINDGROUP *NuWindCurGrp;
     extern i32 NuWindMaxGroupsPC;
     extern i32 NuWindWave;
-    extern i32 NuWindDir;
     extern i32 NuWindDir2;
+    extern i32 NuWindDir;
     void NuWindInit(void);
     PC_NUWINDGROUP *NuWindAllocateGrp(void);
     PC_NUWINDGROUP *NuWindCreateMtx(nuhspecial_s *, NUMTX *, i16, f32, f32, i32, f32, f32);

@@ -52,7 +52,7 @@ f32 CurrentHintAlpha(void) {
     return alpha * hintsys.alpha;
 }
 
-const u8 HintRGB[5][3] = {{255, 0, 0}, {0, 255, 0}, {0, 127, 255}, {127, 0, 255}, {255, 255, 0}};
+extern const u8 HintRGB[5][3];
 
 /* LoadPermData calls this right after Alt_registerStatusScreen; the body is empty. */
 void Alt_registerStatusScreenExtra(void) {

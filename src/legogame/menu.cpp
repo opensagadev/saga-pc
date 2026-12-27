@@ -134,11 +134,13 @@ extern "C" {
         }
     }
 
+    i32 dat_0087b588 = 0;
     u8 rightrepeatcount[2] = {0};
     f32 rightrepeattime[2] = {0};
     i32 dat_0087b598[3] = {0};
     f32 downrepeattime[2] = {0};
     f32 uprepeattime[2] = {0};
+    i32 dat_0087b5b4[3] = {0};
     i32 newgamefade = 0;
     u8 leftrepeatcount[2] = {0};
     i32 dat_0087b5c8[3] = {0};
@@ -154,6 +156,7 @@ extern "C" {
     i32 MenuKeyboardPending = 0;
     i32 new_level_from_menu = 0;
     i32 PauseSaveAndExit = 0;
+    i32 dat_0087b744 = 0;
     u8 AlternateHudRgb[3] = {0, 0, 0};
     f32 MenuSaveSlotsStepY = 0;
     static i32 opts_sfx_i = 0;
@@ -167,7 +170,6 @@ extern "C" {
     u32 dat_0087b770[15] = {GAMEPAD_TAG,  GAMEPAD_SPECIAL, GAMEPAD_SPECIAL, GAMEPAD_JUMP,   GAMEPAD_JUMP,
                             GAMEPAD_JUMP, GAMEPAD_ACTION,  GAMEPAD_ACTION,  GAMEPAD_ACTION, GAMEPAD_ACTION,
                             GAMEPAD_TAG,  GAMEPAD_TAG,     GAMEPAD_TAG,     GAMEPAD_TAG,    GAMEPAD_TAG};
-    u8 MenuKeyboardOverrideActive = 0;
 
     void MenuUpdateButtonHistory(void) {
         const i32 menu_id = GetMenuID();
@@ -636,6 +638,7 @@ extern "C" {
     }
 
     void UpdateGameMenu(GAMEPAD *pad, i32 check_buttons) {
+        static u8 MenuKeyboardOverrideActive = 0;
         MENU *menu;
         i32 menu_id = GetMenuID();
         i32 menu_active;
@@ -1150,6 +1153,7 @@ extern "C" {
        endpoints; MenuDrawPauseRestart/Exit and InitGameAfterConfig address all eight. */
     u8 AlternateHudColourBytes[8] = {255, 191, 191, 95, 128, 255, 31, 128};
     f32 MenuSaveSlotsWidth = 0.5f;
+    const char *dat_007facc8 = "PickupCoinB";
     f32 opts_sfx_wait = 1.5f;
     f32 ExtrasFadeStart = 0.15f;
     f32 ExtrasFadeEnd = 0.6f;

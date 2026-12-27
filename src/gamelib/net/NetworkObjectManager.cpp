@@ -86,7 +86,9 @@ class NetRotator2 : public NetPredictor {
                               i32 count);
 };
 
+i16 NetChangedReplicator::mCrc32Table[256] = {0};
 static i32 ForceDummySerialise = 0;
+i16 NetChangedReplicator::mTableInited = 0;
 
 NetworkObjectManager *theNos = NULL;
 
@@ -1483,9 +1485,6 @@ void NetworkObject::Destroy() {
     owner = NULL;
     flags = 0;
 }
-
-i16 NetChangedReplicator::mTableInited = 0;
-i16 NetChangedReplicator::mCrc32Table[256] = {0};
 
 void NetChangedReplicator::InitTable() {
     if (mTableInited != 0) {

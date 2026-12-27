@@ -11,7 +11,6 @@ extern "C" {
 #endif
     extern struct FRAME_PAD *Game_NuPad_Store[2];
     i32 StartupParseArgument(i32 count, char **arguments);
-    extern const char *StartupDatNames[7];
     extern i32 SUPERBUFFERSIZE;
     extern VARIPTR original_permbuffer_base;
     extern char InitOnceCurrentDirectory[260];
@@ -34,7 +33,6 @@ extern "C" {
     extern i32 InitOnceEject;
 
     extern LEVELFIXUP LevelFixupStartup[2];
-    extern char HubButtonStringBuffer[];
     extern struct FADEINFO_s *pFadeInfo;
 #ifdef __cplusplus
 }

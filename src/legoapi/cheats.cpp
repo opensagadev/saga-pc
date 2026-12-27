@@ -54,8 +54,6 @@ i32 Cheat_FindByName(char *name) {
     return -1;
 }
 
-i32 ONEPLAYERPOWERUPS = 1;
-
 void Cheats_SetFlags(void) {
     CHEATSYSTEM *system = CheatSystemPtr;
     i32 index;
@@ -163,6 +161,7 @@ void Cheats_TurnOff(i32 only_powerups) {
 }
 
 f32 CHEAT_POWERUPTIME = 20.0f;
+i32 ONEPLAYERPOWERUPS = 1;
 
 void Cheat_StartPowerUp(NUVEC *position, GAMEOBJECT *object) {
     GAME_MESSAGE *display;

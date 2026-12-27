@@ -813,20 +813,6 @@ extern "C" {
         return 0;
     }
 
-    BATMAN_PREPARE batman_prepareforspecialmove[11] = {
-        {4, Batman_PrepareJump},
-        {0x23, Batman_PrepareJump},
-        {8, Batman_PrepareGrapple},
-        {0x20000000, Batman_PrepareObstacle},
-        {0x10, Batman_PrepareSpecialUse},
-        {0x40, Batman_PrepareHoverTube},
-        {0x1000, Batman_PrepareBigJump},
-        {0x8000, Batman_PrepareTakeOverJump},
-        {0xc0000, Batman_PrepareGlide},
-        {0x300000, Batman_PrepareClimb},
-        {0, NULL},
-    };
-
     i32 Batman_PreparingForSpecialMove(AIPACKET *packet, APIOBJECT *apiobject, i32 checks) {
         GAMEOBJECT *owner = apiobject->owner;
         u32 capabilities;
@@ -875,6 +861,19 @@ extern "C" {
     AI_MID_SPECIAL_MOVE batman_midspecialmovefns[8] = {
         Batman_MidSpecialMove_Default, Batman_MidSpecialMove_StartJump, Batman_MidSpecialMove_SpecialUse, Batman_MidSpecialMove_BigJump,
         Batman_MidSpecialMove_Glide,   Batman_MidSpecialMove_ClimbUp,   Batman_MidSpecialMove_ClimbDown,  Batman_MidSpecialMove_Grapple,
+    };
+    BATMAN_PREPARE batman_prepareforspecialmove[11] = {
+        {4, Batman_PrepareJump},
+        {0x23, Batman_PrepareJump},
+        {8, Batman_PrepareGrapple},
+        {0x20000000, Batman_PrepareObstacle},
+        {0x10, Batman_PrepareSpecialUse},
+        {0x40, Batman_PrepareHoverTube},
+        {0x1000, Batman_PrepareBigJump},
+        {0x8000, Batman_PrepareTakeOverJump},
+        {0xc0000, Batman_PrepareGlide},
+        {0x300000, Batman_PrepareClimb},
+        {0, NULL},
     };
 
     i32 Batman_MidSpecialMove(AISYS *system, AIPACKET *packet, APIOBJECT *apiobject) {

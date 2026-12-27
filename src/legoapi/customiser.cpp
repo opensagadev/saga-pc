@@ -194,7 +194,6 @@ i32 Customiser_NextPieceRight(CUSTOMISER_CONFIG *customiser, i32 index, i32 coun
 }
 
 CUSTOM_ACCESSORY_RESOURCE KillPartsAccessories[2][9] = {0};
-i32 Customiser_AccessoriesLoaded = 0;
 
 void Customiser_LoadAccessories(CUSTOMISER_CONFIG *customiser, APICHARACTERMODELLIST *models) {
     i32 side;
@@ -667,6 +666,7 @@ static CUSTOM_CATEGORY_CONFIG CustomiserSetDataPrivate[9] = {{"hat_hair", 1, -1,
                                                              {"leg", 0, 5, {2, 0}, NULL}};
 
 CUSTOMISER_CONFIG *Game_Customiser = 0;
+i32 Customiser_AccessoriesLoaded = 0;
 
 CUSTOMISER_CONFIG *Customiser_Configure(char *filename, VARIPTR *buffer, VARIPTR *buffer_end, i32 first_character, i32 second_character,
                                         i32 (*available)(CUSTOM_PIECE_CONFIG *), void (*configure_piece)(CUSTOM_PIECE_CONFIG *, NUFPAR *),

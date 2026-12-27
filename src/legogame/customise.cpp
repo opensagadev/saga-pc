@@ -208,6 +208,11 @@ static void UpdateCustomPieceAnim(CUSTOM_PIECE_ANIM *anim, u16 minimum, u16 maxi
     }
 }
 
+static NUVEC CustomiseHeadOffset = {0.0f, 0.21f, 0.0f};
+i16 PermanentCustomiserActions[5] = {97, 190, 98, 99, -1};
+char CustomiseLetter[39] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ- 0123456789";
+extern "C" f32 dat_007f3814[2] = {0.57f, -0.091f};
+static f32 CustomiseNameLetterScale = 0.5f;
 static CUSTOMISER_GAME_SETTING CustomiserGameSettingsPrivate[] = {
     {"bountyhunter", 0x1000000, 0},     {"jedi", 8, 0}, {"sith", 0xc, 2}, {"blaster", 0x100080, 0x40000000}, {"alreadygothat", 0, 0x10},
     {"stormtrooperhelmet", 0, 0x40000}, {NULL, 0, 0}};
@@ -341,24 +346,31 @@ i32 PermanentCustomPieceAvailable(CUSTOM_PIECE_CONFIG *piece) {
 
 f32 BlipD[2] = {0};
 static CUSTOM_PIECE_ANIM CustomiseArmsAnim[2] = {0};
+
+static NUVEC CustomiseScreenPos[2] = {0};
+static i32 CustomiseNameY[2] = {0};
+static f32 CustomiseNameBoardTMul[2] = {0};
 static CUSTOM_PIECE_ANIM CustomiseLegsAnim[2] = {0};
 static i32 CustomiseMode[2] = {0};
-static CUSTOM_PIECE_ANIM CustomiseHeadAnim[2] = {0};
 static u16 CustomiseTiltX[2] = {0};
 static u16 CustomiseBob[2] = {0};
 i32 customiser_changed = 0;
 NUVEC CustomisePos[2] = {0};
 f32 BlipR[2] = {0};
 f32 BlipL[2] = {0};
+static f32 CustomiseMenuTime[2] = {0};
+f32 BlipU[2] = {0};
+static CUSTOM_PIECE_ANIM CustomiseHeadAnim[2] = {0};
+static f32 CustomiseNameBoardMul[2] = {0};
 static u16 CustomiseTiltZ[2] = {0};
 static u16 CustomiseRotY[2] = {0};
+static f32 CustomiseNameLetterBlipScale[2] = {0};
 static u16 CustomiseYRot[2] = {0};
 CUSTOMISER_CONFIG *CharacterCustomiser = 0;
+static i32 CustomiseMenuY[2] = {0};
+static NUVEC CustomiseNoHatPos[2] = {0};
 static f32 CustomiseNameAlpha = 0;
 i32 customiser_save_done = 0;
-static f32 CustomiseNameBoardTMul[2] = {0};
-static f32 CustomiseNameBoardMul[2] = {0};
-static f32 CustomiseNameLetterBlipScale[2] = {0};
 
 void Customiser_Init(CUSTOMISER_CONFIG *customiser) {
     i32 side;
@@ -408,9 +420,6 @@ void Customiser_Init(CUSTOMISER_CONFIG *customiser) {
     CustomiseNameLetterBlipScale[0] = 1.0f;
 }
 
-static f32 CustomiseMenuTime[2] = {0};
-f32 BlipU[2] = {0};
-
 void Customiser_Reset(CUSTOMISER_CONFIG *customiser) {
     i32 side;
     if (customiser == NULL) {
@@ -424,8 +433,6 @@ void Customiser_Reset(CUSTOMISER_CONFIG *customiser) {
         customiser->animation_state[side] = 2;
     }
 }
-
-static NUVEC CustomiseScreenPos[2] = {0};
 
 /* 004243b0 / 42 */
 void Customiser_TransformToPanel(CUSTOMISER_CONFIG *unused) {
@@ -552,10 +559,11 @@ extern "C" i32 Customise_GetToggleString(i32 index) {
     return dat_00880780;
 }
 
-static i32 CustomiseMenuY[2] = {0};
 static i32 CustomiseNameX[2] = {0};
 DETONATOR_s Detonator[10] = {0};
+extern "C" i32 dat_00856c08[2] = {0};
 i32 OldBonusScore[2] = {0};
+extern "C" u8 dat_00856c18[0x10] = {0};
 // Startup and main-loop state; defaults follow the PC executable.
 i32 ChallengeMode = 0;
 ADAPTIVEDIFFICULTY adaptivedifficulty = {0};
@@ -563,7 +571,7 @@ GAMESAVE TempGame = {0};
 TIMER ChallengeTimer = {0};
 i32 BonusCoinTotal = 0;
 GAMESAVE OldCustomiseGame = {0};
-static i32 CustomiseNameY[2] = {0};
+extern "C" u32 BonusCoinTarget = 0;
 
 /* 00424810..004252bc: PC control returns its quit decision to the wrapper. */
 i32 CustomiserMenu_Update(void) {
@@ -852,7 +860,6 @@ extern "C" void CustomiserMenu_End() {
     }
 }
 
-static f32 CustomiseNameLetterScale = 0.5f;
 static f32 CustomiseNameGap = 0.0525f;
 static f32 CustomiseNameSideGap = 0.06f;
 static f32 CustomiseNameArrowScale = 0.6f;
@@ -966,12 +973,6 @@ static void CustomiserDrawNameEditor(CUSTOMISER_CONFIG *customiser) {
     }
 }
 
-static NUVEC CustomiseNoHatPos[2] = {0};
-static f32 CustomiseHeadOffset = 0.21f;
-i16 PermanentCustomiserActions[5] = {97, 190, 98, 99, -1};
-char CustomiseLetter[39] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ- 0123456789";
-extern "C" f32 dat_007f3814[2] = {0.57f, -0.091f};
-
 void Customiser_Update(CUSTOMISER_CONFIG *customiser, WORLDINFO *world) {
     /* Native conversions must all happen before the NULL test. */
     const i32 rotation_step = (i32)(10922.0 * FRAMETIME);
@@ -1016,15 +1017,15 @@ void Customiser_Update(CUSTOMISER_CONFIG *customiser, WORLDINFO *world) {
         if ((torso_flags & 1) != 0) {
             if ((torso_flags & 4) != 0) {
                 if ((customiser->piece_sets[0][Game.customiser_start[side].pieces[0]].availability_flags & CUSTOM_PIECE_BIG_HAT) != 0) {
-                    no_hat = CustomiseHeadOffset;
+                    no_hat = CustomiseHeadOffset.y;
                 } else {
-                    no_hat = (f64)CustomiseHeadOffset * (f64)0.8f;
+                    no_hat = (f64)CustomiseHeadOffset.y * (f64)0.8f;
                 }
             } else {
                 if ((customiser->piece_sets[0][Game.customiser_start[side].pieces[0]].availability_flags & CUSTOM_PIECE_BIG_HAT) != 0) {
-                    no_hat = (f64)CustomiseHeadOffset * (f64)0.8f;
+                    no_hat = (f64)CustomiseHeadOffset.y * (f64)0.8f;
                 } else {
-                    no_hat = (f64)CustomiseHeadOffset * (f64)0.6f;
+                    no_hat = (f64)CustomiseHeadOffset.y * (f64)0.6f;
                 }
             }
         } else {

@@ -151,7 +151,124 @@ extern "C" {
     void fun_00642520(void) {
     }
 
+    i32 dat_02913a48 = 0;
+    i32 part_page_on[8] = {0};
+    struct eduimenu_s *edpart_varstart_menu = NULL;
+    NUMTL *edpart_boxmtl = NULL;
+    NUMTL *edpart_mtl = NULL;
+    PARTTYPE_LOOKUP part_types[128] = {0};
+    NUVEC edpart_entry_position = {0};
+
+    PART *Part = 0;
+    i32 edpart_curr = 0;
+    i32 edpart_nearest_orphans = 0;
+    i32 dat_0291f690[2] = {0};
+    struct eduimenu_s *edpart_emittime_menu = 0;
     static NUVEC PartImpactNormalPrivate = {0};
+    i32 part_scene_pageid[32] = {0};
+    i32 dat_0291f728 = 0;
+    struct eduimenu_s *edpart_cutoff_menu = 0;
+    eduimenu_s *edpart_message_menu = NULL;
+    NUVEC PartEditorCameraPos = {0};
+    u8 dat_0291f740[0x14] = {0};
+    struct eduimenu_s *edpart_maxlife_menu = 0;
+    i32 dat_0291f758 = 0;
+    i32 edpart_snap_enabled = 0;
+    i32 dat_0291f760 = 0;
+    NUVEC edpart_copy_source_vec = {0};
+    i32 dat_0291f770 = 0;
+    i32 edpart_copy_source[8] = {0};
+    i32 dat_0291f794[3] = {0};
+    i32 part_platimpactcnt = 0;
+    struct eduimenu_s *edpart_sscale_menu = 0;
+    i32 edpart_nearest_duplicates = 0;
+    i32 dat_0291f7ac[3] = {0};
+    struct eduimenu_s *edpart_name_menu = 0;
+    i32 dat_0291f7bc[2] = {0};
+    i32 edpart_first_time_this_level = 0;
+    PART_EMIT part_emits[40] = {0};
+    i32 edpart_nearest = 0;
+    i32 dat_029208ac[2] = {0};
+    i32 edpart_cam_ax = 0;
+    struct eduimenu_s *edpart_changegenrate_menu = 0;
+    i32 part_page_used[8] = {0};
+    i32 dat_029208dc = 0;
+    struct eduimenu_s *edpart_emitvel_menu = 0;
+    i32 dat_029208e4 = 0;
+    i32 edpart_cam_ay = 0;
+    struct eduimenu_s *edpart_grav_menu = 0;
+    NUGSCN *part_scene[32] = {0};
+    i32 dat_02920970 = 0;
+    struct eduimenu_s *edpart_varemit_menu = 0;
+    struct eduimenu_s *edpart_data_menu = 0;
+    i16 PartPlatformImpactList[4] = {0, 0, 0, 0};
+    i32 dat_02920984 = 0;
+    i32 edpart_set_debris = 0;
+    PART_EMIT *edpart_nearest_emit = 0;
+    PARTTYPE_LOOKUP *edpart_nearest_type = 0;
+    i8 edpart_effect_list = 0;
+    i32 dat_02920998 = 0;
+    i32 edpart_copy_mode = 0;
+    i32 edpart_copy_enclosed = 0;
+    i32 edpart_copy_source_count = 0;
+    i32 edpart_num_orphans = 0;
+    i32 edpart_particle_list = 0;
+    i32 edpart_part_list = 0;
+    i32 edpart_filter = 0;
+    i32 edpart_dpad_mode = 0;
+    i32 edpart_readout = 0;
+    struct eduimenu_s *edpart_active_menu = 0;
+    struct eduimenu_s *edpart_opt_menu = 0;
+    struct eduimenu_s *edpart_type_menu = 0;
+    struct eduimenu_s *edpart_generaltype_menu = 0;
+    struct eduimenu_s *edpart_leveltype_menu = 0;
+    struct eduimenu_s *edpart_instance_menu = 0;
+    struct eduimenu_s *edpart_worldinstance_menu = 0;
+    struct eduimenu_s *edpart_thingsinstance_menu = 0;
+    struct eduimenu_s *edpart_instancesettings_menu = 0;
+    struct eduimenu_s *edpart_instanceflags_menu = 0;
+    struct eduimenu_s *edpart_instorient_menu = 0;
+    struct eduimenu_s *edpart_emit_menu = 0;
+    struct eduimenu_s *edpart_debrissettings_menu = 0;
+    struct eduimenu_s *edpart_trail1debris_menu = 0;
+    struct eduimenu_s *edpart_trail2debris_menu = 0;
+    struct eduimenu_s *edpart_emitterdebris_menu = 0;
+    struct eduimenu_s *edpart_impactdebris_menu = 0;
+    struct eduimenu_s *edpart_impactpart_menu = 0;
+    struct eduimenu_s *edpart_diedebris_menu = 0;
+    struct eduimenu_s *edpart_debrisindex_menu = 0;
+    struct eduimenu_s *edpart_partindex_menu = 0;
+    struct eduimenu_s *edpart_tint_menu = 0;
+    struct eduimenu_s *edpart_instanceorphans_menu = 0;
+    struct eduimenu_s *edpart_instancescale_menu = 0;
+    struct eduimenu_s *edpart_debrisscale_menu = 0;
+    struct eduimenu_s *edpart_scaletype_menu = 0;
+    struct eduimenu_s *edpart_switch_menu = 0;
+    struct eduimenu_s *edpart_switchtype_menu = 0;
+    struct eduimenu_s *edpart_sounds_menu = 0;
+    struct eduimenu_s *edpart_soundx_menu = 0;
+    struct eduimenu_s *edpart_soundid_menu = 0;
+    struct eduimenu_s *edpart_soundcontrol_menu = 0;
+    u8 dat_02920a40[0x20] = {0};
+    i32 edpart_emitrotz = 0;
+    i32 edpart_emitroty = 0;
+    i32 edpart_emitrotx = 0;
+    i32 edpart_rotz = 0;
+    i32 edpart_roty = 0;
+    f32 edpart_offset = 0;
+    i32 edpart_refrotz = 0;
+    i32 edpart_refroty = 0;
+    i32 edpart_copyrotz = 0;
+    i32 edpart_copyroty = 0;
+    static i32 edpart_count = 0;
+    u8 dat_02920a8c[0x1c] = {0};
+    static struct eduiitem_s *edpart_nullobject_highlight = 0;
+    RTLSET *PartRTL = 0;
+    f32 partglobaltime = 0;
+    i32 part_types_used = 0;
+    i32 part_emits_used = 0;
+    static i32 PartCleanupCursorPrivate = 0;
+    static i32 PartCleanupFramesPrivate = 0;
 
     i32 PartRayCast(NUVEC *position, NUVEC *movement, f32 radius, i32 flags) {
         i32 hit = NewRayCast(position, movement, radius, flags);
@@ -162,8 +279,6 @@ extern "C" {
     i32 PartPlatId(void) {
         return TerrainPlatId();
     }
-
-    f32 PARTSCALEUPTIME = 0.5f;
 
     void CastPart(PART *part, f32 time) {
         i32 hit;
@@ -271,18 +386,12 @@ extern "C" {
         edmainSetLocVec(charloc);
     }
 
-    PART_EMIT part_emits[40] = {0};
-
     void edpartPtlShelve(i32 index) {
         if (part_emits[index].instance_id != -1 && part_emits[index].instance_id != 99999) {
             DebFreeInstantly(&part_emits[index].instance_id);
             part_emits[index].instance_id = 99999;
         }
     }
-
-    i32 edpart_emitrotz = 0;
-    i32 edpart_emitroty = 0;
-    i32 edpart_emitrotx = 0;
 
     i32 edpartPlace(i32 index, NUVEC *position) {
         part_emits[index].position = *position;
@@ -292,14 +401,8 @@ extern "C" {
         return index;
     }
 
-    i32 edpart_copyroty = 0;
-    NUVEC PartEditorCameraPos = {0};
-    u8 dat_0291f740[0x14] = {0};
-    NUVEC edpart_copy_source_vec = {0};
-    i32 dat_0291f770 = 0;
-    i32 edpart_copy_source[8] = {0};
-    i32 dat_0291f794[3] = {0};
-    i32 edpart_copy_source_count = 0;
+    i32 edpart_set_part = 5;
+    i32 edpart_create_type = -1;
     f32 edpart_copy_size = 0.2f;
 
     void edpartMultipleCopyCopy(void) {
@@ -339,33 +442,6 @@ extern "C" {
         edpart_copy_source_count = 0;
         edpart_copyroty = 0;
     }
-
-    i32 edpart_rotz = 0;
-    i32 edpart_roty = 0;
-    i32 edpart_refrotz = 0;
-    i32 edpart_refroty = 0;
-    i32 edpart_copyrotz = 0;
-    NUMTL *edpart_boxmtl = 0;
-    NUMTL *edpart_mtl = 0;
-    PARTTYPE_LOOKUP part_types[128] = {0};
-    i32 edpart_nearest_duplicates = 0;
-    i32 dat_0291f7ac[3] = {0};
-    i32 edpart_nearest = 0;
-    i32 dat_029208ac[2] = {0};
-    PART_EMIT *edpart_nearest_emit = 0;
-    PARTTYPE_LOOKUP *edpart_nearest_type = 0;
-    i8 edpart_effect_list = 0;
-    i32 dat_02920998 = 0;
-    i32 edpart_copy_mode = 0;
-    i32 edpart_copy_enclosed = 0;
-    i32 edpart_num_orphans = 0;
-    i32 edpart_dpad_mode = 0;
-    i32 edpart_readout = 0;
-    i32 edpart_create_type = -1;
-    i32 edpart_nearest_orphans = 0;
-    i32 dat_0291f690[2] = {0};
-    i32 part_types_used = 0;
-    i32 part_emits_used = 0;
 
     void edpartDrawCursor(void) {
         i32 rotation_z;
@@ -839,7 +915,6 @@ extern "C" {
                            part_emits[edpart_nearest].position.z, 0.5f, 0.5f, 0.5f, 0, 0, 0, 0, 0, -1, edpart_mtl);
         }
     }
-    struct eduimenu_s *edpart_active_menu = 0;
 
     void edpartRender() {
         edcamSet();
@@ -862,8 +937,6 @@ extern "C" {
             }
         }
     }
-    struct eduimenu_s *edpart_name_menu = 0;
-    i32 dat_0291f7bc[2] = {0};
 
     void edpartCancelChangeNameMenu(eduimenu_s *unused0, eduimenu_s *unused1) {
         eduiMenuDestroy(edpart_name_menu);
@@ -965,13 +1038,17 @@ extern "C" {
             edpart_nearest_type->emission_rate = (f32)(i32)slider->value;
         }
     }
-    struct eduimenu_s *edpart_changegenrate_menu = 0;
 
     void edpartCancelChangeGenRateMenu(eduimenu_s *unused0, eduimenu_s *unused1) {
         eduiMenuDestroy(edpart_changegenrate_menu);
         edpart_changegenrate_menu = NULL;
     }
 
+    f32 edpart_scale_factor = 1.0f;
+    i32 dat_008101a0 = 1;
+    i32 edpart_which_scene = 1;
+    char edpart_filter_string[16] = "PART";
+    i32 edpart_load_particle_page = -1;
     static i32 edpart_superscale = 1;
     i32 dat_008101c0 = -1;
 
@@ -1002,8 +1079,6 @@ extern "C" {
             edpart_nearest_type->lifetime_random = ((edui_slider_s *)item)->value;
         }
     }
-    struct eduimenu_s *edpart_maxlife_menu = 0;
-    i32 dat_0291f758 = 0;
 
     void edpartCancelChangeMaxLifeMenu(eduimenu_s *unused0, eduimenu_s *unused1) {
         eduiMenuDestroy(edpart_maxlife_menu);
@@ -1044,7 +1119,6 @@ extern "C" {
             edpart_nearest_type->lighting_scale.z = ((edui_slider_s *)item)->value;
         }
     }
-    struct eduimenu_s *edpart_tint_menu = 0;
 
     void edpartCancelTintMenu(eduimenu_s *unused0, eduimenu_s *unused1) {
         eduiMenuDestroy(edpart_tint_menu);
@@ -1073,7 +1147,6 @@ extern "C" {
             edpart_nearest_type->particle_scale = ((edui_slider_s *)item)->value;
         }
     }
-    struct eduimenu_s *edpart_instancescale_menu = 0;
 
     void edpartCancelInstanceScaleMenu(eduimenu_s *unused0, eduimenu_s *unused1) {
         eduiMenuDestroy(edpart_instancescale_menu);
@@ -1091,7 +1164,6 @@ extern "C" {
             edpart_instancescale_menu->y = menu->y + 40;
         }
     }
-    struct eduimenu_s *edpart_type_menu = 0;
 
     void edpartSelType(eduimenu_s *menu, eduiitem_s *item, u32 unused2) {
         edpart_type_menu = NULL;
@@ -1101,8 +1173,6 @@ extern "C" {
         eduiMenuDetach(menu);
         eduiMenuDestroy(menu);
     }
-
-    eduimenu_s *edpart_message_menu = NULL;
 
     static void edpartCancelMessageMenu(eduimenu_s *unused0, eduimenu_s *unused1) {
         eduiMenuDestroy(edpart_message_menu);
@@ -1122,7 +1192,6 @@ extern "C" {
             edpart_message_menu->y = parent->y + 40;
         }
     }
-    struct eduimenu_s *edpart_switchtype_menu = 0;
 
     void edpartSetSwitchType(eduimenu_s *menu, eduiitem_s *item, u32 unused2) {
         edpart_switchtype_menu = NULL;
@@ -1159,7 +1228,6 @@ extern "C" {
             edpart_switchtype_menu->y = menu->y + 40;
         }
     }
-    struct eduimenu_s *edpart_switch_menu = 0;
 
     void edpartCancelSwitchMenu(eduimenu_s *unused0, eduimenu_s *unused1) {
         eduiMenuDestroy(edpart_switch_menu);
@@ -1179,9 +1247,6 @@ extern "C" {
             }
         }
     }
-
-    f32 edpart_scale_factor = 1.0f;
-    i32 dat_008101a0 = 1;
 
     void edpartSetScaleFactor(eduimenu_s *unused0, eduiitem_s *item, u32 unused2) {
         edpart_scale_factor = ((edui_slider_s *)(item))->value;
@@ -1216,7 +1281,6 @@ extern "C" {
             menu->callback(menu, parent);
         }
     }
-    struct eduimenu_s *edpart_scaletype_menu = 0;
 
     void edpartCancelScaleTypeMenu(eduimenu_s *unused0, eduimenu_s *unused1) {
         eduiMenuDestroy(edpart_scaletype_menu);
@@ -1236,13 +1300,6 @@ extern "C" {
             }
         }
     }
-
-    i32 part_scene_pageid[32] = {0};
-    i32 dat_0291f728 = 0;
-    i32 part_page_used[8] = {0};
-    NUGSCN *part_scene[32] = {0};
-    i32 dat_02920970 = 0;
-    i32 part_page_on[8] = {0};
 
     void edpartAddGeneralType(eduimenu_s *menu, eduiitem_s *unused1, u32 unused2) {
         struct eduimenu_s *parent = NULL;
@@ -1280,7 +1337,6 @@ extern "C" {
             menu->callback(menu, parent);
         }
     }
-    struct eduimenu_s *edpart_generaltype_menu = 0;
 
     void edpartCancelGeneralTypeMenu(eduimenu_s *unused0, eduimenu_s *unused1) {
         eduiMenuDestroy(edpart_generaltype_menu);
@@ -1350,7 +1406,6 @@ extern "C" {
             menu->callback(menu, parent);
         }
     }
-    struct eduimenu_s *edpart_leveltype_menu = 0;
 
     void edpartCancelLevelTypeMenu(eduimenu_s *unused0, eduimenu_s *unused1) {
         eduiMenuDestroy(edpart_leveltype_menu);
@@ -1399,8 +1454,6 @@ extern "C" {
             edpart_type_menu->y = menu->y + 40;
         }
     }
-    static struct eduiitem_s *edpart_nullobject_highlight = 0;
-    i32 edpart_which_scene = 1;
 
     void edpartSetInstanceType(eduimenu_s *unused0, eduiitem_s *item, u32 unused2) {
         i32 index;
@@ -1444,15 +1497,11 @@ extern "C" {
             }
         }
     }
-    struct eduimenu_s *edpart_worldinstance_menu = 0;
 
     void edpartCancelWorldInstanceMenu(eduimenu_s *unused0, eduimenu_s *unused1) {
         eduiMenuDestroy(edpart_worldinstance_menu);
         edpart_worldinstance_menu = NULL;
     }
-
-    char edpart_filter_string[16] = "PART";
-    i32 edpart_filter = 0;
 
     void edpartWorldInstanceMenu(eduimenu_s *parent, eduiitem_s *unused1, u32 unused2) {
         i32 group;
@@ -1504,7 +1553,6 @@ extern "C" {
         edpart_worldinstance_menu->x = parent->x + 10;
         edpart_worldinstance_menu->y = parent->y + 40;
     }
-    struct eduimenu_s *edpart_thingsinstance_menu = 0;
 
     void edpartCancelThingsInstanceMenu(eduimenu_s *unused0, eduimenu_s *unused1) {
         eduiMenuDestroy(edpart_thingsinstance_menu);
@@ -1644,7 +1692,6 @@ extern "C" {
             menu->callback(menu, parent);
         }
     }
-    struct eduimenu_s *edpart_instanceorphans_menu = 0;
 
     static void edpartCancelInstanceOrphansMenu(eduimenu_s *unused0, eduimenu_s *unused1) {
         i32 index;
@@ -1700,7 +1747,6 @@ extern "C" {
             edpart_nearest_type->variant_mode = item->data;
         }
     }
-    struct eduimenu_s *edpart_instance_menu = 0;
 
     void edpartCancelInstanceMenu(eduimenu_s *unused0, eduimenu_s *unused1) {
         eduiMenuDestroy(edpart_instance_menu);
@@ -1742,7 +1788,6 @@ extern "C" {
             edpart_instance_menu->y = menu->y + 40;
         }
     }
-    struct eduimenu_s *edpart_soundid_menu = 0;
 
     void edpartSetSoundID(eduimenu_s *menu, eduiitem_s *item, u32 unused2) {
         u32 slot;
@@ -1773,8 +1818,6 @@ extern "C" {
         eduiMenuDetach(menu);
         eduiMenuDestroy(menu);
     }
-    struct eduimenu_s *edpart_soundcontrol_menu = 0;
-    u8 dat_02920a40[0x20] = {0};
 
     void edpartSetSoundControl(eduimenu_s *menu, eduiitem_s *item, u32 unused2) {
         u32 slot;
@@ -1882,7 +1925,6 @@ extern "C" {
             }
         }
     }
-    struct eduimenu_s *edpart_soundx_menu = 0;
 
     void edpartCancelSoundXMenu(eduimenu_s *unused0, eduimenu_s *unused1) {
         eduiMenuDestroy(edpart_soundx_menu);
@@ -1904,7 +1946,6 @@ extern "C" {
             }
         }
     }
-    struct eduimenu_s *edpart_sounds_menu = 0;
 
     void edpartCancelSoundsMenu(eduimenu_s *unused0, eduimenu_s *unused1) {
         eduiMenuDestroy(edpart_sounds_menu);
@@ -1927,7 +1968,6 @@ extern "C" {
             }
         }
     }
-    struct eduimenu_s *edpart_cutoff_menu = 0;
 
     void edpartCancelCutOffMenu(eduimenu_s *unused0, eduimenu_s *unused1) {
         eduiMenuDestroy(edpart_cutoff_menu);
@@ -1958,7 +1998,6 @@ extern "C" {
             }
         }
     }
-    struct eduimenu_s *edpart_varemit_menu = 0;
 
     void edpartCancelVarEmitMenu(eduimenu_s *unused0, eduimenu_s *unused1) {
         eduiMenuDestroy(edpart_varemit_menu);
@@ -2008,7 +2047,6 @@ extern "C" {
             }
         }
     }
-    struct eduimenu_s *edpart_instorient_menu = 0;
 
     void edpartCancelInstanceOrientMenu(eduimenu_s *unused0, eduimenu_s *unused1) {
         eduiMenuDestroy(edpart_instorient_menu);
@@ -2072,7 +2110,6 @@ extern "C" {
             }
         }
     }
-    struct eduimenu_s *edpart_varstart_menu = 0;
 
     void edpartCancelVarStartMenu(eduimenu_s *unused0, eduimenu_s *unused1) {
         eduiMenuDestroy(edpart_varstart_menu);
@@ -2102,7 +2139,6 @@ extern "C" {
     void edpartChangeSScale(eduimenu_s *unused0, eduiitem_s *item, u32 unused2) {
         edpart_superscale = (i32)((edui_slider_s *)item)->value;
     }
-    struct eduimenu_s *edpart_sscale_menu = 0;
 
     void edpartCancelSScaleMenu(eduimenu_s *unused0, eduimenu_s *unused1) {
         eduiMenuDestroy(edpart_sscale_menu);
@@ -2153,7 +2189,6 @@ extern "C" {
             edpart_nearest_type->emission_pause_random = ((edui_slider_s *)item)->value;
         }
     }
-    struct eduimenu_s *edpart_emittime_menu = 0;
 
     void edpartCancelEmitTimeMenu(eduimenu_s *unused0, eduimenu_s *unused1) {
         eduiMenuDestroy(edpart_emittime_menu);
@@ -2191,7 +2226,6 @@ extern "C" {
             edpart_nearest_type->speed = ((edui_slider_s *)item)->value;
         }
     }
-    struct eduimenu_s *edpart_emitvel_menu = 0;
 
     void edpartCancelEmitVelMenu(eduimenu_s *unused0, eduimenu_s *unused1) {
         eduiMenuDestroy(edpart_emitvel_menu);
@@ -2223,7 +2257,6 @@ extern "C" {
             edpart_nearest_type->bounce = ((edui_slider_s *)(item))->value;
         }
     }
-    struct eduimenu_s *edpart_grav_menu = 0;
 
     void edpartCancelGravMenu(eduimenu_s *unused0, eduimenu_s *unused1) {
         eduiMenuDestroy(edpart_grav_menu);
@@ -2612,8 +2645,6 @@ extern "C" {
         return -1;
     }
 
-    i32 edpart_load_particle_page = -1;
-
     i32 LookupDebrisEffectOnLoadPage(char *name) {
         if (edpart_load_particle_page == -1) {
             return LookupDebrisEffect(name);
@@ -2667,13 +2698,11 @@ extern "C" {
             menu->callback(menu, parent);
         }
     }
-    struct eduimenu_s *edpart_data_menu = 0;
 
     void edpartCancelDataMenu(eduimenu_s *unused0, eduimenu_s *unused1) {
         eduiMenuDestroy(edpart_data_menu);
         edpart_data_menu = NULL;
     }
-    struct eduimenu_s *edpart_instanceflags_menu = 0;
 
     void edpartCancelInstanceFlagsMenu(eduimenu_s *unused0, eduimenu_s *unused1) {
         eduiMenuDestroy(edpart_instanceflags_menu);
@@ -2753,8 +2782,6 @@ extern "C" {
         edpart_instanceflags_menu->y = menu->y + 40;
     }
 
-    i32 edpart_set_debris = 0;
-
     void edpartChangeDebrisIndex(eduimenu_s *unused0, eduiitem_s *item, u32 unused2) {
         if (edpart_nearest_type != NULL) {
             if (edpart_set_debris == 0) {
@@ -2770,14 +2797,11 @@ extern "C" {
             }
         }
     }
-    struct eduimenu_s *edpart_debrisindex_menu = 0;
 
     void edpartCancelDebrisIndexMenu(eduimenu_s *unused0, eduimenu_s *unused1) {
         eduiMenuDestroy(edpart_debrisindex_menu);
         edpart_debrisindex_menu = NULL;
     }
-
-    i32 edpart_particle_list = 0;
 
     void edpartDebrisIndexMenu(eduimenu_s *menu) {
         i32 chosen;
@@ -2831,21 +2855,16 @@ extern "C" {
         edpartDebrisIndexMenu(menu);
     }
 
-    i32 edpart_set_part = 5;
-
     void edpartChangePartIndex(eduimenu_s *unused0, eduiitem_s *item, u32 unused2) {
         if (edpart_nearest_type != NULL && edpart_set_part == 5) {
             edpart_nearest_type->impact_part = item->data;
         }
     }
-    struct eduimenu_s *edpart_partindex_menu = 0;
 
     void edpartCancelPartIndexMenu(eduimenu_s *unused0, eduimenu_s *unused1) {
         eduiMenuDestroy(edpart_partindex_menu);
         edpart_partindex_menu = NULL;
     }
-
-    i32 edpart_part_list = 0;
 
     void edpartPartIndexMenu(eduimenu_s *menu) {
         i32 chosen;
@@ -2898,7 +2917,6 @@ extern "C" {
             }
         }
     }
-    struct eduimenu_s *edpart_instancesettings_menu = 0;
 
     void edpartCancelInstanceSettingsMenu(eduimenu_s *unused0, eduimenu_s *unused1) {
         eduiMenuDestroy(edpart_instancesettings_menu);
@@ -2925,7 +2943,6 @@ extern "C" {
         edpart_instancesettings_menu->x = menu->x + 10;
         edpart_instancesettings_menu->y = menu->y + 40;
     }
-    struct eduimenu_s *edpart_trail1debris_menu = 0;
 
     void edpartCancelTrail1DebrisMenu(eduimenu_s *unused0, eduimenu_s *unused1) {
         eduiMenuDestroy(edpart_trail1debris_menu);
@@ -2953,7 +2970,6 @@ extern "C" {
         edpart_trail1debris_menu->x = menu->x + 10;
         edpart_trail1debris_menu->y = menu->y + 40;
     }
-    struct eduimenu_s *edpart_trail2debris_menu = 0;
 
     void edpartCancelTrail2DebrisMenu(eduimenu_s *unused0, eduimenu_s *unused1) {
         eduiMenuDestroy(edpart_trail2debris_menu);
@@ -2981,7 +2997,6 @@ extern "C" {
         edpart_trail2debris_menu->x = menu->x + 10;
         edpart_trail2debris_menu->y = menu->y + 40;
     }
-    struct eduimenu_s *edpart_emitterdebris_menu = 0;
 
     void edpartCancelEmitterDebrisMenu(eduimenu_s *unused0, eduimenu_s *unused1) {
         eduiMenuDestroy(edpart_emitterdebris_menu);
@@ -3008,7 +3023,6 @@ extern "C" {
         edpart_emitterdebris_menu->x = menu->x + 10;
         edpart_emitterdebris_menu->y = menu->y + 40;
     }
-    struct eduimenu_s *edpart_impactdebris_menu = 0;
 
     void edpartCancelImpactDebrisMenu(eduimenu_s *unused0, eduimenu_s *unused1) {
         eduiMenuDestroy(edpart_impactdebris_menu);
@@ -3033,7 +3047,6 @@ extern "C" {
         edpart_impactdebris_menu->x = menu->x + 10;
         edpart_impactdebris_menu->y = menu->y + 40;
     }
-    struct eduimenu_s *edpart_impactpart_menu = 0;
 
     void edpartCancelImpactPartMenu(eduimenu_s *unused0, eduimenu_s *unused1) {
         eduiMenuDestroy(edpart_impactpart_menu);
@@ -3058,7 +3071,6 @@ extern "C" {
         edpart_impactpart_menu->x = menu->x + 10;
         edpart_impactpart_menu->y = menu->y + 40;
     }
-    struct eduimenu_s *edpart_diedebris_menu = 0;
 
     void edpartCancelDieDebrisMenu(eduimenu_s *unused0, eduimenu_s *unused1) {
         eduiMenuDestroy(edpart_diedebris_menu);
@@ -3089,7 +3101,6 @@ extern "C" {
             edpart_nearest_type->effect_scale = ((edui_slider_s *)(item))->value;
         }
     }
-    struct eduimenu_s *edpart_debrisscale_menu = 0;
 
     void edpartCancelDebrisScaleMenu(eduimenu_s *unused0, eduimenu_s *unused1) {
         eduiMenuDestroy(edpart_debrisscale_menu);
@@ -3107,7 +3118,6 @@ extern "C" {
             edpart_debrisscale_menu->y = menu->y + 40;
         }
     }
-    struct eduimenu_s *edpart_debrissettings_menu = 0;
 
     void edpartCancelDebrisSettingsMenu(eduimenu_s *unused0, eduimenu_s *unused1) {
         eduiMenuDestroy(edpart_debrissettings_menu);
@@ -3138,7 +3148,6 @@ extern "C" {
             edpart_debrissettings_menu->y = menu->y + 40;
         }
     }
-    struct eduimenu_s *edpart_emit_menu = 0;
 
     void edpartCancelEmitMenu(eduimenu_s *unused0, eduimenu_s *unused1) {
         eduiMenuDestroy(edpart_emit_menu);
@@ -3183,15 +3192,11 @@ extern "C" {
     void edpartChangeFilterName(eduimenu_s *unused0, eduiitem_s *item, u32 unused2) {
         NuStrNCpy(edpart_filter_string, ((edui_textpicker_s *)item)->value, sizeof(edpart_filter_string));
     }
-    struct eduimenu_s *edpart_opt_menu = 0;
 
     void edpartCancelOptMenu(eduimenu_s *unused0, eduimenu_s *unused1) {
         edpart_active_menu = NULL;
         edpart_opt_menu = NULL;
     }
-
-    i32 edpart_curr = 0;
-    i32 edpart_first_time_this_level = 0;
 
     void edpartInit(void) {
         edpart_first_time_this_level = 1;
@@ -3226,9 +3231,6 @@ extern "C" {
         eduiMenuDestroy(edpart_opt_menu);
     }
 
-    NUVEC edpart_entry_position = {0};
-    PART *Part = 0;
-
     /* Remembers where the editor was entered and moves the
      * camera there on the first entry of a level. */
     void edpartEnter(void) {
@@ -3254,13 +3256,67 @@ extern "C" {
     void edpartApply(void) {
     }
 
+    i32 edpartProc(float delta_time, FRAME_PAD *pad);
+    ed_module_s edpartdesc = {NULL,        NULL, "PART Editor", edpartInit, edpartClose, edpartEnter,  NULL,
+                              edpartApply, NULL, NULL,          0x74726170, edpartProc,  edpartRender, NULL};
+    i32 MAXPARTS = 32;
+    ADDPART Default_ADDPART = {
+        0,                                    // matrix
+        0,                                    // position
+        0,                                    // velocity
+        0,                                    // owner
+        0,                                    // recipient
+        0.1f,                                 // unknown_14
+        0.1f,                                 // unknown_18
+        -5.0f,                                // gravity
+        0.75f,                                // bounce
+        0,                                    // special
+        -1,                                   // part_id
+        0x00000000u,                          // flags
+        0,                                    // callback_30
+        0,                                    // callback_34
+        0,                                    // callback_38
+        0,                                    // callback_3c
+        0,                                    // callback_40
+        0,                                    // callback_44
+        0,                                    // callback_48
+        0,                                    // callback_4c
+        0,                                    // callback_50
+        0,                                    // callback_54
+        -1,                                   // effect_id_58
+        0,                                    // debris_handle
+        -1,                                   // effect_id_60
+        -1,                                   // effect_id_64
+        60.0f,                                // unknown_68
+        60.0f,                                // unknown_6c
+        -1,                                   // effect_id_70
+        -1,                                   // effect_id_74
+        -1,                                   // effect_id_78
+        1.0f,                                 // effect_scale
+        0,                                    // lighting_handle
+        -1,                                   // lighting_id
+        2000000.0f,                           // unknown_88
+        0.016666668f,                         // time_step
+        0xffffffffu,                          // hostility_group
+        0,                                    // lighting_data
+        1.0f,                                 // lighting_scale_x
+        1.0f,                                 // lighting_scale_y
+        1.0f,                                 // lighting_scale_z
+        0.0f,                                 // unknown_a4
+        {0x0u, 0x0u, 0x0u, 0x0u, 0x0u, 0x0u}, // rotation_parameters
+        1.0f,                                 // unknown_c0
+        0,                                    // flicker_flags
+    };
+    i32 part_slot_cursor = -1;
+    f32 PartCollisionInterval = 0.1f;
+    f32 PartStopSpeedSquared = 0.1f;
+    f32 PARTSCALEUPTIME = 0.5f;
+    u32 partseed = 0x5c0999;
     static i32 PartRaycastsEnabledPrivate = 1;
 
     void NuPartEnableRayCasts(i32 enabled) {
         PartRaycastsEnabledPrivate = enabled;
     }
-
-    u32 partseed = 0x5c0999;
 
     void NuPartSetSeed(i32 seed) {
         partseed = (u32)seed;
@@ -3270,13 +3326,9 @@ extern "C" {
         return partseed;
     }
 
-    f32 partglobaltime = 0;
-
     void NuPartResetGlobalTime(void) {
         partglobaltime = 0.0f;
     }
-
-    i32 part_slot_cursor = -1;
 
     void ResetParts(void) {
         if (Part != NULL) {
@@ -3284,8 +3336,6 @@ extern "C" {
         }
         part_slot_cursor = 0;
     }
-
-    i32 part_platimpactcnt = 0;
 
     void InitParts(i32 count, VARIPTR *buffer, VARIPTR end) {
         i32 i;
@@ -3448,8 +3498,6 @@ extern "C" {
         }
         return result;
     }
-
-    RTLSET *PartRTL = 0;
 
     void SetPartRTLSet(RTLSET *rtl_set) {
         PartRTL = rtl_set;
@@ -4536,9 +4584,6 @@ extern "C" {
         return part;
     }
 
-    static i32 PartCleanupCursorPrivate = 0;
-    static i32 PartCleanupFramesPrivate = 0;
-
     void PartCleanupTypes(void) {
         i32 i;
         if (++PartCleanupFramesPrivate > 5) {
@@ -4563,54 +4608,6 @@ extern "C" {
             }
         }
     }
-
-    ADDPART Default_ADDPART = {
-        0,                                    // matrix
-        0,                                    // position
-        0,                                    // velocity
-        0,                                    // owner
-        0,                                    // recipient
-        0.1f,                                 // unknown_14
-        0.1f,                                 // unknown_18
-        -5.0f,                                // gravity
-        0.75f,                                // bounce
-        0,                                    // special
-        -1,                                   // part_id
-        0x00000000u,                          // flags
-        0,                                    // callback_30
-        0,                                    // callback_34
-        0,                                    // callback_38
-        0,                                    // callback_3c
-        0,                                    // callback_40
-        0,                                    // callback_44
-        0,                                    // callback_48
-        0,                                    // callback_4c
-        0,                                    // callback_50
-        0,                                    // callback_54
-        -1,                                   // effect_id_58
-        0,                                    // debris_handle
-        -1,                                   // effect_id_60
-        -1,                                   // effect_id_64
-        60.0f,                                // unknown_68
-        60.0f,                                // unknown_6c
-        -1,                                   // effect_id_70
-        -1,                                   // effect_id_74
-        -1,                                   // effect_id_78
-        1.0f,                                 // effect_scale
-        0,                                    // lighting_handle
-        -1,                                   // lighting_id
-        2000000.0f,                           // unknown_88
-        0.016666668f,                         // time_step
-        0xffffffffu,                          // hostility_group
-        0,                                    // lighting_data
-        1.0f,                                 // lighting_scale_x
-        1.0f,                                 // lighting_scale_y
-        1.0f,                                 // lighting_scale_z
-        0.0f,                                 // unknown_a4
-        {0x0u, 0x0u, 0x0u, 0x0u, 0x0u, 0x0u}, // rotation_parameters
-        1.0f,                                 // unknown_c0
-        0,                                    // flicker_flags
-    };
 
     void UpdatePartEmits(f32 time) {
         i32 switch_changes[32][2];
@@ -4981,10 +4978,6 @@ extern "C" {
         }
     }
 
-    i16 PartPlatformImpactList[4] = {0, 0, 0, 0};
-    f32 PartCollisionInterval = 0.1f;
-    f32 PartStopSpeedSquared = 0.1f;
-
     void UpdateParts(f32 time) {
         i32 i;
         i32 axis;
@@ -5276,12 +5269,6 @@ extern "C" {
         }
     }
 
-    f32 edpart_offset = 0;
-    i32 edpart_snap_enabled = 0;
-    i32 dat_0291f760 = 0;
-    i32 edpart_cam_ax = 0;
-    i32 edpart_cam_ay = 0;
-
     void edpartDoInput(FRAME_PAD *pad) {
         i32 nearest;
         i32 variant;
@@ -5457,9 +5444,6 @@ extern "C" {
         }
     }
 
-    static i32 edpart_count = 0;
-    u8 dat_02920a8c[0x1c] = {0};
-
     i32 edpartProc(float delta_time, FRAME_PAD *pad) {
         edpart_count += 5;
         if (edpart_active_menu) {
@@ -5470,8 +5454,4 @@ extern "C" {
         edpartDetermineNearest(1.0f);
         return (pad->digital_buttons_pressed >> 11) & 1;
     }
-
-    ed_module_s edpartdesc = {NULL,        NULL, "PART Editor", edpartInit, edpartClose, edpartEnter,  NULL,
-                              edpartApply, NULL, NULL,          0x74726170, edpartProc,  edpartRender, NULL};
-    i32 MAXPARTS = 32;
 }

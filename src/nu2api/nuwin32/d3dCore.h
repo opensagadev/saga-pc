@@ -203,19 +203,20 @@ extern "C" {
     void PCDeviceDrawIndexedPrimitiveUPPc(i32, u32, u32, u32, const void *, i32, const void *, u32);
 
     /* Per-frame draw counters for the stats overlay; PcFrameStatsReset clears them after each frame. */
-    typedef struct PC_FRAME_STATS {     // size 0x48
-        u32 scene_gobjs;                // 0x00
-        u32 scene_gobjs_drawn;          // 0x04
-        u32 blank_gobjs_drawn;          // 0x08
-        u32 geoms_drawn;                // 0x0c
-        u32 unknown_10[4];              // 0x10
-        u32 opaque_geoms_drawn;         // 0x20
-        u32 trans_geoms_drawn;          // 0x24
-        u32 primitive_calls;            // 0x28
-        u32 indexed_primitive_calls;    // 0x2c
-        u32 primitive_up_calls;         // 0x30
-        u32 indexed_primitive_up_calls; // 0x34
-        u32 unknown_38[4];              // 0x38
+    typedef struct PC_FRAME_STATS {     // size 0x4c
+        u32 unknown_00;                 // 0x00
+        u32 scene_gobjs;                // 0x04
+        u32 scene_gobjs_drawn;          // 0x08
+        u32 blank_gobjs_drawn;          // 0x0c
+        u32 geoms_drawn;                // 0x10
+        u32 unknown_14[4];              // 0x14
+        u32 opaque_geoms_drawn;         // 0x24
+        u32 trans_geoms_drawn;          // 0x28
+        u32 primitive_calls;            // 0x2c
+        u32 indexed_primitive_calls;    // 0x30
+        u32 primitive_up_calls;         // 0x34
+        u32 indexed_primitive_up_calls; // 0x38
+        u32 unknown_3c[4];              // 0x3c
     } PC_FRAME_STATS;
 
     extern PC_FRAME_STATS PcFrameStats;

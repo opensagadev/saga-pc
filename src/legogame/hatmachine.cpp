@@ -308,11 +308,13 @@ extern "C" {
 
 static const i32 HatMachineDrawSpecialIndices[4] = {288, 285, 289, 284};
 
-static NUVEC HatMachine_HatOffset = {0.0f, 0.3f, 0.0f};
-
 extern "C" {
     static void HatMachine_Draw(void *, void *, f32);
 }
+
+extern "C" f32 dat_007f9264[2] = {0.5f, 0.5f};
+extern "C" i32 hatmachine_gizmotype_id = -1;
+static NUVEC HatMachine_HatOffset = {0.0f, 0.3f, 0.0f};
 
 extern "C" void HatMachine_Draw(void *world_ptr, void *, f32) {
     WORLDINFO *world = (WORLDINFO *)world_ptr;
@@ -894,9 +896,4 @@ extern "C" ADDGIZMOTYPE *HatMachine_RegisterGizmo(i32 type_id) {
     HatMachineAddType.fns.add_level_sfx_fn = NULL;
     hatmachine_gizmotype_id = type_id;
     return &HatMachineAddType;
-}
-
-extern "C" {
-    f32 dat_007f9264[2] = {0.5f, 0.5f};
-    i32 hatmachine_gizmotype_id = -1;
 }

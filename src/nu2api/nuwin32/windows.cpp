@@ -32,7 +32,7 @@ SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" {
-    PC_WINDOW_CALLBACK PcWindowCallbacks[8] = {NULL};
+    PC_WINDOW_CALLBACK PcWindowCallbacks[8] = {0};
     static i32 NuWindowsConfigValues[19] = {0};
     WNDCLASSEXA PcWindowClass = {0};
     MSG win_message = {0};
@@ -49,17 +49,6 @@ extern "C" {
     f32 PcMouseY = 0.0f;
     NUMTL *PcCursorMaterial = 0;
     void *NuHwParameter33 = 0;
-    u32 NuHwParameter4f = 0;
-    u32 PcUseUserGeoRegion = 0;
-    i32 PcWindowCallbackCount = 0;
-    BOOL PcScreenSaverEnabled = 0;
-    char PcModuleFilename[260] = {0};
-}
-char PcUserFolder[260] = {};
-char PcFilePath[256] = {};
-char PcFileDirectory[256] = {};
-extern "C" {
-    char PcExecutableFilename[260] = {0};
 }
 
 extern "C" {
@@ -548,7 +537,7 @@ extern "C" void ParsePlatformArguments(char *command_line) {
     PcArgc = 1;
     GetModuleFileNameA(GetModuleHandleA(NULL), PcModuleFilename, 260);
     PcArgv[0] = PcModuleFilename;
-    strcpy(PcExecutableFilename, PcModuleFilename);
+    strcpy(g_ExePath, PcModuleFilename);
     PcRelaunchMce = 0;
     PcNoFocusPolicy = 0;
     char *cursor = command_line;
@@ -594,19 +583,16 @@ struct PC_PLATFORM_POLICY {
     virtual HRESULT STDMETHODCALLTYPE VerifyAccess(BSTR, BOOL *) = 0;           // 0x18
 };
 
-extern "C" {
-    extern const GUID PcPlatformPolicyClassId = {0x9a5ea990, 0x3034, 0x4d6f, {0x91, 0x28, 0x1, 0xf3, 0xc6, 0x10, 0x22, 0xbc}};
-    extern const GUID PcPlatformPolicyInterfaceId = {0xe7b2fb72, 0xd728, 0x49b3, {0xa5, 0xf2, 0x18, 0xeb, 0xf5, 0xf1, 0x34, 0x9e}};
-}
-
 extern "C" bool PcPlatformPolicy(u8 report_error) {
     BOOL allowed = TRUE;
     PC_PLATFORM_POLICY *policy = NULL;
     u8 initialized_com = CoInitialize(NULL) >= 0;
+    static const GUID PcPlatformPolicyClassId = {0x9a5ea990, 0x3034, 0x4d6f, {0x91, 0x28, 0x1, 0xf3, 0xc6, 0x10, 0x22, 0xbc}};
+    static const GUID PcPlatformPolicyInterfaceId = {0xe7b2fb72, 0xd728, 0x49b3, {0xa5, 0xf2, 0x18, 0xeb, 0xf5, 0xf1, 0x34, 0x9e}};
     HRESULT result = CoCreateInstance(PcPlatformPolicyClassId, NULL, 1, PcPlatformPolicyInterfaceId, (void **)&policy);
     if (result >= 0 && policy != NULL) {
         WCHAR executable[260] = {0};
-        MultiByteToWideChar(0, 0, PcExecutableFilename, 260, executable, 260);
+        MultiByteToWideChar(0, 0, g_ExePath, 260, executable, 260);
         BSTR name = SysAllocString(executable);
         HRESULT check_result = policy->VerifyAccess(name, &allowed);
         if (name != NULL) {
@@ -752,6 +738,16 @@ extern "C" void PCOptionsBuildFolder(char *destination) {
         SHCreateDirectoryExA(NULL, destination, NULL);
     }
 }
+
+extern "C" i32 dat_02975c70 = 0;
+extern "C" u32 NuHwParameter4f = 0;
+extern "C" u32 PcUseUserGeoRegion = 0;
+extern "C" i32 PcWindowCallbackCount = 0;
+extern "C" BOOL PcScreenSaverEnabled = 0;
+extern "C" char PcModuleFilename[260] = {0};
+char PcUserFolder[260] = {};
+char PcFilePath[256] = {};
+char PcFileDirectory[256] = {};
 
 extern "C" FILE *PcOpenPlatformFile(const char *name, const char *prefix, i32 use_user_folder, const char *mode) {
     if (use_user_folder == 1) {
@@ -986,7 +982,7 @@ extern "C" LRESULT __stdcall WindowProc(HWND window, UINT message, WPARAM wparam
             return 0;
         case WM_DEVICECHANGE:
             if (wparam == 7 || wparam == 0x8000) {
-                nu_keyboard_owner.ScheduleRescan(2.0f, 3);
+                PcKeyboard.ScheduleRescan(2.0f, 3);
             }
             return 1;
         case WM_IME_SETCONTEXT:

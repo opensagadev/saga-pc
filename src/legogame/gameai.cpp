@@ -91,8 +91,6 @@ extern "C" void *CutScene_FindInst(void *, char *);
 
 extern "C" char AIGizmoNameBuffer[16];
 
-extern "C" char AIProcessingOutputText[11];
-
 typedef struct AIONCEATTACKER {
     GAMEOBJECT *object;
     f32 distance;
@@ -136,6 +134,7 @@ void AlertSurroundingCreatures(GAMEOBJECT *object, NUVEC *position) {
 
 void GameCreatureOpponentSelection(AISYS *system, i32 count, APIOBJECT **objects, i32 goody_count, APIOBJECT **goodies, i32 baddy_count,
                                    APIOBJECT **baddies, u64 awareness, f32 unused) {
+    static f32 OpponentSelectionHysteresis = 0.5f;
     i32 i;
     i32 j;
     f32 distance;
@@ -894,8 +893,21 @@ extern "C" u8 LevelCharacterTypeID(char *name) {
     return -1;
 }
 
+f32 AIFireIntervalMul = 1.0f;
+static i32 AtOnce_maxAttackers = 1;
+static i32 AtOnce_attackersPerRow = 32;
+static f32 AtOnce_RowDist = 0.75f;
+static f32 AtOnce_InitialRowDist = 0.75f;
+f32 alert_time = 10.0f;
+i32 GameAiLosDivisor = 2;
+f32 DEFENDTIME = 4.0f;
+extern "C" f32 DropBackInDelay = 2.0f;
+f32 OFFSCREEN_CATCHUP_TIME = 1.0f;
+f32 jump_stuck_time = 0.1f;
+f32 draw_attention_distance = 2.0f;
+static f32 GameAiPartyFollowSpacing = 0.2f;
+extern "C" f32 dat_007f6748[3] = {-0.7f, 0.5f, 1.0f};
 extern "C" const char *GameAISkipCharacters[4] = {"Batman", "Robin", "Glide_Pack", NULL};
-f32 OpponentSelectionHysteresis = 0.5f;
 
 static i32 IsSpecialRouteCharacterSkipped(char *name) {
     i32 index;
@@ -1704,25 +1716,11 @@ f32 alert_timer = 0;
 f32 timetogetlos = 0.0f;
 f32 drop_back_in_timer = 0;
 i32 active_neutral_count = 0;
+extern "C" i32 dat_00876d0c = 0;
 i32 test_new_interaction = 0;
 i32 debug_ignore_players = 0;
 extern "C" i32 dat_00876d18 = 0;
 extern "C" char AIGizmoNameBuffer[16] = {0};
-static i32 AtOnce_attackersPerRow = 32;
-static f32 AtOnce_RowDist = 0.75f;
-static f32 AtOnce_InitialRowDist = 0.75f;
-f32 alert_time = 10.0f;
-i32 GameAiLosDivisor = 2;
-f32 DEFENDTIME = 4.0f;
-
-extern "C" {
-    f32 DropBackInDelay = 2.0f;
-}
-f32 OFFSCREEN_CATCHUP_TIME = 1.0f;
-f32 jump_stuck_time = 0.1f;
-f32 draw_attention_distance = 2.0f;
-static f32 GameAiPartyFollowSpacing = 0.2f;
-extern "C" f32 dat_007f6748[3] = {-0.7f, 0.5f, 1.0f};
 
 f32 oneAtOnce_GetHoldRange(GAMEOBJECT *object) {
     i32 unassigned = 0;
@@ -1749,8 +1747,6 @@ f32 oneAtOnce_GetHoldRange(GAMEOBJECT *object) {
     }
     return 0.75f;
 }
-
-static i32 AtOnce_maxAttackers = 1;
 
 void oneAtOnce_SetNumAttackers(i32 attackers) {
     if (attackers < 0) {
@@ -2117,9 +2113,8 @@ i32 AI_GetNumOutputs(void *gizmo) {
     return 1;
 }
 
-extern "C" char AIProcessingOutputText[11] = "Processing";
-
 char *AI_GetOutputName(void *gizmo, i32 output) {
+    static char AIProcessingOutputText[64] = "Processing";
     return AIProcessingOutputText;
 }
 
@@ -2132,42 +2127,40 @@ void AI_Activate(void *input, i32 active) {
     }
 }
 
-static ADDGIZMOTYPE GizmoRegistryAIAddType = {0};
-
 ADDGIZMOTYPE *AI_RegisterGizmo(i32 type_id) {
-    ADDGIZMOTYPE *addtype = &GizmoRegistryAIAddType;
-    *addtype = Default_ADDGIZMOTYPE;
-    addtype->fns.options = 0x0;
-    addtype->fns.early_update_fn = NULL;
-    addtype->fns.late_update_fn = NULL;
-    addtype->fns.draw_fn = NULL;
-    addtype->fns.panel_draw_fn = NULL;
-    addtype->fns.activate_rev_fn = NULL;
-    addtype->fns.set_visibility_fn = NULL;
-    addtype->fns.get_visibility_fn = NULL;
-    addtype->fns.get_pos_fn = NULL;
-    addtype->fns.using_special_fn = NULL;
-    addtype->fns.bolt_hit_plat_fn = NULL;
-    addtype->fns.get_best_bolt_target_fn = NULL;
-    addtype->fns.bolt_hit_fn = NULL;
-    addtype->fns.allocate_progress_data_fn = NULL;
-    addtype->fns.clear_progress_fn = NULL;
-    addtype->fns.store_progress_fn = NULL;
-    addtype->fns.reset_fn = NULL;
-    addtype->fns.reserve_buffer_space_fn = NULL;
-    addtype->fns.load_fn = NULL;
-    addtype->fns.post_load_fn = NULL;
-    addtype->fns.add_level_sfx_fn = NULL;
-    addtype->name = "AIProcessor";
-    addtype->prefix = "ai_";
-    addtype->fns.get_max_gizmos_fn = (i32(*)(void *))AI_GetMaxGizmos;
-    addtype->fns.add_gizmos_fn = (void *)AI_AddGizmos;
-    addtype->fns.get_gizmo_name_fn = (char *(*)(GIZMO *))AI_GetGizmoName;
-    addtype->fns.get_output_fn = (i32(*)(GIZMO *, i32, i32))AI_GetOutput;
-    addtype->fns.get_output_name_fn = (char *(*)(GIZMO *, i32))AI_GetOutputName;
-    addtype->fns.get_num_outputs_fn = (void *)AI_GetNumOutputs;
-    addtype->fns.activate_fn = (void (*)(GIZMO *, i32))AI_Activate;
-    return addtype;
+    static ADDGIZMOTYPE addtype = {0};
+    addtype = Default_ADDGIZMOTYPE;
+    addtype.fns.options = 0x0;
+    addtype.fns.early_update_fn = NULL;
+    addtype.fns.late_update_fn = NULL;
+    addtype.fns.draw_fn = NULL;
+    addtype.fns.panel_draw_fn = NULL;
+    addtype.fns.activate_rev_fn = NULL;
+    addtype.fns.set_visibility_fn = NULL;
+    addtype.fns.get_visibility_fn = NULL;
+    addtype.fns.get_pos_fn = NULL;
+    addtype.fns.using_special_fn = NULL;
+    addtype.fns.bolt_hit_plat_fn = NULL;
+    addtype.fns.get_best_bolt_target_fn = NULL;
+    addtype.fns.bolt_hit_fn = NULL;
+    addtype.fns.allocate_progress_data_fn = NULL;
+    addtype.fns.clear_progress_fn = NULL;
+    addtype.fns.store_progress_fn = NULL;
+    addtype.fns.reset_fn = NULL;
+    addtype.fns.reserve_buffer_space_fn = NULL;
+    addtype.fns.load_fn = NULL;
+    addtype.fns.post_load_fn = NULL;
+    addtype.fns.add_level_sfx_fn = NULL;
+    addtype.name = "AIProcessor";
+    addtype.prefix = "ai_";
+    addtype.fns.get_max_gizmos_fn = (i32(*)(void *))AI_GetMaxGizmos;
+    addtype.fns.add_gizmos_fn = (void *)AI_AddGizmos;
+    addtype.fns.get_gizmo_name_fn = (char *(*)(GIZMO *))AI_GetGizmoName;
+    addtype.fns.get_output_fn = (i32(*)(GIZMO *, i32, i32))AI_GetOutput;
+    addtype.fns.get_output_name_fn = (char *(*)(GIZMO *, i32))AI_GetOutputName;
+    addtype.fns.get_num_outputs_fn = (void *)AI_GetNumOutputs;
+    addtype.fns.activate_fn = (void (*)(GIZMO *, i32))AI_Activate;
+    return &addtype;
 }
 
 /* Studs the level's active AI characters drop (TotalLevelCoinTally); Gonk

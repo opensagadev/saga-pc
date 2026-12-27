@@ -51,6 +51,7 @@ extern "C" void PcapiNuError(void) {
 }
 
 SAGA_DEFINE_VUVEC_SET()
+extern "C" i32 dat_008264d0[20] = {51, 50, 58, 60, 59, 0, 1, 0, 7, 9, 8, 0, 10, 11, 12, 13, 14, 0, 0, 0};
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 u32 PC_DEVICE_BACKEND::GetShaderFlags() {
@@ -74,13 +75,13 @@ extern "C" i32 fun_006dbb20(void) {
 }
 
 extern "C" {
-    const char *NuHwSoundDfsName = "";
-    const char *NuHwDfsName = "";
     u32 NuHwParameter19 = 0;
 }
 
 /* Starts the platform layer from a NUAPI_SETUP_* option list. */
 extern "C" i32 NuInitHardware(VARIPTR *buffer, VARIPTR *end, i32 allocate, ...) {
+    static const char *NuHwSoundDfsName = "";
+    static const char *NuHwDfsName = "";
     i32 animation_count = 160;
     const char **dat_names = NULL;
     i32 dat_count = 0;
@@ -533,5 +534,5 @@ extern "C" i32 NuInitHardware(VARIPTR *buffer, VARIPTR *end, i32 allocate, ...) 
 }
 
 extern "C" i32 NuKeyboardDevicePresent(i32 index) {
-    return nu_keyboard_owner.device_present[index];
+    return PcKeyboard.device_present[index];
 }

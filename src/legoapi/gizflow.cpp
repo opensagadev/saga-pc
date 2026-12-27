@@ -98,6 +98,14 @@ i32 CheckOutputGizmoFlowBox(GIZFLOW *system, FLOWBOX *box, u8 output) {
     return result;
 }
 
+GIZACTIONDEF *gizactiondefs = 0;
+static VARIPTR *load_buff = 0;
+static VARIPTR *load_endbuff = 0;
+static GIZFLOW *load_gizflow = 0;
+static i32 load_nflowboxes = 0;
+static FLOWBOX *load_flowbox = 0;
+static i32 load_nparents = 0;
+static i32 load_nchildren = 0;
 static u8 gizflow_loop_checksum = 0;
 
 extern "C" u8 GizFlow_NextLoopChecksum(void) {
@@ -426,9 +434,51 @@ void ProcessFlowBox(GIZFLOW *system, FLOWBOX *box, u8 frame) {
     }
 }
 
-static i32 load_nparents = 0;
+FLOWBOX_CALLBACKS flowbox_callbacks[3] = {
+    {ResetGizmoFlowBox, ProcessGizmoFlowBox, CheckOutputGizmoFlowBox},
+    {NULL, ProcessConditionFlowBox, CheckOutputConditionFlowBox},
+    {NULL, ProcessActionFlowBox, CheckOutputActionFlowBox},
+};
 
-static i32 load_nchildren = 0;
+typedef struct GIZFLOW_CONDITION_TYPE GIZFLOW_CONDITION_TYPE;
+
+struct GIZFLOW_CONDITION_TYPE { // size 0xc
+    i32 type;                   // 0x0
+    char *name;                 // 0x4
+    void (*load)(NUFPAR *);     // 0x8
+};
+
+static void GizFlowConfigSumBox(NUFPAR *parser);
+
+static GIZFLOW_CONDITION_TYPE gizflow_condition_types[] = {
+    {0, "All", NULL},  {1, "Any", NULL},
+    {2, "None", NULL}, {3, "Sum", GizFlowConfigSumBox},
+    {4, "loop", NULL}, {5, "exactly", GizFlowConfigSumBox},
+    {-1, NULL, NULL},
+};
+
+static void GizFlowConfigFlowBoxCount(NUFPAR *parser);
+static void GizFlowConfigFlowBox(NUFPAR *parser);
+static void GizFlowConfigCollapse(NUFPAR *parser);
+
+static NUFPCOMJMP cfgtab_gitcount[] = {{"FlowBox", GizFlowConfigFlowBoxCount}, {NULL, NULL}};
+
+static NUFPCOMJMP cfgtab_git[] = {{"FlowBox", GizFlowConfigFlowBox}, {"Collapse", GizFlowConfigCollapse}, {NULL, NULL}};
+
+static void GizFlowConfigParent(NUFPAR *parser);
+static void GizFlowConfigChild(NUFPAR *parser);
+static void GizFlowConfigGizmo(NUFPAR *parser);
+static void GizFlowConfigCondition(NUFPAR *parser);
+static void GizFlowConfigAction(NUFPAR *parser);
+static void GizFlowConfigName(NUFPAR *parser);
+static void GizFlowConfigNumGizmos(NUFPAR *parser);
+static void GizFlowConfigAIAssistID(NUFPAR *parser);
+
+static NUFPCOMJMP cfgtab_flowbox[] = {
+    {"Parent", GizFlowConfigParent},        {"Child", GizFlowConfigChild},           {"Gizmo", GizFlowConfigGizmo},
+    {"Condition", GizFlowConfigCondition},  {"Action", GizFlowConfigAction},         {"Name", GizFlowConfigName},
+    {"Num_Gizmos", GizFlowConfigNumGizmos}, {"AIAssistId", GizFlowConfigAIAssistID}, {NULL, NULL},
+};
 
 static void GizFlowConfigParentCollapse(NUFPAR *parser);
 static void GizFlowConfigChildCollapse(NUFPAR *parser);
@@ -441,15 +491,28 @@ static NUFPCOMJMP cfgtab_collapse[] = {
 
 typedef struct GIZFLOW_REMAP GIZFLOW_REMAP;
 
-static GIZFLOW_REMAP *remap = 0;
-
-static i32 numRemaps = 0;
-
 struct GIZFLOW_REMAP {     // size 0x70
     i16 parents[16];       // 0x00
     i16 children[32];      // 0x20
     u8 parent_outputs[16]; // 0x60
 };
+
+static i8 load_conditionParam;
+static i8 load_t_randomTime;
+static i32 load_r_noutputs;
+static char load_gizmoname[32];
+static u8 load_parent_output_ix[16];
+static GIZFLOW_REMAP *remap;
+static i16 load_g_flags;
+static i32 load_r_outputChance[8];
+static char load_name[32];
+static i32 load_numgizmos;
+static i32 load_conditiontype;
+static float load_t_time;
+static i32 numRemaps;
+static i32 load_children[32];
+static i32 load_parents[16];
+static i32 load_gizmotype;
 
 static void GizFlowConfigCollapse(NUFPAR *parser) {
     load_nparents = 0;
@@ -500,10 +563,6 @@ static void GizFlowConfigChildCollapse(NUFPAR *parser) {
     }
 }
 
-static i32 load_parents[16] = {0};
-
-static u8 load_parent_output_ix[16] = {0};
-
 static void GizFlowConfigRemapParent(i32 id) {
     i32 i;
     i32 index = -1 - id;
@@ -524,8 +583,6 @@ static void GizFlowConfigRemapParent(i32 id) {
     }
 }
 
-static i32 load_children[32] = {0};
-
 static void GizFlowConfigRemapChildren(i32 id) {
     i32 i;
     i32 index = -1 - id;
@@ -544,38 +601,9 @@ static void GizFlowConfigRemapChildren(i32 id) {
     }
 }
 
-static i32 load_nflowboxes = 0;
-
 static void GizFlowConfigFlowBoxCount(NUFPAR *parser) {
     ++load_nflowboxes;
 }
-
-static i32 load_numgizmos = 0;
-
-static void GizFlowConfigParent(NUFPAR *parser);
-static void GizFlowConfigChild(NUFPAR *parser);
-static void GizFlowConfigGizmo(NUFPAR *parser);
-static void GizFlowConfigCondition(NUFPAR *parser);
-static void GizFlowConfigAction(NUFPAR *parser);
-static void GizFlowConfigName(NUFPAR *parser);
-static void GizFlowConfigNumGizmos(NUFPAR *parser);
-static void GizFlowConfigAIAssistID(NUFPAR *parser);
-
-static NUFPCOMJMP cfgtab_flowbox[] = {
-    {"Parent", GizFlowConfigParent},        {"Child", GizFlowConfigChild},           {"Gizmo", GizFlowConfigGizmo},
-    {"Condition", GizFlowConfigCondition},  {"Action", GizFlowConfigAction},         {"Name", GizFlowConfigName},
-    {"Num_Gizmos", GizFlowConfigNumGizmos}, {"AIAssistId", GizFlowConfigAIAssistID}, {NULL, NULL},
-};
-
-static GIZFLOW *load_gizflow = 0;
-
-static FLOWBOX *load_flowbox = 0;
-
-static VARIPTR *load_buff = 0;
-
-static VARIPTR *load_endbuff = 0;
-
-static char load_name[32] = {0};
 
 static void GizFlowConfigFlowBox(NUFPAR *parser) {
     i32 i;
@@ -649,14 +677,6 @@ static void GizFlowConfigChild(NUFPAR *parser) {
     }
 }
 
-static i32 load_gizmotype = 0;
-
-static i16 load_g_flags = 0;
-
-static i8 load_t_randomTime = 0;
-
-static char load_gizmoname[32] = {0};
-
 static void GizFlowConfigGizmoType(NUFPAR *parser);
 static void GizFlowConfigGizmoName(NUFPAR *parser);
 static void GizFlowConfigStartInvis(NUFPAR *parser);
@@ -689,12 +709,6 @@ static NUFPCOMJMP cfgtab_gizmo[] = {
     {"RandomOutputChance", GizFlowConfigRand_OutputChance},
     {NULL, NULL},
 };
-
-static float load_t_time = 0;
-
-static i32 load_r_noutputs = 0;
-
-static i32 load_r_outputChance[8] = {0};
 
 static void GizFlowConfigGizmo(NUFPAR *parser) {
     FLOWBOXGIZMODATA *data;
@@ -759,10 +773,6 @@ static void GizFlowConfigGizmo(NUFPAR *parser) {
     load_flowbox->story_mode = (load_g_flags & GIZFLOW_LOAD_NOT_STORY_MODE) == 0;
     load_flowbox->freeplay = (load_g_flags & GIZFLOW_LOAD_NOT_FREEPLAY) == 0;
 }
-
-static i32 load_conditiontype = 0;
-static i8 load_conditionParam = 0;
-GIZACTIONDEF *gizactiondefs = 0;
 
 static void GizFlowConfigGizmoType(NUFPAR *parser) {
     NuFParGetWord(parser);
@@ -896,26 +906,6 @@ static void GizFlowConfigCondition(NUFPAR *parser) {
     }
 }
 
-typedef struct GIZFLOW_CONDITION_TYPE GIZFLOW_CONDITION_TYPE;
-
-struct GIZFLOW_CONDITION_TYPE { // size 0xc
-    i32 type;                   // 0x0
-    char *name;                 // 0x4
-    void (*load)(NUFPAR *);     // 0x8
-};
-
-FLOWBOX_CALLBACKS flowbox_callbacks[3] = {
-    {ResetGizmoFlowBox, ProcessGizmoFlowBox, CheckOutputGizmoFlowBox},
-    {NULL, ProcessConditionFlowBox, CheckOutputConditionFlowBox},
-    {NULL, ProcessActionFlowBox, CheckOutputActionFlowBox},
-};
-static GIZFLOW_CONDITION_TYPE gizflow_condition_types[] = {
-    {0, "All", NULL},  {1, "Any", NULL},
-    {2, "None", NULL}, {3, "Sum", GizFlowConfigSumBox},
-    {4, "loop", NULL}, {5, "exactly", GizFlowConfigSumBox},
-    {-1, NULL, NULL},
-};
-
 static void GizFlowConfigConditionType(NUFPAR *parser) {
     i32 index;
     GIZFLOW_CONDITION_TYPE *type;
@@ -1020,9 +1010,6 @@ static void GizFlowConfigAction(NUFPAR *parser) {
 void RegisterGizActions(GIZACTIONDEF *definitions) {
     gizactiondefs = definitions;
 }
-
-static NUFPCOMJMP cfgtab_gitcount[] = {{"FlowBox", GizFlowConfigFlowBoxCount}, {NULL, NULL}};
-static NUFPCOMJMP cfgtab_git[] = {{"FlowBox", GizFlowConfigFlowBox}, {"Collapse", GizFlowConfigCollapse}, {NULL, NULL}};
 
 void *LoadGizFlow(void *world, void *system, char *path, VARIPTR *buffer, VARIPTR *end) {
     GIZFLOW_REMAP remaps[96];

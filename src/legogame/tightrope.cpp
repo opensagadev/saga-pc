@@ -346,10 +346,10 @@ extern "C" {
         }
     }
 
-    char *TightRopeRegistryName = "TightRope";
     ADDGIZMOTYPE TightRopeAddType = {0};
 
     ADDGIZMOTYPE *TightRopes_RegisterGizmo(i32 unused_type_id) {
+        static char *TightRopeRegistryName = "TightRope";
         char *name = TightRopeRegistryName;
         TightRopeAddType = Default_ADDGIZMOTYPE;
         TightRopeAddType.name = name;

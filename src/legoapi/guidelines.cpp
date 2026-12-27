@@ -180,10 +180,10 @@ extern "C" void GuideLines_StoreProgress(WORLDINFO *world, void *unused, GUIDELI
     }
 }
 
-extern "C" char *GuideLineRegistryName = "GuideLine";
 extern "C" ADDGIZMOTYPE GuideLineAddType = {0};
 
 ADDGIZMOTYPE *GuideLines_RegisterGizmo(i32 unused_type_id) {
+    static char *GuideLineRegistryName = "GuideLine";
     char *name = GuideLineRegistryName;
     GuideLineAddType = Default_ADDGIZMOTYPE;
     GuideLineAddType.name = name;

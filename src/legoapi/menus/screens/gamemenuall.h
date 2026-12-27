@@ -190,7 +190,6 @@ extern "C" {
     extern i32 newgamefade;
     void MenuRegisterSoundFX(i32 move, i32 select, i32 back, i32 no_entry);
     extern MENU_VIDEO_OPTIONS MenuVideoOptions;
-    extern i32 MenuAppliedAspect;
 #ifdef __cplusplus
     bool MenuCanChangeMultisample(void);
     bool MenuCanChangeShadows(void);

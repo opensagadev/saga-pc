@@ -53,6 +53,7 @@ i32 SpeederBlowupHack(GIZMOBLOWUP *blowup, i32 hit_type) {
 }
 
 SPEEDERCHASE_NETPACKET *SpeederChaseNetPacket = NULL;
+i32 set_speedermode = 0;
 i32 SpeederChaseState0 = 0;
 i32 SpeederChaseState1 = 0;
 i32 speeder_hitpoints_lost = 0;
@@ -223,7 +224,6 @@ extern "C" i32 fun_004c9230(void) {
     return 0;
 }
 
-i32 set_speedermode = 0;
 f32 speeder_mode_ahead_timer = 0.0f;
 
 static void SpeederChase_SetMode(AISCRIPTPROCESS *processor, i32 mode) {

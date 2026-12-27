@@ -28,6 +28,10 @@
 #include "legoapi/core/input/gamepads.h"
 #include "nu2api/nucore/nuvuvec.h"
 
+extern "C" {
+    extern const i32 dat_00776d44 = 10;
+}
+
 extern "C" void fun_006df010(void) {
 }
 
@@ -57,9 +61,9 @@ extern "C" {
 extern "C" void NuKeyboardCreateWindowState(HWND window, HINSTANCE instance) {
     PCFrameCriticalSectionIndex = PCThreadCriticalSectionCreate_candidate();
     PCDeviceBackend.InitializeAdapter();
-    nu_keyboard_owner.Setup(window, instance);
+    PcKeyboard.Setup(window, instance);
     NuKeyboardWindowStateLeaf();
-    PCNativeWarningDebugState.Initialize();
+    PcDebugState.Initialize();
 }
 
 extern "C" void PcRendererCleanup(void) {
@@ -416,7 +420,7 @@ extern "C" u32 PCDeviceGetEnabledOption1(void) {
 }
 
 extern "C" void fun_006dfd10(void) {
-    nu_keyboard_owner.fun_006d5940();
+    PcKeyboard.fun_006d5940();
 }
 
 extern "C" void fun_006dfd20(void) {
@@ -446,16 +450,13 @@ extern "C" void PCDevicePostEffectBarrier(void) {
     PCDeviceBackend.PostEffectBarrier();
 }
 
-extern "C" {
-    i32 PcApiCallBufferCount = 0;
-}
-
 extern "C" i32 PcApiGetCallBufferCount(void) {
     return PcApiCallBufferCount;
 }
 
 extern "C" {
     void *PcApiCallBuffer = NULL;
+    i32 PcApiCallBufferCount = 0;
 }
 
 extern "C" void *PcApiGetCallBuffer(void) {
@@ -471,8 +472,8 @@ extern "C" void PcFreeApiCallBuffer(void) {
 }
 
 extern "C" void PcDestroyPlatform(void) {
-    PCNativeWarningDebugState.Shutdown();
-    nu_keyboard_owner.Shutdown();
+    PcDebugState.Shutdown();
+    PcKeyboard.Shutdown();
     PcRendererShutdown(0);
     PCDeviceBackend.Shutdown();
 }

@@ -35,9 +35,8 @@ only that unit's copy (`tools/lib.py` `localize_unit_statics`). Retail `.data` h
 226 byte-identical sets of the six constants and `.text` holds 226 `VuVecSet` copies. Both are in link order,
 so the n-th copy and the n-th set by address belong to one unit; count both before you place one, and check the
 unit's other data beside the set (`batarang.cpp`, `whip.cpp`). No code refers to a set, so a swapped placement
-changes no matched byte and nothing reports it. Sets with no unit yet stay as `dat_` rows
-in `src/unreferenced_data.c`. An unmapped `VuVecSet` copy at the start of a unit (next to its
-`XxxNuError` hook) together with such a `dat_` set in that unit's data means the unit defined the
+changes no matched byte and nothing reports it. An unmapped `VuVecSet` copy at the start of a unit (next to its
+`XxxNuError` hook) together with a `dat_` set in that unit's data means the unit defined the
 constants (`TTNetwork.cpp`, `NetStats.cpp`, `Refpack.cpp`). Likewise a pointer to the
 `"bad allocation"` literal as the first word of a unit's `.data` is `<exception>`'s static
 `_bad_alloc_Message`: the unit included `<new>` (`faders.cpp`, `techno.cpp`), and the row is

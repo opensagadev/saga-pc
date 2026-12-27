@@ -118,7 +118,10 @@ static i32 BigJump_LandAction_Default(GAMEOBJECT *object) {
     return BigJumpLandFallback;
 }
 
+f32 HIGHJUMPHEIGHT = 1.14f;
+static i32 BigJump_LandAction_Default(GAMEOBJECT *object);
 extern "C" i32 (*BigJump_JumpActionFn)(GAMEOBJECT *) = BigJump_JumpAction_Default;
+extern "C" i32 (*BigJump_LandActionFn)(GAMEOBJECT *) = BigJump_LandAction_Default;
 
 i32 StartBigJump(GAMEOBJECT *object, NUVEC *destination, i32 mode, f32 height, f32 duration_scale, i32 animation) {
     if (LEGOCONTEXT_BIGJUMP == -1) {
@@ -158,8 +161,6 @@ i32 StartBigJump(GAMEOBJECT *object, NUVEC *destination, i32 mode, f32 height, f
     object->player.context_variant_flags &= ~0x100;
     return 1;
 }
-
-i32 (*FindSlamOrigin_UseCPosFn)(GAMEOBJECT *) = 0;
 
 void FindSlamOrigin(GAMEOBJECT *object, NUVEC *start, NUVEC *end) {
     i32 joint;
@@ -304,19 +305,15 @@ i32 Slam_Start(GAMEOBJECT *object, f32 speed) {
     return 0;
 }
 
-f32 HIGHJUMPHEIGHT = 1.14f;
 f32 JumpFailedLandChainTime = 0.0f;
 i32 DoubleJump_AlwaysReachJump2Height = 0;
 i32 DoubleJump_JediSlam = 0;
 i32 (*Jump_PreventJumpFn)(GAMEOBJECT *) = NULL;
 void (*Jump_EndOfLandContextFn)(GAMEOBJECT *) = NULL;
+void (*BigJump_EndOfLandFn)(GAMEOBJECT *) = 0;
+i32 (*FindSlamOrigin_UseCPosFn)(GAMEOBJECT *) = 0;
 i32 (*Slam_GetDebrisFn)(GAMEOBJECT *, i32) = NULL;
 i32 (*CanGlideFn)(GAMEOBJECT *) = NULL;
-f32 SLAMJUMPSPEED = 3.0f;
-
-extern "C" {
-    f32 SLAMGRAVITY = -15.0f;
-}
 
 void JumpCode(GAMEOBJECT *object, i32 jump_pressed, i32 jump_held, u32 animation_set, i32 action_pressed, i32 action_held, i32 hit_effect) {
     WORLDINFO *world;
@@ -908,8 +905,8 @@ void JumpCode(GAMEOBJECT *object, i32 jump_pressed, i32 jump_held, u32 animation
     }
 }
 
-i32 (*BigJump_LandActionFn)(GAMEOBJECT *) = BigJump_LandAction_Default;
-void (*BigJump_EndOfLandFn)(GAMEOBJECT *) = 0;
+f32 SLAMJUMPSPEED = 3.0f;
+extern "C" f32 SLAMGRAVITY = -15.0f;
 
 void BigJumpCode(GAMEOBJECT *object) {
     WORLDINFO *world;

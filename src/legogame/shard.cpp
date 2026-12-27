@@ -323,10 +323,10 @@ extern "C" void Shards_StoreProgress(WORLDINFO *world, void *unused, SHARD_PROGR
     }
 }
 
-extern "C" char *ShardRegistryName = "Shard";
 extern "C" ADDGIZMOTYPE ShardAddType = {0};
 
 ADDGIZMOTYPE *Shards_RegisterGizmo(i32 unused_type_id) {
+    static char *ShardRegistryName = "Shard";
     char *name = ShardRegistryName;
     ShardAddType = Default_ADDGIZMOTYPE;
     ShardAddType.name = name;

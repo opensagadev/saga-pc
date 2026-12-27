@@ -702,9 +702,8 @@ extern "C" i32 GizmoGetGuid(GIZMOSYS *system, GIZMO *gizmo) {
     return -1;
 }
 
-extern "C" i32 GizmoInfoVersion = 4;
-
 extern "C" i32 GizmoSysWriteInfo(GIZMOSYS *gizmo_sys, char *path, NUGSCN *scene) {
+    static i32 GizmoInfoVersion = 4;
     nuhspecial_s special;
     char backup[256];
     GIZMOTYPE *type;

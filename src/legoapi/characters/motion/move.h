@@ -76,7 +76,6 @@ extern "C" {
     extern f32 VehicleGunshipHoverBase;
     extern f32 VehicleGunshipHoverOther;
     extern f32 VehicleGunshipHoverSeparation;
-    extern u8 TractorBeamEnabled;
     extern i32 VehicleGunshipAngleADefault;
     extern i32 VehicleGunshipAngleAPlayer1;
     extern i32 VehicleGunshipAngleAPlayer2;
@@ -97,13 +96,9 @@ extern "C" {
     extern f32 PodBoostHeight;
     extern f32 PodPitchHistory[2];
     extern i32 PodSprintDebrisIndex;
-    extern f32 PodCollisionThreshold;
-    extern NUVEC PodSprintLiftPositions[3];
     extern f32 VehicleLaunchHoverOffset;
     extern f32 PodCollisionMagnitude;
     extern i16 id_CAPTAINTARPALS;
-    extern u8 CheatPooPartsEnabled;
-    extern u8 CheatPooCoinsEnabled;
     extern i32 ComboOpponent_Behind;
     extern f32 ComboOpponent_Range2;
     extern NUVEC PooPosition[2];
@@ -115,9 +110,6 @@ extern "C" {
     extern i16 id_MINIATTE;
     extern i32 IDLESPEEDINNARROWSOCKSONLY;
     extern f32 VehicleAreaRememberSpeed;
-    extern f32 VehicleCollisionDamageSpeedFraction;
-    extern i32 VehicleCollisionFrontAngle;
-    extern i32 VehicleCollisionRearAngle;
     extern i32 TwistSockRotationModeA;
     extern i32 TwistSockRotationModeB;
     extern i32 TwistYawLeanDegrees;

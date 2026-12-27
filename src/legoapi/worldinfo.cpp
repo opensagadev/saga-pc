@@ -434,6 +434,9 @@ extern "C" {
         }
     }
 
+    WORLDINFO WorldInfo[2] = {0};
+    void (*WorldInfo_InitMenuFn)(WORLDINFO *, i32 *, i32 *) = 0;
+    void (*WorldInfo_InitLastFn)(WORLDINFO *) = 0;
     i32 dat_00947bd8 = 0;
     i32 Grass_Available = 0;
 
@@ -518,9 +521,6 @@ extern "C" {
         }
         return 1;
     }
-
-    void (*WorldInfo_InitMenuFn)(WORLDINFO *, i32 *, i32 *) = 0;
-    void (*WorldInfo_InitLastFn)(WORLDINFO *) = 0;
 
     void WorldInfo_Init(WORLDINFO *world) {
         void (*init_fn)(WORLDINFO *);
@@ -662,9 +662,6 @@ extern "C" {
         }
     }
 
-    volatile i32 level_already_loaded = -1;
-    i32 reset_load = 1;
-
     void WorldInfo_ClearAllIfScreenFaded(void) {
         if (LastLData == TITLES_LDATA || new_level_from_menu != 0 || Area != last_area || BGLOAD == 0) {
             WorldInfo_Reset(&WorldInfo[0], -1);
@@ -675,9 +672,9 @@ extern "C" {
         }
     }
 
-    i32 next_level = 0;
-    volatile i32 waiting_for_level = 0;
-    i32 waiting_for_new_level = 0;
+    i32 next_level;
+    volatile i32 waiting_for_level;
+    i32 waiting_for_new_level;
 
     void WorldInfo_StreamLevel(BGPROCINFO *bg_info) {
         LOG_INFO("Stream level begin: next_level=%d", next_level);
@@ -696,13 +693,14 @@ extern "C" {
         LOG_INFO("Stream level complete: next_level=%d world=%p loaded=%d", next_level, LWORLD, LWORLD->loaded);
     }
 
-    i32 abort_load = 0;
-    f32 WaitingForLevelTime = 0;
-    i32 no_more_loads = 0;
-    WORLDINFO WorldInfo[2] = {0};
+    i32 abort_load;
+    f32 WaitingForLevelTime;
+    i32 no_more_loads;
 
     i32 other_level_override = -1;
     i32 dat_00802c64 = -1;
+    volatile i32 level_already_loaded = -1;
+    i32 reset_load = 1;
 
     void LevelStreaming_Update(WORLDINFO *world) {
         CUTINFO *cut;

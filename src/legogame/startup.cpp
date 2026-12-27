@@ -126,6 +126,7 @@ extern "C" {
             }
         }
 
+        static NUMTL *legal_mtl = 0;
         static i32 legal_tid = 0;
         static i32 loadlegal_done = 0;
 
@@ -178,8 +179,6 @@ extern "C" {
             *output = material;
             return 1;
         }
-
-        static NUMTL *legal_mtl = 0;
 
         void LoadPermDestroyLegalMtl(void) {
             if (legal_mtl != NULL) {
@@ -600,4 +599,8 @@ extern "C" {
             WORLD = saved_world;
         }
     }
+}
+
+extern "C" {
+    i32 dat_008805a0 = 0;
 }

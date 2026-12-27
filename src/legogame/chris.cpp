@@ -63,13 +63,6 @@
 
 SAGA_DEFINE_VUVEC_SET()
 
-static f32 MaxRadialCamY = 0;
-extern "C" i32 dat_00855e1c = 0;
-static NUVEC4 RadialMoveCentre = {0};
-static f32 RadialPlayerRadius[2];
-static NUVEC4 dat_00855e40;
-extern "C" u8 dat_00855e50[0x10] = {0};
-
 /* The flight spline capacity report. Its print is compiled out of the shipped build; what is left stores through
  * a pointer to its own local, which emits nothing but keeps every call. */
 extern "C" void FlightSplineCapacityDiagnostic(char *filename, ...) {
@@ -258,80 +251,21 @@ extern "C" {
         u8 unknown_64738[8];                    // 0x64738
     } DOGFIGHT_SPACE;
 
-    NUVEC4 DogfightDrawScale = {0.0f, 0.0f, 0.0f, 0.0f};
-    f32 DogfightResetTimer = 0.0f;
-    DOGFIGHT_ACTION DogfightAnakinActions[10] = {
-        {0, 1.0f}, {2, 7.5f}, {0, 1.5f}, {2, 7.5f}, {0, 7.5f}, {1, 8.0f}, {0, 4.0f}, {1, 8.0f}, {0, 8.0f}, {3, 0.0f},
-    };
-    i32 dat_007f15d0[2] = {3, 0};
-    f32 dat_007f15c4[3] = {7.5f, 0.0f, 7.5f};
-    i32 dat_007f15c0 = 1;
-    f32 dat_007f15b4[3] = {10.0f, 0.0f, 7.5f};
-    i32 dat_007f15b0 = 2;
-    f32 dat_007f15a8[2] = {0.0f, 1.0f};
-    DOGFIGHT_DOOR DogfightDoors[7] = {
-        {"door_to_a2", 33.0359993f, 11.5f},      {"door_to_a3", 121.769997f, 31.2399998f}, {"door_to_b", 196.729996f, 60.3320007f},
-        {"door_to_b2", 334.369995f, 97.558197f}, {"door_to_c", 435.119995f, 131.429993f},  {"door_to_c1", 508.679993f, 147.050003f},
-        {"door_to_c2", 583.72998f, 167.5f},
-    };
-
     typedef struct DOGFIGHT_SPEEDUP { // size 0x8
         f32 distance;                 // 0x0
         f32 speed;                    // 0x4
     } DOGFIGHT_SPEEDUP;
 
-    f32 DogfightSpeedRate = 0.25f;
-    DOGFIGHT_SPEEDUP DogfightSpeedList[9] = {
-        {58.0f, 0.5f},  {72.0f, 1.0f},  {174.0f, 0.5f}, {183.0f, 1.0f}, {207.0f, 0.5f},
-        {220.0f, 1.0f}, {313.0f, 0.5f}, {335.0f, 1.0f}, {0.0f, 0.0f},
-    };
-
-    f32 DogfightWingSpeed = 35.0f;
+    char *FlightSplineExtension = ".FSP";
+    i32 dat_007f1208 = 1;
     static f32 DogfightPassingSpeed = 200.0f;
     i32 dat_007f1210[24] = {0, 1, 1, 2, 2, 3, 3, 0, 4, 5, 5, 6, 6, 7, 7, 4, 0, 4, 1, 5, 2, 6, 3, 7};
-
-    f32 SpeedDist = 5.0f;
-    f32 SpeedAdd = 1.0f;
-    f32 MulDist = 0.5f;
-    f32 MulAdd = 0.0f;
-
-    extern f32 FlightSplineDefaultIncrement;
-
-    /* These records retain the PC-only 0x130 fighter and 0x60 quick-bolt strides. */
-    f32 DogfightDeathImpulseScale = 10.0f;
-    f32 DogfightAimReset = 2.0f;
-    f32 DogfightAimDecay = 2.0f;
-    f32 DogfightFireNear = 5.0f;
-    f32 DogfightFireFar = 100.0f;
-    f32 MissileDist = -3.0f;
-    f32 dat_007f1610[3] = {0.0f, 0.0f, 0.32f};
-    NUVEC4 DogfightCachedPlayerPosition = {0.0f, 0.0f, 0.0f, 0.0f};
-    NUVEC4 DogfightCachedPlayerVelocity = {0.0f, 0.0f, 0.0f, 0.0f};
-
-    extern void SpaceResetAudioPoint(void);
-
-    /* Drawing controls, each in its own section; AnakinC occupies the intervening slot. */
-    SOCKPOSITION *DogfightSelectedSock = NULL;
-    i32 DogfightDrawSelectedSock = 0;
-    i32 DogfightHideGeometry = 0;
-    struct anakin_door_s *AnakinC = 0;
-    i32 DogfightDrawSpline = 0;
-    i32 DogfightDrawFighterSpline = 0;
-    NUVEC DogfightJetOffset = {0.15f, 0.08f, 0.32f};
-    f32 DogfightSockHalfWidth = 3.75f;
-    f32 DogfightSockHalfHeight = 2.4f;
-    f32 dat_007f1698[26] = {10.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f,  1.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f,
-                            1.0f,  0.0f, 1.0f, 0.0f, 1.0f, 0.0f, -1.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f};
-    i32 DogfightBoltModelsFirst[4] = {303, 305, 301, 301};
-    i32 DogfightBoltModelsSecond[4] = {304, 306, 302, 302};
-    extern i32 DogfightDebrisKeys[4];
-
-    f32 DogfightCollisionRadiusSquared = 2.0f;
-
-    typedef __declspec(align(16)) struct DOGFIGHT_COLLISION_VECTOR { // size 0x10
-        NUVEC xyz;                                                   // 0x0
-    } DOGFIGHT_COLLISION_VECTOR;
-
+    DOGFIGHT_DOOR DogfightDoors[7] = {
+        {"door_to_a2", 33.0359993f, 11.5f},      {"door_to_a3", 121.769997f, 31.2399998f}, {"door_to_b", 196.729996f, 60.3320007f},
+        {"door_to_b2", 334.369995f, 97.558197f}, {"door_to_c", 435.119995f, 131.429993f},  {"door_to_c1", 508.679993f, 147.050003f},
+        {"door_to_c2", 583.72998f, 167.5f},
+    };
+    f32 DogfightWingSpeed = 35.0f;
     /* Anakin C door pairs; the table ends with an empty name. */
     anakin_door_setup_s DoorSetupList[15] = {
         {"door1", "door1r", 15.0f, 1.0f, 0, {0}, {-1.0f, 0.0f, 0.0f}, -0.5f, 0.0f},
@@ -350,13 +284,55 @@ extern "C" {
         {"door16", "door16r", 15.0f, 1.0f, 0, {0}, {-1.0f, 0.0f, 0.0f}, -0.5f, 0.0f},
         {"", NULL, 0.0f, 0.0f, 0, {0}, {0.0f, 0.0f, 0.0f}, 0.0f, 0.0f},
     };
-
-    char *FlightSplineExtension = ".FSP";
-    i32 dat_007f1208 = 1;
+    DOGFIGHT_ACTION DogfightAnakinActions[10] = {
+        {0, 1.0f}, {2, 7.5f}, {0, 1.5f}, {2, 7.5f}, {0, 7.5f}, {1, 8.0f}, {0, 4.0f}, {1, 8.0f}, {0, 8.0f}, {3, 0.0f},
+    };
+    f32 dat_007f15a8[2] = {0.0f, 1.0f};
+    i32 dat_007f15b0 = 2;
+    f32 dat_007f15b4[3] = {10.0f, 0.0f, 7.5f};
+    i32 dat_007f15c0 = 1;
+    f32 dat_007f15c4[3] = {7.5f, 0.0f, 7.5f};
+    i32 dat_007f15d0[2] = {3, 0};
+    f32 DogfightCollisionRadiusSquared = 2.0f;
     f32 FlightSplineDefaultIncrement = 0.01f;
     f32 PodRaceSplineIncrement = 0.001f;
+    f32 dat_007f15e4 = 120.0f;
+    f32 dat_007f15e8 = 150.0f;
+    f32 dat_007f15ec = 1.0f;
+    f32 dat_007f15f0 = 1.0f;
+    f32 dat_007f15f4 = 0.6f;
 
+    /* These records retain the PC-only 0x130 fighter and 0x60 quick-bolt strides. */
+    f32 DogfightDeathImpulseScale = 10.0f;
+    f32 DogfightAimReset = 2.0f;
+    f32 DogfightAimDecay = 2.0f;
+    f32 DogfightFireNear = 5.0f;
+    f32 DogfightFireFar = 100.0f;
+    f32 MissileDist = -3.0f;
+    f32 dat_007f1610[3] = {0.0f, 0.0f, 0.32f};
+    f32 SpeedDist = 5.0f;
+    f32 SpeedAdd = 1.0f;
+    f32 MulDist = 0.5f;
     i32 DogfightDebrisKeys[4] = {-1, -1, -1, -1};
+
+    extern void SpaceResetAudioPoint(void);
+
+    NUVEC DogfightJetOffset = {0.15f, 0.08f, 0.32f};
+    f32 DogfightSpeedRate = 0.25f;
+    DOGFIGHT_SPEEDUP DogfightSpeedList[9] = {
+        {58.0f, 0.5f},  {72.0f, 1.0f},  {174.0f, 0.5f}, {183.0f, 1.0f}, {207.0f, 0.5f},
+        {220.0f, 1.0f}, {313.0f, 0.5f}, {335.0f, 1.0f}, {0.0f, 0.0f},
+    };
+    f32 DogfightSockHalfWidth = 3.75f;
+    f32 DogfightSockHalfHeight = 2.4f;
+    f32 dat_007f1698[26] = {10.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f,  1.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f,
+                            1.0f,  0.0f, 1.0f, 0.0f, 1.0f, 0.0f, -1.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f};
+    i32 DogfightBoltModelsSecond[4] = {304, 306, 302, 302};
+    i32 DogfightBoltModelsFirst[4] = {303, 305, 301, 301};
+
+    typedef __declspec(align(16)) struct DOGFIGHT_COLLISION_VECTOR { // size 0x10
+        NUVEC xyz;                                                   // 0x0
+    } DOGFIGHT_COLLISION_VECTOR;
 
     static void CopyFlightMatrix(NUMTX *destination, const NUMTX *source);
     static void TransformFlightVector(NUVEC *output, NUVEC *input, NUMTX *matrix);
@@ -468,6 +444,25 @@ extern "C" {
         }
         return 0;
     }
+
+    static f32 RadialPlayerRadius[2] = {0};
+    static f32 MaxRadialCamY = 0;
+    i32 dat_00855e1c = 0;
+    static NUVEC4 RadialMoveCentre = {0};
+    NUVEC4 DogfightCachedPlayerPosition = {0.0f, 0.0f, 0.0f, 0.0f};
+    static NUVEC4 dat_00855e40 = {0};
+    u8 dat_00855e50[0x10] = {0};
+    NUVEC4 DogfightDrawScale = {0.0f, 0.0f, 0.0f, 0.0f};
+    NUVEC4 DogfightCachedPlayerVelocity = {0.0f, 0.0f, 0.0f, 0.0f};
+    /* Drawing controls, each in its own section; AnakinC occupies the intervening slot. */
+    SOCKPOSITION *DogfightSelectedSock = NULL;
+    i32 DogfightDrawSelectedSock = 0;
+    i32 DogfightHideGeometry = 0;
+    struct anakin_door_s *AnakinC = 0;
+    i32 DogfightDrawSpline = 0;
+    i32 DogfightDrawFighterSpline = 0;
+    f32 DogfightResetTimer = 0.0f;
+    f32 MulAdd = 0.0f;
 
     void ChrisAnakinCUpdate() {
         anakin_door_s *door = AnakinC;
@@ -947,12 +942,6 @@ extern "C" {
     void fun_0040fd50(void *unused, NUVEC *position) {
         memcpy(position, &WORLD->dogfight_space->origin_end, sizeof(NUVEC));
     }
-
-    f32 dat_007f15e4 = 120.0f;
-    f32 dat_007f15e8 = 150.0f;
-    f32 dat_007f15ec = 1.0f;
-    f32 dat_007f15f0 = 1.0f;
-    f32 dat_007f15f4 = 0.6f;
 
     void ChrisRadialCam(NUVEC *position, NUVEC *target) {
         __declspec(align(16)) NUVEC new_position = *position;
@@ -2461,3 +2450,7 @@ extern "C" {
     }
 
 } // extern "C"
+
+extern "C" {
+    i32 dat_00855ea0 = 0;
+}

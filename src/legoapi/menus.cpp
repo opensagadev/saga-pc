@@ -36,6 +36,7 @@ extern "C" {
     i32 LEGOMENU_PAUSEMAIN = -1;
     i32 LEGOMENU_PAUSESYNC = -1;
     i32 LEGOMENU_CREDITS = -1;
+    i32 dat_00803808 = -1;
 }
 
 extern "C" {

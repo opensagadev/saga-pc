@@ -15,5 +15,3 @@
 #include "nu2api/numusic/sfx.h"
 #include "nu2api/nusound/nusound.h"
 #include "nu2api/nusound/nusound3_include.h"
-
-const char *SfxMusicExtension = ".vag";

@@ -57,24 +57,6 @@ typedef struct SOCK_CAMERA_RESULT { // size 0x64
     f32 separation;                 // 0x60
 } SOCK_CAMERA_RESULT;
 
-/* Complete 0x2028-byte native header written before optional API data and Game. */
-typedef struct PC_SAVE_HEADER {   // size 0x2028
-    u32 magic;                    // 0x0000
-    u32 version;                  // 0x0004
-    u32 size;                     // 0x0008
-    u32 reserved_0c;              // 0x000c
-    u32 reserved_10;              // 0x0010
-    u32 api_data_size;            // 0x0014
-    u8 metadata[16];              // 0x0018
-    WCHAR title[1024];            // 0x0028
-    WCHAR slot_caption[1024];     // 0x0828
-    WCHAR reserved_caption[1024]; // 0x1028
-    WCHAR date_time[1024];        // 0x1828
-} PC_SAVE_HEADER;
-
-extern u8 PcSaveHeaderMetadata[16];
-extern i32 saveload_slotused[6];
-
 static void SockCamATSTCAMRANGE(NUFPAR *parser, void *context);
 static void SockCamATSTDIST(NUFPAR *parser, void *context);
 static void SockCamATSTLIFT(NUFPAR *parser, void *context);
@@ -273,6 +255,7 @@ f32 SockRatioBetweenEdgesXZ(NUVEC *point, NUVEC *edge_a0, NUVEC *edge_a1, NUVEC 
 }
 
 static const char *tSockCAM = "sock_cam_";
+const i32 dat_007614cc = 10;
 static const char *tSockA = "sock_a_";
 static const char *tSockB = "sock_b_";
 static const char *tSockC = "sock_c_";
@@ -548,6 +531,10 @@ i32 SockSysTrackInSplineInfo(SOCKSYS *system, SOCKPOSITION *position, NUVEC *poi
     return 0;
 }
 
+static VARIPTR *sockpar_buffer_ptr = 0;
+static u32 SocksOnPreviousStatus[2] = {0};
+static NUVEC temp_sockmidpos = {0};
+static VARIPTR *sockpar_buffer_end = 0;
 static NUVEC temp_sockcampos = {0};
 
 static void FillSockPosition(SOCKSYS *sock_sys, SOCKPOSITION *position) {
@@ -578,8 +565,6 @@ static void FillSockPosition(SOCKSYS *sock_sys, SOCKPOSITION *position) {
     position->normalized_distance = position->distance / (f32)(sock->looped != 0 ? sock->length + 1 : sock->length);
 }
 
-static NUVEC temp_sockmidpos = {0};
-
 static void SockSysPointAlongMID(SOCK *sock, SOCKPOSITION *position, NUVEC *result) {
     NUVEC *from;
     NUVEC *to;
@@ -599,7 +584,14 @@ static void SockSysPointAlongMID(SOCK *sock, SOCKPOSITION *position, NUVEC *resu
     result->z = from->z + (to->z - from->z) * position->ratio;
 }
 
-u32 TempSLoc[2] = {0};
+NUGSCN *sockpar_scene;
+i32 TempSPosCount;
+NUVEC temp_pos;
+SOCK *sockpar_sock;
+SOCKPOSITION TempSPosList[4];
+i32 TempSPos[14];
+SOCKPOSITION *TempBestSPos;
+u32 TempSLoc[2];
 
 static f32 BestSockPosition(SOCKSYS *sock_sys, NUVEC *point, SOCKPOSITION *result, i32 sock_index, i32 prior_segment) {
     NUVEC *a0 = NULL;
@@ -829,12 +821,6 @@ void MoveSockPosition(SOCKSYS *system, SOCKPOSITION *source, f32 distance, SOCKP
     result->camera_position = temp_sockcampos;
 }
 
-SOCKPOSITION TempSPosList[4] = {0};
-i32 dat_02983a00[14] = {0};
-i32 TempSPosCount = 0;
-i32 dat_02983908[2] = {0};
-NUVEC temp_pos = {0};
-
 void ComplexSockAngles(SOCKROT *angles) {
     SOCKPOSITION *positions;
     i32 count;
@@ -1027,8 +1013,6 @@ f32 EnforceSockYLimits(f32 y, SOCKPOSITION *position, SOCKSYS *sock_sys) {
     }
     return y;
 }
-
-SOCK *sockpar_sock = 0;
 
 static void SockParCircuit(NUFPAR *parser, void *context) {
     sockpar_sock->looping = 1;
@@ -1254,10 +1238,6 @@ static void SockParName(NUFPAR *parser, void *context) {
     }
 }
 
-NUGSCN *sockpar_scene = 0;
-static VARIPTR *sockpar_buffer_ptr = 0;
-static VARIPTR *sockpar_buffer_end = 0;
-
 static void SockParObj(NUFPAR *parser, void *context) {
     if (sockpar_buffer_ptr == NULL) {
         return;
@@ -1342,6 +1322,8 @@ static void SockTerrainCamInActive(NUFPAR *parser, void *context) {
     sockpar_sock->terrain_camera_inactive = 1;
 }
 
+i32 complexsockposition_forcesock = -1;
+i32 LastSingleSockWeWereIn = -1;
 static NUFPCOMJMPCTX SockSys_ConfigKeywords[] = {{"circuit", SockParCircuit},
                                                  {"current_speed", SockParCurSpeed},
                                                  {"mid_range_inner", SockParMidRangeInner},
@@ -1641,8 +1623,6 @@ f32 CalculateDistanceToSpecificSideOrEnd(i32 side, NUVEC *position, SOCKPOSITION
             return 0.0f;
     }
 }
-
-static u32 SocksOnPreviousStatus[2] = {0};
 
 void TurnOffAllSocksExcept(SOCKSYS *system, i32 exception) {
     i32 word;
@@ -2015,9 +1995,6 @@ void SockSys_GenerateData(SOCKSYS *sock_sys, VARIPTR *buf, VARIPTR buf_end) {
         }
     }
 }
-
-SOCKPOSITION *TempBestSPos = 0;
-i32 complexsockposition_forcesock = -1;
 
 void ComplexSockPosition(SOCKSYS *sock_sys, NUVEC *position, i32 prior_sock, i32 prior_segment, SOCKPOSITION *result) {
     f32 best_distance;
@@ -2521,8 +2498,6 @@ i32 SockSysCamera(SOCKSYS *sock_sys, NUVEC *fallback_camera_position, i32 socket
     return 1;
 }
 
-i32 LastSingleSockWeWereIn = -1;
-
 i32 SockSysCameraWithOverlapBlend(SOCKSYS *sock_sys, NUVEC *fallback_camera_position, i32 socket_changed, NUVEC *player_camera_positions,
                                   NUVEC *player_positions, i32 player_count, SOCKPOSITION *camera_socket_position, NUVEC *camera_position,
                                   NUVEC *camera_target, f32 *overlap_blend, f32 *position_seek, f32 *angle_seek, f32 *camera_shake,
@@ -2602,281 +2577,4 @@ i32 SockSysCameraWithOverlapBlend(SOCKSYS *sock_sys, NUVEC *fallback_camera_posi
     return SockSysCamera(sock_sys, fallback_camera_position, socket_changed, player_camera_positions, player_positions, player_count,
                          camera_socket_position, camera_position, camera_target, overlap_blend, position_seek, angle_seek, camera_shake,
                          separation_scale);
-}
-
-char SaveSlotName[256] = {0};
-i32 dat_00924818[2] = {0};
-
-/* the file name of a save slot. */
-char *slotname(i32 slot) {
-    sprintf(SaveSlotName, "SaveGame%d.%s_SavedGame", slot, PcProductName);
-    return SaveSlotName;
-}
-
-char SaveFolderPath[256] = {0};
-
-/* the folder holding every save slot. */
-char *slotfolder(i32 slot) {
-    PCOptionsBuildFolder(SaveFolderPath);
-    strcat(SaveFolderPath, "SavedGames");
-    return SaveFolderPath;
-}
-
-char SaveCreateFolderPath[256] = {0};
-
-void createslotfolder(i32 slot) {
-    i32 i;
-    PCOptionsBuildFolder(SaveFolderPath);
-    strcat(SaveFolderPath, "SavedGames");
-    i = 0;
-    do {
-        SaveCreateFolderPath[i] = SaveFolderPath[i];
-    } while (SaveFolderPath[i++] != 0);
-    SaveCreateDirectory(SaveCreateFolderPath);
-}
-
-char SaveFullSlotPath[256] = {0};
-
-char *fullslotname(i32 slot) {
-    i32 i;
-    PCOptionsBuildFolder(SaveFolderPath);
-    strcat(SaveFolderPath, "SavedGames");
-    i = 0;
-    do {
-        SaveFullSlotPath[i] = SaveFolderPath[i];
-    } while (SaveFolderPath[i++] != 0);
-    strcat(SaveFullSlotPath, "\\");
-    sprintf(SaveSlotName, "SaveGame%d.%s_SavedGame", slot, PcProductName);
-    strcat(SaveFullSlotPath, SaveSlotName);
-    return SaveFullSlotPath;
-}
-
-char SaveFullCodePath[256] = {0};
-
-/* the path of the slot's code file. */
-char *fullcodename(i32 slot) {
-    i32 i;
-    PCOptionsBuildFolder(SaveFolderPath);
-    strcat(SaveFolderPath, "SavedGames");
-    i = 0;
-    do {
-        SaveFullCodePath[i] = SaveFolderPath[i];
-    } while (SaveFolderPath[i++] != 0);
-    strcat(SaveFullCodePath, "\\");
-    strcat(SaveFullCodePath, "code.bin");
-    return SaveFullCodePath;
-}
-
-i32 saveload_savepresent = 0;
-i32 saveload_slotcode[6] = {0};
-u8 dat_02989358[0x208] = {0};
-i32 saveload_slotused[6] = {0};
-
-i32 saveload_getinfo(void) {
-    i32 count;
-    i32 slot;
-    char *path;
-    FILE *file;
-    saveload_savepresent = 0;
-    count = 0;
-    for (slot = 0; slot < 6; ++slot) {
-        saveload_slotused[slot] = 0;
-        saveload_slotcode[slot] = 0;
-        path = fullslotname(slot);
-        file = fopen(path, "rb");
-        if (file != NULL) {
-            ++count;
-            saveload_slotused[slot] = 1;
-            fseek(file, -4, SEEK_END);
-            fread(&saveload_slotcode[slot], 4, 1, file);
-            saveload_savepresent = 1;
-            fclose(file);
-        }
-    }
-    return count;
-}
-
-i32 fun_00543910(void) {
-    return 0;
-}
-
-i32 saveloadCheckCardPresent(void) {
-    return 1;
-}
-
-i32 saveloadCheckCardType(void) {
-    return 1;
-}
-
-i32 saveloadCheckCardFormatted(void) {
-    return 1;
-}
-
-i32 saveloadCheckCardFreeSpace(i32 slot) {
-    return 1;
-}
-
-i32 saveloadFormatCard(void) {
-    return 1;
-}
-
-i32 saveloadUnFormatCard(void) {
-    return 1;
-}
-
-i32 fun_00543980(void) {
-    return 0;
-}
-
-i32 saveloadCheckSlotsUsed(void) {
-    i32 used = 0;
-    i32 slot;
-    char *name;
-    FILE *file;
-    for (slot = 0; slot < 6; ++slot) {
-        name = fullslotname(slot);
-        file = fopen(name, "rb");
-        if (file != NULL) {
-            ++used;
-            fclose(file);
-        }
-    }
-    return used;
-}
-
-i32 PCSaveSlot(i32 slot, void *buffer, i32 size, u32 hash) {
-    PC_SAVE_HEADER header;
-    char date_time[1024];
-    char time[64];
-    char *name;
-    FILE *file;
-    if (saveload_slotused[slot] == 0) {
-        createslotfolder(slot);
-    }
-    name = fullslotname(slot);
-    file = fopen(name, "wb");
-    memset(&header, 0, sizeof(header));
-    header.magic = 0x52474d48;
-    header.version = 1;
-    header.size = sizeof(header);
-    header.reserved_0c = 0;
-    header.reserved_10 = 0;
-    header.api_data_size = PcApiGetCallBufferCount();
-    PCByteCopy(header.metadata, PcSaveHeaderMetadata, 16);
-    header.reserved_caption[0] = 0;
-    GetDateFormatA(LOCALE_USER_DEFAULT, 0, NULL, NULL, date_time, 64);
-    strcat(date_time, " ");
-    GetTimeFormatA(LOCALE_USER_DEFAULT, 0, NULL, NULL, time, 64);
-    strcat(date_time, time);
-    MultiByteToWideChar(0, 0, date_time, 1024, header.date_time, 1024);
-    MultiByteToWideChar(0, 0, NuHwDefaultParameter, 1024, header.title, 1024);
-    sprintf(date_time, "Save Slot %d", slot);
-    MultiByteToWideChar(0, 0, date_time, 1024, header.slot_caption, 1024);
-    fwrite(&header, sizeof(header), 1, file);
-    if (PcApiGetCallBuffer() != NULL) {
-        fwrite(PcApiGetCallBuffer(), PcApiGetCallBufferCount(), 1, file);
-    }
-    fwrite(buffer, size, 1, file);
-    fwrite(&hash, 4, 1, file);
-    fclose(file);
-    return 1;
-}
-
-i32 saveloadSaveSlot(i32 slot, void *buffer, i32 size) {
-    return PCSaveSlot(slot, buffer, size, (u32)-1);
-}
-
-i32 saveloadLoadSlot(i32 slot, void *buffer, i32 size) {
-    PC_SAVE_HEADER header;
-    char *name = fullslotname(slot);
-    FILE *file = fopen(name, "rb");
-    if (file != NULL) {
-        fread(&header, sizeof(header), 1, file);
-        if (header.api_data_size != 0) {
-            fseek(file, header.api_data_size, SEEK_CUR);
-        }
-        fread(buffer, size, 1, file);
-        fclose(file);
-        return 1;
-    }
-    return 0;
-}
-
-i32 saveloadDeleteSlot(i32 slot) {
-    sprintf(SaveSlotName, "SaveGame%d.%s_SavedGame", slot, PcProductName);
-    remove(SaveSlotName);
-    return 1;
-}
-
-i32 saveloadCheckKeyCode(char *id, u8 *code) {
-    return 0;
-}
-
-i32 saveloadWriteKeyCode(char *id, u8 *code) {
-    return 0;
-}
-
-static u32 savetimer = 0;
-i32 saveload_status = 0;
-i32 saveload_error = 0;
-i32 saveload_cardchanged = 0;
-i32 saveload_autosavedisabled = 0;
-i32 MenuOptionsPlayerFlag = 0;
-i32 saveload_filecorrupt = 0;
-i32 SaveloadPending = 0;
-i32 saveload_slotid = 0;
-
-void saveloadASSave(i32 slot, void *buffer, i32 size, u32 hash) {
-    SaveloadPending = 1;
-    savetimer = GetTickCount();
-    saveload_status = 11;
-    PCSaveSlot(slot, buffer, size, hash);
-    saveload_autosave = slot;
-    saveload_slotid = slot;
-}
-
-void saveloadASLoad(i32 slot, void *buffer, i32 size) {
-    u32 tick;
-    saveload_status = 7;
-    saveloadLoadSlot(slot, buffer, size);
-    SaveloadPending = 1;
-    tick = GetTickCount();
-    saveload_slotid = slot;
-    saveload_autosave = slot;
-    savetimer = tick;
-}
-
-void saveloadASCallEachFrame(void) {
-    if (SaveloadPending && (i32)(GetTickCount() - savetimer) > 1000) {
-        SaveloadPending = 0;
-        saveload_getinfo();
-        saveload_status = 1;
-    }
-}
-
-/* PC has no memory card to format. */
-void saveloadASFormat(void) {
-}
-
-void saveloadASDelete(i32 slot) {
-    sprintf(SaveSlotName, "SaveGame%d.%s_SavedGame", slot, PcProductName);
-    remove(SaveSlotName);
-    saveload_slotid = slot;
-    if (saveload_autosave == slot) {
-        saveload_autosave = -1;
-    }
-}
-
-void saveloadInit(VARIPTR *buffer, VARIPTR end, i32 size, const char *product, const char *icon, const char *title, i32 flags) {
-    saveload_getinfo();
-    saveload_status = 1;
-    saveload_autosave = -1;
-}
-
-i32 saveloadAutoSave(void *buffer, i32 size, u32 hash) {
-    if (saveload_autosave == -1 || saveload_autosave >= 6) {
-        return 0;
-    }
-    saveloadASSave(saveload_autosave, buffer, size, hash);
-    return 1;
 }

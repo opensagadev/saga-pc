@@ -17,3 +17,7 @@ extern "C" {
     i32 hub_startoutsidebonusdoor_area = -1;
     i32 hub_from_arcade = -1;
 }
+
+extern "C" {
+    i32 dat_0095de70[7] = {0};
+}

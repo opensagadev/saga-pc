@@ -24,8 +24,6 @@ extern "C" {
     extern f32 ZipUpMarkerOffsetY;
     extern f32 ZipUpMarkerOffsetZ;
     extern f32 ZipUpRopeHalfWidth;
-    extern u32 ZipUpRopeCheatColour;
-    extern char *ZipUpTypeNamePtr;
     extern i32 ZipUpRopeModulation;
 #ifdef __cplusplus
 }

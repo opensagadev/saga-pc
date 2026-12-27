@@ -315,8 +315,6 @@ extern "C" {
         return 1;
     }
 
-    f32 IndyGrappleTimeout = -2.0f;
-
     i32 Indy_MidSpecialMove_GrappleStart(AISYS *system, AIPACKET *packet, APIOBJECT *object) {
         GAMEOBJECT *owner = object->owner;
         GRAPPLE_MOTION *grapple = owner->indy_connection_helper->target;
@@ -398,6 +396,7 @@ extern "C" {
     }
 
     f32 IndyGrappleReleaseRadius = 1.0f;
+    f32 IndyGrappleTimeout = -2.0f;
 
     i32 Indy_MidSpecialMove_GrappleEnd(AISYS *system, AIPACKET *packet, APIOBJECT *object) {
         GAMEOBJECT *owner = object->owner;
@@ -840,16 +839,6 @@ extern "C" {
         return 0;
     }
 
-    INDY_PREPARE_SPECIAL_MOVE IndyPrepareSpecialMove[7] = {
-        {3, Indy_PrepareJump},
-        {4, Indy_PrepareBigJump},
-        {8, Indy_PrepareGrapple},
-        {0x10, Indy_PrepareClimb},
-        {0x20000000, Indy_PrepareObstacle},
-        {0x400, Indy_PrepareWhipSwing},
-        {0, NULL},
-    };
-
     i32 Indy_PreparingForSpecialMove(AIPACKET *packet, APIOBJECT *apiobject, i32 checks) {
         GAMEOBJECT *owner = apiobject->owner;
         INDY_PREPARE_SPECIAL_MOVE *entry;
@@ -892,6 +881,15 @@ extern "C" {
         Indy_MidSpecialMove_Default,    Indy_MidSpecialMove_StartJump, Indy_MidSpecialMove_BigJump,      Indy_MidSpecialMove_ClimbUp,
         Indy_MidSpecialMove_ClimbDown,  Indy_MidSpecialMove_Swing,     Indy_MidSpecialMove_GrappleStart, Indy_MidSpecialMove_GrappleClimb,
         Indy_MidSpecialMove_GrappleEnd, Indy_MidSpecialMove_WhipSwing};
+    INDY_PREPARE_SPECIAL_MOVE IndyPrepareSpecialMove[7] = {
+        {3, Indy_PrepareJump},
+        {4, Indy_PrepareBigJump},
+        {8, Indy_PrepareGrapple},
+        {0x10, Indy_PrepareClimb},
+        {0x20000000, Indy_PrepareObstacle},
+        {0x400, Indy_PrepareWhipSwing},
+        {0, NULL},
+    };
 
     i32 Indy_MidSpecialMove(AISYS *system, AIPACKET *packet, APIOBJECT *apiobject) {
         GAMEOBJECT *owner = apiobject->owner;

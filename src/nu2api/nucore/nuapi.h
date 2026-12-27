@@ -79,7 +79,7 @@ extern CRC16 CRC16InstancePC;
 #ifdef __cplusplus
 extern "C" {
 #endif
-    void NuCommandLine(i32 *__restrict argc, char ***__restrict argv);
+    void NuCommandLine(i32 *argc, char ***argv);
     extern NUAPI nuapi;
     void NuFrameBegin(void);
     i32 NuLanguageGet(void);

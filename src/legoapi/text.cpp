@@ -38,13 +38,6 @@
 #include "nu2api/nucore/nucore_includes.h"
 #include "nu2api/nucore/nuvuvec.h"
 
-static char **TTab_Original = 0;
-char **TTab = 0;
-const char *LEGOASCII_UP = NULL;
-const char *LEGOASCII_DOWN = NULL;
-const char *LEGOASCII_LEFT = NULL;
-const char *LEGOASCII_RIGHT = NULL;
-const char *LEGOASCII_BIGARROW = NULL;
 static char *Text_ErrorString = "Err...";
 char *txt_NULL = (char *)"?";
 char *txt_UNKNOWN = (char *)"?";
@@ -65,9 +58,6 @@ f32 TextCrawlScaleX = 0.01f;
 f32 TextCrawlScaleY = 0.01f;
 f32 TextCrawlLineWidth = 7.0f;
 f32 TextCrawlLineSpacing = 1.3f;
-static i32 Text_MaxStrings_Overall = 0;
-static u32 *Text_StringBits = 0;
-void (*Text_GameSetLanguageFn)(i32) = 0;
 
 extern "C" void fun_0054b510(void) {
 }
@@ -120,6 +110,19 @@ void Text_LoadFont(char *path, VARIPTR *buffer, VARIPTR *end) {
 void *Text_IsFontLoaded(void) {
     return Text_AppFont;
 }
+
+static NUMTX TextCrawlMatrix = {0};
+void *Text_AppFont = 0;
+static char **TTab_Original = 0;
+char **TTab = 0;
+const char *LEGOASCII_UP = NULL;
+const char *LEGOASCII_DOWN = NULL;
+const char *LEGOASCII_LEFT = NULL;
+const char *LEGOASCII_RIGHT = NULL;
+const char *LEGOASCII_BIGARROW = NULL;
+static i32 Text_MaxStrings_Overall = 0;
+static u32 *Text_StringBits = 0;
+void (*Text_GameSetLanguageFn)(i32) = 0;
 
 void Text_InitStringTable(i32 count, VARIPTR *buf, VARIPTR *buf_end) {
     char **table = (char **)buf->void_ptr;
@@ -444,8 +447,6 @@ static TEXTCRAWL *TextCrawlCurrent = 0;
 u16 TextCrawlRotateY = 0;
 u16 TextCrawlRotateZ = 0;
 u32 TextCrawlRed = 0;
-static NUMTX TextCrawlMatrix = {0};
-void *Text_AppFont = 0;
 static NUVEC TextCrawlOffset = {0.0f, -1.0f, 10.0f};
 u8 TextCrawlBlue = 255;
 u32 TextCrawlGreen = 111;

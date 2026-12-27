@@ -7,13 +7,11 @@
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 extern "C" {
-    u8 dat_02913174[0x24] = {0};
+    u8 dat_02913178[0x20] = {0};
     PC_FMV_MOVIE FmvMovie = {0}; // 0x02913198
     i32 FmvInitialized = 0;      // 0x029131e0
     i32 FmvState1 = 0;           // 0x029131e4
     i32 FmvState2 = 0;           // 0x029131e8
-    i32 FmvCopyFlags = 1;        // 0x0080fc60
-    f32 FmvVolume = 1.0f;        // 0x0080fc64
 }
 
 /* Uncalled. Seconds played of the current movie. */

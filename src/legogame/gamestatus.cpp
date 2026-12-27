@@ -123,9 +123,6 @@ void TrueHero_LSW_Skip(STATUS_STAGE_s *stage, STATUSPACKET_s *packet) {
     NextStatusStage(packet);
 }
 
-f32 StatusTrueHeroNextSoundPercent = 5.0f;
-f32 StatusTrueHeroSpDelay = 0.0f;
-
 void TrueHero_LSW_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
     switch (stage->step) {
         case STATUS_STEP_START:
@@ -195,12 +192,6 @@ void TrueHero_LSW_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elap
         }
     }
 }
-
-f32 StatusCoinsTitleScale = 0.5f;
-f32 StatusTrueHeroBarScale = 1.75f;
-f32 StatusTrueHeroBarY = 0.7f;
-f32 StatusTrueHeroTextScale = 0.8f;
-f32 StatusTrueHeroTextY = 0.3f;
 
 void TrueHero_LSW_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) {
     char text[256];
@@ -295,7 +286,34 @@ void MiniKit_LSW_Skip(STATUS_STAGE_s *stage, STATUSPACKET_s *packet) {
     NextStatusStage(packet);
 }
 
+f32 StatusTitleY = 0.1f;
+f32 StatusTextScale = 0.7f;
+f32 StatusSecondaryTitleY = -0.1f;
+f32 StatusAllMiniKitsTitleScale = 0.7f;
+f32 StatusCollectionIconY = 0.5f;
+f32 StatusCollectionTextY = 0.025f;
+f32 StatusAllMiniKitsCharacterTextScale = 0.6f;
+f32 StatusTrueHeroBarScale = 1.75f;
+f32 StatusTrueHeroBarY = 0.7f;
+f32 StatusTrueHeroTextScale = 0.8f;
+f32 StatusTrueHeroTextY = 0.3f;
+f32 StatusCoinsTotalY = 0.3f;
+f32 StatusCoinsScale = 2.0f;
+f32 StatusCoinsTitleScale = 0.5f;
+f32 StatusAllMiniKitsX = -0.6f;
+f32 StatusMiniKitEntranceHeight = 1.4f;
+f32 StatusAllMiniKitsY = -0.5f;
+f32 StatusAllMiniKitsScale = 0.15f;
+f32 StatusMiniKitScale = 0.333f;
+f32 StatusAllMiniKitsZ = 1.1f;
+f32 StatusAllMiniKitsCountYOffset = -0.3f;
+f32 StatusAllMiniKitsCountScale = 0.5f;
+f32 StatusAllMiniKitsQuestionScale = 1.2f;
+f32 StatusAllMiniKitsQuestionYOffset = -0.1f;
+f32 StatusAllMiniKitsCompleteScale = 0.8f;
+f32 StatusAllMiniKitsCompleteYOffset = -0.2f;
 static f32 StatusMiniKitPieceDuration = 0.4f;
+f32 StatusTrueHeroNextSoundPercent = 5.0f;
 
 void MiniKit_LSW_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
     switch (stage->step) {
@@ -404,18 +422,6 @@ void MiniKit_LSW_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elaps
     }
 }
 
-f32 StatusAllMiniKitsX = -0.6f;
-f32 StatusAllMiniKitsY = -0.5f;
-f32 StatusAllMiniKitsScale = 0.15f;
-f32 StatusAllMiniKitsZ = 1.1f;
-f32 StatusAllMiniKitsCountYOffset = -0.3f;
-f32 StatusAllMiniKitsCountScale = 0.5f;
-f32 StatusAllMiniKitsQuestionScale = 1.2f;
-f32 StatusAllMiniKitsQuestionYOffset = -0.1f;
-f32 StatusAllMiniKitsCompleteScale = 0.8f;
-f32 StatusAllMiniKitsCompleteYOffset = -0.2f;
-f32 StatusMiniKitEntranceHeight = 1.4f;
-f32 StatusMiniKitScale = 0.333f;
 f32 StatusMiniKitX = 0.0f;
 f32 StatusMiniKitY = 0.0f;
 
@@ -610,9 +616,6 @@ void AllMiniKits_LSW_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 e
     }
 }
 
-f32 StatusAllMiniKitsTitleScale = 0.7f;
-f32 StatusAllMiniKitsCharacterTextScale = 0.6f;
-
 void AllMiniKits_LSW_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) {
     f32 alpha;
     f32 reveal;
@@ -721,8 +724,6 @@ void RedBrick_LSW_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elap
     }
 }
 
-f32 StatusTextScale = 0.7f;
-
 void RedBrick_LSW_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) {
     f32 text_y;
     u16 rotation;
@@ -828,9 +829,6 @@ void Coins_LSW_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed
         }
     }
 }
-
-f32 StatusCoinsTotalY = 0.3f;
-f32 StatusCoinsScale = 2.0f;
 
 void Coins_LSW_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) {
     if (current != 0) {
@@ -1147,8 +1145,6 @@ void CollectCharcters_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 
     }
 }
 
-f32 StatusCollectionIconY = 0.5f;
-f32 StatusCollectionTextY = 0.025f;
 i32 StatusCollectionAppearSoundPlayed = 0;
 i32 StatusCollectionMoveSoundPlayed = 0;
 
@@ -1337,9 +1333,6 @@ void LevelComplete_LSW_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32
         }
     }
 }
-
-f32 StatusTitleY = 0.1f;
-f32 StatusSecondaryTitleY = -0.1f;
 
 void LevelComplete_LSW_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) {
     char text[256];
@@ -2154,6 +2147,7 @@ static STATUS_STAGE_s StatusStagesLsw[34] = {
     {NULL, NULL, NULL, -1, 0xffff, 0, 0, 0, 0.0f, 0.0f},
 };
 static struct STATUSPACKET_LSW_s StatusPacketLsw = {0};
+f32 StatusTrueHeroSpDelay = 0.0f;
 
 void LSW_registerStatusScreen(void) {
     REGISTER_STATUS_PACKET registration;

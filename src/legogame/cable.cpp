@@ -49,6 +49,8 @@ static f32 CableFdiv(f32 a, f32 b) {
 SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
+i32 atat_locators[4] = {0, 1, 2, 3};
+f32 cable_speed = 20.0f;
 f32 default_targetmomf = 4.0f;
 f32 default_ownermomf = 5.0f;
 f32 default_max_cable_length = 15.0f;
@@ -152,8 +154,6 @@ static void CableAtstToppled(GAMEOBJECT *target) {
     }
 }
 
-i32 atat_locators[4] = {0, 1, 2, 3};
-f32 cable_speed = 20.0f;
 f32 cable_gravity = 3.0f;
 f32 cable_damping = 2.0f;
 f32 cable_ground_damping = 20.0f;

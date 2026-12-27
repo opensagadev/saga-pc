@@ -46,8 +46,6 @@ typedef void (*NUERRORFUNCTION)(char *, ...);
 typedef void (*NUDEBUGTTYFUNCTION)(i32 channel, char *format, ...);
 
 extern "C" {
-    void (*NuThreadDisableThreadSwap)(void) = PcDisableThreadSwap;
-    void (*NuThreadEnableThreadSwap)(void) = PcEnableThreadSwap;
     NUFILE_DEVICE host_device = {
         0,
         0,
@@ -95,15 +93,15 @@ SAGA_DEFINE_VUVEC_CONSTANTS()
 extern "C" {
 
     void NuErrorPrint(char *text) {
-        PCNativeErrorPrint(&PCNativeWarningDebugState, "%s", text);
+        PCNativeErrorPrint(&PcDebugState, "%s", text);
     }
 
     void NuWarningPrint(char *text) {
-        PCNativeWarningPrint(&PCNativeWarningDebugState, "%s", text);
+        PCNativeWarningPrint(&PcDebugState, "%s", text);
     }
 
     void NuDebugMsgPrint(char *text) {
-        PCNativeDebugPrint(&PCNativeWarningDebugState, "%s", text);
+        PCNativeDebugPrint(&PcDebugState, "%s", text);
     }
 
     /* The PC build has no online service: achievements report success and no
@@ -138,8 +136,6 @@ extern "C" {
     void NuSetWarningMsgHandler(void (*handler)(char *)) {
         nuwarning_handler = handler;
     }
-
-    void (*PCWarningHandler)(char *) = 0;
 
     void NuSetDebugMsgHandler(void (*handler)(char *)) {
         PCWarningHandler = handler;
@@ -201,7 +197,7 @@ extern "C" {
                 if (PCWarningHandler != NULL) {
                     PCWarningHandler(captxt);
                 }
-                PCNativeDebugPrint(&PCNativeWarningDebugState, "%s", captxt);
+                PCNativeDebugPrint(&PcDebugState, "%s", captxt);
             }
         }
     }
@@ -268,7 +264,7 @@ extern "C" {
         if (PCWarningHandler != NULL) {
             PCWarningHandler(PCWarningOutputBuffer);
         }
-        PCNativeDebugPrint(&PCNativeWarningDebugState, "%s", PCWarningOutputBuffer);
+        PCNativeDebugPrint(&PcDebugState, "%s", PCWarningOutputBuffer);
         message = PCWarningOutputBuffer;
         while (*message != '\0' && bHaveErr < 1023) {
             PCWarningMessages[bHaveErr++] = *message++;
@@ -290,8 +286,40 @@ extern "C" {
     void NuVideoSetBrightnessPS(void) {
     }
 
+    HANDLE FileDirectoryHostHandles[16] = {0};
+    i64 NuTime_PerformanceFrequency = 0;
+    CRITICAL_SECTION PCThreadCriticalSections[12] = {0};
+    char dat_0091f0c8[256] = {0};
+    HANDLE bgproc_work_event = 0;
+    HANDLE bgproc_resume_event = 0;
+    void (*PCWarningHandler)(char *) = 0;
     NULSTHDR *bgproc_procinfo_pool = 0;
+    WIN32_FIND_DATAA FileDirectoryFindData[16] = {0};
+    void (*nuwarning_handler)(char *) = 0;
+    char *nufile = 0;
+    char PCWarningFormatBuffer[1024] = {0};
+    i32 nuline = 0;
+    CRITICAL_SECTION PcStartupCriticalSection = {0};
+    void (*nuerror_handler)(char *) = 0;
+    i64 NuTime_TickBase = 0;
+    char PCWarningMessages[1024] = {0};
+    char PCWarningOutputBuffer[1024] = {0};
+    CRITICAL_SECTION bgproc_critical_section = {0};
+    u32 dat_00921220 = 0;
+    char err_msg_filter[32] = {0};
+    i32 DisableDebugMsg = 0;
+    i32 bHaveErr = 0;
+    i32 dat_0092124c = 0;
     static volatile BGPROCINFO *bgproc_active = 0;
+    HANDLE bgproc_thread_handle = NULL;
+    DWORD bgproc_thread_id = 0;
+    volatile i32 bgproc_frozen = 0;
+    volatile i32 bgproc_freeze = 0;
+    i32 PcStartupCriticalSectionInitialized = 0;
+    i32 FileDirectoryOpenCount = 0;
+    volatile i32 PCThreadCriticalSectionCount = 0;
+    char *FileDirectoryPathSlots[16] = {0};
+    i32 bgproc_initialized = 0;
 
     BGPROCINFO *bgGetProcActive(void) {
         if (bgproc_active != NULL) {
@@ -573,15 +601,6 @@ extern "C" {
         return 0;
     }
 
-    HANDLE pc_file_handles[32] = {
-        INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE,
-        INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE,
-        INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE,
-        INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE,
-        INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE,
-        INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE,
-    };
-
     /* Original bugs: scans 64 entries of the 32-entry table, and NuPSFileOpen then stores
        into entry -1 when none is free. */
     static i32 NuPSFileFindFreeHandle(void) {
@@ -670,8 +689,6 @@ extern "C" {
     void NuPSFileInitDevices(i32 device_id, i32 reboot_iop, i32 eject) {
     }
 
-    char dat_0091f0c8[256] = {0};
-
     void NuFileSetAppDirectory(const char *path) {
         strcpy(dat_0091f0c8, path);
     }
@@ -688,11 +705,6 @@ extern "C" {
         DeleteFileA(formatted_destination);
         return MoveFileA(formatted_source, formatted_destination);
     }
-
-    char *FileDirectoryPathSlots[16] = {0};
-    HANDLE FileDirectoryHostHandles[16] = {0};
-    WIN32_FIND_DATAA FileDirectoryFindData[16] = {0};
-    i32 FileDirectoryOpenCount = 0;
 
     i32 FileDirectoryHostOpen(char *path) {
         char search[200];
@@ -832,8 +844,6 @@ extern "C" {
         return DeleteFileA(path);
     }
 
-    CRITICAL_SECTION PCThreadCriticalSections[12] = {0};
-
     i32 PCThreadCriticalSectionCreate_candidate(void) {
         if (PCThreadCriticalSectionCount <= 12) {
             ++PCThreadCriticalSectionCount;
@@ -865,8 +875,6 @@ extern "C" {
         return (((i64)time.high << 32) | time.low) / 1000;
     }
 
-    i64 NuTime_TickBase = 0;
-
     void NuTimeGetTicksPS(u32 *low, i32 *high) {
         LARGE_INTEGER counter;
         QueryPerformanceCounter(&counter);
@@ -878,8 +886,6 @@ extern "C" {
         *low = (u32)counter.QuadPart;
         *high = (i32)(counter.QuadPart >> 32);
     }
-
-    i64 NuTime_PerformanceFrequency = 0;
 
     void NuTimeGetTicksPerSecondPS(u32 *low, u32 *high) {
         *low = (u32)NuTime_PerformanceFrequency;
@@ -900,6 +906,16 @@ extern "C" {
 
     NUFILE_DEVICE *FileDirectoryDefaultDevice = &host_device;
     i32 dat_00800788[6] = {1, 1, 0, 1, 2, 3};
+    HANDLE pc_file_handles[32] = {
+        INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE,
+        INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE,
+        INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE,
+        INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE,
+        INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE,
+        INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE,
+    };
+    void (*NuThreadDisableThreadSwap)(void) = PcDisableThreadSwap;
+    void (*NuThreadEnableThreadSwap)(void) = PcEnableThreadSwap;
 
     NUFILE NuFileOpenDir(char *path) {
         char formatted[256];

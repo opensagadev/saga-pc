@@ -3,6 +3,8 @@
 #include "nu2api/nucore/nulst.h"
 #include "nu2api/nucore/nuthread.h"
 
+const char dat_007615ac[2] = "\n";
+
 NULSTHDR *NuLstCreate(i32 element_count, i32 element_size) {
     NULSTHDR *list;
     i32 element_size_total;

@@ -708,8 +708,6 @@ extern "C" {
     LEVEL_OBJECT_CONFIG *ObjTabList = 0;
     i32 LEVELOBJECTCOUNT = 0;
     static i32 LEVELOBJECTMAX = 0;
-    static char *ExtraLevelObject_NameTable = 0;
-    static i32 ExtraLevelObject_NameTableSize = 0;
     i32 MAXLDATA = 0x64;
     i32 levspl_i_start = -1;
     i32 levspl_i_startcam = -1;
@@ -797,6 +795,10 @@ extern "C" {
     i32 KNOBS = -1;
     i32 newlevelfrommenu_newmenuid = -1;
 
+    i32 EXTRALEVELOBJECTCOUNT = 0;
+    static char *ExtraLevelObject_NameTable = 0;
+    static i32 ExtraLevelObject_NameTableSize = 0;
+
     void LevelObjects_InitForGame(LEVEL_OBJECT_CONFIG *table, VARIPTR *buffer, VARIPTR *buffer_end, i32 maximum, i32 name_table_size) {
         i32 reflection_range;
         i32 object_range;
@@ -843,7 +845,6 @@ extern "C" {
         }
     }
 
-    i32 EXTRALEVELOBJECTCOUNT = 0;
     static i32 ExtraLevelObject_NameTableIndex = 0;
     struct LEVELSAVE_s *Game_LevelSave = 0;
     i32 newlevelfrommenu_newmenuy = 0;

@@ -15,6 +15,10 @@
 #include <stdio.h>
 #include <string.h>
 
+extern "C" {
+    extern const char dat_007e97ac[4] = "o,\x92";
+}
+
 bool ShaderNextDirectory(const char *list, i32 *position, char *entry);
 
 inline void ShaderCompilerBufferAllocator::SetLength(i32 new_length) {

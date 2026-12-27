@@ -472,16 +472,13 @@ void NuMusic::xNonLooping(NUFPAR *parser) {
 }
 
 extern "C" {
+    f32 PCMusicDuckOverride = 1.0f;
     const char *NuMusicVoiceStatusText[8] = {"IDLE_PENDING",    "IDLE",    "PAUSED_PENDING", "PAUSED",
                                              "SEEKING_PENDING", "SEEKING", "PLAYPENDING",    "PLAYING"};
     u32 NuMusicDebugColour = 0x80ffffff;
 }
 
 extern "C" f32 PCMusicDuckOverride;
-
-extern "C" {
-    f32 PCMusicDuckOverride = 1.0f;
-}
 
 char *NuMusic::RemovePath(char *str) {
     char *last = NULL;
@@ -1577,17 +1574,6 @@ void NuMusic::xsGlobalAttenuation(NUFPAR *p, void *ctx) {
     ((NuMusic *)ctx)->xGlobalAttenuation(p);
 }
 
-NUFPCOMJMPCTX NuMusic::top_jmp_tab[11] = {{"ALBUM", xsAlbum},
-                                          {"ACTION", xsAction},
-                                          {"QUIET", xsQuiet},
-                                          {"OVERLAY", xsOverlay},
-                                          {"SIGNATURE", xsSignature},
-                                          {"CUTSCENE", xsCutscene},
-                                          {"NOMUSIC", xsNoMusicC},
-                                          {"GLOBALATTENUATION", xsGlobalAttenuation},
-                                          {"PATH", xsPath},
-                                          {"STRICT", xsStrict},
-                                          {NULL, NULL}};
 NUFPCOMJMPCTX NuMusic::track_jmp_tab[15] = {{"IDENT", xsIdent},
                                             {"ID", xsIdent},
                                             {"IDENT", xsIdent},
@@ -1603,6 +1589,17 @@ NUFPCOMJMPCTX NuMusic::track_jmp_tab[15] = {{"IDENT", xsIdent},
                                             {"NOLOOP", xsNonLooping},
                                             {"ATTENUATION", xsAttenuation},
                                             {NULL, NULL}};
+NUFPCOMJMPCTX NuMusic::top_jmp_tab[11] = {{"ALBUM", xsAlbum},
+                                          {"ACTION", xsAction},
+                                          {"QUIET", xsQuiet},
+                                          {"OVERLAY", xsOverlay},
+                                          {"SIGNATURE", xsSignature},
+                                          {"CUTSCENE", xsCutscene},
+                                          {"NOMUSIC", xsNoMusicC},
+                                          {"GLOBALATTENUATION", xsGlobalAttenuation},
+                                          {"PATH", xsPath},
+                                          {"STRICT", xsStrict},
+                                          {NULL, NULL}};
 
 i32 NuMusic::PlayTrack(u32 class_mask) {
     return PlayTrack(class_mask, 0);
@@ -1621,5 +1618,5 @@ extern "C" f32 NuSoundLog10b(f32 value) {
 }
 
 extern "C" {
-    NUVEC nusound_special_positions[5] = {0};
+    NUVEC nusound_special_positions[5];
 }

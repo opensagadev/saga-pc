@@ -382,6 +382,7 @@ SoundQueue::~SoundQueue(void) {
 }
 
 extern "C" {
+    static i32 PCSoundStreamSerial = 0;
     i32 PCSoundDrainStart = 0;
     i32 PCSoundDrainRemaining = 0;
 }
@@ -558,10 +559,6 @@ DWORD SoundQueue::Run(void) {
 
 extern "C" DWORD __stdcall PCSoundStreamWorker(void *context) {
     return ((SoundQueue *)context)->Run();
-}
-
-extern "C" {
-    static i32 PCSoundStreamSerial = 0;
 }
 
 SoundQueue::SoundQueue(IDirectSound8 *factory_value, i32 mode) {

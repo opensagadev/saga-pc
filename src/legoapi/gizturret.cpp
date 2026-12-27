@@ -78,11 +78,7 @@ extern "C" {
     i32 GizTurretAnimDataVersion = 7;
     i32 gizturret_test_ang = 3640;
     f32 gizturret_rapid_fire_rate = 0.2f;
-    /* How far off target (pitch or yaw) a nearby turret may still be before it stops to aim. */
-    u16 gizturret_aim_tolerance = 0x400;
-    char *GizmoRegistryGizTurretsNamePtr = "GizTurret";
     char TurretOutputBuffer[32] = {0};
-    ADDGIZMOTYPE GizmoRegistryGizTurretsAddType = {0};
 
     static void GizTurretClear(GIZTURRET_s *turret) {
         GAMEANIMSET *set;
@@ -481,6 +477,8 @@ extern "C" {
     }
 
     extern "C" void GizTurrets_Update(WORLDINFO *context, void *system_ptr, float frame_time) {
+        /* How far off target (pitch or yaw) a nearby turret may still be before it stops to aim. */
+        static u16 gizturret_aim_tolerance = 0x400;
         NUMTX fallback_draw;
         NUMTX fallback_base;
         NUVEC local_direction;
@@ -1479,41 +1477,42 @@ extern "C" {
     }
 
     ADDGIZMOTYPE *GizTurrets_RegisterGizmo(i32 type_id) {
-        ADDGIZMOTYPE *addtype = &GizmoRegistryGizTurretsAddType;
-        *addtype = Default_ADDGIZMOTYPE;
-        addtype->name = GizmoRegistryGizTurretsNamePtr;
-        addtype->fns.early_update_fn = NULL;
-        addtype->fns.panel_draw_fn = NULL;
-        addtype->fns.get_visibility_fn = NULL;
-        addtype->fns.using_special_fn = NULL;
-        addtype->prefix = "";
-        addtype->fns.options = 0x70;
-        addtype->fns.get_max_gizmos_fn = (i32(*)(void *))GizTurrets_GetMaxGizmos;
-        addtype->fns.add_gizmos_fn = (void *)GizTurrets_AddGizmos;
-        addtype->fns.late_update_fn = (void (*)(void *, void *, f32))GizTurrets_Update;
-        addtype->fns.draw_fn = (void (*)(void *, void *, f32))GizTurrets_Draw;
-        addtype->fns.get_gizmo_name_fn = (char *(*)(GIZMO *))GizmoTurret_GetGizmoName;
-        addtype->fns.get_output_fn = (i32(*)(GIZMO *, i32, i32))GizmoTurret_GetOutput;
-        addtype->fns.get_output_name_fn = (char *(*)(GIZMO *, i32))GizmoTurret_GetOutputName;
-        addtype->fns.get_num_outputs_fn = (void *)GizmoTurret_GetNumOutputs;
-        addtype->fns.activate_fn = (void (*)(GIZMO *, i32))GizmoTurret_Activate;
-        addtype->fns.activate_rev_fn = (i32(*)(GIZMO *, i32, i32))GizmoTurret_ActivateRev;
-        addtype->fns.set_visibility_fn = (void (*)(GIZMO *, i32))GizmoTurret_SetVisibility;
-        addtype->fns.get_pos_fn = (void *)GizmoTurret_GetPos;
-        addtype->fns.bolt_hit_plat_fn = (GIZMO_BOLT_HIT_PLAT_FN)GizTurrets_BoltHitPlat;
-        addtype->fns.get_best_bolt_target_fn =
+        static char *GizmoRegistryGizTurretsNamePtr = "GizTurret";
+        static ADDGIZMOTYPE addtype = {0};
+        addtype = Default_ADDGIZMOTYPE;
+        addtype.name = GizmoRegistryGizTurretsNamePtr;
+        addtype.fns.early_update_fn = NULL;
+        addtype.fns.panel_draw_fn = NULL;
+        addtype.fns.get_visibility_fn = NULL;
+        addtype.fns.using_special_fn = NULL;
+        addtype.prefix = "";
+        addtype.fns.options = 0x70;
+        addtype.fns.get_max_gizmos_fn = (i32(*)(void *))GizTurrets_GetMaxGizmos;
+        addtype.fns.add_gizmos_fn = (void *)GizTurrets_AddGizmos;
+        addtype.fns.late_update_fn = (void (*)(void *, void *, f32))GizTurrets_Update;
+        addtype.fns.draw_fn = (void (*)(void *, void *, f32))GizTurrets_Draw;
+        addtype.fns.get_gizmo_name_fn = (char *(*)(GIZMO *))GizmoTurret_GetGizmoName;
+        addtype.fns.get_output_fn = (i32(*)(GIZMO *, i32, i32))GizmoTurret_GetOutput;
+        addtype.fns.get_output_name_fn = (char *(*)(GIZMO *, i32))GizmoTurret_GetOutputName;
+        addtype.fns.get_num_outputs_fn = (void *)GizmoTurret_GetNumOutputs;
+        addtype.fns.activate_fn = (void (*)(GIZMO *, i32))GizmoTurret_Activate;
+        addtype.fns.activate_rev_fn = (i32(*)(GIZMO *, i32, i32))GizmoTurret_ActivateRev;
+        addtype.fns.set_visibility_fn = (void (*)(GIZMO *, i32))GizmoTurret_SetVisibility;
+        addtype.fns.get_pos_fn = (void *)GizmoTurret_GetPos;
+        addtype.fns.bolt_hit_plat_fn = (GIZMO_BOLT_HIT_PLAT_FN)GizTurrets_BoltHitPlat;
+        addtype.fns.get_best_bolt_target_fn =
             (GIZMO * (*)(GIZMOSET *, f32 *, NUVEC *, NUVEC *, void *, NUVEC *, NUVEC *, f32, f32, i32, i32, i32))
                 GizTurrets_GetBestBoltTarget;
-        addtype->fns.bolt_hit_fn = (GIZMO_BOLT_HIT_FN)GizTurrets_BoltHit;
-        addtype->fns.allocate_progress_data_fn = (void *(*)(VARIPTR *, VARIPTR *))GizTurrets_AllocateProgressData;
-        addtype->fns.clear_progress_fn = (void (*)(void *, void *))GizTurrets_ClearProgress;
-        addtype->fns.store_progress_fn = (void (*)(void *, void *, void *))GizTurrets_StoreProgress;
-        addtype->fns.reset_fn = (void (*)(void *, void *, void *))GizTurrets_ResetAll;
-        addtype->fns.reserve_buffer_space_fn = (void *(*)(void *))GizTurrets_ReserveBufferSpace;
-        addtype->fns.load_fn = (i32(*)(void *, void *))GizTurrets_Load;
-        addtype->fns.post_load_fn = (void (*)(void *, void *))GizTurrets_PostLoad;
-        addtype->fns.add_level_sfx_fn = GizTurrets_AddLevelSfx;
+        addtype.fns.bolt_hit_fn = (GIZMO_BOLT_HIT_FN)GizTurrets_BoltHit;
+        addtype.fns.allocate_progress_data_fn = (void *(*)(VARIPTR *, VARIPTR *))GizTurrets_AllocateProgressData;
+        addtype.fns.clear_progress_fn = (void (*)(void *, void *))GizTurrets_ClearProgress;
+        addtype.fns.store_progress_fn = (void (*)(void *, void *, void *))GizTurrets_StoreProgress;
+        addtype.fns.reset_fn = (void (*)(void *, void *, void *))GizTurrets_ResetAll;
+        addtype.fns.reserve_buffer_space_fn = (void *(*)(void *))GizTurrets_ReserveBufferSpace;
+        addtype.fns.load_fn = (i32(*)(void *, void *))GizTurrets_Load;
+        addtype.fns.post_load_fn = (void (*)(void *, void *))GizTurrets_PostLoad;
+        addtype.fns.add_level_sfx_fn = GizTurrets_AddLevelSfx;
         turret_gizmotype_id = type_id;
-        return addtype;
+        return &addtype;
     }
 }

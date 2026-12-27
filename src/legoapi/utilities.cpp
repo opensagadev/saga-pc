@@ -232,7 +232,7 @@ extern "C" i32 OnOrOutsidePlane(NUVEC *point, NUVEC *plane_point, NUVEC *normal)
            0.0;
 }
 
-u16 temp_xrot = 0;
+u16 temp_xrot;
 u16 temp_zrot = 0;
 
 void FindAnglesZX(NUVEC *normal, u16 *x_rotation, u16 *z_rotation) {
@@ -252,8 +252,7 @@ void FindAnglesZX(NUVEC *normal, u16 *x_rotation, u16 *z_rotation) {
     temp_xrot = (u16)-z_angle;
 }
 
-i32 i_temp_xrot = 0;
-u16 temp_yrot = 0;
+i32 i_temp_xrot;
 
 void FindAnglesXY(NUVEC *direction, u16 *x_rotation, u16 *y_rotation) {
     f32 horizontal_squared;
@@ -417,8 +416,6 @@ void RotateGameMatrix(NUMTX *matrix, i32 order, u16 x, u16 y, u16 z) {
             break;
     }
 }
-
-i32 (*MatrixReflection_CanOverrideFn)(void) = 0;
 
 i32 MatrixReflection(NUMTX *matrix, i32 axis, f32 plane, f32 override_plane, NUMTX *result) {
     switch (axis) {
@@ -1400,14 +1397,16 @@ extern "C" void DrawRectRGBA(f32 x, f32 y, f32 width, f32 height, i32 colour, NU
 }
 
 extern "C" {
-    char MiniBuffer[0x4000] = {0};
+    char MiniBuffer[0x4000];
     // Includes the utility WORD at +0x10000.
     CONFIG_BUFFER ConfigBuffer = {0};
+    u16 temp_yrot = 0;
     NUVEC v000 = {0};
     OPTIONSSAVE *Game_OptionsSave = 0;
     APIDEBRISSYS *perm_debrissys = 0;
+    i32 (*MatrixReflection_CanOverrideFn)(void) = 0;
 }
-char **TexAnimScriptTable = 0;
+char **TexAnimScriptTable;
 
 void InitTexAnimScripts(char **table) {
     char path[0x40];

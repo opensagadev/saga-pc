@@ -82,7 +82,6 @@ extern "C" {
     GRAPPLE_MOTION *Grapple_FindNearestToPos(WORLDINFO *world, NUVEC *position);
     i32 IndyGrappleCanJump(GAMEOBJECT *object);
     extern i32 GrappleCurvedRopeEnabled;
-    extern i32 RopeCurveSubdivisions;
     extern u32 GRAPPLE_RGBA;
     void DrawRopeCurved(NUVEC *start, NUVEC *points, i32 count, i32 unused_flags, NUMTL *unused_material);
     i32 Grapple_LookAtPos(GAMEOBJECT *object, NUVEC *position);

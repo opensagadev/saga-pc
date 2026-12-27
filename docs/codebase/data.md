@@ -51,12 +51,12 @@ order, so the globals of one compiland stand together:
 - In `.data` a C++ unit starts with its own copies of the header constants (`__bad_alloc_Message`, `VuVec_X`), so the
   range from one unit's copies to the next is exact. A C unit has no such start.
 - `.bss` follows the same unit order. A global between two units there goes to the one whose subject it is.
-- Tentative definitions of the C units stand at the end of `.bss` in an order of their own and prove no owner.
+- Tentative definitions of the C units (no start value, not `static`) stand at the end of `.bss`. They follow the libraries as the
+  linker searches them, not the code: the rain's stand among those of `nuobject`, whose library it is in, although its code
+  is linked last. Inside a unit the hash of the names orders them.
 
-The order inside a unit is the order of the definitions, so a global goes next to its retail neighbours. The units that use
-it see the module header's declaration. A range with no name, type or reader at all (`dat_XXXXXXXX`) waits in
-`src/unreferenced_data.c` ([mapping status](../mapping/status.md#unreferenced-data-srcunreferenced_datac)) until its
-owner is known. The wrong owner is not only a matter of tidiness: a static library member is linked in
+The units that use a global see the module header's declaration. A range with no name, type or reader at all is defined under its
+address (`dat_XXXXXXXX`) where its neighbours are. The wrong owner is not only a matter of tidiness: a static library member is linked in
 when its first symbol is referenced, so a misplaced global changes the order of the units.
 
 A `float` or `double` constant in the read-only pool of the literals (`__real@` next to it, one copy for all units) is a
@@ -77,13 +77,22 @@ their values; masks, colours and values with the top bit set are written in
 hex, and a matrix, vec4, plane or SSE operand that retail keeps 16-aligned
 declares `__declspec(align(16))`.
 
-### The order of variables in `.bss`
+### The order inside a unit
 
-VC8 orders the external variables of a unit's `.bss` by a hash of their undecorated names, not by definition,
-declaration or linkage. Many of our names are not the original ones, so a wrong order inside one unit says nothing about the
-owner. The initialisers do keep the order of the definitions: `PCDeviceBackend`, `nu_keyboard_owner` and
-`PCNativeWarningDebugState` (nu2api/nuwin32/nuwin32_empty.cpp) stand in the opposite order in `.bss`, which only one
-unit can produce.
+- `.data`: the file's variables with a constant start value in the order of their definitions; then objects whose constructor
+  the compiler works out itself; then the `static` locals, function by function.
+- `.rdata`: the strings that start values name, then the file's constants, then for each function its strings, its
+  constant `static` locals and its floating-point literals.
+- `.bss`: variables without a start value, by a hash of their undecorated names; variables with an explicit `= 0` in
+  the order of their definitions; objects with a constructor, by the hash; the `static` locals in the order of
+  their functions.
+
+So any order can be written down with `= 0`, and where a variable stands tells whether it was one of the file or of a function. Where
+the hash decides, it also checks a name: with the names from LEGO Batman (`NuCamAngx`, `TempSPos`, `PadDemoEnd`) the unpacker's, the rain's and
+the socks' variables fall into the original's order, with guessed ones they did not.
+
+VC8 aligns an object of 64 bytes or more to 8, and puts a later small variable into the hole in front of it. A hole that is left in the
+original therefore stands for a variable that nothing uses, or for a wrong size next to it.
 
 ### Writable tables
 

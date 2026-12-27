@@ -382,10 +382,11 @@ void PC_DEVICE_BACKEND::ResetRequestedMode() {
     requested_multisample = multisample_index;
 }
 
-extern "C" {
-    static u32 PCGraphicsMultisampleTypes[5] = {0, 2, 4, 8, 16};
-    u8 PCDeviceStateCacheEnabled = 1;
-}
+static PC_VERTEX_ELEMENT PCGraphicsPositionUvDeclaration[3] = {{0, 0, 2, 0, 0, 0}, {0, 12, 1, 0, 5, 0}, {255, 0, 17, 0, 0, 0}};
+static PC_VERTEX_ELEMENT PCGraphicsScreenUvDeclaration[3] = {{0, 0, 1, 0, 9, 0}, {0, 8, 1, 0, 5, 0}, {255, 0, 17, 0, 0, 0}};
+static PC_VERTEX_ELEMENT PCGraphicsScreenColourUvDeclaration[4] = {
+    {0, 0, 3, 0, 9, 0}, {0, 16, 4, 0, 10, 0}, {0, 20, 1, 0, 5, 0}, {255, 0, 17, 0, 0, 0}};
+static u32 PCGraphicsMultisampleTypes[5] = {0, 2, 4, 8, 16};
 
 u32 PC_DEVICE_BACKEND::GetMultisampleType() {
     return PCGraphicsMultisampleTypes[multisample_index];
@@ -741,7 +742,7 @@ bool PC_DEVICE_BACKEND::HasRequestedModeChanged() {
 void PC_DEVICE_BACKEND::InitializeFactory() {
     factory = reinterpret_cast<GRAPHICS_FACTORY *>(Direct3DCreate9(32));
     if (factory == NULL) {
-        PCGraphicsFatalDiagnostic(&PCNativeWarningDebugState, "Failed to initialize DirectX");
+        PCGraphicsFatalDiagnostic(&PcDebugState, "Failed to initialize DirectX");
     }
     factory->GetDeviceCaps(0, 1, &caps);
     factory->GetAdapterIdentifier(0, 0, &identifier);
@@ -1175,17 +1176,16 @@ void PC_DEVICE_BACKEND::CreateOrResetDevice(i32 reposition_window) {
             if (device == NULL) {
                 switch (PCDeviceLastResult) {
                     case static_cast<HRESULT>(0x8876017c):
-                        PCGraphicsFatalDiagnostic(&PCNativeWarningDebugState, "Out of Video Memory. Application will now exit");
+                        PCGraphicsFatalDiagnostic(&PcDebugState, "Out of Video Memory. Application will now exit");
                         break;
                     case static_cast<HRESULT>(0x88760868):
-                        PCGraphicsFatalDiagnostic(&PCNativeWarningDebugState, "Lost d3d device. Application will now exit");
+                        PCGraphicsFatalDiagnostic(&PcDebugState, "Lost d3d device. Application will now exit");
                         break;
                     case static_cast<HRESULT>(0x8876086a):
-                        PCGraphicsFatalDiagnostic(&PCNativeWarningDebugState, "d3d device unavailable. Application will now exit");
+                        PCGraphicsFatalDiagnostic(&PcDebugState, "d3d device unavailable. Application will now exit");
                         break;
                     default:
-                        PCGraphicsFatalDiagnostic(&PCNativeWarningDebugState,
-                                                  "Failed to create d3d device. Application will now exit.\nError = 0x%x",
+                        PCGraphicsFatalDiagnostic(&PcDebugState, "Failed to create d3d device. Application will now exit.\nError = 0x%x",
                                                   PCDeviceLastResult);
                         break;
                 }
@@ -1342,14 +1342,9 @@ void PC_DEVICE_BACKEND::RestoreSavedMode() {
     if (aspect == PC_ASPECT_AUTO) {
         aspect = active_aspect_mode;
     }
-    MenuAppliedAspect = aspect;
+    nuapi.video_aspect = aspect;
     CreateOrResetDevice(1);
 }
-
-static PC_VERTEX_ELEMENT PCGraphicsPositionUvDeclaration[3] = {{0, 0, 2, 0, 0, 0}, {0, 12, 1, 0, 5, 0}, {255, 0, 17, 0, 0, 0}};
-static PC_VERTEX_ELEMENT PCGraphicsScreenUvDeclaration[3] = {{0, 0, 1, 0, 9, 0}, {0, 8, 1, 0, 5, 0}, {255, 0, 17, 0, 0, 0}};
-static PC_VERTEX_ELEMENT PCGraphicsScreenColourUvDeclaration[4] = {
-    {0, 0, 3, 0, 9, 0}, {0, 16, 4, 0, 10, 0}, {0, 20, 1, 0, 5, 0}, {255, 0, 17, 0, 0, 0}};
 
 void PC_DEVICE_BACKEND::InitializeAdapter() {
     u32 total = PCDeviceBackend.factory->GetAdapterModeCount(0, 22);
@@ -1420,4 +1415,8 @@ void PC_DEVICE_STATE_CACHE::Invalidate() {
     render_states[9] = -1;
     render_states[10] = -1;
     render_states[11] = -1;
+}
+
+extern "C" {
+    i32 dat_0297bebc = 0;
 }

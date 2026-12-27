@@ -531,9 +531,9 @@ static NUVEC *Techno_GetPos(GIZMO *gizmo) {
 }
 
 i32 techno_gizmotype_id = -1;
-char *TechnoRegistrationName = "Techno";
 
 ADDGIZMOTYPE *Technos_RegisterGizmo(i32 type_id) {
+    static char *TechnoRegistrationName = "Techno";
     static ADDGIZMOTYPE addtype = {0};
     addtype = Default_ADDGIZMOTYPE;
     addtype.name = TechnoRegistrationName;

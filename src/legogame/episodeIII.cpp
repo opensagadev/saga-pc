@@ -1,3 +1,4 @@
+#include "legoapi/ai/core/aisysall.h"
 #include "nu2api/numath/nuinline.h"
 #include <stdio.h>
 #include <string.h>
@@ -118,8 +119,34 @@ void CruiserAUpdate(WORLDINFO *world) {
     }
 }
 
-extern "C" CRUISERC cruiser_c = {0};
+extern "C" {
+    CRUISERD_NETPACKET *cruiserd_netpacket;
+}
+static i32 CruiserD_Lift_plat_id;
+extern "C" {
+    VADERC vader_c;
+}
+extern "C" {
+    void *vaderc_netpacket;
+}
+static CRUISERD_LIFT_ANIM *CruiserD_LiftAnim = NULL;
 extern "C" CRUISERC_NETPACKET *crusiserc_netpacket = NULL;
+static GIZAIMESSAGE *CruiserD_LiftChase_msg = NULL;
+extern "C" CRUISERC cruiser_c = {0};
+static i32 CruiserE_ix = 0;
+extern "C" i32 Vader_ObiWanKilledAnakin = 0;
+extern "C" f32 boulder_wait = 0.0f;
+static nuhspecial_s CruiserD_Lift = {NULL, NULL, NULL};
+extern "C" VADERA_NETPACKET *vadera_netpacket = NULL;
+PART *boulder_part[2] = {NULL, NULL};
+VADERA vader_a = {0};
+i32 CruiserD_LiftChase = 0;
+struct gameobject_s *Grievous_obj = 0;
+struct gizaimessage_s *KashyyykA_msg_TotalWookies = 0;
+struct gizaimessage_s *KashyyykA_msg_WookiesToRescue = 0;
+extern "C" i32 i_boulder = 0;
+static struct gizaimessage_s *vader_b_complete_msg = 0;
+static u8 vader_b_playersDead = 0;
 
 void CruiserCReset(WORLDINFO *world) {
     crusiserc_netpacket = (CRUISERC_NETPACKET *)SetLevelHack(4);
@@ -164,12 +191,6 @@ void CruiserCPanel(WORLDINFO *world) {
     }
 }
 
-extern "C" CRUISERD_NETPACKET *cruiserd_netpacket = NULL;
-static i32 CruiserE_ix = 0;
-static nuhspecial_s CruiserD_Lift = {NULL, NULL, NULL};
-static CRUISERD_LIFT_ANIM *CruiserD_LiftAnim = NULL;
-static i32 CruiserD_Lift_plat_id = 0;
-
 void CruiserDInit(WORLDINFO *world) {
     i32 i;
     for (i = 0; i < world->area->level_count; i++) {
@@ -188,7 +209,6 @@ void CruiserDInit(WORLDINFO *world) {
 static f32 CruiserD_LiftSpeed = 0.1f;
 static f32 CruiserD_frame = 1.0f;
 static i32 CruiserD_direction = 1;
-static GIZAIMESSAGE *CruiserD_LiftChase_msg = NULL;
 
 void CruiserDReset(WORLDINFO *world) {
     CruiserD_LiftChase_msg = CheckGizAIMessage(gizaimessagesys, "LiftChase", NULL);
@@ -550,15 +570,8 @@ void TempleC_AlwaysUpdate(WORLDINFO *unused0) {
     }
 }
 
+static f32 VaderA_TimeBonus = 20.0f;
 static f32 VaderA_TimeLimits[3] = {30.0f, 15.0f, 0.0f};
-VADERA vader_a = {0};
-i32 CruiserD_LiftChase = 0;
-struct gameobject_s *Grievous_obj = 0;
-struct gizaimessage_s *KashyyykA_msg_TotalWookies = 0;
-struct gizaimessage_s *KashyyykA_msg_WookiesToRescue = 0;
-extern "C" i32 i_boulder = 0;
-static struct gizaimessage_s *vader_b_complete_msg = 0;
-static u8 vader_b_playersDead = 0;
 
 static void VaderA_StartCollapseStage(WORLDINFO *world) {
     i32 path_index;
@@ -584,9 +597,6 @@ static void VaderA_StartCollapseStage(WORLDINFO *world) {
     }
 }
 
-extern "C" VADERA_NETPACKET *vadera_netpacket = NULL;
-PART *boulder_part[2] = {NULL, NULL};
-
 void VaderA_Init(WORLDINFO *world) {
     memset(&vader_a, 0, sizeof(vader_a));
     vadera_netpacket = (VADERA_NETPACKET *)SetLevelHack(8);
@@ -608,7 +618,6 @@ void VaderA_Reset(WORLDINFO *world) {
     vader_a.reset_flag = 0;
 }
 
-static f32 VaderA_TimeBonus = 20.0f;
 static NUVEC vadar_cam_pos = {0.0f, 0.88f, -12.4f};
 static NUVEC vadar_cam_tgt = {0.0f, 2.0f, -17.4f};
 
@@ -724,11 +733,9 @@ void VaderB_Update(WORLDINFO *world) {
     }
 }
 
-extern "C" VADERC vader_c = {0};
-extern "C" void *vaderc_netpacket = NULL;
-extern "C" NUVEC boulder_old_pos[2] = {0};
-extern "C" i32 Vader_ObiWanKilledAnakin = 0;
-extern "C" f32 boulder_wait = 0.0f;
+extern "C" {
+    NUVEC boulder_old_pos[2];
+}
 
 extern "C" void VaderB_DrawPanel(WORLDINFO *world) {
 }

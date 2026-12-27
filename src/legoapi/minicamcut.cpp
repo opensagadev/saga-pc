@@ -34,7 +34,7 @@ static f32 MinicamcutFdiv(f32 a, f32 b) {
 SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
-MINICAM MiniCam = {0};
+MINICAM MiniCam;
 
 void Minicam_InitSystem(void) {
     memset(&MiniCam, 0, sizeof(MiniCam));
@@ -286,8 +286,6 @@ extern "C" void MiniCam_Clear(void) {
     memset(&MiniCam, 0, sizeof(MiniCam));
 }
 
-u16 ObstacleCamRotZ = 0;
-
 void Minicam_CalcCamPos(void) {
     if (MiniCam.mode == MINICAM_MODE_FOLLOW) {
         MiniCam.position.y = MiniCam.position.x = 0.0f;
@@ -299,15 +297,19 @@ void Minicam_CalcCamPos(void) {
     }
 }
 
-f32 ObstacleCamBlendInTime = 0;
-u8 ObstacleCamAlwaysSnapAngles = 0;
-i32 ObstacleCamBorders = 0;
-NUGSPLINE *ObstacleCamSpl = 0;
-f32 ObstacleCamEnd = 0;
-f32 ObstacleCamBlendOutTime = 0;
-f32 ObstacleCamStart = 0;
-i32 ObstacleCamHoldUntilPlayersMove = 0;
-f32 ObstacleCamTime = 0;
+f32 ObstacleCamBlendInTime;
+u16 ObstacleCamRotZ;
+u8 ObstacleCamAlwaysSnapAngles;
+i32 ObstacleCamBorders;
+NUGSPLINE *ObstacleCamSpl;
+f32 ObstacleCamEnd;
+f32 ObstacleCamBlendOutTime;
+NUGSPLINE ObstacleCamCutSpline;
+i32 ObstacleCamTargetGuid;
+NUVEC ObstacleCamCutPts[2];
+f32 ObstacleCamStart;
+i32 ObstacleCamHoldUntilPlayersMove;
+f32 ObstacleCamTime;
 NUVEC *ObstacleCamCutTgtPtr = 0;
 NUVEC *ObstacleCamCutCamPtr = 0;
 
@@ -338,10 +340,6 @@ void GameCameraMakeMiniCut(NUGSPLINE *spline, f32 start, f32 end, f32 blend_in, 
     Hint_CancelCurrent();
     ObstacleCamAlwaysSnapAngles = 0;
 }
-
-NUGSPLINE ObstacleCamCutSpline = {0};
-i32 ObstacleCamTargetGuid = 0;
-NUVEC ObstacleCamCutPts[2] = {0};
 
 void GameCameraMakeMiniCut2(NUVEC *camera, NUVEC *target, i32 target_guid, float start, float end, float blend_in, float blend_out,
                             i32 follow_target, i32 follow_camera, i32 borders) {

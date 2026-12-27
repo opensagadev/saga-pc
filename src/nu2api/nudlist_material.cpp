@@ -34,12 +34,6 @@
 #include <math.h>
 #include "nu2api/nucore/nuvuvec.h"
 
-// NuShaderProgramMakeCurrent and the per-stage sampler binds, inlined here.
-extern "C" {
-    f32 PostBlurDirectOutputBias = 0;
-    f32 PostBlurDirectInputBias = 0;
-}
-
 /* Header-inline: ??_GNuMainFilter (emitted here with the ctor) expands both. */
 inline PC_EFFECT_SURFACE::~PC_EFFECT_SURFACE() {
     Reset();

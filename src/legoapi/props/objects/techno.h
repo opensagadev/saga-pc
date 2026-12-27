@@ -85,12 +85,10 @@ typedef struct techno_config_s { // size 0x4c
 #ifdef __cplusplus
 extern "C" {
 #endif
-    extern char *TechnoRegistrationName;
     extern TECHNO_CONFIG TechnoSys;
     extern i32 techno_gizmotype_id;
     struct addgizmotype_s *Technos_RegisterGizmo(i32 type_id);
     extern TECHNO_CONFIG TechnoSys;
-    extern char *TechnoRegistrationName;
     extern i32 techno_gizmotype_id;
 #ifdef __cplusplus
 }

@@ -382,9 +382,8 @@ static void Tubes_Update(void *world_ptr, void *data, f32 frame_time) {
     }
 }
 
-char *TubeGizmoName = "Tube";
-
 ADDGIZMOTYPE *Tubes_RegisterGizmo(i32 type_id) {
+    static char *TubeGizmoName = "Tube";
     static ADDGIZMOTYPE TubesAddType = {0};
     TubesAddType = Default_ADDGIZMOTYPE;
     TubesAddType.name = TubeGizmoName;

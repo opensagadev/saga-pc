@@ -13,18 +13,20 @@
 #include "nu2api/numath/nuvec4.h"
 #include "nu2api/nuobject.h"
 
-static void (*NuFadeObjGlobalSetLightsFn)(void);
-static void (*NuFadeObjSetLightsFn)(void);
-static i32 NuFadeMaxDataPC;
-static i32 NuFadeMaxGroupsPC;
+const char dat_00761580[2] = "\n";
+
+static void (*NuFadeObjGlobalSetLightsFn)(void) = 0;
+static void (*NuFadeObjSetLightsFn)(void) = 0;
+static i32 NuFadeMaxDataPC = 0;
+static i32 NuFadeMaxGroupsPC = 0;
 i16 *NuFadeData = 0;
 PC_NUFADEGROUP *NuFadeObjGroup = 0;
 PC_NUFADEGROUP *NuFadeObjCurGrp = 0;
 
-i32 NuFadeObjWave = 0;
-i32 NuFadeObjDataIndex = 0;
-i32 NuFadeObjDir = 0;
-i32 NuFadeObjDir2 = 0;
+i32 NuFadeObjWave;
+i32 NuFadeObjDataIndex;
+i32 NuFadeObjDir;
+i32 NuFadeObjDir2;
 
 void fun_00545530(void) {
 }
@@ -182,6 +184,7 @@ PC_NUFADEGROUP *NuFadeObjCreateMtx(nuhspecial_s *source, NUMTX *matrices, i16 co
     return NULL;
 }
 
+f32 dat_00802018[4] = {0.25f, 0.75f, 0.375f, 1.0f};
 i32 NuFadeObjEnabled = 1;
 
 void NuFadeObjUpdateArray(NUVEC **positions) {

@@ -16,11 +16,6 @@ SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" {
 
-    VARIPTR permbuffer_base = {0};
-    VARIPTR permbuffer_ptr = {0};
-    VARIPTR permbuffer_end = {0};
-    VARIPTR superbuffer_end = {0};
-
     void StartPerm(void) {
         permbuffer_ptr.addr = permbuffer_base.addr;
         permbuffer_end.addr = superbuffer_end.addr;
@@ -33,6 +28,9 @@ extern "C" {
     i32 NuHwShowCommand = 0;
     i32 permbuffer_size = 0;
     VARIPTR original_permbuffer_base = {0};
+    VARIPTR permbuffer_base = {0};
+    VARIPTR permbuffer_ptr = {0};
+    VARIPTR permbuffer_end = {0};
     NUGSCN *things_scene = 0;
     void *things_scene_terrain = NULL;
     NUGSCN *save_icon_scene = 0;
@@ -44,6 +42,7 @@ extern "C" {
     NUGSCN *big_icon_scene = NULL;
     VARIPTR superbuffer_base = {0};
     VARIPTR superbuffer_ptr = {0};
+    VARIPTR superbuffer_end = {0};
     VARIPTR editbuffer_end = {0};
     i32 EDITBUFFERENDSIZE = 0;
 

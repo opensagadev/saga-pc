@@ -1,4 +1,5 @@
 #include <new>
+#include "legoapi/gizmos/trigger/gizspecial.h"
 #include "nu2api/numath/nuinline.h"
 #include "batman.h"
 #include "decomp.h"
@@ -142,6 +143,7 @@
 #include "legoapi/gizmos/door/securitydoors.h"
 #include "legoapi/props/objects/legoapi_signal.h"
 #include "legoapi/characters/motion/chris.h"
+#include "legoapi/gizmos/transport/ledges.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
@@ -439,17 +441,278 @@ extern "C" {
         return 0;
     }
 }
+
+extern "C" void *HubBuildIt = NULL;
+extern "C" i32 dat_0087a804[3] = {0};
+extern "C" GAMEOBJECT *LevGameObject[8] = {0};
+// ClearLevData clears 48 bytes from LevInstAnim: MiscTime, TargetDeg_Mid and TargetDeg_Far with it, and
+// here the first LevArea slot, which it clears next anyway (the original's last 6 bytes are padding).
+extern "C" NUINSTANIM *LevInstAnim[8] = {0};
+extern "C" f32 MiscTime = 0.0f;
+extern "C" u16 TargetDeg_Mid = 0;
+extern "C" u16 TargetDeg_Far = 0;
+extern "C" i32 dat_0087a85c = 0;
+extern "C" APICHARACTERMODELLIST FreePlayModelList[49] = {0};
+extern "C" i32 FreePlayResidentCount = 0;
+extern "C" GIZOBSTACLE *LevGizObst[8] = {0};
+extern "C" u8 LevLock[5] = {0};
+extern "C" f32 TargetDist_Near2 = 0;
+extern "C" struct panel_movement_s *LevGizPanel = NULL;
+extern "C" i32 LevPlatID[2] = {0};
+static f32 LOADWAITTIME = 0;
+static NUVEC TitlesStartPosition = {0};
+extern "C" i32 LevPathCnxDir = 0;
+extern "C" i32 FreePlayBonusCount = 0;
+extern "C" u16 TargetDeg_Near = 0;
+extern "C" AIAREA *LevArea[4] = {0};
+extern "C" GIZMO *LevGizmo[12] = {0};
+static f32 LoadTime = 0;
+extern "C" u64 LevHSpecialExists = 0ui64;
+extern "C" PART *LevGamePart[8] = {0};
+extern "C" i32 makefreeplaymodellist = 0;
+extern "C" f32 LevTime[5] = {0};
+extern "C" AIPATHCNX *LevPathCnx[16] = {0};
+extern "C" LEVFLAG LevFlag = {0};
+extern "C" volatile i32 CharacterDataLoad = 0;
+extern "C" i32 dat_0087aa54 = 0;
+extern "C" LEVSFXFLAG LevSfxFlag = {0};
+extern "C" GIZMOBLOWUP *LevBlowUp[2] = {0};
+extern "C" f32 LevAlpha = 0.0f;
+extern "C" f32 TargetDist_Mid2 = 0;
+extern "C" f32 TitlesAlpha = 0.0f;
+extern "C" GIZAIMESSAGE *LevAIMessage[8] = {0};
+extern "C" i32 LevSfxId[4] = {0};
+extern "C" u32 areaSuitBits = 0;
+static f32 LoadWait = 0;
+extern "C" NUGSPLINE *LevelCodeSpline[8] = {0};
+extern "C" i32 LevPathNodes[8] = {0};
+extern "C" void *LevelLocator = 0;
+extern "C" nuhspecial_s LevHSpecial[88] = {0};
+extern "C" NUMTX LevMtx = {0};
+static LEVELDATA *dat_0087af58 = NULL;
+static LEVELDATA *dat_0087af5c = NULL;
+extern "C" LEVELDATA *FAIRGROUNDBADA_LDATA = NULL;
+extern "C" AREA_DATA *GOTHAMSTREETS_ADATA = 0;
+extern "C" AREA_DATA *ROOFTOPS_ADATA = 0;
+extern "C" AREA_DATA *FAIRGROUND_ADATA = 0;
+extern "C" AREA_DATA *NEGOTIATIONS_ADATA = 0;
+extern "C" AREA_DATA *GUNGAN_ADATA = 0;
+extern "C" AREA_DATA *RESCUE_ADATA = 0;
+extern "C" AREA_DATA *PODSPRINT_ADATA = 0;
+extern "C" AREA_DATA *RETAKE_ADATA = 0;
+extern "C" AREA_DATA *MAUL_ADATA = 0;
+extern "C" AREA_DATA *BOUNTYHUNTERPURSUIT_ADATA = 0;
+extern "C" AREA_DATA *KAMINO_ADATA = 0;
+extern "C" AREA_DATA *FACTORY_ADATA = 0;
+extern "C" AREA_DATA *JEDI_ADATA = 0;
+extern "C" AREA_DATA *GUNSHIP_ADATA = 0;
+extern "C" AREA_DATA *DOOKU_ADATA = 0;
+extern "C" AREA_DATA *DOGFIGHT_ADATA = 0;
+extern "C" AREA_DATA *BATTLEOVERCORUSCANT_ADATA = 0;
+extern "C" AREA_DATA *CRUISER_ADATA = 0;
+extern "C" AREA_DATA *GRIEVOUS_ADATA = 0;
+extern "C" AREA_DATA *KASHYYYK_ADATA = 0;
+extern "C" AREA_DATA *TEMPLE_ADATA = 0;
+extern "C" AREA_DATA *VADER_ADATA = 0;
+extern "C" AREA_DATA *BLOCKADERUNNER_ADATA = 0;
+extern "C" AREA_DATA *TATOOINE_ADATA = 0;
+extern "C" AREA_DATA *MOSEISLEY_ADATA = 0;
+extern "C" AREA_DATA *DEATHSTARRESCUE_ADATA = 0;
+extern "C" AREA_DATA *DEATHSTARESCAPE_ADATA = 0;
+extern "C" AREA_DATA *DEATHSTARBATTLE_ADATA = 0;
+extern "C" AREA_DATA *HOTHBATTLE_ADATA = 0;
+extern "C" AREA_DATA *HOTHESCAPE_ADATA = 0;
+extern "C" AREA_DATA *ASTEROIDCHASE_ADATA = 0;
+extern "C" AREA_DATA *DAGOBAH_ADATA = 0;
+extern "C" AREA_DATA *CLOUDCITYTRAP_ADATA = 0;
+extern "C" AREA_DATA *CLOUDCITYESCAPE_ADATA = 0;
+extern "C" AREA_DATA *JABBASPALACE_ADATA = 0;
+extern "C" AREA_DATA *SARLACCPIT_ADATA = 0;
+extern "C" AREA_DATA *SPEEDERCHASE_ADATA = 0;
+extern "C" AREA_DATA *ENDORBATTLE_ADATA = 0;
+extern "C" AREA_DATA *DEATHSTARBATTLE2_ADATA = 0;
+extern "C" AREA_DATA *EMPERORFIGHT_ADATA = 0;
+extern "C" AREA_DATA *E1CHARACTER_ADATA = 0;
+extern "C" AREA_DATA *E2CHARACTER_ADATA = 0;
+extern "C" AREA_DATA *E3CHARACTER_ADATA = 0;
+extern "C" AREA_DATA *E4CHARACTER_ADATA = 0;
+extern "C" AREA_DATA *E5CHARACTER_ADATA = 0;
+extern "C" AREA_DATA *E6CHARACTER_ADATA = 0;
+extern "C" AREA_DATA *E1VEHICLE_ADATA = 0;
+extern "C" AREA_DATA *E2VEHICLE_ADATA = 0;
+extern "C" AREA_DATA *E3VEHICLE_ADATA = 0;
+extern "C" AREA_DATA *E4VEHICLE_ADATA = 0;
+extern "C" AREA_DATA *E5VEHICLE_ADATA = 0;
+extern "C" AREA_DATA *E6VEHICLE_ADATA = 0;
+extern "C" AREA_DATA *PODRACE_ADATA = 0;
+extern "C" AREA_DATA *ANAKINSFLIGHT_ADATA = 0;
+extern "C" AREA_DATA *BONUS_GUNSHIP_ADATA = 0;
+extern "C" AREA_DATA *ANEWHOPE_ADATA = 0;
+extern "C" AREA_DATA *LEGOCITY_ADATA = 0;
+extern "C" AREA_DATA *NEWTOWN_ADATA = 0;
+extern "C" AREA_DATA *LOSTTEMPLE_ADATA = 0;
+extern "C" AREA_DATA *SENATE_ADATA = 0;
+extern "C" AREA_DATA *UTAPAU_ADATA = 0;
+extern "C" AREA_DATA *HOTH_ADATA = 0;
+extern "C" AREA_DATA *BONUSDAGOBAH_ADATA = 0;
+extern "C" AREA_DATA *BONUSKAMINO_ADATA = 0;
+extern "C" AREA_DATA *BONUSKASHYYYK_ADATA = 0;
+extern "C" AREA_DATA *JIMTEST_ADATA = 0;
+extern "C" LEVELDATA *NEGOTIATIONSA_LDATA = 0;
+extern "C" LEVELDATA *NEGOTIATIONSB_LDATA = 0;
+extern "C" LEVELDATA *NEGOTIATIONSC_LDATA = 0;
+extern "C" LEVELDATA *GUNGAN_A_LDATA = 0;
+extern "C" LEVELDATA *RESCUEC_LDATA = 0;
+extern "C" LEVELDATA *WorldArchiveOneLevels[11] = {NULL};
+extern "C" LEVELDATA *PODRACEA_LDATA = 0;
+extern "C" LEVELDATA *PODRACEB_LDATA = 0;
+extern "C" LEVELDATA *dat_0087b0b4 = NULL;
+extern "C" LEVELDATA *dat_0087b0b8 = NULL;
+extern "C" LEVELDATA *dat_0087b0bc = NULL;
+extern "C" LEVELDATA *PODSPRINTA_LDATA = 0;
+extern "C" LEVELDATA *RETAKEB_LDATA = 0;
+extern "C" LEVELDATA *RETAKED_LDATA = 0;
+extern "C" LEVELDATA *RETAKEE_LDATA = 0;
+extern "C" LEVELDATA *RETAKEG_LDATA = NULL;
+extern "C" LEVELDATA *ANAKINSFLIGHTB_LDATA = NULL;
+extern "C" LEVELDATA *MAULA_LDATA = 0;
+static LEVELDATA *dat_0087b0dc = NULL;
+extern "C" LEVELDATA *MAULD_LDATA = 0;
+extern "C" LEVELDATA *MAULE_LDATA = NULL;
+extern "C" LEVELDATA *MAULF_LDATA = 0;
+extern "C" LEVELDATA *JEDI_B_LDATA = NULL;
+extern "C" LEVELDATA *dat_0087b0f0 = NULL;
+extern "C" LEVELDATA *GUNSHIPA_LDATA = 0;
+extern "C" LEVELDATA *GUNSHIPB_LDATA = 0;
+extern "C" LEVELDATA *BONUS_GUNSHIPA_LDATA = 0;
+extern "C" LEVELDATA *BONUS_GUNSHIPB_LDATA = 0;
+extern "C" LEVELDATA *CollisionVehicleExcludedLevel = NULL;
+extern "C" LEVELDATA *BOUNTYHUNTERPURSUITB_LDATA = NULL;
+extern "C" LEVELDATA *BOUNTYHUNTERPURSUITC_LDATA = NULL;
+extern "C" LEVELDATA *BOUNTYHUNTERPURSUITD_LDATA = NULL;
+extern "C" LEVELDATA *BOUNTYHUNTERPURSUITE_LDATA = 0;
+extern "C" LEVELDATA *DOGFIGHTA_LDATA = 0;
+extern "C" LEVELDATA *FACTORYB_LDATA = 0;
+extern "C" LEVELDATA *FACTORYD_LDATA = 0;
+extern "C" LEVELDATA *FACTORYF_LDATA = 0;
+extern "C" LEVELDATA *FACTORYG_LDATA = 0;
+extern "C" LEVELDATA *dat_0087b12c = NULL;
+extern "C" LEVELDATA *KAMINOC_LDATA = 0;
+extern "C" LEVELDATA *KAMINOE_LDATA = 0;
+extern "C" LEVELDATA *dat_0087b138 = NULL;
+extern "C" LEVELDATA *DOOKUC_LDATA = 0;
+extern "C" LEVELDATA *dat_0087b140 = NULL;
+extern "C" LEVELDATA *GRIEVOUSA_LDATA = NULL;
+extern "C" LEVELDATA *dat_0087b148 = NULL;
+extern "C" LEVELDATA *TEMPLEC_LDATA = NULL;
+extern "C" LEVELDATA *dat_0087b150 = NULL;
+extern "C" LEVELDATA *dat_0087b154 = NULL;
+extern "C" LEVELDATA *KASHYYYKB_LDATA = NULL;
+extern "C" LEVELDATA *KASHYYYKC_LDATA = NULL;
+extern "C" LEVELDATA *KASHYYYKD_LDATA = 0;
+extern "C" LEVELDATA *dat_0087b164 = NULL;
+extern "C" LEVELDATA *CRUISERC_LDATA = 0;
+extern "C" LEVELDATA *CRUISERD_LDATA = 0;
+extern "C" LEVELDATA *dat_0087b170 = NULL;
+extern "C" LEVELDATA *CRUISERG_LDATA = 0;
+extern "C" LEVELDATA *VADERA_LDATA = 0;
+extern "C" LEVELDATA *dat_0087b17c = NULL;
+extern "C" LEVELDATA *VADERC_LDATA = 0;
+extern "C" LEVELDATA *WorldArchiveThreeLevels[4] = {NULL};
+extern "C" LEVELDATA *dat_0087b194 = NULL;
+extern "C" LEVELDATA *ObstacleReturnLevel = 0;
+extern "C" LEVELDATA *BLOCKADERUNNERD_LDATA = NULL;
+extern "C" LEVELDATA *TATOOINEA_LDATA = 0;
+extern "C" LEVELDATA *TATOOINEB_LDATA = 0;
+extern "C" LEVELDATA *dat_0087b1a8 = NULL;
+extern "C" LEVELDATA *TATOOINEE_LDATA = NULL;
+extern "C" LEVELDATA *MOSEISLEYA_LDATA = 0;
+extern "C" LEVELDATA *MOSEISLEYB_LDATA = 0;
+extern "C" LEVELDATA *MOSEISLEYC_LDATA = 0;
+extern "C" LEVELDATA *dat_0087b1bc = NULL;
+extern "C" LEVELDATA *dat_0087b1c0 = NULL;
+extern "C" LEVELDATA *DEATHSTARRESCUEA_LDATA = 0;
+extern "C" LEVELDATA *DEATHSTARRESCUEB_LDATA = 0;
+extern "C" LEVELDATA *DEATHSTARRESCUEC_LDATA = 0;
+extern "C" LEVELDATA *dat_0087b1d0 = NULL;
+extern "C" LEVELDATA *DEATHSTARRESCUEE_LDATA = 0;
+extern "C" LEVELDATA *DEATHSTARESCAPEA_LDATA = 0;
+extern "C" LEVELDATA *DEATHSTARESCAPEB_LDATA = 0;
+extern "C" LEVELDATA *DEATHSTARESCAPEC_LDATA = 0;
+extern "C" LEVELDATA *DEATHSTARESCAPED_LDATA = 0;
+extern "C" LEVELDATA *DEATHSTARBATTLEA_LDATA = 0;
+extern "C" LEVELDATA *DEATHSTARBATTLEB_LDATA = 0;
+extern "C" LEVELDATA *DEATHSTARBATTLEC_LDATA = 0;
+extern "C" LEVELDATA *DEATHSTARBATTLED_LDATA = 0;
+extern "C" LEVELDATA *DEATHSTARBATTLEMIDTRO_LDATA = NULL;
+extern "C" LEVELDATA *HOTHBATTLEA_LDATA = 0;
+extern "C" LEVELDATA *dat_0087b200 = NULL;
+extern "C" LEVELDATA *dat_0087b204 = NULL;
+extern "C" LEVELDATA *dat_0087b208 = NULL;
+extern "C" LEVELDATA *HOTHBATTLEE_LDATA = NULL;
+extern "C" LEVELDATA *dat_0087b210 = NULL;
+extern "C" LEVELDATA *HOTHESCAPEA_LDATA = 0;
+extern "C" LEVELDATA *dat_0087b218 = NULL;
+extern "C" LEVELDATA *HOTHESCAPEC_LDATA = 0;
+extern "C" LEVELDATA *dat_0087b220 = NULL;
+extern "C" LEVELDATA *ASTEROIDCHASEA_LDATA = NULL;
+extern "C" LEVELDATA *dat_0087b228 = NULL;
+extern "C" LEVELDATA *ASTEROIDCHASEC_LDATA = 0;
+extern "C" LEVELDATA *ASTEROIDCHASED_LDATA = 0;
+extern "C" LEVELDATA *ASTEROIDCHASEMITRO_LDATA = NULL;
+extern "C" LEVELDATA *CLOUDCITYESCAPEA_LDATA = 0;
+static LEVELDATA *dat_0087b23c = NULL;
+extern "C" LEVELDATA *CLOUDCITYESCAPEC_LDATA = 0;
+extern "C" LEVELDATA *CLOUDCITYTRAPA_LDATA = 0;
+extern "C" LEVELDATA *CLOUDCITYTRAPB_LDATA = 0;
+extern "C" LEVELDATA *CLOUDCITYTRAPC_LDATA = NULL;
+extern "C" LEVELDATA *dat_0087b250 = NULL;
+extern "C" LEVELDATA *SPEEDERCHASEA_LDATA = 0;
+extern "C" LEVELDATA *dat_0087b258 = NULL;
+extern "C" LEVELDATA *DAGOBAHB_LDATA = NULL;
+extern "C" LEVELDATA *DAGOBAHC_LDATA = 0;
+extern "C" LEVELDATA *dat_0087b264 = NULL;
+extern "C" LEVELDATA *dat_0087b268 = NULL;
+extern "C" LEVELDATA *DEATHSTAR2BATTLEA_LDATA = 0;
+extern "C" LEVELDATA *DEATHSTAR2BATTLEB_LDATA = 0;
+extern "C" LEVELDATA *DEATHSTAR2BATTLED_LDATA = 0;
+extern "C" LEVELDATA *DEATHSTAR2BATTLEE_LDATA = 0;
+extern "C" LEVELDATA *DEATHSTAR2BATTLEF_LDATA = 0;
+extern "C" LEVELDATA *DEATHSTAR2BATTLEG_LDATA = 0;
+extern "C" LEVELDATA *dat_0087b284 = NULL;
+extern "C" LEVELDATA *EMPERORFIGHTA_LDATA = 0;
+extern "C" LEVELDATA *SARLACCPITA_LDATA = 0;
+extern "C" LEVELDATA *SARLACCPITB_LDATA = 0;
+extern "C" LEVELDATA *SARLACCPITC_LDATA = 0;
+extern "C" LEVELDATA *LEGOCITY_LDATA = NULL;
+extern "C" LEVELDATA *NEWTOWN_LDATA = NULL;
+extern "C" LEVELDATA *JABBASPALACEA_LDATA = 0;
+extern "C" LEVELDATA *JABBASPALACEB_LDATA = 0;
+extern "C" LEVELDATA *JABBASPALACED_LDATA = 0;
+extern "C" LEVELDATA *JABBASPALACEE_LDATA = 0;
+extern "C" LEVELDATA *dat_0087b2b0 = NULL;
+extern "C" LEVELDATA *ENDORBATTLEA_LDATA = 0;
+extern "C" LEVELDATA *ENDORBATTLEB_LDATA = 0;
+extern "C" LEVELDATA *ENDORBATTLEC_LDATA = 0;
+extern "C" LEVELDATA *ENDORBATTLED_LDATA = 0;
+extern "C" LEVELDATA *dat_0087b2c4 = NULL;
+extern "C" LEVELDATA *UpdateSockets_LDATA = 0;
+static LEVELDATA *dat_0087b2cc = NULL;
+static LEVELDATA *dat_0087b2d0 = NULL;
+static LEVELDATA *dat_0087b2d4 = NULL;
+static LEVELDATA *dat_0087b2d8 = NULL;
+extern "C" LEVELDATA *dat_0087b2dc = NULL;
+extern "C" i32 loadareacharacters_no_backdrop_reset = 0;
+extern "C" i32 FreePlayModelCount = 0;
 static i32 PicturesNumLevels = 0;
-extern "C" {
-    LEVEL_PROGRESS *LevelProgressData = 0;
-    i32 LevDeaths = 0;
-    i32 LevelChangesInArea = 0;
-    NUMTL *PermanentEffectsMaterial = NULL;
-    i32 loadareacharacters_loadedlevel = 0;
-    i32 loadareadata_loadlevel = 0;
-    i32 textcrawlactive = 0;
-    NUFPCOMJMP WorldLoadAfterKeywords[1] = {{NULL, NULL}};
-}
+extern "C" LEVEL_PROGRESS *LevelProgressData = 0;
+extern "C" i32 LevDeaths = 0;
+extern "C" i32 LevelChangesInArea = 0;
+extern "C" NUMTL *PermanentEffectsMaterial = NULL;
+extern "C" i32 loadareacharacters_loadedlevel = 0;
+extern "C" i32 loadareadata_loadlevel = 0;
+extern "C" i32 textcrawlactive = 0;
+extern "C" NUFPCOMJMP WorldLoadAfterKeywords[1] = {{NULL, NULL}};
 
 static void PicturesFixUp(WORLDINFO *world) {
     if (world->secondary_gscn != NULL) {
@@ -512,29 +775,6 @@ static void WorldGetTitlesNamePrivate(char *titles) {
     }
 }
 
-static NUVEC TitlesStartPosition = {0};
-extern "C" {
-    i32 LevPathCnxDir = 0;
-    i32 FreePlayBonusCount = 0;
-    u16 TargetDeg_Near = 0;
-    void *HubBuildIt = NULL;
-    GAMEOBJECT *LevGameObject[8] = {0};
-    // ClearLevData clears 48 bytes from LevInstAnim: MiscTime, TargetDeg_Mid and TargetDeg_Far with it, and
-    // here the first LevArea slot, which it clears next anyway (the original's last 6 bytes are padding).
-    NUINSTANIM *LevInstAnim[8] = {0};
-    f32 MiscTime = 0.0f;
-    u16 TargetDeg_Mid = 0;
-    u16 TargetDeg_Far = 0;
-    APICHARACTERMODELLIST FreePlayModelList[49] = {0};
-    i32 FreePlayResidentCount = 0;
-    GIZOBSTACLE *LevGizObst[8] = {0};
-    u8 LevLock[5] = {0};
-    f32 TargetDist_Near2 = 0;
-    struct panel_movement_s *LevGizPanel = NULL;
-    AIAREA *LevArea[4] = {0};
-    GIZMO *LevGizmo[12] = {0};
-}
-
 extern "C" void Titles_Init(WORLDINFO *world) {
     char title_name[64];
     NewGame();
@@ -580,63 +820,62 @@ extern "C" void Titles_Update(WORLDINFO *world) {
     LevTime[0] = SeekLinearF(LevTime[0], LevTime[1], FRAMETIME + FRAMETIME);
 }
 
-extern "C" {
-    f32 TitleScale = 0.825f;
-    f32 TitlePictureY = -0.15f;
-    volatile i32 AreaDataLoaded = 1;
-    f32 AreaCrawlSoundWaitTime = 20.0f;
-    f32 AreaCrawlMaximumTime = 45.0f;
-    i32 AreaCrawlMusicEnabled = 1;
-    f32 AreaCrawlPromptY = 0.745000005f;
-    f32 AreaCrawlPromptScale = 0.400000006f;
-    NUFPCOMJMP LevelConfigKeywords_BeforeLoad[45] = {
-        {const_cast<char *>("max_tightropes"), LC_BL_max_tightropes},
-        {const_cast<char *>("max_signals"), LC_BL_max_signals},
-        {const_cast<char *>("max_levers"), LC_BL_max_levers},
-        {const_cast<char *>("max_technos"), LC_BL_max_technos},
-        {const_cast<char *>("max_zipups"), LC_BL_max_zipups},
-        {const_cast<char *>("max_grapples"), LC_BL_max_grapples},
-        {const_cast<char *>("max_obstacles"), LC_BL_max_obstacles},
-        {const_cast<char *>("max_obstacle_objects"), LC_BL_max_obstacle_objects},
-        {const_cast<char *>("max_turrets"), LC_BL_max_turrets},
-        {const_cast<char *>("max_buildits"), LC_BL_max_buildits},
-        {const_cast<char *>("max_buildit_objects"), LC_BL_max_buildit_objects},
-        {const_cast<char *>("max_spinneranim_objs"), LC_BL_max_spinneranim_objs},
-        {const_cast<char *>("max_shards"), LC_BL_max_shards},
-        {const_cast<char *>("max_spinners"), LC_BL_max_spinners},
-        {const_cast<char *>("max_minicuts"), LC_BL_max_minicuts},
-        {const_cast<char *>("max_minicut_stages"), LC_BL_max_minicutParts},
-        {const_cast<char *>("maxgizmoblowuptypes"), LC_BL_max_gizmoblowuptypes},
-        {const_cast<char *>("maxgizmoblowups"), LC_BL_max_gizmoblowups},
-        {const_cast<char *>("max_climb_objects"), LC_BL_max_climb_objects},
-        {const_cast<char *>("max_attractos"), LC_BL_max_attractos},
-        {const_cast<char *>("max_timers"), LC_BL_max_timers},
-        {const_cast<char *>("max_guidelines"), LC_BL_max_guidelines},
-        {const_cast<char *>("max_ledges"), LC_BL_max_ledges},
-        {const_cast<char *>("max_securitydoors"), LC_BL_max_securitydoors},
-        {const_cast<char *>("max_tubes"), LC_BL_max_tubes},
-        {const_cast<char *>("max_pickups"), LC_BL_max_pickups},
-        {const_cast<char *>("max_gameantinodes"), LC_BL_max_gameantinodes},
-        {const_cast<char *>("max_gizpanels"), LC_BL_max_gizpanels},
-        {const_cast<char *>("max_force"), LC_BL_max_force},
-        {const_cast<char *>("max_force_objects"), LC_BL_max_force_objects},
-        {const_cast<char *>("max_pushblocks"), LC_BL_max_pushblocks},
-        {const_cast<char *>("max_pushblock_endpos"), LC_BL_max_pushblock_endpos},
-        {const_cast<char *>("max_gizspecials"), LC_BL_max_gizspecials},
-        {const_cast<char *>("max_hatmachines"), LC_BL_max_hatmachines},
-        {const_cast<char *>("max_doors"), LC_BL_max_doors},
-        {const_cast<char *>("max_teleports"), LC_BL_max_teleports},
-        {const_cast<char *>("max_gizrandoms"), LC_BL_max_gizrandoms},
-        {const_cast<char *>("max_torpmachines"), LC_BL_max_torpmachines},
-        {const_cast<char *>("max_bridges"), LC_BL_max_bridges},
-        {const_cast<char *>("max_plugs"), LC_BL_max_plugs},
-        {const_cast<char *>("max_bombgen_objects"), LC_BL_max_bombgen_objects},
-        {const_cast<char *>("max_bombgens"), LC_BL_max_bombgens},
-        {const_cast<char *>("windspeed"), LC_BL_wind_speed},
-        {const_cast<char *>("windsize"), LC_BL_wind_size},
-        {NULL, NULL},
-    };
-}
+extern "C" f32 CreditsPictureAlpha = 0.5f;
+extern "C" f32 TitleScale = 0.825f;
+extern "C" f32 TitlePictureY = -0.15f;
+extern "C" volatile i32 AreaDataLoaded = 1;
+extern "C" f32 AreaCrawlSoundWaitTime = 20.0f;
+extern "C" f32 AreaCrawlMaximumTime = 45.0f;
+extern "C" i32 AreaCrawlMusicEnabled = 1;
+extern "C" f32 AreaCrawlPromptY = 0.745000005f;
+extern "C" f32 AreaCrawlPromptScale = 0.400000006f;
+extern "C" NUFPCOMJMP LevelConfigKeywords_BeforeLoad[45] = {
+    {const_cast<char *>("max_tightropes"), LC_BL_max_tightropes},
+    {const_cast<char *>("max_signals"), LC_BL_max_signals},
+    {const_cast<char *>("max_levers"), LC_BL_max_levers},
+    {const_cast<char *>("max_technos"), LC_BL_max_technos},
+    {const_cast<char *>("max_zipups"), LC_BL_max_zipups},
+    {const_cast<char *>("max_grapples"), LC_BL_max_grapples},
+    {const_cast<char *>("max_obstacles"), LC_BL_max_obstacles},
+    {const_cast<char *>("max_obstacle_objects"), LC_BL_max_obstacle_objects},
+    {const_cast<char *>("max_turrets"), LC_BL_max_turrets},
+    {const_cast<char *>("max_buildits"), LC_BL_max_buildits},
+    {const_cast<char *>("max_buildit_objects"), LC_BL_max_buildit_objects},
+    {const_cast<char *>("max_spinneranim_objs"), LC_BL_max_spinneranim_objs},
+    {const_cast<char *>("max_shards"), LC_BL_max_shards},
+    {const_cast<char *>("max_spinners"), LC_BL_max_spinners},
+    {const_cast<char *>("max_minicuts"), LC_BL_max_minicuts},
+    {const_cast<char *>("max_minicut_stages"), LC_BL_max_minicutParts},
+    {const_cast<char *>("maxgizmoblowuptypes"), LC_BL_max_gizmoblowuptypes},
+    {const_cast<char *>("maxgizmoblowups"), LC_BL_max_gizmoblowups},
+    {const_cast<char *>("max_climb_objects"), LC_BL_max_climb_objects},
+    {const_cast<char *>("max_attractos"), LC_BL_max_attractos},
+    {const_cast<char *>("max_timers"), LC_BL_max_timers},
+    {const_cast<char *>("max_guidelines"), LC_BL_max_guidelines},
+    {const_cast<char *>("max_ledges"), LC_BL_max_ledges},
+    {const_cast<char *>("max_securitydoors"), LC_BL_max_securitydoors},
+    {const_cast<char *>("max_tubes"), LC_BL_max_tubes},
+    {const_cast<char *>("max_pickups"), LC_BL_max_pickups},
+    {const_cast<char *>("max_gameantinodes"), LC_BL_max_gameantinodes},
+    {const_cast<char *>("max_gizpanels"), LC_BL_max_gizpanels},
+    {const_cast<char *>("max_force"), LC_BL_max_force},
+    {const_cast<char *>("max_force_objects"), LC_BL_max_force_objects},
+    {const_cast<char *>("max_pushblocks"), LC_BL_max_pushblocks},
+    {const_cast<char *>("max_pushblock_endpos"), LC_BL_max_pushblock_endpos},
+    {const_cast<char *>("max_gizspecials"), LC_BL_max_gizspecials},
+    {const_cast<char *>("max_hatmachines"), LC_BL_max_hatmachines},
+    {const_cast<char *>("max_doors"), LC_BL_max_doors},
+    {const_cast<char *>("max_teleports"), LC_BL_max_teleports},
+    {const_cast<char *>("max_gizrandoms"), LC_BL_max_gizrandoms},
+    {const_cast<char *>("max_torpmachines"), LC_BL_max_torpmachines},
+    {const_cast<char *>("max_bridges"), LC_BL_max_bridges},
+    {const_cast<char *>("max_plugs"), LC_BL_max_plugs},
+    {const_cast<char *>("max_bombgen_objects"), LC_BL_max_bombgen_objects},
+    {const_cast<char *>("max_bombgens"), LC_BL_max_bombgens},
+    {const_cast<char *>("windspeed"), LC_BL_wind_speed},
+    {const_cast<char *>("windsize"), LC_BL_wind_size},
+    {NULL, NULL},
+};
 
 extern "C" void Titles_Draw(WORLDINFO *world) {
     NUMTX matrix;
@@ -1157,33 +1396,6 @@ extern "C" void ClearUpAreaData() {
     }
     vehicle_scene = NULL;
     Particles_DumpAreaPage();
-}
-
-extern "C" {
-    static f32 LoadTime = 0;
-    i32 LevPlatID[2] = {0};
-    u64 LevHSpecialExists = 0ui64;
-    PART *LevGamePart[8] = {0};
-    i32 makefreeplaymodellist = 0;
-    f32 LevTime[5] = {0};
-    AIPATHCNX *LevPathCnx[16] = {0};
-    LEVFLAG LevFlag = {0};
-    volatile i32 CharacterDataLoad = 0;
-    LEVSFXFLAG LevSfxFlag = {0};
-    GIZMOBLOWUP *LevBlowUp[2] = {0};
-    f32 LevAlpha = 0.0f;
-    f32 TargetDist_Mid2 = 0;
-    f32 TitlesAlpha = 0.0f;
-    GIZAIMESSAGE *LevAIMessage[8] = {0};
-    i32 LevSfxId[4] = {0};
-    u32 areaSuitBits = 0;
-    static f32 LOADWAITTIME = 0;
-    static f32 LoadWait = 0;
-    NUGSPLINE *LevelCodeSpline[8] = {0};
-    i32 LevPathNodes[8] = {0};
-    void *LevelLocator = 0;
-    nuhspecial_s LevHSpecial[88] = {0};
-    NUMTX LevMtx = {0};
 }
 
 void LoadAreaCharacters(void) {
@@ -1836,6 +2048,7 @@ extern "C" {
 }
 
 void WorldInfo_Load(WORLDINFO *world) {
+    static i32 WorldLightUserId = 1;
     char path[256];
     char titles[64];
     char ai_name[32];
@@ -2082,28 +2295,15 @@ abort:
 }
 
 extern "C" {
-    f32 CreditsPictureScale = 2.5f;
     f32 CreditsPictureBaseY = 0.0f;
-    f32 CreditsPictureBaseZ = 1.0f;
-    LEVELFIXUP LevelFixupStartup[2] = {
-        {"losttemple_c", &UpdateSockets_LDATA, NULL, NULL, (void *)LostTempleC_Reset, (void *)LostTempleC_Update, NULL, NULL, NULL},
-        {NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL}};
-    AREAFIXUP AreaFixUpLostTemple[2] = {
-        {"losttemple", &LOSTTEMPLE_ADATA},
-        {NULL, NULL},
-    };
-    AREA_DATA *FAIRGROUND_ADATA = 0;
-    AREAFIXUP AreaFixUpGotham[5] = {
-        {"batcave", &HUB_ADATA},
-        {"GothamStreets", &GOTHAMSTREETS_ADATA},
-        {"Rooftops", &ROOFTOPS_ADATA},
-        {"Fairground", &FAIRGROUND_ADATA},
-        {NULL, NULL},
-    };
-    i32 WorldLightUserId = 1;
 }
 static const char *CreditsEpisodeMusic[6] = {"Ep1_EndCredits", "Ep2_EndCredits", "Ep3_EndCredits",
                                              "Ep4_EndCredits", "Ep5_EndCredits", "Ep6_EndCredits"};
+extern "C" f32 CreditsPictureScale = 2.5f;
+extern "C" f32 CreditsPictureBaseZ = 1.0f;
+extern "C" LEVELFIXUP LevelFixupStartup[2] = {
+    {"losttemple_c", &UpdateSockets_LDATA, NULL, NULL, (void *)LostTempleC_Reset, (void *)LostTempleC_Update, NULL, NULL, NULL},
+    {NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL}};
 
 extern "C" void Credits_Init_Game(WORLDINFO *world) {
     i32 episode = LastAData != NULL ? LastAData->episode_index : 0;
@@ -2135,10 +2335,6 @@ extern "C" void Credits_Update_Game(WORLDINFO *world) {
     LevTime[1] = finished == 0 ? 1.0f : 0.0f;
     f32 step = FRAMETIME + FRAMETIME;
     LevTime[0] = SeekLinearF(LevTime[0], LevTime[1], step);
-}
-
-extern "C" {
-    f32 CreditsPictureAlpha = 0.5f;
 }
 
 extern "C" void Credits_Draw_Game(WORLDINFO *world) {
@@ -2184,205 +2380,6 @@ extern "C" void Credits_Draw_Game(WORLDINFO *world) {
 }
 
 extern "C" {
-    static LEVELDATA *dat_0087b2cc = NULL;
-    static LEVELDATA *dat_0087b2d0 = NULL;
-    static LEVELDATA *dat_0087b2d4 = NULL;
-    static LEVELDATA *dat_0087b2d8 = NULL;
-    LEVELDATA *dat_0087b2dc = NULL;
-    i32 loadareacharacters_no_backdrop_reset = 0;
-    i32 FreePlayModelCount = 0;
-    LEVELDATA *ANAKINSFLIGHTB_LDATA = NULL;
-    LEVELDATA *MAULA_LDATA = 0;
-    LEVELDATA *RETAKEG_LDATA = NULL;
-    static LEVELDATA *dat_0087b0dc = NULL;
-    LEVELDATA *MAULD_LDATA = 0;
-    LEVELDATA *MAULE_LDATA = NULL;
-    LEVELDATA *MAULF_LDATA = 0;
-    LEVELDATA *JEDI_B_LDATA = NULL;
-    LEVELDATA *dat_0087b0f0 = NULL;
-    LEVELDATA *GUNSHIPA_LDATA = 0;
-    LEVELDATA *GUNSHIPB_LDATA = 0;
-    LEVELDATA *BONUS_GUNSHIPA_LDATA = 0;
-    LEVELDATA *BONUS_GUNSHIPB_LDATA = 0;
-    LEVELDATA *CollisionVehicleExcludedLevel = NULL;
-    LEVELDATA *BOUNTYHUNTERPURSUITB_LDATA = NULL;
-    LEVELDATA *BOUNTYHUNTERPURSUITC_LDATA = NULL;
-    LEVELDATA *BOUNTYHUNTERPURSUITD_LDATA = NULL;
-    LEVELDATA *BOUNTYHUNTERPURSUITE_LDATA = 0;
-    LEVELDATA *DOGFIGHTA_LDATA = 0;
-    LEVELDATA *FACTORYB_LDATA = 0;
-    LEVELDATA *FACTORYD_LDATA = 0;
-    LEVELDATA *FACTORYF_LDATA = 0;
-    LEVELDATA *FACTORYG_LDATA = 0;
-    LEVELDATA *dat_0087b12c = NULL;
-    LEVELDATA *KAMINOC_LDATA = 0;
-    LEVELDATA *KAMINOE_LDATA = 0;
-    LEVELDATA *dat_0087b138 = NULL;
-    LEVELDATA *DOOKUC_LDATA = 0;
-    LEVELDATA *dat_0087b140 = NULL;
-    LEVELDATA *GRIEVOUSA_LDATA = NULL;
-    LEVELDATA *dat_0087b148 = NULL;
-    LEVELDATA *TEMPLEC_LDATA = NULL;
-    LEVELDATA *dat_0087b150 = NULL;
-    LEVELDATA *dat_0087b154 = NULL;
-    LEVELDATA *KASHYYYKB_LDATA = NULL;
-    LEVELDATA *KASHYYYKC_LDATA = NULL;
-    LEVELDATA *KASHYYYKD_LDATA = 0;
-    LEVELDATA *dat_0087b164 = NULL;
-    LEVELDATA *CRUISERC_LDATA = 0;
-    LEVELDATA *CRUISERD_LDATA = 0;
-    LEVELDATA *dat_0087b170 = NULL;
-    LEVELDATA *CRUISERG_LDATA = 0;
-    LEVELDATA *VADERA_LDATA = 0;
-    LEVELDATA *dat_0087b17c = NULL;
-    LEVELDATA *VADERC_LDATA = 0;
-    LEVELDATA *WorldArchiveThreeLevels[4] = {NULL};
-    LEVELDATA *dat_0087b194 = NULL;
-    LEVELDATA *ObstacleReturnLevel = 0;
-    LEVELDATA *BLOCKADERUNNERD_LDATA = NULL;
-    LEVELDATA *TATOOINEA_LDATA = 0;
-    LEVELDATA *TATOOINEB_LDATA = 0;
-    LEVELDATA *dat_0087b1a8 = NULL;
-    LEVELDATA *TATOOINEE_LDATA = NULL;
-    LEVELDATA *MOSEISLEYA_LDATA = 0;
-    LEVELDATA *MOSEISLEYB_LDATA = 0;
-    LEVELDATA *MOSEISLEYC_LDATA = 0;
-    LEVELDATA *dat_0087b1bc = NULL;
-    LEVELDATA *dat_0087b1c0 = NULL;
-    LEVELDATA *DEATHSTARRESCUEA_LDATA = 0;
-    LEVELDATA *DEATHSTARRESCUEB_LDATA = 0;
-    LEVELDATA *DEATHSTARRESCUEC_LDATA = 0;
-    LEVELDATA *DEATHSTARESCAPEB_LDATA = 0;
-    LEVELDATA *DEATHSTARESCAPEC_LDATA = 0;
-    LEVELDATA *DEATHSTARESCAPED_LDATA = 0;
-    LEVELDATA *DEATHSTARBATTLEA_LDATA = 0;
-    LEVELDATA *DEATHSTARBATTLEB_LDATA = 0;
-    LEVELDATA *DEATHSTARBATTLEC_LDATA = 0;
-    LEVELDATA *DEATHSTARBATTLED_LDATA = 0;
-    LEVELDATA *HOTHBATTLEA_LDATA = 0;
-    LEVELDATA *dat_0087b200 = NULL;
-    LEVELDATA *dat_0087b204 = NULL;
-    LEVELDATA *dat_0087b208 = NULL;
-    LEVELDATA *HOTHBATTLEE_LDATA = NULL;
-    LEVELDATA *dat_0087b210 = NULL;
-    LEVELDATA *HOTHESCAPEA_LDATA = 0;
-    LEVELDATA *dat_0087b218 = NULL;
-    LEVELDATA *HOTHESCAPEC_LDATA = 0;
-    LEVELDATA *dat_0087b220 = NULL;
-    LEVELDATA *ASTEROIDCHASEA_LDATA = NULL;
-    LEVELDATA *dat_0087b228 = NULL;
-    LEVELDATA *ASTEROIDCHASEC_LDATA = 0;
-    LEVELDATA *ASTEROIDCHASED_LDATA = 0;
-    LEVELDATA *ASTEROIDCHASEMITRO_LDATA = NULL;
-    LEVELDATA *CLOUDCITYESCAPEA_LDATA = 0;
-    LEVELDATA *DAGOBAHB_LDATA = NULL;
-    LEVELDATA *DAGOBAHC_LDATA = 0;
-    LEVELDATA *dat_0087b264 = NULL;
-    LEVELDATA *dat_0087b268 = NULL;
-    LEVELDATA *DEATHSTAR2BATTLEA_LDATA = 0;
-    LEVELDATA *DEATHSTAR2BATTLEB_LDATA = 0;
-    LEVELDATA *DEATHSTAR2BATTLED_LDATA = 0;
-    LEVELDATA *DEATHSTAR2BATTLEE_LDATA = 0;
-    LEVELDATA *DEATHSTAR2BATTLEF_LDATA = 0;
-    LEVELDATA *DEATHSTAR2BATTLEG_LDATA = 0;
-    LEVELDATA *dat_0087b284 = NULL;
-    LEVELDATA *EMPERORFIGHTA_LDATA = 0;
-    LEVELDATA *SARLACCPITA_LDATA = 0;
-    LEVELDATA *SARLACCPITB_LDATA = 0;
-    LEVELDATA *SARLACCPITC_LDATA = 0;
-    LEVELDATA *CLOUDCITYTRAPC_LDATA = NULL;
-    LEVELDATA *dat_0087b250 = NULL;
-    LEVELDATA *SPEEDERCHASEA_LDATA = 0;
-    LEVELDATA *dat_0087b258 = NULL;
-    static LEVELDATA *dat_0087b23c = NULL;
-    LEVELDATA *CLOUDCITYESCAPEC_LDATA = 0;
-    LEVELDATA *CLOUDCITYTRAPA_LDATA = 0;
-    LEVELDATA *CLOUDCITYTRAPB_LDATA = 0;
-    LEVELDATA *LEGOCITY_LDATA = NULL;
-    LEVELDATA *NEWTOWN_LDATA = NULL;
-    LEVELDATA *JABBASPALACEA_LDATA = 0;
-    LEVELDATA *JABBASPALACEB_LDATA = 0;
-    LEVELDATA *JABBASPALACED_LDATA = 0;
-    LEVELDATA *JABBASPALACEE_LDATA = 0;
-    LEVELDATA *dat_0087b2b0 = NULL;
-    LEVELDATA *ENDORBATTLEA_LDATA = 0;
-    LEVELDATA *ENDORBATTLEB_LDATA = 0;
-    LEVELDATA *ENDORBATTLEC_LDATA = 0;
-    LEVELDATA *ENDORBATTLED_LDATA = 0;
-    LEVELDATA *dat_0087b2c4 = NULL;
-    LEVELDATA *UpdateSockets_LDATA = 0;
-    static LEVELDATA *dat_0087af58 = NULL;
-    static LEVELDATA *dat_0087af5c = NULL;
-    LEVELDATA *FAIRGROUNDBADA_LDATA = NULL;
-    AREA_DATA *GOTHAMSTREETS_ADATA = 0;
-    AREA_DATA *ROOFTOPS_ADATA = 0;
-    AREA_DATA *NEGOTIATIONS_ADATA = 0;
-    AREA_DATA *VADER_ADATA = 0;
-    AREA_DATA *GUNGAN_ADATA = 0;
-    AREA_DATA *RESCUE_ADATA = 0;
-    AREA_DATA *PODSPRINT_ADATA = 0;
-    AREA_DATA *RETAKE_ADATA = 0;
-    AREA_DATA *MAUL_ADATA = 0;
-    AREA_DATA *BOUNTYHUNTERPURSUIT_ADATA = 0;
-    AREA_DATA *KAMINO_ADATA = 0;
-    AREA_DATA *FACTORY_ADATA = 0;
-    AREA_DATA *JEDI_ADATA = 0;
-    AREA_DATA *GUNSHIP_ADATA = 0;
-    AREA_DATA *DOOKU_ADATA = 0;
-    AREA_DATA *DOGFIGHT_ADATA = 0;
-    AREA_DATA *BATTLEOVERCORUSCANT_ADATA = 0;
-    AREA_DATA *CRUISER_ADATA = 0;
-    AREA_DATA *GRIEVOUS_ADATA = 0;
-    AREA_DATA *KASHYYYK_ADATA = 0;
-    AREA_DATA *TEMPLE_ADATA = 0;
-    AREA_DATA *BLOCKADERUNNER_ADATA = 0;
-    AREA_DATA *TATOOINE_ADATA = 0;
-    AREA_DATA *MOSEISLEY_ADATA = 0;
-    AREA_DATA *DEATHSTARRESCUE_ADATA = 0;
-    AREA_DATA *DEATHSTARESCAPE_ADATA = 0;
-    AREA_DATA *DEATHSTARBATTLE_ADATA = 0;
-    AREA_DATA *HOTHBATTLE_ADATA = 0;
-    AREA_DATA *HOTHESCAPE_ADATA = 0;
-    AREA_DATA *ASTEROIDCHASE_ADATA = 0;
-    AREA_DATA *DAGOBAH_ADATA = 0;
-    AREA_DATA *CLOUDCITYTRAP_ADATA = 0;
-    AREA_DATA *CLOUDCITYESCAPE_ADATA = 0;
-    AREA_DATA *JABBASPALACE_ADATA = 0;
-    AREA_DATA *SARLACCPIT_ADATA = 0;
-    AREA_DATA *SPEEDERCHASE_ADATA = 0;
-    AREA_DATA *ENDORBATTLE_ADATA = 0;
-    AREA_DATA *DEATHSTARBATTLE2_ADATA = 0;
-    AREA_DATA *EMPERORFIGHT_ADATA = 0;
-    AREA_DATA *E1CHARACTER_ADATA = 0;
-    AREA_DATA *E2CHARACTER_ADATA = 0;
-    AREA_DATA *E3CHARACTER_ADATA = 0;
-    AREA_DATA *E4CHARACTER_ADATA = 0;
-    AREA_DATA *E5CHARACTER_ADATA = 0;
-    AREA_DATA *E6CHARACTER_ADATA = 0;
-    AREA_DATA *E1VEHICLE_ADATA = 0;
-    AREA_DATA *E2VEHICLE_ADATA = 0;
-    AREA_DATA *E3VEHICLE_ADATA = 0;
-    AREA_DATA *E4VEHICLE_ADATA = 0;
-    AREA_DATA *E5VEHICLE_ADATA = 0;
-    AREA_DATA *E6VEHICLE_ADATA = 0;
-    AREA_DATA *PODRACE_ADATA = 0;
-    AREA_DATA *ANAKINSFLIGHT_ADATA = 0;
-    AREA_DATA *BONUS_GUNSHIP_ADATA = 0;
-    AREA_DATA *ANEWHOPE_ADATA = 0;
-    AREA_DATA *LEGOCITY_ADATA = 0;
-    AREA_DATA *NEWTOWN_ADATA = 0;
-    AREA_DATA *LOSTTEMPLE_ADATA = 0;
-    AREA_DATA *SENATE_ADATA = 0;
-    AREA_DATA *UTAPAU_ADATA = 0;
-    AREA_DATA *HOTH_ADATA = 0;
-    AREA_DATA *BONUSDAGOBAH_ADATA = 0;
-    AREA_DATA *BONUSKAMINO_ADATA = 0;
-    AREA_DATA *BONUSKASHYYYK_ADATA = 0;
-    AREA_DATA *JIMTEST_ADATA = 0;
-    LEVELDATA *dat_0087b1d0 = NULL;
-    LEVELDATA *DEATHSTARRESCUEE_LDATA = 0;
-    LEVELDATA *DEATHSTARESCAPEA_LDATA = 0;
-    LEVELDATA *DEATHSTARBATTLEMIDTRO_LDATA = NULL;
     AREAFIXUP AreaFixUpLSW[65] = {
         {"map", &HUB_ADATA},
         {"negotiations", &NEGOTIATIONS_ADATA},
@@ -2450,21 +2447,17 @@ extern "C" {
         {"JimTest", &JIMTEST_ADATA},
         {NULL, NULL},
     };
-    LEVELDATA *NEGOTIATIONSA_LDATA = 0;
-    LEVELDATA *NEGOTIATIONSB_LDATA = 0;
-    LEVELDATA *NEGOTIATIONSC_LDATA = 0;
-    LEVELDATA *GUNGAN_A_LDATA = 0;
-    LEVELDATA *RESCUEC_LDATA = 0;
-    LEVELDATA *WorldArchiveOneLevels[11] = {NULL};
-    LEVELDATA *PODRACEA_LDATA = 0;
-    LEVELDATA *PODRACEB_LDATA = 0;
-    LEVELDATA *dat_0087b0b4 = NULL;
-    LEVELDATA *dat_0087b0b8 = NULL;
-    LEVELDATA *dat_0087b0bc = NULL;
-    LEVELDATA *PODSPRINTA_LDATA = 0;
-    LEVELDATA *RETAKEB_LDATA = 0;
-    LEVELDATA *RETAKED_LDATA = 0;
-    LEVELDATA *RETAKEE_LDATA = 0;
+    AREAFIXUP AreaFixUpLostTemple[2] = {
+        {"losttemple", &LOSTTEMPLE_ADATA},
+        {NULL, NULL},
+    };
+    AREAFIXUP AreaFixUpGotham[5] = {
+        {"batcave", &HUB_ADATA},
+        {"GothamStreets", &GOTHAMSTREETS_ADATA},
+        {"Rooftops", &ROOFTOPS_ADATA},
+        {"Fairground", &FAIRGROUND_ADATA},
+        {NULL, NULL},
+    };
 }
 
 extern "C" void FixUpLevels(struct level_fixup_s *fixup) {

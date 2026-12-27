@@ -183,7 +183,7 @@ class DatParserTests(unittest.TestCase):
             write_fixtures(directory)
             objects = []
             sources = [ROOT / f"src/nu2api/{name}" for name in
-                       ("nucore_includes.c", "nualloc.c", "nufile_pc.c", "nucore_pc_includes.cpp",
+                       ("nucore_includes.c", "numem.c", "nucore_pc_includes.cpp",
                         "nufile_mc.c")]
             fixture = directory / "test_dat_fixture.c"
             defined = production_globals(sources)

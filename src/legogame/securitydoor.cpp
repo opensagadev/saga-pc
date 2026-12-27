@@ -348,10 +348,10 @@ extern "C" NUVEC *SecurityDoor_GetPos(GIZMO *gizmo) {
 
 char *SecurityDoor_OutputName = "Opened";
 
-extern "C" char *SecurityDoorRegistryName = "SecurityDoor";
 extern "C" ADDGIZMOTYPE SecurityDoorAddType = {0};
 
 ADDGIZMOTYPE *SecurityDoors_RegisterGizmo(i32 unused_type_id) {
+    static char *SecurityDoorRegistryName = "SecurityDoor";
     char *name = SecurityDoorRegistryName;
     SecurityDoorAddType = Default_ADDGIZMOTYPE;
     SecurityDoorAddType.name = name;

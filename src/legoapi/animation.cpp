@@ -25,8 +25,6 @@
 SAGA_DEFINE_VUVEC_SET()
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
-static f32 HairMovementFallAngle = -1.8325958f;
-static f32 HairMovementFallRate = 2.0f;
 i16 LEGOACT_IDLE = -1;
 i16 LEGOACT_WALK = -1;
 i16 LEGOACT_JUMP = -1;
@@ -114,9 +112,6 @@ extern "C" {
     i32 GameDrawCharacterModelFlag = 1;
 }
 static f32 HeadMovementThreshold = 0.0017453294f;
-static f32 CloakMovementRecoverRate = 2.0f;
-static f32 CloakMovementFallRate = 2.0f;
-static f32 HairMovementRecoverRate = 2.0f;
 
 void AddFootSteps(GAMEOBJECT *object) {
     ANIMPACKET *packet = &object->anim_packet;
@@ -587,6 +582,8 @@ void HeadMovement(GAMEOBJECT *object) {
 }
 
 void CloakMovement(GAMEOBJECT *object) {
+    static f32 CloakMovementRecoverRate = 2.0f;
+    static f32 CloakMovementFallRate = 2.0f;
     f32 phase;
 
     if (object->joint_override_count >= 3 || object->character_data->game_character->cloak_joint == -1) {
@@ -633,6 +630,9 @@ i32 (*UsingExtraActionsFn)(GAMEOBJECT *) = 0;
 static f32 HairMovementRestAngle = 0.0f;
 
 void HairMovement(GAMEOBJECT *object) {
+    static f32 HairMovementRecoverRate = 2.0f;
+    static f32 HairMovementFallRate = 2.0f;
+    static f32 HairMovementFallAngle = -1.8325958f;
     f32 phase;
 
     if (object->joint_override_count >= 3 || object->character_data->game_character->cloak_joint_2 == -1) {

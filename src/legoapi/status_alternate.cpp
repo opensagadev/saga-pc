@@ -80,7 +80,6 @@ extern "C" {
     static f32 dat_007f8270 = 0.7f;
     static f32 StatusAltMiniKitScale = 1.0f;
     static f32 StatusAltLabelScale = 0.7f;
-    static f32 StatusAltSuitRadius = 0.75f;
 
     void TrueHero_Alt_Draw(STATUS_STAGE_s *, STATUSPACKET_s *, i32);
     void TrueHero_Alt_Update(STATUS_STAGE_s *, STATUSPACKET_s *, f32);
@@ -145,19 +144,16 @@ extern "C" {
     static i32 StatusStageOrderAlt[30] = {1,  2,  3,  4,  5,  7,  13, 14, 15, 16, 17, 18, 19, 20, 21,
                                           22, 23, 24, 25, 26, 27, 28, 29, 30, 8,  9,  10, 11, 12, 0};
 
-    static NUVEC StatusAltBgPos;
-    static f32 StatusAltMiniKitX;
-    static u16 StatusAltSpin;
-    static f32 StatusAltTrueHeroX;
-    static f32 StatusAltMiniKitY;
-    static i32 StatusAltCoinsDone;
-    static f32 dat_00876df4;
-    static u32 StatusAltSuitsShown;
-    static i32 StatusAltSuitIndex;
-    static i32 StatusAltSuitAppearSfxPlayed;
-    static i32 StatusAltSuitSlideSfxPlayed;
-    static struct STATUSPACKET_LSW_s StatusPacketAlt;
-
+    static NUVEC StatusAltBgPos = {0};
+    static u32 StatusAltSuitsShown = 0;
+    static f32 StatusAltMiniKitX = 0;
+    static u16 StatusAltSpin = 0;
+    static f32 StatusAltTrueHeroX = 0;
+    static f32 StatusAltMiniKitY = 0;
+    static i32 StatusAltSuitIndex = 0;
+    static i32 StatusAltSuitAppearSfxPlayed = 0;
+    static i32 StatusAltSuitSlideSfxPlayed = 0;
+    static struct STATUSPACKET_LSW_s StatusPacketAlt = {0};
     static f32 StatusAltTextScale = StatusAltScale;
 
     /* Kept out of line; the draws inline it. */
@@ -672,6 +668,7 @@ extern "C" {
 
     /* Stage type 4. */
     void MiniKit_Alt_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
+        static f32 dat_00876df4 = 0;
         if (pop_timer > 0.0f) {
             pop_timer -= elapsed;
         }
@@ -1171,6 +1168,7 @@ extern "C" {
 
     /* Stage type 3. Counts the remaining coins into the score. */
     void Coins_Alt_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
+        static i32 StatusAltCoinsDone = 0;
         switch (stage->step) {
             case STATUS_STEP_START:
                 stage->step_time = 0.0f;
@@ -1810,6 +1808,7 @@ extern "C" {
 
     /* Stage type 5. Draws the suit icons on a ring and brings the newest one to the centre. */
     void Stage5_Alt_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) {
+        static f32 StatusAltSuitRadius = 0.75f;
         f32 x;
         f32 y;
         f32 blend;

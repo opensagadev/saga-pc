@@ -171,6 +171,15 @@ typedef struct DWA_WEIGHT_BLOCK { // size 0x208
 #ifdef __cplusplus
 extern "C" {
 #endif
+    /* zero-filled data that no recovered code reads */
+    extern i32 dat_00963e2c;
+    extern i32 dat_00963f94;
+    extern i32 dat_00963fac;
+    extern i32 dat_00963fbc;
+    extern i32 dat_00966294;
+    extern i32 dat_009663ac;
+    extern i32 dat_0096dd00;
+    extern i32 dat_0096e550;
     extern DWA_WEIGHT_BLOCK DwaWeightPool[0xef00];
 #ifdef __cplusplus
 }
@@ -229,8 +238,6 @@ extern "C" {
     extern u32 PCWindFrameCount;
 
     i32 NuSpecialClipTestShadowLights(NUVEC *, NUVEC *, i32);
-    /* Forward view remains local to the original material group. */
-    extern i32 PCShadowSurfaceSamplingEnabled;
     extern i32 PCSpecialForceMaterialCount;
     extern u8 CutSceneBoundingBoxTrackRoot;
 
@@ -260,8 +267,6 @@ extern "C" {
 
     extern u32 NuTimeBar_EngineColours[7];
     extern i32 NuTimeBarPeakResetInterval;
-    extern i32 NuTimeBarRenderPeakReset;
-    extern i32 NuTimeBarHorizontalPeakReset;
     extern f32 qfnt_justify_squash;
     extern f32 qfnt_justify_stretch;
     extern i32 nuqfnt_cs_mode;
@@ -271,10 +276,7 @@ extern "C" {
     extern u32 nudlist_field_fe4;
     extern u32 nudlist_field_1598;
     extern i32 sceneParametersCount;
-    extern void *PCDisplayClipSet;
-    extern i32 PCDisplayClipGroupIndex;
     extern NUPLANE NuPortalCameraPlane;
-    extern NUVEC debris_box_corners[8];
     void NuFree(void *user_data, const char *file, i32 line);
     extern u8 NuAnimDataBitCount[256];
     extern i32 NuAnimDataBitCountInitialized;
@@ -317,7 +319,6 @@ extern "C" {
     void NuRndrSphere(NUVEC *centre, f32 radius, i32 colour, f32 vertical_scale);
     void NuRndrSphereEx(NUVEC *centre, f32 radius, i32 colour, f32 vertical_scale, i32 angle_step);
     void NuTexAnimProgSysInit(void);
-    extern NUVEC ANI3_EVAL_SCALE_ARRAY[256];
     extern i32 ddmaxjoints;
     extern i32 NumQuatPushes;
     extern u8 AnimQuatSaved[4];
@@ -327,7 +328,6 @@ extern "C" {
 #define PCDisplayMaterialRegistry (display_list_manager.dynamic_scene.display_materials) // NOLINT(readability-identifier-naming)
 #define PCDisplayMaterialCount (display_list_manager.dynamic_scene.material_count)       // NOLINT(readability-identifier-naming)
     extern i32 numtl_renderplane;
-    extern const char *PCDynamicDisplaySceneNamePointer;
     extern i32 VisibilityEvaluateEnabled;
     extern i32 VisibilityOcclusionEnabled;
     extern i32 do_InstTree;
@@ -403,7 +403,6 @@ extern "C" {
     extern char PCDisplayCaptureBuffer[0x1000];
     i32 NuTexGetWidth(i32 id);
     i32 NuTexGetHeight(i32 id);
-    extern i32 NuPostEffectBackBufferFrame;
 #ifdef __cplusplus
 }
 #endif
@@ -460,9 +459,6 @@ extern "C" {
 #endif
     void NuDeferredShadingRender(void);
     extern i32 PostShadowCubeFaceIndices[6][4];
-    extern f32 PostShadowPlaneExtrusion;
-    extern f32 PostBlurHighInputBias;
-    extern f32 PostBlurHighOutputBias;
 #ifdef __cplusplus
 }
 #endif
@@ -705,7 +701,6 @@ struct PC_OCCLUDER_RECORD { // size 0xa0
 extern "C" {
 #endif
     f32 NuQFntPrintJustifiedRSW(void *, VUFNT *, u16 *, f32, f32, f32, f32, f32, f32, f32, u32, NUMTX *);
-    extern NUMTX debris_box_camera_cache;
 
     typedef struct CAMERA_CLIP_PLANES { // size 0x150
         NUMTX frustum;                  // 0x000
@@ -720,8 +715,6 @@ extern "C" {
     void NuSpecialUpdate(nuhspecial_s *special);
     f32 NuSpecialGetAnimEndFrame(nuhspecial_s *special);
     extern NUMTX NuPortalLocalView;
-    extern NUMTX NuPortalProjectionScratch;
-    extern NUMTX NuPortalProjectionInverse;
 
     typedef struct nucamerareflect_s { // size 0x84
         u32 unknown_00;                // 0x00
@@ -731,7 +724,6 @@ extern "C" {
 
     extern NUCAMERAREFLECT global_reflect;
     extern NUMTX NuVpIdentityMatrix;
-    extern NUMTX NuCameraScissorProjectionScratch;
     i32 NuSpecialDrawAt(nuhspecial_s *, NUMTX *);
     i32 NuSpecialDrawAtAlpha(nuhspecial_s *, NUMTX *, f32);
     void NuSpecialBurstDrawAt(nuhspecial_s *special, u32 count, NUMTX *matrices, i32 clip);
@@ -1205,7 +1197,6 @@ extern "C" {
     extern NUFILE nudlist_field_958;
     extern NUFILE NuHtmlFile;
     extern GRAPHICS_RENDER_TEXTURE *NuPostEffectBackBufferTexture;
-    extern GRAPHICS_RENDER_TEXTURE *NuPostEffectBackBufferCopy;
 #ifdef __cplusplus
 }
 #endif
@@ -1390,7 +1381,6 @@ extern "C" {
     extern i32 NuDebugDisabled;
     extern i32 motionBlurAccumActiveThisFrame;
     extern i32 nuqfnt_initialised;
-    extern u8 PostBloomAttachPending;
     extern u8 dat_009737ff;
     extern void *NuTexScratchBlock;
     void NuDisplayListHtmlEnd(void);
@@ -1401,15 +1391,8 @@ extern "C" {
     void PostFilterInitSharedResources(void);
     void NuTexDestroyId(i32 texture_id);
     NUVPCURRENT *NuVpGetCurrentViewport(void);
-    extern NUMTX PostShadowProjection;
-    extern NUMTX PostShadowView;
-    extern NUVEC ShadowLightUp;
-    extern f32 ShadowLightBlendPower;
-    extern f32 ShadowLightEyeDistance;
-    extern f32 ShadowLightFallbackHeight;
-    extern f32 ShadowLightFocusHeight;
-    extern f32 ShadowLightNearOffset;
-    extern f32 ShadowLightSplitScale;
+    extern struct VuMtx NuPostShadowProjection;
+    extern struct VuMtx NuPostShadowView;
     extern i32 ShadowLightSplitCount;
     void NuPortalSetActive(NUGSCN *scene, i32 portal_id, i32 active);
     i32 NuSpecialClipTestExtents(nuhspecial_s *special, NUMTX *matrix);

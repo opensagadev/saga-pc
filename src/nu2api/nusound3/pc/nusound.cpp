@@ -24,20 +24,11 @@
 #include <string.h>
 #include "nu2api/nucore/nuvuvec.h"
 
-static i32 PCSoundLoopVoiceCount = 0;
-static i32 PCSoundOneShotVoiceCount = 0;
 extern "C" {
-
-    HANDLE PCSoundMixEvent = 0;
-    HANDLE PCSoundSampleWorkerHandle = 0;
-    volatile u8 PCSoundSampleWorkerStop = 0;
-    NUDATHDR *NuSoundDat = 0;
-    PC_SOUND_COMMIT *PCSoundCommitTarget = 0;
-    NUMTX *NuSound3Listener = 0;
-    i32 NuSound3SfxLoading = 0;
-}
-static i32 PCSoundUpdateClock = 0;
-extern "C" {
+    CRITICAL_SECTION PCSoundStorageLock = {0};
+    i32 dat_02962bc8 = 0;
+    i32 NuSound3Initialized = 0;
+    f32 NuSound3VolumeTable[0x4000] = {0};
     CRITICAL_SECTION SoundSampleCriticalSection = {0};
 }
 static SFX_FILE_INFO *PCStereoSampleMetadata = 0;
@@ -47,6 +38,7 @@ extern "C" {
 static i32 SoundSampleCount = 0;
 extern "C" {
     void *PCSoundMixSource = 0;
+    i32 dat_02972c0c = 0;
     i32 PCSoundMixSampleCount = 0;
     void *PCSoundMixDestination = 0;
     i32 PCStereoChannel0A = 0;
@@ -58,23 +50,26 @@ extern "C" {
     i32 PCSoundStartedOneShotCount = 0;
     i32 PCSoundStartedLoopCount = 0;
     i32 PCSoundUpdatedLoopCount = 0;
+    static i32 PCSoundUpdateClock = 0;
+    static i32 PCSoundLoopVoiceCount = 0;
+    static i32 PCSoundOneShotVoiceCount = 0;
+    HANDLE PCSoundMixEvent = 0;
+    HANDLE PCSoundSampleWorkerHandle = 0;
+    volatile u8 PCSoundSampleWorkerStop = 0;
+    NUDATHDR *NuSoundDat = 0;
+    PC_SOUND_COMMIT *PCSoundCommitTarget = 0;
+    NUMTX *NuSound3Listener = 0;
+    i32 dat_02972c5c = 0;
+    i32 NuSound3SfxLoading = 0;
 }
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
-
-extern "C" {
-    static i32 PCSoundVolumeMultiplier = 0x4000;
-}
 
 extern "C" i32 PCSampleLoadEnabled;
 extern "C" i32 PCSoundSampleLimit;
 extern "C" char *PCSampleFilenameExtension;
 extern "C" f32 NuSound3VolumeTable[0x4000];
 extern "C" i32 NuSound3VolumeOffset;
-
-extern "C" {
-    i32 NuSound3Initialized = 0;
-}
 
 extern "C" void NuSound3ResumeAfterFocus(void) {
     if (NuSound3Initialized != 0) {
@@ -84,7 +79,6 @@ extern "C" void NuSound3ResumeAfterFocus(void) {
 }
 
 extern "C" {
-    f32 NuSound3VolumeTable[0x4000] = {0};
 
     f32 PCSoundVolumeLookup(i32 index) {
         /* Checks only the upper bound; keeps its negative-index behavior. */
@@ -94,9 +88,6 @@ extern "C" {
 
         return NuSound3VolumeTable[index];
     }
-
-    i32 SoundVoiceVolumeOffset = -300;
-    i32 dat_00810dc4 = 1;
 
     HRESULT PCSoundSetRawVolume(IDirectSoundBuffer *buffer, i32 volume) {
         volume += SoundVoiceVolumeOffset;
@@ -144,11 +135,6 @@ extern "C" void NuSound3DestroyStereoStreams(void) {
 /* A voice's playback frequency: the pitch parameter is 4.12 fixed point, scaled from the sample rate to 48 kHz. */
 static i32 PCSoundVoiceFrequency(i32 parameter, i32 sample_frequency) {
     return abs(parameter) * sample_frequency / 4096 * 48 / (sample_frequency / 1000);
-}
-
-extern "C" {
-    CRITICAL_SECTION PCSoundStorageLock = {0};
-    i32 dat_02962bc8 = 0;
 }
 
 SoundVoiceManagerPC::SoundVoiceManagerPC() {
@@ -229,10 +215,6 @@ void SoundVoiceManagerPC::SetSampleName(const char *name, i32 sample_index) {
         this->samples[sample_index].file_name[name_length - 2] = '\0';
     }
     NuStrCat(this->samples[sample_index].file_name, PCSoundOggExtension);
-}
-
-extern "C" {
-    i32 PCSampleLoadEnabled = 1;
 }
 
 i32 SoundVoiceManagerPC::LoadWavSample(const char *name, i32 index) {
@@ -544,11 +526,21 @@ void SoundVoiceManagerPC::StopVoice(i32 voice_id) {
     memset(&voices[voice_id], 0, sizeof(voices[voice_id]));
 }
 
-extern "C" {
-    // PC NuSound3 state and loop-hold conversion constants.
-    static i32 NuSound3LoopHoldTime = 133;
-    i32 dat_00810dcc = 0x10a;
-}
+extern "C" f32 nusound_fade_end = 15.0f;
+extern "C" f32 nusound_fade_start = 2.0f;
+extern "C" f32 dat_00810da0[2] = {0.1f, 0.2f};
+extern "C" i32 PCStereoChannel0B = 1;
+extern "C" i32 PCStereoChannel1A = 2;
+extern "C" i32 PCStereoChannel1B = 3;
+extern "C" i32 dat_00810db4[2] = {-1, -1};
+extern "C" i32 NuSound3VolumeOffset = -300;
+extern "C" i32 SoundVoiceVolumeOffset = -300;
+extern "C" i32 dat_00810dc4 = 1;
+// PC NuSound3 state and loop-hold conversion constants.
+static i32 NuSound3LoopHoldTime = 133;
+extern "C" i32 dat_00810dcc = 0x10a;
+extern "C" i32 PCSampleLoadEnabled = 1;
+static i32 PCSoundVolumeMultiplier = 0x4000;
 
 void SoundVoiceManagerPC::StartFade(i32 voice_id, i32 sound_key, i32, f32 unknown_1c, f32 unknown_20, i32 volume_index) {
     voices[voice_id].fade_start = unknown_1c;
@@ -578,9 +570,6 @@ bool SoundVoiceManagerPC::FindLoopVoice(NUVEC *position, i32 sample_id, i32 *voi
 }
 
 extern "C" {
-    f32 nusound_fade_end = 15.0f;
-    f32 nusound_fade_start = 2.0f;
-    f32 dat_00810da0[2] = {0.1f, 0.2f};
 
     static i32 PCSoundPositionVolume(NUVEC *relative, NUVEC *position, i32 volume) {
         f32 distance_squared;
@@ -995,10 +984,6 @@ extern "C" void NuSound3PauseStereoStream(i32 index) {
     NuSound3StereoStreams[index]->Pause();
 }
 
-extern "C" {
-    i32 NuSound3VolumeOffset = -300;
-}
-
 extern "C" i32 NuSound3SetStreamVolume(i32 index, i32 volume) {
     if (index != 0) {
         index = 1;
@@ -1023,21 +1008,11 @@ extern "C" i32 NuSound3GetStereoStreamStatus(i32 index) {
     return NuSound3StereoStreams[index]->GetStatus();
 }
 
-extern "C" {
-    i32 PCStereoChannel1A = 2;
-}
-
 extern "C" i32 NuSoundGetStereoStreamStatus(i32 stream) {
     if (stream == 0) {
         return NuSound3GetStereoStreamStatus(PCStereoChannel0A);
     }
     return NuSound3GetStereoStreamStatus(PCStereoChannel1A);
-}
-
-extern "C" {
-    i32 PCStereoChannel0B = 1;
-    i32 PCStereoChannel1B = 3;
-    i32 dat_00810db4[2] = {-1, -1};
 }
 
 extern "C" void PCStereoStartPacket(PC_STEREO_PLAY_PACKET *packet) {

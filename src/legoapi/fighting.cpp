@@ -72,8 +72,6 @@ void SetWeaponOut(GAMEOBJECT *object) {
     object->player.weapon_draw_state = 0;
 }
 
-i32 WeaponInOut_NoAIJediSfx = 0;
-
 void FastWeaponOut(GAMEOBJECT *object, i32 force_sound) {
     i32 animation;
     if (object->player.character_context != CHARACTER_CONTEXT_NONE &&
@@ -96,8 +94,6 @@ void FastWeaponOut(GAMEOBJECT *object, i32 force_sound) {
     object->player.weapon_scale_rate = 5.0f;
     object->player.weapon_draw_state = 1;
 }
-
-i32 (*Fighting_WeaponOutActionFn)(GAMEOBJECT *) = 0;
 
 void SlowWeaponOut(GAMEOBJECT *object) {
     i32 action;
@@ -221,6 +217,8 @@ void FastWeaponIn(GAMEOBJECT *object, i32 force_sound) {
 }
 
 i32 (*Fighting_WeaponInActionFn)(GAMEOBJECT *) = 0;
+i32 (*Fighting_WeaponOutActionFn)(GAMEOBJECT *) = 0;
+i32 WeaponInOut_NoAIJediSfx = 0;
 
 void SlowWeaponIn(GAMEOBJECT *object) {
     i32 action = -1;

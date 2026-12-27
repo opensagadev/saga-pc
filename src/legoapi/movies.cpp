@@ -32,7 +32,6 @@ extern "C" {
     extern i32 (*MovieInputFn)(void);
 }
 
-extern "C" {}
 extern "C" {
     static f32 MoviePlayTime = 0;
     static i32 movie_skipped = 0;

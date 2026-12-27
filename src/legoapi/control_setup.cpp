@@ -508,6 +508,20 @@ i32 PC_CONTROL_SCREEN::CountPlayerRows(PC_CONTROL_ROW *row) {
 
 extern "C" {
 
+    char *PcControlText[45] = {0};
+    i32 dat_00856064 = 0;
+    u8 dat_00856068[0x800] = {0};
+    i16 PcControlTextId = 0;
+    // .data virtual tail (BSS); initial bits zero.
+    f32 PcControlBaselineAdjust = 0.0f;
+
+    i16 *PcControlTextIds[45] = {&tACCEPT,      &dat_00880890,    &dat_00880f00, &dat_00880f04, &dat_00880f0c, &dat_00880f10, &dat_00880f08,
+                                 &dat_00880c34, &dat_00880c38,    &dat_00880c3c, &dat_00880c40, &dat_00880c44, &dat_00880c48, &dat_00880c4c,
+                                 &dat_00880c50, &dat_00880c54,    &dat_00880c58, &dat_00880c5c, &dat_00880f14, &dat_00880f18, &dat_00880f1c,
+                                 &dat_00880f20, &dat_00880f44,    &dat_00880894, &dat_00880898, &dat_00880f24, &dat_00880f28, &dat_00880f2c,
+                                 &dat_00880f30, &dat_00880f34,    &dat_00880f38, &dat_00880f3c, &dat_00880f40, &dat_00880f48, &dat_00880f4c,
+                                 &dat_00880f50, &dat_00880c80,    &dat_00880c7c, &dat_00880c74, &dat_00880c78, &dat_00880cb0, &dat_008811c0,
+                                 &dat_008811bc, &PcControlTextId, &dat_008811b0};
     PC_CONTROL_ITEM PcControlItems[25] = {
         {0, 0, 7, 1, 0.0f},   {0, 1, 8, 2, 0.0f},   {0, 2, 9, 3, 0.0f},   {0, 3, 10, 4, 0.0f},  {0, 12, 11, 0, 0.0f},
         {0, 13, 12, 0, 0.0f}, {0, 14, 13, 0, 0.0f}, {0, 15, 14, 0, 0.0f}, {0, 16, 16, 0, 0.0f}, {0, 18, 15, 0, 0.0f},
@@ -517,17 +531,6 @@ extern "C" {
     };
     PC_CONTROL_ITEM *PcControlRows[2] = {PcControlItems, NULL};
     PC_CONTROL_SCREEN PcControlScreen;
-    i32 PlayerDevicePorts[2] = {-1, -1};
-    char *PcControlText[45] = {0};
-    u8 dat_00856064[0x804] = {0};
-    i16 PcControlTextId = 0;
-    i16 *PcControlTextIds[45] = {&tACCEPT,      &dat_00880890,    &dat_00880f00, &dat_00880f04, &dat_00880f0c, &dat_00880f10, &dat_00880f08,
-                                 &dat_00880c34, &dat_00880c38,    &dat_00880c3c, &dat_00880c40, &dat_00880c44, &dat_00880c48, &dat_00880c4c,
-                                 &dat_00880c50, &dat_00880c54,    &dat_00880c58, &dat_00880c5c, &dat_00880f14, &dat_00880f18, &dat_00880f1c,
-                                 &dat_00880f20, &dat_00880f44,    &dat_00880894, &dat_00880898, &dat_00880f24, &dat_00880f28, &dat_00880f2c,
-                                 &dat_00880f30, &dat_00880f34,    &dat_00880f38, &dat_00880f3c, &dat_00880f40, &dat_00880f48, &dat_00880f4c,
-                                 &dat_00880f50, &dat_00880c80,    &dat_00880c7c, &dat_00880c74, &dat_00880c78, &dat_00880cb0, &dat_008811c0,
-                                 &dat_008811bc, &PcControlTextId, &dat_008811b0};
 
     void PcControlRegister(PC_CONTROL_CONFIG *config, VARIPTR *buffer, VARIPTR *end) {
         if (!config->rows) {
@@ -551,7 +554,7 @@ extern "C" {
         if (player_index < 0) {
             return -1;
         }
-        return PlayerDevicePorts[player_index];
+        return PcControlScreen.saved_ports[player_index];
     }
 }
 
@@ -1102,11 +1105,6 @@ i32 PC_CONTROL_SCREEN::Update(FRAME_PAD *first, FRAME_PAD *second, f32 dt) {
 
 // Private source; sole integration owner installs.
 extern char *PcControlText[45];
-
-extern "C" {
-    // .data virtual tail (BSS); initial bits zero.
-    f32 PcControlBaselineAdjust = 0.0f;
-}
 
 f32 PC_CONTROL_SCREEN::DrawText(char *string, f32 x, f32 y, f32 z, i32 alignment, f32 sx, f32 sy, u32 colour, i32 mode, f32 wrap) {
     f32 scale_x;

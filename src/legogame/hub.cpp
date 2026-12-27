@@ -145,9 +145,9 @@ extern "C" f32 HubEpisodeTitleY;
 extern "C" f32 HubEpisodeTitleSize;
 extern "C" f32 HubEpisodeSubtitleY;
 extern "C" f32 HubEpisodeSubtitleSize;
-extern "C" u8 HubEpisodeRed;
-extern "C" u8 HubEpisodeGreen;
-extern "C" u8 HubEpisodeBlue;
+extern "C" i32 HubEpisodeRed;
+extern "C" i32 HubEpisodeGreen;
+extern "C" i32 HubEpisodeBlue;
 extern "C" i32 hub_selectmode;
 extern "C" f32 HubSelectMenuY;
 extern "C" char *Trailer[6];
@@ -163,9 +163,9 @@ extern "C" f32 HubBonusMenuY;
 extern "C" f32 HubTrueJediLabelOffset;
 extern "C" f32 HubTrueJediLabelScale;
 extern "C" f32 HubTrueJediLabelWidth;
-extern "C" u8 HubTrueJediLabelRed;
-extern "C" u8 HubTrueJediLabelGreen;
-extern "C" u8 HubTrueJediLabelBlue;
+extern "C" i32 HubTrueJediLabelRed;
+extern "C" i32 HubTrueJediLabelGreen;
+extern "C" i32 HubTrueJediLabelBlue;
 extern "C" i32 HubTrueJediTypeAlpha;
 extern "C" FADEINFO_s *pFadeInfo;
 extern "C" i32 HubDoorArea;
@@ -198,6 +198,45 @@ static void HubResolveAreaInfo(HUB_AREA_INFO *info, WORLDINFO *world) {
     }
 }
 
+/* The entry of the area with that index, or NULL. */
+static HUB_AREA_INFO *HubFindAreaInfo(HUB_AREA_INFO *info, i32 area_index) {
+    for (; info->area_name != NULL; ++info) {
+        if (info->area != NULL && info->area->index == area_index) {
+            return info;
+        }
+    }
+    return NULL;
+}
+
+extern "C" f32 HubEpisodeTitleY = -0.595f;
+extern "C" f32 HubEpisodeTitleSize = 0.5f;
+extern "C" f32 HubEpisodeSubtitleY = -0.745f;
+extern "C" f32 HubEpisodeSubtitleSize = 0.6f;
+extern "C" i32 HubEpisodeRed = 255;
+extern "C" i32 HubEpisodeGreen = 191;
+extern "C" f32 dat_007f92fc = 0.5f;
+static NUVEC HubPercentPosition = {-26.713f, 0.7f, -48.777f};
+extern "C" f32 stats_xscale = 1.0f;
+extern "C" f32 HubTrueJediLabelOffset = 0.235f;
+extern "C" f32 HubTrueJediLabelScale = 0.45f;
+extern "C" f32 HubTrueJediLabelWidth = 0.4f;
+extern "C" i32 HubTrueJediLabelRed = 255;
+extern "C" i32 HubTrueJediLabelGreen = 255;
+extern "C" i32 HubTrueJediLabelBlue = 255;
+extern "C" i32 HubTrueJediTypeAlpha = 96;
+extern "C" f32 HubSelectMenuY = 0.125f;
+extern "C" f32 HubBonusMenuY = 0.125f;
+static NUVEC hub_minikitviewer_pos = {-27.0f, 0.1f, -22.125f};
+static f32 HubMiniKitViewerBaseY = 0.143f;
+extern "C" f32 HubMiniKitViewerStep = 2.0f;
+extern "C" f32 HUB_MINIKITVIEWER_CAMDY = 0.3f;
+extern "C" f32 HubMiniKitViewerReflectY = 0.09f;
+static f32 HubFreePlayFinalSize = 0.35f;
+static f32 HubFreePlayBigY = 0.35f;
+static f32 HubFreePlayBigSize = 0.35f;
+static f32 HubFreePlayNameY = 0.125f;
+static f32 HubFreePlayCursorSize = 0.16f;
+extern "C" f32 HubMiniKitOpenThreshold = 1.0;
 static HUB_AREA_INFO HubAreaInfo[51] = {
     {"negotiations", "de1_1", "lock_1_1_on", NULL, NULL, 0.1f, 1.0f, 1, 0, NULL, NULL, {0}, NULL, NULL},
     {"gungan", "de1_2", "lock_1_2_on", NULL, NULL, 0.025f, 0.8f, 1, 0, NULL, NULL, {0}, NULL, NULL},
@@ -251,20 +290,7 @@ static HUB_AREA_INFO HubAreaInfo[51] = {
     {"senate", "network_door", NULL, NULL, NULL, 0.0f, 0.0f, 1, 1, NULL, NULL, {0}, NULL, NULL},
     {NULL, NULL, NULL, NULL, NULL, 0.0f, 0.0f, 0, 0, NULL, NULL, {0}, NULL, NULL},
 };
-
-/* The entry of the area with that index, or NULL. */
-static HUB_AREA_INFO *HubFindAreaInfo(HUB_AREA_INFO *info, i32 area_index) {
-    for (; info->area_name != NULL; ++info) {
-        if (info->area != NULL && info->area->index == area_index) {
-            return info;
-        }
-    }
-    return NULL;
-}
-
-extern "C" {
-    i32 PCArcadePointGoals[5] = {5, 10, 25, 50, 0};
-}
+extern "C" i32 PCArcadePointGoals[5] = {5, 10, 25, 50, 0};
 
 extern "C" i32 Hub_BonusBuildIt(GIZBUILDIT *buildit) {
     if (HubAreaInfo[0].area_name != NULL) {
@@ -605,6 +631,35 @@ static void HubDrawArcadeStats(f32 alpha) {
 }
 
 extern "C" {
+
+    static HUB_EPISODE_INFO HubEpisodeInfo[10] = {
+        {0, 1, "DE1", "lock_1_on", 0, 0, NULL, NULL, {0}},   {1, 1, "DE2", "lock_2_on", 0, 0, NULL, NULL, {0}},
+        {2, 1, "DE3", "lock_3_on", 0, 0, NULL, NULL, {0}},   {3, 1, "DE4", "lock_4_on", 0, 0, NULL, NULL, {0}},
+        {4, 1, "DE5", "lock_5_on", 0, 0, NULL, NULL, {0}},   {5, 1, "DE6", "lock_6_on", 0, 0, NULL, NULL, {0}},
+        {8, 1, "DE7", "lock_7_on", 1, 0, NULL, NULL, {0}},   {6, 2, "hologram", "lock_8_on", 0, 0, NULL, NULL, {0}},
+        {7, 2, "jabba", "lock_B_on", 0, 0, NULL, NULL, {0}}, {-1, 0, NULL, NULL, 0, 0, NULL, NULL, {0}},
+    };
+    AREA_DATA **ArcadeLevel[12] = {&SENATE_ADATA,      &UTAPAU_ADATA,        &HOTH_ADATA,        &BONUSDAGOBAH_ADATA,
+                                   &BONUSKAMINO_ADATA, &BONUSKASHYYYK_ADATA, &E1CHARACTER_ADATA, &E2CHARACTER_ADATA,
+                                   &E3CHARACTER_ADATA, &E4CHARACTER_ADATA,   &E5CHARACTER_ADATA, &E6CHARACTER_ADATA};
+    ARCADE_MODE Arcade_Mode[7] = {
+        {&PCArcadeModeText0, 0, 0x19},  {&PCArcadeModeText1, 10, 0x12},  {&PCArcadeModeText1, 25, 0x12},  {&PCArcadeModeText1, 50, 0x12},
+        {&PCArcadeModeText2, 50000, 4}, {&PCArcadeModeText2, 100000, 4}, {&PCArcadeModeText2, 250000, 4},
+    };
+    ARCADE_ITEM ArcadeItem = {{&PCArcadeLevelText,
+                               0,
+                               12,
+                               0,
+                               &PCArcadeModeText,
+                               0,
+                               7,
+                               0,
+                               &PCArcadePlayText,
+                               0,
+                               5,
+                               0,
+                               {&dat_008807cc, 0, 2, 0},
+                               {&dat_008808c0, 0, 1, 0}}};
     static f32 Arcade_NeedTwoPlayers_Scale = 1.0f;
     f32 PCArcadeIconMessageY = -0.55f;
     NUVEC HubForceBackPosition = {-20.275999069213867, 0.0, -49.327999114990234};
@@ -1018,12 +1073,68 @@ static i32 HubCopyNetworkFreePlayList(void) {
     return 1;
 }
 
+extern "C" u16 Hub_PadAngle[2] = {0};
+extern "C" i32 hub_bonusepisode = 0;
+extern "C" i32 HubIconWibbleRate[4] = {0};
+static f32 selectmodeduration = 0;
+static f32 freeplayduration = 0;
+extern "C" f32 HubEpisodeTime = 0.0f;
+extern "C" i32 bonusmodearcade = 0;
+static f32 bonusmodetime = 0;
+extern "C" i32 selectmodemode = 0;
+extern "C" f32 HubMiniKitPanelTime = 0;
+extern "C" i32 hub_selectmode = 0;
+extern "C" APICHARACTERMODELLIST Hub_ModelList[6] = {0};
+static f32 BigIconAlpha[2] = {0};
+static f32 freeplaytime = 0;
+extern "C" i32 Arcade_Points[2] = {0};
+extern "C" i32 HubMiniKitArea = 0;
+extern "C" f32 HubJabbaAwake = 0;
+extern "C" i32 HubArea = 0;
+extern "C" i32 HubEpisode = 0;
+extern "C" i32 freeplay_selected[2] = {0, 0};
+extern "C" i32 freeplaymode = FREEPLAY_MENU_OPENING;
+extern "C" f32 HubMiniKitOpenTime = 0;
+extern "C" i32 Arcade_Score[2] = {0};
+extern "C" f32 HubAreaTime = 0.0f;
+static void *HubMiniKitViewerGizmo = NULL;
+extern "C" i32 dat_0087959c = 0;
+extern "C" i32 hub_bonusarea = 0;
+extern "C" i32 hub_bonusmode = 0;
+extern "C" i32 HubDoorNewLevel = 0;
+extern "C" i32 freeplay_i[2] = {0};
+static f32 HubStatsTime = 0.0f;
+static i32 fpcount = 0;
+extern "C" f32 selectmodetime = 0.0f;
+extern "C" i32 HubDoorArea = 0;
+extern "C" i32 hub_freeplaysource = 0;
+extern "C" APICHARACTERMODELLIST fplist[341] = {0};
+static i32 hub_freeplay_area = 0;
+extern "C" i32 HubLastArea = 0;
+extern "C" f32 Hub_PadSpeed[2] = {0};
+static f32 freeplay_time[2] = {0};
+extern "C" i32 bonusmodemode = 0;
+static f32 bonusmodeduration = 0;
+extern "C" i32 HubEpisodeBlue = 0;
+extern "C" i32 dat_00879b40 = 0;
+extern "C" f32 HubHologramAlpha = 0.0f;
+extern "C" f32 HubHologramTargetAlpha = 0.0f;
+extern "C" i32 HubForceShopSave = 0;
+extern "C" f32 HubPreventDropOutTime = 0.0f;
+static i32 hub_minikitviewer_area = 0;
+static f32 HubMiniKitViewerAlpha = 0.0f;
+extern "C" NUGSPLINE *HubMiniKitViewerSpline = NULL;
+extern "C" f32 hub_minikitviewer_move = 0.0f;
+extern "C" f32 hub_minikitviewer_movewait = 0.0f;
+extern "C" void (*HubInitAIFn)(WORLDINFO *) = NULL;
+extern "C" void (*HubResetAIFn)(WORLDINFO *) = NULL;
+extern "C" void (*HubUpdateAIFn)(WORLDINFO *) = 0;
+extern "C" f32 HubArcadeMenuY = 0;
 static u16 HubIconWibbleAngle[4] = {0};
-extern "C" {
-    f32 HubIconWibbleTime[4] = {0};
-    i32 HubDrawMiniKitCharacter = 0;
-    i32 HubBuildItsReset = 0;
-}
+extern "C" f32 HubIconWibbleTime[4] = {0};
+extern "C" i32 HubDrawMiniKitCharacter = 0;
+extern "C" i32 dat_00879b94 = 0;
+extern "C" i32 HubBuildItsReset = 0;
 
 extern "C" void fun_00476b70() {
     for (i32 i = 0; i < 4; ++i) {
@@ -1098,53 +1209,9 @@ static i32 HubMoveFreePlayCursor(i32 player, COLLECTION_BUILD *collection, i32 d
     return index;
 }
 
-static f32 BigIconAlpha[2] = {0};
 static f32 HubFreePlaySelectionWait = 0.75f;
 extern "C" {
     f32 HubAreaPanelOne[6] = {-0.15f, -0.45000002f, 0.75f, -0.75f, 0.45000002f, 0.15f};
-}
-static f32 freeplay_time[2] = {0};
-extern "C" {
-    u16 Hub_PadAngle[2] = {0};
-    i32 hub_bonusepisode = 0;
-    i32 HubIconWibbleRate[4] = {0};
-    static f32 selectmodeduration = 0;
-    i32 bonusmodemode = 0;
-    static f32 bonusmodeduration = 0;
-    u8 HubEpisodeBlue = 0;
-    i32 dat_00879b40 = 0;
-    f32 HubHologramAlpha = 0.0f;
-    f32 HubHologramTargetAlpha = 0.0f;
-    i32 HubForceShopSave = 0;
-    f32 HubPreventDropOutTime = 0.0f;
-}
-static f32 freeplayduration = 0;
-extern "C" {
-    f32 HubEpisodeTime = 0.0f;
-    i32 bonusmodearcade = 0;
-    static f32 bonusmodetime = 0;
-    i32 selectmodemode = 0;
-    f32 HubMiniKitPanelTime = 0.0f;
-    i32 hub_selectmode = 0;
-    APICHARACTERMODELLIST Hub_ModelList[6] = {0};
-}
-static f32 freeplaytime = 0;
-extern "C" {
-    i32 Arcade_Points[2] = {0};
-    i32 HubMiniKitArea = 0;
-    f32 HubJabbaAwake = 0.0f;
-    i32 HubArea = 0;
-    i32 HubEpisode = 0;
-    i32 freeplay_selected[2] = {0, 0};
-    i32 freeplaymode = FREEPLAY_MENU_OPENING;
-    f32 HubMiniKitOpenTime = 0;
-    i32 Arcade_Score[2] = {0};
-    f32 HubAreaTime = 0.0f;
-}
-static i32 hub_freeplay_area = 0;
-extern "C" {
-    i32 HubLastArea = 0;
-    f32 Hub_PadSpeed[2] = {0};
 }
 
 extern "C" void Hub_UpdateFreePlaySelect(void) {
@@ -1348,11 +1415,6 @@ extern "C" void Hub_UpdateFreePlaySelect(void) {
     }
 }
 
-static f32 HubFreePlayCursorSize = 0.16f;
-extern "C" {
-    f32 HubMiniKitOpenThreshold = 1.0;
-}
-
 static void HubDrawIconCursors(COLLECTION_BUILD *collection, i32 active_cursors, f32 alpha, f32 scale) {
     if (alpha <= 0.0f || scale < -0.0f) {
         return;
@@ -1515,19 +1577,6 @@ static i32 Hub_UpdateMiniKitBounds(i32 area_index, WORLDINFO *world) {
     return 1;
 }
 
-static i32 hub_minikitviewer_area = 0;
-static NUVEC hub_minikitviewer_pos = {-27.0f, 0.1f, -22.125f};
-static f32 HubMiniKitViewerAlpha = 0.0f;
-extern "C" {
-    NUGSPLINE *HubMiniKitViewerSpline = NULL;
-    f32 hub_minikitviewer_move = 0.0f;
-    f32 hub_minikitviewer_movewait = 0.0f;
-    void (*HubInitAIFn)(WORLDINFO *) = NULL;
-    void (*HubResetAIFn)(WORLDINFO *) = NULL;
-    void (*HubUpdateAIFn)(WORLDINFO *) = 0;
-    f32 HubArcadeMenuY = 0;
-}
-
 extern "C" void Hub_UpdateMiniKits(WORLDINFO *world) {
     i32 count[72];
     f32 speed = 0.0f;
@@ -1675,13 +1724,6 @@ extern "C" void Hub_UpdateMiniKits(WORLDINFO *world) {
         }
     }
 }
-
-extern "C" {
-    f32 HubMiniKitViewerStep = 2.0f;
-    f32 HUB_MINIKITVIEWER_CAMDY = 0.3f;
-    f32 HubMiniKitViewerReflectY = 0.09f;
-}
-static f32 HubMiniKitViewerBaseY = 0.143f;
 
 extern "C" void Hub_DrawMiniKits(WORLDINFO *world) {
     if (world->minikit_pieces_by_id == NULL || world->hub_minikits == NULL) {
@@ -1987,37 +2029,6 @@ extern "C" void Hub_UpdateKit(void) {
     }
 }
 
-static HUB_EPISODE_INFO HubEpisodeInfo[10] = {
-    {0, 1, "DE1", "lock_1_on", 0, 0, NULL, NULL, {0}},   {1, 1, "DE2", "lock_2_on", 0, 0, NULL, NULL, {0}},
-    {2, 1, "DE3", "lock_3_on", 0, 0, NULL, NULL, {0}},   {3, 1, "DE4", "lock_4_on", 0, 0, NULL, NULL, {0}},
-    {4, 1, "DE5", "lock_5_on", 0, 0, NULL, NULL, {0}},   {5, 1, "DE6", "lock_6_on", 0, 0, NULL, NULL, {0}},
-    {8, 1, "DE7", "lock_7_on", 1, 0, NULL, NULL, {0}},   {6, 2, "hologram", "lock_8_on", 0, 0, NULL, NULL, {0}},
-    {7, 2, "jabba", "lock_B_on", 0, 0, NULL, NULL, {0}}, {-1, 0, NULL, NULL, 0, 0, NULL, NULL, {0}},
-};
-extern "C" {
-    AREA_DATA **ArcadeLevel[12] = {&SENATE_ADATA,      &UTAPAU_ADATA,        &HOTH_ADATA,        &BONUSDAGOBAH_ADATA,
-                                   &BONUSKAMINO_ADATA, &BONUSKASHYYYK_ADATA, &E1CHARACTER_ADATA, &E2CHARACTER_ADATA,
-                                   &E3CHARACTER_ADATA, &E4CHARACTER_ADATA,   &E5CHARACTER_ADATA, &E6CHARACTER_ADATA};
-    ARCADE_MODE Arcade_Mode[7] = {
-        {&PCArcadeModeText0, 0, 0x19},  {&PCArcadeModeText1, 10, 0x12},  {&PCArcadeModeText1, 25, 0x12},  {&PCArcadeModeText1, 50, 0x12},
-        {&PCArcadeModeText2, 50000, 4}, {&PCArcadeModeText2, 100000, 4}, {&PCArcadeModeText2, 250000, 4},
-    };
-    ARCADE_ITEM ArcadeItem = {{&PCArcadeLevelText,
-                               0,
-                               12,
-                               0,
-                               &PCArcadeModeText,
-                               0,
-                               7,
-                               0,
-                               &PCArcadePlayText,
-                               0,
-                               5,
-                               0,
-                               {&dat_008807cc, 0, 2, 0},
-                               {&dat_008808c0, 0, 1, 0}}};
-}
-
 extern "C" void Hub_Reset(WORLDINFO *world) {
     Customiser_Reset(CharacterCustomiser);
     if (HubResetAIFn != NULL) {
@@ -2118,30 +2129,8 @@ extern "C" {
 }
 static i32 HubStatsBaseAngle = 45;
 static f32 HubStatsBobAmplitude = 0.01f;
-extern "C" {
-    f32 HubEpisodeTitleY = -0.595f;
-    f32 HubEpisodeTitleSize = 0.5f;
-    f32 HubEpisodeSubtitleY = -0.745f;
-    f32 HubEpisodeSubtitleSize = 0.6f;
-    u8 HubEpisodeRed = 255;
-    u8 HubEpisodeGreen = 191;
-    f32 dat_007f92fc = 0.5f;
-}
-static NUVEC HubPercentPosition = {-26.713f, 0.7f, -48.777f};
-extern "C" {
-    f32 stats_xscale = 1.0f;
-    f32 HubTrueJediLabelOffset = 0.235f;
-    f32 HubTrueJediLabelScale = 0.45f;
-    f32 HubTrueJediLabelWidth = 0.4f;
-    u8 HubTrueJediLabelRed = 255;
-    u8 HubTrueJediLabelGreen = 255;
-    u8 HubTrueJediLabelBlue = 255;
-    i32 HubTrueJediTypeAlpha = 96;
-    f32 HubSelectMenuY = 0.125f;
-    f32 HubBonusMenuY = 0.125f;
-}
-static u32 HubStatsHighColour = 255;
 static u32 HubStatsMiddleColour = 127;
+static u32 HubStatsHighColour = 255;
 static u8 HubStatsLowColour = 0;
 
 extern "C" void Hub_Draw3D(WORLDINFO *world) {
@@ -2620,10 +2609,6 @@ void HubInitFreePlaySelect(i32 area, i32 first_model, i32 second_model) {
 }
 
 extern "C" f32 COLLECTION_Y_HUB;
-static f32 HubFreePlayBigSize = 0.35f;
-static f32 HubFreePlayBigY = 0.35f;
-static f32 HubFreePlayFinalSize = 0.35f;
-static f32 HubFreePlayNameY = 0.125f;
 
 static void Hub_DrawFreePlaySelect(void) {
     static APICHARACTERMODELLIST list[341];
@@ -2937,20 +2922,6 @@ static void Hub_DrawFreePlaySelect(void) {
         }
         DrawCharIcon(model, draw_x, y, 0.0f, draw_size, frame, draw_alpha, draw_alpha, 1, NULL);
     }
-}
-
-static void *HubMiniKitViewerGizmo = NULL;
-extern "C" {
-    i32 hub_bonusarea = 0;
-    i32 hub_bonusmode = 0;
-    i32 HubDoorNewLevel = 0;
-    i32 freeplay_i[2] = {0};
-    static f32 HubStatsTime = 0.0f;
-    static i32 fpcount = 0;
-    f32 selectmodetime = 0.0f;
-    i32 HubDoorArea = 0;
-    i32 hub_freeplaysource = 0;
-    APICHARACTERMODELLIST fplist[341] = {0};
 }
 
 extern "C" void Hub_Init(WORLDINFO *world) {

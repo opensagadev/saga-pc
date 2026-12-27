@@ -92,9 +92,7 @@ extern "C" {
     i32 Lever_FullyPulledDown(GIZMO_LEVER *);
     void Lever_MoveCode(WORLDINFO *, GAMEOBJECT *);
     struct addgizmotype_s *Levers_RegisterGizmo(i32 type_id);
-    extern char *LeverTypeNamePtr;
     extern char *LeverOutputDownNamePtr;
-    extern char *LeverTypeNamePtr;
     extern char *LeverOutputDownNamePtr;
     extern i16 TechnoDefaultObject;
 #ifdef __cplusplus

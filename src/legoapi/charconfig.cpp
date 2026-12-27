@@ -1716,9 +1716,9 @@ static NUFPCOMJMP ConfigChar_Keywords[] = {{"name_id", CC_name_id},
                                            {"timebaseupdate4", CC_set_timebaseupdate4},
                                            {NULL, NULL}};
 
-extern "C" i32 SecondCharConfigure = 0;
 i32 configureallcharacters_perm = 0;
 i32 CHARPAK = 0;
+extern "C" i32 SecondCharConfigure = 0;
 extern "C" char MiniBuffer[0x4000];
 
 void CharConfig_CalculateJumpStats(float jump_speed, float gravity, float *duration, float *height) {

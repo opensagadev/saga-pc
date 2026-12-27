@@ -124,7 +124,7 @@ extern "C" {
 }
 
 extern "C" {
-    EPISODEDATA *EDataList = 0;
+    EPISODEDATA *EDataList;
     i32 EPISODECOUNT = 0;
 }
 
@@ -211,22 +211,22 @@ extern "C" i32 Episode_FindByArea(i32 area) {
 }
 
 extern "C" {
-    i32 EpMiniKitTotal = 0;
-    i32 EpCompleteTotal = 0;
-    i32 EpGoldBrickCount = 0;
-    i32 EpGoldBrickTotal = 0;
-    i32 EpFreePlayBuildUpTotal = 0;
-    i32 EpMiniKitCount = 0;
-    i32 EpBuildUpCount = 0;
-    i32 EpRedBrickCount = 0;
-    i32 EpStoryBuildUpTotal = 0;
-    i32 EpBuildUpTotal = 0;
-    i32 EpStoryBuildUpCount = 0;
-    i32 EpRedBrickTotal = 0;
-    i32 EpFreePlayBuildUpCount = 0;
-    i32 EpCharKitCount = 0;
-    i32 EpCharKitTotal = 0;
-    i32 EpCompleteCount = 0;
+    i32 EpMiniKitTotal;
+    i32 EpCompleteTotal;
+    i32 EpGoldBrickCount;
+    i32 EpGoldBrickTotal;
+    i32 EpFreePlayBuildUpTotal;
+    i32 EpMiniKitCount;
+    i32 EpBuildUpCount;
+    i32 EpRedBrickCount;
+    i32 EpStoryBuildUpTotal;
+    i32 EpBuildUpTotal;
+    i32 EpStoryBuildUpCount;
+    i32 EpRedBrickTotal;
+    i32 EpFreePlayBuildUpCount;
+    i32 EpCharKitCount;
+    i32 EpCharKitTotal;
+    i32 EpCompleteCount;
     struct EPISODESAVE_s *EpisodeSave = NULL;
 }
 

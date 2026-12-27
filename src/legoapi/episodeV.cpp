@@ -72,5 +72,3 @@ SAGA_DEFINE_VUVEC_SET()
 /* Asteroid field. */
 
 /* Rotating rock at the end of AsteroidChase C. */
-
-struct GIZTURRET_s *StarDestroyerTurrets[16] = {0};

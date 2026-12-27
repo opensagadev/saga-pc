@@ -403,8 +403,6 @@ void PortalGameObject(GAMEOBJECT *object, i32 enabled, i32 update_room, i16 room
     }
 }
 
-NUVEC plr_lastpos = {0};
-
 void SnapCreaturePos(GAMEOBJECT *object, NUVEC *position, i32 angle, AIPATHINFO *path_info, i32 set_on_surface) {
     object->position = *position;
     object->movement_angle = (u16)angle;
@@ -434,6 +432,7 @@ LAST_SAFE_POS_EXTRA LastSafePosExtraFn = 0;
 PLAYERPROGRESS PlayerProgress[8] = {0};
 i16 PlayerList[8] = {0};
 PLAYER_POSITION_RECORD PlayerStart[8] = {0};
+NUVEC plr_lastpos = {0};
 
 void UpdateLastSafePosition(GAMEOBJECT *object) {
     GAMEOBJECT *terrain_object;

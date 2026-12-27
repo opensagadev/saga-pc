@@ -21,7 +21,6 @@ extern "C" {
 
     i32 GizForce_UpdateHint(HINT *);
     extern i32 force_gizmotype_id;
-    extern NUVEC ForceThrowMaulPosition;
     extern u32 lightning_col[2];
     extern f32 lightning_endw[2];
     extern f32 lightning_sizel[2];

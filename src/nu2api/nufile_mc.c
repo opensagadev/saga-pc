@@ -1,6 +1,8 @@
 #include "gameapi/apisave.h"
 #include "nu2api/nufile/nufile.h"
 
+u8 dat_029a9a40[0xe0];
+
 /* The memory-card device stubs form their own unit; the nucore file
    functions call them out of line. */
 
