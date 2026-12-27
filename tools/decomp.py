@@ -6,6 +6,7 @@
     python3 tools/decomp.py fingerprint StartJump            # what registers and order cannot change
     python3 tools/decomp.py idiomscan [FUNCTION ...]         # notes/idioms.md tags of each spot
     python3 tools/decomp.py c2trace registers StartJump      # the compiler's own choices; also slots, operands
+    python3 tools/decomp.py permute StartJump                # random source variations, printed as a patch
     python3 tools/decomp.py oddscan --check                  # the source checks and fixes: docs/tools.md lists them
 
 A function is its source name, linker name or 0xADDRESS. SagaPc below is all that decomp-tools knows about this
