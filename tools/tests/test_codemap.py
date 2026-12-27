@@ -1,9 +1,26 @@
 """Evidence classes of tools/mapping/codemap.py; no originals needed."""
+import collections
 import unittest
 
-from tools import unmapped
+from tools.decomp import unmapped
 from tools.mapping import codemap
-from tools.tests.test_unmapped import FakeContext
+
+
+class FakeContext(unmapped.Context):
+    """A one-section image: .text at 0x1000 followed by .rdata/.data placeholders."""
+
+    def __init__(self, text, mapped, refs=None, records=()):
+        self.records = list(records)
+        self.base = 0
+        self.text_start = 0x1000
+        self.text = text
+        self.sections = {".text": (0x1000, 0x1000 + len(text), 0x1000 + len(text))}
+        self.mapped = unmapped.merge(mapped)
+        self.mapped_starts = [a for a, _ in self.mapped]
+        self._refs = collections.defaultdict(list, refs or {})
+
+    def read(self, va, size):
+        return self.text[va - 0x1000:va - 0x1000 + size]
 
 
 class NameTests(unittest.TestCase):

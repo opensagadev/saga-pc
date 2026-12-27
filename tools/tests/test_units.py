@@ -1,87 +1,8 @@
-"""Tests for the retail-unit tools (unitmap, unitize, unitscore); no originals needed."""
+"""Tests for the retail-unit tools (unitize, unitscore); no originals needed."""
 import unittest
 
-from tools import unitmap
 from tools.fix import unitize
 from tools.matching import unitscore
-
-
-class UnitMapTests(unittest.TestCase):
-    def test_source_name(self):
-        self.assertEqual(unitmap.source_name("_Bolt_Add"), ("Bolt_Add", None))
-        self.assertEqual(unitmap.source_name("_DirectInputCreate@20"), ("DirectInputCreate", None))
-        self.assertEqual(unitmap.source_name("?Push_Reset@@YAXPAX00@Z"), ("Push_Reset", None))
-        self.assertEqual(unitmap.source_name("?Read@NETMESSAGE@@QAEXPAXHH@Z"), ("Read", "NETMESSAGE"))
-
-    def test_definitions_in(self):
-        text = ("static int helper(int x) {\n  return x;\n}\n"
-                "void Foo::Bar(int a,\n             int b)\n{\n}\n"
-                "int decl(void);\n"
-                "int table[] = { f(1) };\n")
-        self.assertEqual(unitmap.definitions_in(text), ["helper", "Foo::Bar"])
-
-    def layout(self):
-        def row(start, end, compiland="", inner="", evidence="batman", confidence="medium"):
-            return {"start": start, "end": end, "compiland": compiland, "inner_file": inner,
-                    "evidence": evidence, "confidence": confidence}
-        return [row("0x401000", "0x401800", "legogame/pcbatman.cpp", evidence="file", confidence="high"),
-                row("0x401810", "0x401860", evidence="marker+android", confidence="none"),
-                # unity: rows start at the first function, the REVIEW key (marker) before it
-                row("0x5b2e20", "0x5b3000", "nu2api/numath_includes.cpp", "nuvec_gen.cpp", "batman-sol", "low"),
-                row("0x5b3000", "0x5b4000", "nu2api/numath_includes.cpp", "?", "none", "none"),
-                row("0x5b4000", "0x5b5000", "nu2api/numath_includes.cpp", "nugraph.c", "file", "high"),
-                row("0x74fbf0", "0x75076a", evidence="section", confidence="high")]
-
-    def test_compilands_one_row_per_compiland(self):
-        comps = unitmap.compilands(self.layout())
-        self.assertEqual([unitmap.identity(c) for c in comps], [
-            {"start": "0x401000", "end": "0x401800", "unit": "src/legogame/pcbatman.cpp", "inner_files": "",
-             "area": "legogame", "evidence": "file", "confidence": "high"},
-            {"start": "0x401810", "end": "0x401860", "unit": "src/legogame/?0x401810", "inner_files": "",
-             "area": "legogame", "evidence": "marker+android", "confidence": "none"},
-            {"start": "0x5b2da0", "end": "0x5b5000", "unit": "src/nu2api/numath_includes.cpp",
-             "inner_files": "nuvec_gen.cpp ? nugraph.c", "area": "nu2api", "evidence": "review",
-             "confidence": "high"}])
-        self.assertTrue(unitmap.is_placeholder(comps[1]["unit"]))
-        self.assertFalse(unitmap.is_placeholder(comps[0]["unit"]))
-
-    def test_measure_and_placement(self):
-        def f(va, ours, size=16, percent=100.0, library=False):
-            return {"va": va, "size": size, "symbol": "_F", "ours": [ours] if ours else [], "exact": percent == 100.0,
-                    "percent": percent, "library": library, "funclet": False}
-        comps = unitmap.assign(unitmap.compilands(self.layout()), [
-            f(0x401000, "legogame/pcbatman.cpp"), f(0x401100, "legoapi/hub.cpp", percent=50.0),
-            f(0x401810, "legoapi/gamepads.c"), f(0x5b2e20, "nu2api/numath_includes.c"),
-            f(0x5b4000, None, percent=None), f(0x74fbf0, "data.cpp", library=True)])
-        row = unitmap.measure(comps[0], {0x401000: "ret 28"})
-        self.assertEqual((row["marker"], row["functions"], row["exact_bytes"], row["lost"], row["foreign"],
-                          row["our_files"]), ("ret 28", 2, 16, 8, 8, "legogame/pcbatman.cpp:16 legoapi/hub.cpp:16"))
-        self.assertEqual([unitmap.placement(c) for c in comps], ["split", "undetermined", "target-ext"])
-        stats = unitmap.progress(comps)
-        self.assertEqual(stats["by_placement"]["target-ext"]["compilands"], 1)
-        self.assertEqual(stats["functions_in_target_file"], {"functions": 2, "bytes": 32})
-        self.assertEqual(stats["implemented"], {"functions": 4, "bytes": 64})
-
-    def test_check_reports_stale_names(self):
-        import csv
-        import tempfile
-        from pathlib import Path
-        with tempfile.TemporaryDirectory() as directory:
-            layout, units = Path(directory, "layout.csv"), Path(directory, "units.csv")
-            rows = self.layout()
-            with layout.open("w", newline="") as stream:
-                writer = csv.DictWriter(stream, list(rows[0]), lineterminator="\n")
-                writer.writeheader()
-                writer.writerows(rows)
-            fresh = [{**unitmap.identity(c), "marker": "", "functions": 0, "bytes": 0, "implemented": 0,
-                      "exact_bytes": 0, "lost": 0, "foreign": 0, "our_files": ""}
-                     for c in unitmap.compilands(rows)]
-            for table, expected in ((fresh, 0), ([{**fresh[0], "unit": "src/legoapi/androidbatman.cpp"}] + fresh[1:], 1)):
-                with units.open("w", newline="") as stream:
-                    writer = csv.DictWriter(stream, unitmap.CSV_FIELDS, lineterminator="\n")
-                    writer.writeheader()
-                    writer.writerows(table)
-                self.assertEqual(len(unitmap.check(layout, units)), expected)
 
 
 class UnitizeTextTests(unittest.TestCase):

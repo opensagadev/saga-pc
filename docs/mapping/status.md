@@ -5,16 +5,16 @@ The README's mapping numbers count bytes of the original sections that a sized r
 page says what the numbers measure and how the bytes they do not cover are classified. The format and
 naming rules of the map are in [symbols.md](symbols.md).
 
-`tools/unmapped.py` classifies the bytes. It reads only the retail executable, the map and the pinned
+`tools/decomp.py unmapped` classifies the bytes. It reads only the retail executable, the map and the pinned
 runtime and SDK archives:
 
 ```sh
-python3 tools/unmapped.py                 # bytes per class and section
-python3 tools/unmapped.py --markdown      # the same as a Markdown table
-python3 tools/unmapped.py --list CLASS    # the ranges of one class
-python3 tools/unmapped.py --worklist      # unmapped code and data bytes per original compiland
-python3 tools/unmapped.py --check         # re-derive every derivable map row from retail
-python3 tools/unmapped.py --write KIND    # add the provable rows of one kind (see --help)
+python3 tools/decomp.py unmapped                 # bytes per class and section
+python3 tools/decomp.py unmapped --markdown      # the same as a Markdown table
+python3 tools/decomp.py unmapped --list CLASS    # the ranges of one class
+python3 tools/decomp.py unmapped --worklist      # unmapped code and data bytes per original compiland
+python3 tools/decomp.py unmapped --check         # re-derive every derivable map row from retail
+python3 tools/decomp.py unmapped --write KIND    # add the provable rows of one kind (see --help)
 ```
 
 ## What the README numbers measure
@@ -37,7 +37,7 @@ text data out, the exact match counts both, and the function row counts function
 where a copy that several units emit counts once per unit; the README does not show it.
 
 Several units can emit the same inline function or template. The linker keeps the first copy in link
-order (`tools/linkorder.py`) and drops the others, so only the kept copy is scored. A dropped copy that differs
+order (`tools/decomp.py linkorder`) and drops the others, so only the kept copy is scored. A dropped copy that differs
 is listed in its row as `dropped_copies_differ`. Data has to match in every copy.
 
 A badge shows 100.000 only when nothing is missing; a value that would round up to it reads 99.999. The
@@ -64,7 +64,7 @@ mechanical proof. Two checks cover the rows that can be proven:
 
 - `check.py` (original-free) rejects a `??_C@`, `__real@` or `__xmm@` row whose
   size contradicts the size its name encodes.
-- `unmapped.py --check` (needs retail) re-derives every `??_C@` row (length,
+- `decomp.py unmapped --check` (needs retail) re-derives every `??_C@` row (length,
   CRC, terminator), every `__real@` row (value; a wrong name may only alias the
   correct one, as `__real@3fb999999999999a` does for a `0.1f` widened to
   double), the PE-structure rows, the archive-member data layout and the C++
@@ -81,7 +81,7 @@ Every row that bounded or named a previously unmapped `.text` range is recorded 
 
 | Class | Evidence |
 | --- | --- |
-| owner extension | the mapped function's own branches or jump tables reach past its mapped end (`unmapped.py --functions`, `--write owner-extents`) |
+| owner extension | the mapped function's own branches or jump tables reach past its mapped end (`decomp.py unmapped --functions`, `--write owner-extents`) |
 | `libmatch` | masked bytes of a pinned runtime member, placed by object order, by tiling between placed neighbours of the same member (or from the mapped code before its first one), or where its relocations point at names the map already binds; byte-exact after relocation |
 | `copy` | byte-identical (near calls masked) to a known header-static helper (`VuVecMake`, `Fabs`, `VuVecCopy`, `NuFdiv`, ...); named per compiland |
 | `compiler` | `.CRT$XC` initializers and the `atexit` destructors they register; `??__E`/`??__F` names where the stub passes its object as `this` |
@@ -99,7 +99,7 @@ part of `.data`) and zero-fill/BSS. Each byte counts in the first class that hol
 
 | Class | Meaning |
 | --- | --- |
-| exact | defined by our objects and equal to retail (`tools/datadiff.py` class `=`; for zero-fill: defined with the right size) |
+| exact | defined by our objects and equal to retail (`tools/decomp.py datadiff` class `=`; for zero-fill: defined with the right size) |
 | library | provided by a pinned archive member whose whole section is proven in place (`unmapped.library_layout`: bytes equal after relocation, or unique bytes in retail, or retail zero for BSS) |
 | linker | made by the linker and equal in our linked executable: import tables by DLL and function order, the exception handler table and the load configuration by function name, the debug record without its time stamp and identity (`unmapped.linked_structures`; only `match.py --update` reads the executable) |
 | different, padding only | defined by us; datadiff class `p` (our extent has extra zero padding) |
@@ -128,6 +128,6 @@ function that uses it is recovered. A range with globals of one unit on both sid
 without a reader: it is defined there, and the unit's symbol numbers are then
 right for functions like `NuRndrParticleGroup` (exact with them).
 
-`python3 tools/unmapped.py --worklist` lists the unmapped code and data bytes per original compiland, with
+`python3 tools/decomp.py unmapped --worklist` lists the unmapped code and data bytes per original compiland, with
 the compilands whose mapped code references each range; `--list "unknown data, referenced"` and
 `--list "zero-fill/BSS, referenced"` give the ranges themselves.

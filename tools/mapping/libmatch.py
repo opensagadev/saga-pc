@@ -52,11 +52,10 @@ def import_types(names):
 
 
 def decoded_extents():
-    """(start, end) of the unmapped functions tools/unmapped.py decodes."""
-    from tools.unmapped import Context, function_extents, member_ranges
-    config = project()
-    ctx = Context(retail(config["target"]), load_symbols(), member_ranges())
-    return [(e.start, e.end) for e in function_extents(ctx) if e.kind == "function"]
+    """(start, end) of the unmapped functions decomp.py unmapped decodes."""
+    from tools.decomp import unmapped
+    ctx = unmapped.Context(retail(project()["target"]), load_symbols(), unmapped.member_ranges())
+    return [(e.start, e.end) for e in unmapped.function_extents(ctx) if e.kind == "function"]
 
 
 def members():

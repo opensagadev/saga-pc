@@ -650,15 +650,16 @@ def check_tidy(jobs=8, debug=True, shard=None, cache=True):
 def check_unit_table():
     """config/units.csv names and boundaries follow config/layout-target.csv."""
     if __package__:
-        from .unitmap import LAYOUT, check
+        from .decomp import unitmap
     else:
-        from tools.unitmap import LAYOUT, check
-    if not LAYOUT.is_file():
+        from tools.decomp import unitmap
+    layout = ROOT / unitmap.LAYOUT
+    if not layout.is_file():
         return  # synthetic trees without the layout table
-    errors = check()
+    errors = unitmap.check(layout, ROOT / unitmap.UNITS)
     if errors:
         raise ValueError("config/units.csv is stale against config/layout-target.csv "
-                         "(run python3 tools/unitmap.py):\n  - " + "\n  - ".join(errors[:20]))
+                         "(run python3 tools/decomp.py unitmap):\n  - " + "\n  - ".join(errors[:20]))
 
 
 def check_badges():

@@ -78,7 +78,7 @@ the bytes of byte-identical functions plus the alignment padding that follows an
 exact function, and the row under it counts game functions, once per address
 ([what each number counts](mapping/status.md#what-the-readme-numbers-measure)). Non-exact functions also get a `diff_class`, `diff_hunks` and
 `idioms` ([docs/tools.md](tools.md) explains them). A data
-row is only `exact` or `different`; `tools/datadiff.py` says why
+row is only `exact` or `different`; `tools/decomp.py datadiff` says why
 ([docs/codebase/data.md](codebase/data.md)). The mapping badges and every
 byte they do not cover are explained in
 [docs/mapping/status.md](mapping/status.md). None of these measure

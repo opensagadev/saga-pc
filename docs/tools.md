@@ -1,8 +1,8 @@
 # Tools
 
 Every tool is a Python script run from the repository root (`python3 tools/<folder>/<tool>.py`). Most explain
-their options in their opening docstring and with `--help`; `linkorder.py`, `prune_objects.py`,
-`debug_identity.py` and the libraries have no `--help`. Tests are in `tools/tests/` (`make test`); not every tool has one.
+their options in their opening docstring and with `--help`; `prune_objects.py`, `debug_identity.py`
+and the libraries have no `--help`. Tests are in `tools/tests/` (`make test`); not every tool has one.
 
 Tools that need the retail executable read `res/orig/LEGOStarWarsSaga.exe`
 ([setup.md](setup.md#original-executable)). Tools marked *reference* need the maintainers' private material in
@@ -18,7 +18,7 @@ The Makefile, CI and `make proof` call most of these.
   builds the libraries. Called by `make`.
 - `resources.py`: takes the icon and the Games Explorer files from your executable and finishes the resource section of the
   linked one as the original's build did. Called by `make`.
-- `linkorder.py`: prints the objects in retail link order (`config/units.csv`), called by `make`, and measures how much of the
+- `decomp.py linkorder`: prints the objects in retail link order (`config/units.csv`), called by `make`, and measures how much of the
   linked code stands in the original's order (the layout match) and how many bytes of the whole file are the same (both in `match.py --update`).
 - `prune_objects.py`: deletes objects that no current source produces. Called by `make build`.
 - `debug_identity.py`: build identity of the Debug kind, including uncommitted inputs. Called by `make Debug`.
@@ -33,13 +33,15 @@ The Makefile, CI and `make proof` call most of these.
 - `sse_align.py`: fails when a global that an aligned SSE instruction touches is not 16-aligned. Run by `make proof`.
 - `smoke.py`: starts the Debug build under Wine and checks it reaches the title screen. `make proof` with `--smoke`.
 - `crash_symbols.py`: resolves Debug fault addresses offline ([build-kinds.md](build-kinds.md#debugging-crashes)).
-- `datadiff.py`: classifies each data difference slot by slot ([data.md](codebase/data.md)).
-- `unmapped.py`: classifies every byte the symbol map does not cover ([status.md](mapping/status.md)).
-- `unitmap.py`: rewrites `config/units.csv` when run without flags; `--progress` shows compilands in their target file.
+- `decomp.py datadiff`: classifies each data difference slot by slot ([data.md](codebase/data.md)).
+- `decomp.py unmapped`: classifies every byte the symbol map does not cover ([status.md](mapping/status.md)).
+- `decomp.py unitmap`: rewrites `config/units.csv` when run without flags; `--progress` shows compilands in their target file.
 
 Libraries: `lib.py` (configuration, symbol inventory), `candidate_only.py` and `data_members.py`. Reading PE and
 COFF files, the exact comparison, the coverage and layout counts, the resource section and the signs of where an
-original source file starts come from `tools/decomp-tools/compare/`.
+original source file starts come from `tools/decomp-tools/compare/`. `tools/decomp-tools/mapped/` reads
+`config/symbols.csv` and has `linkorder`, `datadiff`, `unmapped` and `unitmap`; `decomp.py` says what they need to know
+about this game.
 
 ## tools/decomp-tools/: tools shared with other games
 

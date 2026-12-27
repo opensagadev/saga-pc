@@ -31,7 +31,7 @@ function or data compiled into many units has the same local COFF name in each
 (`nuvuvectype.h`'s `VuVecSet`, the `nuvuvec.h` constants, `vorbisfile.h`'s `OV_CALLBACKS_*`
 tables and `_ov_header_fseek_wrap`); never rename such a static with a `#define` around the include. Such a row names the unit
 before a colon, `legogame/attracto.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z`, and binds
-only that unit's copy (`tools/lib.py` `localize_unit_statics`). Retail `.data` holds
+only that unit's copy (`localize` in decomp-tools' `mapped/symbols.py`). Retail `.data` holds
 226 byte-identical sets of the six constants and `.text` holds 226 `VuVecSet` copies. Both are in link order,
 so the n-th copy and the n-th set by address belong to one unit; count both before you place one, and check the
 unit's other data beside the set (`batarang.cpp`, `whip.cpp`). No code refers to a set, so a swapped placement
@@ -74,7 +74,7 @@ source name, or prototype.
 A row in this file claims an address, a linker name and an extent. Rows added
 since the code-mapping pass also record why, in
 [`code-evidence.csv`](../../config/code-evidence.csv) (written and checked by
-`tools/mapping/codemap.py`; extents from `tools/unmapped.py --functions`). Its columns:
+`tools/mapping/codemap.py`; extents from `tools/decomp.py unmapped --functions`). Its columns:
 
 | Column | Meaning |
 | --- | --- |
@@ -194,7 +194,7 @@ IAT terminator, `\x7f<module>_NULL_THUNK_DATA` in the import library),
 its CodeView record (`saga_debug_data_0`), the load configuration
 (`__load_config_used`, 72 bytes) and the SafeSEH handler table
 (`___safe_se_handler_table`) complete the PE structures inside sections.
-`python3 tools/unmapped.py --check` re-derives every one of these rows from the
+`python3 tools/decomp.py unmapped --check` re-derives every one of these rows from the
 PE headers, and every `??_C@`/`__real@` row from the bytes its name encodes.
 
 The matcher recognizes mapped IAT slots and import thunks from the verified

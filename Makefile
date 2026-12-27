@@ -102,10 +102,10 @@ pdb_flag = /PDB:$(patsubst %.exe,%.pdb,$(1))
 ORIGINAL_EXE := $(wildcard res/orig/LEGOStarWarsSaga.exe)
 SAMPLE_RESOURCES ?=
 RESOURCES := $(if $(SAMPLE_RESOURCES),build/resources/placeholder/saga.res,$(if $(and $(ORIGINAL_EXE),$(shell command -v wine)),build/resources/original/saga.res))
-# The original's static libraries (tools/linkorder.py). Nothing asks for the first three until the others are in, so the linker
+# The original's static libraries (LIBRARIES in tools/decomp.py). Nothing asks for the first three until the others are in, so the linker
 # takes them on its second round.
 FIRST_LIBS := stackallocator shader nurain
-MODULE_LIBS := $(patsubst %,build/lib/$(BUILD_KIND)/%.lib,$(FIRST_LIBS) $(filter-out $(FIRST_LIBS),$(shell $(PYTHON) tools/linkorder.py --libraries)))
+MODULE_LIBS := $(patsubst %,build/lib/$(BUILD_KIND)/%.lib,$(FIRST_LIBS) $(filter-out $(FIRST_LIBS),$(shell $(PYTHON) tools/decomp.py linkorder --libraries)))
 # Visual Studio's list of system libraries comes first; the linker goes round the list until nothing is missing.
 # The original's library code, GUID tables and import tables stand in this order.
 LDLIBS := kernel32.lib user32.lib gdi32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib uuid.lib $(abspath $(MODULE_LIBS)) libcpmt.lib libcmt.lib $(abspath $(D3DX_LIB)) $(abspath $(D3D9_LIB)) $(abspath $(DXERR_LIB)) winmm.lib $(abspath $(DSOUND_LIB)) $(abspath $(DXGUID_LIB)) $(abspath $(DINPUT8_LIB)) $(abspath $(BINK_LIB)) $(abspath $(XINPUT_LIB))
@@ -130,13 +130,13 @@ run: $(EXE)
 	cd res && WINEPREFIX="$(CURDIR)/build/tools/wine" WINEDEBUG=-all WINEDLLOVERRIDES="winemenubuilder.exe=d" wine ../$(EXE)
 
 # Directory dependencies also relink when a source is removed from the input list.
-$(EXE): $(DEBUG_CAPTURE_HELPER) $(OBJECTS) $(DIAGNOSTIC_OBJECTS) $(RESOURCES) $(MODULE_LIBS) $(D3DX_LIB) $(DSOUND_LIB) $(D3D9_LIB) $(DINPUT8_LIB) $(XINPUT_LIB) $(BINK_LIB) $(DXERR_LIB) $(DXGUID_LIB) $(SOURCE_DIRS) src/resources/saga.manifest tools/resources.py config/ogg-vorbis.json tools/dependencies.py $(TOOLCHAIN_PINS) Makefile tools/cc.py tools/lib.py tools/linkorder.py config/units.csv
-	$(PYTHON) tools/cc.py $(LINK_OPTIONS) --link --allow-unresolved $@ $$($(PYTHON) tools/linkorder.py --program $(OBJECTS)) $(DIAGNOSTIC_OBJECTS) $(RESOURCES) -- $(LDFLAGS) $(call map_flag,$@) $(call pdb_flag,$@) $(LDLIBS)
+$(EXE): $(DEBUG_CAPTURE_HELPER) $(OBJECTS) $(DIAGNOSTIC_OBJECTS) $(RESOURCES) $(MODULE_LIBS) $(D3DX_LIB) $(DSOUND_LIB) $(D3D9_LIB) $(DINPUT8_LIB) $(XINPUT_LIB) $(BINK_LIB) $(DXERR_LIB) $(DXGUID_LIB) $(SOURCE_DIRS) src/resources/saga.manifest tools/resources.py config/ogg-vorbis.json tools/dependencies.py $(TOOLCHAIN_PINS) Makefile tools/cc.py tools/lib.py tools/decomp.py tools/decomp-tools/mapped/linkorder.py config/units.csv
+	$(PYTHON) tools/cc.py $(LINK_OPTIONS) --link --allow-unresolved $@ $$($(PYTHON) tools/decomp.py linkorder --program $(OBJECTS)) $(DIAGNOSTIC_OBJECTS) $(RESOURCES) -- $(LDFLAGS) $(call map_flag,$@) $(call pdb_flag,$@) $(LDLIBS)
 	$(if $(RESOURCES),$(PYTHON) tools/resources.py --finish $@ src/resources/saga.manifest)
 
 # The complete link: every referenced function must be implemented.
 link-strict: $(DEBUG_STRICT_CAPTURE_HELPER) $(OBJECTS) $(DIAGNOSTIC_OBJECTS) $(RESOURCES) $(MODULE_LIBS) $(D3DX_LIB) $(DSOUND_LIB) $(D3D9_LIB) $(DINPUT8_LIB) $(XINPUT_LIB) $(BINK_LIB) $(DXERR_LIB) $(DXGUID_LIB)
-	$(PYTHON) tools/cc.py $(LINK_OPTIONS) --link $(STRICT_EXE) $$($(PYTHON) tools/linkorder.py --program $(OBJECTS)) $(DIAGNOSTIC_OBJECTS) $(RESOURCES) -- $(LDFLAGS) $(call map_flag,$(STRICT_EXE)) $(call pdb_flag,$(STRICT_EXE)) $(LDLIBS)
+	$(PYTHON) tools/cc.py $(LINK_OPTIONS) --link $(STRICT_EXE) $$($(PYTHON) tools/decomp.py linkorder --program $(OBJECTS)) $(DIAGNOSTIC_OBJECTS) $(RESOURCES) -- $(LDFLAGS) $(call map_flag,$(STRICT_EXE)) $(call pdb_flag,$(STRICT_EXE)) $(LDLIBS)
 
 # Debug support contains diagnostics only and never enters Matching objects.
 # Recompile this small Debug-only object so its identity tracks source edits and commits.
@@ -152,8 +152,8 @@ build/resources/placeholder/saga.res: src/resources/saga.rc tools/resources.py t
 	$(PYTHON) tools/resources.py --placeholder $(@D)
 	$(PYTHON) tools/cc.py --resources $@ src/resources/saga.rc $(RESOURCE_FLAGS)
 
-$(MODULE_LIBS): $(OBJECTS) tools/cc.py tools/linkorder.py config/units.csv Makefile
-	$(PYTHON) tools/cc.py --library $@ $$($(PYTHON) tools/linkorder.py --library $(@F:.lib=) $(OBJECTS))
+$(MODULE_LIBS): $(OBJECTS) tools/cc.py tools/decomp.py tools/decomp-tools/mapped/linkorder.py config/units.csv Makefile
+	$(PYTHON) tools/cc.py --library $@ $$($(PYTHON) tools/decomp.py linkorder --library $(@F:.lib=) $(OBJECTS))
 
 $(BINK_LIB): tools/imports/binkw32.def tools/cc.py Makefile
 	$(PYTHON) tools/cc.py --implib --decorated-exports $@ $<

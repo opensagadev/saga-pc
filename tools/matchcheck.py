@@ -14,14 +14,14 @@ from pathlib import Path
 import sys
 
 if __package__:
-    from . import linkorder
+    from .decomp import linkorder
     from .candidate_only import load as load_candidate_only
     from .lib import (ROOT, DefinitionIndex, bindings_for, compiled_objects, library_objects, load_code_groups,
                       load_symbols, number, prepare_code_group_objects, project)
     from .match import HASHES, linked_first
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-    from tools import linkorder
+    from tools.decomp import linkorder
     from tools.candidate_only import load as load_candidate_only
     from tools.lib import (ROOT, DefinitionIndex, bindings_for, compiled_objects, library_objects, load_code_groups,
                            load_symbols, number, prepare_code_group_objects, project)
