@@ -52,9 +52,11 @@ Change a shared tool or a compiler note there, then commit the new version here.
 - `idiomscan [FUNCTION ...]`: tags differing spots with the signatures of [the idiom catalogue](https://github.com/opensagadev/decomp-tools/blob/main/notes/idioms.md).
 - `c2trace registers|slots|operands FUNCTION`: the compiler's own register, stack slot and operand order decisions
   for one function of our build; needs gdb.
+- `permute FUNCTION`: random search over source mutations of one function; writes patches to `build/permute/` for
+  review. Not for agents.
 
 `vc8/setup.py` there downloads the pinned compilers, wibo, runtime update, DirectX SDK and objdiff-cli, each checked
-against `vc8/toolchain.json`. `make setup` runs it. `mutate.py` and `rewrite.py` there are libraries of `permute2.py` and `idiomfix.py`. `report/matching_diff.py` is the
+against `vc8/toolchain.json`. `make setup` runs it. `mutate.py` and `rewrite.py` there are libraries of `permute` and `idiomfix.py`. `report/matching_diff.py` is the
 Markdown report of the changes between two `matching.json` files, which CI posts on pull requests. `source/` there
 also has the caches: `lintcache.py` (passes of `make lint`) and `unitcache.py` (the libclang scans, in
 `SAGA_CACHE_DIR`, default `build/cache`).
@@ -88,8 +90,6 @@ They run the same way, `python3 tools/decomp.py SCAN`. What they allow in this r
 How to read a difference is in [the compiler notes](compiler/README.md). None of these changes `src/` unless
 stated.
 
-- `permute2.py`: random search over source mutations of one function; writes patches to `build/permute2/` for review. Not for agents.
-- `reduced.py`: a library of `permute2.py`.
 - `idiomfix.py`: applies one idiom's rewrite to every tagged function and keeps improvements. Changes `src/`. Not for agents.
 - `callset.py`: functions that call a different set of functions than retail.
 - `refscan.py`: functions whose retail and rebuilt code read different data, constants or strings.
@@ -102,7 +102,8 @@ stated.
 `--android` points at a checkout of the [Android decompilation](https://github.com/opensagadev/saga).
 
 - `codemap.py`: names or bounds unmapped functions with one evidence class per row; `sibling` class is *reference*.
-- `libmatch.py`: identifies statically linked runtime and DirectX SDK functions; rerun after mapping changes.
+- `libmatch.py`: identifies statically linked runtime and DirectX SDK functions with `compare/libmatch.py` of the shared
+  tools; rerun after mapping changes.
 - `datasizes.py`: fills blank data sizes in the map from the compiled declarations; `--write`.
 - `layoutscan.py`: derives the original compiland layout of `.text` ([units.md](codebase/units.md)). *Reference*.
 - `langscan.py`: language (C or C++) of each compiland from the Rich header and common symbols.
