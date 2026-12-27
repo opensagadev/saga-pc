@@ -14,7 +14,7 @@ python3 -m pip install capstone==5.0.9   # match, per-function tools, tests
 python3 -m pip install libclang==18.1.1  # the scans of make check-core, permute
 sudo apt-get install --no-install-recommends gdb  # tools/decomp.py c2trace only
 make setup                              # pinned compilers, wibo, runtime update, DirectX SDK, objdiff-cli
-make check
+make check-source
 make -j"$(nproc)" build check-objects
 ```
 

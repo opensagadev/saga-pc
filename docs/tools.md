@@ -25,9 +25,9 @@ The Makefile, CI and `make proof` call most of these.
 - `check.py`: project checks without the retail executable; `--objects`, `--format`, `--tidy`. `make check-core`.
 - `msvcwarn.py`: counts the distinct MSVC warnings of a build. `make check-warnings`.
 - `match.py`: compares every mapped symbol with retail and writes `matching.json`, the badges and the
-  hashes of the original's bytes (`config/retail-hashes.csv`). `make match`, `make diff`.
+  hashes of the original's bytes (`config/retail-hashes.csv`). `make match`, with `FUNC=NAME` for one function.
 - `matchcheck.py`: checks with those hashes, without the original, that `matching.json` is true of the current build.
-  `make check-matches`, run by CI.
+  `make check`, run by CI.
 - `decomp.py`: runs the shared tools on this repository ([below](#toolsdecomp-tools-tools-shared-with-other-games)).
 - `proof.py`: build, object identity, match, scans and tests in one verdict line. `make proof`.
 - `sse_align.py`: fails when a global that an aligned SSE instruction touches is not 16-aligned. Run by `make proof`.
@@ -79,7 +79,7 @@ They run the same way, `python3 tools/decomp.py SCAN`. What they allow in this r
 
 ### Source rewriters run by hand
 
-`python3 tools/decomp.py REWRITER`. Each edits `src/`. Run `make format` afterwards and prove the change with `make proof`.
+`python3 tools/decomp.py REWRITER`. Each edits `src/`. Run `make fmt` afterwards and prove the change with `make proof`.
 
 - `magicnames`: writes the named constants of a field at its literals ([magic-values.md](codebase/magic-values.md)).
 - `sizeofnames`: writes `sizeof` where a literal is the size or count of the object it acts on; `--dry-run`.

@@ -8,7 +8,7 @@ class by the reason it is there. Which counts CI holds is in [CI checks](../ci-c
 python3 tools/decomp.py castscan --stats                       # counts per class
 python3 tools/decomp.py castscan --report                      # largest root causes; build/castscan/
 python3 tools/decomp.py castscan --list redundant-identity,redundant-implicit src/legogame/bolt.cpp
-python3 tools/decomp.py castscan --fix redundant-identity,redundant-implicit src   # then make format
+python3 tools/decomp.py castscan --fix redundant-identity,redundant-implicit src   # then make fmt
 ```
 
 The scan parses each unit with libclang and the lint flags (32-bit MSVC target, the unit's language), and a

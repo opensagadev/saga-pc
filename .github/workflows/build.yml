@@ -117,7 +117,7 @@ jobs:
               git show "$BASE_SHA:config/retail-hashes.csv" > "$base"
             fi
           fi
-          make check-matches BASE="$base"
+          make check BASE="$base"
       - name: Upload build output
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:

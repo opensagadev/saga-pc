@@ -50,7 +50,7 @@ it skips without game data (`SAGA_GAME_DATA` or `res/`), a display or Wine.
 
 ## The matching report on pull requests
 
-CI has no original executable. It can still tell which functions and data are exact: `make check-matches`
+CI has no original executable. It can still tell which functions and data are exact: `make check`
 ([tools/matchcheck.py](../tools/matchcheck.py)) compares its own build with the hashes of the original's bytes in
 [config/retail-hashes.csv](../config/retail-hashes.csv), and the Build job fails when `matching.json` says something
 else. `make match` writes the hashes. The original never changes, so a pull request that alters a hash fails too; it
