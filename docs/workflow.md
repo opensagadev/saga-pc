@@ -50,10 +50,16 @@ it skips without game data (`SAGA_GAME_DATA` or `res/`), a display or Wine.
 
 ## The matching report on pull requests
 
-CI has no original executable, so it does not measure matching itself. You
+CI has no original executable. It can still tell which functions and data are exact: `make check`
+([tools/matchcheck.py](../tools/matchcheck.py)) compares its own build with the hashes of the original's bytes in
+[config/retail-hashes.csv](../config/retail-hashes.csv), and the Build job fails when `matching.json` says something
+else. `make match` writes the hashes. The original never changes, so a pull request that alters a hash fails too; it
+may add hashes for symbols it maps anew, which only someone with the original can confirm (`make proof`).
+
+CI does not measure percentages or the whole exe match. You
 commit the `matching.json` that `make match` or `make proof` wrote
 (`tools/match.py --update`), and
-[.github/workflows/matching-diff.yml](../.github/workflows/matching-diff.yml)
+[.github/workflows/matching-report.yml](../.github/workflows/matching-report.yml)
 compares it with the `matching.json` at the pull request's merge base. It runs
 `tools/decomp-tools/report/matching_diff.py` and posts the result as one comment on the pull
 request, updated on every push: exact functions, exact and fuzzy match
@@ -72,7 +78,7 @@ the bytes of byte-identical functions plus the alignment padding that follows an
 exact function, and the row under it counts game functions, once per address
 ([what each number counts](mapping/status.md#what-the-readme-numbers-measure)). Non-exact functions also get a `diff_class`, `diff_hunks` and
 `idioms` ([docs/tools.md](tools.md) explains them). A data
-row is only `exact` or `different`; `tools/datadiff.py` says why
+row is only `exact` or `different`; `tools/decomp.py datadiff` says why
 ([docs/codebase/data.md](codebase/data.md)). The mapping badges and every
 byte they do not cover are explained in
 [docs/mapping/status.md](mapping/status.md). None of these measure

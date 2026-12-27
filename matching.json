@@ -46463,7 +46463,7 @@
     "reproduced_zero_fill_data_gap_bytes": 2233,
     "reproduced_zero_fill_data_percent": 99.99995422316351,
     "reproduced_classes": {
-      "exact": "defined by our objects and byte-exact (tools/datadiff.py class =)",
+      "exact": "defined by our objects and byte-exact (decomp.py datadiff class =)",
       "library": "provided by a pinned archive member whose section is proven byte-exact in place",
       "linker": "made by the linker (import tables, exception handler table) and equal in the linked executable",
       "different_padding": "defined by our objects; differs only by zero padding (datadiff class p)",
@@ -46473,7 +46473,7 @@
       "unidentified": "not mapped"
     },
     "reproduced_data_comparison": {
-      "authority": "tools/datadiff.py (slot by slot, pointers by name) over the blob comparison of data rows",
+      "authority": "decomp.py datadiff (slot by slot, pointers by name) over the blob comparison of data rows",
       "exact_in_report_different_in_datadiff": 0,
       "different_in_report_exact_in_datadiff": 0
     },

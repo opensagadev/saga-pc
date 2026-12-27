@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Name or bound every unmapped function that tools/unmapped.py decodes, with its evidence.
+"""Name or bound every unmapped function that decomp.py unmapped decodes, with its evidence.
 
-tools/unmapped.py decodes the extents of the unmapped .text (--functions). This
+decomp.py unmapped decodes the extents of the unmapped .text (--functions). This
 tool gives each of those functions a map row and records why, in
 config/code-evidence.csv, one evidence class per row (strongest first):
 
@@ -49,11 +49,11 @@ import struct
 import sys
 
 if __package__:
-    from .. import unmapped
+    from ..decomp import unmapped
     from ..lib import ROOT, load_symbols, project, retail
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-    from tools import unmapped
+    from tools.decomp import unmapped
     from tools.lib import ROOT, load_symbols, project, retail
 
 LEDGER = ROOT / "config/code-evidence.csv"
@@ -373,7 +373,7 @@ def sibling_names(ctx, flow, extents, reference, records, layout):
 
 def android_definitions(directory=ANDROID):
     """{function name: source path} of the Android port's definitions, or {}."""
-    from tools.unitmap import definitions_in
+    from tools.decomp import unitmap
     directory = Path(directory)
     result = {}
     if not (directory / "src").is_dir():
@@ -385,7 +385,7 @@ def android_definitions(directory=ANDROID):
             text = path.read_text(errors="replace")
         except OSError:
             continue
-        for name in definitions_in(text):
+        for name in unitmap.definitions_in(text):
             result.setdefault(name.split("::")[-1], path.relative_to(directory).as_posix())
             result.setdefault(name, path.relative_to(directory).as_posix())
     return result

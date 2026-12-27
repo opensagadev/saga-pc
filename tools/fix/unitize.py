@@ -422,7 +422,7 @@ def build_plan(lo, hi, target):
             matches = [i for i in source.items if i.function and r["symbol"] in i.mangled]
             if not matches:
                 # Internal-linkage functions in extern "C" blocks: clang mangles them as C++.
-                from tools.unitmap import source_name
+                from mapped.unitmap import source_name
                 name, _ = source_name(r["symbol"])
                 matches = [i for i in source.items if i.function and i.static and name in i.names]
             if len(matches) != 1:
@@ -1054,7 +1054,7 @@ def parse_range(text):
 
 def unit_for(address, units=ROOT / "config/units.csv"):
     """(start, end, unit, inner files) of the unit-table row containing address."""
-    from tools.unitmap import is_placeholder, read_csv
+    from mapped.unitmap import is_placeholder, read_csv
     for row in read_csv(units):
         start, end = int(row["start"], 16), int(row["end"], 16)
         if start <= address < end:

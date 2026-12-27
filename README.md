@@ -42,7 +42,7 @@ make setup                                   # pinned compilers, SDK libraries a
 make                                         # build the matching executable
 mkdir -p res/orig
 cp /path/to/LEGOStarWarsSaga.exe res/orig/   # your copy of the original executable (res/README.md)
-make diff FUNC=NuRand                        # compare one function
+make match FUNC=NuRand                       # compare one function
 make proof                                   # build, comparison, scans and tests in one verdict
 ```
 

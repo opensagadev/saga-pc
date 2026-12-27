@@ -28,8 +28,8 @@ field or pointer read into a local just before its use, or a second pointer to t
 What is allowed and what is banned is in [the source rules](../source-rules.md).
 
 Agents do not run the two search tools below.
-`python3 tools/matching/permute2.py <function>` tries random rewrites
-(`mutate.py` of the shared tools) and writes a patch to `build/permute2/` for review. Nearly all its exact
+`python3 tools/decomp.py permute <function>` tries random rewrites
+and writes a patch to `build/permute/` for review. Nearly all its exact
 finds rely on a temporary local (the x87 key of [x87 code](https://github.com/opensagadev/decomp-tools/blob/main/notes/x87.md)): give it a real name and keep the
 smallest form. A find that needs an `--unnatural` probe uses a banned form
 ([source rules](../source-rules.md)) and is not applied. `tools/matching/idiomfix.py` applies one idiom's

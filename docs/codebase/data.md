@@ -2,14 +2,14 @@
 
 Code matching cannot see what a table holds: a function that reads
 `GameMenuInfo` is exact as long as its relocation names the right address,
-whatever the table contains. `tools/datadiff.py` compares the data itself.
+whatever the table contains. `tools/decomp.py datadiff` compares the data itself.
 
 ## Method
 
 ```sh
-python3 tools/datadiff.py                     # ranked report (about 80 s)
-python3 tools/datadiff.py --symbol MenuInfo --slots
-python3 tools/datadiff.py --json report.json
+python3 tools/decomp.py datadiff                     # ranked report (about 80 s)
+python3 tools/decomp.py datadiff --symbol MenuInfo --slots
+python3 tools/decomp.py datadiff --json report.json
 ```
 
 For every data symbol that `config/symbols.csv` maps outside `.text`, each
@@ -115,7 +115,7 @@ constant were reported exact.
 ## Open items
 
 When this page was last measured, one real data difference was left; every other difference was
-alignment padding. `python3 tools/datadiff.py` gives the current list. Known open:
+alignment padding. `python3 tools/decomp.py datadiff` gives the current list. Known open:
 
 - `MenuInfo` (`src/gameapi/gamemenuall.cpp`, class a): slots whose retail functions are not ported yet,
   so those menus have no enter, draw or update step (`--symbol MenuInfo --slots` lists them).

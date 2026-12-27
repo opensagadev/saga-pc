@@ -9,7 +9,7 @@ from the evidence below, strongest first:
   file     a `__FILE__` path string in the retail EXE referenced from code in
            the block (only engine files carry them; read from res/orig/)
   marker   a cluster of header-static helper copies (fabs, NuFdiv, `ret`, ...)
-           that VC8 emits at the start of a compiland (tools/unitmap.py)
+           that VC8 emits at the start of a compiland (compare/units.py in decomp-tools)
   batman   the file of the same-named function in the LEGO Batman Mac debug map
            (private, never committed; `--batman DIR` with debugmap.tsv.gz and,
            for the files #included into unity builds, the binary itself)
@@ -26,7 +26,7 @@ Each compiland gets a proposed source path, a language (C or C++) with the
 evidence for it, a confidence, and the source files it currently lives in.
 Unity compilands (a .cpp that #includes .c/.cpp files) get one row per included
 file. `--write` replaces config/layout-target.csv; without it the summary is
-printed only. config/units.csv is derived from this table (tools/unitmap.py), so
+printed only. config/units.csv is derived from this table (decomp.py unitmap), so
 it is not an input here.
 
     python3 tools/mapping/layoutscan.py --batman build/reference/batman-mac --write
@@ -34,7 +34,7 @@ it is not an input here.
 
 Candidate compiland starts are the unit-start markers, the REVIEW keys and the
 rows of config/layout-android-units.csv: a frozen snapshot of the unit table
-that tools/unitmap.py once derived from the Android port's file tree (start,
+that decomp.py unitmap once derived from the Android port's file tree (start,
 end, Android file name). Without the retail EXE the unit-start markers fall
 back to its `marker` rows; without the Batman map only `review` and `android`
 names are used and most rows come out undetermined. Both inputs only add
@@ -57,6 +57,10 @@ ROOT = Path(__file__).resolve().parents[2]
 if not __package__:
     sys.path.insert(0, str(ROOT))
 
+sys.path.append(str(ROOT / "tools/decomp-tools"))
+from compare import units as original_units  # noqa: E402
+from compare.binary import PE  # noqa: E402
+from mapped.unitmap import is_funclet, read_functions  # noqa: E402
 from tools.mapping import langscan  # noqa: E402
 
 TABLE = ROOT / "config/layout-target.csv"
@@ -351,44 +355,6 @@ def read_csv(path):
         return list(csv.DictReader(stream))
 
 
-def load_functions(symbols, matching, text_start, text_end):
-    """Functions in .text, one per address, with our source files and status."""
-    scores = {}
-    if matching and Path(matching).is_file():
-        for f in json.loads(Path(matching).read_text())["functions"]:
-            scores[int(f["address"], 16)] = f
-    out, seen = [], set()
-    for row in read_csv(symbols):
-        if not row["size"] or not row["address"]:
-            continue
-        va = int(row["address"], 16)
-        if not text_start <= va < text_end or va in seen:
-            continue
-        seen.add(va)
-        score = scores.get(va, {})
-        units = [u.removeprefix("src/") for u in score.get("units") or []]
-        out.append({"va": va, "size": int(row["size"]), "symbol": row["symbol"], "ours": units,
-                    "status": score.get("status") or "", "exact": bool(score.get("exact_match")),
-                    "percent": score.get("objdiff_percent"), "library": bool(units) and all(
-                        u.startswith("lib/") for u in units), "funclet": is_funclet(row["symbol"])})
-    out.sort(key=lambda f: f["va"])
-    # Import thunks (`jmp [iat]`) and unmapped pieces after library code are library code too.
-    previous = None
-    for f in out:
-        if f["size"] == 6 and re.fullmatch(r"_\w+@\d+", f["symbol"]) and not f["ours"]:
-            f["library"] = True
-        elif not f["ours"] and previous is not None and previous["library"]:
-            f["library"] = True
-        previous = f
-    return out
-
-
-def is_funclet(symbol):
-    """EH handlers and dynamic initializers/atexit thunks: the linker groups them
-    by section name (.text$x, .text$di/$yd) after all ordinary code."""
-    return symbol.startswith(("__ehhandler$", "??__E", "??__F", "__unwindfunclet$"))
-
-
 def name_key(symbol):
     """Plain function name of a linker symbol (class::method for members)."""
     m = re.match(r"\?(\w+)@@[YS]", symbol)
@@ -466,28 +432,6 @@ def load_batman_inner(binary):
     return out
 
 
-FILE_PATH = re.compile(rb"(?:[a-z]:\\|\.\\)[\x20-\x7e]*?\.(?:c|cpp)\x00", re.I)
-
-
-def retail_files(exe, functions):
-    """Function VA -> __FILE__ paths referenced from it (absolute or .\\ relative)."""
-    from compare.binary import PE
-    pe = PE(exe)
-    text = next(s for s in pe.sections if s["name"] == ".text")
-    data = pe.data[text["raw_offset"]:text["raw_offset"] + text["raw_size"]]
-    base = pe.image_base + text["virtual_address"]
-    starts = [f["va"] for f in functions]
-    out = collections.defaultdict(set)
-    for section in pe.sections:
-        raw = pe.data[section["raw_offset"]:section["raw_offset"] + section["raw_size"]]
-        for m in FILE_PATH.finditer(raw):
-            va = pe.image_base + section["virtual_address"] + m.start()
-            path = m.group()[:-1].decode()
-            for ref in re.finditer(re.escape(va.to_bytes(4, "little")), data):
-                i = bisect.bisect_right(starts, base + ref.start()) - 1
-                if i >= 0 and base + ref.start() < starts[i] + functions[i]["size"]:
-                    out[functions[i]["va"]].add(path)
-    return out
 
 
 # Linker names whose retail code is C++ only: thiscall members (`@@QAE`, `@@UAE`,
@@ -512,7 +456,6 @@ def retail_cxx(exe, functions):
                 callee or the caller matches exactly
     Each value is a set of (kind, detail) pairs.
     """
-    from compare.binary import PE
     pe = PE(exe)
     by_va = {f["va"]: f for f in functions}
     handlers = {f["va"] for f in functions if "CxxFrameHandler" in f["symbol"]}
@@ -558,21 +501,19 @@ def retail_cxx(exe, functions):
     return out
 
 
+def triples(functions):
+    """The (va, size, symbol) of each function, as compare/units.py takes them."""
+    return [(f["va"], f["size"], f["symbol"]) for f in functions]
+
+
 def unit_markers(functions, units, use_exe=True):
     """Unit-start marker VAs: recomputed from the EXE when present, else the
     `marker` rows of config/layout-android-units.csv."""
     try:
         if not use_exe:
             raise OSError("retail EXE not used")
-        from tools import unitmap
-        from tools.lib import number, project, retail
-        target = project()["target"]
-        pe = retail(target)
-        base, size = number(target["text_va"]), number(target["text_size"])
-        text = pe.read_va(base, size)
-        pieces = unitmap.text_pieces(text, base, [(f["va"], f["size"], f["symbol"]) for f in functions])
-        clusters = unitmap.marker_clusters(text, base, pieces, unitmap.helper_patterns(text, base, pieces))
-        return dict(clusters), True
+        from tools.decomp import unitmap
+        return unitmap.markers(functions), True
     except (OSError, ValueError, ImportError):
         return {int(u["start"], 16): u["marker"] for u in units if u["evidence"] == "marker"}, False
 
@@ -588,22 +529,21 @@ def repeated_helper_markers(comps, functions):
     compilands. The marker is put at the start of the helper run around the later
     copy (the empty static and fabs copies before it). Returns {va: label}.
     """
-    from tools import unitmap
     from tools.lib import number, project, retail
     target = project()["target"]
     base, size = number(target["text_va"]), number(target["text_size"])
     text = retail(target).read_va(base, size)
-    pieces = unitmap.text_pieces(text, base, [(f["va"], f["size"], f["symbol"]) for f in functions])
-    patterns = unitmap.helper_patterns(text, base, pieces)
+    pieces = original_units.text_pieces(text, base, triples(functions))
+    patterns = original_units.helper_patterns(text, base, pieces)
     starts = [p["va"] for p in pieces]
     result = {}
     by_va = {f["va"]: f for f in functions}
     for comp in comps:
         copies = [p for p in pieces[bisect.bisect_left(starts, comp["start"]):bisect.bisect_left(starts, comp["end"])]
-                  if unitmap.piece_bytes(text, base, p) == unitmap.VUVECMAKE]
+                  if original_units.piece_bytes(text, base, p) == original_units.VUVECMAKE]
         for copy in copies[1:]:
             i = j = starts.index(copy["va"])
-            while i > 0 and unitmap.piece_bytes(text, base, pieces[i - 1]) in patterns \
+            while i > 0 and original_units.piece_bytes(text, base, pieces[i - 1]) in patterns \
                     and pieces[i - 1]["va"] > copies[0]["va"]:
                 i -= 1
             result[pieces[i]["va"]] = REPEAT
@@ -644,6 +584,18 @@ def area_of(va):
         if start <= va < end:
             return area
     return "nu2api"
+
+
+def unity_review(name, low, start):
+    """(start VA, confidence) of the reviewed decision that names a unity
+    compiland (REVIEW), between the previous compiland's end `low`
+    and the first included file's first function `start`. The table rows of a
+    unity begin at that function; the compiland begins at the decision, which
+    is its unit-start marker when there is one."""
+    stem = Path(name).stem
+    hits = [(va, r) for va, r in sorted(REVIEW.items())
+            if low <= va <= start and r.get("name") == stem and not r.get("join")]
+    return (hits[-1][0], hits[-1][1].get("conf")) if hits else (start, None)
 
 
 def label_of(f, batman):
@@ -1165,11 +1117,11 @@ def main(argv=None):
     target = project()["target"]
     text_start = number(target["text_va"])
     text_end = text_start + number(target["text_size"])
-    functions = load_functions(args.symbols, args.matching, text_start, text_end)
+    functions = read_functions(args.symbols, args.matching, text_start, text_end)
     units = read_csv(args.android_units)
     markers, from_exe = unit_markers(functions, units, Path(args.exe).is_file())
     batman = load_batman(args.batman) if args.batman else None
-    retail = retail_files(args.exe, functions) if Path(args.exe).is_file() else {}
+    retail = original_units.source_paths(PE(args.exe), triples(functions)) if Path(args.exe).is_file() else {}
     cxx = retail_cxx(args.exe, functions) if Path(args.exe).is_file() else {}
     communals = langscan.communal_refs(args.exe, langscan.symbols(args.symbols)) if Path(args.exe).is_file() else {}
     comps = build(functions, units, markers, batman, retail, cxx, communals)

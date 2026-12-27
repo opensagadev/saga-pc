@@ -104,6 +104,20 @@ jobs:
         run: make -j"$(nproc)" check-core
       - name: Build executable, check symbol coverage and the warning budget
         run: make -j"$(nproc)" build check-objects check-warnings
+      - name: Check matching.json against this build
+        # On a pull request, main's hashes of the original must also be unchanged.
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          base=
+          if [ -n "$BASE_SHA" ]; then
+            git fetch --no-tags --no-recurse-submodules --depth=1 origin "$BASE_SHA"
+            if git cat-file -e "$BASE_SHA:config/retail-hashes.csv"; then
+              base="$RUNNER_TEMP/retail-hashes.csv"
+              git show "$BASE_SHA:config/retail-hashes.csv" > "$base"
+            fi
+          fi
+          make check BASE="$base"
       - name: Upload build output
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
@@ -133,7 +147,7 @@ jobs:
             build/warnings.json
             build/Debug/warnings.json
           if-no-files-found: ignore
-      # Matching runs locally against the user's copy of the original executable.
+      # Percentages and the whole exe match need the original executable: make match measures them locally.
 
   # clang-format and clang-tidy (make lint) run beside the build, with the clang-tidy jobs split over
   # four runners. Each runner keeps the passes of its own share in build/lint/tidy-cache (see

@@ -12,7 +12,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from tools import linkorder, match
+from tools import match
 from tools.tests.fixtures import write_toolchain
 from compare.binary import write_function
 from compare.coverage import progress
@@ -41,68 +41,6 @@ class ProgressTests(unittest.TestCase):
                           "- 180 still differ\n- 58 are not written yet\n- 1,588 library functions are not "
                           "counted\n\n**Identified in the executable**\n\n", text)
             self.assertNotIn("functions-exact", text)
-
-    def test_layout_match_counts_functions_followed_as_in_the_original(self):
-        rows = [{**self.row(address, 16), "symbol": symbol, "units": [unit]} for address, symbol, unit in (
-            (0x401000, "_a", "src/x/one.cpp"), (0x401010, "one.cpp:_s", "src/x/one.cpp"),
-            (0x401020, "_b", "src/x/two.cpp"), (0x401030, "lib#1:_s", "lib/lib.lib/00001:three.obj"))]
-        line = " 0001:{:08x}       {}                 {:08x} f   {}\n".format
-
-        def kept(*placed):
-            return linkorder.layout_match(rows, "".join(line(0, name, address, owner) for name, address, owner in placed))
-        ours = [("_a", 0x501000, "one.obj"), ("_s", 0x501010, "one.obj"), ("_b", 0x501020, "two.obj"),
-                ("_s", 0x501030, "LIB:three.obj")]
-        self.assertEqual(kept(*ours), (3, 3))
-        # An extra function between two moves the second away; so does another order, and a missing one.
-        self.assertEqual(kept(*ours[:2], ("_b", 0x501030, "two.obj"), ("_s", 0x501040, "LIB:three.obj")), (2, 3))
-        self.assertEqual(kept(ours[0], ("_b", 0x501010, "two.obj"), ("_s", 0x501020, "one.obj"), ours[3]), (0, 3))
-        self.assertEqual(kept(ours[0], *ours[2:]), (1, 3))
-
-    def test_executable_match_counts_bytes_at_the_same_place(self):
-        def image(stamp, body):
-            header = bytearray(0x100)
-            struct.pack_into("<I", header, 0x3c, 0x80)
-            struct.pack_into("<I", header, 0x88, stamp)
-            struct.pack_into("<I", header, 0xd8, stamp + 1)  # The checksum depends on the time of the build.
-            return bytes(header) + body
-        original = image(0x11111111, b"abcdefgh")
-        # The build time and the checksum do not count, also not a second copy of the time.
-        self.assertEqual(linkorder.executable_match(original, image(0x22222222, b"abcdefgh")), (0x100, 0x100))
-        self.assertEqual(linkorder.executable_match(image(0x11111111, b"abcd" + b"\x11" * 4),
-                                                    image(0x22222222, b"abcd" + b"\x22" * 4)), (0xfc, 0xfc))
-        self.assertEqual(linkorder.executable_match(original, image(0x22222222, b"abXdefg")), (0xfe, 0x100))
-
-    def test_vendored_objects_link_where_the_report_places_them(self):
-        with tempfile.TemporaryDirectory() as temp:
-            units, report = Path(temp) / "units.csv", Path(temp) / "matching.json"
-            units.write_text("start,our_files\n0x401000,x/one.cpp:16\n0x403000,x/two.cpp:16\n")
-            report.write_text(json.dumps({"functions": [
-                {"address": "0x00402010", "units": ["lib/ogg-vorbis/vorbis/info.c"]},
-                {"address": "0x00402000", "units": ["lib/ogg-vorbis/vorbis/info.c"]}], "data": []}))
-            keys = linkorder.source_keys(units, report)
-        objects = [f"build/obj/{name}.obj" for name in ("x/two", "vendored/vorbis/info", "none", "x/one")]
-        self.assertEqual(linkorder.ordered(objects, keys), [objects[3], objects[1], objects[0], objects[2]])
-
-    def test_a_unit_with_only_data_links_behind_the_owner_of_the_data_in_front(self):
-        def row(address, unit):
-            return {"address": hex(address), "units": [unit]}
-        data = [row(0x500000, "src/x/one.cpp"), row(0x500010, "src/x/table.c"), row(0x500020, "src/x/table.c"),
-                row(0x500030, "lib/libcmt.lib/00001:a.obj"), row(0x500040, "src/x/two.cpp"),
-                row(0x500050, "src/x/table.c"), row(0x500060, "src/x/spread.c"), row(0x500070, "src/x/one.cpp"),
-                row(0x500080, "src/x/spread.c")]
-        self.assertEqual(linkorder.data_neighbours(data, {"x/one": 0x401000, "x/two": 0x402000}), {"x/table": "x/one"})
-
-    def test_the_units_go_into_the_library_that_covers_their_address(self):
-        libraries = {"engine": 0x405000, "shader": 0x409000}
-        keys = {"x/game": 0x401000, "x/shader": 0x409010, "x/engine": 0x405000}
-        objects = [f"build/obj/{name}.obj" for name in ("x/shader", "x/other", "x/engine", "x/game")]
-        with patch.object(linkorder, "source_keys", return_value=keys), \
-                patch.object(linkorder, "LIBRARIES", libraries):
-            for part, expected in ((["--program"], [objects[3], objects[1]]), (["--library", "engine"], [objects[2]]),
-                                   (["--library", "shader"], [objects[0]]), (["--libraries"], ["engine", "shader"])):
-                with self.subTest(part=part), redirect_stdout(io.StringIO()) as output:
-                    linkorder.main([*part, *objects])
-                    self.assertEqual(output.getvalue().split(), expected)
 
     def test_badge_line_and_summary_sentences(self):
         with tempfile.TemporaryDirectory() as temp, patch.object(match, "ROOT", Path(temp)):

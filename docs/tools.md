@@ -1,8 +1,8 @@
 # Tools
 
 Every tool is a Python script run from the repository root (`python3 tools/<folder>/<tool>.py`). Most explain
-their options in their opening docstring and with `--help`; `linkorder.py`, `prune_objects.py`,
-`debug_identity.py` and the libraries have no `--help`. Tests are in `tools/tests/` (`make test`); not every tool has one.
+their options in their opening docstring and with `--help`; `prune_objects.py`, `debug_identity.py`
+and the libraries have no `--help`. Tests are in `tools/tests/` (`make test`); not every tool has one.
 
 Tools that need the retail executable read `res/orig/LEGOStarWarsSaga.exe`
 ([setup.md](setup.md#original-executable)). Tools marked *reference* need the maintainers' private material in
@@ -18,24 +18,30 @@ The Makefile, CI and `make proof` call most of these.
   builds the libraries. Called by `make`.
 - `resources.py`: takes the icon and the Games Explorer files from your executable and finishes the resource section of the
   linked one as the original's build did. Called by `make`.
-- `linkorder.py`: prints the objects in retail link order (`config/units.csv`), called by `make`, and measures how much of the
+- `decomp.py linkorder`: prints the objects in retail link order (`config/units.csv`), called by `make`, and measures how much of the
   linked code stands in the original's order (the layout match) and how many bytes of the whole file are the same (both in `match.py --update`).
 - `prune_objects.py`: deletes objects that no current source produces. Called by `make build`.
 - `debug_identity.py`: build identity of the Debug kind, including uncommitted inputs. Called by `make Debug`.
 - `check.py`: project checks without the retail executable; `--objects`, `--format`, `--tidy`. `make check-core`.
 - `msvcwarn.py`: counts the distinct MSVC warnings of a build. `make check-warnings`.
-- `match.py`: compares every mapped symbol with retail and writes `matching.json` and the badges. `make match`, `make diff`.
+- `match.py`: compares every mapped symbol with retail and writes `matching.json`, the badges and the
+  hashes of the original's bytes (`config/retail-hashes.csv`). `make match`, with `FUNC=NAME` for one function.
+- `matchcheck.py`: checks with those hashes, without the original, that `matching.json` is true of the current build.
+  `make check`, run by CI.
 - `decomp.py`: runs the shared tools on this repository ([below](#toolsdecomp-tools-tools-shared-with-other-games)).
 - `proof.py`: build, object identity, match, scans and tests in one verdict line. `make proof`.
 - `sse_align.py`: fails when a global that an aligned SSE instruction touches is not 16-aligned. Run by `make proof`.
 - `smoke.py`: starts the Debug build under Wine and checks it reaches the title screen. `make proof` with `--smoke`.
 - `crash_symbols.py`: resolves Debug fault addresses offline ([build-kinds.md](build-kinds.md#debugging-crashes)).
-- `datadiff.py`: classifies each data difference slot by slot ([data.md](codebase/data.md)).
-- `unmapped.py`: classifies every byte the symbol map does not cover ([status.md](mapping/status.md)).
-- `unitmap.py`: rewrites `config/units.csv` when run without flags; `--progress` shows compilands in their target file.
+- `decomp.py datadiff`: classifies each data difference slot by slot ([data.md](codebase/data.md)).
+- `decomp.py unmapped`: classifies every byte the symbol map does not cover ([status.md](mapping/status.md)).
+- `decomp.py unitmap`: rewrites `config/units.csv` when run without flags; `--progress` shows compilands in their target file.
 
 Libraries: `lib.py` (configuration, symbol inventory), `candidate_only.py` and `data_members.py`. Reading PE and
-COFF files, the exact comparison and the coverage counts come from `tools/decomp-tools/compare/`.
+COFF files, the exact comparison, the coverage and layout counts, the resource section and the signs of where an
+original source file starts come from `tools/decomp-tools/compare/`. `tools/decomp-tools/mapped/` reads
+`config/symbols.csv` and has `linkorder`, `datadiff`, `unmapped` and `unitmap`; `decomp.py` says what they need to know
+about this game.
 
 ## tools/decomp-tools/: tools shared with other games
 
@@ -49,9 +55,11 @@ Change a shared tool or a compiler note there, then commit the new version here.
 - `idiomscan [FUNCTION ...]`: tags differing spots with the signatures of [the idiom catalogue](https://github.com/opensagadev/decomp-tools/blob/main/notes/idioms.md).
 - `c2trace registers|slots|operands FUNCTION`: the compiler's own register, stack slot and operand order decisions
   for one function of our build; needs gdb.
+- `permute FUNCTION`: random search over source mutations of one function; writes patches to `build/permute/` for
+  review. Not for agents.
 
 `vc8/setup.py` there downloads the pinned compilers, wibo, runtime update, DirectX SDK and objdiff-cli, each checked
-against `vc8/toolchain.json`. `make setup` runs it. `mutate.py` and `rewrite.py` there are libraries of `permute2.py` and `idiomfix.py`. `report/matching_diff.py` is the
+against `vc8/toolchain.json`. `make setup` runs it. `mutate.py` and `rewrite.py` there are libraries of `permute` and `idiomfix.py`. `report/matching_diff.py` is the
 Markdown report of the changes between two `matching.json` files, which CI posts on pull requests. `source/` there
 also has the caches: `lintcache.py` (passes of `make lint`) and `unitcache.py` (the libclang scans, in
 `SAGA_CACHE_DIR`, default `build/cache`).
@@ -73,7 +81,7 @@ They run the same way, `python3 tools/decomp.py SCAN`. What they allow in this r
 
 ### Source rewriters run by hand
 
-`python3 tools/decomp.py REWRITER`. Each edits `src/`. Run `make format` afterwards and prove the change with `make proof`.
+`python3 tools/decomp.py REWRITER`. Each edits `src/`. Run `make fmt` afterwards and prove the change with `make proof`.
 
 - `magicnames`: writes the named constants of a field at its literals ([magic-values.md](codebase/magic-values.md)).
 - `sizeofnames`: writes `sizeof` where a literal is the size or count of the object it acts on; `--dry-run`.
@@ -85,8 +93,6 @@ They run the same way, `python3 tools/decomp.py SCAN`. What they allow in this r
 How to read a difference is in [the compiler notes](compiler/README.md). None of these changes `src/` unless
 stated.
 
-- `permute2.py`: random search over source mutations of one function; writes patches to `build/permute2/` for review. Not for agents.
-- `reduced.py`: a library of `permute2.py`.
 - `idiomfix.py`: applies one idiom's rewrite to every tagged function and keeps improvements. Changes `src/`. Not for agents.
 - `callset.py`: functions that call a different set of functions than retail.
 - `refscan.py`: functions whose retail and rebuilt code read different data, constants or strings.
@@ -99,7 +105,8 @@ stated.
 `--android` points at a checkout of the [Android decompilation](https://github.com/opensagadev/saga).
 
 - `codemap.py`: names or bounds unmapped functions with one evidence class per row; `sibling` class is *reference*.
-- `libmatch.py`: identifies statically linked runtime and DirectX SDK functions; rerun after mapping changes.
+- `libmatch.py`: identifies statically linked runtime and DirectX SDK functions with `compare/libmatch.py` of the shared
+  tools; rerun after mapping changes.
 - `datasizes.py`: fills blank data sizes in the map from the compiled declarations; `--write`.
 - `layoutscan.py`: derives the original compiland layout of `.text` ([units.md](codebase/units.md)). *Reference*.
 - `langscan.py`: language (C or C++) of each compiland from the Rich header and common symbols.

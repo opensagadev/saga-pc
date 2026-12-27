@@ -5,16 +5,16 @@ The README's mapping numbers count bytes of the original sections that a sized r
 page says what the numbers measure and how the bytes they do not cover are classified. The format and
 naming rules of the map are in [symbols.md](symbols.md).
 
-`tools/unmapped.py` classifies the bytes. It reads only the retail executable, the map and the pinned
+`tools/decomp.py unmapped` classifies the bytes. It reads only the retail executable, the map and the pinned
 runtime and SDK archives:
 
 ```sh
-python3 tools/unmapped.py                 # bytes per class and section
-python3 tools/unmapped.py --markdown      # the same as a Markdown table
-python3 tools/unmapped.py --list CLASS    # the ranges of one class
-python3 tools/unmapped.py --worklist      # unmapped code and data bytes per original compiland
-python3 tools/unmapped.py --check         # re-derive every derivable map row from retail
-python3 tools/unmapped.py --write KIND    # add the provable rows of one kind (see --help)
+python3 tools/decomp.py unmapped                 # bytes per class and section
+python3 tools/decomp.py unmapped --markdown      # the same as a Markdown table
+python3 tools/decomp.py unmapped --list CLASS    # the ranges of one class
+python3 tools/decomp.py unmapped --worklist      # unmapped code and data bytes per original compiland
+python3 tools/decomp.py unmapped --check         # re-derive every derivable map row from retail
+python3 tools/decomp.py unmapped --write KIND    # add the provable rows of one kind (see --help)
 ```
 
 ## What the README numbers measure
@@ -24,8 +24,8 @@ python3 tools/unmapped.py --write KIND    # add the provable rows of one kind (s
 | fuzzy code match | objdiff's fuzzy match of each original function, weighted by its original size; unported and unidentified code count as 0 (the Android decompilation's whole-binary objdiff fuzzy match, except that the import thunks are left out here) | all original code: `.text` without alignment padding, the data stored in it and the import thunks, which no object holds |
 | exact code match | byte-identical functions after relocation, the alignment padding that follows an exact function, and the exact data stored in `.text` (`exact_match_bytes`). All or nothing per function: one differing instruction in a 6 KB function costs all 6 KB. Linked library code counts | original `.text` without the import thunks and the padding after them (`exact_match_total_bytes`): the linker writes those from the import libraries, no object holds them. The number reads 100 when nothing differs. `matching_with_padding_percent` keeps the older measure over all of `.text` |
 | game functions (in the details) | game functions that are byte-identical (`exact_game_functions`) | all game functions (`game_functions`); counts functions, not bytes. A function is an address with a sized map row: an alias on the same address and a row without a size do not count again. Game functions are the ones no unit under `lib/` provides; the README sentence gives how many differ and how many have no source yet. The library functions (`library_functions`: the compiler's runtime, the SDK objects, Ogg/Vorbis) are linked or built from their own source, so they say nothing about the decompilation |
-| whole exe match | bytes of our linked executable that are the same as the original's at the same place in the file (`executable_matched_bytes`, `linkorder.executable_match`). The addresses inside the code count, so data that stands somewhere else also makes the code that uses it different | the whole file with headers and resources, without the time of the build and the checksum, which change with every link (`executable_bytes`). It is measured only when the link has the resources, which needs Wine; without them the committed number stays |
-| layout match (printed by `match.py`, not in the README) | functions of the original whose next function is the same one at the same distance in our linked executable (`layout_matched_functions`, from the linker's map; `linkorder.layout_match`) | all function addresses with a size, but the last (`layout_functions`). The other code numbers compare functions one by one and say nothing about the executable as a whole; here a function out of order, an extra one and a missing one each break a pair. At 100 every function has the original's address |
+| whole exe match | bytes of our linked executable that are the same as the original's at the same place in the file (`executable_matched_bytes`, `compare/layout.py` in decomp-tools). The addresses inside the code count, so data that stands somewhere else also makes the code that uses it different | the whole file with headers and resources, without the time of the build and the checksum, which change with every link (`executable_bytes`). It is measured only when the link has the resources, which needs Wine; without them the committed number stays |
+| layout match (printed by `match.py`, not in the README) | functions of the original whose next function is the same one at the same distance in our linked executable (`layout_matched_functions`, from the linker's map; `compare/layout.py` too) | all function addresses with a size, but the last (`layout_functions`). The other code numbers compare functions one by one and say nothing about the executable as a whole; here a function out of order, an extra one and a missing one each break a pair. At 100 every function has the original's address |
 | mapped code | union of sized map rows in `.text`, plus proven alignment padding between known extents (the padding is about 3.3 % of the section) | original `.text` (VirtualSize) |
 | mapped file-backed data | union of sized map rows and typed data members in the raw-data part of `.rdata` and `.data`, plus proven zero padding between known extents | file-backed `.rdata` + `.data` |
 | mapped zero-fill/BSS | the same union in the zero-filled tail of `.data` | VirtualSize minus raw size of `.data` |
@@ -37,7 +37,7 @@ text data out, the exact match counts both, and the function row counts function
 where a copy that several units emit counts once per unit; the README does not show it.
 
 Several units can emit the same inline function or template. The linker keeps the first copy in link
-order (`tools/linkorder.py`) and drops the others, so only the kept copy is scored. A dropped copy that differs
+order (`tools/decomp.py linkorder`) and drops the others, so only the kept copy is scored. A dropped copy that differs
 is listed in its row as `dropped_copies_differ`. Data has to match in every copy.
 
 A badge shows 100.000 only when nothing is missing; a value that would round up to it reads 99.999. The
@@ -64,7 +64,7 @@ mechanical proof. Two checks cover the rows that can be proven:
 
 - `check.py` (original-free) rejects a `??_C@`, `__real@` or `__xmm@` row whose
   size contradicts the size its name encodes.
-- `unmapped.py --check` (needs retail) re-derives every `??_C@` row (length,
+- `decomp.py unmapped --check` (needs retail) re-derives every `??_C@` row (length,
   CRC, terminator), every `__real@` row (value; a wrong name may only alias the
   correct one, as `__real@3fb999999999999a` does for a `0.1f` widened to
   double), the PE-structure rows, the archive-member data layout and the C++
@@ -81,7 +81,7 @@ Every row that bounded or named a previously unmapped `.text` range is recorded 
 
 | Class | Evidence |
 | --- | --- |
-| owner extension | the mapped function's own branches or jump tables reach past its mapped end (`unmapped.py --functions`, `--write owner-extents`) |
+| owner extension | the mapped function's own branches or jump tables reach past its mapped end (`decomp.py unmapped --functions`, `--write owner-extents`) |
 | `libmatch` | masked bytes of a pinned runtime member, placed by object order, by tiling between placed neighbours of the same member (or from the mapped code before its first one), or where its relocations point at names the map already binds; byte-exact after relocation |
 | `copy` | byte-identical (near calls masked) to a known header-static helper (`VuVecMake`, `Fabs`, `VuVecCopy`, `NuFdiv`, ...); named per compiland |
 | `compiler` | `.CRT$XC` initializers and the `atexit` destructors they register; `??__E`/`??__F` names where the stub passes its object as `this` |
@@ -99,7 +99,7 @@ part of `.data`) and zero-fill/BSS. Each byte counts in the first class that hol
 
 | Class | Meaning |
 | --- | --- |
-| exact | defined by our objects and equal to retail (`tools/datadiff.py` class `=`; for zero-fill: defined with the right size) |
+| exact | defined by our objects and equal to retail (`tools/decomp.py datadiff` class `=`; for zero-fill: defined with the right size) |
 | library | provided by a pinned archive member whose whole section is proven in place (`unmapped.library_layout`: bytes equal after relocation, or unique bytes in retail, or retail zero for BSS) |
 | linker | made by the linker and equal in our linked executable: import tables by DLL and function order, the exception handler table and the load configuration by function name, the debug record without its time stamp and identity (`unmapped.linked_structures`; only `match.py --update` reads the executable) |
 | different, padding only | defined by us; datadiff class `p` (our extent has extra zero padding) |
@@ -122,6 +122,6 @@ table points into have nothing that tells their type or name. The unit whose dat
 defines each of them under its original address (`dat_XXXXXXXX`) with the original bytes. Zero fill
 that an alignment explains stays out (it is padding).
 
-`python3 tools/unmapped.py --worklist` lists the unmapped code and data bytes per original compiland, with
+`python3 tools/decomp.py unmapped --worklist` lists the unmapped code and data bytes per original compiland, with
 the compilands whose mapped code references each range; `--list "unknown data, referenced"` and
 `--list "zero-fill/BSS, referenced"` give the ranges themselves.

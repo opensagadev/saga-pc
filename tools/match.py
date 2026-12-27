@@ -9,16 +9,17 @@ import subprocess
 import sys
 
 if __package__:
-    from . import linkorder
+    from .decomp import linkorder
     from .decomp import badges, diffclass, fingerprint, idiomscan
     from .lib import (ROOT, TOOLCHAIN, DefinitionIndex, address_namer, bindings_for, compiled_objects, dependency_files, covered_bytes,
                       digest, external_symbols, load_code_groups, prepare_code_group_objects, library_objects, load_symbols, mapping_progress, number, object_path, project, retail, section_mapping_progress, sha256, toolchain_pins)
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-    from tools import linkorder
+    from tools.decomp import linkorder
     from tools.decomp import badges, diffclass, fingerprint, idiomscan
     from tools.lib import (ROOT, TOOLCHAIN, DefinitionIndex, address_namer, bindings_for, compiled_objects, dependency_files, covered_bytes,
                      digest, external_symbols, load_code_groups, prepare_code_group_objects, library_objects, load_symbols, mapping_progress, number, object_path, project, retail, section_mapping_progress, sha256, toolchain_pins)
+from compare import recorded  # noqa: E402
 from compare.binary import COFF, ObjectAnalysis, PreparedBindings, compare_data, relocate_function, write_function  # noqa: E402
 from compare.coverage import (code_name_progress, data_padding_runs, data_storage, objdiff_percent,  # noqa: E402
                               objdiff_progress, padding_runs, progress, reproduced_data, text_coverage)
@@ -26,6 +27,12 @@ from report.matching import write_committed  # noqa: E402
 from vc8 import setup  # noqa: E402
 
 OUT = ROOT / "build/objdiff"
+HASHES = "config/retail-hashes.csv"
+
+
+def record_hashes(pe, records):
+    """Store the hash of the original's bytes of every mapped symbol, for tools/matchcheck.py."""
+    recorded.record(ROOT / HASHES, pe, [(r["address"], r["size"]) for r in records if r["address"] is not None and r["size"]])
 
 
 def linked_first(definitions, keys):
@@ -63,7 +70,7 @@ ADDRESS_NAME = re.compile(r"_?fun_[0-9a-f]{8}")
 # Classes of initialised and zero-fill data storage, strongest first; a byte
 # counts in the first class whose ranges hold it.
 REPRODUCED_CLASSES = (
-    ("exact", "defined by our objects and byte-exact (tools/datadiff.py class =)"),
+    ("exact", "defined by our objects and byte-exact (decomp.py datadiff class =)"),
     ("library", "provided by a pinned archive member whose section is proven byte-exact in place"),
     ("linker", "made by the linker (import tables, exception handler table) and equal in the linked executable"),
     ("different_padding", "defined by our objects; differs only by zero padding (datadiff class p)"),
@@ -75,7 +82,7 @@ REPRODUCED_CLASSES = (
 
 
 def reproduced_inputs(records, member_ranges, padding, data_rows, linked=False):
-    """Class ranges for reproduced_data from tools/datadiff.py and tools/unmapped.py.
+    """Class ranges for reproduced_data from decomp.py datadiff and decomp.py unmapped.
 
     datadiff compares every current object definition slot by slot (pointers by
     name); where it disagrees with the blob comparison in `data_rows`
@@ -83,8 +90,7 @@ def reproduced_inputs(records, member_ranges, padding, data_rows, linked=False):
     the tables that only the linker makes come from the linked executable. Returns
     (classes, disagreements).
     """
-    from tools import datadiff
-    from tools.unmapped import Context, library_layout, linked_structures, vftable_locators
+    from tools.decomp import datadiff, unmapped
     scanner = datadiff.Scanner()
     worst = {}
     for row in datadiff.scan(scanner, datadiff.data_rows(scanner)):
@@ -97,12 +103,12 @@ def reproduced_inputs(records, member_ranges, padding, data_rows, linked=False):
     classes = {"exact": [], "different_padding": [], "different": []}
     for (address, _), (rank, size) in worst.items():
         classes[{"=": "exact", "p": "different_padding", "x": "different"}[rank]].append((address, size))
-    ctx = Context(retail(project()["target"]), records, member_ranges)
-    classes["library"] = [(address, extent) for (address, _), extent in library_layout(ctx).items()]
+    ctx = unmapped.Context(retail(project()["target"]), records, member_ranges)
+    classes["library"] = [(address, extent) for (address, _), extent in unmapped.library_layout(ctx).items()]
     # The compiler places the locator pointer and its table as one item, so it is as exact as the table.
     exact = {address for name in ("exact", "library") for address, _ in classes[name]}
-    classes["exact"] += [(a, n) for a, n in vftable_locators(records, scanner.pe.read_va) if a + n in exact]
-    classes["linker"] = linked_structures(scanner.pe) if linked else []
+    classes["exact"] += [(a, n) for a, n in unmapped.vftable_locators(records, scanner.pe.read_va) if a + n in exact]
+    classes["linker"] = unmapped.linked_structures(scanner.pe) if linked else []
     classes["undefined"] = [(r["address"], r["size"]) for r in records if r["address"] is not None and r["size"]] \
         + list(member_ranges)
     classes["padding"] = list(padding)
@@ -259,6 +265,7 @@ def refresh(path=None):
     layout numbers."""
     path = Path(path or OUT / "summary.json")
     config = project()
+    record_hashes(retail(config["target"]), load_symbols())
     report = json.loads((ROOT / "matching.json").read_text())
     # A fresh clone has no summary yet: start it from the committed report.
     result = json.loads(path.read_text()) if path.is_file() else report
@@ -310,6 +317,8 @@ def main():
             raise ValueError(f"{selected[0]['symbol']!r} is recorded as inlined, part of its caller; "
                              "no standalone original address is established. Compare the caller instead")
     pe = retail(target)
+    if args.update:
+        record_hashes(pe, records)
     cli, cli_pin = objdiff()
     OUT.mkdir(parents=True, exist_ok=True)
     # Per-function analysis keyed by (address, target bytes, relocated base bytes): an unchanged
@@ -519,12 +528,12 @@ def main():
             result["progress"].update(linkorder.layout_progress(functions, pe.data))
         member_ranges = [(number(r["address"]), r["target_size"]) for r in members
                          if r["target_size"] is not None]
-        from tools.unmapped import data_alignments, vftable_locators
-        member_ranges += vftable_locators(records, pe.read_va)
+        from tools.decomp import unmapped
+        member_ranges += unmapped.vftable_locators(records, pe.read_va)
         result["progress"].update(mapping_progress(records, target, member_ranges))
         known = [(r["address"], r["size"]) for r in records if r["address"] is not None and r["size"]]
         data_padding = data_padding_runs(known + member_ranges, pe.sections, number(target["image_base"]),
-                                         pe.read_data, data_alignments(records))
+                                         pe.read_data, unmapped.data_alignments(records))
         result["progress"].update(section_mapping_progress(
             records, target, pe.sections, member_ranges,
             [(number(run["address"]), run["size"]) for run in padding] +
@@ -535,7 +544,7 @@ def main():
                                                    linked=args.update)
         result["progress"].update(reproduced_data(data_storage(pe.sections, number(target["image_base"])), classes, REPRODUCED_CLASSES))
         result["progress"]["reproduced_data_comparison"] = {
-            "authority": "tools/datadiff.py (slot by slot, pointers by name) over the blob comparison of data rows",
+            "authority": "decomp.py datadiff (slot by slot, pointers by name) over the blob comparison of data rows",
             **disagreements}
         if "data_members" in config:
             result["data_members"] = members
