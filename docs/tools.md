@@ -38,7 +38,8 @@ The Makefile, CI and `make proof` call most of these.
 - `unitmap.py`: rewrites `config/units.csv` when run without flags; `--progress` shows compilands in their target file.
 
 Libraries: `lib.py` (configuration, symbol inventory), `candidate_only.py` and `data_members.py`. Reading PE and
-COFF files, the exact comparison and the coverage counts come from `tools/decomp-tools/compare/`.
+COFF files, the exact comparison, the coverage and layout counts, the resource section and the signs of where an
+original source file starts come from `tools/decomp-tools/compare/`.
 
 ## tools/decomp-tools/: tools shared with other games
 

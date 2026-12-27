@@ -10,9 +10,7 @@ compiland and measures our current sources against it:
                order (`?` = undetermined). An undetermined compiland gets the
                placeholder `src/<area>/?0x<start>`, which is never a real file.
   marker       the unit-start helper cluster at the compiland start, recomputed
-               from the retail .text (VC8 emits the non-inlined copies of a
-               unit's header statics -- an 18-byte bit-clear fabs, NuFdiv,
-               vector set/copy, empty `ret` functions -- before its own code)
+               from the retail .text (compare/units.py in decomp-tools)
   functions, bytes                 mapped functions in the range
   implemented, exact_bytes         bytes we compile / bytes that match exactly
   lost, foreign                    objdiff bytes lost, and lost outside the
@@ -43,124 +41,8 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-FABS = bytes.fromhex("8b44240425ffffff7f89442404d9442404c3")
-# The by-value vector constructor (VuVecMake): a header static that VC8 emits in
-# every compiland including the vector header, so at most once per compiland.
-VUVECMAKE = bytes.fromhex("d9442404d918d9442408d95804d944240cd95808d9442410d9580cc3")
-EMPTY = b"\xc3"
-ALIGN = 16
-MAX_HELPER = 192
 CSV_FIELDS = ("start", "end", "unit", "area", "evidence", "confidence", "marker", "functions",
               "bytes", "implemented", "exact_bytes", "lost", "foreign", "our_files")
-
-
-# ---------------------------------------------------------------- pieces
-
-def split_gap(text, base, start, end):
-    """Split unmapped bytes [start, end) into aligned function-sized pieces.
-
-    A piece ends where an aligned address follows a return or padding byte;
-    trailing int3/nop padding is dropped from the piece."""
-    pieces, begin = [], start
-    for va in range((start + ALIGN - 1) // ALIGN * ALIGN, end, ALIGN):
-        if va <= begin:
-            continue
-        before = text[va - base - 1]
-        if before in (0xcc, 0x90, 0xc3) or (va - base >= 3 and text[va - base - 3] == 0xc2):
-            pieces.append((begin, va))
-            begin = va
-    if begin < end:
-        pieces.append((begin, end))
-    out = []
-    for a, b in pieces:
-        while b > a and text[b - base - 1] in (0xcc, 0x90):
-            b -= 1
-        if b > a:
-            out.append((a, b))
-    return out
-
-
-def text_pieces(text, base, functions):
-    """Mapped functions plus split unmapped gaps, in address order.
-
-    `functions` is a list of (va, size, symbol); aliases at one address keep the
-    first entry. Returns dicts with va, size, symbol (None for gap pieces)."""
-    pieces, cursor = [], base
-    for va, size, symbol in sorted(functions):
-        if va < cursor:
-            continue
-        if va > cursor:
-            pieces.extend({"va": a, "size": b - a, "symbol": None} for a, b in split_gap(text, base, cursor, va))
-        pieces.append({"va": va, "size": size, "symbol": symbol})
-        cursor = va + size
-    end = base + len(text)
-    if cursor < end:
-        pieces.extend({"va": a, "size": b - a, "symbol": None} for a, b in split_gap(text, base, cursor, end))
-    return pieces
-
-
-CALL = re.compile(rb"\xe8[\x00-\xff]{4}", re.DOTALL)
-
-
-def piece_bytes(text, base, piece):
-    """Bytes of a piece with near-call displacements masked (copies call the
-    same helper from different places)."""
-    data = text[piece["va"] - base:piece["va"] - base + piece["size"]]
-    return CALL.sub(b"\xe8\0\0\0\0", data)
-
-
-def helper_patterns(text, base, pieces, window=8, minimum=4):
-    """Byte strings of header-static helper copies.
-
-    Learned from the neighbourhood of the fabs copies: any short piece that
-    recurs at least `minimum` times within `window` pieces of a fabs copy."""
-    counts = collections.Counter()
-    for i, piece in enumerate(pieces):
-        if piece_bytes(text, base, piece) != FABS:
-            continue
-        seen = set()
-        for other in pieces[max(0, i - window):i + window + 1]:
-            data = piece_bytes(text, base, other)
-            if len(data) <= MAX_HELPER and data not in seen:
-                seen.add(data)
-                counts[data] += 1
-    # Very short bodies (`xor eax, eax; ret`) are ordinary stubs, not helpers.
-    patterns = {data for data, count in counts.items() if count >= minimum and len(data) >= 8}
-    patterns.add(FABS)
-    patterns.add(EMPTY)
-    return patterns
-
-
-def helper_label(data):
-    if data == FABS:
-        return "fabs"
-    if data == EMPTY:
-        return "ret"
-    return str(len(data))
-
-
-def marker_clusters(text, base, pieces, patterns):
-    """Runs of consecutive helper copies that open a unit.
-
-    A run counts when it contains the fabs copy, or when it starts with an empty
-    static and contains another helper. Returns {start_va: label}."""
-    clusters, run = {}, []
-
-    def flush():
-        labels = [helper_label(piece_bytes(text, base, p)) for p in run]
-        if "fabs" in labels or (labels[0] == "ret" and any(label != "ret" for label in labels)):
-            clusters[run[0]["va"]] = " ".join(labels)
-
-    for piece in pieces:
-        if piece_bytes(text, base, piece) in patterns:
-            run.append(piece)
-            continue
-        if run:
-            flush()
-            run = []
-    if run:
-        flush()
-    return clusters
 
 
 # ---------------------------------------------------------------- names

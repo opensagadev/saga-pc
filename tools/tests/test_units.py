@@ -5,40 +5,8 @@ from tools import unitmap
 from tools.fix import unitize
 from tools.matching import unitscore
 
-FABS = unitmap.FABS
-VECSET = bytes.fromhex("d9442404d918d9442408d95804d944240cd95808d9442410d9580cc3")
-
-
-def layout(*blobs, base=0x1000):
-    """Place byte strings at 16-byte boundaries padded with int3."""
-    text = b""
-    for blob in blobs:
-        text += blob + b"\xcc" * (-len(blob) % 16)
-    return text, base
-
 
 class UnitMapTests(unittest.TestCase):
-    def test_split_gap_cuts_after_return_and_strips_padding(self):
-        text, base = layout(b"\xc3", FABS, b"\x55\x8b\xec\x5d\xc3")
-        pieces = unitmap.split_gap(text, base, base, base + len(text))
-        self.assertEqual(pieces, [(0x1000, 0x1001), (0x1010, 0x1010 + len(FABS)), (0x1030, 0x1035)])
-
-    def test_marker_clusters_need_fabs_or_leading_empty_static(self):
-        body = b"\x55" * 40 + b"\xc3"
-        text, base = layout(b"\xc3", VECSET, body, VECSET, body, FABS, body)
-        pieces = unitmap.text_pieces(text, base, [])
-        patterns = {FABS, unitmap.EMPTY, VECSET}
-        clusters = unitmap.marker_clusters(text, base, pieces, patterns)
-        # "ret 28" opens a unit; a lone vec-set copy does not; fabs always does.
-        self.assertEqual(sorted(clusters.items()), [(0x1000, "ret 28"), (0x10b0, "fabs")])
-
-    def test_call_displacements_are_masked(self):
-        a = b"\x51\xe8\x01\x02\x03\x04\x59\xc3"
-        b = b"\x51\xe8\x10\x20\x30\x40\x59\xc3"
-        text, base = layout(a, b)
-        p = unitmap.text_pieces(text, base, [])
-        self.assertEqual(unitmap.piece_bytes(text, base, p[0]), unitmap.piece_bytes(text, base, p[1]))
-
     def test_source_name(self):
         self.assertEqual(unitmap.source_name("_Bolt_Add"), ("Bolt_Add", None))
         self.assertEqual(unitmap.source_name("_DirectInputCreate@20"), ("DirectInputCreate", None))

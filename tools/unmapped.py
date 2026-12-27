@@ -57,18 +57,17 @@ import struct
 import sys
 
 if __package__:
-    from .linkorder import MAP_SYMBOL
     from .decomp import literals
     from .lib import (ROOT, archive_members, archive_path, bindings_for, derived_size, parse_literal_name, library_entries, library_member_path, load_symbols,
                       prepare_member, project, retail)
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-    from tools.linkorder import MAP_SYMBOL
     from tools.decomp import literals
     from tools.lib import (ROOT, archive_members, archive_path, bindings_for, derived_size, parse_literal_name, library_entries, library_member_path, load_symbols,
                            prepare_member, project, retail)
 from compare.binary import COFF, PE, BinaryError  # noqa: E402
 from compare.coverage import PADDING_ALIGNMENT, is_padding, pads_to  # noqa: E402
+from compare.layout import MAP_SYMBOL  # noqa: E402
 
 
 # ---------------------------------------------------------------- MSVC names
