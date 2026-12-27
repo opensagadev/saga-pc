@@ -19,17 +19,17 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           submodules: true
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
       - name: Restore build dependency packages
         # Holds the apt package lists, the .deb files and the Python wheels, so a
         # hit installs without reaching any package mirror.
-        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/build-deps
           key: build-deps-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.github/ci-packages.txt') }}-${{ github.run_id }}
@@ -69,12 +69,12 @@ jobs:
         if: always() && steps.deps.outputs.downloaded == 'true'
         run: sudo chown -R "$(id -u):$(id -g)" "$HOME/.cache/build-deps"
       - if: always() && steps.deps.outputs.downloaded == 'true'
-        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/build-deps
           key: build-deps-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.github/ci-packages.txt') }}-${{ github.run_id }}
       - name: Cache pinned compilers, linker, SDK and objdiff
-        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             build/tools/msvc8
@@ -84,7 +84,7 @@ jobs:
             build/tools/bin
           key: matching-tools-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tools/decomp-tools/vc8/toolchain.json', 'tools/decomp-tools/vc8/setup.py') }}
       - name: Cache pinned adapted Ogg and Vorbis
-        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: lib/.cache
           key: ogg-vorbis-${{ hashFiles('config/ogg-vorbis.json') }}
@@ -95,7 +95,7 @@ jobs:
       - name: Cache scan facts
         # unitcache in decomp-tools: declscan, castscan, layoutcheck, standalone and oddscan keep each unit's facts
         # with the files its parse read; a restored older cache still covers the units whose inputs did not change.
-        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: build/cache
           key: scans-${{ hashFiles('tools/**/*.py', 'src/**', 'lib/ogg-vorbis/**/*.h') }}
@@ -119,7 +119,7 @@ jobs:
           fi
           make check BASE="$base"
       - name: Upload build output
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: saga-pc-matching
           path: build/LEGOStarWarsSaga.exe
@@ -127,7 +127,7 @@ jobs:
       - name: Build Debug diagnostics and map, check the warning budget
         run: make -j"$(nproc)" BUILD_KIND=Debug build check-warnings
       - name: Upload Debug build output
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: saga-pc-debug
           path: |
@@ -140,7 +140,7 @@ jobs:
         run: make stats
       - name: Upload compiler warnings
         if: always()
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: saga-pc-warnings
           path: |
@@ -162,11 +162,11 @@ jobs:
       matrix:
         shard: [1, 2, 3, 4]
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           submodules: true
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
       - name: Install Clang 18 tools
@@ -178,7 +178,7 @@ jobs:
           fi
       - name: Restore pinned compilers and SDK
         # Restore only: the build job saves this cache with everything it installs.
-        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             build/tools/msvc8
@@ -188,7 +188,7 @@ jobs:
             build/tools/bin
           key: matching-tools-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tools/decomp-tools/vc8/toolchain.json', 'tools/decomp-tools/vc8/setup.py') }}
       - name: Restore pinned adapted Ogg and Vorbis
-        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: lib/.cache
           key: ogg-vorbis-${{ hashFiles('config/ogg-vorbis.json') }}
@@ -198,7 +198,7 @@ jobs:
           python3 tools/decomp-tools/vc8/setup.py build/tools msvc8 msvc8-rtm wibo
       - name: Cache clang-tidy passes
         # Saved under this commit; the newest earlier cache of this share is the starting point.
-        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: build/lint/tidy-cache
           key: tidy-${{ matrix.shard }}of4-${{ github.sha }}
