@@ -170,9 +170,9 @@ def parse_range(text):
     if "-" in text:
         lo, hi = text.split("-")
         return int(lo, 16), int(hi, 16)
-    from tools.unitmap import read_csv
+    from tools.decomp import unitmap
     address = int(text, 16)
-    for row in read_csv(ROOT / "config/units.csv"):
+    for row in unitmap.read_csv(ROOT / "config/units.csv"):
         if int(row["start"], 16) <= address < int(row["end"], 16):
             return int(row["start"], 16), int(row["end"], 16)
     raise argparse.ArgumentTypeError(f"0x{address:06x} is in no row of config/units.csv")

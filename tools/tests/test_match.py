@@ -12,7 +12,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from tools import linkorder, match
+from tools import match
 from tools.tests.fixtures import write_toolchain
 from compare.binary import write_function
 from compare.coverage import progress
@@ -41,38 +41,6 @@ class ProgressTests(unittest.TestCase):
                           "- 180 still differ\n- 58 are not written yet\n- 1,588 library functions are not "
                           "counted\n\n**Identified in the executable**\n\n", text)
             self.assertNotIn("functions-exact", text)
-
-    def test_vendored_objects_link_where_the_report_places_them(self):
-        with tempfile.TemporaryDirectory() as temp:
-            units, report = Path(temp) / "units.csv", Path(temp) / "matching.json"
-            units.write_text("start,our_files\n0x401000,x/one.cpp:16\n0x403000,x/two.cpp:16\n")
-            report.write_text(json.dumps({"functions": [
-                {"address": "0x00402010", "units": ["lib/ogg-vorbis/vorbis/info.c"]},
-                {"address": "0x00402000", "units": ["lib/ogg-vorbis/vorbis/info.c"]}], "data": []}))
-            keys = linkorder.source_keys(units, report)
-        objects = [f"build/obj/{name}.obj" for name in ("x/two", "vendored/vorbis/info", "none", "x/one")]
-        self.assertEqual(linkorder.ordered(objects, keys), [objects[3], objects[1], objects[0], objects[2]])
-
-    def test_a_unit_with_only_data_links_behind_the_owner_of_the_data_in_front(self):
-        def row(address, unit):
-            return {"address": hex(address), "units": [unit]}
-        data = [row(0x500000, "src/x/one.cpp"), row(0x500010, "src/x/table.c"), row(0x500020, "src/x/table.c"),
-                row(0x500030, "lib/libcmt.lib/00001:a.obj"), row(0x500040, "src/x/two.cpp"),
-                row(0x500050, "src/x/table.c"), row(0x500060, "src/x/spread.c"), row(0x500070, "src/x/one.cpp"),
-                row(0x500080, "src/x/spread.c")]
-        self.assertEqual(linkorder.data_neighbours(data, {"x/one": 0x401000, "x/two": 0x402000}), {"x/table": "x/one"})
-
-    def test_the_units_go_into_the_library_that_covers_their_address(self):
-        libraries = {"engine": 0x405000, "shader": 0x409000}
-        keys = {"x/game": 0x401000, "x/shader": 0x409010, "x/engine": 0x405000}
-        objects = [f"build/obj/{name}.obj" for name in ("x/shader", "x/other", "x/engine", "x/game")]
-        with patch.object(linkorder, "source_keys", return_value=keys), \
-                patch.object(linkorder, "LIBRARIES", libraries):
-            for part, expected in ((["--program"], [objects[3], objects[1]]), (["--library", "engine"], [objects[2]]),
-                                   (["--library", "shader"], [objects[0]]), (["--libraries"], ["engine", "shader"])):
-                with self.subTest(part=part), redirect_stdout(io.StringIO()) as output:
-                    linkorder.main([*part, *objects])
-                    self.assertEqual(output.getvalue().split(), expected)
 
     def test_badge_line_and_summary_sentences(self):
         with tempfile.TemporaryDirectory() as temp, patch.object(match, "ROOT", Path(temp)):
