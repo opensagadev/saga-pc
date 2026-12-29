@@ -9,7 +9,7 @@ Ubuntu 24.04:
 ```sh
 sudo apt-get update
 sudo apt-get install --no-install-recommends \
-    ca-certificates git make python3 clang-format-18 clang-tidy-18 llvm-18 7zip
+    ca-certificates git make python3 clang-format-18 clang-tidy-18 llvm llvm-18 7zip
 python3 -m pip install capstone==5.0.9 pefile==2024.8.26   # the build, match, per-function tools, tests
 python3 -m pip install libclang==18.1.1  # the scans of make check-core, permute
 sudo apt-get install --no-install-recommends gdb  # tools/decomp.py c2trace only

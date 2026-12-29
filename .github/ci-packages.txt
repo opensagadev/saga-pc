@@ -4,6 +4,7 @@ apt: ca-certificates
 apt: make
 apt: clang-format-18
 apt: clang-tidy-18
+apt: llvm
 apt: llvm-18
 apt: 7zip
 pip: capstone==5.0.9
