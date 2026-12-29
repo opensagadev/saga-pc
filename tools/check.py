@@ -487,7 +487,7 @@ def tidy_jobs(files, debug=True):
     jobs = [(source, ()) for source in files]
     if debug:
         jobs += [(source, ("-DSAGA_DEBUG",)) for source in files
-                 if source.startswith("src/") and "-DSAGA_DEBUG" not in analysis_language(source)]
+                 if not source.startswith("src/lib/") and "-DSAGA_DEBUG" not in analysis_language(source)]
     return jobs
 
 

@@ -536,8 +536,8 @@ class ClangChecksTests(ClangFixture):
             self.assertTrue(Path(entry["name"]).is_relative_to(self.root / "build/tools/msvc8"))
 
     def test_tidy_analyses_game_units_again_for_debug(self):
-        jobs = check_module.tidy_jobs(["lib/ogg.c", "src/a.c", "src/debug/log.c"])
-        self.assertEqual(jobs, [("lib/ogg.c", ()), ("src/a.c", ()), ("src/debug/log.c", ()),
+        jobs = check_module.tidy_jobs(["src/lib/ogg.c", "src/a.c", "src/debug/log.c"])
+        self.assertEqual(jobs, [("src/lib/ogg.c", ()), ("src/a.c", ()), ("src/debug/log.c", ()),
                                 ("src/a.c", ("-DSAGA_DEBUG",))])
 
     def test_tidy_rejects_modified_sdk_before_analysis(self):
