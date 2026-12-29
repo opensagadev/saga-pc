@@ -25,7 +25,7 @@ def manifest(root=ROOT):
 
 
 def source_names(root=ROOT):
-    return ['lib/ogg-vorbis/' + name for name in manifest(root)['files']
+    return ['src/lib/ogg-vorbis/' + name for name in manifest(root)['files']
             if name.endswith(('.c', '.cpp'))]
 
 
@@ -108,9 +108,9 @@ def verified(directory, files):
 
 def materialize(root=ROOT, archive=None, offline=False):
     root = Path(root)
-    if (root / 'lib').is_symlink() or (root / 'lib/.cache').is_symlink():
+    if (root / 'src/lib').is_symlink() or (root / 'build/downloads').is_symlink():
         raise ValueError('Dependency lib root/cache must be private, not a symlink')
-    cache = root / 'lib/.cache'
+    cache = root / 'build/downloads'
     cache.mkdir(parents=True, exist_ok=True)
     with (cache / '.lock').open('a') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
@@ -118,13 +118,13 @@ def materialize(root=ROOT, archive=None, offline=False):
 
 
 def _materialize(root, archive, offline):
-    if (root / 'lib').is_symlink():
+    if (root / 'src/lib').is_symlink():
         raise ValueError('Dependency lib root must be private, not a symlink')
     pin = manifest(root)
-    target = root / 'lib/ogg-vorbis'
+    target = root / 'src/lib/ogg-vorbis'
     if verified(target, pin['files']):
         return target
-    cache = root / 'lib/.cache' / (pin['sha256'] + '.tar.gz')
+    cache = root / 'build/downloads' / (pin['sha256'] + '.tar.gz')
     cache.parent.mkdir(parents=True, exist_ok=True)
     if archive is not None:
         archive = Path(archive)

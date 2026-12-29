@@ -10667,13 +10667,14 @@ extern "C" {
             vectors++;
         }
     }
+}
 
-    void PCVecMtxTransformClipBlocks(NUVEC4BLOCK *destination, NUVEC4BLOCK *source, NUMTX *matrix, i32 count, u32 *outcodes) {
-        count = (count + 3) >> 2;
-        if (count <= 0) {
-            return;
-        }
-        __asm {
+extern "C" void PCVecMtxTransformClipBlocks(NUVEC4BLOCK *destination, NUVEC4BLOCK *source, NUMTX *matrix, i32 count, u32 *outcodes) {
+    count = (count + 3) >> 2;
+    if (count <= 0) {
+        return;
+    }
+    __asm {
         push esi
         push edi
         push ebx
@@ -10792,9 +10793,10 @@ extern "C" {
         pop ebx
         pop edi
         pop esi
-        }
     }
+}
 
+extern "C" {
     i32 NuCameraClipTestExtents(NUVEC *min, NUVEC *max, NUMTX *world, f32 far_clip, i32 clip_screen) {
         NUVEC corners[8];
         NUVEC transformed[8];

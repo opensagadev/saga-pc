@@ -9,6 +9,8 @@
     python3 tools/decomp.py permute StartJump                # random source variations, printed as a patch
     python3 tools/decomp.py datadiff --symbol MenuInfo       # why a table or a global differs, slot by slot
     python3 tools/decomp.py unmapped                         # the bytes config/symbols.csv does not cover
+    python3 tools/decomp.py results                          # what matches: matching.json and the numbers in README.md
+    python3 tools/decomp.py retail                           # the hashes of the original, config/retail-hashes.csv
     python3 tools/decomp.py oddscan --check                  # the source checks and fixes: docs/tools.md lists them
 
 A function is its source name, linker name or 0xADDRESS. SagaPc below is all that decomp-tools knows about this
@@ -16,7 +18,6 @@ repository. Other tools import the shared modules from here: `from tools.decomp 
 """
 from functools import cached_property
 import importlib
-import json
 from pathlib import Path
 import sys
 
@@ -25,17 +26,12 @@ if not (HERE / "decomp-tools/source").is_dir():
     raise SystemExit("tools/decomp-tools is empty or old; run: git submodule update --init")
 if not __package__:
     sys.path.insert(0, str(HERE.parent))
-sys.path.append(str(HERE / "decomp-tools"))
+sys.path[:0] = [folder for folder in (str(HERE), str(HERE / "decomp-tools")) if folder not in sys.path]
 from tools import check, lib  # noqa: E402
-from tools.cc import environment, windows  # noqa: E402
 from compare import binary  # noqa: E402
-import mapped  # noqa: E402
-import mapped.game  # noqa: E402
+import annotated  # noqa: E402
+import annotated.game  # noqa: E402
 from vc8 import project  # noqa: E402
-
-FLAGS = ["/nologo", "/c", "/O2", "/Gy", "/GS", "/MT"]
-INCLUDES = ["src", "lib/ogg-vorbis/vorbis", "build/tools/msvc8/include", "build/tools/msvc8/PlatformSDK/Include"]
-
 
 # The modules' static libraries: where the original's code of each starts. Everything before the first
 # is the game's own objects. The runtime library's code lies in front of the last two.
@@ -52,7 +48,7 @@ LIBRARY_OF_UNIT = {"nu2api/exepath": "legoapi", "nu2api/nutrigtable": "nu3d",
                    "nu2api/nurain": "nuobject", "nu2api/nufmv/nufmvtexture": "nufmv"}
 
 
-class SagaPc(mapped.game.Game):
+class SagaPc(annotated.game.Game):
     root = lib.ROOT
     build = lib.ROOT / "build"
     executable = build / "LEGOStarWarsSaga.exe"
@@ -62,8 +58,8 @@ class SagaPc(mapped.game.Game):
     not_linked = ("src/debug/",)
     other_port_only = ("MechInputTouch/", "host/", "java/", "gameframework/")
     environment_prefix = "SAGA_"
-    vendored = ("lib/ogg-vorbis",)
-    include_folders = ("src", "lib/ogg-vorbis/vorbis")
+    vendored = ("src/lib/ogg-vorbis",)
+    include_folders = ("src", "src/lib/ogg-vorbis/vorbis")
     header_list = check.HEADER_LIST
     debug_define = "SAGA_DEBUG"
     debug_macros = (r"\b(?:LOG(?:_[A-Z_]+)?|SAGA_DEBUG|SAGA_SKIN_CALL|SAGA_SOUND_[A-Z_]+|STUBBED(?:_NAMED)?"
@@ -77,7 +73,7 @@ class SagaPc(mapped.game.Game):
     def inventory(self):
         return lib.load_symbols()
 
-    def original(self):
+    def program(self):
         return lib.retail(lib.project()["target"])
 
     def text_range(self):
@@ -117,27 +113,6 @@ class SagaPc(mapped.game.Game):
         return scan.unit_markers(functions, scan.read_csv(scan.ANDROID_UNITS))
 
     @cached_property
-    def records(self):
-        return [r for r in self.inventory() if r["address"]]
-
-    @cached_property
-    def report(self):
-        """{symbol: its row in matching.json}"""
-        return {row["symbol"]: row for row in json.loads((self.root / "matching.json").read_text())["functions"]}
-
-    @cached_property
-    def bindings(self):
-        return lib.bindings_for(self.records)
-
-    @cached_property
-    def sizes(self):
-        return {r["symbol"]: r["size"] for r in self.records}
-
-    @cached_property
-    def toolchain(self):
-        return environment()
-
-    @cached_property
     def analysis(self):
         return check.analysis_configuration()
 
@@ -162,64 +137,6 @@ class SagaPc(mapped.game.Game):
         starts = {s["name"]: pe.image_base + s["virtual_address"] for s in pe.sections}
         return {s["name"]: (starts[s["name"]], starts[s["name"]] + s["virtual_size"]) for s in pe.sections}
 
-    def functions(self, selectors, unit=None):
-        found = []
-        for r in self.records:
-            row = self.report.get(r["symbol"])
-            if not (unit or row and row.get("units")):
-                continue
-            if (selectors and not {lib.source_name(r["symbol"]), r["symbol"], f"0x{r['address']:08x}"}.intersection(selectors)
-                    or not selectors and row.get("status") != "different"):
-                continue
-            found.append(project.Function(unit or self.root / row["units"][0], r["address"], r["symbol"],
-                                          lib.source_name(r["symbol"])))
-        return found
-
-    def compiler(self, unit):
-        return self.toolchain[0]
-
-    def command(self, unit, *options, compiler=None):
-        return [self.toolchain[1], str((compiler or self.compiler(unit)) / "cl.exe"), *FLAGS,
-                *("/I" + windows(self.root / i) for i in INCLUDES), *options, windows(unit)]
-
-    def environment(self):
-        return self.toolchain[2]
-
-    def object(self, function):
-        path = lib.object_path(function.unit.relative_to(self.root).as_posix())
-        return path if path.is_file() else None
-
-    def bytes(self, function, obj):
-        """(original, ours relocated to the original's address, the relocations)"""
-        parsed = lib.localize_unit_statics(binary.COFF(obj), function.unit.relative_to(self.root).as_posix())
-        try:
-            ours, relocations = binary.relocate_function(parsed, function.symbol, function.address, self.bindings)
-            retail = lib.retail(lib.project()["target"])
-        except ValueError as error:
-            raise LookupError(str(error))
-        return retail.read_va(function.address, self.sizes[function.symbol]), ours, relocations
-
-    def compare(self, function, obj):
-        original, ours, relocations = self.bytes(function, obj)
-        diffclass = importlib.import_module("vc8.diffclass")
-        return project.Comparison(diffclass.disassemble(original, function.address),
-                                  diffclass.disassemble(ours, function.address), original == ours, len(original),
-                                  tuple(r["offset"] for r in relocations))
-
-    def facts(self, function, obj):
-        original, ours, _ = self.bytes(function, obj)
-        fingerprint = importlib.import_module("vc8.fingerprint")
-        target = lib.project()["target"]
-        image = range(lib.number(target["image_base"]), lib.number(target["image_base"]) + lib.number(target["image_size"]))
-        return project.Facts(fingerprint.linked(original, function.address, image),
-                             fingerprint.linked(ours, function.address, image),
-                             fingerprint.shower(lib.address_namer(self.records)), original == ours, len(original))
-
-    def frame(self, function, obj):
-        original, ours, _ = self.bytes(function, obj)
-        names = {r["address"]: r["symbol"] for r in self.records}.get
-        return project.Frame(ours, original, names, names)
-
 
 def layoutscan():
     """Imported when a tool needs it: it reads this module."""
@@ -239,7 +156,7 @@ def place_units():
 
 def __getattr__(name):
     """A shared module, imported when it is first asked for: each scan needs only some of the packages."""
-    for package in ("vc8", "source", "report", "compare", "mapped"):
+    for package in ("vc8", "source", "report", "compare", "mapped", "annotated"):
         if (HERE / "decomp-tools" / package / f"{name}.py").is_file():
             return importlib.import_module(f"{package}.{name}")
     raise AttributeError(name)
@@ -248,4 +165,4 @@ def __getattr__(name):
 if __name__ == "__main__":
     if sys.argv[1:2] == ["linkorder"]:
         place_units()
-    sys.exit(mapped.run(project.game))
+    sys.exit(annotated.run(project.game))

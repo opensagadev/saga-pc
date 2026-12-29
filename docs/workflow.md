@@ -12,12 +12,12 @@ The rules for the source you write are in [source-rules.md](source-rules.md).
 3. Compare: `python3 tools/decomp.py fingerprint NuRand` (C name, linker
    name or address) prints the structural differences and the hints;
    `python3 tools/decomp.py whyline NuRand` the source lines behind each
-   difference; `make -j"$(nproc)" diff FUNC=NuRand` the objdiff view.
+   difference; `make diff FUNC=NuRand` both listings side by side.
    The loop and the order of
    fixes are in [compiler/README.md](compiler/README.md); the technique is in
    [the compiler notes](https://github.com/opensagadev/decomp-tools/blob/main/notes/README.md) and
    [the idiom catalogue](https://github.com/opensagadev/decomp-tools/blob/main/notes/idioms.md).
-4. Run `make proof` and commit `matching.json`, the README badges and
+4. Run `make proof` and commit `matching.json`, `config/retail-hashes.csv`, `README.md` and
    `docs/badges/` with your change (`tools/check.py` fails when they disagree).
 5. Open a pull request against `main`.
 
@@ -28,21 +28,18 @@ Android bodies are a starting point.
 
 `make proof` (`tools/proof.py`) builds, compares every object's code, data,
 relocations and symbols with the last proven build (timestamps and debug
-sections ignored, so comments do not count), runs `tools/match.py --update`
+sections ignored, so comments do not count), runs `tools/decomp.py retail` and `results`
 only when an object changed, runs the scans, the tool tests
 and `tools/sse_align.py`, and prints one verdict line. A sample (the counts are from an older tree):
 
 ```text
-proof: PASS; functions 13513->13513 (+0 -0); data 15111->15111 (+0 -0); file data 972838->972838 bytes; bss ...; structure 2 closer, 0 worse; objdiff percent 1 up, 1 down; 47 s
+proof: PASS; functions 13513->13513 (+0 -0); data 15111->15111 (+0 -0); exact 3,972,838->3,972,838 bytes; 47 s
 ```
 
 The counts compare the new `matching.json` with the committed one. Losses are
 listed by address and fail; why an unrelated edit can lose a few functions is in
 [symbol-ids.md](https://github.com/opensagadev/decomp-tools/blob/main/notes/symbol-ids.md). A lost function of
 `config/fragile-functions.txt` fails unless `make proof ALLOW_FRAGILE=1`.
-Over the functions that differ before and after, the verdict counts those whose
-structural distance fell and rose, and the objdiff percent changes as
-information; a rise fails unless `make proof ALLOW_STRUCTURE=1`.
 Logs are in `build/proof/`. `--smoke` (or `SAGA_SMOKE=1`) also starts the Debug
 build under Wine and checks that it reaches the title screen without a fault;
 it skips without game data (`SAGA_GAME_DATA` or `res/`), a display or Wine.
@@ -50,15 +47,19 @@ it skips without game data (`SAGA_GAME_DATA` or `res/`), a display or Wine.
 
 ## The matching report on pull requests
 
-CI has no original executable. It can still tell which functions and data are exact: `make check`
-([tools/matchcheck.py](../tools/matchcheck.py)) compares its own build with the hashes of the original's bytes in
-[config/retail-hashes.csv](../config/retail-hashes.csv), and the Build job fails when `matching.json` says something
-else. `make match` writes the hashes. The original never changes, so a pull request that alters a hash fails too; it
+CI has no original executable. It can still tell which functions and variables are exact: `make check` compiles the
+source, puts the addresses of [config/symbols.csv](../config/symbols.csv) into the code and compares the result with the
+hashes of the original's bytes in [config/retail-hashes.csv](../config/retail-hashes.csv). It does the same with the library
+functions that the original is linked with. The Build job fails when `matching.json` or the README says something else.
+`make match` writes the hashes. The original never changes, so a pull request that alters a hash fails too; it
 may add hashes for symbols it maps anew, which only someone with the original can confirm (`make proof`).
 
-CI does not measure percentages or the whole exe match. You
-commit the `matching.json` that `make match` or `make proof` wrote
-(`tools/match.py --update`), and
+`python3 tools/decomp.py selfcheck` tries the checks themselves, also in CI: it builds a stand-in for the original from the exact
+functions, runs the tools that read the original on it, then changes single bytes and hashes and fails when that is not noticed.
+So a new version of decomp-tools cannot stop checking and still pass.
+
+CI does not measure the fuzzy score of a function that differs or the whole exe match. You commit the `matching.json` that
+`make match` or `make proof` wrote, and
 [.github/workflows/matching-report.yml](../.github/workflows/matching-report.yml)
 compares it with the `matching.json` at the pull request's merge base. It runs
 `tools/decomp-tools/report/matching_diff.py` and posts the result as one comment on the pull
@@ -71,18 +72,10 @@ updated `matching.json` shows no change. Run the same report locally with
 
 ## What the numbers measure
 
-`matching.json` records, per function, exact equality and objdiff
-similarity. The fuzzy badge is the objdiff-weighted coverage of the whole
-original `.text` (unimplemented code counts as zero); the exact badge counts
-the bytes of byte-identical functions plus the alignment padding that follows an
-exact function, and the row under it counts game functions, once per address
-([what each number counts](mapping/status.md#what-the-readme-numbers-measure)). Non-exact functions also get a `diff_class`, `diff_hunks` and
-`idioms` ([docs/tools.md](tools.md) explains them). A data
-row is only `exact` or `different`; `tools/decomp.py datadiff` says why
-([docs/codebase/data.md](codebase/data.md)). The mapping badges and every
-byte they do not cover are explained in
-[docs/mapping/status.md](mapping/status.md). None of these measure
-playability.
+`matching.json` has a row for every function of the original and for every variable with bytes in its file, those of the
+libraries included: `exact`, `different` or `unwritten`. The README says what its three numbers mean. How they are counted is
+in `tools/decomp-tools/compare/share.py`, and the whole exe match in `compare/layout.py` there. What the symbol map covers is
+in [docs/mapping/status.md](mapping/status.md). None of these measure playability.
 
 ## Rules for a contribution
 
@@ -117,7 +110,7 @@ today; keep it that way, without hacks.
   compares with the last commit, so run it before you commit. For documents only, `python3 tools/check.py` is enough.
 - After a change to `config/symbols.csv`, `config/units.csv` or a unit's globals, also run
   `make check-objects`: CI runs it and `make proof` does not.
-- Commit what the proof rewrites: `matching.json`, the README badges and `docs/badges/`. Never edit them by hand;
+- Commit what the proof rewrites: `matching.json`, `config/retail-hashes.csv`, the README numbers and `docs/badges/`. Never edit them by hand;
   after a merge conflict in them, run the proof again.
 - Never report a check as passed that you did not run. Report a test that also fails without your change as
   such; do not skip it.

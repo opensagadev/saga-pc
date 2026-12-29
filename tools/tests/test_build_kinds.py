@@ -43,8 +43,8 @@ class BuildKindTests(unittest.TestCase):
                             and "build/Debug/" not in line))
         lines = [re.sub(r"--depfile \S+ --name-stamps \S+ ", "", line) for line in lines]
         commands = [line.replace("--toolchain rtm ", "") for line in lines
-                    if line.startswith(("python3 tools/cc.py lib/ogg-vorbis/",
-                                        "python3 tools/cc.py --toolchain rtm lib/ogg-vorbis/"))]
+                    if line.startswith(("python3 tools/cc.py src/lib/ogg-vorbis/",
+                                        "python3 tools/cc.py --toolchain rtm src/lib/ogg-vorbis/"))]
         self.assertEqual(len(commands), 22)
         rtm = {line.split()[4] for line in lines if line.startswith("python3 tools/cc.py --toolchain rtm ")}
         for command in commands:
@@ -52,13 +52,13 @@ class BuildKindTests(unittest.TestCase):
             is_vorbis = "/vorbis/" in source or "vorbis_smallft.c" in command
             exception = "vorbisfile.c" in command
             self.assertEqual("/GS-" in command, is_vorbis and not exception, command)
-            self.assertIn("/Ilib/ogg-vorbis/vorbis", command)
+            self.assertIn("/Isrc/lib/ogg-vorbis/vorbis", command)
             # The prebuilt libvorbis (vorbisfile included) is RTM-built against its own headers; libogg is SP1.
             self.assertEqual(source in rtm, is_vorbis, command)
             toolchain = "build/tools/msvc8-rtm/" if is_vorbis else "build/tools/msvc8/"
             self.assertIn("/I" + toolchain + "include /I" + toolchain + "PlatformSDK/Include", command)
         self.assertEqual(len(rtm), 20)
-        self.assertNotIn("--toolchain", result.stdout.replace("--toolchain rtm lib/ogg-vorbis/vorbis", ""))
+        self.assertNotIn("--toolchain", result.stdout.replace("--toolchain rtm src/lib/ogg-vorbis/vorbis", ""))
         self.assertIn("python3 tools/dependencies.py", result.stdout)
         clean = self.make("clean")
         self.assertNotIn("rm -rf lib", clean.stdout)

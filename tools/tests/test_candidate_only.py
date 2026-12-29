@@ -1,15 +1,11 @@
 """Explicit compiler constants may be checked, but never assigned invented VAs."""
-from contextlib import ExitStack, redirect_stdout
-import io
 import json
 from pathlib import Path
 import struct
 import tempfile
-from types import SimpleNamespace
 import unittest
-from unittest.mock import patch
 
-from tools import candidate_only, check, match
+from tools import candidate_only, check
 from tools.tests.fixtures import write_toolchain
 from compare.binary import COFF, relocate_function
 
@@ -105,42 +101,3 @@ class CandidateConstantTests(unittest.TestCase):
                                  ([good], [ROW, dict(ROW, symbol=NAME, address=0x403000, size=4)])):
             with self.subTest(entries=entries), self.assertRaises(ValueError):
                 self.load(obj, entries, records)
-
-    def test_matcher_reports_uncompared_and_assigns_no_credit(self):
-        obj = self.obj()
-        allow = self.load(obj)
-        (self.root / 'tools').mkdir()
-        (self.root / 'src').mkdir()
-        (self.root / 'src/saga.h').write_text('// fixture\n')
-        (self.root / 'Makefile').write_text('# fixture\n')
-        write_toolchain(self.root)
-        pe = SimpleNamespace(imports=lambda: [], import_thunk=lambda _: None,
-                             read_va=lambda va, size: b"\xcc" * size,
-                             read_data=lambda va, size: b"\xcc" * size, sections=[
-            {'name': '.text', 'virtual_address': 0x1000, 'virtual_size': 0x1000,
-             'raw_size': 0x1000, 'characteristics': 0x20},
-            {'name': '.data', 'virtual_address': 0x3000, 'virtual_size': 0x1000,
-             'raw_size': 0x200, 'characteristics': 0x40}])
-        with ExitStack() as stack:
-            for name, value in (('ROOT', self.root), ('OUT', self.root / 'output')):
-                stack.enter_context(patch.object(match, name, value))
-            for name, value in (('project', {'target': TARGET}), ('load_symbols', [ROW]),
-                                ('retail', pe), ('objdiff', ('unused', {'version': 'fixture'})),
-                                ('compiled_objects', {UNIT: obj}), ('library_objects', {})):
-                stack.enter_context(patch.object(match, name, return_value=value))
-            stack.enter_context(patch.object(match, 'object_path', return_value=self.root / 'build/obj/fixture.obj'))
-            stack.enter_context(patch.object(candidate_only, 'load', return_value=allow))
-            stack.enter_context(patch.object(match, 'reproduced_inputs', return_value=({}, {})))  # real objects and archives
-            stack.enter_context(patch('sys.argv', ['match.py']))
-            stack.enter_context(redirect_stdout(io.StringIO()))
-            self.assertEqual(match.main(), 0)
-        report = json.loads((self.root / 'output/summary.json').read_text())
-        function = report['functions'][0]
-        self.assertEqual(function['status'], 'uncompared candidate-only relocations')
-        self.assertFalse(function['exact_match'])
-        self.assertEqual(function['objects'], [])
-        self.assertNotIn('objdiff_percent', function)
-        self.assertEqual(report['progress']['text_bytes'], 4096)
-        self.assertEqual(report['progress']['matched_code_bytes'], 0)
-        self.assertEqual(report['progress']['fuzzy_coverage_percent'], 0)
-        self.assertEqual(report['progress']['objdiff_total_code'], 0)

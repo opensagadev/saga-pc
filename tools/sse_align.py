@@ -192,7 +192,8 @@ def project_objects(root):
 
 def project_sources(root):
     return {str(p.relative_to(root)): p.read_text(encoding="latin-1")
-            for p in sorted((root / "src").rglob("*")) if p.suffix in (".c", ".cpp", ".h")}
+            for p in sorted((root / "src").rglob("*"))
+            if p.suffix in (".c", ".cpp", ".h") and "lib" not in p.relative_to(root / "src").parts[:1]}
 
 
 def main(argv=None):

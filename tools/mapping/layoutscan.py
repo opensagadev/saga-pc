@@ -1030,7 +1030,7 @@ def plan(comps):
         if keep:
             carriers.setdefault(keep, set()).add(path)
         for f in c["functions"]:
-            if f["ours"] and not f["ours"][0].startswith("lib/"):
+            if f["ours"] and not f["ours"][0].startswith(("lib/", "src/lib/")):
                 targets[f["ours"][0]][path] += 1
     out = {"exact": [], "rename": [], "merge": [], "split": []}
     for path, ts in sorted(targets.items()):
@@ -1075,7 +1075,7 @@ def summary(comps, units):
         if keep:
             carriers.setdefault(keep, set()).add(target_path(c) or f"?{c['start']:x}")
         for f in c["functions"]:
-            if f["ours"] and not f["ours"][0].startswith("lib/"):
+            if f["ours"] and not f["ours"][0].startswith(("lib/", "src/lib/")):
                 targets[f["ours"][0]].add(target_path(c) or f"?{c['start']:x}")
     files = collections.Counter()
     for path, ts in targets.items():

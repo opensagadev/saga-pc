@@ -8,3 +8,4 @@ apt: llvm-18
 apt: 7zip
 pip: capstone==5.0.9
 pip: libclang==18.1.1
+pip: pefile==2024.8.26

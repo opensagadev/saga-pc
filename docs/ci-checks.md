@@ -2,7 +2,7 @@
 
 CI runs everything that needs no original files: `make check-core` (project checks, the scans and the
 tool tests), `make lint` in four shards, the Matching and Debug builds with `check-objects`, `check` and
-`check-warnings`, and `make stats`.
+`check-warnings`, `tools/decomp.py selfcheck`, and `make stats`.
 
 | rule | checked by | run locally |
 |---|---|---|
@@ -20,10 +20,10 @@ tool tests), `make lint` in four shards, the Matching and Debug builds with `che
 | Struct layouts are stated in [layout comments](codebase/layout-comments.md) | layoutcheck | `python3 tools/decomp.py layoutcheck` |
 | No new MSVC warning codes, Matching and Debug | `make check-warnings` | `make build check-warnings` |
 | `matching.json` says which symbols of this build are exact, and no recorded hash of the original changes ([workflow.md](workflow.md#the-matching-report-on-pull-requests)) | `make check` | `make check` |
+| The matching tools still find a wrong byte, a wrong address and a wrong hash, also in a new version of decomp-tools | selfcheck | `python3 tools/decomp.py selfcheck` |
 | Every object builds and the tool tests pass | `make check-objects`, `make check-core` | `make test` |
 
-`make proof` adds what needs the original executable, so CI does not run it: no exact function or data may be lost (in CI, the matching report lists losses),
-and a differing function whose structural distance rose fails unless `ALLOW_STRUCTURE=1`.
+`make proof` adds what needs the original executable, so CI does not run it: no exact function or data may be lost (in CI, the matching report lists losses).
 
 ## Ceilings and report counters
 

@@ -5,8 +5,7 @@
     python3 tools/matching/idiomfix.py I20 --only NuStrToL       # one function
     python3 tools/matching/idiomfix.py I3 --report other.json    # another matching.json
 
-Candidates are the functions whose `idioms` (matching.json, written by
-`match.py --update`) contain the idiom. For
+Candidates are the functions that differ (matching.json) and have a spot with the idiom (`tools/decomp.py idiomscan`). For
 each one the idiom's rewrite rules (located with libclang, like
 rewrite.py of tools/decomp-tools) are applied one at a time to the current source. The unit is
 reformatted with clang-format and compiled; a rewrite is kept only when the
@@ -827,6 +826,16 @@ def spot_lines(unit, row, idiom):
     return lines
 
 
+def tags_of(row):
+    """The idioms of a function that differs."""
+    from tools.decomp import diffclass, idiomscan, project
+    try:
+        both = idiomscan.compared(project.game.functions([row["address"]])[0])
+    except LookupError:  # it does not compile
+        return set()
+    return set(idiomscan.signatures(diffclass.plain(both.target), diffclass.plain(both.base)))
+
+
 def log(text):
     print(text, flush=True)
     LOG.parent.mkdir(parents=True, exist_ok=True)
@@ -954,11 +963,10 @@ def main(argv=None):
     if args.rules:
         rules = [rule for rule in rules if rule.__name__ in args.rules]
     rows = [r for r in json.loads(args.report.read_text())["functions"]
-            if r.get("status") == "different" and (args.idiom in ANY_TAG or set(SELECT.get(args.idiom, (args.idiom,)))
-                                                   & set(r.get("idioms", [])))
-            and len(r.get("units", [])) == 1 and r["units"][0].endswith((".c", ".cpp"))
+            if r.get("status") == "different" and len(r.get("units", [])) == 1 and r["units"][0].endswith((".c", ".cpp"))
             and (r.get("objdiff_percent") or 0) >= args.min_percent
-            and (not args.max_size or r.get("target_size", 0) <= args.max_size)]
+            and (not args.max_size or r.get("target_size", 0) <= args.max_size)
+            and (args.idiom in ANY_TAG or set(SELECT.get(args.idiom, (args.idiom,))) & tags_of(r))]
     if args.hints:
         for entry in json.loads(args.hints.read_text()):
             for hint in entry.get("hints", []):

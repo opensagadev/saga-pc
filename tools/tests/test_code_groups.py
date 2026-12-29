@@ -8,7 +8,6 @@ from copy import deepcopy
 import json
 from pathlib import Path
 import struct
-import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -412,24 +411,6 @@ class CompleteCodeGroupTests(unittest.TestCase):
         rows = [r for r in self.rows if r["symbol"] != "_h0"]
         with self.assertRaisesRegex(ValueError, "missing function mapping"):
             check_objects({UNIT: self.obj}, rows, TARGET, self.groups)
-
-    def test_match_cli_cannot_publish_point_as_standalone_function(self):
-        from tools import match
-        # All driver dependencies are synthetic or mocked; reaching the point
-        # rejection must neither read a PE nor invoke objdiff or a compiler.
-        with patch.object(match, "ROOT", self.directory), \
-                patch.object(match, "OUT", self.directory / "comparison"), \
-                patch.object(match, "project", return_value={"target": TARGET}), \
-                patch.object(match, "retail", return_value=object()), \
-                patch.object(match, "objdiff", return_value=(None, {})), \
-                patch.object(match, "load_symbols", return_value=self.rows), \
-                patch.object(match, "load_code_groups", return_value=self.groups), \
-                patch.object(match, "compiled_objects", return_value={UNIT: self.obj}), \
-                patch.object(match, "external_symbols", return_value={}), \
-                patch.object(sys, "argv", ["match.py", "--function", "_c0"]):
-            with self.assertRaisesRegex(ValueError, "no independent extent"):
-                match.main()
-
 
 class CodeGroupDescriptorTests(unittest.TestCase):
     def setUp(self):

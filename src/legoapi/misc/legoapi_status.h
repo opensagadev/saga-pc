@@ -23,9 +23,7 @@ extern "C" {
 #endif
     extern i16 id_INDIANAJONES;
 /* Windows SDK commctrl.h aliases DrawStatusText to DrawStatusTextA. */
-#ifdef DrawStatusText
 #undef DrawStatusText
-#endif
     void DrawStatusText(char *, u16, f32, f32, f32, u32, i32);
     extern f32 DrawStatusScaleX;
     extern f32 DrawStatusScaleY;

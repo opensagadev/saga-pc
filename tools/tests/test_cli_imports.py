@@ -18,12 +18,13 @@ class CLIImports(unittest.TestCase):
         (self.root/'src').mkdir();(self.root/'build/obj').mkdir(parents=True)
         (self.root/'src/one.c').write_text('void f(void) {}\n')
         (self.root/'config').mkdir();(self.root/'config/project.json').write_text(json.dumps({'candidate_only':'config/candidate-only.json'}))
+        (self.root/'config/ogg-vorbis.json').write_text('{"files": {}}')
     def probe(self,code):
         result=subprocess.run([sys.executable,'-c',code],cwd=self.root,capture_output=True,text=True)
         self.assertEqual(result.returncode,0,result.stdout+result.stderr)
         return result.stdout
-    def test_standalone_check_and_match_live_COFF_official_boundary(self):
-        for entry in ('check','match'):
+    def test_standalone_check_live_COFF_official_boundary(self):
+        for entry in ('check',):
             with self.subTest(entry=entry):
                 self.probe(f'''
 import runpy,sys
@@ -41,17 +42,16 @@ Path('build/obj/two.obj').write_bytes(object_data(b'\\x01\\x00\\x00\\x00'))
 assert relocate_data(COFF('build/obj/two.obj'),'_data',0x403000,{{}})[0]==b'\\x01\\x00\\x00\\x00'
 assert 'binary' not in sys.modules and 'lib' not in sys.modules
 ''')
-    def test_package_check_and_match_share_COFF_class(self):
+    def test_package_check_has_the_shared_COFF_class(self):
         self.probe('''
 from pathlib import Path
 from tools.tests.fixtures import coff_bytes
 Path('build/obj/one.obj').write_bytes(coff_bytes(b'\\xc3'))
-from tools import check,match
+from tools import check
 from compare.binary import COFF,relocate_function
-for module in (check,match):
- obj=module.compiled_objects()['src/one.c']
- assert isinstance(obj,COFF)
- assert relocate_function(obj,'_f',0x401000,{})[0]==b'\\xc3'
+obj=check.compiled_objects()['src/one.c']
+assert isinstance(obj,COFF)
+assert relocate_function(obj,'_f',0x401000,{})[0]==b'\\xc3'
 ''')
     def test_standalone_cc_fixture_link_does_not_record_normal_inventory(self):
         self.probe('''
@@ -73,8 +73,8 @@ with tempfile.TemporaryDirectory() as temp:
   assert fn()==0
  assert out.is_file()
 ''')
-    def test_standalone_cli_typed_members_and_reviewed_migrations(self):
-        for entry in ('check','match'):
+    def test_standalone_cli_typed_members(self):
+        for entry in ('check',):
             with self.subTest(entry=entry):
                 self.probe(f'''
 import runpy,sys,json
@@ -102,24 +102,13 @@ def evaluate(config,objects,passed_records,target,original=None):
  seen.append('complete typed parent official relocation')
  return result,{{'inputs':{{}},'geometry':geometry,'member_count':1}}
 objects=ns['compiled_objects']()
-prior=data_members.compare_members([row],geometry,objects,records,bindings_for(records),TARGET,pe)
-Path('matching.json').write_text(json.dumps({{'data_members':prior}}))
 config={{'target':TARGET,'data_members':'config/members.json'}}
 main=ns['main'];globals=main.__globals__
 replacements={{'project':lambda:config,'load_symbols':lambda:records,'check_headers':lambda:None}}
-if '{entry}'=='match':
- replacements.update(retail=lambda target:pe,objdiff=lambda:(Path('unused-objdiff'),{{'version':'synthetic'}}),load_json=lambda path:{{'version':'synthetic'}},section_mapping_progress=lambda *args:{{}})
- # The reproduced-data inputs compare the real objects and archives (tools/decomp.py datadiff).
- replacements.update(reproduced_inputs=lambda *args,**kwargs:({{}},{{}}))
-with patch.dict(globals,replacements),patch.object(data_members,'evaluate_members',side_effect=evaluate),patch('subprocess.check_output',return_value=b''),patch('subprocess.run',side_effect=AssertionError('no compiler or runtime is allowed in this regression')),patch.object(sys,'argv',['{entry}.py']+(['--objects'] if '{entry}'=='check' else [])):
+with patch.dict(globals,replacements),patch.object(data_members,'evaluate_members',side_effect=evaluate),patch('subprocess.check_output',return_value=b''),patch('subprocess.run',side_effect=AssertionError('no compiler or runtime is allowed in this regression')),patch.object(sys,'argv',['{entry}.py','--objects']):
  main()
 assert seen==['complete typed parent official relocation']
 assert 'data_members' not in sys.modules and 'binary' not in sys.modules and 'lib' not in sys.modules
-if '{entry}'=='match':
- report=json.loads(Path('build/objdiff/summary.json').read_text())
- assert report['data_members'][0]['exact_match']
- assert report['data_member_migrations']==[]
- assert 'reproduced_file_backed_data_percent' in report['progress'] and 'reproduced_data_comparison' in report['progress']
 ''')
 
     def test_all_cli_dependency_imports_are_canonical(self):
@@ -127,7 +116,7 @@ if '{entry}'=='match':
 import ast
 from pathlib import Path
 siblings={'binary','lib','data_members','candidate_only'}
-for name in ('cc','check','match'):
+for name in ('cc','check'):
  tree=ast.parse(Path('tools/'+name+'.py').read_text())
  for node in ast.walk(tree):
   if isinstance(node,ast.ImportFrom):

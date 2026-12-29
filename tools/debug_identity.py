@@ -20,7 +20,7 @@ def build_identity(root):
     pin = root / "config/ogg-vorbis.json"
     if pin.is_file():
         import json
-        paths.extend(root / "lib/ogg-vorbis" / name for name in json.loads(pin.read_text())["files"])
+        paths.extend(root / "src/lib/ogg-vorbis" / name for name in json.loads(pin.read_text())["files"])
         missing = [str(path.relative_to(root)) for path in paths if not path.is_file()]
         if missing:
             raise ValueError("Missing build inputs; run make dependencies: " + ", ".join(missing))

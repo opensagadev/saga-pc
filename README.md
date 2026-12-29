@@ -1,33 +1,19 @@
 # saga-pc
 
-<!-- matching-badge -->
-<img src="docs/badges/fuzzy-code-match.svg" alt="fuzzy match: 100.000%" width="202" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 100.000%" width="202" height="28"> <img src="docs/badges/executable.svg" alt="whole exe match: 99.993%" width="226" height="28"><!-- /matching-badge --> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/saga-pc/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/saga-pc/actions/workflows/build.yml)
+<!-- progress -->
+<img src="docs/badges/fuzzy.svg" alt="fuzzy match: 100.000%" width="202" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 100.000%" width="202" height="28"> <img src="docs/badges/executable.svg" alt="whole exe match: 99.994%" width="226" height="28"> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/saga-pc/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/saga-pc/actions/workflows/build.yml)
 
-<!-- mapping-badge -->
 <details>
-<summary>What the numbers mean, and more detail</summary>
+<summary>What the numbers mean</summary>
 
-**The badges**
-
-- *Fuzzy match*: the share of all code, by size, that lines up with the original. A function that differs counts for the part that matches.
-- *Exact match*: the share of all code, by size, in byte-identical functions (linked libraries included). One differing instruction makes a whole function not exact.
-- *Whole exe match*: the share of the whole executable file that is the same as the original, byte for byte at the same place. An address inside the code counts as different until the code or data it points to stands where the original has it. Only the time of the build is left out.
-
-**Functions**
-
-- **14,195 of 14,195** game functions are byte-identical (100.00%)
-- 1,611 library functions are not counted
-
-**Identified in the executable**
-
-- Code: **100.00%** (99.79% by size under real names, 416 small functions still `fun_XXXXXXXX`)
-- Data in the file: **99.99%** (99.99% byte for byte)
-- Zero-filled storage: **99.99%**
-
-How each number is counted, and every byte not yet covered: [docs/mapping/status.md](docs/mapping/status.md).
+- **Fuzzy match**: the share of the original's code and data, by size, that lines up with ours. A function or variable that differs counts for the part that is the same, one that is not written for nothing.
+- **Exact match**: 4,381,320 of 4,381,320 bytes of code and data are in functions and variables that are the original's byte for byte, addresses included. One differing byte and the whole function or variable does not count. Code alone: 100.00%, data alone: 100.00%.
+- **Whole exe match**: 5,111,458 of 5,111,776 bytes of the linked program are the same as the original's at the same place in the file. Only the four fields that say when it was linked are left out: the two time stamps, the checksum and the identity of the PDB file.
+- **Functions**: 16,005 of 16,005 are exact. 1,455 of them are from the libraries that the original is linked with, such as the C runtime; 1,455 of those are exact.
+- Not counted are the bytes that only align the next function or variable, and the tables that the linker makes.
 
 </details>
-<!-- /mapping-badge -->
+<!-- /progress -->
 
 **saga-pc** is a matching decompilation of the GOG PC release of
 *LEGO Star Wars: The Complete Saga*: C/C++ source that compiles with the original
@@ -65,5 +51,5 @@ Source is distributed under [GNU GPL version 3](LICENSE). This independent
 project does not distribute the original game or its assets, which remain the
 property of their respective owners.
 
-Ogg/Vorbis sources are fetched into ignored `lib/ogg-vorbis/` during the build;
+Ogg/Vorbis sources are fetched into ignored `src/lib/ogg-vorbis/` during the build;
 see [where they come from](docs/setup.md#ogg-and-vorbis).

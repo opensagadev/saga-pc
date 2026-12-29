@@ -2,7 +2,7 @@
 """List differing functions whose retail and rebuilt code read different data.
 
 For each differing function of the given units, the retail and relocated rebuilt
-disassembly (tools/match.py --function) are scanned for absolute data addresses
+disassembly are scanned for absolute data addresses
 (globals, float constants, string literals; named through config/symbols.csv)
 and, with --imm, for the immediates of push/cmp/mov. A name or immediate that
 only one side uses is usually a source slip rather than codegen: a wrong
@@ -23,10 +23,12 @@ import csv
 import json
 from pathlib import Path
 import re
-import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from tools.decomp import diffclass, idiomscan, project  # noqa: E402
+
 ADDRESS = re.compile(r"0x[0-9a-f]{6,}")
 BRANCH = re.compile(r"\s(call|j[a-z]+)\s")
 IMMEDIATE = re.compile(r"\b(push|cmp|mov)\b\s+(.*)$")
@@ -65,15 +67,6 @@ def only(first, second):
     return sorted(set(first) - set(second))
 
 
-def split_listing(text):
-    """(retail lines, rebuilt lines) of a tools/match.py --function listing, or None."""
-    if "RETAIL\n" not in text or "REBUILT\n" not in text:
-        return None
-    retail, rebuilt = text.split("RETAIL\n", 1)[1].split("REBUILT\n", 1)
-    keep = lambda part: [line for line in part.splitlines() if line.startswith("  ")]
-    return keep(retail), keep(rebuilt)
-
-
 def load_names(path):
     names = {}
     with open(path, newline="") as handle:
@@ -101,12 +94,12 @@ def main(argv=None):
         unit = function["units"][0]
         if not any(unit.startswith(prefix) for prefix in args.prefixes):
             continue
-        listing = subprocess.run([sys.executable, str(ROOT / "tools" / "match.py"), "--function", function["symbol"]],
-                                 capture_output=True, text=True, cwd=ROOT).stdout
-        parts = split_listing(listing)
-        if parts is None:
+        try:
+            both = idiomscan.compared(project.game.functions([function["address"]])[0])
+        except LookupError:  # it does not compile
             continue
-        retail, rebuilt = parts
+        retail, rebuilt = ([f"  {mnemonic} {operands}" for mnemonic, operands in diffclass.plain(side)]
+                           for side in (both.target, both.base))
         missing = function["target_size"] * (100 - (function.get("objdiff_percent") or 0)) / 100
         ours_refs = data_refs(rebuilt, names, args.data_low, args.data_high)
         retail_refs = data_refs(retail, names, args.data_low, args.data_high)

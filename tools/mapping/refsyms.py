@@ -445,7 +445,6 @@ def show(reference, name, matching, out=sys.stdout, parse_ours=True):
         print(f"{name}: not in matching.json", file=out)
     else:
         print(f"{name}: {ours_entry.get('status')} {ours_entry.get('objdiff_percent', '')} "
-              f"{ours_entry.get('diff_class', '')} idioms={','.join(ours_entry.get('idioms', []))} "
               f"size={ours_entry.get('target_size')} unit={','.join(ours_entry.get('units', []))}", file=out)
         if parse_ours and ours_entry.get("units"):
             try:
@@ -568,8 +567,7 @@ def main(argv=None):
     if args.overlap:
         rows = overlap(reference, matching)
         for exact, size, name, ours in rows:
-            print(f"{ours.get('status'):<10} {size:6} {ours.get('objdiff_percent', 0):7.2f} "
-                  f"{ours.get('diff_class', ''):<16} {name}")
+            print(f"{ours.get('status'):<10} {size:6} {ours.get('objdiff_percent', 0):7.2f} {name}")
         print(f"{len(rows)} functions in both; {sum(1 for r in rows if not r[0])} not exact", file=sys.stderr)
         return 0
     if args.hints:
@@ -587,8 +585,8 @@ def main(argv=None):
                 entry = reference.by_name[name][0]
                 ours = matching[name]
                 result.append({"name": name, "unit": unit, "size": ours.get("target_size"),
-                               "percent": ours.get("objdiff_percent"), "class": ours.get("diff_class"),
-                               "idioms": ours.get("idioms", []), "parsed": name in parsed,
+                               "percent": ours.get("objdiff_percent"),
+                               "parsed": name in parsed,
                                "hints": hints(entry, parsed.get(name), reference.helpers_for(entry))})
         Path(args.hints).write_text(json.dumps(result, indent=1) + "\n")
         kinds = collections.Counter(hint.split(":")[0].split(" ")[0] for row in result for hint in row["hints"])

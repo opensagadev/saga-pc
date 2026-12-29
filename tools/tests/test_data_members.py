@@ -1,22 +1,18 @@
 """Named fields remain complete comparisons, never fake linker definitions."""
 
-import copy
-import io
-from contextlib import ExitStack, redirect_stdout
 import json
 import struct
 import tempfile
 import unittest
 from pathlib import Path
-from types import SimpleNamespace
 from unittest.mock import patch
 
-from tools import data_members as members, match
+from tools import data_members as members
 from tools.tests.fixtures import write_toolchain
 from compare.binary import BinaryError, COFF, PE
 from tools.check import check_objects
 from tools.tests.test_check import rename
-from tools.lib import bindings_for, covered_bytes, digest, mapping_progress, sha256
+from tools.lib import bindings_for, digest, mapping_progress, sha256
 from tools.tests.fixtures import image, object_data
 
 VA = 0x401000
@@ -95,13 +91,11 @@ class NamedMemberTests(unittest.TestCase):
         counts = check_objects(self.objects, self.records, TARGET)
         self.assertEqual((counts["functions"], counts["data"]), (0, 1))
         self.assertNotIn(row["id"], bindings_for(self.records))
-        self.assertEqual(covered_bytes(members.exact_member_ranges([row])), 2)
 
     def test_unknown_original_size_has_no_exact_or_coverage_credit(self):
         row = self.compare(dict(self.row, original_size=None))
         self.assertTrue(row["full_typed_initializer_equal"])
         self.assertFalse(row["exact_match"])
-        self.assertEqual(members.exact_member_ranges([row]), [])
         self.assertEqual(mapping_progress(self.records, TARGET)["mapped_bytes"], 0)
 
     def test_all_bytes_of_the_field_are_required_not_equal_prefix(self):
@@ -149,7 +143,6 @@ class NamedMemberTests(unittest.TestCase):
         self.assertEqual(result["compiler_owner_size"], 6)
         self.assertEqual(result["coff_owner_span_size"], 8)
         self.assertEqual(result["coff_owner_padding_size"], 2)
-        self.assertEqual(covered_bytes(members.exact_member_ranges([result])), 2)
         self.assertEqual(result["physical_definition_credit"], 0)
         self.assertEqual(result["full_parent_relocated_sha256"], digest(bytes(8)))
 
@@ -246,162 +239,9 @@ class NamedMemberTests(unittest.TestCase):
         self.assertIsNone(row["full_typed_initializer_equal"])
         self.assertEqual(row["status"], "checked")
 
-    def test_known_union_coverage_counts_aliases_once_without_parent_credit(self):
-        field = self.compare()
-        ranges = members.exact_member_ranges([field, field])
-        self.assertEqual(mapping_progress(self.records, TARGET, ranges)["mapped_bytes"], 2)
-        records = [dict(self.records[0], size=8)]
-        self.assertEqual(mapping_progress(records, TARGET, ranges)["mapped_bytes"], 8)
-        for invalid in [(0,2),(VA,0),(VA,True),(0x408000,4),(0x40ffff,2)]:
-            with self.subTest(invalid=invalid), self.assertRaisesRegex(ValueError,"Invalid named-member"):
-                mapping_progress(self.records,TARGET,[invalid])
-
-    def test_complete_historical_exact_migration_is_idempotent(self):
-        field = self.compare()
-        old = dict(symbol="_old",address=hex(VA+4),target_size=2,exact_match=True,
-                   objects=[dict(base_size=2,base_sha256=field["base_sha256"],
-                                 target_sha256=field["target_sha256"])])
-        previous = dict(data=[old])
-        migrations = members.reviewed_migrations(previous,[field])
-        self.assertTrue(migrations[0]["historical_exact_preserved"])
-        self.assertTrue(migrations[0]["retired_physical_definition"])
-        self.assertEqual(members.reviewed_migrations(dict(data_members=[field]),[field]),[])
-        duplicate = copy.deepcopy(old); duplicate["objects"] *= 2
-        self.assertTrue(members.reviewed_migrations(dict(data=[duplicate]),[field])[0]["historical_exact_preserved"])
-        duplicate["objects"][1] = dict(duplicate["objects"][1], base_sha256="wrong")
-        with self.assertRaises(ValueError):
-            members.reviewed_migrations(dict(data=[duplicate]),[field])
-        for key,value in [("base_size",1),("base_sha256","wrong"),("target_sha256","wrong")]:
-            with self.subTest(key=key), self.assertRaises(ValueError):
-                bad=copy.deepcopy(previous);bad["data"][0]["objects"][0][key]=value
-                members.reviewed_migrations(bad,[field])
-        with self.assertRaises(ValueError):
-            members.reviewed_migrations(dict(data=[dict(old,address=hex(VA+5))]),[field])
-        with self.assertRaises(ValueError):
-            members.reviewed_migrations(dict(data=[dict(old,target_size=4)]),[field])
-
-    def test_historical_exact_migration_from_a_committed_report_without_copies(self):
-        # matching.json rows carry no "objects": the member must be exact over the old row's extent.
-        field = self.compare()
-        old = dict(symbol="_old",address=hex(VA+4),target_size=2,exact_match=True)
-        self.assertTrue(members.reviewed_migrations(dict(data=[old]),[field])[0]["historical_exact_preserved"])
-        for changes in (dict(exact_match=False), dict(compiler_member_size=1)):
-            with self.subTest(changes=changes), self.assertRaises(ValueError):
-                members.reviewed_migrations(dict(data=[old]),[dict(field, **changes)])
-
-    def test_new_loss_cannot_hide_behind_old_field_or_migrated_member(self):
-        field=self.compare();previous=dict(data_members=[field])
-        self.prepare(bytes(8),bytes(5)+b"\1"+bytes(2));changed=self.compare()
-        with self.assertRaisesRegex(ValueError,"exact initializer changed"):
-            members.reviewed_migrations(previous,[changed])
-
-    def test_removing_a_previous_exact_member_or_all_rows_is_rejected(self):
-        field = self.compare()
-        previous = dict(data_members=[field])
-        for current in ([], [dict(field, id="different.stable.ID")]):
-            with self.subTest(current=current), self.assertRaisesRegex(ValueError, "exact data member removed"):
-                members.reviewed_migrations(previous, current)
-
-    def test_historical_name_clearing_cannot_bypass_previous_exact_bits(self):
-        field = self.compare()
-        previous = dict(data_members=[field])
-        for changes in (dict(exact_match=False), dict(base_sha256="wrong"),
-                        dict(target_sha256="wrong"), dict(address=hex(VA+5)),
-                        dict(target_size=1), dict(compiler_member_size=1)):
-            current = dict(field, historical_symbol=None, **changes)
-            with self.subTest(changes=changes), self.assertRaises(ValueError):
-                members.reviewed_migrations(previous, [current])
-
-    def test_same_original_exact_field_survives_explicit_owner_or_history_changes(self):
-        field = self.compare()
-        previous = dict(data_members=[field])
-        # Ownership metadata may change; complete original field identity/bits
-        # must not. Physical owner validation remains compare_members' task.
-        for changes in (dict(historical_symbol=None),
-                        dict(historical_symbol=None, owner_symbol="_canonical",
-                             units=["src/other.cpp"], member_path="named.word",
-                             compiler_owner_size=16, compiler_offset=8)):
-            current = dict(field, **changes)
-            self.assertEqual(members.reviewed_migrations(previous, [current]), [])
-            self.assertEqual(members.exact_member_ranges([current]), [(VA+4,2)])
-
-    def test_ambiguous_previous_or_current_member_ids_rejected(self):
-        field = self.compare()
-        for previous, current in ((dict(data_members=[field,field]),[field]),
-                                  (dict(data_members=[field]),[field,field])):
-            with self.subTest(previous=previous), self.assertRaisesRegex(ValueError,"ambiguous"):
-                members.reviewed_migrations(previous,current)
-
-    def test_incomplete_historical_comparison_cannot_preserve_exactness(self):
-        field=self.compare()
-        old=dict(symbol="_old",address=hex(VA+4),target_size=2,exact_match=True,objects=[])
-        with self.assertRaisesRegex(ValueError,"not completely preserved"):
-            members.reviewed_migrations(dict(data=[old]),[field])
-
     def test_opt_in_disabled_does_not_compile_or_read_any_new_registry(self):
         with patch("subprocess.run",side_effect=AssertionError("must not run")):
             self.assertEqual(members.evaluate_members({}, {}, [], {}),([],None))
-
-
-class FullMatchMemberRegressionTests(unittest.TestCase):
-    def run_match(self, previous, enabled=False, current=()):
-        with tempfile.TemporaryDirectory() as temp, ExitStack() as stack:
-            root=Path(temp)
-            (root/"config").mkdir();(root/"src").mkdir()
-            (root/"src/saga.h").write_text("/* fixture */\n")
-            (root/"src/externals.h").write_text("/* fixture */\n")
-            (root/"Makefile").write_text("# fixture\n")
-            write_toolchain(root)
-            (root/"matching.json").write_text(json.dumps(previous))
-            target=dict(TARGET,sha256="a"*64)
-            config=dict(target=target)
-            if enabled:config["data_members"]="config/members.json"
-            for name,value in (("ROOT",root),("OUT",root/"build/objdiff")):
-                stack.enter_context(patch.object(match,name,value))
-            for name,value in (("project",config),("load_symbols",[]),
-                                ("retail",SimpleNamespace(
-                                    imports=lambda:[], import_thunk=lambda _:None, read_va=lambda va, size: b"\xcc" * size,
-                                    read_data=lambda va, size: b"\xcc" * size,
-                                    sections=[
-                                        dict(name=".text", virtual_address=0x8000,
-                                             virtual_size=0x1000, raw_size=0x1000, characteristics=0x60000020),
-                                        dict(name=".data", virtual_address=0x1000,
-                                             virtual_size=0x1000, raw_size=0x1000, characteristics=0xc0000040),
-                                    ])),
-                                ("objdiff",("unused",dict(version="fixture"))),
-                                ("compiled_objects",{})):
-                stack.enter_context(patch.object(match,name,return_value=value))
-            evaluator=stack.enter_context(patch.object(members,"evaluate_members",return_value=(list(current),None)))
-            stack.enter_context(patch.object(match, 'reproduced_inputs', return_value=({}, {})))  # real objects and archives
-            stack.enter_context(patch("sys.argv",["match.py"]))
-            stack.enter_context(redirect_stdout(io.StringIO()))
-            result=match.main()
-            report=json.loads((root/"build/objdiff/summary.json").read_text())
-            return result, report, evaluator.call_count
-
-    def previous_field(self):
-        return dict(kind="data_member",id="Owner.word",address=hex(VA+4),
-                    target_size=2,compiler_member_size=2,exact_match=True,
-                    base_sha256=digest(bytes(2)),target_sha256=digest(bytes(2)),
-                    historical_symbol=None)
-
-    def test_disabled_registry_cannot_retire_a_previously_exact_member(self):
-        previous=dict(data_members=[self.previous_field()])
-        with self.assertRaisesRegex(ValueError,"exact data member removed"):
-            self.run_match(previous,enabled=False)
-
-    def test_empty_enabled_registry_cannot_retire_a_previously_exact_member(self):
-        previous=dict(data_members=[self.previous_field()])
-        with self.assertRaisesRegex(ValueError,"exact data member removed"):
-            self.run_match(previous,enabled=True,current=[])
-
-    def test_off_default_old_reports_keep_output_and_no_evaluator(self):
-        result,report,calls=self.run_match(dict(data=[],functions=[]))
-        self.assertEqual(result,0)
-        self.assertEqual(calls,0)
-        self.assertNotIn("data_members",report)
-        self.assertNotIn("data_member_proof",report)
-        self.assertNotIn("data_member_migrations",report)
 
 
 class ContractAndWitnessTests(unittest.TestCase):

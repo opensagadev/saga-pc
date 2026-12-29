@@ -14,7 +14,7 @@ STRICT_EXE := build/Debug/LEGOStarWarsSaga.strict_debug.exe
 DIAGNOSTIC_OBJECTS := build/Debug/stream_capture.obj build/Debug/log.obj build/Debug/sound_monitor.obj build/Debug/crash_diagnostics.obj build/Debug/skin_trace.obj build/Debug/skin_trace_windows.obj
 DEBUG_CAPTURE_HELPER := build/saga_debug_capture.exe
 DEBUG_STRICT_CAPTURE_HELPER := build/Debug/saga_debug_capture.exe
-ifneq ($(filter match diff check-objects,$(MAKECMDGOALS)),)
+ifneq ($(filter match diff check check-objects,$(MAKECMDGOALS)),)
 $(error Matching comparisons require BUILD_KIND=Matching; Debug artifacts are never comparison inputs)
 endif
 else
@@ -28,15 +28,15 @@ MAKEFLAGS += -j$(shell nproc)
 MAKEFLAGS += -r
 .SUFFIXES:
 
-SOURCES := $(filter-out src/debug/sound_monitor.c src/debug/stream_capture.c src/debug/log_copier.c src/debug/log.c src/debug/crash_diagnostics.cpp src/debug/skin_trace.cpp src/debug/skin_trace_windows.cpp,$(shell find src -type f \( -name '*.cpp' -o -name '*.c' \) | LC_ALL=C sort))
+SOURCES := $(filter-out src/debug/sound_monitor.c src/debug/stream_capture.c src/debug/log_copier.c src/debug/log.c src/debug/crash_diagnostics.cpp src/debug/skin_trace.cpp src/debug/skin_trace_windows.cpp,$(shell find src -path src/lib -prune -o -type f \( -name '*.cpp' -o -name '*.c' \) -print | LC_ALL=C sort))
 DEPENDENCY_SOURCES := $(shell $(PYTHON) tools/dependencies.py --sources)
-DEPENDENCY_FILES := $(shell $(PYTHON) -c 'import json; print(" ".join("lib/ogg-vorbis/"+p for p in json.load(open("config/ogg-vorbis.json"))["files"]))')
-SOURCE_DIRS := $(shell find src -type d)
+DEPENDENCY_FILES := $(shell $(PYTHON) -c 'import json; print(" ".join("src/lib/ogg-vorbis/"+p for p in json.load(open("config/ogg-vorbis.json"))["files"]))')
+SOURCE_DIRS := $(shell find src -path src/lib -prune -o -type d -print)
 # The module headers (docs/codebase/headers.md), with the src/debug headers.
-PROJECT_HEADERS := $(shell find src -type f -name '*.h' | LC_ALL=C sort)
+PROJECT_HEADERS := $(shell find src -path src/lib -prune -o -type f -name '*.h' -print | LC_ALL=C sort)
 OBJECTS := $(patsubst src/%,$(OBJ_DIR)/%,$(SOURCES:.cpp=.obj))
 OBJECTS := $(OBJECTS:.c=.obj)
-OBJECTS += $(patsubst lib/ogg-vorbis/%,$(OBJ_DIR)/vendored/%,$(DEPENDENCY_SOURCES:.c=.obj))
+OBJECTS += $(patsubst src/lib/ogg-vorbis/%,$(OBJ_DIR)/vendored/%,$(DEPENDENCY_SOURCES:.c=.obj))
 # Two sources with one stem (nushaderobject.c and nushaderobject.cpp) would share an object: refuse.
 DUPLICATE_OBJECTS := $(shell printf '%s\n' $(OBJECTS) | LC_ALL=C sort | uniq -d)
 ifneq ($(DUPLICATE_OBJECTS),)
@@ -72,7 +72,7 @@ DXGUID_LIB := $(DXSDK_LIB)/dxguid.lib
 # Each object compiles against its own compiler's CRT and SDK headers (TOOLCHAIN_DIR is target-specific).
 TOOLCHAIN_DIR := build/tools/msvc8
 TOOLCHAIN_PINS := tools/decomp-tools/vc8/toolchain.json
-CPPFLAGS = /Isrc /Ilib/ogg-vorbis/vorbis /I$(TOOLCHAIN_DIR)/include /I$(TOOLCHAIN_DIR)/PlatformSDK/Include
+CPPFLAGS = /Isrc /Isrc/lib/ogg-vorbis/vorbis /I$(TOOLCHAIN_DIR)/include /I$(TOOLCHAIN_DIR)/PlatformSDK/Include
 CXXFLAGS := /nologo /c /O2 /Gy /GS /MT
 LDFLAGS := /nologo /machine:x86 /subsystem:windows /incremental:no /manifest:no /opt:noref /opt:noicf
 ifeq ($(BUILD_KIND),Debug)
@@ -185,7 +185,7 @@ dependencies:
 $(DEPENDENCY_FILES): | dependencies
 	@test -f $@
 
-$(OBJ_DIR)/vendored/%.obj: lib/ogg-vorbis/%.c $(DEPENDENCY_FILES) config/ogg-vorbis.json tools/dependencies.py $(TOOLCHAIN_PINS) Makefile tools/cc.py tools/lib.py
+$(OBJ_DIR)/vendored/%.obj: src/lib/ogg-vorbis/%.c $(DEPENDENCY_FILES) config/ogg-vorbis.json tools/dependencies.py $(TOOLCHAIN_PINS) Makefile tools/cc.py tools/lib.py
 	$(PYTHON) tools/cc.py --depfile $(@:.obj=.d) --name-stamps $(NAME_STAMPS) $(if $(TOOLCHAIN),--toolchain $(TOOLCHAIN) )$< $@ $(CPPFLAGS) $(CXXFLAGS)
 
 setup: dependencies
@@ -228,10 +228,12 @@ check-scans: dependencies
 check-objects: objects
 	$(PYTHON) tools/check.py --objects
 
-# matching.json against the hashes of the original's bytes (config/retail-hashes.csv); needs no original executable.
-# BASE=OLD.csv also checks that no hash of an older file was altered.
-check: objects
-	$(PYTHON) tools/matchcheck.py $(if $(BASE),--base "$(BASE)")
+# The source against the hashes of the original's bytes (config/retail-hashes.csv), and matching.json and README.md against
+# that; needs no original executable. BASE=OLD.csv also checks that no hash of an older file was altered.
+check: dependencies
+	$(if $(BASE),$(PYTHON) tools/decomp.py retail --base "$(BASE)")
+	$(PYTHON) tools/manifest.py verify
+	$(PYTHON) tools/decomp.py results --check
 
 # Distinct MSVC warnings per code against config/warning-budget.json (tools/cc.py records them per object).
 check-warnings: objects
@@ -245,33 +247,34 @@ test:
 
 # Build, object identity against the last proven build, match only when code or data changed, scans and
 # tool tests; one verdict line (tools/proof.py).
-# ALLOW_FRAGILE=1 accepts the loss of functions listed in config/fragile-functions.txt;
-# ALLOW_STRUCTURE=1 accepts differing functions whose structural distance rose.
+# ALLOW_FRAGILE=1 accepts the loss of functions listed in config/fragile-functions.txt.
 proof:
-	$(PYTHON) tools/proof.py $(if $(filter 1,$(ALLOW_FRAGILE)),--allow-fragile) $(if $(filter 1,$(ALLOW_STRUCTURE)),--allow-structure)
+	$(PYTHON) tools/proof.py $(if $(filter 1,$(ALLOW_FRAGILE)),--allow-fragile)
 
 # Every counter of the last check-scans and check-warnings: ceilings and report counters.
 stats:
 	@$(PYTHON) tools/decomp.py budget --stats
 
-# Compares everything with the original and writes matching.json; FUNC=NuRand compares that function only.
+# Compares everything with the original and writes config/retail-hashes.csv, matching.json, README.md and docs/badges/;
+# FUNC=NuRand, or an address, compares that function only. diff lists it in full, also when it is the same.
 ifeq ($(FUNC),)
 match: link check-objects
-	$(PYTHON) tools/match.py --update
+	$(PYTHON) tools/decomp.py retail
+	$(PYTHON) tools/decomp.py results
 else
-match: check-objects
-	$(PYTHON) tools/match.py --function "$(FUNC)"
+match: dependencies
+	$(PYTHON) tools/match.py $(FUNC)
 endif
 
-diff:
-	@test -n "$(FUNC)" || { echo 'Usage: make match FUNC=NuRand'; exit 2; }
-	@$(MAKE) match
+diff: dependencies
+	@test -n "$(FUNC)" || { echo 'Usage: make diff FUNC=NuRand'; exit 2; }
+	$(PYTHON) tools/match.py -v $(FUNC)
 
 inspect:
 	$(PYTHON) tools/check.py --inspect
 
 clean:
-	rm -rf build/obj build/objdiff build/Debug/obj
+	rm -rf build/obj build/match build/Debug/obj
 	rm -f build/Debug/*.obj.warnings build/warnings.json build/Debug/warnings.json
 	rm -f build/LEGOStarWarsSaga.exe build/LEGOStarWarsSaga.pdb build/LEGOStarWarsSaga.map build/LEGOStarWarsSaga_debug.exe build/LEGOStarWarsSaga_debug.pdb
 	rm -f build/strict/LEGOStarWarsSaga.strict.exe build/strict/LEGOStarWarsSaga.strict.pdb build/strict/LEGOStarWarsSaga.strict.map build/Debug/LEGOStarWarsSaga.strict_debug.exe build/Debug/LEGOStarWarsSaga.strict_debug.pdb

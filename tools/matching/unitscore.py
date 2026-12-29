@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Score the functions of a few objects quickly, and compare two scorings.
 
-`match.py --update` scores the whole repository (minutes). Moving code between
+`tools/decomp.py results` scores the whole repository (minutes). Moving code between
 translation units only changes the objects involved, so a unit move can be
 measured by scoring every mapped function defined in the old and new objects
 before and after the move:

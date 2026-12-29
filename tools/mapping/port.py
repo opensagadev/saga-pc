@@ -421,7 +421,7 @@ def destination(symbol):
     """Unit and anchor function preceding this symbol's address among implemented functions."""
     report = json.loads((ROOT / "matching.json").read_text())
     implemented = sorted((int(f["address"], 16), f["units"][0], f["name"]) for f in report["functions"]
-                         if f["units"] and f["address"] and not f["units"][0].startswith("lib/"))
+                         if f["units"] and f["address"] and not f["units"][0].startswith(("lib/", "src/lib/")))
     address = next(r["address"] for r in load_symbols() if r["symbol"] in (symbol, "_" + symbol))
     index = bisect.bisect_left(implemented, (address,)) - 1
     return implemented[index] if index >= 0 else None, address
