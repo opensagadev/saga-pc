@@ -115,12 +115,6 @@ jobs:
             if git cat-file -e "$BASE_SHA:config/retail-hashes.csv"; then
               base="$RUNNER_TEMP/retail-hashes.csv"
               git show "$BASE_SHA:config/retail-hashes.csv" > "$base"
-              if git cat-file -e "$BASE_SHA:config/library-objects.json" 2>/dev/null; then
-                # Those hashes are from before the shared matching code, which hashes an import's name, not its slot.
-                sed -n 's/,__imp_.*/,/p' config/symbols.csv > "$base.imports"
-                grep -vFf "$base.imports" "$base" > "$base.rest"
-                mv "$base.rest" "$base"
-              fi
             fi
           fi
           make check BASE="$base"
