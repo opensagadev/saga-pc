@@ -179,10 +179,7 @@ are in; `nurain.c` and `nufmvtexture.c` belong to libraries that the linker has 
 runtime. A unit that the original
 compiled on its own also shows in its constants: every C unit starts with a `"\n"` that nothing uses, so a second one inside a
 unit's constants is where the next file starts (`numem.c`, `saveload.c` and `nufmvtexture.c` were found this way). Objects without
-code of their own in the original are linked with the program. `decomp.py linkorder` also measures the result, the layout match and the share of identical bytes
-([status.md](../mapping/status.md#what-the-readme-numbers-measure)). `match.py` scores the least similar copy of a COMDAT that
-several objects emit, so a unit whose discarded copy differs can read as a loss although the linked code is
-unchanged.
+code of their own in the original are linked with the program. The whole exe match in the README measures the result.
 
 ## Progress and open work
 

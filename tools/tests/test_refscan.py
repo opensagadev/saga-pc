@@ -31,12 +31,5 @@ class ImmediateTests(unittest.TestCase):
                          collections.Counter({"push 0x40": 1, "cmp 0x4b": 1, "mov 0x3555": 1}))
 
 
-class ListingTests(unittest.TestCase):
-    def test_split_listing(self):
-        text = "different X\nRETAIL\n  00401000  ret \nREBUILT\n  00401000  nop \nLocal comparison\n"
-        self.assertEqual(refscan.split_listing(text), (["  00401000  ret "], ["  00401000  nop "]))
-        self.assertIsNone(refscan.split_listing("missing"))
-
-
 if __name__ == "__main__":
     unittest.main()

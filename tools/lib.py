@@ -7,13 +7,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.append(str(ROOT / "tools/decomp-tools"))
-from compare.archive import archive_members, prepare_member  # noqa: E402
+from compare.archive import archive_members  # noqa: E402
 from compare.binary import COFF, PE, ObjectAnalysis, validate_code_group_descriptor  # noqa: E402
-from compare.coverage import covered_bytes, number  # noqa: E402,F401
+from compare.coverage import number  # noqa: E402,F401
 from mapped import symbols  # noqa: E402
-from mapped.symbols import (DefinitionIndex, address_namer, bindings_for, definitions_for, derived_size,  # noqa: E402,F401
-                            external_symbols, map_errors, mapping_progress, parse_literal_name,
-                            section_mapping_progress, source_name)
+from mapped.symbols import (DefinitionIndex, bindings_for, definitions_for, map_errors, mapping_progress,  # noqa: E402,F401
+                            source_name)
 
 TOOLCHAIN = "tools/decomp-tools/vc8/toolchain.json"
 # Clang's builtin headers (stdint.h etc.) for libclang parses of the Android sources.
@@ -113,13 +112,19 @@ def dependency_files(root=None):
     """Declare ignored dependency inputs even before first materialization."""
     root = ROOT if root is None else Path(root)
     pin = root / "config/ogg-vorbis.json"
-    return [root / "lib/ogg-vorbis" / name for name in load_json(pin)["files"]] if pin.is_file() else []
+    return [root / "src/lib/ogg-vorbis" / name for name in load_json(pin)["files"]] if pin.is_file() else []
+
+
+def own_files(root, *suffixes):
+    """The files of src/ without the fetched libraries in src/lib/."""
+    source = Path(root) / "src"
+    return [path for path in sorted(source.rglob("*"))
+            if path.suffix in suffixes and path.relative_to(source).parts[0] != "lib" and path.is_file()]
 
 
 def compiled_objects():
     """Read outputs for current sources only, ignoring stale objects."""
-    sources = sorted([*ROOT.glob("src/**/*.cpp"), *ROOT.glob("src/**/*.c"),
-                      *(p for p in dependency_files() if p.suffix in {".c", ".cpp"})])
+    sources = sorted([*own_files(ROOT, ".c", ".cpp"), *(p for p in dependency_files() if p.suffix in {".c", ".cpp"})])
     objects = {}
     for source in sources:
         unit = source.relative_to(ROOT).as_posix()
@@ -145,7 +150,7 @@ def unit_statics():
         return {}
     stamp = path.stat().st_mtime_ns
     if _UNIT_STATICS.get("stamp") != stamp:
-        _UNIT_STATICS.update(stamp=stamp, names=symbols.unit_statics(symbols.load(path)))
+        _UNIT_STATICS.update(stamp=stamp, names=symbols.unit_statics(symbols.load(path, units=True)))
     return _UNIT_STATICS["names"]
 
 
@@ -155,12 +160,12 @@ def localize_unit_statics(obj, unit):
 
 
 def load_symbols(path=None):
-    return symbols.load(path or ROOT / project()["symbols"])
+    return symbols.load(path or ROOT / project()["symbols"], units=True)
 
 
 def library_entries():
-    path = ROOT / "config/library-objects.json"
-    return json.loads(path.read_text())["entries"] if path.is_file() else []
+    """The archive members that the `unit` column of config/symbols.csv names (`libcmt.lib:freea.obj`)."""
+    return symbols.library_entries(load_symbols(), archive_path)
 
 
 DXSDK_LIBRARIES = ROOT / "build/tools/dxsdk/Lib/x86"
@@ -209,21 +214,10 @@ def library_member_path(archive, index, body=None):
     return path
 
 
-def library_objects():
-    """Accepted runtime functions: {unit: (COFF, [symbol names])} for comparison only."""
-    result = {}
-    for entry in library_entries():
-        unit = f"lib/{entry['archive']}/{entry['index']:05d}:{Path(entry['member'].replace(chr(92), '/')).name}"
-        obj = prepare_member(COFF(library_member_path(entry["archive"], entry["index"])),
-                             entry["archive"], entry["index"])
-        result[unit] = (obj, entry["symbols"])
-    return result
-
-
 def object_path(unit):
     path = Path(unit)
-    if path.parts[:2] == ("lib", "ogg-vorbis"):
-        path = Path("vendored") / path.relative_to("lib/ogg-vorbis")
+    if path.parts[:3] == ("src", "lib", "ogg-vorbis"):
+        path = Path("vendored") / path.relative_to("src/lib/ogg-vorbis")
     else:
         path = path.relative_to("src")
     return ROOT / "build/obj" / path.with_suffix(".obj")

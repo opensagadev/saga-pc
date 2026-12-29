@@ -9,8 +9,8 @@ Ubuntu 24.04:
 ```sh
 sudo apt-get update
 sudo apt-get install --no-install-recommends \
-    ca-certificates git make python3 clang-format-18 clang-tidy-18 llvm-18 7zip
-python3 -m pip install capstone==5.0.9   # match, per-function tools, tests
+    ca-certificates git make python3 clang-format-18 clang-tidy-18 llvm llvm-18 7zip
+python3 -m pip install capstone==5.0.9 pefile==2024.8.26   # the build, match, per-function tools, tests
 python3 -m pip install libclang==18.1.1  # the scans of make check-core, permute
 sudo apt-get install --no-install-recommends gdb  # tools/decomp.py c2trace only
 make setup                              # pinned compilers, wibo, runtime update, DirectX SDK, objdiff-cli
@@ -19,7 +19,7 @@ make -j"$(nproc)" build check-objects
 ```
 
 `make setup` downloads every pinned input and verifies its SHA-256, and it
-materializes the adapted Ogg/Vorbis sources in the ignored `lib/ogg-vorbis/`
+materializes the adapted Ogg/Vorbis sources in the ignored `src/lib/ogg-vorbis/`
 ([where they come from](#ogg-and-vorbis)).
 The pins and the installer are shared with other games:
 [`vc8/toolchain.json` and `vc8/setup.py`](https://github.com/opensagadev/decomp-tools/tree/main/vc8) in
@@ -69,9 +69,9 @@ the update changed, among others, the size of `ioinfo`. `make setup` extracts
 only those two libraries from the pinned update package. It also links
 `dxerr9.lib` and the DirectInput data formats of the **August 2007** DirectX
 SDK (the only release whose `d3dx9.lib` imports `d3dx9_35.dll`), fetched
-unmodified into `build/tools/dxsdk/Lib/x86`. `tools/mapping/libmatch.py` maps
-the functions of both archives in retail and records their members in
-`config/library-objects.json`; `match.py` compares them like compiled sources.
+unmodified into `build/tools/dxsdk/Lib/x86`. `tools/decomp.py libmatch --write`
+maps the functions of both archives in retail; the `unit` column of their rows in `config/symbols.csv` names the archive and
+the object. They are compared like compiled sources.
 
 The icon, the box picture and the Games Explorer texts are not ours to publish, so the build takes them from your
 executable (`tools/resources.py`, into `build/resources/`) and compiles `src/resources/saga.rc` with the SDK's resource
@@ -90,16 +90,16 @@ src/debug/       Debug-only diagnostics
 src/externals/   the native Bink ABI declarations
 src/resources/   resource script and manifest
 src/MechInputTouch/  the packet types of the per-frame thing processing
-lib/ogg-vorbis/  fetched adapted Ogg/Vorbis sources (below)
+src/lib/ogg-vorbis/  fetched adapted Ogg/Vorbis sources (below)
 tools/           build, checks and matching (docs/tools.md)
-build/           objects, executables, objdiff reports, pinned tools (ignored)
+build/           objects, executables, pinned tools (ignored)
 ```
 
 ## Ogg and Vorbis
 
 The Ogg and Vorbis sources are not tracked here. `tools/dependencies.py` (`make dependencies`, and part of
 `make setup` and `make build`) downloads one pinned archive and writes the 48 files that `config/ogg-vorbis.json`
-lists to `lib/ogg-vorbis/`, each checked against its hash. The archive is a commit of this project's own history: an
+lists to `src/lib/ogg-vorbis/`, each checked against its hash. The archive is a commit of this project's own history: an
 adapted copy, not a pristine upstream release. The Vorbis banner and revisions place it in the
 [1.2.0](https://downloads.xiph.org/releases/vorbis/libvorbis-1.2.0.tar.gz) era; the exact Ogg release is not known.
 COPYING and the source attributions are included.
@@ -108,7 +108,7 @@ COPYING and the source attributions are included.
 points three sources at them. It must apply exactly. `archive_files` in the JSON file holds the hashes before the patch,
 `files` those after it.
 
-The archive is cached in `lib/.cache/`, so later builds need no network. Without a network:
+The archive is cached in `build/downloads/`, so later builds need no network. Without a network:
 
 ```sh
 python3 tools/dependencies.py --archive /path/to/snapshot.tar.gz   # use a file you already have

@@ -47,7 +47,7 @@ class DependencyTests(unittest.TestCase):
         self.archive.write_bytes(b'bad')
         with self.assertRaisesRegex(ValueError, 'SHA-256'):
             dependencies.materialize(self.root, self.archive)
-        self.assertFalse((self.root / 'lib/ogg-vorbis').exists())
+        self.assertFalse((self.root / 'src/lib/ogg-vorbis').exists())
 
     def test_selected_file_tamper_preserves_previous_complete_tree(self):
         target = dependencies.materialize(self.root, self.archive)
@@ -67,8 +67,8 @@ class DependencyTests(unittest.TestCase):
 
     def test_ignored_inputs_declared_before_fetch_and_bound_to_identity(self):
         with patch.object(lib, 'ROOT', self.root):
-            self.assertEqual(lib.dependency_files(), [self.root / 'lib/ogg-vorbis/source.c'])
-            self.assertEqual(lib.object_path('lib/ogg-vorbis/source.c'),
+            self.assertEqual(lib.dependency_files(), [self.root / 'src/lib/ogg-vorbis/source.c'])
+            self.assertEqual(lib.object_path('src/lib/ogg-vorbis/source.c'),
                              self.root / 'build/obj/vendored/source.obj')
         with self.assertRaisesRegex(ValueError, 'Missing build inputs'):
             debug_identity.build_identity(self.root)
@@ -98,12 +98,13 @@ class DependencyTests(unittest.TestCase):
         self.adapted_pin('--- a/other.c\n+++ b/other.c\n@@ -1 +1 @@\n-a\n+b\n', b'')
         with self.assertRaisesRegex(ValueError, 'exactly'):
             dependencies.materialize(self.root, self.archive)
-        self.assertFalse((self.root / 'lib/ogg-vorbis').exists())
+        self.assertFalse((self.root / 'src/lib/ogg-vorbis').exists())
 
     def test_shared_lib_root_is_rejected(self):
         shared = self.root / 'shared'
         shared.mkdir()
-        (self.root / 'lib').symlink_to(shared, target_is_directory=True)
+        (self.root / 'src').mkdir()
+        (self.root / 'src/lib').symlink_to(shared, target_is_directory=True)
         with self.assertRaisesRegex(ValueError, 'symlink'):
             dependencies.materialize(self.root, self.archive)
         self.assertEqual(list(shared.iterdir()), [])

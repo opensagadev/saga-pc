@@ -87,7 +87,7 @@ def main():
             source = wrapper
         output = temp / "out.obj"
         includes = ["/I" + windows(path) for path in (
-            ROOT / "src", ROOT / "lib/ogg-vorbis/vorbis", (ROOT / unit).parent,
+            ROOT / "src", ROOT / "src/lib/ogg-vorbis/vorbis", (ROOT / unit).parent,
             compiler.parent / "include", compiler.parent / "PlatformSDK/Include")]
         result = subprocess.run([wibo, str(compiler / "cl.exe"), *flags, *includes, "/Fo" + windows(output),
                                  windows(source)], cwd=ROOT, env=env, capture_output=True, text=True,

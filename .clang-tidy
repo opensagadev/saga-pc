@@ -203,4 +203,5 @@ CheckOptions:
   - key: google-runtime-int.TypeSuffix
     value: ""
 
-HeaderFilterRegex: "(^|/)src/"
+# All of src/ but the fetched libraries in src/lib/.
+HeaderFilterRegex: "(^|/)src/([^l]|l[^i])"

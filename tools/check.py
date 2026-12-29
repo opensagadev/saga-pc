@@ -13,10 +13,10 @@ import tempfile
 import time
 
 if __package__:
-    from .lib import ROOT, bindings_for, compiled_objects, dependency_files, load_code_groups, prepare_code_group_objects, load_json, load_symbols, map_errors, number, project, retail, clang_jobs, toolchain_pins
+    from .lib import ROOT, bindings_for, compiled_objects, dependency_files, load_code_groups, prepare_code_group_objects, load_json, load_symbols, map_errors, number, own_files, project, retail, clang_jobs, toolchain_pins
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-    from tools.lib import ROOT, bindings_for, compiled_objects, dependency_files, load_code_groups, prepare_code_group_objects, load_json, load_symbols, map_errors, number, project, retail, clang_jobs, toolchain_pins
+    from tools.lib import ROOT, bindings_for, compiled_objects, dependency_files, load_code_groups, prepare_code_group_objects, load_json, load_symbols, map_errors, number, own_files, project, retail, clang_jobs, toolchain_pins
 from compare.binary import ObjectAnalysis, PreparedBindings, relocate_data, relocate_function  # noqa: E402
 from vc8 import setup  # noqa: E402
 
@@ -187,8 +187,7 @@ def check_objects(objects, records, target, code_groups=(), candidate_only=None)
 
 
 def check_headers():
-    headers = {p.relative_to(ROOT).as_posix() for directory in (ROOT / "src", ROOT / "lib/ogg-vorbis")
-               for p in directory.rglob("*.h")}
+    headers = {p.relative_to(ROOT).as_posix() for p in (ROOT / "src").rglob("*.h")}
     # Verified original libvorbis 1.2.0 headers retain their local include graph;
     # unrelated project/vendor headers remain forbidden.
     vorbis_headers = {
@@ -204,7 +203,7 @@ def check_headers():
                "src/debug/support.h",
                "src/nu2api/nu3d/shaderpch.h",
                "src/nu2api/pc_fmv_native.h"} | {
-        "lib/ogg-vorbis/vorbis/" + name for name in vorbis_headers} | split_headers()
+        "src/lib/ogg-vorbis/vorbis/" + name for name in vorbis_headers} | split_headers()
     if headers - allowed:
         raise ValueError("Project headers must be src/debug/diagnostics.h and optional src/externals.h "
                          "or the reviewed original Vorbis header catalog, native PC FMV ABI header "
@@ -236,7 +235,7 @@ def header_guard_errors(path, text):
 def check_header_guards(root=None):
     root = ROOT if root is None else root
     errors = []
-    for path in sorted((root / "src").rglob("*.h")):
+    for path in own_files(root, ".h"):
         errors += header_guard_errors(path.relative_to(root).as_posix(), path.read_text(encoding="latin-1"))
     if errors:
         raise ValueError("Headers must use #pragma once:\n  - " + "\n  - ".join(errors))
@@ -268,8 +267,8 @@ def check_diagnostic_boundaries():
             ),
         ),
     }
-    for path in (ROOT / "src").rglob("*"):
-        if path.suffix not in {".c", ".cpp", ".h"} or path == ROOT / "src/debug/diagnostics.h":
+    for path in own_files(ROOT, ".c", ".cpp", ".h"):
+        if path == ROOT / "src/debug/diagnostics.h":
             continue
         text = path.read_text(encoding="latin-1")
         for block in save_exceptions.get(path.relative_to(ROOT).as_posix(), ()):
@@ -293,7 +292,7 @@ def clang_tool(name):
 
 def source_files(headers=False):
     suffixes = {".c", ".cpp", ".h", ".inc"} if headers else {".c", ".cpp"}
-    paths = [*(ROOT / "src").rglob("*"), *dependency_files(ROOT)]
+    paths = [*own_files(ROOT, *suffixes), *dependency_files(ROOT)]
     return sorted(path.relative_to(ROOT).as_posix() for path in paths
                   if path.suffix in suffixes and (path.is_file() or path in dependency_files(ROOT)))
 
@@ -322,7 +321,7 @@ def check_format(fix=False, jobs=8, cache=True):
     tool = clang_tool("clang-format")
     if not (ROOT / ".clang-format").is_file():
         raise ValueError("Missing .clang-format policy")
-    own = [name for name in source_files(headers=True) if not name.startswith("lib/")]
+    own = [name for name in source_files(headers=True) if not name.startswith("src/lib/")]
     style = ["--style=file", "--fallback-style=none"]
     if fix:
         subprocess.run([tool, *style, "-i", *own], cwd=ROOT, check=True, timeout=300)
@@ -410,7 +409,7 @@ def analysis_configuration():
         partial.write_text(text)
         os.replace(partial, overlay)
     flags = ["--target=i686-pc-windows-msvc", "-fms-extensions", "-fms-compatibility",
-             "-fms-compatibility-version=14.00", "-nostdinc", "-D_MT", "-Isrc", "-Ilib/ogg-vorbis/vorbis"]
+             "-fms-compatibility-version=14.00", "-nostdinc", "-D_MT", "-Isrc", "-Isrc/lib/ogg-vorbis/vorbis"]
     for directory in include_dirs:
         flags.extend(["-isystem", str(directory)])
     # VC8's SDK declares these using LONG*, while Clang's modern intrinsic uses
@@ -488,7 +487,7 @@ def tidy_jobs(files, debug=True):
     jobs = [(source, ()) for source in files]
     if debug:
         jobs += [(source, ("-DSAGA_DEBUG",)) for source in files
-                 if source.startswith("src/") and "-DSAGA_DEBUG" not in analysis_language(source)]
+                 if not source.startswith("src/lib/") and "-DSAGA_DEBUG" not in analysis_language(source)]
     return jobs
 
 
@@ -507,10 +506,9 @@ def includable_names():
     unit read may be found by its #include instead, so each pass records the names of the files it read
     (lintcache in decomp-tools)."""
     names = {}
-    for top in ("src", "lib/ogg-vorbis"):
-        for path in sorted((ROOT / top).rglob("*")):
-            if path.suffix not in {".c", ".cpp"} and not path.is_dir():
-                names.setdefault(path.name.lower(), []).append(path.relative_to(ROOT).as_posix())
+    for path in sorted((ROOT / "src").rglob("*")):
+        if path.suffix not in {".c", ".cpp"} and not path.is_dir():
+            names.setdefault(path.name.lower(), []).append(path.relative_to(ROOT).as_posix())
     return names
 
 
@@ -565,7 +563,7 @@ def check_tidy(jobs=8, debug=True, shard=None, cache=True):
     def command_for(job):
         source, extra = job
         command = [tool, "--quiet", "--config-file=" + str(ROOT / ".clang-tidy"), "--vfsoverlay=" + str(overlay)]
-        if source.startswith("lib/"):
+        if source.startswith("src/lib/"):
             command.append("--checks=" + ",".join("-" + check for check in VENDORED_TIDY_EXCLUDED))
         return command + [source, "--", *flags, *analysis_language(source), *extra]
 
@@ -666,17 +664,15 @@ def check_badges():
     """README badge blocks and docs/badges/*.svg follow matching.json's progress."""
     if __package__:
         from .decomp import badges
-        from .match import render_badges
     else:
         from tools.decomp import badges
-        from tools.match import render_badges
+    from progress import BESIDE_BADGES  # noqa: PLC0415  (tools/progress.py)
+    from report import readme as numbers  # noqa: PLC0415
     report, readme = ROOT / "matching.json", ROOT / "README.md"
     if not report.is_file() or not readme.is_file():
         return  # synthetic trees
-    content, svgs = render_badges(load_json(report)["progress"], readme.read_text())
-    if stale := badges.stale(ROOT, {"README.md": content, **svgs}):
-        raise ValueError("Badges are stale against matching.json (python3 -c \"import json, tools.match as m; "
-                         "m.update_badge(json.load(open('matching.json'))['progress'])\"): " + ", ".join(stale))
+    if stale := badges.stale(ROOT, numbers.files(readme.read_text(), load_json(report)["progress"], BESIDE_BADGES)):
+        raise ValueError("The numbers are stale against matching.json (make match writes them): " + ", ".join(stale))
 
 
 def main():
@@ -731,7 +727,7 @@ def main():
     forbidden = {".exe", ".dll", ".obj", ".o", ".pdb", ".lib", ".zip", ".7z", ".dat", ".obb", ".apk"}
     for name in filter(None, files):
         path = Path(name)
-        if (path.parts[0] in {"build", "lib"} or path.suffix.lower() in forbidden
+        if (path.parts[0] == "build" or path.parts[:2] == ("src", "lib") or path.suffix.lower() in forbidden
                 or (path.parts[0] == "res" and name != "res/README.md")):
             raise ValueError(f"Generated/proprietary input would enter Git: {name}")
         full = ROOT / path

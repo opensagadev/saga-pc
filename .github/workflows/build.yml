@@ -86,7 +86,7 @@ jobs:
       - name: Cache pinned adapted Ogg and Vorbis
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: lib/.cache
+          path: build/downloads
           key: ogg-vorbis-${{ hashFiles('config/ogg-vorbis.json') }}
       - name: Materialize pinned Ogg and Vorbis
         run: python3 tools/dependencies.py
@@ -98,13 +98,13 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: build/cache
-          key: scans-${{ hashFiles('tools/**/*.py', 'src/**', 'lib/ogg-vorbis/**/*.h') }}
+          key: scans-${{ hashFiles('tools/**/*.py', 'src/**') }}
           restore-keys: scans-
       - name: Check project and tooling
         run: make -j"$(nproc)" check-core
       - name: Build executable, check symbol coverage and the warning budget
         run: make -j"$(nproc)" build check-objects check-warnings
-      - name: Check matching.json against this build
+      - name: Check the source, matching.json and the README numbers against the hashes of the original
         # On a pull request, main's hashes of the original must also be unchanged.
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
@@ -115,9 +115,18 @@ jobs:
             if git cat-file -e "$BASE_SHA:config/retail-hashes.csv"; then
               base="$RUNNER_TEMP/retail-hashes.csv"
               git show "$BASE_SHA:config/retail-hashes.csv" > "$base"
+              if git cat-file -e "$BASE_SHA:config/library-objects.json" 2>/dev/null; then
+                # Those hashes are from before the shared matching code, which hashes an import's name, not its slot.
+                sed -n 's/,__imp_.*/,/p' config/symbols.csv > "$base.imports"
+                grep -vFf "$base.imports" "$base" > "$base.rest"
+                mv "$base.rest" "$base"
+              fi
             fi
           fi
           make check BASE="$base"
+      - name: Check that the matching tools find what is wrong
+        # A new version of decomp-tools that stopped checking would pass everything above.
+        run: python3 tools/decomp.py selfcheck
       - name: Upload build output
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -147,7 +156,7 @@ jobs:
             build/warnings.json
             build/Debug/warnings.json
           if-no-files-found: ignore
-      # Percentages and the whole exe match need the original executable: make match measures them locally.
+      # Fuzzy scores and the whole exe match need the original executable: make match measures them locally.
 
   # clang-format and clang-tidy (make lint) run beside the build, with the clang-tidy jobs split over
   # four runners. Each runner keeps the passes of its own share in build/lint/tidy-cache (see
@@ -176,6 +185,10 @@ jobs:
             sudo apt-get update
             sudo apt-get install -y --no-install-recommends clang-format-18 clang-tidy-18
           fi
+      - name: Install the Python packages of tools/decomp.py
+        run: |
+          mapfile -t pip_packages < <(sed -n 's/^pip: *//p' .github/ci-packages.txt)
+          python3 -m pip install "${pip_packages[@]}"
       - name: Restore pinned compilers and SDK
         # Restore only: the build job saves this cache with everything it installs.
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -190,7 +203,7 @@ jobs:
       - name: Restore pinned adapted Ogg and Vorbis
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: lib/.cache
+          path: build/downloads
           key: ogg-vorbis-${{ hashFiles('config/ogg-vorbis.json') }}
       - name: Materialize Ogg and Vorbis, verify or download the pinned SDK headers
         run: |

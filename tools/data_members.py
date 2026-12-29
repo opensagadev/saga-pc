@@ -9,9 +9,9 @@ import struct
 from pathlib import Path
 
 if __package__:
-    from .lib import ROOT, TOOLCHAIN, definitions_for, digest, number, sha256
+    from .lib import ROOT, TOOLCHAIN, definitions_for, digest, number, own_files, sha256
 else:
-    from lib import ROOT, TOOLCHAIN, definitions_for, digest, number, sha256
+    from lib import ROOT, TOOLCHAIN, definitions_for, digest, number, own_files, sha256
 from compare.binary import COFF, relocate_data  # noqa: E402
 
 
@@ -202,77 +202,6 @@ def compare_members(rows, geometry, objects, records, bindings, target, pe=None)
     return results
 
 
-def exact_member_ranges(rows):
-    return [(number(r["address"]), r["target_size"]) for r in rows if r["exact_match"]]
-
-
-def reviewed_migrations(previous, members, standalone=None, restorations=None):
-    """Preserve all previous exact field IDs, including removed registries.
-
-    A removed exact member may return to a standalone definition: its historical symbol must be mapped
-    again at the member's address and size (`standalone`: symbol -> (address, size)). Such members are
-    appended to `restorations`; the caller proves the restored data row exact."""
-    def indexed(rows, key, label):
-        result = {}
-        for row in rows:
-            name = row.get(key)
-            if not isinstance(name, str) or not name or name in result:
-                raise ValueError("Invalid or ambiguous " + label)
-            result[name] = row
-        return result
-
-    prior_members = indexed(previous.get("data_members", []), "id", "previous member ID")
-    current_members = indexed(members, "id", "current member ID")
-    for name, old in prior_members.items():
-        row = current_members.get(name)
-        if old["exact_match"]:
-            if row is None:
-                symbol = old.get("historical_symbol")
-                if (restorations is not None and symbol and standalone
-                        and standalone.get(symbol) == (number(old["address"]), old["target_size"])):
-                    restorations.append(dict(member_id=name, restored_symbol=symbol, address=old["address"],
-                                             size=old["target_size"], base_sha256=old["base_sha256"],
-                                             target_sha256=old["target_sha256"]))
-                    continue
-                raise ValueError("Previously exact data member removed: " + name)
-            if (old["target_size"] is None or number(old["address"]) != number(row["address"])
-                    or old["target_size"] != row["target_size"]
-                    or old["target_size"] != row["compiler_member_size"]):
-                raise ValueError("Previously exact original member identity/extent changed")
-            if not row["exact_match"] or any(old[k] != row[k] for k in ("base_sha256", "target_sha256")):
-                raise ValueError("Previously migrated exact initializer changed")
-        elif row is not None and (number(old["address"]) != number(row["address"])
-                                  or old["target_size"] != row["target_size"]):
-            raise ValueError("Previously migrated original member identity changed")
-
-    old_rows = indexed(previous.get("data", []), "symbol", "historical COFF symbol")
-    migrations = []
-    for row in members:
-        symbol = row.get("historical_symbol")
-        if not symbol:
-            continue
-        old = old_rows.get(symbol)
-        if old is None and row["id"] in prior_members:
-            continue
-        if old is None or number(old["address"]) != number(row["address"]) or old["target_size"] != row["target_size"]:
-            raise ValueError("Historical member migration changes original identity/extent")
-        if old["exact_match"]:
-            # matching.json keeps no per-copy results (tools/match.py committed): its exact row matched
-            # retail over the whole extent, so an exact member must cover exactly that extent.
-            whole = dict(base_size=old["target_size"], base_sha256=row["base_sha256"], target_sha256=row["target_sha256"])
-            copies = old.get("objects", [whole])
-            if not row["exact_match"] or not copies or any(
-                    c["base_size"] != row["compiler_member_size"]
-                    or c["base_sha256"] != row["base_sha256"]
-                    or c["target_sha256"] != row["target_sha256"] for c in copies):
-                raise ValueError("Historical exact initializer is not completely preserved")
-        migrations.append(dict(retired_coff_symbol=symbol, member_id=row["id"],
-            address=row["address"], complete_original_size=row["target_size"],
-            historical_exact_preserved=old["exact_match"] and row["exact_match"],
-            retired_physical_definition=True, member_is_not_new_definition=True))
-    return migrations
-
-
 def proof_inputs(rows, metadata, header, objects, source_root, object_path, owner_sources=None):
     """Recompute current identities; never trust an old caller-supplied manifest."""
     root = Path(source_root)
@@ -280,7 +209,7 @@ def proof_inputs(rows, metadata, header, objects, source_root, object_path, owne
                 header_sha256=sha256(header), geometry_object_sha256=sha256(object_path),
                 toolchain_sha256=sha256(root / TOOLCHAIN),
                 implementation_sha256=sha256(__file__),
-                headers={str(p): sha256(p) for p in sorted((root / "src").rglob("*.h"))},
+                headers={str(p): sha256(p) for p in own_files(root, ".h")},
                 owners={row["owner_unit"]: dict(source_sha256=sha256((owner_sources or {}).get(row["owner_unit"], root / row["owner_unit"])),
                     object_sha256=digest(objects[row["owner_unit"]].data)) for row in rows})
 
@@ -327,7 +256,7 @@ def evaluate_members(config, objects, records, target, pe=None):
                     implementation=sha256(__file__),
                     owner_sources={r["owner_unit"]: sha256(ROOT / r["owner_unit"]) for r in rows},
                   owners={u: digest(o.data) for u, o in objects.items()},
-                  headers={str(p): sha256(p) for p in sorted((ROOT / "src").rglob("*.h"))})
+                  headers={str(p): sha256(p) for p in own_files(ROOT, ".h")})
     before = current_inputs()
     subprocess.run([sys.executable, str(ROOT / "tools/cc.py"), str(source), str(objpath),
                     "/nologo", "/c", "/O2", "/Gy", "/GS", "/MT", "/Isrc",

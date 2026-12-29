@@ -1,6 +1,6 @@
 """Offline object checks cover private data, literals and relocation mappings."""
 from pathlib import Path
-from contextlib import ExitStack, redirect_stderr, redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 import io
 import json
 import os
@@ -12,10 +12,10 @@ import time
 import unittest
 from unittest.mock import patch
 
-from tools import check as check_module, match as match_module
+from tools import check as check_module
 from tools.decomp import lintcache
 from tools.tests.fixtures import write_toolchain
-from compare.binary import COFF, PE
+from compare.binary import COFF
 from tools.check import check_objects, map_errors
 from vc8.setup import tree_digest
 from tools.tests.fixtures import coff_bytes, image, object_code_labels, object_common, object_data
@@ -281,80 +281,6 @@ class ObjectChecksTests(unittest.TestCase):
         self.assertFalse(map_errors([row("_data", DATA, 16)], TARGET))
 
 
-class CommonMatchTests(unittest.TestCase):
-    """Exercise the full report path so common data cannot disappear or become code."""
-
-    def run_match(self, candidates, address=TEXT, size=4):
-        with tempfile.TemporaryDirectory() as temp, ExitStack() as stack:
-            root = Path(temp)
-            (root / "config").mkdir()
-            (root / "Makefile").write_text("# fixture\n")
-            write_toolchain(root)
-            original = root / "original.exe"
-            # Exercise the full section-summary path with a coherent PE layout.
-            # Common COFF data still binds inside .text below, so its definition
-            # metadata must override code classification even in a code section.
-            native = image(bytes(16), virtual_size=0x1000)
-            struct.pack_into("<H", native, 0x86, 2)
-            struct.pack_into("<I", native, 0x98 + 56, 0x10000)
-            section = 0x98 + 224
-            struct.pack_into("<8s", native, section, b".text")
-            struct.pack_into("<I", native, section + 36, 0x60000020)
-            native.extend(bytes(16))
-            struct.pack_into("<8sIIIIIIHHI", native, section + 40,
-                             b".data", 16, 0x3000, 16, 0x210, 0, 0, 0, 0, 0xc0000040)
-            original.write_bytes(native)
-            objects = {}
-            for index, raw in enumerate(candidates):
-                path = root / f"{index}.obj"
-                path.write_bytes(raw)
-                objects[f"src/{index}.c"] = COFF(path)
-            target = dict(TARGET, sha256="a" * 64)
-            for name, value in (("ROOT", root), ("OUT", root / "build/objdiff")):
-                stack.enter_context(patch.object(match_module, name, value))
-            for name, value in (("project", {"target": target}),
-                                ("load_symbols", [row("_data", address, size)]),
-                                ("retail", PE(original)),
-                                ("objdiff", ("unused", {"version": "fixture"})),
-                                ("compiled_objects", objects)):
-                stack.enter_context(patch.object(match_module, name, return_value=value))
-            stack.enter_context(patch.object(match_module, "object_path",
-                                             side_effect=lambda unit: root / (Path(unit).stem + ".obj")))
-            objdiff_run = stack.enter_context(patch.object(match_module, "run"))
-            # The reproduced-data inputs compare the real objects and archives.
-            stack.enter_context(patch.object(match_module, "reproduced_inputs", return_value=({}, {})))
-            stack.enter_context(patch("sys.argv", ["match.py", "--require-match"]))
-            stack.enter_context(redirect_stdout(io.StringIO()))
-            status = match_module.main()
-            report = json.loads((root / "build/objdiff/summary.json").read_text())
-            objdiff_run.assert_not_called()
-            return status, report
-
-    def test_common_inside_text_is_data_and_all_copies_must_match(self):
-        # The original address is in the configured code range on purpose:
-        # actual common-data metadata must override the inventory fallback.
-        status, report = self.run_match([object_common(), object_common(), object_data(bytes(4))])
-        self.assertEqual(status, 0)
-        self.assertEqual(report["functions"], [])
-        self.assertEqual(report["progress"]["matched_code_bytes"], 0)
-        result = report["data"][0]
-        self.assertEqual(result["status"], "exact")
-        self.assertEqual(len(result["objects"]), 3)
-        self.assertTrue(all(item["exact_match"] for item in result["objects"]))
-        for other in (object_common(8), object_data(b"\x01\0\0\0")):
-            with self.subTest(other=other):
-                status, report = self.run_match([object_common(), other])
-                self.assertEqual(status, 1)
-                self.assertFalse(report["data"][0]["exact_match"])
-                self.assertEqual(report["data"][0]["status"], "different")
-
-    def test_ordinary_undefined_symbol_remains_unimplemented(self):
-        status, report = self.run_match([object_common(0)], address=DATA)
-        self.assertEqual(status, 0)
-        self.assertEqual(report["data"][0]["status"], "not implemented")
-        self.assertEqual(report["data"][0]["objects"], [])
-
-
 class HeaderGuardTests(unittest.TestCase):
     def test_pragma_once_after_the_file_comment_passes(self):
         self.assertEqual(check_module.header_guard_errors("a.h", "/* A. */\n\n#pragma once\n\nint a;\n"), [])
@@ -446,7 +372,7 @@ class HeaderLayoutTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp, patch.object(check_module, "ROOT", Path(temp)):
             src = Path(temp) / "src"
             src.mkdir()
-            vendor = Path(temp) / "lib/ogg-vorbis/vorbis"
+            vendor = Path(temp) / "src/lib/ogg-vorbis/vorbis"
             vendor.mkdir(parents=True)
             (vendor / "os.h").write_text("// original library-local header\n")
             check_module.check_headers()
@@ -462,10 +388,10 @@ class HeaderLayoutTests(unittest.TestCase):
             (Path(temp) / "config/ogg-vorbis.json").write_text(json.dumps({"files": {
                 "vorbis/codebook.c": "fixture", "vorbis/lookup.inc": "fixture"}}))
             (vendor / "codebook.c").write_text("// vendored code remains a native source\n")
-            self.assertIn("lib/ogg-vorbis/vorbis/codebook.c", check_module.source_files())
+            self.assertIn("src/lib/ogg-vorbis/vorbis/codebook.c", check_module.source_files())
             (vendor / "lookup.inc").write_text("// original textual table owner\n")
-            self.assertIn("lib/ogg-vorbis/vorbis/lookup.inc", check_module.source_files(headers=True))
-            self.assertNotIn("lib/ogg-vorbis/vorbis/lookup.inc", check_module.source_files())
+            self.assertIn("src/lib/ogg-vorbis/vorbis/lookup.inc", check_module.source_files(headers=True))
+            self.assertNotIn("src/lib/ogg-vorbis/vorbis/lookup.inc", check_module.source_files())
 
 
 class ClangFixture(unittest.TestCase):
@@ -610,8 +536,8 @@ class ClangChecksTests(ClangFixture):
             self.assertTrue(Path(entry["name"]).is_relative_to(self.root / "build/tools/msvc8"))
 
     def test_tidy_analyses_game_units_again_for_debug(self):
-        jobs = check_module.tidy_jobs(["lib/ogg.c", "src/a.c", "src/debug/log.c"])
-        self.assertEqual(jobs, [("lib/ogg.c", ()), ("src/a.c", ()), ("src/debug/log.c", ()),
+        jobs = check_module.tidy_jobs(["src/lib/ogg.c", "src/a.c", "src/debug/log.c"])
+        self.assertEqual(jobs, [("src/lib/ogg.c", ()), ("src/a.c", ()), ("src/debug/log.c", ()),
                                 ("src/a.c", ("-DSAGA_DEBUG",))])
 
     def test_tidy_rejects_modified_sdk_before_analysis(self):

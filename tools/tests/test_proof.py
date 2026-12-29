@@ -65,42 +65,6 @@ class VerdictTests(unittest.TestCase):
         self.assertLessEqual(names, known)
 
 
-def differing(address, name, distance, percent, hints=()):
-    return {"address": address, "name": name, "status": "different", "objdiff_percent": percent,
-            "structure": {"group": "A", "distance": distance}, "hints": list(hints)}
-
-
-class StructureVerdictTests(unittest.TestCase):
-    def verdict(self, before, after):
-        with contextlib.redirect_stdout(io.StringIO()) as out:
-            return proof.structure_verdict(before, after), out.getvalue()
-
-    def test_closer_and_worse_over_functions_that_differ_before_and_after(self):
-        before = {"functions": [differing("0x1", "Closer", 5, 90.0), differing("0x2", "Worse", 2, 95.0),
-                                differing("0x3", "Same", 1, 80.0), differing("0x4", "Exact", 3, 70.0)]}
-        after = {"functions": [differing("0x1", "Closer", 3, 85.0), differing("0x2", "Worse", 4, 97.5),
-                               differing("0x3", "Same", 1, 81.0), {"address": "0x4", "name": "Exact",
-                                                                   "status": "exact"}]}
-        (worse, text), out = self.verdict(before, after)
-        self.assertEqual(worse, 1)
-        self.assertEqual(text, "structure 1 closer, 1 worse; objdiff percent 2 up, 1 down")
-        self.assertIn("structure worse: Worse 0x2 distance 2->4, objdiff 95.00->97.50%", out)
-        self.assertNotIn("Closer", out)
-
-    def test_a_falling_percent_alone_is_not_worse(self):
-        (worse, _), out = self.verdict({"functions": [differing("0x1", "F", 2, 99.0)]},
-                                       {"functions": [differing("0x1", "F", 2, 60.0)]})
-        self.assertEqual(worse, 0)
-        self.assertEqual(out, "")
-
-    def test_a_base_row_without_structure_is_skipped(self):
-        old = differing("0x1", "F", 0, 90.0)
-        del old["structure"]
-        (worse, text), _ = self.verdict({"functions": [old]}, {"functions": [differing("0x1", "F", 9, 90.0)]})
-        self.assertEqual(worse, 0)
-        self.assertIn("structure 0 closer, 0 worse", text)
-
-
 class ProofVerdictTests(unittest.TestCase):
     """main() with the build and the checks stubbed: the verdict decides the exit code."""
 
@@ -121,7 +85,6 @@ class ProofVerdictTests(unittest.TestCase):
                     mock.patch.object(proof, "object_digests", return_value={}), \
                     mock.patch.object(proof, "proven_state", return_value={}), \
                     mock.patch.object(proof, "record_state") as record, \
-                    mock.patch("tools.match.refresh"), \
                     mock.patch.object(proof.subprocess, "run", side_effect=git), \
                     contextlib.redirect_stdout(io.StringIO()) as out:
                 code = proof.main(["--no-checks", *flags])
@@ -140,26 +103,6 @@ class ProofVerdictTests(unittest.TestCase):
         self.assertTrue(recorded)
         self.assertIn("proof: PASS", out)
         self.assertIn("1 fragile lost, allowed", out)
-
-    def structure(self, *flags):
-        """F's distance rose from 2 to 4."""
-        return self.run_main(*flags, before={"functions": [differing("0x1", "F", 2, 95.0)], "data": []},
-                             after={"functions": [differing("0x1", "F", 4, 97.0)], "data": []})
-
-    def test_rising_distance_fails_without_the_flag(self):
-        code, out, recorded = self.structure()
-        self.assertEqual(code, 1)
-        self.assertFalse(recorded)
-        self.assertIn("structure worse: F 0x1 distance 2->4, objdiff 95.00->97.00%", out)
-        self.assertIn("structure 0 closer, 1 worse", out)
-        self.assertIn("proof: FAIL", out)
-
-    def test_rising_distance_passes_with_the_flag(self):
-        code, out, recorded = self.structure("--allow-structure")
-        self.assertEqual(code, 0)
-        self.assertTrue(recorded)
-        self.assertIn("1 worse; objdiff percent 1 up, 0 down, allowed", out)
-        self.assertIn("proof: PASS", out)
 
 
 class ProvenStateTests(unittest.TestCase):

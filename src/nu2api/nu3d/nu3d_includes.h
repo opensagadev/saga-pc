@@ -1312,9 +1312,6 @@ extern "C" {
 }
 #endif
 
-#ifndef SAGA_HARDWARE_LIFECYCLE_PROPOSAL
-#define SAGA_HARDWARE_LIFECYCLE_PROPOSAL
-
 /* Proposed working fields only. Original PC class name/TU visibility stays qualified.
    Keep the pool and its real static constructor/destructor in one C++ owner. */
 
@@ -1338,7 +1335,6 @@ extern "C" {
 }
 #endif
 
-#endif
 #ifdef __cplusplus
 extern "C" {
 #endif

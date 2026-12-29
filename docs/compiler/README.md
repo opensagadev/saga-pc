@@ -38,8 +38,7 @@ a full match and compare per-function percent (`tools/matching/unitscore.py`), n
 
 Pitfalls that look like code differences: a wrong size in `config/symbols.csv`; a call to the wrong one
 of two byte-identical helper copies (retail has one matrix copy per unit, for example); a second
-definition of the symbol in another unit (`tools/match.py --function` prints two pairs, and does not
-rebuild the object); a helper invented to explain an inlined shape. Retail keeps an out-of-line copy of
+definition of the symbol in another unit (its row's `unit` in `config/symbols.csv` says whose copy the original kept); a helper invented to explain an inlined shape. Retail keeps an out-of-line copy of
 every inline helper ([Inlining](https://github.com/opensagadev/decomp-tools/blob/main/notes/inlining.md#inlining)), so find it in `config/symbols.csv` or by its bytes in the retail
 image; a helper with no copy did not exist.
 

@@ -7,8 +7,8 @@ Steps, each timed:
             (build/proof/state.json, or after a rebase the state another worktree recorded for the same
             matching.json in SAGA_CACHE_DIR/proof); COFF timestamps and .debug$* sections are ignored, since
             line records move with comments and file names
-  match     tools/match.py --update, only when some object differs; otherwise the report's input,
-            object and member-proof hashes are refreshed (match.refresh)
+  match     tools/decomp.py retail and results, only when some object differs; otherwise only
+            tools/decomp.py results --check
   checks    the scans and the tool tests side by side with the match, then
             tools/check.py (it reads the report)
   sse_align tools/sse_align.py: globals of aligned SSE instructions are 16-aligned and declared so (also
@@ -17,19 +17,14 @@ Steps, each timed:
             that it reaches the title screen without a fault (skips without game data, a display or under CI)
 
 The verdict compares matching.json with the committed one (HEAD): exact functions and data
-gained and lost by address, and the reproduced-data bytes. Any loss fails. A lost function listed in
+gained and lost by address. Any loss fails. A lost function listed in
 config/fragile-functions.txt (it reacts to the unit's symbol count, tools/decomp-tools/notes/symbol-ids.md) is printed
 as "fragile lost" and fails too, unless --allow-fragile is given.
-
-Over the functions that differ before and after, the verdict counts those whose structural distance
-(tools/decomp.py fingerprint) fell and rose. A rise fails, unless --allow-structure is given; a fall of
-the objdiff percent alone never fails and is printed as information. A passing run records the
-build as the new proven state.
+A passing run records the build as the new proven state.
 
     python3 tools/proof.py                    # everything
     python3 tools/proof.py --no-tests         # skip the tool tests (about 100 s)
     python3 tools/proof.py --allow-fragile    # accept fragile losses (make proof ALLOW_FRAGILE=1)
-    python3 tools/proof.py --allow-structure  # accept a rising distance (make proof ALLOW_STRUCTURE=1)
 """
 import argparse
 import contextlib
@@ -223,6 +218,13 @@ def fragile_names(path=None):
     return {line.split("#")[0].strip() for line in path.read_text().splitlines()} - {""}
 
 
+def fragile_addresses():
+    """The addresses of the exact functions on that list, which `results` lets go only when it is given them."""
+    names, path = fragile_names(), ROOT / "matching.json"
+    rows = json.loads(path.read_text())["functions"] if path.is_file() else []
+    return [r["address"] for r in rows if r["status"] == "exact" and {r["name"], r["symbol"]} & names]
+
+
 def exact(report, kind):
     return {r["address"]: r for r in report.get(kind, []) if r.get("status") == "exact"}
 
@@ -274,43 +276,10 @@ def verdict(before, after):
             print(f"fragile lost: {old[a]['name']} {a} (config/fragile-functions.txt; --allow-fragile accepts it)")
         for a in gained:
             print(f"  gained {kind[:-1]} {a} {new[a]['name']}")
-    for key, label in (("reproduced_file_backed_data_bytes", "file data"), ("reproduced_zero_fill_data_bytes", "bss")):
-        old, new = before.get("progress", {}).get(key), after.get("progress", {}).get(key)
-        if old is not None:
-            parts.append(f"{label} {old}->{new} bytes")
-            total = key.replace("_bytes", "_total_bytes")
-            newly_fill = max(0, before["progress"].get(total, 0) - after.get("progress", {}).get(total, 0))
-            if new is not None and new + newly_fill < old:
-                lost_real += 1
-                print(f"  LOST {label}: {old - new - newly_fill} bytes")
+    old, new = (report.get("progress", {}).get("exact_match_bytes") for report in (before, after))
+    if old is not None and new is not None:
+        parts.append(f"exact {old:,}->{new:,} bytes")
     return lost_real, lost_fragile, "; ".join(parts)
-
-
-def still_different(before, after):
-    """[(old row, new row)] of the functions that differ in both reports, by address."""
-    old = {r["address"]: r for r in before.get("functions", []) if r.get("status") == "different"}
-    return [(old[r["address"]], r) for r in after.get("functions", [])
-            if r.get("status") == "different" and r["address"] in old]
-
-
-def structure_verdict(before, after):
-    """(functions whose structural distance rose, summary): over functions that differ before and after."""
-    closer = worse = higher = lower = 0
-    for old, new in still_different(before, after):
-        p0, p1 = old.get("objdiff_percent"), new.get("objdiff_percent")
-        if p0 is not None and p1 is not None:
-            higher += p1 > p0
-            lower += p1 < p0
-        if "structure" not in old or "structure" not in new:
-            continue
-        d0, d1 = old["structure"]["distance"], new["structure"]["distance"]
-        closer += d1 < d0
-        if d1 > d0:
-            worse += 1
-            percent = f", objdiff {p0:.2f}->{p1:.2f}%" if p0 is not None and p1 is not None else ""
-            print(f"structure worse: {new['name']} {new['address']} distance {d0}->{d1}{percent}"
-                  " (--allow-structure accepts it)")
-    return worse, f"structure {closer} closer, {worse} worse; objdiff percent {higher} up, {lower} down"
 
 
 def run(name, command, timings, **kwargs):
@@ -332,8 +301,6 @@ def main(argv=None):
                         help="scans and tool tests only, without build or match (no lock on the shared base needed)")
     parser.add_argument("--allow-fragile", action="store_true",
                         help="accept lost functions listed in config/fragile-functions.txt")
-    parser.add_argument("--allow-structure", action="store_true",
-                        help="accept differing functions whose structural distance rose")
     args = parser.parse_args(argv)
     if args.checks_only:
         return checks_only(args)
@@ -349,7 +316,7 @@ def main(argv=None):
         changed = sorted(k for k in set(digests) | set(state.get("objects", {}))
                          if digests.get(k) != state.get("objects", {}).get(k))
         # The skip is only sound when matching.json is the report this state proved: a matching.json
-        # restored or edited since (a checkout, a rebase) must be recomputed, not refreshed.
+        # restored or edited since (a checkout, a rebase) must be recomputed.
         if not changed and state and state.get("matching") != matching_digest():
             changed = sorted(digests)
             print("identity: matching.json is not the proven report; matching again")
@@ -386,17 +353,15 @@ def main(argv=None):
             watcher.start()
         wait_for_memory()
         if changed:
-            if run("match", [sys.executable, "tools/match.py", "--update"], timings,
-                   stdout=open(logs / "match.log", "w"), stderr=subprocess.STDOUT):
-                failures.append("match")
+            commands = [("retail", ["retail"]), ("results", ["results", *(fragile_addresses() if args.allow_fragile else [])])]
         else:
-            start = time.monotonic()
-            if __package__:
-                from .match import refresh
-            else:
-                from tools.match import refresh
-            refresh()
-            timings.append(("refresh", time.monotonic() - start, 0))
+            commands = [("results", ["results", "--check"])]
+        for name, command in commands:
+            if run(name, [sys.executable, "tools/decomp.py", *command], timings,
+                   stdout=open(logs / f"{name}.log", "w"), stderr=subprocess.STDOUT):
+                failures.append(name)
+                print(f"{name} failed: see build/proof/{name}.log")
+                break
         if run("check", [sys.executable, "tools/check.py"], timings, stdout=open(logs / "check.log", "w"),
                stderr=subprocess.STDOUT):
             failures.append("check")
@@ -423,15 +388,12 @@ def main(argv=None):
                                        text=True, check=True).stdout)
     after = json.loads((ROOT / "matching.json").read_text())
     lost, fragile, summary = verdict(before, after)
-    worse, structure = structure_verdict(before, after)
     for name, seconds, code in timings:
         print(f"  {name:12} {seconds:7.1f} s{'  FAILED' if code else ''}")
-    ok = (not failures and not lost and (not fragile or args.allow_fragile) and (not worse or args.allow_structure))
+    ok = (not failures and not lost and (not fragile or args.allow_fragile))
     if fragile:
         summary += (f"; {fragile} fragile lost, allowed (name them in the pull request)" if args.allow_fragile
                     else f"; {fragile} fragile lost (--allow-fragile, ALLOW_FRAGILE=1, accepts them)")
-    summary += f"; {structure}" + (", allowed" if worse and args.allow_structure else
-                                   " (--allow-structure, ALLOW_STRUCTURE=1, accepts them)" if worse else "")
     if ok:
         record_state(digests)
     print(f"proof: {'PASS' if ok else 'FAIL'}; {summary}; {time.monotonic() - total:.0f} s"

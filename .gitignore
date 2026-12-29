@@ -1,5 +1,5 @@
 build/
-/lib/
+/src/lib/
 /res/*
 !/res/README.md
 __pycache__/

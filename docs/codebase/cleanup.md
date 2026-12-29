@@ -5,7 +5,7 @@ the oddity scan, formatting, what steers code generation, lint, and the house ru
 bitfields.
 
 `tools/decomp.py oddscan` counts the oddities. It is a textual scan; heuristic classes such as `hex-name` and
-the magic-number classes have some false positives. Vendored sources (`lib/ogg-vorbis`) are counted apart.
+the magic-number classes have some false positives. Vendored sources (`src/lib/ogg-vorbis`) are counted apart.
 Which classes CI fails on is in [CI checks](../ci-checks.md).
 
 ```sh

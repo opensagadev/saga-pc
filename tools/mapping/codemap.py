@@ -19,8 +19,7 @@ config/code-evidence.csv, one evidence class per row (strongest first):
   extent    bounded, no name proven: the standard address name `_fun_XXXXXXXX`
             (lowercase hex of the retail address; docs/mapping/symbols.md)
 
-Library code is named by tools/mapping/libmatch.py (config/library-objects.json) and is
-not repeated here. A name is written only where the class proves it; where a
+Library code is named by `tools/decomp.py libmatch --write` and is not repeated here. A name is written only where the class proves it; where a
 class proposes a name it cannot spell as a linker name (a sibling function in a
 C++ compiland: the MSVC decoration needs the prototype), the row keeps the
 address name and the proposal goes in the `proposed` column.

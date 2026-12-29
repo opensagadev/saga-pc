@@ -91,8 +91,8 @@ since the code-mapping pass also record why, in
 | `sibling` | the sibling build has a function of that name between the same two named neighbours of the same source file, and its named callees, float constants or named globals agree; it is the only candidate there with an agreeing signal, and this the only unmapped function there that agrees with it | the C name in a C compiland; in a C++ compiland an address name with the name in `proposed` |
 | `extent` | only the decoded extent | address name |
 
-Runtime and SDK library functions are named by `tools/mapping/libmatch.py` and recorded
-in [`library-objects.json`](../../config/library-objects.json); they are not repeated in
+Runtime and SDK library functions are named by `tools/decomp.py libmatch --write`. Their `unit` column names the archive and
+the object, such as `libcmt.lib:exit.obj`; they are not repeated in
 the ledger. An address-name row, or a row named after a runtime function that nothing
 defines, does not keep libmatch out: when a runtime function is proven there, the row takes
 its name and extent (`_printf` had held the `_printf_l` family after it), an address name

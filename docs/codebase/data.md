@@ -103,11 +103,10 @@ values that retail loads from memory.
 
 ### What `matching.json` covers
 
-`tools/match.py` compares each mapped data symbol with a known size as one
-blob after relocation and records only `exact` or `different`. It does not
+`tools/decomp.py results` compares each mapped data symbol that has bytes in the original's file as one
+blob after relocation and records `exact`, `different` or `unwritten`. It does not
 say why; most `different` rows differ only by alignment padding in the
-extent. It does not compare rows without a size, and it compares a C tentative definition as zero
-bytes. Two names mapped to one address hide a value difference completely:
+extent. Zero-initialised data (BSS) has no row; `make check-objects` checks its size. Two names mapped to one address hide a value difference completely:
 `__real@3fb999999999999a` (0.1) and `__real@3fb99999a0000000` (0.1f widened)
 shared one address, so five of the seven functions that used the wrong
 constant were reported exact.

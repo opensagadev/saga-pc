@@ -18,16 +18,19 @@ The Makefile, CI and `make proof` call most of these.
   builds the libraries. Called by `make`.
 - `resources.py`: takes the icon and the Games Explorer files from your executable and finishes the resource section of the
   linked one as the original's build did. Called by `make`.
-- `decomp.py linkorder`: prints the objects in retail link order (`config/units.csv`), called by `make`, and measures how much of the
-  linked code stands in the original's order (the layout match) and how many bytes of the whole file are the same (both in `match.py --update`).
+- `decomp.py linkorder`: prints the objects in retail link order (`config/units.csv`), called by `make`.
 - `prune_objects.py`: deletes objects that no current source produces. Called by `make build`.
 - `debug_identity.py`: build identity of the Debug kind, including uncommitted inputs. Called by `make Debug`.
 - `check.py`: project checks without the retail executable; `--objects`, `--format`, `--tidy`. `make check-core`.
 - `msvcwarn.py`: counts the distinct MSVC warnings of a build. `make check-warnings`.
-- `match.py`: compares every mapped symbol with retail and writes `matching.json`, the badges and the
-  hashes of the original's bytes (`config/retail-hashes.csv`). `make match`, with `FUNC=NAME` for one function.
-- `matchcheck.py`: checks with those hashes, without the original, that `matching.json` is true of the current build.
-  `make check`, run by CI.
+- `match.py`: compares functions with the original, by name, address or file. `make match FUNC=NAME`; `make diff FUNC=NAME` prints
+  both listings.
+- `decomp.py retail` and `decomp.py results`: write the hashes of the original's bytes (`config/retail-hashes.csv`), then
+  `matching.json`, the README numbers and the badges. `make match`.
+- `manifest.py verify`: compares the source with those hashes, without the original. `make check`, run by CI, with
+  `decomp.py results --check` for `matching.json`.
+- `decomp.py selfcheck`: checks that the matching tools still find a wrong byte, without the original. Run by CI.
+- `progress.py`, `reloccheck.py`: what the shared matching code has to know about this game, and its check of the addresses in a function.
 - `decomp.py`: runs the shared tools on this repository ([below](#toolsdecomp-tools-tools-shared-with-other-games)).
 - `proof.py`: build, object identity, match, scans and tests in one verdict line. `make proof`.
 - `sse_align.py`: fails when a global that an aligned SSE instruction touches is not 16-aligned. Run by `make proof`.
@@ -88,6 +91,11 @@ They run the same way, `python3 tools/decomp.py SCAN`. What they allow in this r
 - `rename`: renames identifiers across sources, map, tools and docs from `old,new` CSV lists; `--apply`.
 - `tools/fix/unitize.py` (only here): moves the functions of a retail address range into their target file ([units.md](codebase/units.md)).
 
+### The libraries of the original
+
+`python3 tools/decomp.py libmatch --write` finds the functions of the C runtime and the DirectX SDK in the original and writes
+their rows of `config/symbols.csv`; the `unit` column names the archive and the object (`libcmt.lib:exit.obj`). Run it again after mapping changes.
+
 ## tools/matching/: per-function matching aids
 
 How to read a difference is in [the compiler notes](compiler/README.md). None of these changes `src/` unless
@@ -105,8 +113,6 @@ stated.
 `--android` points at a checkout of the [Android decompilation](https://github.com/opensagadev/saga).
 
 - `codemap.py`: names or bounds unmapped functions with one evidence class per row; `sibling` class is *reference*.
-- `libmatch.py`: identifies statically linked runtime and DirectX SDK functions with `compare/libmatch.py` of the shared
-  tools; rerun after mapping changes.
 - `datasizes.py`: fills blank data sizes in the map from the compiled declarations; `--write`.
 - `layoutscan.py`: derives the original compiland layout of `.text` ([units.md](codebase/units.md)). *Reference*.
 - `langscan.py`: language (C or C++) of each compiland from the Rich header and common symbols.

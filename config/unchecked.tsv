@@ -1,0 +1,12 @@
+# kind	digest	file	name   what src/ compiles that nothing compares with the original; docs/manifest.md
+# regenerate: tools/manifest.py allow (never automatically: a new line is a maintainer's word for it)
+pp	20d97dd90fb298c9d23a570f16874023	src/debug/diagnostics.h	ifndef STUBBED
+pp	92eb2d9e4426ba008639d5103e31cdb6	src/debug/diagnostics.h	ifndef STUBBED_NAMED
+pp	a5ef3c1ff6ad70df1123db89ff0ef9d6	src/nu2api/nucore/common.h	#define SAGA_JOIN_IMPL(a, b) a##b
+pp	a6f1ab5d6e70e4739bd47c0d9b8abf2b	src/nu2api/nucore/common.h	ifndef MAX
+pp	b66532ef96aaef78b317cbf2083f5a58	src/nu2api/nucore/common.h	ifndef MIN
+pp	78548895ff74aad7f653c7ed4d523286	src/nu2api/nucore/common.h	ifndef SAGA_VENDORED_LIBRARY
+pp	11617a3db3a58353d07e086841d2d6c3	src/nu2api/nucore/common.h	ifndef _WIN32_WINNT
+pp	67eaa6b00fae8b654f68b4662959c065	src/nu2api/numath/numtx.h	#define NUMTX_GET_ROW_VEC(mtx, row) ((NUVEC *)&((mtx)[0].m##row##0))
+pp	f60511c3c686df5bb78b4b7b6de84006	src/nu2api/oggreader.h	if defined(__cplusplus) && defined(_OV_FILE_H_)
+pp	3bc41d1dc14f1ac2657f39ccba410f26	src/nu2api/shader_parser.h	ifdef SAGA_SHADER_PARSER_TYPES
