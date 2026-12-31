@@ -21,8 +21,8 @@ A full verify also checks that no address has two functions
 (verify_layout), and that src/ compiles nothing that escapes all of this
 (tools/decomp-tools/annotated/surface.py).
 
-MANIFEST and CONSTS are written from the exe for the tools that search for a
-match. They say where each operand of the original points.
+MANIFEST is written from the exe for the tools that search for a match. It
+says where each operand of the original points.
 """
 import json
 import sys
@@ -35,15 +35,12 @@ import match  # noqa: E402
 ROOT = match.ROOT
 HASHES = ROOT / "config/retail-hashes.csv"
 MANIFEST = ROOT / "build/manifest.tsv"
-CONSTS = ROOT / "build/consts.tsv"
-DATA = (match.VERSION,)
 STARTS = ROOT / "config/starts.txt"
 UNCHECKED = ROOT / "config/unchecked.tsv"
 NOTES = ONLY_NOTES = ROOT / "docs/functions"
 PRAGMAS = {"push_macro", "pop_macro"}
 OTHER_FILES = (".rc", ".manifest")
 OTHER_BUILDS = {"SAGA_DEBUG"}
-SWITCH = None
 # Third-party code the game really was built from, asm and all, and its license: {path: sha256 of the file}. Pinned by
 # content: an edit to one of these files is checked like any other file. tools/dependencies.py fetches these.
 ALLOWED = {f"src/lib/ogg-vorbis/{name}": digest
