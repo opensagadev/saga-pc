@@ -36,7 +36,6 @@ VC8 = Path(os.environ.get("VC8", ROOT / progress.TOOLCHAIN / COMPILER.folder))
 WINSDK6 = Path(os.environ.get("WINSDK6", ROOT / progress.TOOLCHAIN / COMPILER.sdk))
 DXSDK = Path(os.environ.get("DXSDK", ROOT / progress.TOOLCHAIN / "dxsdk"))
 MODULE = progress.MODULE
-VERSION = "original"
 FUNCTIONS, ENDS = ROOT / "config/functions.tsv", ROOT / "config/retail-hashes.csv"
 COMPLETE = False  # `match` and `check` do not ask for every byte of the original: `unmapped` does
 NOT_BUILT = ("debug",)  # folders of src/ that only the Debug build has
