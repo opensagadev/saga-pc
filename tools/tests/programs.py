@@ -10,8 +10,9 @@ import decomp  # noqa: F401 (tells them about this game)
 from tools.lib import ROOT
 from annotated import link, matching
 from compare.binary import COFF
-from vc8 import wine
 
+# Some run the diagnostics of the Debug build, whose Windows functions wibo does not have. `make run` has the same prefix.
+WINE = {"WINEPREFIX": str(ROOT / "build/tools/wine"), "WINEDEBUG": "-all", "WINEDLLOVERRIDES": "winemenubuilder.exe=d"}
 needs_wine = unittest.skipUnless(shutil.which("wine"), "wibo cannot run this program")
 
 
@@ -38,12 +39,20 @@ def linked(exe, *objects, flags=()):
     return said
 
 
+def in_wine_prefix():
+    environment = {**os.environ, **WINE}
+    if not (Path(WINE["WINEPREFIX"]) / "system.reg").is_file():
+        Path(WINE["WINEPREFIX"]).mkdir(parents=True, exist_ok=True)
+        subprocess.run(["wine", "wineboot", "-i"], env=environment, stdin=subprocess.DEVNULL, capture_output=True, check=True, timeout=300)
+    return environment
+
+
 def run(exe, *arguments, in_wine=False, returncode=0, **options):
     """What the program printed: the finished process."""
     command = [link.windows(exe), *map(str, arguments)]
     options.setdefault("timeout", 180)
-    done = (wine.run(command, link.TOOLCHAIN, **options) if in_wine else
-            subprocess.run(["wibo", *command], capture_output=True, text=True, **options))
+    done = subprocess.run(["wine" if in_wine else "wibo", *command], env=in_wine_prefix() if in_wine else None,
+                          capture_output=True, text=True, errors="replace", **options)
     if done.returncode != returncode:
         raise AssertionError(f"exit code {done.returncode}\n{done.stdout}{done.stderr}")
     return done

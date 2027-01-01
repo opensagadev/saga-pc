@@ -11,7 +11,7 @@ make BUILD_KIND=Debug run  # run the Debug executable
 Both compile the same source with `/O2 /Gy /GS /MT` and the same link
 settings. Debug adds the console subsystem, `SAGA_DEBUG` and the sources in `src/debug/`
 (`BUILDS` in `tools/settings.py`); it does not define `DEBUG` or `_DEBUG` or select a debug CRT.
-Both have a map, and a PDB where Wine is installed. Debug's objects are in `build/Debug/`, and
+Both have a map and a PDB. Debug's objects are in `build/Debug/`, and
 `match`, `diff` and `check-objects` read only those of Matching. A name that is missing or defined twice
 fails both links.
 

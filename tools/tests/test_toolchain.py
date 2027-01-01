@@ -83,7 +83,6 @@ class CompilerHeadersTests(unittest.TestCase):
             self.assertTrue(PE(output).imports())
             self.assertIn("saga-pc source-only executable", programs.run(output, returncode=37, timeout=60).stdout)
 
-    @programs.needs_wine
     def test_debug_link_produces_adjacent_pdb_with_rsds_identity(self):
         with tempfile.TemporaryDirectory(prefix="saga-pc-pdb-test-") as temp:
             self.compile(temp, "c", 'int main(void) { return 0; }')
