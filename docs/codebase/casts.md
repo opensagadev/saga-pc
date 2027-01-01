@@ -83,7 +83,7 @@ removal moves `NuDeferredFilterGen::render` through the unit's symbol count.
 
 Narrowing casts also steer code: `id = (i16)object->id` loads a `u16` field with `movsx` instead of `movzx`,
 and `(u16)qrand()` passed to a function emits an explicit `movzwl` before the push. A cast that changes no
-code is removed ([source rules](https://github.com/opensagadev/decomp-tools/blob/main/docs/source-rules.md)).
+code counts as redundant.
 
 Removing a cast in front of a field access can uncover a literal that `tools/decomp.py oddscan` then counts as
 a magic number; name it ([magic-values.md](magic-values.md)).
