@@ -21,7 +21,7 @@ make -j"$(nproc)" build check-objects
 `make setup` downloads every pinned input and verifies its SHA-256, and it
 puts the Ogg and Vorbis sources into the ignored `src/lib/`
 ([where they come from](#ogg-and-vorbis)). The Python packages, clang-format and clang-tidy among them, are in
-`tools/requirements.txt` and go into `.venv/`, or into the virtual environment that is active. `make hooks` alone installs
+`tools/decomp-tools/requirements.txt` and go into `.venv/`, or into the virtual environment that is active. `make hooks` alone installs
 the commit hook: it formats what you commit, and refuses a function that no longer matches. `make setup` also writes
 `build/compile_commands.json`, by which clangd and other editors read `src/` (`make editor`).
 The pins and the installer are shared with other games:

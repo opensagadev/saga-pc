@@ -1,4 +1,0 @@
-#!/usr/bin/env bash
-# The shared checks of tools/decomp-tools/annotated/hooks/pre-commit. It does not write the
-# numbers in README.md: make proof does, over all of src/. Install once with `make hooks`.
-cd "$(git rev-parse --show-toplevel)" && exec tools/decomp-tools/annotated/hooks/pre-commit

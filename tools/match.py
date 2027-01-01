@@ -1,7 +1,6 @@
-#!/usr/bin/env python3
 """Compile src/ and compare each function's bytes with the original.
 
-    tools/match.py [-v] [ADDR|NAME ...] [src/path/file.cpp ...]
+    tools/decomp.py match [-v] [ADDR|NAME ...] [src/path/file.cpp ...]
     (a diff's listing cuts long runs of identical instructions; -v prints all)
     (ADDR with or without 0x; NAME = function name. Colour unless piped or NO_COLOR.)
 
@@ -12,23 +11,20 @@ build/, on all cores, and reused until something it was built from changes
 are compared against the original at its address, with the 4
 bytes at every relocation masked (the .obj does not know final addresses). What the
 mask hides is then checked for each function whose bytes match
-(tools/reloccheck.py): a wrong global or callee is a DIFF too. That needs the
+(tools/decomp.py reloccheck): a wrong global or callee is a DIFF too. That needs the
 object of every file, so it is left out, and said so, until a full run built them.
 Exit code is the number of mismatching functions.
 """
 import os
-import sys
 from pathlib import Path
 
 import pefile
 
-HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
-import progress  # noqa: E402  (puts wibo and the shared tools on their paths)
-import settings  # noqa: E402
-from vc8 import compilers, setup  # noqa: E402
+import progress  # puts wibo on its path
+import settings
+from vc8 import compilers, setup
 
-ROOT = HERE.parent
+ROOT = progress.ROOT
 EXE = progress.EXE
 SRC = ROOT / "src"
 BUILD = ROOT / "build/match"  # apart from the objects of `make build`, which have no debug records
@@ -42,17 +38,9 @@ COMPLETE = False  # `match` and `check` do not ask for every byte of the origina
 NOT_BUILT = ("debug",)  # folders of src/ that only the Debug build has
 LABEL = ""
 
-# The Makefile's flags; /Z7 tells how long each variable is.
-CFLAGS = ["/nologo", "/c", "/O2", "/Gy", "/GS", settings.CRT, "/Z7"]
-
-# Files and folders of src/ that need other flags, proven by matching: {"nu2api/x.cpp": {"/GS": "/GS-"}} replaces
-# one, "" drops it, and {"/O2": "/O2 /Op"} adds one.
-# The game links a libvorbis that Visual C++ 2005 RTM built, without /GS but for vorbisfile.c. libogg was built with SP1.
 # The shader units were compiled with a precompiled header: SHADER_PCH_UNITS in the Makefile.
 PCH = ("HLSLShaderBuilder", "ShaderManagerHLSL", "nushadermanager_gen", "shader_compiler", "shader_dictionary", "shader_parser")
-EXCEPTIONS = {"lib/libvorbis/lib": {"/GS": "/GS-"},
-              "lib/libvorbis/lib/vorbisfile.c": {"/GS-": "/GS"},
-              **{f"nu2api/{unit}.cpp": {"/O2": f"/O2 /Ycnu2api/nu3d/shaderpch.h /FpZ:{BUILD}/{unit}.pch"} for unit in PCH}}
+EXCEPTIONS = settings.EXCEPTIONS | {f"nu2api/{unit}.cpp": {"/O2": f"/O2 /Ycnu2api/nu3d/shaderpch.h /FpZ:{BUILD}/{unit}.pch"} for unit in PCH}
 RTM = VC8.with_name("msvc8-rtm")
 LIBRARIES = setup.sources(SRC / "lib", *settings.LIBRARIES)
 
@@ -68,7 +56,7 @@ def vc8_bin(src):
 def cflags(src):
     """The flag set for one TU (see EXCEPTIONS), and the include folders."""
     src, compiler = Path(src).resolve(), vc8_of(src)
-    flags = list(CFLAGS)
+    flags = list(settings.CFLAGS)
     for place, other in EXCEPTIONS.items():
         if src.is_relative_to((SRC / place).resolve()):
             flags = [new for x in flags for new in other.get(x, x).split()]
@@ -93,8 +81,4 @@ def also_wrong(pe, addr, code, relocs):
     return []
 
 
-sys.modules.setdefault("match", sys.modules[__name__])  # one copy for both, also as a command
 from annotated.matching import *  # noqa: E402,F403
-
-if __name__ == "__main__":
-    run()  # noqa: F405

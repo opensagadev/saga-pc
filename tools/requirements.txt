@@ -1,6 +1,0 @@
-pefile==2024.8.26
-lief==1.0.0
-capstone==5.0.9
-libclang==18.1.1  # tools/decomp.py permute, and other shared tools
-clang-format==18.1.8  # make fmt; other versions format differently
-clang-tidy==18.1.8  # make check-source; other versions have other findings

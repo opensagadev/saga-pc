@@ -289,7 +289,7 @@ def check_badges():
         from .decomp import badges
     else:
         from tools.decomp import badges
-    from progress import BESIDE_BADGES  # noqa: PLC0415  (tools/progress.py)
+    from progress import BESIDE_BADGES  # noqa: PLC0415  (tools/decomp.py progress)
     from report import readme as numbers  # noqa: PLC0415
     report, readme = ROOT / "matching.json", ROOT / "README.md"
     if not report.is_file() or not readme.is_file():

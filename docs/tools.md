@@ -22,14 +22,14 @@ The Makefile, CI and `make proof` call most of these.
 - `debug_identity.py`: build identity of the Debug kind, including uncommitted inputs. Called by `make Debug`.
 - `check.py`: project checks without the retail executable; `--objects` also checks the symbols. `make check-scans`, `make check-objects`.
 - `msvcwarn.py`: counts the distinct MSVC warnings of a build. `make check-warnings`.
-- `match.py`: compares functions with the original, by name, address or file. `make match FUNC=NAME`; `make diff FUNC=NAME` prints
+- `decomp.py match`: compares functions with the original, by name, address or file. `make match FUNC=NAME`; `make diff FUNC=NAME` prints
   both listings.
 - `decomp.py retail` and `decomp.py results`: write the hashes of the original's bytes (`config/retail-hashes.csv`), then
   `matching.json`, the README numbers and the badges. `make match`.
-- `manifest.py verify`: compares the source with those hashes, without the original. `make check`, run by CI.
+- `decomp.py manifest verify`: compares the source with those hashes, without the original. `make check`, run by CI.
 - `decomp.py selfcheck`: checks that the matching tools still find a wrong byte, without the original. Run by CI.
-- `func.py`: one call per step of matching a function; `tools/func.py --help` lists them.
-- `progress.py`, `reloccheck.py`: what the shared matching code has to know about this game, and its check of the addresses in a function.
+- `decomp.py func`: one call per step of matching a function; `tools/decomp.py func --help` lists them.
+- `decomp.py progress`, `decomp.py reloccheck`: what the shared matching code has to know about this game, and its check of the addresses in a function.
 - `decomp.py`: runs the shared tools on this repository ([below](#toolsdecomp-tools-tools-shared-with-other-games)).
 - `proof.py`: build, object identity, match, scans and tests in one verdict line. `make proof`.
 - `sse_align.py`: fails when a global that an aligned SSE instruction touches is not 16-aligned. Run by `make proof`.
