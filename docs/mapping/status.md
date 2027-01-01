@@ -63,7 +63,7 @@ Every row that bounded or named a previously unmapped `.text` range is recorded 
 | `extent` | decoded extent only (recursive descent from fill-delimited starts, jump and index tables followed) |
 
 A second copy of one header-static helper inside one layout row proves a compiland boundary: each
-translation unit emits its own copy once. `tools/mapping/layoutscan.py` uses this as a marker.
+translation unit emits its own copy once.
 
 ## Unreferenced data
 

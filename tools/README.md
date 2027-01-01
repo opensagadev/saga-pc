@@ -22,7 +22,7 @@ and the libraries have no `--help`. Tests are in `tools/tests/` (`make test`); n
 - `crash_symbols.py`: resolves Debug fault addresses offline ([build-kinds.md](../docs/build-kinds.md#debugging-crashes)).
 - `decomp.py datadiff`: classifies each data difference slot by slot ([data.md](../docs/codebase/data.md)).
 - `decomp.py unmapped`: classifies every byte the symbol map does not cover ([status.md](../docs/mapping/status.md)).
-- `decomp.py unitmap --progress`: shows compilands in their target file. `mapping/layoutscan.py --units` rewrites `config/units.csv`.
+- `decomp.py unitmap --progress`: shows compilands in their target file.
 - `settings.py`: what the shared tools have to know about this repository.
 
 Libraries: `lib.py` (configuration, symbol inventory), `candidate_only.py` and `data_members.py`.
@@ -34,12 +34,6 @@ Libraries: `lib.py` (configuration, symbol inventory), `candidate_only.py` and `
 - `oddscan --magic` ranks enum and flag candidates.
 - The rewriters `magicnames`, `sizeofnames` and `rename` edit `src/`. Run `make fmt` afterwards and prove the change with `make proof`.
 - `DECOMP_CACHE_DIR` (default `build/cache`) has the cache of the libclang scans.
-
-## tools/mapping/: the original's source files
-
-- `layoutscan.py`: derives the original compiland layout of `.text` ([units.md](../docs/codebase/units.md)). It needs the map of
-  another build in `build/reference/`, which is not in the repository.
-- `langscan.py`: language (C or C++) of each compiland from the Rich header and common symbols.
 
 ## tools/imports/
 
