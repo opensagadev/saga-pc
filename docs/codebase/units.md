@@ -187,10 +187,7 @@ code of their own in the original are linked with the program. The whole exe mat
 how many are split or undetermined, and how many implemented functions are in their target file.
 
 A move between compilands changes inlining, header-static copies, data and string order and COMDAT
-placement, so every move is its own change: `tools/fix/unitize.py plan|apply ADDRESS` moves a range into its
-target file in retail order, `tools/fix/unitize.py fixconfig` re-keys the config owners,
-`tools/matching/unitscore.py` scores the objects involved, and `make proof` checks the exact set. Grep for a
-file's old path before renaming it (`tools/settings.py` and a few tools name files).
+placement, so every move is its own change, and `make proof` checks the exact set. Grep for a file's old path before renaming it (`tools/settings.py` and a few tools name files).
 
 Open:
 

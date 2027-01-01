@@ -76,7 +76,7 @@ Notes on the rules:
 A cast the rules call redundant stays when the exact build needs it. Each one is a row of
 `config/castscan-keep.csv` (file, function, cast text, occurrence, reason) and is counted as
 `codegen-steering`, so the redundant classes stay near zero. They were found by removing each cast alone and
-re-scoring the unit (`tools/matching/unitscore.py`); a cast stays when its removal changes any score of the
+re-scoring the unit; a cast stays when its removal changes any score of the
 unit. Typical reasons: a `(f32)` of a float expression that changes the x87 code (`terrain_query.cpp`), a
 `(bool)` without which `NOSContext::operator==` is not exact, and identity casts in `nu3d_includes.cpp` whose
 removal moves `NuDeferredFilterGen::render` through the unit's symbol count.
