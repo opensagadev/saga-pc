@@ -1,3 +1,6 @@
+# Format and source checks, then compile src/ and compare it with config/retail-hashes.csv (make check,
+# docs/manifest.md), check matching.json and the numbers README.md shows, test the shared tools, and link. The jobs are in
+# decomp-tools, .github/workflows/check.yml. There is no game exe here, ever. `debug` is what only this game has.
 name: Build
 
 on:
@@ -15,142 +18,50 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  compile:
-    name: MSVC 2005 x86
-    runs-on: ubuntu-24.04
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 2 # a pull request's first parent is the current main
-          persist-credentials: false
-          submodules: true
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: "3.12"
-          cache: pip
-          cache-dependency-path: tools/requirements.txt
-      - name: Install packages
-        run: |
-          python3 -m pip install -r tools/requirements.txt
-          # The runner image has them; install only what an image update dropped.
-          if ! command -v llvm-undname || ! command -v llvm-dlltool-18 || ! { command -v 7zz || command -v 7z; }; then
-            sudo apt-get update
-            sudo apt-get install -y --no-install-recommends llvm llvm-18 7zip
-          fi
-      - name: Cache pinned compilers, linker, SDK and objdiff
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            build/tools/msvc8
-            build/tools/msvc8-rtm
-            build/tools/msvc8-runtime
-            build/tools/dxsdk
-            build/tools/bin
-            build/downloads
-            src/lib
-          key: matching-tools-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tools/settings.py', 'tools/decomp-tools/vc8/toolchain.json', 'tools/decomp-tools/vc8/setup.py') }}
-      - name: Download or verify pinned tools
-        run: make vc8
-      - name: Cache scan facts
-        # unitcache in decomp-tools: declscan, castscan, layoutcheck, standalone and oddscan keep each unit's facts
-        # with the files its parse read; a restored older cache still covers the units whose inputs did not change.
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: build/cache
-          key: scans-${{ hashFiles('tools/**/*.py', 'src/**') }}
-          restore-keys: scans-
-      - name: Check project and tooling
-        run: make -j"$(nproc)" check-scans test
-      - name: Build executable, check symbol coverage and the warning budget
-        run: make -j"$(nproc)" build check-objects check-warnings
-      - name: Check the source against the hashes of the original
-        # On a pull request, main's hashes of the original must also be unchanged.
-        run: |
-          base=
-          if [ "$GITHUB_EVENT_NAME" = pull_request ] && git cat-file -e "HEAD^1:config/retail-hashes.csv"; then
-            base="$RUNNER_TEMP/retail-hashes.csv"
-            git show "HEAD^1:config/retail-hashes.csv" > "$base"
-          fi
-          make check BASE="$base"
-      - name: Check matching.json and the README numbers
-        # Compiled and compared anew, so an entry that says `exact` is exact.
-        run: |
-          tools/decomp.py results
-          git diff --exit-code || { echo "::error::run tools/decomp.py results and commit what it writes"; exit 1; }
-      - name: Check that the matching tools find what is wrong
-        # A new version of decomp-tools that stopped checking would pass everything above. A pull request that leaves the
-        # tools and the workflows alone can't break what this tests. The push to main runs it too.
-        run: |
-          if [ "$GITHUB_EVENT_NAME" = pull_request ] &&
-             ! git diff --name-only --no-renames HEAD^1 HEAD | grep -qvE '^(src/|config/|docs/|matching\.json$|[^/]*\.md$)'; then
-            echo "the tools did not change: not testing them"
-          else
-            tools/decomp.py selfcheck
-          fi
-      - name: Upload build output
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: saga-pc-matching
-          path: build/LEGOStarWarsSaga.exe
-          if-no-files-found: error
-      - name: Build Debug diagnostics and map, check the warning budget
-        run: make -j"$(nproc)" BUILD_KIND=Debug build check-warnings
-      - name: Upload Debug build output
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: saga-pc-debug
-          path: |
-            build/LEGOStarWarsSaga_debug.exe
-            build/Debug/LEGOStarWarsSaga_debug.map
-            build/saga_debug_capture.exe
-          if-no-files-found: error
-      - name: Print all counters (ceilings and report)
-        if: always()
-        run: make stats
-      - name: Upload compiler warnings
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: saga-pc-warnings
-          path: |
-            build/warnings.json
-            build/Debug/warnings.json
-          if-no-files-found: ignore
-      # Fuzzy scores and the whole exe match need the original executable: make match measures them locally.
+  check:
+    uses: opensagadev/decomp-tools/.github/workflows/check.yml@v81
 
-  # clang-format and clang-tidy run beside the build.
-  lint:
-    name: Lint
+  # The tests of this game's own tools, the warnings of each object, and the Debug exe.
+  debug:
+    name: Debug exe
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          submodules: true
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - name: shared tools
+        run: git submodule update --init --depth 1 tools/decomp-tools
+      - uses: ./tools/decomp-tools/.github/actions/setup
+      - name: tests of the tools
+        run: make test
+      - name: objects and warnings
+        run: make build check-objects check-warnings
+      - name: Debug exe and its warnings
+        run: make BUILD_KIND=Debug build check-warnings
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          python-version: "3.12"
-          cache: pip
-          cache-dependency-path: tools/requirements.txt
-      - name: Install packages
-        run: |
-          python3 -m pip install -r tools/requirements.txt
-      - name: Restore pinned compilers and SDK
-        # Restore only: the build job saves this cache with everything it installs.
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
+          name: debug
           path: |
-            build/tools/msvc8
-            build/tools/msvc8-rtm
-            build/tools/msvc8-runtime
-            build/tools/dxsdk
-            build/tools/bin
-            build/downloads
-            src/lib
-          key: matching-tools-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tools/settings.py', 'tools/decomp-tools/vc8/toolchain.json', 'tools/decomp-tools/vc8/setup.py') }}
-      - name: Download or verify pinned tools
-        run: make vc8
-      - name: Check the format and lint
-        run: make lint
+            build/LEGOStarWarsSaga_debug.exe
+            build/Debug/LEGOStarWarsSaga_debug.map
+            build/saga_debug_capture.exe
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: warnings
+          path: |
+            build/warnings.json
+            build/Debug/warnings.json
+          if-no-files-found: ignore
+
+  # The status that main requires. always(): were it skipped because a job before it failed, GitHub would count it as passed.
+  build:
+    needs: [check, debug]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - run: '[ "${{ needs.check.result }} ${{ needs.debug.result }}" = "success success" ]'
