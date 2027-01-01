@@ -73,7 +73,7 @@ AITRIGGERSET_s *AITriggerSetCreate(AITRIGGERSETSYS_s *system, FLOWBOX *box) {
 extern "C" i32 AITriggerSetAddTrigger(AISYS *system, AITRIGGERSET_s *set, GIZMO *gizmo) {
     char *name;
     struct AILOCATOR *locator = NULL;
-    if (system == NULL || set == NULL || !(set->flags_word & 1) || set->trigger_count >= 7 || gizmo == NULL) {
+    if (system == NULL || set == NULL || !(set->flags_word & 1) || set->trigger_count >= 8 || gizmo == NULL) {
         return 0;
     }
 
