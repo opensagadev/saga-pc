@@ -34,9 +34,9 @@ jobs:
         run: |
           python3 -m pip install -r tools/requirements.txt
           # The runner image has them; install only what an image update dropped.
-          if ! command -v llvm-dlltool-18 || ! { command -v 7zz || command -v 7z; }; then
+          if ! command -v llvm-undname || ! command -v llvm-dlltool-18 || ! { command -v 7zz || command -v 7z; }; then
             sudo apt-get update
-            sudo apt-get install -y --no-install-recommends llvm-18 7zip
+            sudo apt-get install -y --no-install-recommends llvm llvm-18 7zip
           fi
       - name: Cache pinned compilers, linker, SDK and objdiff
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
