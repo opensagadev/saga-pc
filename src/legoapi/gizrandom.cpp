@@ -93,7 +93,6 @@ void *GizRandom_ReserveBufferSpace(void *world_ptr) {
 
 i32 gizrandom_gizmotype_id = -1;
 
-// NOLINTNEXTLINE(readability-identifier-naming) -- the subsystem's public name.
 GIZMO *createGizRandom(void *unused, i32 output_count, i32 *weights, char *name) {
     WORLDINFO *world = WorldInfo_CurrentlyLoading();
     GIZRANDOM *random;

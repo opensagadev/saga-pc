@@ -1,16 +1,24 @@
+# The commands that every game has are in tools/decomp-tools/annotated/commands.mk. This file has the build, which is this
+# game's own: a Debug build beside the Matching one, and the link of the original, whose every byte we have.
 PYTHON ?= python3
-# The libclang scans run with SAGA_CLANG_PYTHON when it is set: an interpreter whose libclang is the pinned 18.
-CLANG_PYTHON ?= $(or $(SAGA_CLANG_PYTHON),$(PYTHON))
+PARTS := msvc8-rtm wibo
+REFERENCES := saga
+include tools/decomp-tools/annotated/commands.mk
+
+# The shared tools, where the clone came without them. `make -B` must not take back a newer version that is being tried.
+tools/decomp-tools/annotated/commands.mk:
+	test -f $@ || git submodule update --init tools/decomp-tools
+
 BUILD_KIND ?= Matching
 
 ifeq ($(BUILD_KIND),Matching)
 OBJ_DIR := build/obj
-EXE := build/LEGOStarWarsSaga.exe
-STRICT_EXE := build/strict/LEGOStarWarsSaga.strict.exe
+PROGRAM := build/LEGOStarWarsSaga.exe
+STRICT_PROGRAM := build/strict/LEGOStarWarsSaga.strict.exe
 else ifeq ($(BUILD_KIND),Debug)
 OBJ_DIR := build/Debug/obj
-EXE := build/LEGOStarWarsSaga_debug.exe
-STRICT_EXE := build/Debug/LEGOStarWarsSaga.strict_debug.exe
+PROGRAM := build/LEGOStarWarsSaga_debug.exe
+STRICT_PROGRAM := build/Debug/LEGOStarWarsSaga.strict_debug.exe
 DIAGNOSTIC_OBJECTS := build/Debug/stream_capture.obj build/Debug/log.obj build/Debug/sound_monitor.obj build/Debug/crash_diagnostics.obj build/Debug/skin_trace.obj build/Debug/skin_trace_windows.obj
 DEBUG_CAPTURE_HELPER := build/saga_debug_capture.exe
 DEBUG_STRICT_CAPTURE_HELPER := build/Debug/saga_debug_capture.exe
@@ -28,13 +36,13 @@ MAKEFLAGS += -j$(shell nproc)
 MAKEFLAGS += -r
 .SUFFIXES:
 
-SOURCES := $(filter-out src/debug/sound_monitor.c src/debug/stream_capture.c src/debug/log_copier.c src/debug/log.c src/debug/crash_diagnostics.cpp src/debug/skin_trace.cpp src/debug/skin_trace_windows.cpp,$(shell find src -path src/lib -prune -o -type f \( -name '*.cpp' -o -name '*.c' \) -print | LC_ALL=C sort))
+UNITS := $(filter-out src/debug/sound_monitor.c src/debug/stream_capture.c src/debug/log_copier.c src/debug/log.c src/debug/crash_diagnostics.cpp src/debug/skin_trace.cpp src/debug/skin_trace_windows.cpp,$(shell find src -path src/lib -prune -o -type f \( -name '*.cpp' -o -name '*.c' \) -print | LC_ALL=C sort))
 # The libraries that tools/settings.py names are fetched into src/lib/ here, if they are not there yet.
 DEPENDENCY_SOURCES := $(shell $(PYTHON) tools/lib.py)
 SOURCE_DIRS := $(shell find src -path src/lib -prune -o -type d -print)
 # The module headers (docs/codebase/headers.md), with the src/debug headers.
 PROJECT_HEADERS := $(shell find src -path src/lib -prune -o -type f -name '*.h' -print | LC_ALL=C sort)
-OBJECTS := $(patsubst src/%,$(OBJ_DIR)/%,$(SOURCES:.cpp=.obj))
+OBJECTS := $(patsubst src/%,$(OBJ_DIR)/%,$(UNITS:.cpp=.obj))
 OBJECTS := $(OBJECTS:.c=.obj)
 OBJECTS += $(patsubst src/%.c,$(OBJ_DIR)/%.obj,$(DEPENDENCY_SOURCES))
 # Two sources with one stem (nushaderobject.c and nushaderobject.cpp) would share an object: refuse.
@@ -48,7 +56,7 @@ endif
 # vorbisfile.c keeps them, so it had the game's flags. libogg was built with SP1.
 VORBIS_OBJECTS := $(filter $(OBJ_DIR)/lib/libvorbis/%,$(OBJECTS))
 $(filter-out %/vorbisfile.obj,$(VORBIS_OBJECTS)): CXXFLAGS += /GS-
-$(VORBIS_OBJECTS): TOOLCHAIN := rtm
+$(VORBIS_OBJECTS): COMPILER_BUILD := rtm
 $(VORBIS_OBJECTS): TOOLCHAIN_DIR := build/tools/msvc8-rtm
 BINK_LIB := build/lib/imports/binkw32.lib
 # DirectX SDK libraries, fetched with the toolchain. Beside the imports they hold code and data that the
@@ -92,9 +100,9 @@ pdb_flag = /PDB:$(patsubst %.exe,%.pdb,$(1))
 # The icon and the Games Explorer files come from the original executable, so without it the game has no resources,
 # and neither has it without Wine, in which the resource compiler runs.
 # SAMPLE_RESOURCES=1 puts blank files of the same sizes in their place.
-ORIGINAL_EXE := $(wildcard res/orig/LEGOStarWarsSaga.exe)
+ORIGINAL := $(wildcard res/orig/LEGOStarWarsSaga.exe)
 SAMPLE_RESOURCES ?=
-RESOURCES := $(if $(SAMPLE_RESOURCES),build/resources/placeholder/saga.res,$(if $(and $(ORIGINAL_EXE),$(shell command -v wine)),build/resources/original/saga.res))
+RESOURCES := $(if $(SAMPLE_RESOURCES),build/resources/placeholder/saga.res,$(if $(and $(ORIGINAL),$(shell command -v wine)),build/resources/original/saga.res))
 # The original's static libraries (LIBRARIES in tools/decomp.py). Nothing asks for the first two until the others are in, so the linker
 # takes them on its second round.
 FIRST_LIBS := stackallocator shader
@@ -105,12 +113,12 @@ LDLIBS := kernel32.lib user32.lib gdi32.lib advapi32.lib shell32.lib ole32.lib o
 
 .DEFAULT_GOAL := build
 .DELETE_ON_ERROR:
-.PHONY: all build objects link Matching Debug run setup editor check check-source check-core check-scans lint fmt fmt-check format check-objects check-warnings lower-warning-budget test match diff inspect clean
+.PHONY: all build objects link Matching Debug run check-scans check-objects check-warnings lower-warning-budget test match inspect clean
 
 all: build
 build: link prune-objects
 objects: $(OBJECTS) $(DIAGNOSTIC_OBJECTS)
-link: $(EXE)
+link: $(PROGRAM)
 Matching:
 	$(MAKE) BUILD_KIND=Matching build
 Debug:
@@ -119,17 +127,17 @@ Debug:
 # Objects of renamed or removed units go, so nobody deletes objects by hand.
 prune-objects:
 	@$(PYTHON) tools/prune_objects.py $(OBJ_DIR) $(OBJECTS) $(DIAGNOSTIC_OBJECTS)
-run: $(EXE)
-	cd res && WINEPREFIX="$(CURDIR)/build/tools/wine" WINEDEBUG=-all WINEDLLOVERRIDES="winemenubuilder.exe=d" wine ../$(EXE)
+run: $(PROGRAM)
+	cd res && WINEPREFIX="$(CURDIR)/build/tools/wine" WINEDEBUG=-all WINEDLLOVERRIDES="winemenubuilder.exe=d" wine ../$(PROGRAM)
 
 # Directory dependencies also relink when a source is removed from the input list.
-$(EXE): $(DEBUG_CAPTURE_HELPER) $(OBJECTS) $(DIAGNOSTIC_OBJECTS) $(RESOURCES) $(MODULE_LIBS) $(D3DX_LIB) $(DSOUND_LIB) $(D3D9_LIB) $(DINPUT8_LIB) $(XINPUT_LIB) $(BINK_LIB) $(DXERR_LIB) $(DXGUID_LIB) $(SOURCE_DIRS) src/resources/saga.manifest tools/resources.py tools/settings.py $(TOOLCHAIN_PINS) Makefile tools/cc.py tools/lib.py tools/decomp.py tools/decomp-tools/mapped/linkorder.py config/units.csv
+$(PROGRAM): $(DEBUG_CAPTURE_HELPER) $(OBJECTS) $(DIAGNOSTIC_OBJECTS) $(RESOURCES) $(MODULE_LIBS) $(D3DX_LIB) $(DSOUND_LIB) $(D3D9_LIB) $(DINPUT8_LIB) $(XINPUT_LIB) $(BINK_LIB) $(DXERR_LIB) $(DXGUID_LIB) $(SOURCE_DIRS) src/resources/saga.manifest tools/resources.py tools/settings.py $(TOOLCHAIN_PINS) Makefile tools/cc.py tools/lib.py tools/decomp.py tools/decomp-tools/mapped/linkorder.py config/units.csv
 	$(PYTHON) tools/cc.py $(LINK_OPTIONS) --link --allow-unresolved $@ $$($(PYTHON) tools/decomp.py linkorder --program $(OBJECTS)) $(DIAGNOSTIC_OBJECTS) $(RESOURCES) -- $(LDFLAGS) $(call map_flag,$@) $(call pdb_flag,$@) $(LDLIBS)
 	$(if $(RESOURCES),$(PYTHON) tools/resources.py --finish $@ src/resources/saga.manifest)
 
 # The complete link: every referenced function must be implemented.
 link-strict: $(DEBUG_STRICT_CAPTURE_HELPER) $(OBJECTS) $(DIAGNOSTIC_OBJECTS) $(RESOURCES) $(MODULE_LIBS) $(D3DX_LIB) $(DSOUND_LIB) $(D3D9_LIB) $(DINPUT8_LIB) $(XINPUT_LIB) $(BINK_LIB) $(DXERR_LIB) $(DXGUID_LIB)
-	$(PYTHON) tools/cc.py $(LINK_OPTIONS) --link $(STRICT_EXE) $$($(PYTHON) tools/decomp.py linkorder --program $(OBJECTS)) $(DIAGNOSTIC_OBJECTS) $(RESOURCES) -- $(LDFLAGS) $(call map_flag,$(STRICT_EXE)) $(call pdb_flag,$(STRICT_EXE)) $(LDLIBS)
+	$(PYTHON) tools/cc.py $(LINK_OPTIONS) --link $(STRICT_PROGRAM) $$($(PYTHON) tools/decomp.py linkorder --program $(OBJECTS)) $(DIAGNOSTIC_OBJECTS) $(RESOURCES) -- $(LDFLAGS) $(call map_flag,$(STRICT_PROGRAM)) $(call pdb_flag,$(STRICT_PROGRAM)) $(LDLIBS)
 
 # Debug support contains diagnostics only and never enters Matching objects.
 # Recompile this small Debug-only object so its identity tracks source edits and commits.
@@ -138,8 +146,8 @@ build/Debug/log.obj: src/debug/log.c src/debug/diagnostics.h src/debug/support.h
 	$(PYTHON) tools/cc.py $< $@ $(CPPFLAGS) $(CXXFLAGS)
 
 RESOURCE_FLAGS = /i $(@D) /i build/tools/msvc8/include /i build/tools/msvc8/PlatformSDK/Include
-build/resources/original/saga.res: $(ORIGINAL_EXE) src/resources/saga.rc tools/resources.py tools/cc.py $(TOOLCHAIN_PINS) Makefile
-	$(PYTHON) tools/resources.py --extract $(ORIGINAL_EXE) $(@D)
+build/resources/original/saga.res: $(ORIGINAL) src/resources/saga.rc tools/resources.py tools/cc.py $(TOOLCHAIN_PINS) Makefile
+	$(PYTHON) tools/resources.py --extract $(ORIGINAL) $(@D)
 	$(PYTHON) tools/cc.py --resources $@ src/resources/saga.rc $(RESOURCE_FLAGS)
 build/resources/placeholder/saga.res: src/resources/saga.rc tools/resources.py tools/cc.py $(TOOLCHAIN_PINS) Makefile
 	$(PYTHON) tools/resources.py --placeholder $(@D)
@@ -170,54 +178,22 @@ $(OBJ_DIR)/%.obj: src/%.cpp $(TOOLCHAIN_PINS) Makefile tools/cc.py tools/lib.py
 	$(PYTHON) tools/cc.py --depfile $(@:.obj=.d) --name-stamps $(NAME_STAMPS) $< $@ $(CPPFLAGS) $(CXXFLAGS)
 
 $(OBJ_DIR)/%.obj: src/%.c $(TOOLCHAIN_PINS) Makefile tools/cc.py tools/lib.py
-	$(PYTHON) tools/cc.py --depfile $(@:.obj=.d) --name-stamps $(NAME_STAMPS) $(if $(TOOLCHAIN),--toolchain $(TOOLCHAIN) )$< $@ $(CPPFLAGS) $(CXXFLAGS)
-
-setup:
-	git submodule update --init
-	$(PYTHON) tools/decomp-tools/vc8/setup.py build/tools --game . msvc8-rtm wibo
-	$(PYTHON) tools/check.py --editor
-
-editor:
-	$(PYTHON) tools/check.py --editor
-
-# The checks of the source: everything but the build and the comparison.
-check-source: lint check-core
-
-lint: fmt-check
-	$(PYTHON) tools/check.py --tidy
-
-# Apply .clang-format to src/ (the vendored sources keep their own style); fmt-check only looks.
-fmt format:
-	$(PYTHON) tools/check.py --format-fix
-
-fmt-check:
-	$(PYTHON) tools/check.py --format
+	$(PYTHON) tools/cc.py --depfile $(@:.obj=.d) --name-stamps $(NAME_STAMPS) $(if $(COMPILER_BUILD),--toolchain $(COMPILER_BUILD) )$< $@ $(CPPFLAGS) $(CXXFLAGS)
 
 # The scans fail when a ceiling is exceeded (tools/decomp.py budget; warnings: check-warnings); report
-# counters never fail. check-scans is check-core without the tool tests.
-check-core: check-scans
-	$(PYTHON) -m unittest discover -s tools/tests -p 'test_*.py'
-
+# counters never fail.
 check-scans:
 	$(PYTHON) tools/check.py
 	$(PYTHON) tools/decomp.py oddscan --check
-	$(CLANG_PYTHON) tools/decomp.py declscan --check
-	$(CLANG_PYTHON) tools/decomp.py castscan --check
+	$(PYTHON) tools/decomp.py declscan --check
+	$(PYTHON) tools/decomp.py castscan --check
 	$(PYTHON) tools/decomp.py literalscan --check
 	$(PYTHON) tools/decomp.py floatlit --check
-	$(CLANG_PYTHON) tools/decomp.py layoutcheck
-	$(CLANG_PYTHON) tools/decomp.py standalone --check
-
+	$(PYTHON) tools/decomp.py layoutcheck
+	$(PYTHON) tools/decomp.py standalone --check
 
 check-objects: objects
 	$(PYTHON) tools/check.py --objects
-
-# The source against the hashes of the original's bytes (config/retail-hashes.csv), and matching.json and README.md against
-# that; needs no original executable. BASE=OLD.csv also checks that no hash of an older file was altered.
-check:
-	$(if $(BASE),$(PYTHON) tools/decomp.py retail --base "$(BASE)")
-	$(PYTHON) tools/manifest.py verify
-	$(PYTHON) tools/decomp.py results --check
 
 # Distinct MSVC warnings per code against config/warning-budget.json (tools/cc.py records them per object).
 check-warnings: objects
@@ -240,7 +216,7 @@ stats:
 	@$(PYTHON) tools/decomp.py budget --stats
 
 # Compares everything with the original and writes config/retail-hashes.csv, matching.json, README.md and docs/badges/;
-# FUNC=NuRand, or an address, compares that function only. diff lists it in full, also when it is the same.
+# FUNC=NuRand, or an address, compares that function only.
 ifeq ($(FUNC),)
 match: link check-objects
 	$(PYTHON) tools/decomp.py retail
@@ -249,10 +225,6 @@ else
 match:
 	$(PYTHON) tools/match.py $(FUNC)
 endif
-
-diff:
-	@test -n "$(FUNC)" || { echo 'Usage: make diff FUNC=NuRand'; exit 2; }
-	$(PYTHON) tools/match.py -v $(FUNC)
 
 inspect:
 	$(PYTHON) tools/check.py --inspect

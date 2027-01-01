@@ -108,7 +108,7 @@ class BuildKindTests(unittest.TestCase):
         result = self.make("-p", "build")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("BUILD_KIND = Matching", result.stdout)
-        self.assertIn("EXE := build/LEGOStarWarsSaga.exe", result.stdout)
+        self.assertIn("PROGRAM := build/LEGOStarWarsSaga.exe", result.stdout)
         self.assertIn("OBJ_DIR := build/obj", result.stdout)
         self.assertIn("/subsystem:windows", result.stdout)
         self.assertNotIn("/subsystem:console", result.stdout)

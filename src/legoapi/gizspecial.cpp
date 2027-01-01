@@ -45,7 +45,6 @@ static void GizSpecial_AddGizmos(void *gizmo_sys, i32 type_id, void *world_ptr, 
 static char gizspecial_prefix[8] = "qaz_";
 i32 gizspecial_gizmotype_id = -1;
 
-// NOLINTNEXTLINE(readability-identifier-naming) -- retained genuine subsystem public name.
 GIZMO *createGizSpecial(void *unused, char *name) {
     WORLDINFO *world = WorldInfo_CurrentlyLoading();
     nuhspecial_s scene_special;

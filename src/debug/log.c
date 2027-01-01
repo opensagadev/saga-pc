@@ -1,5 +1,5 @@
 /* Debug-only logging and initialization of the bounded exception observer. */
-#define _CRT_SECURE_NO_DEPRECATE // NOLINT(readability-identifier-naming): required VC8 CRT selector.
+#define _CRT_SECURE_NO_DEPRECATE
 #define WIN32_LEAN_AND_MEAN
 #include "support.h"
 #include <errno.h>

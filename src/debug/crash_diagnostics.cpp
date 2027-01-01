@@ -1,7 +1,7 @@
 /* Debug-only first-chance evidence; never handles or recovers from an exception.
  * Stack overflow is excluded: this observer cannot guarantee available handler stack. */
 #ifndef _WIN32_WINNT
-#define _WIN32_WINNT 0x0501 // NOLINT(readability-identifier-naming): SDK-required Windows XP API selector.
+#define _WIN32_WINNT 0x0501
 #endif
 #define WIN32_LEAN_AND_MEAN
 #include "support.h"

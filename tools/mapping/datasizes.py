@@ -183,15 +183,14 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--write", action="store_true", help="fill the sizes in config/symbols.csv")
     args = parser.parse_args(argv)
-    from tools.check import analysis_configuration, analysis_language
+    from tools.decomp import project as tools
     config = project()
     target = config["target"]
     records = load_symbols()
     candidates = collect(records, compiled_objects())
-    _, overlay, flags = analysis_configuration()
     declared = {}
     for unit in sorted({unit for row in candidates for unit in row["units"]}):
-        declared[unit] = declared_sizes(unit, [*flags, *analysis_language(unit), "-ivfsoverlay", str(overlay)])
+        declared[unit] = declared_sizes(unit, tools.game.analysis_args(unit))
     for row in candidates:
         sizes = {lookup(row["symbol"], *declared[unit]) for unit in row["units"]}
         row["declared"] = sizes.pop() if len(sizes) == 1 else None

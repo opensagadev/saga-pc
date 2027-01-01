@@ -1,13 +1,13 @@
 # House rules enforced by CI
 
-CI runs everything that needs no original files: `make check-core` (project checks, the scans and the
-tool tests), `make lint` in four shards, the Matching and Debug builds with `check-objects`, `check` and
-`check-warnings`, `tools/decomp.py selfcheck`, and `make stats`.
+CI runs everything that needs no original files: `make check-scans` (project checks and the scans), `make test` (the
+tool tests), `make lint`, the Matching and Debug builds with `check-objects`, `check` and
+`check-warnings`, `tools/decomp.py results` and `selfcheck`, and `make stats`.
 
 | rule | checked by | run locally |
 |---|---|---|
 | Formatting follows [.clang-format](../.clang-format); never write `// clang-format off` | `make fmt-check` | `make fmt` |
-| No clang-tidy finding ([.clang-tidy](../.clang-tidy)), Matching and `SAGA_DEBUG` view of each unit | `make lint` | `python3 tools/check.py --tidy` |
+| No clang-tidy finding ([.clang-tidy](../.clang-tidy)) | `make lint` | `tools/decomp.py tidy src/FILE` |
 | Units declare no other unit's functions or data: declare in the owner's header ([declarations.md](codebase/declarations.md)) | declscan | `python3 tools/decomp.py declscan --list` |
 | No oddities: pragmas, `goto`, `register`, `volatile`, `__cdecl`, commented-out code ([cleanup.md](codebase/cleanup.md)) | oddscan | `python3 tools/decomp.py oddscan --list --class NAME` |
 | No casts above the ceilings: redundant casts, duplicate or view types, `other` ([casts.md](codebase/casts.md)) | castscan | `python3 tools/decomp.py castscan --stats` |
@@ -19,9 +19,10 @@ tool tests), `make lint` in four shards, the Matching and Debug builds with `che
 | Every module header compiles on its own, as C and as C++ ([headers.md](codebase/headers.md)) | standalone | `python3 tools/decomp.py standalone HEADER` |
 | Struct layouts are stated in [layout comments](codebase/layout-comments.md) | layoutcheck | `python3 tools/decomp.py layoutcheck` |
 | No new MSVC warning codes, Matching and Debug | `make check-warnings` | `make build check-warnings` |
-| `matching.json` says which symbols of this build are exact, and no recorded hash of the original changes ([workflow.md](workflow.md#the-matching-report-on-pull-requests)) | `make check` | `make check` |
-| The matching tools still find a wrong byte, a wrong address and a wrong hash, also in a new version of decomp-tools | selfcheck | `python3 tools/decomp.py selfcheck` |
-| Every object builds and the tool tests pass | `make check-objects`, `make check-core` | `make test` |
+| What `matching.json` calls exact is exact, and no recorded hash of the original changes ([workflow.md](workflow.md#the-matching-report-on-pull-requests)) | `make check` | `make check` |
+| `matching.json`, compiled and compared anew, comes out as it is in the repository, and so do the README numbers and `docs/badges/` | `tools/decomp.py results` | `tools/decomp.py results` |
+| The matching tools still find a wrong byte, a wrong address and a wrong hash, also in a new version of decomp-tools. A pull request that changes only `src/`, `config/`, docs and `matching.json` skips it | selfcheck | `python3 tools/decomp.py selfcheck` |
+| Every object builds and the tool tests pass | `make check-objects`, `make test` | the same |
 
 `make proof` adds what needs the original executable, so CI does not run it: no exact function or data may be lost (in CI, the matching report lists losses).
 

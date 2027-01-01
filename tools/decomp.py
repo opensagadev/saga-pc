@@ -16,7 +16,6 @@
 A function is its source name, linker name or 0xADDRESS. SagaPc below is all that decomp-tools knows about this
 repository. Other tools import the shared modules from here: `from tools.decomp import diffclass, castscan`.
 """
-from functools import cached_property
 import importlib
 from pathlib import Path
 import sys
@@ -59,6 +58,7 @@ class SagaPc(annotated.game.Game):
     other_port_only = ("MechInputTouch/", "host/", "java/", "gameframework/")
     environment_prefix = "SAGA_"
     vendored = ("src/lib",)
+    analysis_defines = ("_MT",)
     include_folders = ("src", "src/lib/libogg/include", "src/lib/libvorbis/include")
     header_list = check.HEADER_LIST
     debug_define = "SAGA_DEBUG"
@@ -112,22 +112,12 @@ class SagaPc(annotated.game.Game):
         scan = layoutscan()
         return scan.unit_markers(functions, scan.read_csv(scan.ANDROID_UNITS))
 
-    @cached_property
-    def analysis(self):
-        return check.analysis_configuration()
-
-    def analysis_flags(self):
-        _, overlay, flags = self.analysis
-        return [*flags, "-ivfsoverlay", str(overlay)]
-
     def analysis_language(self, unit):
-        return check.analysis_language(str(unit))
+        debug = [f"/D{self.debug_define}"] if str(unit).startswith("src/debug/") else []
+        return [*super().analysis_language(unit), *debug]
 
     def vendored_units(self):
         return lib.dependency_units()
-
-    def clang_format(self):
-        return check.clang_tool("clang-format")
 
     def original_sections(self):
         exe = self.root / "res/orig/LEGOStarWarsSaga.exe"

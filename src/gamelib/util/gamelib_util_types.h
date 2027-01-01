@@ -437,6 +437,7 @@ class NetListenerInterface {
     NetListenerInterface() {
     }
 
+    // NOLINTNEXTLINE(performance-unnecessary-value-param): the original copies the message, its mangled name says so
     virtual void Receive(NETMESSAGE message, u8 channel, const V2Peer &peer) {
     }
 

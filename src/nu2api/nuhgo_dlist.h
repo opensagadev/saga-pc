@@ -20,7 +20,6 @@ extern "C" {
 #ifdef __cplusplus
 }
 #endif
-// NOLINTNEXTLINE(readability-identifier-naming)
 #define PcBootSecondaryFramebuffer (PcBootFramebuffers.fields.secondary_framebuffer)
 #ifdef __cplusplus
 extern "C" {

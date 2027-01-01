@@ -6,7 +6,7 @@
 #include <stddef.h>
 
 #ifndef _WIN32_WINNT
-#define _WIN32_WINNT 0x0501 // NOLINT(readability-identifier-naming): SDK-required Windows XP API selector.
+#define _WIN32_WINNT 0x0501
 #endif
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX

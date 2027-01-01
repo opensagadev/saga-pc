@@ -1,7 +1,6 @@
 """Shared project configuration, symbol inventory and file verification helpers."""
 import hashlib
 import json
-import os
 import sys
 from pathlib import Path
 
@@ -289,15 +288,6 @@ def prepare_code_group_objects(objects, groups, records):
         by_unit.setdefault(unit, []).append(group)
     return {unit: ObjectAnalysis(obj, by_unit[unit], unit) if unit in by_unit else obj
             for unit, obj in objects.items()}
-
-
-def clang_jobs(requested=None):
-    """Worker count for tools that load libclang translation units (scans, clang-tidy). Each worker holds
-    a parse of the module headers (about 1 GB), so the default is 4 whatever the core count; SAGA_CLANG_JOBS or an
-    explicit --jobs overrides it."""
-    if requested:
-        return requested
-    return int(os.environ.get("SAGA_CLANG_JOBS", "4"))
 
 
 if __name__ == "__main__":  # for the Makefile

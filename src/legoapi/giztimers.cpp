@@ -98,7 +98,6 @@ void *GizTimer_ReserveBufferSpace(void *world_info) {
 extern "C" i32 dat_008061b4 = 1;
 i32 giztimer_gizmotype_id = -1;
 
-// NOLINTNEXTLINE(readability-identifier-naming) -- the subsystem's public name.
 GIZMO *createGizTimer(void *unused, f32 time, i32 random_time, char *name) {
     WORLDINFO *world = WorldInfo_CurrentlyLoading();
     GIZTIMER *timer;

@@ -84,6 +84,7 @@ inline NETMESSAGE &NETMESSAGE::operator=(const NETMESSAGE &other) {
     return *this;
 }
 
+// NOLINTNEXTLINE(performance-unnecessary-value-param): the original copies the message, its mangled name says so
 void NetFtpManager::Receive(NETMESSAGE message, u8 channel, const NetAddress &address) {
 }
 

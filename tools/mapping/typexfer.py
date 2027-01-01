@@ -25,11 +25,9 @@ import sys
 import clang.cindex as ci
 
 if __package__:
-    from ..check import analysis_configuration
     from ..lib import CLANG_INCLUDE, ROOT
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-    from tools.check import analysis_configuration
     from tools.lib import CLANG_INCLUDE, ROOT
 
 K = ci.CursorKind
@@ -132,9 +130,8 @@ def android_unit(root):
 
 def pc_unit(text=None):
     """A C++ parse of `text` (default: every module header, standalone in decomp-tools) read as src/saga.h."""
-    from tools.decomp import standalone
-    _, overlay, flags = analysis_configuration()
-    args = [*flags, "-ivfsoverlay", str(overlay), "-x", "c++", "-std=c++98"]
+    from tools.decomp import project, standalone
+    args = [*project.game.analysis_flags(), *project.game.analysis_language(HEADER)]
     text = standalone.all_headers_source() if text is None else text
     return ci.Index.create().parse(str(HEADER), args=args, unsaved_files=[(str(HEADER), text)])
 

@@ -85,6 +85,7 @@ from tools.lib import bindings_for
 from compare.binary import COFF,PE
 from tools.tests.fixtures import object_data,image
 from tools.tests.test_data_members import contract,TARGET
+import tools.decomp  # asks git where the main checkout is, before subprocess.run is replaced below
 TARGET=dict(TARGET,sha256='0'*64)
 from tools import data_members
 Path('build/obj/one.obj').write_bytes(object_data(bytes(8)))
