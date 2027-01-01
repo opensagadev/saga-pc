@@ -5,7 +5,7 @@ copies the program's output into the log.
 """
 import match
 from annotated import link, matching
-from tools.debug_identity import build_identity
+from debug_identity import build_identity
 
 DEBUG = match.SRC / "debug"
 
