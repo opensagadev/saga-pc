@@ -1,8 +1,14 @@
 # House rules enforced by CI
 
-CI runs everything that needs no original files: `make check-scans` (project checks and the scans), `make test` (the
-tool tests), `make lint`, the Matching and Debug builds with `check-objects`, `check` and
-`check-warnings`, `tools/decomp.py results` and `selfcheck`, and `make stats`.
+CI runs everything that needs no original files. [build.yml](../.github/workflows/build.yml) has these jobs, side by side:
+
+- `format and lint`, `matches` and `shared tools find mistakes` are the same in every game (`.github/workflows/check.yml`
+  in decomp-tools): `make check-source` (format, clang-tidy, project checks and the scans); `make check`,
+  `tools/decomp.py results` and `make link`; and `selfcheck`.
+- `Debug exe` is this game's own: `make test` (the tool tests), and the Matching and Debug builds with `check-objects`
+  and `check-warnings`.
+
+A pull request that changes only documents runs the last one alone.
 
 | rule | checked by | run locally |
 |---|---|---|
@@ -21,10 +27,10 @@ tool tests), `make lint`, the Matching and Debug builds with `check-objects`, `c
 | No new MSVC warning codes, Matching and Debug | `make check-warnings` | `make build check-warnings` |
 | What `matching.json` calls exact is exact, and no recorded hash of the original changes ([workflow.md](workflow.md#the-matching-report-on-pull-requests)) | `make check` | `make check` |
 | `matching.json`, compiled and compared anew, comes out as it is in the repository, and so do the README numbers and `docs/badges/` | `tools/decomp.py results` | `tools/decomp.py results` |
-| The matching tools still find a wrong byte, a wrong address and a wrong hash, also in a new version of decomp-tools. A pull request that changes only `src/`, `config/`, docs and `matching.json` skips it | selfcheck | `python3 tools/decomp.py selfcheck` |
+| The matching tools still find a wrong byte, a wrong address and a wrong hash, also in a new version of decomp-tools. Runs only when the version of decomp-tools changes | selfcheck | `python3 tools/decomp.py selfcheck` |
 | Every object builds and the tool tests pass | `make check-objects`, `make test` | the same |
 
-`make proof` adds what needs the original executable, so CI does not run it: no exact function or data may be lost (in CI, the matching report lists losses).
+`make proof` adds what needs the original executable, so CI does not run it: no exact function or data may be lost (in CI, the matching report lists them).
 
 ## Ceilings and report counters
 
