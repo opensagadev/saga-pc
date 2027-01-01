@@ -7,24 +7,19 @@ how the source is organised.
 ## Setup
 
 ```sh
-sudo apt-get install 7zip               # besides the packages of every game
 make setup                              # the compilers, libraries and Python packages, and the commit hook
 . .venv/bin/activate                    # in each new shell
 make check-source test
 make check-objects
 ```
 
-wibo runs the compiler and the linker. Install Wine too for what wibo cannot do: PDB files, the resource section, running the game,
-and the few tests that `make test` skips without it.
+wibo runs the compiler, the linker and the resource compiler. Only running the game needs Wine, and the three tests of the Debug
+build's diagnostics, which `make test` skips without it:
 
 ```sh
 sudo dpkg --add-architecture i386 && sudo apt-get update
-sudo apt-get install --no-install-recommends wine wine64 wine32:i386 winbind
+sudo apt-get install --no-install-recommends wine wine64 wine32:i386
 ```
-
-Without Wine every link leaves the PDB out, as in CI: `mspdb80.dll` sends the PDB to a server process (`mspdbsrv.exe`) by RPC, where
-wibo 1.3.0 crashes. In Wine 9 that server needs `ntlm_auth` (the `winbind` package). The resource compiler `rc.exe` calls `CharNextW`,
-which wibo 1.3.0 does not have, so without Wine the executable has no resource section either.
 
 The libclang tools run 4 workers of about 1 GB each by default (`DECOMP_CLANG_JOBS` or `--jobs` changes it).
 
@@ -47,8 +42,7 @@ release whose `d3dx9.lib` imports `d3dx9_35.dll`), fetched unmodified into `buil
 
 The icon, the box picture and the Games Explorer texts are not ours to publish, so the build takes them from your executable
 (into `build/resources/`) and compiles `src/resources/saga.rc` with the SDK's resource compiler. The finished
-resource section is equal to the original's byte by byte. Without the original executable or without Wine the build works and leaves
-the resources out.
+resource section is equal to the original's byte by byte. Without the original executable the build works and leaves the resources out.
 
 ## Source tree
 
