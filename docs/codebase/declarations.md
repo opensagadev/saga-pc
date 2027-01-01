@@ -19,7 +19,7 @@ python3 tools/decomp.py declscan src/legoapi --fix --dry-run
 ```
 
 Declare a new function or global in the owner's header ([headers.md](headers.md) says which header owns
-what); [CI checks](../ci-checks.md) says what fails. `--fix` deletes only whole-line
+what); [CI checks](README.md#what-ci-checks) says what fails. `--fix` deletes only whole-line
 declarations without a comment of their own: a comment above, a trailing comment or a nearby
 `MATCH-EXCEPTION` keeps a declaration.
 

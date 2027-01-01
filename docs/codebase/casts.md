@@ -2,7 +2,7 @@
 
 A decompilation collects casts: each one made a function compile or match when it was written, and few
 were removed when the types got better. `tools/decomp.py castscan` puts every explicit cast in `src/` into a
-class by the reason it is there. Which counts CI holds is in [CI checks](../ci-checks.md).
+class by the reason it is there. Which counts CI holds is in [CI checks](README.md#what-ci-checks).
 
 ```sh
 python3 tools/decomp.py castscan --stats                       # counts per class
@@ -83,7 +83,7 @@ removal moves `NuDeferredFilterGen::render` through the unit's symbol count.
 
 Narrowing casts also steer code: `id = (i16)object->id` loads a `u16` field with `movsx` instead of `movzx`,
 and `(u16)qrand()` passed to a function emits an explicit `movzwl` before the push. A cast that changes no
-code is removed ([source rules](../source-rules.md)).
+code is removed ([source rules](https://github.com/opensagadev/decomp-tools/blob/main/docs/source-rules.md)).
 
 Removing a cast in front of a field access can uncover a literal that `tools/decomp.py oddscan` then counts as
 a magic number; name it ([magic-values.md](magic-values.md)).

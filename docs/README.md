@@ -1,35 +1,25 @@
 # Documentation
 
-[The README](../README.md) is the entry point. The rules for a contribution, by people and AI agents alike, are in
-[workflow.md](workflow.md#rules-for-a-contribution). [source-rules.md](source-rules.md) owns the
-rules for how source is written.
+Read the [rules for a contribution](https://github.com/opensagadev/decomp-tools/blob/main/docs/workflow.md#rules-for-a-contribution) first, and the
+[source rules](https://github.com/opensagadev/decomp-tools/blob/main/docs/source-rules.md) before you edit `src/`.
 
-## Getting started
+The pages that hold for every game are in [decomp-tools](https://github.com/opensagadev/decomp-tools/blob/main/docs/README.md), and in your clone in `tools/decomp-tools/docs/`:
 
-- [setup.md](setup.md): system packages, `make setup`, the retail executable you supply, the pinned toolchain,
-  the repository layout and the fetched Ogg/Vorbis sources.
+- [setup](https://github.com/opensagadev/decomp-tools/blob/main/docs/setup.md)
+- [workflow](https://github.com/opensagadev/decomp-tools/blob/main/docs/workflow.md)
+- [source rules](https://github.com/opensagadev/decomp-tools/blob/main/docs/source-rules.md)
+- [matching a function](https://github.com/opensagadev/decomp-tools/blob/main/docs/matching.md)
+- [CI checks](https://github.com/opensagadev/decomp-tools/blob/main/docs/ci-checks.md)
+- [tools](https://github.com/opensagadev/decomp-tools/blob/main/docs/tools.md)
+- [how a match is checked, and the numbers](https://github.com/opensagadev/decomp-tools/blob/main/docs/manifest.md)
+- [compiler notes](https://github.com/opensagadev/decomp-tools/blob/main/notes/README.md): why code matches or not
+
+This folder has what is true for this repository only:
+
+- [game.md](game.md): what differs here: Wine, the toolchain's libraries and resources, the source tree, `make proof` and the checks.
 - [build-kinds.md](build-kinds.md): the Matching and Debug builds, logging, and resolving crash addresses.
-- [workflow.md](workflow.md): the steps for one function, proving a change with `make proof`, the matching
-  comment on pull requests and what the README numbers measure.
-- [ci-checks.md](ci-checks.md): every house rule CI enforces, with the command that checks it.
-- [tools.md](tools.md): the tools, what each does and when to use it.
-
-## Compiler: why code matches or not
-
-Read these before matching work. They are shared with other games built with the same compiler: the pages are in
-`tools/decomp-tools/notes/`, with [an overview and the working method](https://github.com/opensagadev/decomp-tools/blob/main/notes/README.md).
-[compiler/README.md](compiler/README.md) adds what is true for this game only.
-
-- [registers.md](https://github.com/opensagadev/decomp-tools/blob/main/notes/registers.md): variables and temporaries, register order, address operands,
-  constants in registers.
-- [symbol-ids.md](https://github.com/opensagadev/decomp-tools/blob/main/notes/symbol-ids.md): why unrelated edits flip a few functions.
-- [calls-and-hooks.md](https://github.com/opensagadev/decomp-tools/blob/main/notes/calls-and-hooks.md): registers that survive a call, and the empty debug hooks.
-- [x87.md](https://github.com/opensagadev/decomp-tools/blob/main/notes/x87.md): float operand order and other float differences.
-- [instruction-order.md](https://github.com/opensagadev/decomp-tools/blob/main/notes/instruction-order.md), [stack-frames.md](https://github.com/opensagadev/decomp-tools/blob/main/notes/stack-frames.md),
-  [inlining.md](https://github.com/opensagadev/decomp-tools/blob/main/notes/inlining.md), [control-flow.md](https://github.com/opensagadev/decomp-tools/blob/main/notes/control-flow.md): instruction motion, stack
-  slots, inlining, and return blocks, shrink wrap and loops.
-- [idioms.md](https://github.com/opensagadev/decomp-tools/blob/main/notes/idioms.md): the catalogue of source idioms (`I` and `U` numbers) behind near-exact
-  functions.
+- [compiler/README.md](compiler/README.md): what the compiler notes lack about this game, and the method for closing a difference.
+- [../tools/README.md](../tools/README.md): the tools that only this game has.
 
 ## Codebase: how the source is written
 

@@ -1,4 +1,4 @@
-# kind	digest	file	name   what src/ compiles that nothing compares with the original; docs/manifest.md
+# kind	digest	file	name   what src/ compiles that nothing compares with the original; tools/decomp-tools/docs/manifest.md
 # regenerate: tools/decomp.py manifest allow (never automatically: a new line is a maintainer's word for it)
 pp	20d97dd90fb298c9d23a570f16874023	src/debug/diagnostics.h	ifndef STUBBED
 pp	92eb2d9e4426ba008639d5103e31cdb6	src/debug/diagnostics.h	ifndef STUBBED_NAMED

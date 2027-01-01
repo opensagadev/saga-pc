@@ -1,12 +1,12 @@
 # Cleanup: what a real codebase would not have
 
-The goal and the allowed and banned forms are in [the source rules](../source-rules.md). This page covers
+The goal and the allowed and banned forms are in [the source rules](https://github.com/opensagadev/decomp-tools/blob/main/docs/source-rules.md). This page covers
 the oddity scan, formatting, what steers code generation, lint, and the house rules for enums, flags and
 bitfields.
 
 `tools/decomp.py oddscan` counts the oddities. It is a textual scan; heuristic classes such as `hex-name` and
 the magic-number classes have some false positives. Vendored sources (`src/lib`) are counted apart.
-Which classes CI fails on is in [CI checks](../ci-checks.md).
+Which classes CI fails on is in [CI checks](README.md#what-ci-checks).
 
 ```sh
 python3 tools/decomp.py oddscan                          # table: count, files, top files per class

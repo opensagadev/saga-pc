@@ -4,7 +4,7 @@ This is the PC game, so a `Pc`, `_PC` or `_pc` marker only says something where 
 PC. The cleanup removed the markers that existed only to tell a PC record or function from its Android twin
 (`GIZMO_PC`, `ApplyPc`, `texture_pc`): the twin was either the same thing (one record now) or a different
 thing (a descriptive name now). A name invented for PC-only code may carry a `Pc` suffix
-([source rules](../source-rules.md)).
+([source rules](https://github.com/opensagadev/decomp-tools/blob/main/docs/source-rules.md)).
 
 oddscan's `pc-suffix` class counts the markers in code identifiers (strings and comments are not counted):
 `python3 tools/decomp.py oddscan --list --class pc-suffix`. The names kept by the cleanup are below.
