@@ -27,7 +27,9 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from tools.decomp import diffclass, idiomscan, project  # noqa: E402
+import tools.lib  # noqa: F401, E402 (finds the shared tools)
+import decomp  # noqa: F401, E402 (tells them about this game)
+from vc8 import diffclass, idiomscan, project  # noqa: E402
 
 ADDRESS = re.compile(r"0x[0-9a-f]{6,}")
 BRANCH = re.compile(r"\s(call|j[a-z]+)\s")

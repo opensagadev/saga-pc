@@ -26,7 +26,7 @@ Each compiland gets a proposed source path, a language (C or C++) with the
 evidence for it, a confidence, and the source files it currently lives in.
 Unity compilands (a .cpp that #includes .c/.cpp files) get one row per included
 file. `--write` replaces config/layout-target.csv; without it the summary is
-printed only. config/units.csv is derived from this table (decomp.py unitmap), so
+printed only. config/units.csv is derived from this table (`--units`), so
 it is not an input here.
 
     python3 tools/mapping/layoutscan.py --batman build/reference/batman-mac --write
@@ -512,7 +512,8 @@ def unit_markers(functions, units, use_exe=True):
     try:
         if not use_exe:
             raise OSError("retail EXE not used")
-        from tools.decomp import unitmap
+        import decomp  # noqa: F401, PLC0415 (tells the shared tools about this game)
+        from mapped import unitmap  # noqa: PLC0415
         return unitmap.markers(functions), True
     except (OSError, ValueError, ImportError):
         return {int(u["start"], 16): u["marker"] for u in units if u["evidence"] == "marker"}, False
@@ -596,6 +597,14 @@ def unity_review(name, low, start):
     hits = [(va, r) for va, r in sorted(REVIEW.items())
             if low <= va <= start and r.get("name") == stem and not r.get("join")]
     return (hits[-1][0], hits[-1][1].get("conf")) if hits else (start, None)
+
+
+def unitmap():
+    """The shared module that derives config/units.csv, told what this table knows beyond its rows."""
+    import decomp
+    from mapped import unitmap as shared
+    decomp.GAME.area_of, decomp.GAME.unity_start = area_of, unity_review
+    return shared
 
 
 def label_of(f, batman):
@@ -1110,8 +1119,11 @@ def main(argv=None):
     parser.add_argument("--write", action="store_true", help=f"write {TABLE.relative_to(ROOT)}")
     parser.add_argument("--show", help="print one compiland (address inside it) with its functions")
     parser.add_argument("--json", action="store_true", help="print the summary as JSON")
+    parser.add_argument("--units", action="store_true", help="derive config/units.csv from that table")
     parser.add_argument("--plan", action="store_true", help="print the per-file migration actions")
     args = parser.parse_args(argv)
+    if args.units:
+        return unitmap().main([])
 
     from tools.lib import number, project
     target = project()["target"]

@@ -2,7 +2,9 @@
 import collections
 import unittest
 
-from tools.decomp import unmapped
+import tools.lib  # noqa: F401 (finds the shared tools)
+import decomp  # noqa: F401 (tells the shared tools about this game)
+from mapped import unmapped
 from tools.mapping import codemap
 
 

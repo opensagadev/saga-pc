@@ -270,26 +270,22 @@ def source_files(headers=False):
 
 def check_unit_table():
     """config/units.csv names and boundaries follow config/layout-target.csv."""
-    if __package__:
-        from .decomp import unitmap
-    else:
-        from tools.decomp import unitmap
+    from tools.mapping import layoutscan  # noqa: PLC0415
+    unitmap = layoutscan.unitmap()
     layout = ROOT / unitmap.LAYOUT
     if not layout.is_file():
         return  # synthetic trees without the layout table
     errors = unitmap.check(layout, ROOT / unitmap.UNITS)
     if errors:
         raise ValueError("config/units.csv is stale against config/layout-target.csv "
-                         "(run python3 tools/decomp.py unitmap):\n  - " + "\n  - ".join(errors[:20]))
+                         "(run python3 tools/mapping/layoutscan.py --units):\n  - " + "\n  - ".join(errors[:20]))
 
 
 def check_badges():
     """README badge blocks and docs/badges/*.svg follow matching.json's progress."""
-    if __package__:
-        from .decomp import badges
-    else:
-        from tools.decomp import badges
-    from progress import BESIDE_BADGES  # noqa: PLC0415  (tools/decomp.py progress)
+    import decomp  # noqa: F401, PLC0415 (tells the shared tools about this game)
+    from report import badges  # noqa: PLC0415
+    from progress import BESIDE_BADGES  # noqa: PLC0415  (tools/decomp-tools/decomp.py progress)
     from report import readme as numbers  # noqa: PLC0415
     report, readme = ROOT / "matching.json", ROOT / "README.md"
     if not report.is_file() or not readme.is_file():

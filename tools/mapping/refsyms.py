@@ -310,7 +310,8 @@ class Ours:
 def our_functions(unit, names):
     """{name: Ours} for definitions in `unit`: parameters and locals in declaration order (libclang)."""
     import clang.cindex as ci
-    from tools.decomp import project
+    import decomp  # noqa: F401, PLC0415 (tells the shared tools about this game)
+    from vc8 import project  # noqa: PLC0415
     parsed = ci.Index.create().parse(str(ROOT / unit), args=project.game.analysis_args(unit))
     wanted, found = set(names), {}
 

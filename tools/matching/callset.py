@@ -25,13 +25,10 @@ import json
 from pathlib import Path
 import sys
 
-if __package__:
-    from ..decomp import diffclass
-    from ..lib import source_name
-else:
-    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-    from tools.decomp import diffclass
-    from tools.lib import source_name
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from tools.lib import source_name  # noqa: E402
+import decomp  # noqa: F401, E402 (tells the shared tools about this game)
+from vc8 import diffclass  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 

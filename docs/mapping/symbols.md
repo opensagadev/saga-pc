@@ -73,7 +73,7 @@ source name, or prototype.
 A row in this file claims an address, a linker name and an extent. Rows added
 since the code-mapping pass also record why, in
 [`code-evidence.csv`](../../config/code-evidence.csv) (written and checked by
-`tools/mapping/codemap.py`; extents from `tools/decomp.py unmapped --functions`). Its columns:
+`tools/mapping/codemap.py`; extents from `tools/decomp-tools/decomp.py unmapped --functions`). Its columns:
 
 | Column | Meaning |
 | --- | --- |
@@ -91,7 +91,7 @@ since the code-mapping pass also record why, in
 | `sibling` | the sibling build has a function of that name between the same two named neighbours of the same source file, and its named callees, float constants or named globals agree; it is the only candidate there with an agreeing signal, and this the only unmapped function there that agrees with it | the C name in a C compiland; in a C++ compiland an address name with the name in `proposed` |
 | `extent` | only the decoded extent | address name |
 
-Runtime and SDK library functions are named by `tools/decomp.py libmatch --write`. Their `unit` column names the archive and
+Runtime and SDK library functions are named by `tools/decomp-tools/decomp.py libmatch --write`. Their `unit` column names the archive and
 the object, such as `libcmt.lib:exit.obj`; they are not repeated in
 the ledger. An address-name row, or a row named after a runtime function that nothing
 defines, does not keep libmatch out: when a runtime function is proven there, the row takes
@@ -109,7 +109,7 @@ identified or ported). One format everywhere: no `FUN_`, `sub_`, upper-case
 digits or shortened addresses. The form for data is `dat_` plus eight hex
 digits (`dat_007facf0`, linker name `_dat_007facf0`). Address names are counted
 separately from identified names (`matching.json`
-`mapping_code_address_named_bytes`; README) and by `tools/decomp.py oddscan`
+`mapping_code_address_named_bytes`; README) and by `tools/decomp-tools/decomp.py oddscan`
 (class `address-name`, over `src/` and the map rows). The count shrinks as rows
 get real names; a new address name raises it, which is expected. Older
 address-suffixed names are oddscan class `hex-name`.
@@ -185,15 +185,15 @@ header corrects this one ABI declaration: the pinned `Kernel32.Lib` contains
 The rest of the import metadata stored in `.rdata` is mapped as what it is. The
 import descriptors use the linker names `__IMPORT_DESCRIPTOR_<module>` and
 `__NULL_IMPORT_DESCRIPTOR` (20 bytes each). The linker-generated pieces without
-a spellable linker name get provisional names: `saga_import_lookup_<dll>` (the
-import lookup table with its terminator), `saga_import_address_end_<dll>` (the
+a spellable linker name get provisional names: `original_import_lookup_<dll>` (the
+import lookup table with its terminator), `original_import_address_end_<dll>` (the
 IAT terminator, `\x7f<module>_NULL_THUNK_DATA` in the import library),
-`saga_import_name_<dll>_<api>` (hint/name entries, padded to two bytes) and
-`saga_import_dll_name_<dll>`. The debug directory (`saga_debug_directory`) and
-its CodeView record (`saga_debug_data_0`), the load configuration
+`original_import_name_<dll>_<api>` (hint/name entries, padded to two bytes) and
+`original_import_dll_name_<dll>`. The debug directory (`original_debug_directory`) and
+its CodeView record (`original_debug_data_0`), the load configuration
 (`__load_config_used`, 72 bytes) and the SafeSEH handler table
 (`___safe_se_handler_table`) complete the PE structures inside sections.
-`python3 tools/decomp.py unmapped --check` re-derives every one of these rows from the
+`tools/decomp-tools/decomp.py unmapped --check` re-derives every one of these rows from the
 PE headers, and every `??_C@`/`__real@` row from the bytes its name encodes.
 
 The matcher recognizes mapped IAT slots and import thunks from the verified

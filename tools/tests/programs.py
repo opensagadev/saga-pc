@@ -5,7 +5,8 @@ import shutil
 import subprocess
 import unittest
 
-import tools.decomp  # noqa: F401 (first: it knows the folders of the shared tools)
+import tools.lib  # noqa: F401 (finds the shared tools)
+import decomp  # noqa: F401 (tells them about this game)
 from tools.lib import ROOT
 from annotated import link, matching
 from compare.binary import COFF

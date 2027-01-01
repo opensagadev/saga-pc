@@ -53,7 +53,8 @@ def parse(log, root=ROOT):
 
 def compiled(kind):
     """{source file: what the compiler said about it}, of every file of that build."""
-    import tools.decomp  # noqa: F401, PLC0415 (it knows the folders of the shared tools)
+    import tools.lib  # noqa: F401, PLC0415 (finds the shared tools)
+    import decomp  # noqa: F401, PLC0415 (tells them about this game)
     from annotated import matching  # noqa: PLC0415
     import match  # noqa: PLC0415
     import settings  # noqa: PLC0415
@@ -93,7 +94,9 @@ def main(argv=None):
     parser.add_argument("--write-budget", action="store_true", help="lower the budget to the current counts")
     parser.add_argument("--budget", type=Path, default=BUDGET)
     args = parser.parse_args(argv)
-    from tools.decomp import budget  # noqa: PLC0415
+    import tools.lib  # noqa: F401, PLC0415 (finds the shared tools)
+    import decomp  # noqa: F401, PLC0415 (tells the shared tools about this game)
+    from source import budget  # noqa: PLC0415
     report = collect(compiled(args.kind))
     REPORTS[args.kind].parent.mkdir(parents=True, exist_ok=True)
     REPORTS[args.kind].write_text(json.dumps(report, indent=1) + "\n")

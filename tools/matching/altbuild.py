@@ -19,13 +19,10 @@ import subprocess
 import sys
 import tempfile
 
-if __package__:
-    from ..decomp import diffclass
-    from ..lib import ROOT, bindings_for, load_symbols, localize_unit_statics, number, object_path, project, retail
-else:
-    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-    from tools.decomp import diffclass
-    from tools.lib import ROOT, bindings_for, load_symbols, localize_unit_statics, number, object_path, project, retail
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from tools.lib import ROOT, bindings_for, load_symbols, localize_unit_statics, number, object_path, project, retail  # noqa: E402
+import decomp  # noqa: F401, E402 (tells the shared tools about this game)
+from vc8 import diffclass  # noqa: E402
 from compare.binary import COFF, BinaryError, relocate_function  # noqa: E402
 
 
@@ -56,7 +53,7 @@ def main():
     add, drop = split_flags(extra)
     unit = Path(args.unit)
     source = ROOT / unit
-    import match  # noqa: PLC0415 (tools/decomp.py puts it on the path)
+    import match  # noqa: PLC0415 (tools/decomp-tools/decomp.py puts it on the path)
     standard = match.cflags(source)
     unknown = [flag for flag in drop if flag not in standard]
     if unknown:

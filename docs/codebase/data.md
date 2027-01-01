@@ -2,14 +2,14 @@
 
 Code matching cannot see what a table holds: a function that reads
 `GameMenuInfo` is exact as long as its relocation names the right address,
-whatever the table contains. `tools/decomp.py datadiff` compares the data itself.
+whatever the table contains. `tools/decomp-tools/decomp.py datadiff` compares the data itself.
 
 ## Method
 
 ```sh
-python3 tools/decomp.py datadiff                     # ranked report (about 80 s)
-python3 tools/decomp.py datadiff --symbol MenuInfo --slots
-python3 tools/decomp.py datadiff --json report.json
+tools/decomp-tools/decomp.py datadiff                     # ranked report (about 80 s)
+tools/decomp-tools/decomp.py datadiff --symbol MenuInfo --slots
+tools/decomp-tools/decomp.py datadiff --json report.json
 ```
 
 For every data symbol that `config/symbols.csv` maps outside `.text`, each
@@ -103,7 +103,7 @@ values that retail loads from memory.
 
 ### What `matching.json` covers
 
-`tools/decomp.py results` compares each mapped data symbol that has bytes in the original's file as one
+`tools/decomp-tools/decomp.py results` compares each mapped data symbol that has bytes in the original's file as one
 blob after relocation and records `exact`, `different` or `unwritten`. It does not
 say why; most `different` rows differ only by alignment padding in the
 extent. Zero-initialised data (BSS) has no row; `make check-objects` checks its size. Two names mapped to one address hide a value difference completely:
@@ -114,7 +114,7 @@ constant were reported exact.
 ## Open items
 
 When this page was last measured, one real data difference was left; every other difference was
-alignment padding. `python3 tools/decomp.py datadiff` gives the current list. Known open:
+alignment padding. `tools/decomp-tools/decomp.py datadiff` gives the current list. Known open:
 
 - `MenuInfo` (`src/gameapi/gamemenuall.cpp`, class a): slots whose retail functions are not ported yet,
   so those menus have no enter, draw or update step (`--symbol MenuInfo --slots` lists them).

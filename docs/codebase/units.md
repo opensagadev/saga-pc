@@ -8,20 +8,20 @@ codegen rules that place a function in a unit, and how far `src/` follows the la
 - Table: [`config/layout-target.csv`](../../config/layout-target.csv), one row per compiland, and one row per
   included file inside a unity compiland.
 - Unit table: [`config/units.csv`](../../config/units.csv), one row per compiland, derived from it by
-  `tools/decomp.py unitmap`.
+  `tools/mapping/layoutscan.py --units`.
 
 ```sh
 python3 tools/mapping/layoutscan.py --batman build/reference/batman-mac --write   # regenerate the table
 python3 tools/mapping/layoutscan.py --batman DIR --show 0x497c10                   # one compiland, function by function
 python3 tools/mapping/layoutscan.py --batman DIR --plan                            # action per current file
-python3 tools/decomp.py unitmap                         # rewrite config/units.csv (needs res/ for the marker column)
-python3 tools/decomp.py unitmap --progress              # compilands whose code is in their target file
-python3 tools/decomp.py unitmap --show 0x497c10         # one compiland
+tools/mapping/layoutscan.py --units                         # rewrite config/units.csv (needs res/ for the marker column)
+tools/decomp-tools/decomp.py unitmap --progress              # compilands whose code is in their target file
+tools/decomp-tools/decomp.py unitmap --show 0x497c10         # one compiland
 ```
 
 The Batman map is private and never committed. Without it `layoutscan.py` still runs, but only reviewed
 decisions and Android hints name the rows. `tools/check.py` fails when the names or boundaries of
-`config/units.csv` differ from the layout table (`decomp.py unitmap --check`).
+`config/units.csv` differ from the layout table (`make check-scans`).
 
 ## Table columns
 
@@ -167,7 +167,7 @@ that are left, next to the definitions the compiler makes itself.
 
 **Link order.** The original was linked from the game's own objects, then a static library per engine module
 (`nucore`, the cutscenes, `gameapi`, `legoapi`, `numath`, `nu3d`, network, `edtools`, `gamelib`, `nusound`, editor, `nuwin`),
-the runtime, the stack allocator and the shader library. Our build does the same: `tools/decomp.py linkorder`
+the runtime, the stack allocator and the shader library. Our build does the same: `tools/decomp-tools/decomp.py linkorder`
 prints the objects for the program and the members of each library (`LIBRARIES`), and the link (`LINK` in `tools/settings.py`) searches the
 libraries behind the system libraries, in Visual Studio's order. The linker takes a member when something first
 needs it, so inside a library the order follows from which unit mentions a symbol first. A unit that is out of
@@ -183,7 +183,7 @@ code of their own in the original are linked with the program. The whole exe mat
 
 ## Progress and open work
 
-`python3 tools/decomp.py unitmap --progress` prints how many compilands have all their code in their target file,
+`tools/decomp-tools/decomp.py unitmap --progress` prints how many compilands have all their code in their target file,
 how many are split or undetermined, and how many implemented functions are in their target file.
 
 A move between compilands changes inlining, header-static copies, data and string order and COMDAT

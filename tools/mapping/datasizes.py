@@ -183,7 +183,8 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--write", action="store_true", help="fill the sizes in config/symbols.csv")
     args = parser.parse_args(argv)
-    from tools.decomp import project as tools
+    import decomp  # noqa: F401, PLC0415 (tells the shared tools about this game)
+    from vc8 import project as tools  # noqa: PLC0415
     config = project()
     target = config["target"]
     records = load_symbols()

@@ -26,7 +26,7 @@ Without Wine every link leaves the PDB out, as in CI: `mspdb80.dll` sends the PD
 wibo 1.3.0 crashes. In Wine 9 that server needs `ntlm_auth` (the `winbind` package). The resource compiler `rc.exe` calls `CharNextW`,
 which wibo 1.3.0 does not have, so without Wine the executable has no resource section either.
 
-The libclang tools run 4 workers of about 1 GB each by default (`SAGA_CLANG_JOBS` or `--jobs` changes it).
+The libclang tools run 4 workers of about 1 GB each by default (`DECOMP_CLANG_JOBS` or `--jobs` changes it).
 
 The tools read the original from `res/orig/LEGOStarWarsSaga.exe` (`config/project.json`; a symlink works). Private reference material
 (symbol dumps of sibling builds) stays untracked in `build/reference/` ([reference-symbols.md](mapping/reference-symbols.md)).

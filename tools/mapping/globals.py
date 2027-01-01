@@ -37,7 +37,8 @@ if __package__:
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
     from tools.mapping import typexfer
-    import tools.decomp  # noqa: F401 (it knows the folders of the shared tools)
+    import tools.lib  # noqa: F401, PLC0415 (finds the shared tools)
+    import decomp  # noqa: F401, PLC0415 (tells them about this game)
     from tools.lib import CLANG_INCLUDE, ROOT, bindings_for, load_symbols, project, retail
 from annotated import matching  # noqa: E402
 from compare.binary import COFF  # noqa: E402

@@ -9,7 +9,7 @@ How Visual C++ 2005 chooses registers, order, stack slots and blocks, and the me
 shifted it ([symbol-ids.md](https://github.com/opensagadev/decomp-tools/blob/main/notes/symbol-ids.md)).
 
 Fix in this order, because each kind of difference disturbs the ones after it: calls; branches and returns; field and
-global access counts; frame and saved registers; registers and instruction order. `tools/decomp.py fingerprint NAME`
+global access counts; frame and saved registers; registers and instruction order. `tools/decomp-tools/decomp.py fingerprint NAME`
 prints the first four and a structural distance. Keep a change when that distance falls and no exact function is lost,
 even when the objdiff percent falls; revert a change that did not help. After about ten compiles without a lower
 distance, stop and write in the pull request what you tried.
@@ -27,7 +27,7 @@ If the natural spellings of a spot do not match, try a local: a parameter copied
 field or pointer read into a local just before its use, or a second pointer to the same global.
 
 Agents do not run the two search tools below.
-`python3 tools/decomp.py permute <function>` tries random rewrites
+`tools/decomp-tools/decomp.py permute <function>` tries random rewrites
 and writes a patch to `build/permute/` for review. Nearly all its exact
 finds rely on a temporary local (the x87 key of [x87 code](https://github.com/opensagadev/decomp-tools/blob/main/notes/x87.md)): give it a real name and keep the
 smallest form. A find that needs an `--unnatural` probe is filler

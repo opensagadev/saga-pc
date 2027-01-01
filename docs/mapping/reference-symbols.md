@@ -68,4 +68,4 @@ difference alone is mostly noise.
 
 `--all --names` proposes original names for placeholder names whose aligned sibling name is unique.
 A row is `high` when the pair appears in two functions or the names share a word, `low` otherwise; check `low` rows by
-hand. `tools/decomp.py rename` applies a reviewed list.
+hand. `tools/decomp-tools/decomp.py rename` applies a reviewed list.

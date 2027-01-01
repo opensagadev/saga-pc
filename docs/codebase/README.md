@@ -5,14 +5,14 @@ written is in [the source rules](https://github.com/opensagadev/decomp-tools/blo
 
 | Page | Rule or topic | Scan |
 |---|---|---|
-| [cleanup.md](cleanup.md) | oddities a real codebase would not have | `tools/decomp.py oddscan` |
-| [layout-comments.md](layout-comments.md) | struct layouts in comments instead of asserts | `tools/decomp.py layoutcheck` |
-| [headers.md](headers.md) | module headers, where a declaration goes, headers compile alone | `tools/decomp.py standalone` |
-| [declarations.md](declarations.md) | file-scope declarations in units (classes A to E) | `tools/decomp.py declscan` |
-| [units.md](units.md) | the original compilands and which unit a function belongs to | `tools/decomp.py unitmap` |
-| [data.md](data.md) | where a global is defined, how initialised data is compared | `tools/decomp.py datadiff` |
-| [casts.md](casts.md) | which casts are needed and which hide a wrong type | `tools/decomp.py castscan` |
-| [magic-values.md](magic-values.md) | named field values and their evidence | `tools/decomp.py magicnames` |
+| [cleanup.md](cleanup.md) | oddities a real codebase would not have | `tools/decomp-tools/decomp.py oddscan` |
+| [layout-comments.md](layout-comments.md) | struct layouts in comments instead of asserts | `tools/decomp-tools/decomp.py layoutcheck` |
+| [headers.md](headers.md) | module headers, where a declaration goes, headers compile alone | `tools/decomp-tools/decomp.py standalone` |
+| [declarations.md](declarations.md) | file-scope declarations in units (classes A to E) | `tools/decomp-tools/decomp.py declscan` |
+| [units.md](units.md) | the original compilands and which unit a function belongs to | `tools/decomp-tools/decomp.py unitmap` |
+| [data.md](data.md) | where a global is defined, how initialised data is compared | `tools/decomp-tools/decomp.py datadiff` |
+| [casts.md](casts.md) | which casts are needed and which hide a wrong type | `tools/decomp-tools/decomp.py castscan` |
+| [magic-values.md](magic-values.md) | named field values and their evidence | `tools/decomp-tools/decomp.py magicnames` |
 
 ## Forms with a meaning here
 

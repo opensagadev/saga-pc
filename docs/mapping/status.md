@@ -4,16 +4,16 @@ A byte of the original is mapped when a sized row of [`config/symbols.csv`](../.
 page says what that means and how the other bytes are classified. The format and
 naming rules of the map are in [symbols.md](symbols.md).
 
-`tools/decomp.py unmapped` classifies the bytes. It reads only the retail executable, the map and the pinned
+`tools/decomp-tools/decomp.py unmapped` classifies the bytes. It reads only the retail executable, the map and the pinned
 runtime and SDK archives:
 
 ```sh
-python3 tools/decomp.py unmapped                 # bytes per class and section
-python3 tools/decomp.py unmapped --markdown      # the same as a Markdown table
-python3 tools/decomp.py unmapped --list CLASS    # the ranges of one class
-python3 tools/decomp.py unmapped --worklist      # unmapped code and data bytes per original compiland
-python3 tools/decomp.py unmapped --check         # re-derive every derivable map row from retail
-python3 tools/decomp.py unmapped --write KIND    # add the provable rows of one kind (see --help)
+tools/decomp-tools/decomp.py unmapped                 # bytes per class and section
+tools/decomp-tools/decomp.py unmapped --markdown      # the same as a Markdown table
+tools/decomp-tools/decomp.py unmapped --list CLASS    # the ranges of one class
+tools/decomp-tools/decomp.py unmapped --worklist      # unmapped code and data bytes per original compiland
+tools/decomp-tools/decomp.py unmapped --check         # re-derive every derivable map row from retail
+tools/decomp-tools/decomp.py unmapped --write KIND    # add the provable rows of one kind (see --help)
 ```
 
 ## What counts as mapped
@@ -23,7 +23,7 @@ or matched; the exact badge in the README measures that. Its total is every byte
 between mapped extents and the tables that the linker makes (`compare/share.py` in decomp-tools), so a byte that no row covers counts as not matched.
 
 Several units can emit the same inline function or template. The linker keeps the first copy in link
-order (`tools/decomp.py linkorder`) and drops the others. The row's `unit` says whose copy it is.
+order (`tools/decomp-tools/decomp.py linkorder`) and drops the others. The row's `unit` says whose copy it is.
 
 String literal rows (`??_C@`) get their size from the name: the MSVC literal name encodes the length and a
 CRC of the bytes, and the size is checked against retail.
@@ -73,6 +73,6 @@ table points into have nothing that tells their type or name. The unit whose dat
 defines each of them under its original address (`dat_XXXXXXXX`) with the original bytes. Zero fill
 that an alignment explains stays out (it is padding).
 
-`python3 tools/decomp.py unmapped --worklist` lists the unmapped code and data bytes per original compiland, with
+`tools/decomp-tools/decomp.py unmapped --worklist` lists the unmapped code and data bytes per original compiland, with
 the compilands whose mapped code references each range; `--list "unknown data, referenced"` and
 `--list "zero-fill/BSS, referenced"` give the ranges themselves.

@@ -19,7 +19,7 @@ config/code-evidence.csv, one evidence class per row (strongest first):
   extent    bounded, no name proven: the standard address name `_fun_XXXXXXXX`
             (lowercase hex of the retail address; docs/mapping/symbols.md)
 
-Library code is named by `tools/decomp.py libmatch --write` and is not repeated here. A name is written only where the class proves it; where a
+Library code is named by `tools/decomp-tools/decomp.py libmatch --write` and is not repeated here. A name is written only where the class proves it; where a
 class proposes a name it cannot spell as a linker name (a sibling function in a
 C++ compiland: the MSVC decoration needs the prototype), the row keeps the
 address name and the proposal goes in the `proposed` column.
@@ -47,13 +47,10 @@ import re
 import struct
 import sys
 
-if __package__:
-    from ..decomp import unmapped
-    from ..lib import ROOT, load_symbols, project, retail
-else:
-    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-    from tools.decomp import unmapped
-    from tools.lib import ROOT, load_symbols, project, retail
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from tools.lib import ROOT, load_symbols, project, retail  # noqa: E402
+import decomp  # noqa: F401, E402 (tells the shared tools about this game)
+from mapped import unmapped  # noqa: E402
 
 LEDGER = ROOT / "config/code-evidence.csv"
 LAYOUT = ROOT / "config/layout-target.csv"
@@ -372,7 +369,9 @@ def sibling_names(ctx, flow, extents, reference, records, layout):
 
 def android_definitions(directory=ANDROID):
     """{function name: source path} of the Android port's definitions, or {}."""
-    from tools.decomp import unitmap
+    import tools.lib  # noqa: F401, PLC0415 (finds the shared tools)
+    import decomp  # noqa: F401, PLC0415 (tells them about this game)
+    from mapped import unitmap  # noqa: PLC0415
     directory = Path(directory)
     result = {}
     if not (directory / "src").is_dir():

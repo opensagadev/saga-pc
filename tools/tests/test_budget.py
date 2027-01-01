@@ -1,7 +1,9 @@
 """The limits in config/*-budget.json; no build or originals needed."""
 import unittest
 
-from tools.decomp import budget
+import tools.lib  # noqa: F401 (finds the shared tools)
+import decomp  # noqa: F401 (tells the shared tools about this game)
+from source import budget
 from tools.lib import ROOT
 
 
