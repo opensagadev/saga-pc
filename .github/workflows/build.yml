@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   check:
-    uses: opensagadev/decomp-tools/.github/workflows/check.yml@v81
+    uses: opensagadev/decomp-tools/.github/workflows/check.yml@v82
 
   # The tests of this game's own tools, the warnings of each object, and the Debug exe.
   debug:

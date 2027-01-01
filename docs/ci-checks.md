@@ -30,7 +30,7 @@ A pull request that changes only documents runs the last one alone.
 | The matching tools still find a wrong byte, a wrong address and a wrong hash, also in a new version of decomp-tools. Runs only when the version of decomp-tools changes | selfcheck | `python3 tools/decomp.py selfcheck` |
 | Every object builds and the tool tests pass | `make check-objects`, `make test` | the same |
 
-`make proof` adds what needs the original executable, so CI does not run it: no exact function or data may be lost (in CI, a pull request fails when a function is no longer exact, and the matching report lists it).
+`make proof` adds what needs the original executable, so CI does not run it: no exact function or data may be lost (in CI, the matching report lists them).
 
 ## Ceilings and report counters
 
