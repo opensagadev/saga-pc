@@ -32,7 +32,7 @@ class BuiltinRulesTest(unittest.TestCase):
             os.utime(root / "unit", (1, 1))
             makefile = "\n".join([*builtin_rule_lines(), "all: unit", "\t@echo linked", ""])
             (root / "Makefile").write_text(makefile)
-            # A make that runs these tests (make check-core) exports its own flags, -r included.
+            # A make that runs these tests (make test) exports its own flags, -r included.
             env = {name: value for name, value in os.environ.items()
                    if name not in ("MAKEFLAGS", "MFLAGS", "MAKELEVEL", "MAKEOVERRIDES")}
             result = subprocess.run(["make", "-n"], cwd=root, capture_output=True, text=True, env=env)

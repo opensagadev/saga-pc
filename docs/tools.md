@@ -20,15 +20,15 @@ The Makefile, CI and `make proof` call most of these.
 - `decomp.py linkorder`: prints the objects in retail link order (`config/units.csv`), called by `make`.
 - `prune_objects.py`: deletes objects that no current source produces. Called by `make build`.
 - `debug_identity.py`: build identity of the Debug kind, including uncommitted inputs. Called by `make Debug`.
-- `check.py`: project checks without the retail executable; `--objects`, `--format`, `--tidy`. `make check-core`.
+- `check.py`: project checks without the retail executable; `--objects` also checks the symbols. `make check-scans`, `make check-objects`.
 - `msvcwarn.py`: counts the distinct MSVC warnings of a build. `make check-warnings`.
 - `match.py`: compares functions with the original, by name, address or file. `make match FUNC=NAME`; `make diff FUNC=NAME` prints
   both listings.
 - `decomp.py retail` and `decomp.py results`: write the hashes of the original's bytes (`config/retail-hashes.csv`), then
   `matching.json`, the README numbers and the badges. `make match`.
-- `manifest.py verify`: compares the source with those hashes, without the original. `make check`, run by CI, with
-  `decomp.py results --check` for `matching.json`.
+- `manifest.py verify`: compares the source with those hashes, without the original. `make check`, run by CI.
 - `decomp.py selfcheck`: checks that the matching tools still find a wrong byte, without the original. Run by CI.
+- `func.py`: one call per step of matching a function; `tools/func.py --help` lists them.
 - `progress.py`, `reloccheck.py`: what the shared matching code has to know about this game, and its check of the addresses in a function.
 - `decomp.py`: runs the shared tools on this repository ([below](#toolsdecomp-tools-tools-shared-with-other-games)).
 - `proof.py`: build, object identity, match, scans and tests in one verdict line. `make proof`.
@@ -47,7 +47,9 @@ about this game.
 
 ## tools/decomp-tools/: tools shared with other games
 
-A submodule, [decomp-tools](https://github.com/opensagadev/decomp-tools), pinned to one version. `make setup` fetches it.
+A submodule, [decomp-tools](https://github.com/opensagadev/decomp-tools), pinned to one version.
+`git submodule update --init` fetches it. The commands that `make` has in every game are in its `annotated/commands.mk`; the
+Makefile here adds the build. `.clang-format` and `.clang-tidy` are links into it.
 Change a shared tool or a compiler note there, then commit the new version here. `python3 tools/decomp.py TOOL` runs:
 
 - `whyline FUNCTION`: each spot where a function differs, with the source lines behind it. Start here.
@@ -63,13 +65,13 @@ Change a shared tool or a compiler note there, then commit the new version here.
 `vc8/setup.py` there downloads the pinned compilers, wibo, runtime update, DirectX SDK and objdiff-cli, each checked
 against `vc8/toolchain.json`. `make setup` runs it. `mutate.py` and `rewrite.py` there are libraries of `permute` and `idiomfix.py`. `report/matching_diff.py` is the
 Markdown report of the changes between two `matching.json` files, which CI posts on pull requests. `source/` there
-also has the caches: `lintcache.py` (passes of `make lint`) and `unitcache.py` (the libclang scans, in
+also has `tidy` (clang-tidy, `make lint`), `editor` (`make editor`) and the cache of the libclang scans (`unitcache.py`, in
 `SAGA_CACHE_DIR`, default `build/cache`).
 
 ### Source scans
 
 They run the same way, `python3 tools/decomp.py SCAN`. What they allow in this repository is in `config/`
-(`*-budget.json`, `*-keep.csv`) and in `SagaPc` of `tools/decomp.py`. `make check-scans` (part of `make check-core` and CI) runs them; which counts fail CI is in
+(`*-budget.json`, `*-keep.csv`) and in `SagaPc` of `tools/decomp.py`. `make check-scans` (part of `make check-source` and CI) runs them; which counts fail CI is in
 [CI checks](ci-checks.md). `--list` shows the findings of each scan.
 
 - `budget`: compares the scan counts with their limits in `config/` ([CI checks](ci-checks.md)).

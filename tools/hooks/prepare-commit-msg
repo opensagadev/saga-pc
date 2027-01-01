@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Pre-fill the commit message for commits that add functions: tools/decomp-tools/annotated/hooks/prepare-commit-msg
+exec "$(git rev-parse --show-toplevel)/tools/decomp-tools/annotated/hooks/prepare-commit-msg" "$@"

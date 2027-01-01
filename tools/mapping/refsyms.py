@@ -310,13 +310,8 @@ class Ours:
 def our_functions(unit, names):
     """{name: Ours} for definitions in `unit`: parameters and locals in declaration order (libclang)."""
     import clang.cindex as ci
-    if __package__:
-        from ..check import analysis_configuration, analysis_language
-    else:
-        from tools.check import analysis_configuration, analysis_language
-    _, overlay, flags = analysis_configuration()
-    parsed = ci.Index.create().parse(str(ROOT / unit),
-                                     args=[*flags, "-ivfsoverlay", str(overlay), *analysis_language(unit)])
+    from tools.decomp import project
+    parsed = ci.Index.create().parse(str(ROOT / unit), args=project.game.analysis_args(unit))
     wanted, found = set(names), {}
 
     def top_level(cursor):  # through extern "C" blocks and namespaces, not into bodies

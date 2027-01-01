@@ -1,5 +1,5 @@
 #include <new>
-#define _CRT_SECURE_NO_DEPRECATE // NOLINT(readability-identifier-naming): VC8 CRT selector.
+#define _CRT_SECURE_NO_DEPRECATE
 #include "gameapi/ai/aisys/aipath.h"
 #include "gameapi/ai/aisys/aiscript_types.h"
 #include "gameapi/ai/aisys/aisys.h"

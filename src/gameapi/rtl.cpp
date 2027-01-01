@@ -523,7 +523,6 @@ extern "C" eduimenu_s *edrtl_burn_defaults_menu = NULL;
 extern "C" eduimenu_s *edrtl_burn_radius_menu = NULL;
 extern "C" eduimenu_s *edrtl_burn_set_menu = NULL;
 extern "C" eduimenu_s *edrtl_burn_transitions_menu = NULL;
-// NOLINTNEXTLINE(readability-identifier-naming) -- the unit's public state name.
 extern "C" BURN_SET *edrtl_edit_burnset = 0;
 extern "C" NULSTHDR *rtl_dynamic_pool = 0;
 extern "C" i32 rtl_dynamic_max = 0;
@@ -532,7 +531,6 @@ static i32 edrtl_mode = 0;
 /* Fog editor mode and cursor size; the mode has its own section to keep the data layout. */
 static i32 fogmode = 0;
 extern "C" i32 rtl_error = 0;
-// NOLINTNEXTLINE(readability-identifier-naming) -- original public state name.
 extern "C" i32 fog_editor_active = 0;
 extern "C" f32 rtl_frametime = 0;
 extern "C" u16 rtltimer1 = 0;
@@ -545,7 +543,6 @@ extern "C" i32 delete_menu_active = 0;
 static i32 rtl_zoff = 0;
 /* Editor camera, in its own section to keep the data layout. */
 static NUCAMERA *usr_cam = 0;
-// NOLINTNEXTLINE(readability-identifier-naming) -- original public state name.
 static i32 rtl_near_clip_at_cursor = 0;
 static i32 ed_just_entered = 0;
 /* RTL editor state, each cell in its own section to keep the data layout. */
@@ -617,7 +614,6 @@ static char *default_modifier_names[1] = {"default"};
 extern "C" f32 *modifiers = &RtlModifierIndexZero;
 extern "C" char **modifier_names = default_modifier_names;
 extern "C" i32 modifier_cnt = 1;
-// NOLINTNEXTLINE(readability-identifier-naming) -- original public state name.
 static i32 curFogLoc = -1;
 extern "C" f32 rtlwob = 0.05f;
 /* Camera direction names, in their own section to keep the data layout. */
@@ -626,7 +622,6 @@ static char *camdir_id_names[16] = {"ID 0", "ID 1", "ID 2",  "ID 3",  "ID 4",  "
 static char *userid_names[16] = {"NO ID", "ID 1", "ID 2",  "ID 3",  "ID 4",  "ID 5",  "ID 6",  "ID 7",
                                  "ID 8",  "ID 9", "ID 10", "ID 11", "ID 12", "ID 13", "ID 14", "ID 15"};
 
-// NOLINTNEXTLINE(readability-identifier-naming) -- original public state name.
 extern "C" i32 RTL_EditorActive = 0;
 static i32 helpmode = 0;
 static f32 lockflash = 0.0f;
@@ -941,7 +936,6 @@ extern "C" void InitUI(void) {
     NuQFntPopCoordinateSystem();
 }
 
-// NOLINTNEXTLINE(readability-identifier-naming) -- the subsystem's public name.
 extern "C" i32 edrtlBurnoutLoadSet(char *filename, BURN_SET *set) {
     i32 i;
     i32 max_version;
@@ -1028,7 +1022,6 @@ extern "C" i32 edrtlBurnoutLoadSet(char *filename, BURN_SET *set) {
     return 0;
 }
 
-// NOLINTNEXTLINE(readability-identifier-naming) -- the subsystem's public name.
 extern "C" BURN_SET *edrtlBurnoutLoad(char *filename, VARIPTR *buffer, i32 unused_end) {
     BURN_SET *set;
     buffer->addr = (buffer->addr + 3) & ~3u;
@@ -1752,7 +1745,6 @@ void FogHelper::Render(void *object, i32 selected) {
 
 extern "C" {
 
-    // NOLINTNEXTLINE(readability-identifier-naming) -- the subsystem's public name.
     void edrtlInitBurnset(BURN_SET *set) {
         i32 i;
         set->parameters.enabled = 1;
@@ -3623,7 +3615,6 @@ extern "C" {
         }
     }
 
-    // NOLINTNEXTLINE(readability-identifier-naming) -- the subsystem's public name.
     i32 edrtlBurnoutSave(char *filename, BURN_SET *set) {
         i32 index;
         i32 count = 0;
@@ -3679,7 +3670,6 @@ extern "C" {
         return 0;
     }
 
-    // NOLINTNEXTLINE(readability-identifier-naming) -- the subsystem's callback name.
     void edrtlResetBurnset(BURN_SET *burnset) {
         i32 index;
         if (burnset == NULL) {
@@ -4079,7 +4069,6 @@ extern "C" {
         }
     }
 
-    // NOLINTNEXTLINE(readability-identifier-naming) -- the subsystem's callback name.
     void edrtlBurnoutFileSave(eduimenu_s *menu, eduiitem_s *unused1, u32 unused2) {
         char name[256];
         char directory[256];
@@ -4618,7 +4607,6 @@ extern "C" {
         return 0;
     }
 
-    // NOLINTNEXTLINE(readability-identifier-naming) -- the subsystem's public name.
     void edrtlDetermineNearestBurn(float distance, BURN_SET *set) {
         i32 i;
         NUVEC delta;
@@ -4643,7 +4631,6 @@ extern "C" {
         }
     }
 
-    // NOLINTNEXTLINE(readability-identifier-naming) -- the subsystem's public name.
     void edrtlCalculateBurnout(BURN_SET *set, f32 *threshold, f32 *intensity, f32 *dispersion, NUVEC *camera_position, f32 frame_time) {
         i32 i;
         f32 nearest_distance = -1.0f;
@@ -4766,7 +4753,6 @@ extern "C" {
         *dispersion = set->parameters_copy.dispersion;
     }
 
-    // NOLINTNEXTLINE(readability-identifier-naming) -- the subsystem's public name.
     void edrtlCalculateBurnoutEx(BURN_SET *set, BURN_PARAMETERS *parameters, NUVEC *camera_position, f32 frame_time) {
         memcpy(parameters, &set->parameters, sizeof(*parameters));
         edrtlCalculateBurnout(set, &parameters->threshold, &parameters->intensity, &parameters->dispersion, camera_position, frame_time);

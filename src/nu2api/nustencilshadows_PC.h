@@ -169,8 +169,8 @@ extern "C" {
     extern i32 NuQFntScanX;
     extern i32 NuQFntScanY;
     extern i32 SceneUploadBufferSizePC;
-#define nudlist_flags (display_list_manager.dynamic_scene.render_flags)    // NOLINT(readability-identifier-naming)
-#define nudlist_field_e58 (display_list_manager.dynamic_scene.native_word) // NOLINT(readability-identifier-naming)
+#define nudlist_flags (display_list_manager.dynamic_scene.render_flags)
+#define nudlist_field_e58 (display_list_manager.dynamic_scene.native_word)
     void PCDeviceDrawPrimitiveUPPc(i32, u32, const void *, u32);
 
     typedef struct render_post_viewport_prefix_s {      // size 0x40
@@ -215,7 +215,6 @@ extern "C" {
 }
 #endif
 
-// NOLINTNEXTLINE(readability-identifier-naming)
 #define PcBootDefaultFramebuffer (PcBootFramebuffers.fields.default_framebuffer)
 #ifdef __cplusplus
 extern "C" {

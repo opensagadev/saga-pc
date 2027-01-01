@@ -13,6 +13,7 @@
 #include "nu2api/nustencilshadows_PC.h"
 
 #ifdef __cplusplus
+// NOLINTNEXTLINE(misc-definitions-in-headers): one file includes this, and the original has one copy
 extern "C" void fun_006b8500(void) {
 }
 

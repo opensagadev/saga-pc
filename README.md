@@ -24,7 +24,9 @@ and is adapted to the PC build.
 ## Quick start
 
 ```sh
-make setup                                   # pinned compilers, SDK libraries and objdiff (no game files needed)
+git submodule update --init                  # the tools our decompilations share
+make setup                                   # pinned compilers, SDK libraries, Python packages (no game files needed)
+. .venv/bin/activate
 make                                         # build the matching executable
 mkdir -p res/orig
 cp /path/to/LEGOStarWarsSaga.exe res/orig/   # your copy of the original executable (res/README.md)

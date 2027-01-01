@@ -55,9 +55,9 @@ extern "C" {
     i32 IndyUnlocked_UpdateHint(HINT *);
     extern i32 PCArcadePointGoals[5];
     extern f32 PCArcadeIconMessageY;
-#define PCArcadePointMessageY STATSPOSY            // NOLINT(readability-identifier-naming)
-#define PCArcadeMessageTemplate AddGameMsg_Default // NOLINT(readability-identifier-naming)
-#define ScoreBuildUpDone BuildUpTotal              // NOLINT(readability-identifier-naming)
+#define PCArcadePointMessageY STATSPOSY
+#define PCArcadeMessageTemplate AddGameMsg_Default
+#define ScoreBuildUpDone BuildUpTotal
     extern i16 tBACK;
     void Hub_MakeModelList(void);
     extern f32 newgamecamtime;

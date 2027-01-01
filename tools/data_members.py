@@ -235,14 +235,10 @@ def evaluate_members(config, objects, records, target, pe=None):
     rows = load_members(metadata)
     if not rows:
         return [], None
-    if __package__:
-        from .check import analysis_configuration, analysis_language, clang_tool
-    else:
-        from check import analysis_configuration, analysis_language, clang_tool
     out = ROOT / "build/data-members"
     out.mkdir(parents=True, exist_ok=True)
     source, objpath = out / "geometry.cpp", out / "geometry.obj"
-    from tools.decomp import standalone
+    from tools.decomp import project, standalone
     header = out / "all_headers.h"  # every module header, as the units see them
     text = "#pragma once\n" + standalone.all_headers_source()
     if not header.is_file() or header.read_text() != text:
@@ -267,11 +263,9 @@ def evaluate_members(config, objects, records, target, pe=None):
                              proof_inputs(rows, metadata, header, objects, ROOT, objpath))
     clang_source = out / "geometry-clang.cpp"
     clang_source.write_text(clang_witness(rows, geometry, header))
-    _, overlay, flags = analysis_configuration()
-    clang = clang_tool("clang-tidy")
-    subprocess.run([str(clang), "--quiet", "--checks=-*,clang-analyzer-core.CallAndMessage",
-                    "--vfsoverlay=" + str(overlay), str(clang_source), "--",
-                    *flags, *analysis_language(str(clang_source))], cwd=ROOT, check=True)
+    game = project.game
+    subprocess.run([game.clang_tidy(), "--quiet", "--checks=-*,clang-analyzer-core.CallAndMessage", str(clang_source), "--",
+                    *game.analysis_flags(), *game.analysis_language(str(clang_source))], cwd=ROOT, check=True)
     if before != current_inputs():
         raise ValueError("Named-member inputs changed during typed proof")
     if __package__:

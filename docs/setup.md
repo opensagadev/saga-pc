@@ -3,24 +3,27 @@
 ## Setup
 
 Linux x86-64 with Python 3.11+, GNU Make, Git, LLVM's
-`llvm-dlltool`, 7-Zip (`7zz` or `7z`) and clang-format/clang-tidy 18. On
+`llvm-dlltool` and 7-Zip (`7zz` or `7z`). On
 Ubuntu 24.04:
 
 ```sh
 sudo apt-get update
 sudo apt-get install --no-install-recommends \
-    ca-certificates git make python3 clang-format-18 clang-tidy-18 llvm llvm-18 7zip
-python3 -m pip install capstone==5.0.9 pefile==2024.8.26   # the build, match, per-function tools, tests
-python3 -m pip install libclang==18.1.1  # the scans of make check-core, permute
+    ca-certificates git make python3 python3-venv llvm 7zip
 sudo apt-get install --no-install-recommends gdb  # tools/decomp.py c2trace only
-make setup                              # pinned compilers, wibo, runtime update, DirectX SDK, objdiff-cli
-make check-source
+git submodule update --init
+make setup                              # the compilers, libraries and Python packages, and the commit hook
+. .venv/bin/activate                    # in each new shell
+make check-source test
 make -j"$(nproc)" build check-objects
 ```
 
 `make setup` downloads every pinned input and verifies its SHA-256, and it
 puts the Ogg and Vorbis sources into the ignored `src/lib/`
-([where they come from](#ogg-and-vorbis)).
+([where they come from](#ogg-and-vorbis)). The Python packages, clang-format and clang-tidy among them, are in
+`tools/requirements.txt` and go into `.venv/`, or into the virtual environment that is active. `make hooks` alone installs
+the commit hook: it formats what you commit, and refuses a function that no longer matches. `make setup` also writes
+`build/compile_commands.json`, by which clangd and other editors read `src/` (`make editor`).
 The pins and the installer are shared with other games:
 [`vc8/toolchain.json` and `vc8/setup.py`](https://github.com/opensagadev/decomp-tools/tree/main/vc8) in
 `tools/decomp-tools`. `python3 tools/decomp-tools/vc8/setup.py build/tools PART...` installs single parts.
@@ -40,9 +43,7 @@ that server needs `ntlm_auth` (the `winbind` package).
 The resource compiler `rc.exe` calls `CharNextW`, which wibo 1.3.0 does not have,
 so without Wine the executable has no resource section either.
 
-Set `SAGA_CLANG_PYTHON` to an interpreter whose libclang is the pinned 18 when
-the default one has another. The libclang tools run 4 workers of about 1 GB
-each by default (`SAGA_CLANG_JOBS` or `--jobs` changes it).
+The libclang tools run 4 workers of about 1 GB each by default (`SAGA_CLANG_JOBS` or `--jobs` changes it).
 
 ## Original executable
 

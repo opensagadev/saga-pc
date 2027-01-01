@@ -616,6 +616,7 @@ void NetworkObjectManager::Term() {
     theTTNetwork.RemoveListener(this, 3);
 }
 
+// NOLINTNEXTLINE(performance-unnecessary-value-param): the original copies the message, its mangled name says so
 i32 NetworkObjectManager::RemoteCall(i32 call_id, NETMESSAGE message, const V2Peer *peer) {
     NETMESSAGE outgoing(message);
     /* The two header bytes go in front of the message. */
@@ -639,6 +640,7 @@ i32 NetworkObjectManager::RemoteCall(i32 call_id, NETMESSAGE message, const V2Pe
     return 1;
 }
 
+// NOLINTNEXTLINE(performance-unnecessary-value-param): the original copies the message, its mangled name says so
 i32 NetworkObjectManager::ObjectCall(void *instance, i32 call_id, NETMESSAGE message, const V2Peer *peer) {
     i32 result = 0;
     NetworkObject *object = FindNetworkObject(instance);
@@ -669,6 +671,7 @@ i32 NetworkObjectManager::ObjectCall(void *instance, i32 call_id, NETMESSAGE mes
     return result;
 }
 
+// NOLINTNEXTLINE(performance-unnecessary-value-param): the original copies the message, its mangled name says so
 i32 NetworkObjectManager::ObjectOwnerCall(void *instance, i32 call_id, NETMESSAGE message) {
     i32 result = 0;
     NetworkObject *object = FindNetworkObject(instance);
@@ -695,6 +698,7 @@ i32 NetworkObjectManager::ObjectOwnerCall(void *instance, i32 call_id, NETMESSAG
     return result;
 }
 
+// NOLINTNEXTLINE(performance-unnecessary-value-param): the original copies the message, its mangled name says so
 i32 NetworkObjectManager::ObjectOtherCall(void *instance, i32 call_id, NETMESSAGE message) {
     i32 result = 0;
     NetworkObject *object = FindNetworkObject(instance);

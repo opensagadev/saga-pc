@@ -90,7 +90,7 @@ def matching_digest():
     path = ROOT / "matching.json"
     return hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None
 CHECKS = [
-    ("format", ["tools/check.py", "--format"]),
+    ("format", ["make", "-s", "fmt-check"]),
     ("oddscan", ["tools/decomp.py", "oddscan", "--check"]),
     ("declscan", ["tools/decomp.py", "declscan", "--check"]),
     ("castscan", ["tools/decomp.py", "castscan", "--check"]),
@@ -99,8 +99,14 @@ CHECKS = [
     ("layoutcheck", ["tools/decomp.py", "layoutcheck"]),
     ("standalone", ["tools/decomp.py", "standalone", "--check"]),
 ]
-# The scans read sources through libclang; SAGA_CLANG_PYTHON names an interpreter whose libclang is the
-# pinned version when the default one has another.
+
+
+def command_line(command):
+    """A command of CHECKS: arguments of this Python, or a make target."""
+    return command if command[0] == "make" else [sys.executable, *command]
+
+
+# The scans read sources through libclang.
 CLANG_SCANS = {"declscan", "castscan", "literalscan", "layoutcheck", "standalone"}
 
 
@@ -145,10 +151,9 @@ def checks_only(args):
     failures, total = [], time.monotonic()
     for name, command in [("check", ["tools/check.py"])] + CHECKS + ([] if args.no_tests else test_groups()):
         wait_for_memory()
-        python = os.environ.get("SAGA_CLANG_PYTHON", sys.executable) if name in CLANG_SCANS else sys.executable
         begin = time.monotonic()
         with open(logs / f"{name}.log", "w") as out, scan_lock(name):
-            code = subprocess.run([python, *command], cwd=ROOT, stdout=out, stderr=subprocess.STDOUT, env=env).returncode
+            code = subprocess.run(command_line(command), cwd=ROOT, stdout=out, stderr=subprocess.STDOUT, env=env).returncode
         print(f"  {name:12} {time.monotonic() - begin:7.1f} s{'  FAILED' if code else ''}")
         if code:
             failures.append(name)
@@ -341,10 +346,9 @@ def main(argv=None):
         def lane(commands):
             for name, command in commands:
                 wait_for_memory()
-                python = os.environ.get("SAGA_CLANG_PYTHON", sys.executable) if name in CLANG_SCANS else sys.executable
                 begin = time.monotonic()
                 with open(logs / f"{name}.log", "w") as out, scan_lock(name):
-                    code = subprocess.run([python, *command], cwd=ROOT, stdout=out, stderr=subprocess.STDOUT,
+                    code = subprocess.run(command_line(command), cwd=ROOT, stdout=out, stderr=subprocess.STDOUT,
                                           env=env).returncode
                 results.append((name, time.monotonic() - begin, code))
 

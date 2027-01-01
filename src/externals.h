@@ -213,8 +213,8 @@ typedef struct _XINPUT_STATE XINPUT_STATE;
 
 // The XInput SDK spells these members; NOLINT keeps them byte- and name-compatible with xinput.h.
 typedef struct _XINPUT_VIBRATION {
-    WORD wLeftMotorSpeed;  // NOLINT(readability-identifier-naming)
-    WORD wRightMotorSpeed; // NOLINT(readability-identifier-naming)
+    WORD wLeftMotorSpeed;
+    WORD wRightMotorSpeed;
 } XINPUT_VIBRATION;
 typedef struct _XINPUT_CAPABILITIES XINPUT_CAPABILITIES;
 

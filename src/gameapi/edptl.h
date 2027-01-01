@@ -59,7 +59,7 @@ extern "C" {
     i32 edbriLoadPage(char *path, void *scene);
 
     typedef struct debris_key_s DEBRISKEY;
-#define PCGrassTerrainScene CurrentTerrain // NOLINT(readability-identifier-naming)
+#define PCGrassTerrainScene CurrentTerrain
     void edgraClearPage(i8 page);
     void DebrisProcessAllocation(void);
     extern u8 debris_object_switches[];

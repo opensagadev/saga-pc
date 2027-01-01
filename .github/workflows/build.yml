@@ -1,8 +1,9 @@
 name: Build
 
 on:
-  push:
   pull_request:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -21,58 +22,22 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 2 # a pull request's first parent is the current main
           persist-credentials: false
           submodules: true
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - name: Restore build dependency packages
-        # Holds the apt package lists, the .deb files and the Python wheels, so a
-        # hit installs without reaching any package mirror.
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.cache/build-deps
-          key: build-deps-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.github/ci-packages.txt') }}-${{ github.run_id }}
-          restore-keys: build-deps-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.github/ci-packages.txt') }}-
-      - name: Install build dependencies
-        id: deps
-        timeout-minutes: 20
+          cache: pip
+          cache-dependency-path: tools/requirements.txt
+      - name: Install packages
         run: |
-          cache="$HOME/.cache/build-deps"
-          mkdir -p "$cache/lists/partial" "$cache/archives/partial" "$cache/wheels"
-          mapfile -t apt_packages < <(sed -n 's/^apt: *//p' .github/ci-packages.txt)
-          mapfile -t pip_packages < <(sed -n 's/^pip: *//p' .github/ci-packages.txt)
-          apt_options=(
-            -o Dir::State::Lists="$cache/lists"
-            -o Dir::Cache::Archives="$cache/archives"
-            -o APT::Keep-Downloaded-Packages=true
-            -o APT::Sandbox::User=root
-            -o Acquire::http::Timeout=30
-            -o Acquire::https::Timeout=30
-            -o Acquire::Retries=3
-          )
-          # Offline from the cache first. On a miss, or when an image update no
-          # longer fits the cached lists, fetch from the runner's default mirror
-          # and mark the cache for saving (also when the download is cut short,
-          # so the next run resumes instead of starting over).
-          if ! sudo apt-get "${apt_options[@]}" install -y --no-install-recommends --no-download "${apt_packages[@]}"; then
-            echo "downloaded=true" >> "$GITHUB_OUTPUT"
-            sudo apt-get "${apt_options[@]}" update
-            sudo apt-get "${apt_options[@]}" install -y --no-install-recommends "${apt_packages[@]}"
+          python3 -m pip install -r tools/requirements.txt
+          # The runner image has them; install only what an image update dropped.
+          if ! command -v llvm-undname || ! command -v llvm-dlltool-18 || ! { command -v 7zz || command -v 7z; }; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends llvm llvm-18 7zip
           fi
-          if ! python3 -m pip install --no-index --find-links "$cache/wheels" "${pip_packages[@]}"; then
-            echo "downloaded=true" >> "$GITHUB_OUTPUT"
-            python3 -m pip download --timeout 30 --retries 3 -d "$cache/wheels" "${pip_packages[@]}"
-            python3 -m pip install --no-index --find-links "$cache/wheels" "${pip_packages[@]}"
-          fi
-      - name: Save build dependency packages
-        if: always() && steps.deps.outputs.downloaded == 'true'
-        run: sudo chown -R "$(id -u):$(id -g)" "$HOME/.cache/build-deps"
-      - if: always() && steps.deps.outputs.downloaded == 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.cache/build-deps
-          key: build-deps-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.github/ci-packages.txt') }}-${{ github.run_id }}
       - name: Cache pinned compilers, linker, SDK and objdiff
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -86,7 +51,7 @@ jobs:
             src/lib
           key: matching-tools-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tools/settings.py', 'tools/decomp-tools/vc8/toolchain.json', 'tools/decomp-tools/vc8/setup.py') }}
       - name: Download or verify pinned tools
-        run: python3 tools/decomp-tools/vc8/setup.py build/tools --game . msvc8-rtm wibo
+        run: make vc8
       - name: Cache scan facts
         # unitcache in decomp-tools: declscan, castscan, layoutcheck, standalone and oddscan keep each unit's facts
         # with the files its parse read; a restored older cache still covers the units whose inputs did not change.
@@ -96,26 +61,33 @@ jobs:
           key: scans-${{ hashFiles('tools/**/*.py', 'src/**') }}
           restore-keys: scans-
       - name: Check project and tooling
-        run: make -j"$(nproc)" check-core
+        run: make -j"$(nproc)" check-scans test
       - name: Build executable, check symbol coverage and the warning budget
         run: make -j"$(nproc)" build check-objects check-warnings
-      - name: Check the source, matching.json and the README numbers against the hashes of the original
+      - name: Check the source against the hashes of the original
         # On a pull request, main's hashes of the original must also be unchanged.
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           base=
-          if [ -n "$BASE_SHA" ]; then
-            git fetch --no-tags --no-recurse-submodules --depth=1 origin "$BASE_SHA"
-            if git cat-file -e "$BASE_SHA:config/retail-hashes.csv"; then
-              base="$RUNNER_TEMP/retail-hashes.csv"
-              git show "$BASE_SHA:config/retail-hashes.csv" > "$base"
-            fi
+          if [ "$GITHUB_EVENT_NAME" = pull_request ] && git cat-file -e "HEAD^1:config/retail-hashes.csv"; then
+            base="$RUNNER_TEMP/retail-hashes.csv"
+            git show "HEAD^1:config/retail-hashes.csv" > "$base"
           fi
           make check BASE="$base"
+      - name: Check matching.json and the README numbers
+        # Compiled and compared anew, so an entry that says `exact` is exact.
+        run: |
+          tools/decomp.py results
+          git diff --exit-code || { echo "::error::run tools/decomp.py results and commit what it writes"; exit 1; }
       - name: Check that the matching tools find what is wrong
-        # A new version of decomp-tools that stopped checking would pass everything above.
-        run: python3 tools/decomp.py selfcheck
+        # A new version of decomp-tools that stopped checking would pass everything above. A pull request that leaves the
+        # tools and the workflows alone can't break what this tests. The push to main runs it too.
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ] &&
+             ! git diff --name-only --no-renames HEAD^1 HEAD | grep -qvE '^(src/|config/|docs/|matching\.json$|[^/]*\.md$)'; then
+            echo "the tools did not change: not testing them"
+          else
+            tools/decomp.py selfcheck
+          fi
       - name: Upload build output
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -147,18 +119,11 @@ jobs:
           if-no-files-found: ignore
       # Fuzzy scores and the whole exe match need the original executable: make match measures them locally.
 
-  # clang-format and clang-tidy (make lint) run beside the build, with the clang-tidy jobs split over
-  # four runners. Each runner keeps the passes of its own share in build/lint/tidy-cache (see
-  # lintcache in decomp-tools): a pass is reused only while the tool, policy, flags and every file the unit
-  # read are unchanged, so a typical push analyses only the units it touched.
+  # clang-format and clang-tidy run beside the build.
   lint:
-    name: Lint ${{ matrix.shard }}/4
+    name: Lint
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2, 3, 4]
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -167,17 +132,11 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - name: Install Clang 18 tools
-        # The runner image ships them; install only if an image update dropped them.
+          cache: pip
+          cache-dependency-path: tools/requirements.txt
+      - name: Install packages
         run: |
-          if ! command -v clang-format-18 >/dev/null || ! command -v clang-tidy-18 >/dev/null; then
-            sudo apt-get update
-            sudo apt-get install -y --no-install-recommends clang-format-18 clang-tidy-18
-          fi
-      - name: Install the Python packages of tools/decomp.py
-        run: |
-          mapfile -t pip_packages < <(sed -n 's/^pip: *//p' .github/ci-packages.txt)
-          python3 -m pip install "${pip_packages[@]}"
+          python3 -m pip install -r tools/requirements.txt
       - name: Restore pinned compilers and SDK
         # Restore only: the build job saves this cache with everything it installs.
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -191,34 +150,7 @@ jobs:
             build/downloads
             src/lib
           key: matching-tools-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tools/settings.py', 'tools/decomp-tools/vc8/toolchain.json', 'tools/decomp-tools/vc8/setup.py') }}
-      - name: Verify or download the pinned SDK headers and the libraries' sources
-        run: python3 tools/decomp-tools/vc8/setup.py build/tools --game . msvc8-rtm wibo
-      - name: Cache clang-tidy passes
-        # Saved under this commit; the newest earlier cache of this share is the starting point.
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: build/lint/tidy-cache
-          key: tidy-${{ matrix.shard }}of4-${{ github.sha }}
-          restore-keys: tidy-${{ matrix.shard }}of4-
-      - name: Check C and C++ formatting
-        if: matrix.shard == 1
-        run: python3 tools/check.py --format
-        env:
-          CLANG_FORMAT: clang-format-18
-      - name: Lint with clang-tidy (share ${{ matrix.shard }} of 4)
-        run: python3 tools/check.py --tidy --jobs "$(nproc)" --shard ${{ matrix.shard }}/4
-        env:
-          CLANG_TIDY: clang-tidy-18
-
-  lint-result:
-    # One stable check name for branch protection, whatever the number of shares.
-    name: Lint
-    needs: lint
-    if: always()
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    steps:
-      - name: All lint shares passed
-        run: test "$LINT_RESULT" = success
-        env:
-          LINT_RESULT: ${{ needs.lint.result }}
+      - name: Download or verify pinned tools
+        run: make vc8
+      - name: Check the format and lint
+        run: make lint

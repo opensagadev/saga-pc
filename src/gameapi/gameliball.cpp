@@ -12514,10 +12514,10 @@ extern "C" {
                 points[0].x = points[1].x = position->x;
                 points[0].y = points[1].y = position->y;
                 if (info->sample_rows != NULL) {
-                    // NOLINTNEXTLINE(bugprone-incorrect-roundings): snaps the weight to eighths.
+                    // snaps the weight to eighths.
                     weight = (i32)(weight * 8.0 + 0.5) / 8.0f;
                 } else {
-                    // NOLINTNEXTLINE(bugprone-incorrect-roundings): snaps the weight to tenths.
+                    // snaps the weight to tenths.
                     weight = (i32)(weight * 10.0 + 0.5) / 10.0f;
                 }
                 points[0].z = points[1].z = position->z - info->scale * weight;

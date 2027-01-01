@@ -1,5 +1,5 @@
 #include <new>
-#define _CRT_SECURE_NO_DEPRECATE // NOLINT(readability-identifier-naming): VC8 CRT selector.
+#define _CRT_SECURE_NO_DEPRECATE
 #include "decomp.h"
 #include "editor/aieditor_state.h"
 #include "editor/antinode_editor_private.h"

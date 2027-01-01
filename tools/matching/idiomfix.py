@@ -794,8 +794,8 @@ def build(unit):
 
 
 def fmt(path):
-    from tools.check import clang_tool
-    subprocess.run([clang_tool("clang-format"), "-i", str(path)], cwd=ROOT, check=True)
+    from tools.decomp import project
+    subprocess.run([project.game.clang_format(), "-i", str(path)], cwd=ROOT, check=True)
 
 
 def score(unit, symbols=None):

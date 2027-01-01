@@ -144,14 +144,12 @@ class Source:
 def parse(source):
     """Fill source.items using libclang."""
     import clang.cindex as ci
-    from tools.check import analysis_configuration, analysis_language
-    global _INDEX, _FLAGS
+    from tools.decomp import project
+    global _INDEX
     if _INDEX is None:
         _INDEX = ci.Index.create()
-        _, overlay, flags = analysis_configuration()
-        _FLAGS = [*flags, "-ivfsoverlay", str(overlay)]
     name = str(ROOT / source.path)
-    tu = _INDEX.parse(name, args=[*_FLAGS, *analysis_language(source.path)],
+    tu = _INDEX.parse(name, args=project.game.analysis_args(source.path),
                       unsaved_files=[(name, source.text)],
                       options=ci.TranslationUnit.PARSE_DETAILED_PROCESSING_RECORD)
     errors = [d for d in tu.diagnostics if d.severity >= 3 and d.location.file
@@ -306,7 +304,6 @@ def merge_flags(item, cursor, kind):
 
 
 _INDEX = None
-_FLAGS = None
 
 
 # ---------------------------------------------------------------- planning

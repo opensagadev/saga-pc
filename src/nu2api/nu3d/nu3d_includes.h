@@ -282,17 +282,11 @@ extern "C" {
     extern i32 NuAnimDataBitCountInitialized;
 // Native SaveState copies this complete 0x150-byte working view.
 // The original allocation extent remains unknown.
-// NOLINTNEXTLINE(readability-identifier-naming)
 #define AxisClipFrustumPlanes CameraClipPlanes.frustum
-// NOLINTNEXTLINE(readability-identifier-naming)
 #define AxisClipScissorPlanes CameraClipPlanes.scissor
-// NOLINTNEXTLINE(readability-identifier-naming)
 #define AxisClipNearFarPlanes CameraClipPlanes.near_far
-// NOLINTNEXTLINE(readability-identifier-naming)
 #define CameraNearClipPlane CameraClipPlanes.near_plane
-// NOLINTNEXTLINE(readability-identifier-naming)
 #define AxisClipAbsFrustumPlanes CameraClipPlanes.abs_frustum
-// NOLINTNEXTLINE(readability-identifier-naming)
 #define AxisClipAbsScissorPlanes CameraClipPlanes.abs_scissor
     extern i32 nuspecial_draw_state;
     extern NUPORTAL_FRUSTUM **NuPortalFrusta;
@@ -325,8 +319,8 @@ extern "C" {
     extern NUPRIM_VERTEX_GROUP_SOURCE *NuPrimVertexGroupSource;
     void NuTexAnimRemoveList(void *);
     i32 NuTexGetUnresolvedTextureTIDPS(void);
-#define PCDisplayMaterialRegistry (display_list_manager.dynamic_scene.display_materials) // NOLINT(readability-identifier-naming)
-#define PCDisplayMaterialCount (display_list_manager.dynamic_scene.material_count)       // NOLINT(readability-identifier-naming)
+#define PCDisplayMaterialRegistry (display_list_manager.dynamic_scene.display_materials)
+#define PCDisplayMaterialCount (display_list_manager.dynamic_scene.material_count)
     extern i32 numtl_renderplane;
     extern i32 VisibilityEvaluateEnabled;
     extern i32 VisibilityOcclusionEnabled;

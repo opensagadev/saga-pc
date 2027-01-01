@@ -3,6 +3,8 @@ build/
 /res/*
 !/res/README.md
 __pycache__/
+.venv/
+/ghidra/
 *.pyc
 *.obj
 *.o
