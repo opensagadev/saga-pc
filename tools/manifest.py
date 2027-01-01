@@ -24,7 +24,6 @@ A full verify also checks that no address has two functions
 MANIFEST is written from the exe for the tools that search for a match. It
 says where each operand of the original points.
 """
-import json
 import sys
 from pathlib import Path
 
@@ -42,9 +41,8 @@ PRAGMAS = {"push_macro", "pop_macro"}
 OTHER_FILES = (".rc", ".manifest")
 OTHER_BUILDS = {"SAGA_DEBUG"}
 # Third-party code the game really was built from, asm and all, and its license: {path: sha256 of the file}. Pinned by
-# content: an edit to one of these files is checked like any other file. tools/dependencies.py fetches these.
-ALLOWED = {f"src/lib/ogg-vorbis/{name}": digest
-           for name, digest in json.loads((ROOT / "config/ogg-vorbis.json").read_text())["files"].items()}
+# content: an edit to one of these files is checked like any other file.
+ALLOWED = {}
 # The game's own functions that were asm in its source. Each entry pins one
 # function, from its first line to the closing brace, so asm can neither
 # grow nor sit in an inexact function, and adding one needs the maintainer. What an entry needs: docs/manifest.md, "Asm".

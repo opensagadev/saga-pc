@@ -43,23 +43,21 @@ class BuildKindTests(unittest.TestCase):
                             and "build/Debug/" not in line))
         lines = [re.sub(r"--depfile \S+ --name-stamps \S+ ", "", line) for line in lines]
         commands = [line.replace("--toolchain rtm ", "") for line in lines
-                    if line.startswith(("python3 tools/cc.py src/lib/ogg-vorbis/",
-                                        "python3 tools/cc.py --toolchain rtm src/lib/ogg-vorbis/"))]
+                    if line.startswith(("python3 tools/cc.py src/lib/", "python3 tools/cc.py --toolchain rtm src/lib/"))]
         self.assertEqual(len(commands), 22)
         rtm = {line.split()[4] for line in lines if line.startswith("python3 tools/cc.py --toolchain rtm ")}
         for command in commands:
             source = command.split()[2]
-            is_vorbis = "/vorbis/" in source or "vorbis_smallft.c" in command
+            is_vorbis = source.startswith("src/lib/libvorbis/")
             exception = "vorbisfile.c" in command
             self.assertEqual("/GS-" in command, is_vorbis and not exception, command)
-            self.assertIn("/Isrc/lib/ogg-vorbis/vorbis", command)
+            self.assertIn("/Isrc/lib/libogg/include /Isrc/lib/libvorbis/include", command)
             # The prebuilt libvorbis (vorbisfile included) is RTM-built against its own headers; libogg is SP1.
             self.assertEqual(source in rtm, is_vorbis, command)
             toolchain = "build/tools/msvc8-rtm/" if is_vorbis else "build/tools/msvc8/"
             self.assertIn("/I" + toolchain + "include /I" + toolchain + "PlatformSDK/Include", command)
         self.assertEqual(len(rtm), 20)
-        self.assertNotIn("--toolchain", result.stdout.replace("--toolchain rtm src/lib/ogg-vorbis/vorbis", ""))
-        self.assertIn("python3 tools/dependencies.py", result.stdout)
+        self.assertNotIn("--toolchain", result.stdout.replace("--toolchain rtm src/lib/libvorbis/", ""))
         clean = self.make("clean")
         self.assertNotIn("rm -rf lib", clean.stdout)
 

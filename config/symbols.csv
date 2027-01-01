@@ -11957,360 +11957,360 @@ address,symbol,size,ctype,unit
 0x0069add0,?Open@OggReader@@UAEJPAUnudathdr_s@@PADPAUtWAVEFORMATEX@@@Z,1002,"virtual HRESULT Open(NUDATHDR *, char *, WAVEFORMATEX *)",nu2api/oggreader.cpp
 0x0069b1c0,??_EOggReader@@UAEPAXI@Z,,Natural weak vector-delete alias; no separate credit,
 0x0069b1c0,??_GOggReader@@UAEPAXI@Z,86,void *__thiscall OggReader::scalar_deleting_destructor(u32 flags),nu2api/oggreader.cpp
-0x0069b220,lib/ogg-vorbis/vorbis/vorbisfile.c:__ov_header_fseek_wrap,32,,
-0x0069b240,lib/ogg-vorbis/vorbis/vorbisfile.c:_VorbisVorbisfileVorbisFtoiPc,13,,
-0x0069b250,lib/ogg-vorbis/vorbis/vorbisfile.c:_VorbisVorbisfileVorbisFpuSetroundPc,1,,
-0x0069b260,lib/ogg-vorbis/vorbis/vorbisfile.c:_VorbisVorbisfileVorbisFpuRestorePc,1,,
-0x0069b270,lib/ogg-vorbis/vorbis/vorbisfile.c:__get_data,109,,
-0x0069b2e0,lib/ogg-vorbis/vorbis/vorbisfile.c:__seek_helper,84,,
-0x0069b340,lib/ogg-vorbis/vorbis/vorbisfile.c:__get_next_page,167,,
-0x0069b3f0,lib/ogg-vorbis/vorbis/vorbisfile.c:__get_prev_page,340,,
-0x0069b550,lib/ogg-vorbis/vorbis/vorbisfile.c:__add_serialno,74,,
-0x0069b5a0,lib/ogg-vorbis/vorbis/vorbisfile.c:__lookup_serialno,50,,
-0x0069b5e0,lib/ogg-vorbis/vorbis/vorbisfile.c:__get_serialnos,278,,
-0x0069b700,lib/ogg-vorbis/vorbis/vorbisfile.c:__bisect_forward_serialno,695,,
-0x0069b9c0,lib/ogg-vorbis/vorbis/vorbisfile.c:__fetch_headers,552,,
-0x0069bbf0,lib/ogg-vorbis/vorbis/vorbisfile.c:__prefetch_all_headers,1018,,
-0x0069bff0,lib/ogg-vorbis/vorbis/vorbisfile.c:__make_decode_ready,103,,
-0x0069c060,lib/ogg-vorbis/vorbis/vorbisfile.c:__decode_clear,35,,
-0x0069c090,lib/ogg-vorbis/vorbis/vorbisfile.c:__fetch_and_process_packet,776,,
-0x0069c3a0,lib/ogg-vorbis/vorbis/vorbisfile.c:__fseek64_wrap,32,,
-0x0069c3c0,_ov_clear,261,int ov_clear(OggVorbis_File *vf);,lib/ogg-vorbis/vorbis/vorbisfile.c
-0x0069c4d0,_ov_halfrate,138,"int ov_halfrate(OggVorbis_File *vf,int flag);",lib/ogg-vorbis/vorbis/vorbisfile.c
-0x0069c560,_ov_halfrate_p,26,int ov_halfrate_p(OggVorbis_File *vf);,lib/ogg-vorbis/vorbis/vorbisfile.c
-0x0069c580,_ov_streams,8,long ov_streams(OggVorbis_File *vf);,lib/ogg-vorbis/vorbis/vorbisfile.c
-0x0069c590,_ov_seekable,8,long ov_seekable(OggVorbis_File *vf);,lib/ogg-vorbis/vorbis/vorbisfile.c
-0x0069c5a0,_ov_bitrate_instant,87,long ov_bitrate_instant(OggVorbis_File *vf);,lib/ogg-vorbis/vorbis/vorbisfile.c
-0x0069c600,_ov_serialnumber,55,"long ov_serialnumber(OggVorbis_File *vf,int i);",lib/ogg-vorbis/vorbis/vorbisfile.c
-0x0069c640,_ov_raw_total,109,"ogg_int64_t ov_raw_total(OggVorbis_File *vf,int i);",lib/ogg-vorbis/vorbis/vorbisfile.c
-0x0069c6b0,_ov_pcm_total,107,"ogg_int64_t ov_pcm_total(OggVorbis_File *vf,int i);",lib/ogg-vorbis/vorbis/vorbisfile.c
-0x0069c720,_ov_time_total,126,"double ov_time_total(OggVorbis_File *vf,int i);",lib/ogg-vorbis/vorbis/vorbisfile.c
-0x0069c7a0,_ov_raw_seek,870,"int ov_raw_seek(OggVorbis_File *vf,ogg_int64_t pos);",lib/ogg-vorbis/vorbis/vorbisfile.c
-0x0069cb10,_ov_pcm_seek_page,1884,"int ov_pcm_seek_page(OggVorbis_File *vf,ogg_int64_t pos);",lib/ogg-vorbis/vorbis/vorbisfile.c
-0x0069d270,_ov_pcm_seek,744,"int ov_pcm_seek(OggVorbis_File *vf,ogg_int64_t pos);",lib/ogg-vorbis/vorbis/vorbisfile.c
-0x0069d560,_ov_time_seek,237,"int ov_time_seek(OggVorbis_File *vf,double pos);",lib/ogg-vorbis/vorbis/vorbisfile.c
-0x0069d650,_ov_time_seek_page,237,"int ov_time_seek_page(OggVorbis_File *vf,double pos);",lib/ogg-vorbis/vorbis/vorbisfile.c
-0x0069d740,_ov_raw_tell,26,ogg_int64_t ov_raw_tell(OggVorbis_File *vf);,lib/ogg-vorbis/vorbis/vorbisfile.c
-0x0069d760,_ov_pcm_tell,26,ogg_int64_t ov_pcm_tell(OggVorbis_File *vf);,lib/ogg-vorbis/vorbis/vorbisfile.c
-0x0069d780,_ov_time_tell,214,double ov_time_tell(OggVorbis_File *vf);,lib/ogg-vorbis/vorbis/vorbisfile.c
-0x0069d860,_ov_info,46,"vorbis_info *ov_info(OggVorbis_File *vf,int link);",lib/ogg-vorbis/vorbis/vorbisfile.c
-0x0069d890,_ov_comment,46,"vorbis_comment *ov_comment(OggVorbis_File *vf,int link);",lib/ogg-vorbis/vorbis/vorbisfile.c
-0x0069d8c0,lib/ogg-vorbis/vorbis/vorbisfile.c:_host_is_big_endian,3,,
-0x0069d8d0,_ov_read,853,"long ov_read(OggVorbis_File *vf,char *buffer,int length, int bigendianp,int word,int sgned,int *bitstream);",lib/ogg-vorbis/vorbis/vorbisfile.c
-0x0069dc30,_ov_read_float,151,"long ov_read_float(OggVorbis_File *vf,float ***pcm_channels,int samples, int *bitstream);",lib/ogg-vorbis/vorbis/vorbisfile.c
-0x0069dcd0,lib/ogg-vorbis/vorbis/vorbisfile.c:__ov_splice,662,,
-0x0069df70,lib/ogg-vorbis/vorbis/vorbisfile.c:__ov_initset,40,,
-0x0069dfa0,lib/ogg-vorbis/vorbis/vorbisfile.c:__ov_initprime,59,,
-0x0069dfe0,lib/ogg-vorbis/vorbis/vorbisfile.c:__ov_getlap,364,,
-0x0069e150,_ov_crosslap,491,"int ov_crosslap(OggVorbis_File *vf1,OggVorbis_File *vf2);",lib/ogg-vorbis/vorbis/vorbisfile.c
-0x0069e340,lib/ogg-vorbis/vorbis/vorbisfile.c:__ov_64_seek_lap,389,,
-0x0069e4d0,_ov_raw_seek_lap,28,"int ov_raw_seek_lap(OggVorbis_File *vf,ogg_int64_t pos);",lib/ogg-vorbis/vorbis/vorbisfile.c
-0x0069e4f0,_ov_pcm_seek_lap,28,"int ov_pcm_seek_lap(OggVorbis_File *vf,ogg_int64_t pos);",lib/ogg-vorbis/vorbis/vorbisfile.c
-0x0069e510,_ov_pcm_seek_page_lap,28,"int ov_pcm_seek_page_lap(OggVorbis_File *vf,ogg_int64_t pos);",lib/ogg-vorbis/vorbis/vorbisfile.c
-0x0069e530,lib/ogg-vorbis/vorbis/vorbisfile.c:__ov_d_seek_lap,390,,
-0x0069e6c0,_ov_time_seek_lap,28,"int ov_time_seek_lap(OggVorbis_File *vf,double pos);",lib/ogg-vorbis/vorbis/vorbisfile.c
-0x0069e6e0,_ov_time_seek_page_lap,28,"int ov_time_seek_page_lap(OggVorbis_File *vf,double pos);",lib/ogg-vorbis/vorbis/vorbisfile.c
-0x0069e700,lib/ogg-vorbis/vorbis/vorbisfile.c:__open_seekable2,300,,
-0x0069e830,lib/ogg-vorbis/vorbis/vorbisfile.c:__ov_open1,257,,
-0x0069e940,lib/ogg-vorbis/vorbis/vorbisfile.c:__ov_open2,72,,
-0x0069e990,_ov_open_callbacks,73,"int ov_open_callbacks(void *datasource, OggVorbis_File *vf, char *initial, long ibytes, ov_callbacks callbacks);",lib/ogg-vorbis/vorbis/vorbisfile.c
-0x0069e9e0,_ov_open,80,"int ov_open(FILE *f,OggVorbis_File *vf,char *initial,long ibytes);",lib/ogg-vorbis/vorbis/vorbisfile.c
-0x0069ea30,_ov_fopen,69,"int ov_fopen(char *path,OggVorbis_File *vf);",lib/ogg-vorbis/vorbis/vorbisfile.c
-0x0069ea80,_ov_test_callbacks,61,"int ov_test_callbacks(void *datasource, OggVorbis_File *vf, char *initial, long ibytes, ov_callbacks callbacks);",lib/ogg-vorbis/vorbis/vorbisfile.c
-0x0069eac0,_ov_test,67,"int ov_test(FILE *f,OggVorbis_File *vf,char *initial,long ibytes);",lib/ogg-vorbis/vorbis/vorbisfile.c
-0x0069eb10,_ov_test_open,21,int ov_test_open(OggVorbis_File *vf);,lib/ogg-vorbis/vorbis/vorbisfile.c
-0x0069eb30,_ov_bitrate,356,"long ov_bitrate(OggVorbis_File *vf,int i);",lib/ogg-vorbis/vorbis/vorbisfile.c
-0x0069eca0,_ogg_page_version,11,int __cdecl (ogg_page *og),lib/ogg-vorbis/ogg_framing.c
-0x0069ecb0,_ogg_page_continued,14,int __cdecl (ogg_page *og),lib/ogg-vorbis/ogg_framing.c
-0x0069ecc0,_ogg_page_bos,14,int __cdecl (ogg_page *og),lib/ogg-vorbis/ogg_framing.c
-0x0069ecd0,_ogg_page_eos,14,int __cdecl (ogg_page *og),lib/ogg-vorbis/ogg_framing.c
-0x0069ece0,_ogg_page_granulepos,136,ogg_int64_t __cdecl (ogg_page *og),lib/ogg-vorbis/ogg_framing.c
-0x0069ed70,_ogg_page_serialno,33,int __cdecl (ogg_page *og),lib/ogg-vorbis/ogg_framing.c
-0x0069eda0,_ogg_page_pageno,33,long __cdecl (ogg_page *og),lib/ogg-vorbis/ogg_framing.c
-0x0069edd0,_ogg_page_packets,38,int __cdecl (ogg_page *og),lib/ogg-vorbis/ogg_framing.c
-0x0069ee00,_ogg_stream_init,101,"int __cdecl (ogg_stream_state *os, int serialno)",lib/ogg-vorbis/ogg_framing.c
-0x0069ee70,_ogg_stream_clear,76,int __cdecl (ogg_stream_state *os),lib/ogg-vorbis/ogg_framing.c
-0x0069eec0,_ogg_stream_destroy,28,int __cdecl (ogg_stream_state *os),lib/ogg-vorbis/ogg_framing.c
-0x0069eee0,lib/ogg-vorbis/ogg_framing.c:__os_body_expand,37,,
-0x0069ef10,lib/ogg-vorbis/ogg_framing.c:__os_lacing_expand,62,,
-0x0069ef50,_ogg_page_checksum_set,162,void __cdecl (ogg_page *og),lib/ogg-vorbis/ogg_framing.c
-0x0069f000,_ogg_stream_packetin,400,"int __cdecl (ogg_stream_state *os, ogg_packet *op)",lib/ogg-vorbis/ogg_framing.c
-0x0069f190,_ogg_stream_flush,526,"int __cdecl (ogg_stream_state *os, ogg_page *og)",lib/ogg-vorbis/ogg_framing.c
-0x0069f3a0,_ogg_stream_pageout,69,"int __cdecl (ogg_stream_state *os, ogg_page *og)",lib/ogg-vorbis/ogg_framing.c
-0x0069f3f0,_ogg_stream_eos,11,int __cdecl (ogg_stream_state *os),lib/ogg-vorbis/ogg_framing.c
-0x0069f400,_ogg_sync_init,31,int __cdecl (ogg_sync_state *oy),lib/ogg-vorbis/ogg_framing.c
-0x0069f420,_ogg_sync_clear,50,int __cdecl (ogg_sync_state *oy),lib/ogg-vorbis/ogg_framing.c
-0x0069f460,_ogg_sync_destroy,59,int __cdecl (ogg_sync_state *oy),lib/ogg-vorbis/ogg_framing.c
-0x0069f4a0,_ogg_sync_buffer,116,"char * __cdecl (ogg_sync_state *oy, long size)",lib/ogg-vorbis/ogg_framing.c
-0x0069f520,_ogg_sync_wrote,28,"int __cdecl (ogg_sync_state *oy, long bytes)",lib/ogg-vorbis/ogg_framing.c
-0x0069f540,_ogg_sync_pageseek,593,"long __cdecl (ogg_sync_state *oy, ogg_page *og)",lib/ogg-vorbis/ogg_framing.c
-0x0069f7a0,_ogg_sync_pageout,72,"int __cdecl (ogg_sync_state *oy, ogg_page *og)",lib/ogg-vorbis/ogg_framing.c
-0x0069f7f0,_ogg_stream_pagein,750,"int __cdecl (ogg_stream_state *os, ogg_page *og)",lib/ogg-vorbis/ogg_framing.c
-0x0069fae0,_ogg_sync_reset,24,int __cdecl (ogg_sync_state *oy),lib/ogg-vorbis/ogg_framing.c
-0x0069fb00,_ogg_stream_reset,76,int __cdecl (ogg_stream_state *os),lib/ogg-vorbis/ogg_framing.c
-0x0069fb50,_ogg_stream_reset_serialno,86,"int __cdecl (ogg_stream_state *os, int serialno)",lib/ogg-vorbis/ogg_framing.c
-0x0069fbb0,lib/ogg-vorbis/ogg_framing.c:__packetout,267,,
-0x0069fcc0,_ogg_stream_packetout,21,"int __cdecl (ogg_stream_state *os, ogg_packet *op)",lib/ogg-vorbis/ogg_framing.c
-0x0069fce0,_ogg_stream_packetpeek,21,"int __cdecl (ogg_stream_state *os, ogg_packet *op)",lib/ogg-vorbis/ogg_framing.c
-0x0069fd00,_ogg_packet_clear,43,void __cdecl (ogg_packet *op),lib/ogg-vorbis/ogg_framing.c
-0x0069fd30,lib/ogg-vorbis/vorbis/info.c:_VorbisInfoIlog2Pc,24,,
-0x0069fd50,lib/ogg-vorbis/vorbis/info.c:__v_writestring,44,,
-0x0069fd80,lib/ogg-vorbis/vorbis/info.c:__v_readstring,42,,
-0x0069fdb0,_vorbis_comment_init,18,void vorbis_comment_init(vorbis_comment *vc);,lib/ogg-vorbis/vorbis/info.c
-0x0069fdd0,_vorbis_comment_add,154,"void vorbis_comment_add(vorbis_comment *vc, char *comment);",lib/ogg-vorbis/vorbis/info.c
-0x0069fe70,_vorbis_comment_add_tag,175,"void vorbis_comment_add_tag(vorbis_comment *vc, char *tag, char *contents);",lib/ogg-vorbis/vorbis/info.c
-0x0069ff20,lib/ogg-vorbis/vorbis/info.c:_tagcompare,79,,
-0x0069ff70,_vorbis_comment_query,167,"char *vorbis_comment_query(vorbis_comment *vc, char *tag, int count);",lib/ogg-vorbis/vorbis/info.c
-0x006a0020,_vorbis_comment_query_count,143,"int vorbis_comment_query_count(vorbis_comment *vc, char *tag);",lib/ogg-vorbis/vorbis/info.c
-0x006a00b0,_vorbis_comment_clear,110,void vorbis_comment_clear(vorbis_comment *vc);,lib/ogg-vorbis/vorbis/info.c
-0x006a0120,_vorbis_info_blocksize,23,"int vorbis_info_blocksize(vorbis_info *vi,int zo);",lib/ogg-vorbis/vorbis/info.c
-0x006a0140,_vorbis_info_init,50,void vorbis_info_init(vorbis_info *vi);,lib/ogg-vorbis/vorbis/info.c
-0x006a0180,_vorbis_info_clear,389,void vorbis_info_clear(vorbis_info *vi);,lib/ogg-vorbis/vorbis/info.c
-0x006a0310,lib/ogg-vorbis/vorbis/info.c:__vorbis_unpack_info,203,,
-0x006a03e0,lib/ogg-vorbis/vorbis/info.c:__vorbis_unpack_comment,246,,
-0x006a04e0,lib/ogg-vorbis/vorbis/info.c:__vorbis_unpack_books,636,,
-0x006a0760,_vorbis_synthesis_idheader,298,int vorbis_synthesis_idheader(ogg_packet *op);,lib/ogg-vorbis/vorbis/info.c
-0x006a0890,_vorbis_synthesis_headerin,413,"int vorbis_synthesis_headerin(vorbis_info *vi,vorbis_comment *vc, ogg_packet *op);",lib/ogg-vorbis/vorbis/info.c
-0x006a0a30,lib/ogg-vorbis/vorbis/info.c:__vorbis_pack_info,232,,
-0x006a0b20,lib/ogg-vorbis/vorbis/info.c:__vorbis_pack_comment,296,,
-0x006a0c50,lib/ogg-vorbis/vorbis/info.c:__vorbis_pack_books,543,,
-0x006a0e70,_vorbis_commentheader_out,135,"int vorbis_commentheader_out(vorbis_comment *vc, ogg_packet *op);",lib/ogg-vorbis/vorbis/info.c
-0x006a0f00,_vorbis_analysis_headerout,668,"int vorbis_analysis_headerout(vorbis_dsp_state *v, vorbis_comment *vc, ogg_packet *op, ogg_packet *op_comm, ogg_packet *op_code);",lib/ogg-vorbis/vorbis/info.c
-0x006a11a0,_vorbis_granule_time,38,"double vorbis_granule_time(vorbis_dsp_state *v, ogg_int64_t granulepos);",lib/ogg-vorbis/vorbis/info.c
-0x006a11d0,_vorbis_synthesis,327,"int vorbis_synthesis(vorbis_block *vb,ogg_packet *op);",lib/ogg-vorbis/vorbis/synthesis.c
-0x006a1320,_vorbis_synthesis_trackonly,203,"int vorbis_synthesis_trackonly(vorbis_block *vb,ogg_packet *op);",lib/ogg-vorbis/vorbis/synthesis.c
-0x006a13f0,_vorbis_packet_blocksize,124,"long vorbis_packet_blocksize(vorbis_info *vi,ogg_packet *op);",lib/ogg-vorbis/vorbis/synthesis.c
-0x006a1470,_vorbis_synthesis_halfrate,40,"int vorbis_synthesis_halfrate(vorbis_info *v,int flag);",lib/ogg-vorbis/vorbis/synthesis.c
-0x006a14a0,_vorbis_synthesis_halfrate_p,14,int vorbis_synthesis_halfrate_p(vorbis_info *v);,lib/ogg-vorbis/vorbis/synthesis.c
-0x006a14b0,lib/ogg-vorbis/vorbis/block.c:_VorbisBlockIlog2Pc,24,,
-0x006a14d0,_vorbis_block_init,120,"int vorbis_block_init(vorbis_dsp_state *v, vorbis_block *vb);",lib/ogg-vorbis/vorbis/block.c
-0x006a1550,__vorbis_block_alloc,100,"void *_vorbis_block_alloc(vorbis_block *vb,long bytes);",lib/ogg-vorbis/vorbis/block.c
-0x006a15c0,__vorbis_block_ripcord,98,void _vorbis_block_ripcord(vorbis_block *vb);,lib/ogg-vorbis/vorbis/block.c
-0x006a1630,_vorbis_block_clear,115,int vorbis_block_clear(vorbis_block *vb);,lib/ogg-vorbis/vorbis/block.c
-0x006a16b0,lib/ogg-vorbis/vorbis/block.c:__vds_shared_init,946,,
-0x006a1a70,_vorbis_analysis_init,101,"int vorbis_analysis_init(vorbis_dsp_state *v,vorbis_info *vi);",lib/ogg-vorbis/vorbis/block.c
-0x006a1ae0,_vorbis_dsp_clear,587,void vorbis_dsp_clear(vorbis_dsp_state *v);,lib/ogg-vorbis/vorbis/block.c
-0x006a1d30,_vorbis_analysis_buffer,193,"float **vorbis_analysis_buffer(vorbis_dsp_state *v,int vals);",lib/ogg-vorbis/vorbis/block.c
-0x006a1e00,lib/ogg-vorbis/vorbis/block.c:__preextrapolate_helper,235,,
-0x006a1ef0,_vorbis_analysis_wrote,297,"int vorbis_analysis_wrote(vorbis_dsp_state *v,int vals);",lib/ogg-vorbis/vorbis/block.c
-0x006a2020,_vorbis_analysis_blockout,738,"int vorbis_analysis_blockout(vorbis_dsp_state *v,vorbis_block *vb);",lib/ogg-vorbis/vorbis/block.c
-0x006a2310,_vorbis_synthesis_restart,98,int vorbis_synthesis_restart(vorbis_dsp_state *v);,lib/ogg-vorbis/vorbis/block.c
-0x006a2380,_vorbis_synthesis_init,45,"int vorbis_synthesis_init(vorbis_dsp_state *v,vorbis_info *vi);",lib/ogg-vorbis/vorbis/block.c
-0x006a23b0,_vorbis_synthesis_blockin,2557,"int vorbis_synthesis_blockin(vorbis_dsp_state *v,vorbis_block *vb);",lib/ogg-vorbis/vorbis/block.c
-0x006a2db0,_vorbis_synthesis_pcmout,82,"int vorbis_synthesis_pcmout(vorbis_dsp_state *v,float ***pcm);",lib/ogg-vorbis/vorbis/block.c
-0x006a2e10,_vorbis_synthesis_read,34,"int vorbis_synthesis_read(vorbis_dsp_state *v,int samples);",lib/ogg-vorbis/vorbis/block.c
-0x006a2e40,_vorbis_synthesis_lapout,848,"int vorbis_synthesis_lapout(vorbis_dsp_state *v,float ***pcm);",lib/ogg-vorbis/vorbis/block.c
-0x006a3190,_vorbis_window,49,"float *vorbis_window(vorbis_dsp_state *v,int W);",lib/ogg-vorbis/vorbis/block.c
-0x006a31d0,lib/ogg-vorbis/vorbis/analysis.c:_VorbisAnalysisTodbPc,51,,
-0x006a3210,_vorbis_analysis,165,"int vorbis_analysis(vorbis_block *vb,ogg_packet *op);",lib/ogg-vorbis/vorbis/analysis.c
-0x006a32c0,__analysis_output_always,396,"void _analysis_output_always(char *base,int i,float *v,int n,int bark,int dB,ogg_int64_t off);",lib/ogg-vorbis/vorbis/analysis.c
-0x006a3450,__analysis_output,58,"void _analysis_output(char *base,int i,float *v,int n,int bark,int dB, ogg_int64_t off);",lib/ogg-vorbis/vorbis/analysis.c
-0x006a3490,_oggpack_writeinit,52,void __cdecl (oggpack_buffer *b),lib/ogg-vorbis/ogg_bitwise.c
-0x006a34d0,_oggpackB_writeinit,52,void __cdecl (oggpack_buffer *b),lib/ogg-vorbis/ogg_bitwise.c
-0x006a3510,_oggpack_writetrunc,45,"void __cdecl (oggpack_buffer *b, long bits)",lib/ogg-vorbis/ogg_bitwise.c
-0x006a3540,_oggpackB_writetrunc,45,"void __cdecl (oggpack_buffer *b, long bits)",lib/ogg-vorbis/ogg_bitwise.c
-0x006a3570,_oggpack_write,218,"void __cdecl (oggpack_buffer *b, unsigned long value, int bits)",lib/ogg-vorbis/ogg_bitwise.c
-0x006a3650,_oggpackB_write,218,"void __cdecl (oggpack_buffer *b, unsigned long value, int bits)",lib/ogg-vorbis/ogg_bitwise.c
-0x006a3730,_oggpack_writealign,30,void __cdecl (oggpack_buffer *b),lib/ogg-vorbis/ogg_bitwise.c
-0x006a3750,_oggpackB_writealign,30,void __cdecl (oggpack_buffer *b),lib/ogg-vorbis/ogg_bitwise.c
-0x006a3770,lib/ogg-vorbis/ogg_bitwise.c:_oggpack_writecopy_helper,198,,
-0x006a3840,_oggpack_writecopy,33,"void __cdecl (oggpack_buffer *b, void *source, long bits)",lib/ogg-vorbis/ogg_bitwise.c
-0x006a3870,_oggpackB_writecopy,33,"void __cdecl (oggpack_buffer *b, void *source, long bits)",lib/ogg-vorbis/ogg_bitwise.c
-0x006a38a0,_oggpack_reset,27,void __cdecl (oggpack_buffer *b),lib/ogg-vorbis/ogg_bitwise.c
-0x006a38c0,_oggpackB_reset,27,void __cdecl (oggpack_buffer *b),lib/ogg-vorbis/ogg_bitwise.c
-0x006a38e0,_oggpack_writeclear,35,void __cdecl (oggpack_buffer *b),lib/ogg-vorbis/ogg_bitwise.c
-0x006a3910,_oggpackB_writeclear,35,void __cdecl (oggpack_buffer *b),lib/ogg-vorbis/ogg_bitwise.c
-0x006a3940,_oggpack_readinit,29,"void __cdecl (oggpack_buffer *b, unsigned char *buf, int bytes)",lib/ogg-vorbis/ogg_bitwise.c
-0x006a3960,_oggpackB_readinit,29,"void __cdecl (oggpack_buffer *b, unsigned char *buf, int bytes)",lib/ogg-vorbis/ogg_bitwise.c
-0x006a3980,_oggpack_look,159,"long __cdecl (oggpack_buffer *b, int bits)",lib/ogg-vorbis/ogg_bitwise.c
-0x006a3a20,_oggpackB_look,157,"long __cdecl (oggpack_buffer *b, int bits)",lib/ogg-vorbis/ogg_bitwise.c
-0x006a3ac0,_oggpack_look1,30,long __cdecl (oggpack_buffer *b),lib/ogg-vorbis/ogg_bitwise.c
-0x006a3ae0,_oggpackB_look1,35,long __cdecl (oggpack_buffer *b),lib/ogg-vorbis/ogg_bitwise.c
-0x006a3b10,_oggpack_adv,36,"void __cdecl (oggpack_buffer *b, int bits)",lib/ogg-vorbis/ogg_bitwise.c
-0x006a3b40,_oggpackB_adv,36,"void __cdecl (oggpack_buffer *b, int bits)",lib/ogg-vorbis/ogg_bitwise.c
-0x006a3b70,_oggpack_adv1,31,void __cdecl (oggpack_buffer *b),lib/ogg-vorbis/ogg_bitwise.c
-0x006a3b90,_oggpackB_adv1,31,void __cdecl (oggpack_buffer *b),lib/ogg-vorbis/ogg_bitwise.c
-0x006a3bb0,_oggpack_read,187,"long __cdecl (oggpack_buffer *b, int bits)",lib/ogg-vorbis/ogg_bitwise.c
-0x006a3c70,_oggpackB_read,190,"long __cdecl (oggpack_buffer *b, int bits)",lib/ogg-vorbis/ogg_bitwise.c
-0x006a3d30,_oggpack_read1,59,long __cdecl (oggpack_buffer *b),lib/ogg-vorbis/ogg_bitwise.c
-0x006a3d70,_oggpackB_read1,64,long __cdecl (oggpack_buffer *b),lib/ogg-vorbis/ogg_bitwise.c
-0x006a3db0,_oggpack_bytes,22,long __cdecl (oggpack_buffer *b),lib/ogg-vorbis/ogg_bitwise.c
-0x006a3dd0,_oggpack_bits,13,long __cdecl (oggpack_buffer *b),lib/ogg-vorbis/ogg_bitwise.c
-0x006a3de0,_oggpackB_bytes,22,long __cdecl (oggpack_buffer *b),lib/ogg-vorbis/ogg_bitwise.c
-0x006a3e00,_oggpackB_bits,13,long __cdecl (oggpack_buffer *b),lib/ogg-vorbis/ogg_bitwise.c
-0x006a3e10,_oggpack_get_buffer,8,unsigned char * __cdecl (oggpack_buffer *b),lib/ogg-vorbis/ogg_bitwise.c
-0x006a3e20,_oggpackB_get_buffer,8,unsigned char * __cdecl (oggpack_buffer *b),lib/ogg-vorbis/ogg_bitwise.c
-0x006a3e30,lib/ogg-vorbis/vorbis/psy.c:_unitnorm,31,,
-0x006a3e50,__vp_global_look,47,vorbis_look_psy_global *_vp_global_look(vorbis_info *vi);,lib/ogg-vorbis/vorbis/psy.c
-0x006a3e80,__vp_global_free,46,void _vp_global_free(vorbis_look_psy_global *look);,lib/ogg-vorbis/vorbis/psy.c
-0x006a3eb0,__vi_gpsy_free,33,void _vi_gpsy_free(vorbis_info_psy_global *i);,lib/ogg-vorbis/vorbis/psy.c
-0x006a3ee0,__vi_psy_free,33,void _vi_psy_free(vorbis_info_psy *i);,lib/ogg-vorbis/vorbis/psy.c
-0x006a3f10,lib/ogg-vorbis/vorbis/psy.c:_min_curve,113,,
-0x006a3f90,lib/ogg-vorbis/vorbis/psy.c:_max_curve,113,,
-0x006a4010,lib/ogg-vorbis/vorbis/psy.c:_attenuate_curve,87,,
-0x006a4070,lib/ogg-vorbis/vorbis/psy.c:_setup_tone_curves,3060,,
-0x006a4c70,__vp_psy_init,1858,"void _vp_psy_init(vorbis_look_psy *p,vorbis_info_psy *vi, vorbis_info_psy_global *gi,int n,long rate);",lib/ogg-vorbis/vorbis/psy.c
-0x006a53c0,__vp_psy_clear,201,void _vp_psy_clear(vorbis_look_psy *p);,lib/ogg-vorbis/vorbis/psy.c
-0x006a5490,lib/ogg-vorbis/vorbis/psy.c:_seed_curve,424,,
-0x006a5640,lib/ogg-vorbis/vorbis/psy.c:_seed_loop,242,,
-0x006a5740,lib/ogg-vorbis/vorbis/psy.c:_seed_chase,405,,
-0x006a58e0,lib/ogg-vorbis/vorbis/psy.c:_max_seeds,307,,
-0x006a5a20,lib/ogg-vorbis/vorbis/psy.c:_bark_noise_hybridmp,2880,,
-0x006a6560,__vp_remove_floor,260,"void _vp_remove_floor(vorbis_look_psy *p, float *mdct, int *icodedflr, float *residue, int sliding_lowpass);",lib/ogg-vorbis/vorbis/psy.c
-0x006a6670,__vp_noisemask,489,"void _vp_noisemask(vorbis_look_psy *p, float *logmdct, float *logmask);",lib/ogg-vorbis/vorbis/psy.c
-0x006a6860,__vp_tonemask,322,"void _vp_tonemask(vorbis_look_psy *p, float *logfft, float *logmask, float global_specmax, float local_specmax);",lib/ogg-vorbis/vorbis/psy.c
-0x006a69b0,__vp_offset_and_mix,1380,"void _vp_offset_and_mix(vorbis_look_psy *p, float *noise, float *tone, int offset_select, float *logmask, float *mdct, float *logmdct);",lib/ogg-vorbis/vorbis/psy.c
-0x006a6f20,__vp_ampmax_decay,89,"float _vp_ampmax_decay(float amp,vorbis_dsp_state *vd);",lib/ogg-vorbis/vorbis/psy.c
-0x006a6f80,lib/ogg-vorbis/vorbis/psy.c:_couple_lossless,193,,
-0x006a7050,lib/ogg-vorbis/vorbis/psy.c:_precomputed_couple_point,105,,
-0x006a70c0,lib/ogg-vorbis/vorbis/psy.c:_dipole_hypot,199,,
-0x006a7190,lib/ogg-vorbis/vorbis/psy.c:_round_hypot,183,,
-0x006a7250,__vp_quantize_couple_memo,386,"float **_vp_quantize_couple_memo(vorbis_block *vb, vorbis_info_psy_global *g, vorbis_look_psy *p, vorbis_info_mapping0 *vi, float **mdct);",lib/ogg-vorbis/vorbis/psy.c
-0x006a73e0,lib/ogg-vorbis/vorbis/psy.c:_apsort,80,,
-0x006a7430,__vp_quantize_couple_sort,311,"int **_vp_quantize_couple_sort(vorbis_block *vb, vorbis_look_psy *p, vorbis_info_mapping0 *vi, float **mags);",lib/ogg-vorbis/vorbis/psy.c
-0x006a7570,__vp_noise_normalize_sort,167,"void _vp_noise_normalize_sort(vorbis_look_psy *p, float *magnitudes,int *sortedindex);",lib/ogg-vorbis/vorbis/psy.c
-0x006a7620,__vp_noise_normalize,748,"void _vp_noise_normalize(vorbis_look_psy *p, float *in,float *out,int *sortedindex);",lib/ogg-vorbis/vorbis/psy.c
-0x006a7910,__vp_couple,1097,"void _vp_couple(int blobno, vorbis_info_psy_global *g, vorbis_look_psy *p, vorbis_info_mapping0 *vi, float **res, float **mag_memo, int **mag_sort, int **ifloor, int *nonzero, int sliding_lowpass);",lib/ogg-vorbis/vorbis/psy.c
-0x006a7d60,_hf_reduction,353,"void hf_reduction(vorbis_info_psy_global *g, vorbis_look_psy *p, vorbis_info_mapping0 *vi, float **mdct);",lib/ogg-vorbis/vorbis/psy.c
-0x006a7ed0,__ilog,24,int _ilog(unsigned int v);,lib/ogg-vorbis/vorbis/sharedbook.c
-0x006a7ef0,__float32_pack,151,long _float32_pack(float val);,lib/ogg-vorbis/vorbis/sharedbook.c
-0x006a7f90,__float32_unpack,64,float _float32_unpack(long val);,lib/ogg-vorbis/vorbis/sharedbook.c
-0x006a7fd0,__make_words,374,"ogg_uint32_t *_make_words(long *l,long n,long sparsecount);",lib/ogg-vorbis/vorbis/sharedbook.c
-0x006a8150,__book_maptype1_quantvals,121,long _book_maptype1_quantvals(const static_codebook *b);,lib/ogg-vorbis/vorbis/sharedbook.c
-0x006a81d0,__book_unquantize,1306,"float *_book_unquantize(const static_codebook *b,int n,int *map);",lib/ogg-vorbis/vorbis/sharedbook.c
-0x006a86f0,_vorbis_staticbook_clear,202,void vorbis_staticbook_clear(static_codebook *b);,lib/ogg-vorbis/vorbis/sharedbook.c
-0x006a87c0,_vorbis_staticbook_destroy,28,void vorbis_staticbook_destroy(static_codebook *b);,lib/ogg-vorbis/vorbis/sharedbook.c
-0x006a87e0,_vorbis_book_clear,100,void vorbis_book_clear(codebook *b);,lib/ogg-vorbis/vorbis/sharedbook.c
-0x006a8850,_vorbis_book_init_encode,80,"int vorbis_book_init_encode(codebook *dest,const static_codebook *source);",lib/ogg-vorbis/vorbis/sharedbook.c
-0x006a88a0,lib/ogg-vorbis/vorbis/sharedbook.c:_VorbisSharedbookBitreversePc,93,,
-0x006a8900,lib/ogg-vorbis/vorbis/sharedbook.c:_sort32a,31,,
-0x006a8920,_vorbis_book_init_decode,1283,"int vorbis_book_init_decode(codebook *dest,const static_codebook *source);",lib/ogg-vorbis/vorbis/sharedbook.c
-0x006a8e30,lib/ogg-vorbis/vorbis/sharedbook.c:__dist,289,,
-0x006a8f60,__best,587,"int _best(codebook *book, float *a, int step);",lib/ogg-vorbis/vorbis/sharedbook.c
-0x006a91b0,_vorbis_book_codeword,25,"long vorbis_book_codeword(codebook *book,int entry);",lib/ogg-vorbis/vorbis/sharedbook.c
-0x006a91d0,_vorbis_book_codelen,26,"long vorbis_book_codelen(codebook *book,int entry);",lib/ogg-vorbis/vorbis/sharedbook.c
-0x006a91f0,_vorbis_staticbook_pack,599,"int vorbis_staticbook_pack(const static_codebook *c,oggpack_buffer *b);",lib/ogg-vorbis/vorbis/codebook.c
-0x006a9450,_vorbis_staticbook_unpack,588,"int vorbis_staticbook_unpack(oggpack_buffer *b,static_codebook *c);",lib/ogg-vorbis/vorbis/codebook.c
-0x006a96a0,_vorbis_book_encode,66,"int vorbis_book_encode(codebook *book, int a, oggpack_buffer *b);",lib/ogg-vorbis/vorbis/codebook.c
-0x006a96f0,_vorbis_book_errorv,169,"int vorbis_book_errorv(codebook *book, float *a);",lib/ogg-vorbis/vorbis/codebook.c
-0x006a97a0,_vorbis_book_encodev,208,"int vorbis_book_encodev(codebook *book, int best,float *a, oggpack_buffer *b);",lib/ogg-vorbis/vorbis/codebook.c
-0x006a9870,lib/ogg-vorbis/vorbis/codebook.c:_VorbisCodebookBitreversePc,93,,
-0x006a98d0,lib/ogg-vorbis/vorbis/codebook.c:_decode_packed_entry_number,270,,
-0x006a99e0,_vorbis_book_decode,42,"long vorbis_book_decode(codebook *book, oggpack_buffer *b);",lib/ogg-vorbis/vorbis/codebook.c
-0x006a9a10,_vorbis_book_decodevs_add,354,"long vorbis_book_decodevs_add(codebook *book, float *a, oggpack_buffer *b,int n);",lib/ogg-vorbis/vorbis/codebook.c
-0x006a9b80,_vorbis_book_decodev_add,368,"long vorbis_book_decodev_add(codebook *book, float *a, oggpack_buffer *b,int n);",lib/ogg-vorbis/vorbis/codebook.c
-0x006a9cf0,_vorbis_book_decodev_set,150,"long vorbis_book_decodev_set(codebook *book, float *a, oggpack_buffer *b,int n);",lib/ogg-vorbis/vorbis/codebook.c
-0x006a9d90,_vorbis_book_decodevv_add,157,"long vorbis_book_decodevv_add(codebook *book, float **a, long off,int ch, oggpack_buffer *b,int n);",lib/ogg-vorbis/vorbis/codebook.c
-0x006a9e30,lib/ogg-vorbis/vorbis_smallft.c:_drfti1,420,,
-0x006a9fe0,lib/ogg-vorbis/vorbis_smallft.c:_fdrffti,20,,
-0x006aa000,lib/ogg-vorbis/vorbis_smallft.c:_dradf2,803,,
-0x006aa330,lib/ogg-vorbis/vorbis_smallft.c:_dradf4,2284,,
-0x006aac20,lib/ogg-vorbis/vorbis_smallft.c:_dradfg,5867,,
-0x006ac310,lib/ogg-vorbis/vorbis_smallft.c:_drftf1,475,,
-0x006ac4f0,lib/ogg-vorbis/vorbis_smallft.c:_dradb2,1044,,
-0x006ac910,lib/ogg-vorbis/vorbis_smallft.c:_dradb3,1246,,
-0x006acdf0,lib/ogg-vorbis/vorbis_smallft.c:_dradb4,2775,,
-0x006ad8d0,lib/ogg-vorbis/vorbis_smallft.c:_dradbg,5802,,
-0x006aef80,lib/ogg-vorbis/vorbis_smallft.c:_drftb1,550,,
-0x006af1b0,_drft_forward,38,"void __cdecl (drft_lookup *, float *)",lib/ogg-vorbis/vorbis_smallft.c
-0x006af1e0,_drft_backward,39,"void __cdecl (drft_lookup *, float *)",lib/ogg-vorbis/vorbis_smallft.c
-0x006af210,_drft_init,66,"void __cdecl (drft_lookup *, int)",lib/ogg-vorbis/vorbis_smallft.c
-0x006af260,_drft_clear,53,void __cdecl (drft_lookup *),lib/ogg-vorbis/vorbis_smallft.c
-0x006af2a0,_mdct_init,556,"void mdct_init(mdct_lookup *lookup,int n);",lib/ogg-vorbis/vorbis/mdct.c
-0x006af4d0,lib/ogg-vorbis/vorbis/mdct.c:_mdct_butterfly_8,174,,
-0x006af580,lib/ogg-vorbis/vorbis/mdct.c:_mdct_butterfly_16,251,,
-0x006af680,lib/ogg-vorbis/vorbis/mdct.c:_mdct_butterfly_32,547,,
-0x006af8b0,lib/ogg-vorbis/vorbis/mdct.c:_mdct_butterfly_first,343,,
-0x006afa10,lib/ogg-vorbis/vorbis/mdct.c:_mdct_butterfly_generic,367,,
-0x006afb80,lib/ogg-vorbis/vorbis/mdct.c:_mdct_butterflies,201,,
-0x006afc50,_mdct_clear,59,void mdct_clear(mdct_lookup *l);,lib/ogg-vorbis/vorbis/mdct.c
-0x006afc90,lib/ogg-vorbis/vorbis/mdct.c:_mdct_bitreverse,356,,
-0x006afe00,_mdct_backward,617,"void mdct_backward(mdct_lookup *init, DATA_TYPE *in, DATA_TYPE *out);",lib/ogg-vorbis/vorbis/mdct.c
-0x006b0070,_mdct_forward,727,"void mdct_forward(mdct_lookup *init, DATA_TYPE *in, DATA_TYPE *out);",lib/ogg-vorbis/vorbis/mdct.c
-0x006b0350,_vorbis_bitrate_init,242,"void vorbis_bitrate_init(vorbis_info *vi,bitrate_manager_state *bs);",lib/ogg-vorbis/vorbis/bitrate.c
-0x006b0450,_vorbis_bitrate_clear,18,void vorbis_bitrate_clear(bitrate_manager_state *bs);,lib/ogg-vorbis/vorbis/bitrate.c
-0x006b0470,_vorbis_bitrate_managed,29,int vorbis_bitrate_managed(vorbis_block *vb);,lib/ogg-vorbis/vorbis/bitrate.c
-0x006b0490,_vorbis_bitrate_addblock,1144,int vorbis_bitrate_addblock(vorbis_block *vb);,lib/ogg-vorbis/vorbis/bitrate.c
-0x006b0910,_vorbis_bitrate_flushpacket,152,"int vorbis_bitrate_flushpacket(vorbis_dsp_state *vd, ogg_packet *op);",lib/ogg-vorbis/vorbis/bitrate.c
-0x006b09b0,lib/ogg-vorbis/vorbis/envelope.c:_VorbisEnvelopeTodbPc,51,,
-0x006b09f0,__ve_envelope_init,446,"void _ve_envelope_init(envelope_lookup *e,vorbis_info *vi);",lib/ogg-vorbis/vorbis/envelope.c
-0x006b0bb0,__ve_envelope_clear,104,void _ve_envelope_clear(envelope_lookup *e);,lib/ogg-vorbis/vorbis/envelope.c
-0x006b0c20,lib/ogg-vorbis/vorbis/envelope.c:__ve_amp,1556,,
-0x006b1240,__ve_envelope_search,533,long _ve_envelope_search(vorbis_dsp_state *v);,lib/ogg-vorbis/vorbis/envelope.c
-0x006b1460,__ve_envelope_mark,182,int _ve_envelope_mark(vorbis_dsp_state *v);,lib/ogg-vorbis/vorbis/envelope.c
-0x006b1520,__ve_envelope_shift,96,"void _ve_envelope_shift(envelope_lookup *e,long shift);",lib/ogg-vorbis/vorbis/envelope.c
-0x006b1580,_vorbis_lpc_from_data,771,"float vorbis_lpc_from_data(float *data,float *lpc,int n,int m);",lib/ogg-vorbis/vorbis/lpc.c
-0x006b1890,_vorbis_lpc_predict,291,"void vorbis_lpc_predict(float *coeff,float *prime,int m, float *data,long n);",lib/ogg-vorbis/vorbis/lpc.c
-0x006b19c0,__vorbis_window_get,12,float *_vorbis_window_get(int n);,lib/ogg-vorbis/vorbis/window.c
-0x006b19d0,__vorbis_apply_window,513,"void _vorbis_apply_window(float *d,int *winno,long *blocksizes, int lW,int W,int nW);",lib/ogg-vorbis/vorbis/window.c
-0x006b1be0,lib/ogg-vorbis/vorbis/mapping0.c:_mapping0_free_info,33,,
-0x006b1c10,lib/ogg-vorbis/vorbis/mapping0.c:_VorbisMapping0IlogPc,24,,
-0x006b1c30,lib/ogg-vorbis/vorbis/mapping0.c:_mapping0_pack,372,,
-0x006b1db0,lib/ogg-vorbis/vorbis/mapping0.c:_mapping0_unpack,518,,
-0x006b1fc0,lib/ogg-vorbis/vorbis/mapping0.c:_VorbisMapping0TodbPc,51,,
-0x006b2000,lib/ogg-vorbis/vorbis/mapping0.c:_mapping0_forward,2883,,
-0x006b2b50,lib/ogg-vorbis/vorbis/mapping0.c:_mapping0_inverse,1204,,
-0x006b3010,_res0_free_info,33,void res0_free_info(vorbis_info_residue *i);,lib/ogg-vorbis/vorbis/res0.c
-0x006b3040,_res0_free_look,121,void res0_free_look(vorbis_look_residue *i);,lib/ogg-vorbis/vorbis/res0.c
-0x006b30c0,lib/ogg-vorbis/vorbis/res0.c:_VorbisRes0IlogPc,14,,
-0x006b30d0,lib/ogg-vorbis/vorbis/res0.c:_icount,18,,
-0x006b30f0,_res0_pack,252,"void res0_pack(vorbis_info_residue *vr,oggpack_buffer *opb);",lib/ogg-vorbis/vorbis/res0.c
-0x006b31f0,_res0_unpack,329,"vorbis_info_residue *res0_unpack(vorbis_info *vi,oggpack_buffer *opb);",lib/ogg-vorbis/vorbis/res0.c
-0x006b3340,_res0_look,482,"vorbis_look_residue *res0_look(vorbis_dsp_state *vd, vorbis_info_residue *vr);",lib/ogg-vorbis/vorbis/res0.c
-0x006b3530,lib/ogg-vorbis/vorbis/res0.c:_local_book_besterror,953,,
-0x006b38f0,lib/ogg-vorbis/vorbis/res0.c:__encodepart,97,,
-0x006b3960,lib/ogg-vorbis/vorbis/res0.c:__01class,492,,
-0x006b3b50,lib/ogg-vorbis/vorbis/res0.c:__2class,728,,
-0x006b3e30,lib/ogg-vorbis/vorbis/res0.c:__01forward,590,,
-0x006b4080,lib/ogg-vorbis/vorbis/res0.c:__01inverse,490,,
-0x006b4270,_res0_inverse,86,"int res0_inverse(vorbis_block *vb,vorbis_look_residue *vl, float **in,int *nonzero,int ch);",lib/ogg-vorbis/vorbis/res0.c
-0x006b42d0,_res1_forward,540,"int res1_forward(oggpack_buffer *opb,vorbis_block *vb,vorbis_look_residue *vl, float **in,float **out,int *nonzero,int ch, long **partword);",lib/ogg-vorbis/vorbis/res0.c
-0x006b44f0,_res1_class,85,"long **res1_class(vorbis_block *vb,vorbis_look_residue *vl, float **in,int *nonzero,int ch);",lib/ogg-vorbis/vorbis/res0.c
-0x006b4550,_res1_inverse,86,"int res1_inverse(vorbis_block *vb,vorbis_look_residue *vl, float **in,int *nonzero,int ch);",lib/ogg-vorbis/vorbis/res0.c
-0x006b45b0,_res2_class,65,"long **res2_class(vorbis_block *vb,vorbis_look_residue *vl, float **in,int *nonzero,int ch);",lib/ogg-vorbis/vorbis/res0.c
-0x006b4600,_res2_forward,612,"int res2_forward(oggpack_buffer *opb, vorbis_block *vb,vorbis_look_residue *vl, float **in,float **out,int *nonzero,int ch, long **partword);",lib/ogg-vorbis/vorbis/res0.c
-0x006b4870,_res2_inverse,437,"int res2_inverse(vorbis_block *vb,vorbis_look_residue *vl, float **in,int *nonzero,int ch);",lib/ogg-vorbis/vorbis/res0.c
-0x006b4a30,lib/ogg-vorbis/vorbis/floor1.c:_floor1_free_info,33,,
-0x006b4a60,lib/ogg-vorbis/vorbis/floor1.c:_floor1_free_look,33,,
-0x006b4a90,lib/ogg-vorbis/vorbis/floor1.c:_VorbisFloor1IlogPc,14,,
-0x006b4aa0,lib/ogg-vorbis/vorbis/floor1.c:_VorbisFloor1Ilog2Pc,24,,
-0x006b4ac0,lib/ogg-vorbis/vorbis/floor1.c:_floor1_pack,490,,
-0x006b4cb0,lib/ogg-vorbis/vorbis/floor1.c:_floor1_unpack,573,,
-0x006b4ef0,lib/ogg-vorbis/vorbis/floor1.c:_icomp,19,,
-0x006b4f10,lib/ogg-vorbis/vorbis/floor1.c:_floor1_look,556,,
-0x006b5140,lib/ogg-vorbis/vorbis/floor1.c:_render_point,67,,
-0x006b5190,lib/ogg-vorbis/vorbis/floor1.c:_vorbis_dBquant,45,,
-0x006b51c0,lib/ogg-vorbis/vorbis/floor1.c:_render_line,385,,
-0x006b5350,lib/ogg-vorbis/vorbis/floor1.c:_render_line0,134,,
-0x006b53e0,lib/ogg-vorbis/vorbis/floor1.c:_accumulate_fit,413,,
-0x006b5580,lib/ogg-vorbis/vorbis/floor1.c:_fit_line,478,,
-0x006b5760,lib/ogg-vorbis/vorbis/floor1.c:_inspect_error,647,,
-0x006b59f0,lib/ogg-vorbis/vorbis/floor1.c:_post_Y,23,,
-0x006b5a10,_floor1_fit,1215,"int *floor1_fit(vorbis_block *vb,vorbis_look_floor1 *look, const float *logmdct, const float *logmask);",lib/ogg-vorbis/vorbis/floor1.c
-0x006b5ed0,_floor1_interpolate_fit,163,"int *floor1_interpolate_fit(vorbis_block *vb,vorbis_look_floor1 *look, int *A,int *B, int del);",lib/ogg-vorbis/vorbis/floor1.c
-0x006b5f80,_floor1_encode,1444,"int floor1_encode(oggpack_buffer *opb,vorbis_block *vb, vorbis_look_floor1 *look, int *post,int *ilogmask);",lib/ogg-vorbis/vorbis/floor1.c
-0x006b6530,lib/ogg-vorbis/vorbis/floor1.c:_floor1_inverse1,757,,
-0x006b6830,lib/ogg-vorbis/vorbis/floor1.c:_floor1_inverse2,371,,
-0x006b69b0,lib/ogg-vorbis/vorbis/floor0.c:_floor0_free_info,30,,
-0x006b69d0,lib/ogg-vorbis/vorbis/floor0.c:_floor0_free_look,101,,
-0x006b6a40,lib/ogg-vorbis/vorbis/floor0.c:_floor0_unpack,201,,
-0x006b6b10,lib/ogg-vorbis/vorbis/floor0.c:_floor0_map_lazy_init,395,,
-0x006b6ca0,lib/ogg-vorbis/vorbis/floor0.c:_floor0_look,48,,
-0x006b6cd0,lib/ogg-vorbis/vorbis/floor0.c:_floor0_inverse1,304,,
-0x006b6e00,lib/ogg-vorbis/vorbis/floor0.c:_floor0_inverse2,127,,
-0x006b6e80,lib/ogg-vorbis/vorbis/lsp.c:_VorbisLspVorbisFtoiPc,13,,
-0x006b6e90,lib/ogg-vorbis/vorbis/lsp.c:_VorbisLspVorbisFpuSetroundPc,1,,
-0x006b6ea0,lib/ogg-vorbis/vorbis/lsp.c:_VorbisLspVorbisFpuRestorePc,1,,
-0x006b6eb0,_vorbis_coslook,77,float vorbis_coslook(float a);,lib/ogg-vorbis/vorbis/lsp.c
-0x006b6f00,_vorbis_invsqlook,83,float vorbis_invsqlook(float a);,lib/ogg-vorbis/vorbis/lsp.c
-0x006b6f60,_vorbis_invsq2explook,12,float vorbis_invsq2explook(int a);,lib/ogg-vorbis/vorbis/lsp.c
-0x006b6f70,_vorbis_fromdBlook,106,float vorbis_fromdBlook(float a);,lib/ogg-vorbis/vorbis/lsp.c
-0x006b6fe0,_vorbis_lsp_to_curve,640,"void vorbis_lsp_to_curve(float *curve,int *map,int n,int ln, float *lsp,int m, float amp,float ampoffset);",lib/ogg-vorbis/vorbis/lsp.c
-0x006b7260,lib/ogg-vorbis/vorbis/lsp.c:_cheby,206,,
-0x006b7330,lib/ogg-vorbis/vorbis/lsp.c:_comp,63,,
-0x006b7370,lib/ogg-vorbis/vorbis/lsp.c:_Laguerre_With_Deflation,727,,
-0x006b7650,lib/ogg-vorbis/vorbis/lsp.c:_Newton_Raphson,452,,
-0x006b7820,_vorbis_lpc_to_lsp,1044,"int vorbis_lpc_to_lsp(float *lpc,float *lsp,int m);",lib/ogg-vorbis/vorbis/lsp.c
+0x0069b220,lib/libvorbis/lib/vorbisfile.c:__ov_header_fseek_wrap,32,,
+0x0069b240,lib/libvorbis/lib/vorbisfile.c:_vorbis_ftoi,13,,
+0x0069b250,lib/libvorbis/lib/vorbisfile.c:_vorbis_fpu_setround,1,,
+0x0069b260,lib/libvorbis/lib/vorbisfile.c:_vorbis_fpu_restore,1,,
+0x0069b270,lib/libvorbis/lib/vorbisfile.c:__get_data,109,,
+0x0069b2e0,lib/libvorbis/lib/vorbisfile.c:__seek_helper,84,,
+0x0069b340,lib/libvorbis/lib/vorbisfile.c:__get_next_page,167,,
+0x0069b3f0,lib/libvorbis/lib/vorbisfile.c:__get_prev_page,340,,
+0x0069b550,lib/libvorbis/lib/vorbisfile.c:__add_serialno,74,,
+0x0069b5a0,lib/libvorbis/lib/vorbisfile.c:__lookup_serialno,50,,
+0x0069b5e0,lib/libvorbis/lib/vorbisfile.c:__get_serialnos,278,,
+0x0069b700,lib/libvorbis/lib/vorbisfile.c:__bisect_forward_serialno,695,,
+0x0069b9c0,lib/libvorbis/lib/vorbisfile.c:__fetch_headers,552,,
+0x0069bbf0,lib/libvorbis/lib/vorbisfile.c:__prefetch_all_headers,1018,,
+0x0069bff0,lib/libvorbis/lib/vorbisfile.c:__make_decode_ready,103,,
+0x0069c060,lib/libvorbis/lib/vorbisfile.c:__decode_clear,35,,
+0x0069c090,lib/libvorbis/lib/vorbisfile.c:__fetch_and_process_packet,776,,
+0x0069c3a0,lib/libvorbis/lib/vorbisfile.c:__fseek64_wrap,32,,
+0x0069c3c0,_ov_clear,261,int ov_clear(OggVorbis_File *vf);,lib/libvorbis/lib/vorbisfile.c
+0x0069c4d0,_ov_halfrate,138,"int ov_halfrate(OggVorbis_File *vf,int flag);",lib/libvorbis/lib/vorbisfile.c
+0x0069c560,_ov_halfrate_p,26,int ov_halfrate_p(OggVorbis_File *vf);,lib/libvorbis/lib/vorbisfile.c
+0x0069c580,_ov_streams,8,long ov_streams(OggVorbis_File *vf);,lib/libvorbis/lib/vorbisfile.c
+0x0069c590,_ov_seekable,8,long ov_seekable(OggVorbis_File *vf);,lib/libvorbis/lib/vorbisfile.c
+0x0069c5a0,_ov_bitrate_instant,87,long ov_bitrate_instant(OggVorbis_File *vf);,lib/libvorbis/lib/vorbisfile.c
+0x0069c600,_ov_serialnumber,55,"long ov_serialnumber(OggVorbis_File *vf,int i);",lib/libvorbis/lib/vorbisfile.c
+0x0069c640,_ov_raw_total,109,"ogg_int64_t ov_raw_total(OggVorbis_File *vf,int i);",lib/libvorbis/lib/vorbisfile.c
+0x0069c6b0,_ov_pcm_total,107,"ogg_int64_t ov_pcm_total(OggVorbis_File *vf,int i);",lib/libvorbis/lib/vorbisfile.c
+0x0069c720,_ov_time_total,126,"double ov_time_total(OggVorbis_File *vf,int i);",lib/libvorbis/lib/vorbisfile.c
+0x0069c7a0,_ov_raw_seek,870,"int ov_raw_seek(OggVorbis_File *vf,ogg_int64_t pos);",lib/libvorbis/lib/vorbisfile.c
+0x0069cb10,_ov_pcm_seek_page,1884,"int ov_pcm_seek_page(OggVorbis_File *vf,ogg_int64_t pos);",lib/libvorbis/lib/vorbisfile.c
+0x0069d270,_ov_pcm_seek,744,"int ov_pcm_seek(OggVorbis_File *vf,ogg_int64_t pos);",lib/libvorbis/lib/vorbisfile.c
+0x0069d560,_ov_time_seek,237,"int ov_time_seek(OggVorbis_File *vf,double pos);",lib/libvorbis/lib/vorbisfile.c
+0x0069d650,_ov_time_seek_page,237,"int ov_time_seek_page(OggVorbis_File *vf,double pos);",lib/libvorbis/lib/vorbisfile.c
+0x0069d740,_ov_raw_tell,26,ogg_int64_t ov_raw_tell(OggVorbis_File *vf);,lib/libvorbis/lib/vorbisfile.c
+0x0069d760,_ov_pcm_tell,26,ogg_int64_t ov_pcm_tell(OggVorbis_File *vf);,lib/libvorbis/lib/vorbisfile.c
+0x0069d780,_ov_time_tell,214,double ov_time_tell(OggVorbis_File *vf);,lib/libvorbis/lib/vorbisfile.c
+0x0069d860,_ov_info,46,"vorbis_info *ov_info(OggVorbis_File *vf,int link);",lib/libvorbis/lib/vorbisfile.c
+0x0069d890,_ov_comment,46,"vorbis_comment *ov_comment(OggVorbis_File *vf,int link);",lib/libvorbis/lib/vorbisfile.c
+0x0069d8c0,lib/libvorbis/lib/vorbisfile.c:_host_is_big_endian,3,,
+0x0069d8d0,_ov_read,853,"long ov_read(OggVorbis_File *vf,char *buffer,int length, int bigendianp,int word,int sgned,int *bitstream);",lib/libvorbis/lib/vorbisfile.c
+0x0069dc30,_ov_read_float,151,"long ov_read_float(OggVorbis_File *vf,float ***pcm_channels,int samples, int *bitstream);",lib/libvorbis/lib/vorbisfile.c
+0x0069dcd0,lib/libvorbis/lib/vorbisfile.c:__ov_splice,662,,
+0x0069df70,lib/libvorbis/lib/vorbisfile.c:__ov_initset,40,,
+0x0069dfa0,lib/libvorbis/lib/vorbisfile.c:__ov_initprime,59,,
+0x0069dfe0,lib/libvorbis/lib/vorbisfile.c:__ov_getlap,364,,
+0x0069e150,_ov_crosslap,491,"int ov_crosslap(OggVorbis_File *vf1,OggVorbis_File *vf2);",lib/libvorbis/lib/vorbisfile.c
+0x0069e340,lib/libvorbis/lib/vorbisfile.c:__ov_64_seek_lap,389,,
+0x0069e4d0,_ov_raw_seek_lap,28,"int ov_raw_seek_lap(OggVorbis_File *vf,ogg_int64_t pos);",lib/libvorbis/lib/vorbisfile.c
+0x0069e4f0,_ov_pcm_seek_lap,28,"int ov_pcm_seek_lap(OggVorbis_File *vf,ogg_int64_t pos);",lib/libvorbis/lib/vorbisfile.c
+0x0069e510,_ov_pcm_seek_page_lap,28,"int ov_pcm_seek_page_lap(OggVorbis_File *vf,ogg_int64_t pos);",lib/libvorbis/lib/vorbisfile.c
+0x0069e530,lib/libvorbis/lib/vorbisfile.c:__ov_d_seek_lap,390,,
+0x0069e6c0,_ov_time_seek_lap,28,"int ov_time_seek_lap(OggVorbis_File *vf,double pos);",lib/libvorbis/lib/vorbisfile.c
+0x0069e6e0,_ov_time_seek_page_lap,28,"int ov_time_seek_page_lap(OggVorbis_File *vf,double pos);",lib/libvorbis/lib/vorbisfile.c
+0x0069e700,lib/libvorbis/lib/vorbisfile.c:__open_seekable2,300,,
+0x0069e830,lib/libvorbis/lib/vorbisfile.c:__ov_open1,257,,
+0x0069e940,lib/libvorbis/lib/vorbisfile.c:__ov_open2,72,,
+0x0069e990,_ov_open_callbacks,73,"int ov_open_callbacks(void *datasource, OggVorbis_File *vf, char *initial, long ibytes, ov_callbacks callbacks);",lib/libvorbis/lib/vorbisfile.c
+0x0069e9e0,_ov_open,80,"int ov_open(FILE *f,OggVorbis_File *vf,char *initial,long ibytes);",lib/libvorbis/lib/vorbisfile.c
+0x0069ea30,_ov_fopen,69,"int ov_fopen(char *path,OggVorbis_File *vf);",lib/libvorbis/lib/vorbisfile.c
+0x0069ea80,_ov_test_callbacks,61,"int ov_test_callbacks(void *datasource, OggVorbis_File *vf, char *initial, long ibytes, ov_callbacks callbacks);",lib/libvorbis/lib/vorbisfile.c
+0x0069eac0,_ov_test,67,"int ov_test(FILE *f,OggVorbis_File *vf,char *initial,long ibytes);",lib/libvorbis/lib/vorbisfile.c
+0x0069eb10,_ov_test_open,21,int ov_test_open(OggVorbis_File *vf);,lib/libvorbis/lib/vorbisfile.c
+0x0069eb30,_ov_bitrate,356,"long ov_bitrate(OggVorbis_File *vf,int i);",lib/libvorbis/lib/vorbisfile.c
+0x0069eca0,_ogg_page_version,11,int __cdecl (ogg_page *og),lib/libogg/src/framing.c
+0x0069ecb0,_ogg_page_continued,14,int __cdecl (ogg_page *og),lib/libogg/src/framing.c
+0x0069ecc0,_ogg_page_bos,14,int __cdecl (ogg_page *og),lib/libogg/src/framing.c
+0x0069ecd0,_ogg_page_eos,14,int __cdecl (ogg_page *og),lib/libogg/src/framing.c
+0x0069ece0,_ogg_page_granulepos,136,ogg_int64_t __cdecl (ogg_page *og),lib/libogg/src/framing.c
+0x0069ed70,_ogg_page_serialno,33,int __cdecl (ogg_page *og),lib/libogg/src/framing.c
+0x0069eda0,_ogg_page_pageno,33,long __cdecl (ogg_page *og),lib/libogg/src/framing.c
+0x0069edd0,_ogg_page_packets,38,int __cdecl (ogg_page *og),lib/libogg/src/framing.c
+0x0069ee00,_ogg_stream_init,101,"int __cdecl (ogg_stream_state *os, int serialno)",lib/libogg/src/framing.c
+0x0069ee70,_ogg_stream_clear,76,int __cdecl (ogg_stream_state *os),lib/libogg/src/framing.c
+0x0069eec0,_ogg_stream_destroy,28,int __cdecl (ogg_stream_state *os),lib/libogg/src/framing.c
+0x0069eee0,lib/libogg/src/framing.c:__os_body_expand,37,,
+0x0069ef10,lib/libogg/src/framing.c:__os_lacing_expand,62,,
+0x0069ef50,_ogg_page_checksum_set,162,void __cdecl (ogg_page *og),lib/libogg/src/framing.c
+0x0069f000,_ogg_stream_packetin,400,"int __cdecl (ogg_stream_state *os, ogg_packet *op)",lib/libogg/src/framing.c
+0x0069f190,_ogg_stream_flush,526,"int __cdecl (ogg_stream_state *os, ogg_page *og)",lib/libogg/src/framing.c
+0x0069f3a0,_ogg_stream_pageout,69,"int __cdecl (ogg_stream_state *os, ogg_page *og)",lib/libogg/src/framing.c
+0x0069f3f0,_ogg_stream_eos,11,int __cdecl (ogg_stream_state *os),lib/libogg/src/framing.c
+0x0069f400,_ogg_sync_init,31,int __cdecl (ogg_sync_state *oy),lib/libogg/src/framing.c
+0x0069f420,_ogg_sync_clear,50,int __cdecl (ogg_sync_state *oy),lib/libogg/src/framing.c
+0x0069f460,_ogg_sync_destroy,59,int __cdecl (ogg_sync_state *oy),lib/libogg/src/framing.c
+0x0069f4a0,_ogg_sync_buffer,116,"char * __cdecl (ogg_sync_state *oy, long size)",lib/libogg/src/framing.c
+0x0069f520,_ogg_sync_wrote,28,"int __cdecl (ogg_sync_state *oy, long bytes)",lib/libogg/src/framing.c
+0x0069f540,_ogg_sync_pageseek,593,"long __cdecl (ogg_sync_state *oy, ogg_page *og)",lib/libogg/src/framing.c
+0x0069f7a0,_ogg_sync_pageout,72,"int __cdecl (ogg_sync_state *oy, ogg_page *og)",lib/libogg/src/framing.c
+0x0069f7f0,_ogg_stream_pagein,750,"int __cdecl (ogg_stream_state *os, ogg_page *og)",lib/libogg/src/framing.c
+0x0069fae0,_ogg_sync_reset,24,int __cdecl (ogg_sync_state *oy),lib/libogg/src/framing.c
+0x0069fb00,_ogg_stream_reset,76,int __cdecl (ogg_stream_state *os),lib/libogg/src/framing.c
+0x0069fb50,_ogg_stream_reset_serialno,86,"int __cdecl (ogg_stream_state *os, int serialno)",lib/libogg/src/framing.c
+0x0069fbb0,lib/libogg/src/framing.c:__packetout,267,,
+0x0069fcc0,_ogg_stream_packetout,21,"int __cdecl (ogg_stream_state *os, ogg_packet *op)",lib/libogg/src/framing.c
+0x0069fce0,_ogg_stream_packetpeek,21,"int __cdecl (ogg_stream_state *os, ogg_packet *op)",lib/libogg/src/framing.c
+0x0069fd00,_ogg_packet_clear,43,void __cdecl (ogg_packet *op),lib/libogg/src/framing.c
+0x0069fd30,lib/libvorbis/lib/info.c:_ilog2,24,,
+0x0069fd50,lib/libvorbis/lib/info.c:__v_writestring,44,,
+0x0069fd80,lib/libvorbis/lib/info.c:__v_readstring,42,,
+0x0069fdb0,_vorbis_comment_init,18,void vorbis_comment_init(vorbis_comment *vc);,lib/libvorbis/lib/info.c
+0x0069fdd0,_vorbis_comment_add,154,"void vorbis_comment_add(vorbis_comment *vc, char *comment);",lib/libvorbis/lib/info.c
+0x0069fe70,_vorbis_comment_add_tag,175,"void vorbis_comment_add_tag(vorbis_comment *vc, char *tag, char *contents);",lib/libvorbis/lib/info.c
+0x0069ff20,lib/libvorbis/lib/info.c:_tagcompare,79,,
+0x0069ff70,_vorbis_comment_query,167,"char *vorbis_comment_query(vorbis_comment *vc, char *tag, int count);",lib/libvorbis/lib/info.c
+0x006a0020,_vorbis_comment_query_count,143,"int vorbis_comment_query_count(vorbis_comment *vc, char *tag);",lib/libvorbis/lib/info.c
+0x006a00b0,_vorbis_comment_clear,110,void vorbis_comment_clear(vorbis_comment *vc);,lib/libvorbis/lib/info.c
+0x006a0120,_vorbis_info_blocksize,23,"int vorbis_info_blocksize(vorbis_info *vi,int zo);",lib/libvorbis/lib/info.c
+0x006a0140,_vorbis_info_init,50,void vorbis_info_init(vorbis_info *vi);,lib/libvorbis/lib/info.c
+0x006a0180,_vorbis_info_clear,389,void vorbis_info_clear(vorbis_info *vi);,lib/libvorbis/lib/info.c
+0x006a0310,lib/libvorbis/lib/info.c:__vorbis_unpack_info,203,,
+0x006a03e0,lib/libvorbis/lib/info.c:__vorbis_unpack_comment,246,,
+0x006a04e0,lib/libvorbis/lib/info.c:__vorbis_unpack_books,636,,
+0x006a0760,_vorbis_synthesis_idheader,298,int vorbis_synthesis_idheader(ogg_packet *op);,lib/libvorbis/lib/info.c
+0x006a0890,_vorbis_synthesis_headerin,413,"int vorbis_synthesis_headerin(vorbis_info *vi,vorbis_comment *vc, ogg_packet *op);",lib/libvorbis/lib/info.c
+0x006a0a30,lib/libvorbis/lib/info.c:__vorbis_pack_info,232,,
+0x006a0b20,lib/libvorbis/lib/info.c:__vorbis_pack_comment,296,,
+0x006a0c50,lib/libvorbis/lib/info.c:__vorbis_pack_books,543,,
+0x006a0e70,_vorbis_commentheader_out,135,"int vorbis_commentheader_out(vorbis_comment *vc, ogg_packet *op);",lib/libvorbis/lib/info.c
+0x006a0f00,_vorbis_analysis_headerout,668,"int vorbis_analysis_headerout(vorbis_dsp_state *v, vorbis_comment *vc, ogg_packet *op, ogg_packet *op_comm, ogg_packet *op_code);",lib/libvorbis/lib/info.c
+0x006a11a0,_vorbis_granule_time,38,"double vorbis_granule_time(vorbis_dsp_state *v, ogg_int64_t granulepos);",lib/libvorbis/lib/info.c
+0x006a11d0,_vorbis_synthesis,327,"int vorbis_synthesis(vorbis_block *vb,ogg_packet *op);",lib/libvorbis/lib/synthesis.c
+0x006a1320,_vorbis_synthesis_trackonly,203,"int vorbis_synthesis_trackonly(vorbis_block *vb,ogg_packet *op);",lib/libvorbis/lib/synthesis.c
+0x006a13f0,_vorbis_packet_blocksize,124,"long vorbis_packet_blocksize(vorbis_info *vi,ogg_packet *op);",lib/libvorbis/lib/synthesis.c
+0x006a1470,_vorbis_synthesis_halfrate,40,"int vorbis_synthesis_halfrate(vorbis_info *v,int flag);",lib/libvorbis/lib/synthesis.c
+0x006a14a0,_vorbis_synthesis_halfrate_p,14,int vorbis_synthesis_halfrate_p(vorbis_info *v);,lib/libvorbis/lib/synthesis.c
+0x006a14b0,lib/libvorbis/lib/block.c:_ilog2,24,,
+0x006a14d0,_vorbis_block_init,120,"int vorbis_block_init(vorbis_dsp_state *v, vorbis_block *vb);",lib/libvorbis/lib/block.c
+0x006a1550,__vorbis_block_alloc,100,"void *_vorbis_block_alloc(vorbis_block *vb,long bytes);",lib/libvorbis/lib/block.c
+0x006a15c0,__vorbis_block_ripcord,98,void _vorbis_block_ripcord(vorbis_block *vb);,lib/libvorbis/lib/block.c
+0x006a1630,_vorbis_block_clear,115,int vorbis_block_clear(vorbis_block *vb);,lib/libvorbis/lib/block.c
+0x006a16b0,lib/libvorbis/lib/block.c:__vds_shared_init,946,,
+0x006a1a70,_vorbis_analysis_init,101,"int vorbis_analysis_init(vorbis_dsp_state *v,vorbis_info *vi);",lib/libvorbis/lib/block.c
+0x006a1ae0,_vorbis_dsp_clear,587,void vorbis_dsp_clear(vorbis_dsp_state *v);,lib/libvorbis/lib/block.c
+0x006a1d30,_vorbis_analysis_buffer,193,"float **vorbis_analysis_buffer(vorbis_dsp_state *v,int vals);",lib/libvorbis/lib/block.c
+0x006a1e00,lib/libvorbis/lib/block.c:__preextrapolate_helper,235,,
+0x006a1ef0,_vorbis_analysis_wrote,297,"int vorbis_analysis_wrote(vorbis_dsp_state *v,int vals);",lib/libvorbis/lib/block.c
+0x006a2020,_vorbis_analysis_blockout,738,"int vorbis_analysis_blockout(vorbis_dsp_state *v,vorbis_block *vb);",lib/libvorbis/lib/block.c
+0x006a2310,_vorbis_synthesis_restart,98,int vorbis_synthesis_restart(vorbis_dsp_state *v);,lib/libvorbis/lib/block.c
+0x006a2380,_vorbis_synthesis_init,45,"int vorbis_synthesis_init(vorbis_dsp_state *v,vorbis_info *vi);",lib/libvorbis/lib/block.c
+0x006a23b0,_vorbis_synthesis_blockin,2557,"int vorbis_synthesis_blockin(vorbis_dsp_state *v,vorbis_block *vb);",lib/libvorbis/lib/block.c
+0x006a2db0,_vorbis_synthesis_pcmout,82,"int vorbis_synthesis_pcmout(vorbis_dsp_state *v,float ***pcm);",lib/libvorbis/lib/block.c
+0x006a2e10,_vorbis_synthesis_read,34,"int vorbis_synthesis_read(vorbis_dsp_state *v,int samples);",lib/libvorbis/lib/block.c
+0x006a2e40,_vorbis_synthesis_lapout,848,"int vorbis_synthesis_lapout(vorbis_dsp_state *v,float ***pcm);",lib/libvorbis/lib/block.c
+0x006a3190,_vorbis_window,49,"float *vorbis_window(vorbis_dsp_state *v,int W);",lib/libvorbis/lib/block.c
+0x006a31d0,lib/libvorbis/lib/analysis.c:_todB,51,,
+0x006a3210,_vorbis_analysis,165,"int vorbis_analysis(vorbis_block *vb,ogg_packet *op);",lib/libvorbis/lib/analysis.c
+0x006a32c0,__analysis_output_always,396,"void _analysis_output_always(char *base,int i,float *v,int n,int bark,int dB,ogg_int64_t off);",lib/libvorbis/lib/analysis.c
+0x006a3450,__analysis_output,58,"void _analysis_output(char *base,int i,float *v,int n,int bark,int dB, ogg_int64_t off);",lib/libvorbis/lib/analysis.c
+0x006a3490,_oggpack_writeinit,52,void __cdecl (oggpack_buffer *b),lib/libogg/src/bitwise.c
+0x006a34d0,_oggpackB_writeinit,52,void __cdecl (oggpack_buffer *b),lib/libogg/src/bitwise.c
+0x006a3510,_oggpack_writetrunc,45,"void __cdecl (oggpack_buffer *b, long bits)",lib/libogg/src/bitwise.c
+0x006a3540,_oggpackB_writetrunc,45,"void __cdecl (oggpack_buffer *b, long bits)",lib/libogg/src/bitwise.c
+0x006a3570,_oggpack_write,218,"void __cdecl (oggpack_buffer *b, unsigned long value, int bits)",lib/libogg/src/bitwise.c
+0x006a3650,_oggpackB_write,218,"void __cdecl (oggpack_buffer *b, unsigned long value, int bits)",lib/libogg/src/bitwise.c
+0x006a3730,_oggpack_writealign,30,void __cdecl (oggpack_buffer *b),lib/libogg/src/bitwise.c
+0x006a3750,_oggpackB_writealign,30,void __cdecl (oggpack_buffer *b),lib/libogg/src/bitwise.c
+0x006a3770,lib/libogg/src/bitwise.c:_oggpack_writecopy_helper,198,,
+0x006a3840,_oggpack_writecopy,33,"void __cdecl (oggpack_buffer *b, void *source, long bits)",lib/libogg/src/bitwise.c
+0x006a3870,_oggpackB_writecopy,33,"void __cdecl (oggpack_buffer *b, void *source, long bits)",lib/libogg/src/bitwise.c
+0x006a38a0,_oggpack_reset,27,void __cdecl (oggpack_buffer *b),lib/libogg/src/bitwise.c
+0x006a38c0,_oggpackB_reset,27,void __cdecl (oggpack_buffer *b),lib/libogg/src/bitwise.c
+0x006a38e0,_oggpack_writeclear,35,void __cdecl (oggpack_buffer *b),lib/libogg/src/bitwise.c
+0x006a3910,_oggpackB_writeclear,35,void __cdecl (oggpack_buffer *b),lib/libogg/src/bitwise.c
+0x006a3940,_oggpack_readinit,29,"void __cdecl (oggpack_buffer *b, unsigned char *buf, int bytes)",lib/libogg/src/bitwise.c
+0x006a3960,_oggpackB_readinit,29,"void __cdecl (oggpack_buffer *b, unsigned char *buf, int bytes)",lib/libogg/src/bitwise.c
+0x006a3980,_oggpack_look,159,"long __cdecl (oggpack_buffer *b, int bits)",lib/libogg/src/bitwise.c
+0x006a3a20,_oggpackB_look,157,"long __cdecl (oggpack_buffer *b, int bits)",lib/libogg/src/bitwise.c
+0x006a3ac0,_oggpack_look1,30,long __cdecl (oggpack_buffer *b),lib/libogg/src/bitwise.c
+0x006a3ae0,_oggpackB_look1,35,long __cdecl (oggpack_buffer *b),lib/libogg/src/bitwise.c
+0x006a3b10,_oggpack_adv,36,"void __cdecl (oggpack_buffer *b, int bits)",lib/libogg/src/bitwise.c
+0x006a3b40,_oggpackB_adv,36,"void __cdecl (oggpack_buffer *b, int bits)",lib/libogg/src/bitwise.c
+0x006a3b70,_oggpack_adv1,31,void __cdecl (oggpack_buffer *b),lib/libogg/src/bitwise.c
+0x006a3b90,_oggpackB_adv1,31,void __cdecl (oggpack_buffer *b),lib/libogg/src/bitwise.c
+0x006a3bb0,_oggpack_read,187,"long __cdecl (oggpack_buffer *b, int bits)",lib/libogg/src/bitwise.c
+0x006a3c70,_oggpackB_read,190,"long __cdecl (oggpack_buffer *b, int bits)",lib/libogg/src/bitwise.c
+0x006a3d30,_oggpack_read1,59,long __cdecl (oggpack_buffer *b),lib/libogg/src/bitwise.c
+0x006a3d70,_oggpackB_read1,64,long __cdecl (oggpack_buffer *b),lib/libogg/src/bitwise.c
+0x006a3db0,_oggpack_bytes,22,long __cdecl (oggpack_buffer *b),lib/libogg/src/bitwise.c
+0x006a3dd0,_oggpack_bits,13,long __cdecl (oggpack_buffer *b),lib/libogg/src/bitwise.c
+0x006a3de0,_oggpackB_bytes,22,long __cdecl (oggpack_buffer *b),lib/libogg/src/bitwise.c
+0x006a3e00,_oggpackB_bits,13,long __cdecl (oggpack_buffer *b),lib/libogg/src/bitwise.c
+0x006a3e10,_oggpack_get_buffer,8,unsigned char * __cdecl (oggpack_buffer *b),lib/libogg/src/bitwise.c
+0x006a3e20,_oggpackB_get_buffer,8,unsigned char * __cdecl (oggpack_buffer *b),lib/libogg/src/bitwise.c
+0x006a3e30,lib/libvorbis/lib/psy.c:_unitnorm,31,,
+0x006a3e50,__vp_global_look,47,vorbis_look_psy_global *_vp_global_look(vorbis_info *vi);,lib/libvorbis/lib/psy.c
+0x006a3e80,__vp_global_free,46,void _vp_global_free(vorbis_look_psy_global *look);,lib/libvorbis/lib/psy.c
+0x006a3eb0,__vi_gpsy_free,33,void _vi_gpsy_free(vorbis_info_psy_global *i);,lib/libvorbis/lib/psy.c
+0x006a3ee0,__vi_psy_free,33,void _vi_psy_free(vorbis_info_psy *i);,lib/libvorbis/lib/psy.c
+0x006a3f10,lib/libvorbis/lib/psy.c:_min_curve,113,,
+0x006a3f90,lib/libvorbis/lib/psy.c:_max_curve,113,,
+0x006a4010,lib/libvorbis/lib/psy.c:_attenuate_curve,87,,
+0x006a4070,lib/libvorbis/lib/psy.c:_setup_tone_curves,3060,,
+0x006a4c70,__vp_psy_init,1858,"void _vp_psy_init(vorbis_look_psy *p,vorbis_info_psy *vi, vorbis_info_psy_global *gi,int n,long rate);",lib/libvorbis/lib/psy.c
+0x006a53c0,__vp_psy_clear,201,void _vp_psy_clear(vorbis_look_psy *p);,lib/libvorbis/lib/psy.c
+0x006a5490,lib/libvorbis/lib/psy.c:_seed_curve,424,,
+0x006a5640,lib/libvorbis/lib/psy.c:_seed_loop,242,,
+0x006a5740,lib/libvorbis/lib/psy.c:_seed_chase,405,,
+0x006a58e0,lib/libvorbis/lib/psy.c:_max_seeds,307,,
+0x006a5a20,lib/libvorbis/lib/psy.c:_bark_noise_hybridmp,2880,,
+0x006a6560,__vp_remove_floor,260,"void _vp_remove_floor(vorbis_look_psy *p, float *mdct, int *icodedflr, float *residue, int sliding_lowpass);",lib/libvorbis/lib/psy.c
+0x006a6670,__vp_noisemask,489,"void _vp_noisemask(vorbis_look_psy *p, float *logmdct, float *logmask);",lib/libvorbis/lib/psy.c
+0x006a6860,__vp_tonemask,322,"void _vp_tonemask(vorbis_look_psy *p, float *logfft, float *logmask, float global_specmax, float local_specmax);",lib/libvorbis/lib/psy.c
+0x006a69b0,__vp_offset_and_mix,1380,"void _vp_offset_and_mix(vorbis_look_psy *p, float *noise, float *tone, int offset_select, float *logmask, float *mdct, float *logmdct);",lib/libvorbis/lib/psy.c
+0x006a6f20,__vp_ampmax_decay,89,"float _vp_ampmax_decay(float amp,vorbis_dsp_state *vd);",lib/libvorbis/lib/psy.c
+0x006a6f80,lib/libvorbis/lib/psy.c:_couple_lossless,193,,
+0x006a7050,lib/libvorbis/lib/psy.c:_precomputed_couple_point,105,,
+0x006a70c0,lib/libvorbis/lib/psy.c:_dipole_hypot,199,,
+0x006a7190,lib/libvorbis/lib/psy.c:_round_hypot,183,,
+0x006a7250,__vp_quantize_couple_memo,386,"float **_vp_quantize_couple_memo(vorbis_block *vb, vorbis_info_psy_global *g, vorbis_look_psy *p, vorbis_info_mapping0 *vi, float **mdct);",lib/libvorbis/lib/psy.c
+0x006a73e0,lib/libvorbis/lib/psy.c:_apsort,80,,
+0x006a7430,__vp_quantize_couple_sort,311,"int **_vp_quantize_couple_sort(vorbis_block *vb, vorbis_look_psy *p, vorbis_info_mapping0 *vi, float **mags);",lib/libvorbis/lib/psy.c
+0x006a7570,__vp_noise_normalize_sort,167,"void _vp_noise_normalize_sort(vorbis_look_psy *p, float *magnitudes,int *sortedindex);",lib/libvorbis/lib/psy.c
+0x006a7620,__vp_noise_normalize,748,"void _vp_noise_normalize(vorbis_look_psy *p, float *in,float *out,int *sortedindex);",lib/libvorbis/lib/psy.c
+0x006a7910,__vp_couple,1097,"void _vp_couple(int blobno, vorbis_info_psy_global *g, vorbis_look_psy *p, vorbis_info_mapping0 *vi, float **res, float **mag_memo, int **mag_sort, int **ifloor, int *nonzero, int sliding_lowpass);",lib/libvorbis/lib/psy.c
+0x006a7d60,_hf_reduction,353,"void hf_reduction(vorbis_info_psy_global *g, vorbis_look_psy *p, vorbis_info_mapping0 *vi, float **mdct);",lib/libvorbis/lib/psy.c
+0x006a7ed0,__ilog,24,int _ilog(unsigned int v);,lib/libvorbis/lib/sharedbook.c
+0x006a7ef0,__float32_pack,151,long _float32_pack(float val);,lib/libvorbis/lib/sharedbook.c
+0x006a7f90,__float32_unpack,64,float _float32_unpack(long val);,lib/libvorbis/lib/sharedbook.c
+0x006a7fd0,__make_words,374,"ogg_uint32_t *_make_words(long *l,long n,long sparsecount);",lib/libvorbis/lib/sharedbook.c
+0x006a8150,__book_maptype1_quantvals,121,long _book_maptype1_quantvals(const static_codebook *b);,lib/libvorbis/lib/sharedbook.c
+0x006a81d0,__book_unquantize,1306,"float *_book_unquantize(const static_codebook *b,int n,int *map);",lib/libvorbis/lib/sharedbook.c
+0x006a86f0,_vorbis_staticbook_clear,202,void vorbis_staticbook_clear(static_codebook *b);,lib/libvorbis/lib/sharedbook.c
+0x006a87c0,_vorbis_staticbook_destroy,28,void vorbis_staticbook_destroy(static_codebook *b);,lib/libvorbis/lib/sharedbook.c
+0x006a87e0,_vorbis_book_clear,100,void vorbis_book_clear(codebook *b);,lib/libvorbis/lib/sharedbook.c
+0x006a8850,_vorbis_book_init_encode,80,"int vorbis_book_init_encode(codebook *dest,const static_codebook *source);",lib/libvorbis/lib/sharedbook.c
+0x006a88a0,lib/libvorbis/lib/sharedbook.c:_bitreverse,93,,
+0x006a8900,lib/libvorbis/lib/sharedbook.c:_sort32a,31,,
+0x006a8920,_vorbis_book_init_decode,1283,"int vorbis_book_init_decode(codebook *dest,const static_codebook *source);",lib/libvorbis/lib/sharedbook.c
+0x006a8e30,lib/libvorbis/lib/sharedbook.c:__dist,289,,
+0x006a8f60,__best,587,"int _best(codebook *book, float *a, int step);",lib/libvorbis/lib/sharedbook.c
+0x006a91b0,_vorbis_book_codeword,25,"long vorbis_book_codeword(codebook *book,int entry);",lib/libvorbis/lib/sharedbook.c
+0x006a91d0,_vorbis_book_codelen,26,"long vorbis_book_codelen(codebook *book,int entry);",lib/libvorbis/lib/sharedbook.c
+0x006a91f0,_vorbis_staticbook_pack,599,"int vorbis_staticbook_pack(const static_codebook *c,oggpack_buffer *b);",lib/libvorbis/lib/codebook.c
+0x006a9450,_vorbis_staticbook_unpack,588,"int vorbis_staticbook_unpack(oggpack_buffer *b,static_codebook *c);",lib/libvorbis/lib/codebook.c
+0x006a96a0,_vorbis_book_encode,66,"int vorbis_book_encode(codebook *book, int a, oggpack_buffer *b);",lib/libvorbis/lib/codebook.c
+0x006a96f0,_vorbis_book_errorv,169,"int vorbis_book_errorv(codebook *book, float *a);",lib/libvorbis/lib/codebook.c
+0x006a97a0,_vorbis_book_encodev,208,"int vorbis_book_encodev(codebook *book, int best,float *a, oggpack_buffer *b);",lib/libvorbis/lib/codebook.c
+0x006a9870,lib/libvorbis/lib/codebook.c:_bitreverse,93,,
+0x006a98d0,lib/libvorbis/lib/codebook.c:_decode_packed_entry_number,270,,
+0x006a99e0,_vorbis_book_decode,42,"long vorbis_book_decode(codebook *book, oggpack_buffer *b);",lib/libvorbis/lib/codebook.c
+0x006a9a10,_vorbis_book_decodevs_add,354,"long vorbis_book_decodevs_add(codebook *book, float *a, oggpack_buffer *b,int n);",lib/libvorbis/lib/codebook.c
+0x006a9b80,_vorbis_book_decodev_add,368,"long vorbis_book_decodev_add(codebook *book, float *a, oggpack_buffer *b,int n);",lib/libvorbis/lib/codebook.c
+0x006a9cf0,_vorbis_book_decodev_set,150,"long vorbis_book_decodev_set(codebook *book, float *a, oggpack_buffer *b,int n);",lib/libvorbis/lib/codebook.c
+0x006a9d90,_vorbis_book_decodevv_add,157,"long vorbis_book_decodevv_add(codebook *book, float **a, long off,int ch, oggpack_buffer *b,int n);",lib/libvorbis/lib/codebook.c
+0x006a9e30,lib/libvorbis/lib/smallft.c:_drfti1,420,,
+0x006a9fe0,lib/libvorbis/lib/smallft.c:_fdrffti,20,,
+0x006aa000,lib/libvorbis/lib/smallft.c:_dradf2,803,,
+0x006aa330,lib/libvorbis/lib/smallft.c:_dradf4,2284,,
+0x006aac20,lib/libvorbis/lib/smallft.c:_dradfg,5867,,
+0x006ac310,lib/libvorbis/lib/smallft.c:_drftf1,475,,
+0x006ac4f0,lib/libvorbis/lib/smallft.c:_dradb2,1044,,
+0x006ac910,lib/libvorbis/lib/smallft.c:_dradb3,1246,,
+0x006acdf0,lib/libvorbis/lib/smallft.c:_dradb4,2775,,
+0x006ad8d0,lib/libvorbis/lib/smallft.c:_dradbg,5802,,
+0x006aef80,lib/libvorbis/lib/smallft.c:_drftb1,550,,
+0x006af1b0,_drft_forward,38,"void __cdecl (drft_lookup *, float *)",lib/libvorbis/lib/smallft.c
+0x006af1e0,_drft_backward,39,"void __cdecl (drft_lookup *, float *)",lib/libvorbis/lib/smallft.c
+0x006af210,_drft_init,66,"void __cdecl (drft_lookup *, int)",lib/libvorbis/lib/smallft.c
+0x006af260,_drft_clear,53,void __cdecl (drft_lookup *),lib/libvorbis/lib/smallft.c
+0x006af2a0,_mdct_init,556,"void mdct_init(mdct_lookup *lookup,int n);",lib/libvorbis/lib/mdct.c
+0x006af4d0,lib/libvorbis/lib/mdct.c:_mdct_butterfly_8,174,,
+0x006af580,lib/libvorbis/lib/mdct.c:_mdct_butterfly_16,251,,
+0x006af680,lib/libvorbis/lib/mdct.c:_mdct_butterfly_32,547,,
+0x006af8b0,lib/libvorbis/lib/mdct.c:_mdct_butterfly_first,343,,
+0x006afa10,lib/libvorbis/lib/mdct.c:_mdct_butterfly_generic,367,,
+0x006afb80,lib/libvorbis/lib/mdct.c:_mdct_butterflies,201,,
+0x006afc50,_mdct_clear,59,void mdct_clear(mdct_lookup *l);,lib/libvorbis/lib/mdct.c
+0x006afc90,lib/libvorbis/lib/mdct.c:_mdct_bitreverse,356,,
+0x006afe00,_mdct_backward,617,"void mdct_backward(mdct_lookup *init, DATA_TYPE *in, DATA_TYPE *out);",lib/libvorbis/lib/mdct.c
+0x006b0070,_mdct_forward,727,"void mdct_forward(mdct_lookup *init, DATA_TYPE *in, DATA_TYPE *out);",lib/libvorbis/lib/mdct.c
+0x006b0350,_vorbis_bitrate_init,242,"void vorbis_bitrate_init(vorbis_info *vi,bitrate_manager_state *bs);",lib/libvorbis/lib/bitrate.c
+0x006b0450,_vorbis_bitrate_clear,18,void vorbis_bitrate_clear(bitrate_manager_state *bs);,lib/libvorbis/lib/bitrate.c
+0x006b0470,_vorbis_bitrate_managed,29,int vorbis_bitrate_managed(vorbis_block *vb);,lib/libvorbis/lib/bitrate.c
+0x006b0490,_vorbis_bitrate_addblock,1144,int vorbis_bitrate_addblock(vorbis_block *vb);,lib/libvorbis/lib/bitrate.c
+0x006b0910,_vorbis_bitrate_flushpacket,152,"int vorbis_bitrate_flushpacket(vorbis_dsp_state *vd, ogg_packet *op);",lib/libvorbis/lib/bitrate.c
+0x006b09b0,lib/libvorbis/lib/envelope.c:_todB,51,,
+0x006b09f0,__ve_envelope_init,446,"void _ve_envelope_init(envelope_lookup *e,vorbis_info *vi);",lib/libvorbis/lib/envelope.c
+0x006b0bb0,__ve_envelope_clear,104,void _ve_envelope_clear(envelope_lookup *e);,lib/libvorbis/lib/envelope.c
+0x006b0c20,lib/libvorbis/lib/envelope.c:__ve_amp,1556,,
+0x006b1240,__ve_envelope_search,533,long _ve_envelope_search(vorbis_dsp_state *v);,lib/libvorbis/lib/envelope.c
+0x006b1460,__ve_envelope_mark,182,int _ve_envelope_mark(vorbis_dsp_state *v);,lib/libvorbis/lib/envelope.c
+0x006b1520,__ve_envelope_shift,96,"void _ve_envelope_shift(envelope_lookup *e,long shift);",lib/libvorbis/lib/envelope.c
+0x006b1580,_vorbis_lpc_from_data,771,"float vorbis_lpc_from_data(float *data,float *lpc,int n,int m);",lib/libvorbis/lib/lpc.c
+0x006b1890,_vorbis_lpc_predict,291,"void vorbis_lpc_predict(float *coeff,float *prime,int m, float *data,long n);",lib/libvorbis/lib/lpc.c
+0x006b19c0,__vorbis_window_get,12,float *_vorbis_window_get(int n);,lib/libvorbis/lib/window.c
+0x006b19d0,__vorbis_apply_window,513,"void _vorbis_apply_window(float *d,int *winno,long *blocksizes, int lW,int W,int nW);",lib/libvorbis/lib/window.c
+0x006b1be0,lib/libvorbis/lib/mapping0.c:_mapping0_free_info,33,,
+0x006b1c10,lib/libvorbis/lib/mapping0.c:_ilog,24,,
+0x006b1c30,lib/libvorbis/lib/mapping0.c:_mapping0_pack,372,,
+0x006b1db0,lib/libvorbis/lib/mapping0.c:_mapping0_unpack,518,,
+0x006b1fc0,lib/libvorbis/lib/mapping0.c:_todB,51,,
+0x006b2000,lib/libvorbis/lib/mapping0.c:_mapping0_forward,2883,,
+0x006b2b50,lib/libvorbis/lib/mapping0.c:_mapping0_inverse,1204,,
+0x006b3010,_res0_free_info,33,void res0_free_info(vorbis_info_residue *i);,lib/libvorbis/lib/res0.c
+0x006b3040,_res0_free_look,121,void res0_free_look(vorbis_look_residue *i);,lib/libvorbis/lib/res0.c
+0x006b30c0,lib/libvorbis/lib/res0.c:_ilog,14,,
+0x006b30d0,lib/libvorbis/lib/res0.c:_icount,18,,
+0x006b30f0,_res0_pack,252,"void res0_pack(vorbis_info_residue *vr,oggpack_buffer *opb);",lib/libvorbis/lib/res0.c
+0x006b31f0,_res0_unpack,329,"vorbis_info_residue *res0_unpack(vorbis_info *vi,oggpack_buffer *opb);",lib/libvorbis/lib/res0.c
+0x006b3340,_res0_look,482,"vorbis_look_residue *res0_look(vorbis_dsp_state *vd, vorbis_info_residue *vr);",lib/libvorbis/lib/res0.c
+0x006b3530,lib/libvorbis/lib/res0.c:_local_book_besterror,953,,
+0x006b38f0,lib/libvorbis/lib/res0.c:__encodepart,97,,
+0x006b3960,lib/libvorbis/lib/res0.c:__01class,492,,
+0x006b3b50,lib/libvorbis/lib/res0.c:__2class,728,,
+0x006b3e30,lib/libvorbis/lib/res0.c:__01forward,590,,
+0x006b4080,lib/libvorbis/lib/res0.c:__01inverse,490,,
+0x006b4270,_res0_inverse,86,"int res0_inverse(vorbis_block *vb,vorbis_look_residue *vl, float **in,int *nonzero,int ch);",lib/libvorbis/lib/res0.c
+0x006b42d0,_res1_forward,540,"int res1_forward(oggpack_buffer *opb,vorbis_block *vb,vorbis_look_residue *vl, float **in,float **out,int *nonzero,int ch, long **partword);",lib/libvorbis/lib/res0.c
+0x006b44f0,_res1_class,85,"long **res1_class(vorbis_block *vb,vorbis_look_residue *vl, float **in,int *nonzero,int ch);",lib/libvorbis/lib/res0.c
+0x006b4550,_res1_inverse,86,"int res1_inverse(vorbis_block *vb,vorbis_look_residue *vl, float **in,int *nonzero,int ch);",lib/libvorbis/lib/res0.c
+0x006b45b0,_res2_class,65,"long **res2_class(vorbis_block *vb,vorbis_look_residue *vl, float **in,int *nonzero,int ch);",lib/libvorbis/lib/res0.c
+0x006b4600,_res2_forward,612,"int res2_forward(oggpack_buffer *opb, vorbis_block *vb,vorbis_look_residue *vl, float **in,float **out,int *nonzero,int ch, long **partword);",lib/libvorbis/lib/res0.c
+0x006b4870,_res2_inverse,437,"int res2_inverse(vorbis_block *vb,vorbis_look_residue *vl, float **in,int *nonzero,int ch);",lib/libvorbis/lib/res0.c
+0x006b4a30,lib/libvorbis/lib/floor1.c:_floor1_free_info,33,,
+0x006b4a60,lib/libvorbis/lib/floor1.c:_floor1_free_look,33,,
+0x006b4a90,lib/libvorbis/lib/floor1.c:_ilog,14,,
+0x006b4aa0,lib/libvorbis/lib/floor1.c:_ilog2,24,,
+0x006b4ac0,lib/libvorbis/lib/floor1.c:_floor1_pack,490,,
+0x006b4cb0,lib/libvorbis/lib/floor1.c:_floor1_unpack,573,,
+0x006b4ef0,lib/libvorbis/lib/floor1.c:_icomp,19,,
+0x006b4f10,lib/libvorbis/lib/floor1.c:_floor1_look,556,,
+0x006b5140,lib/libvorbis/lib/floor1.c:_render_point,67,,
+0x006b5190,lib/libvorbis/lib/floor1.c:_vorbis_dBquant,45,,
+0x006b51c0,lib/libvorbis/lib/floor1.c:_render_line,385,,
+0x006b5350,lib/libvorbis/lib/floor1.c:_render_line0,134,,
+0x006b53e0,lib/libvorbis/lib/floor1.c:_accumulate_fit,413,,
+0x006b5580,lib/libvorbis/lib/floor1.c:_fit_line,478,,
+0x006b5760,lib/libvorbis/lib/floor1.c:_inspect_error,647,,
+0x006b59f0,lib/libvorbis/lib/floor1.c:_post_Y,23,,
+0x006b5a10,_floor1_fit,1215,"int *floor1_fit(vorbis_block *vb,vorbis_look_floor1 *look, const float *logmdct, const float *logmask);",lib/libvorbis/lib/floor1.c
+0x006b5ed0,_floor1_interpolate_fit,163,"int *floor1_interpolate_fit(vorbis_block *vb,vorbis_look_floor1 *look, int *A,int *B, int del);",lib/libvorbis/lib/floor1.c
+0x006b5f80,_floor1_encode,1444,"int floor1_encode(oggpack_buffer *opb,vorbis_block *vb, vorbis_look_floor1 *look, int *post,int *ilogmask);",lib/libvorbis/lib/floor1.c
+0x006b6530,lib/libvorbis/lib/floor1.c:_floor1_inverse1,757,,
+0x006b6830,lib/libvorbis/lib/floor1.c:_floor1_inverse2,371,,
+0x006b69b0,lib/libvorbis/lib/floor0.c:_floor0_free_info,30,,
+0x006b69d0,lib/libvorbis/lib/floor0.c:_floor0_free_look,101,,
+0x006b6a40,lib/libvorbis/lib/floor0.c:_floor0_unpack,201,,
+0x006b6b10,lib/libvorbis/lib/floor0.c:_floor0_map_lazy_init,395,,
+0x006b6ca0,lib/libvorbis/lib/floor0.c:_floor0_look,48,,
+0x006b6cd0,lib/libvorbis/lib/floor0.c:_floor0_inverse1,304,,
+0x006b6e00,lib/libvorbis/lib/floor0.c:_floor0_inverse2,127,,
+0x006b6e80,lib/libvorbis/lib/lsp.c:_vorbis_ftoi,13,,
+0x006b6e90,lib/libvorbis/lib/lsp.c:_vorbis_fpu_setround,1,,
+0x006b6ea0,lib/libvorbis/lib/lsp.c:_vorbis_fpu_restore,1,,
+0x006b6eb0,_vorbis_coslook,77,float vorbis_coslook(float a);,lib/libvorbis/lib/lsp.c
+0x006b6f00,_vorbis_invsqlook,83,float vorbis_invsqlook(float a);,lib/libvorbis/lib/lsp.c
+0x006b6f60,_vorbis_invsq2explook,12,float vorbis_invsq2explook(int a);,lib/libvorbis/lib/lsp.c
+0x006b6f70,_vorbis_fromdBlook,106,float vorbis_fromdBlook(float a);,lib/libvorbis/lib/lsp.c
+0x006b6fe0,_vorbis_lsp_to_curve,640,"void vorbis_lsp_to_curve(float *curve,int *map,int n,int ln, float *lsp,int m, float amp,float ampoffset);",lib/libvorbis/lib/lsp.c
+0x006b7260,lib/libvorbis/lib/lsp.c:_cheby,206,,
+0x006b7330,lib/libvorbis/lib/lsp.c:_comp,63,,
+0x006b7370,lib/libvorbis/lib/lsp.c:_Laguerre_With_Deflation,727,,
+0x006b7650,lib/libvorbis/lib/lsp.c:_Newton_Raphson,452,,
+0x006b7820,_vorbis_lpc_to_lsp,1044,"int vorbis_lpc_to_lsp(float *lpc,float *lsp,int m);",lib/libvorbis/lib/lsp.c
 0x006b7c40,?EdTrace@@YAXZZ,1,,editor/edlevelall.cpp
 0x006b7c50,?EdMessage@@YAXPBDZZ,1,,editor/edlevelall.cpp
 0x006b7c60,editor/edlevelall.cpp:?NuFabs@@YAMM@Z,18,,
@@ -23795,7 +23795,7 @@ address,symbol,size,ctype,unit
 0x0076eff8,__real@c060600000000000,8,,
 0x0076f000,??_C@_04CBBONHGF@pcmR?$AA@,5,,
 0x0076f008,??_C@_04PFFPOILK@pcmL?$AA@,5,,
-0x0076f010,lib/ogg-vorbis/ogg_framing.c:_crc_lookup,1024,const ogg_uint32_t[256],
+0x0076f010,lib/libogg/src/framing.c:_crc_lookup,1024,const ogg_uint32_t[256],
 0x0076f410,??_C@_04JJIBNLPC@OggS?$AA@,5,const char[5],
 0x0076f418,??_C@_06EFKACOKC@vorbis?$AA@,7,,
 0x0076f420,??_C@_0BO@DBKHJHOI@Xiph?4Org?5libVorbis?5I?520070622?$AA@,30,,
@@ -23813,8 +23813,8 @@ address,symbol,size,ctype,unit
 0x0076f490,??_C@_0BO@HBOMAJHO@failed?5to?5open?5data?5dump?5file?$AA@,30,,
 0x0076f4b0,??_C@_01NOFIACDB@w?$AA@,2,,
 0x0076f4b4,??_C@_07FEPGICBA@?$CFs_?$CFd?4m?$AA@,8,,
-0x0076f4c0,lib/ogg-vorbis/ogg_bitwise.c:_mask,132,const unsigned long[33],
-0x0076f544,lib/ogg-vorbis/ogg_bitwise.c:_mask8B,36,const unsigned int[9],
+0x0076f4c0,lib/libogg/src/bitwise.c:_mask,132,const unsigned long[33],
+0x0076f544,lib/libogg/src/bitwise.c:_mask8B,36,const unsigned int[9],
 0x0076f568,__real@c069000000000000,8,,
 0x0076f570,__real@3fff000000000000,8,,
 0x0076f578,__real@4000800000000000,8,,
@@ -41011,49 +41011,49 @@ address,symbol,size,ctype,unit
 0x00810fe0,nu2api/oggreader.cpp:_VuVec_Down,16,const VuVec,
 0x00810ff0,nu2api/oggreader.cpp:_VuVec_Zero,16,const VuVec,
 0x00811000,??_R0?AVOggReader@@@8,24,,nu2api/oggreader.cpp
-0x00811018,lib/ogg-vorbis/vorbis/vorbisfile.c:_OV_CALLBACKS_DEFAULT,16,,
-0x00811028,lib/ogg-vorbis/vorbis/vorbisfile.c:_OV_CALLBACKS_NOCLOSE,16,,
-0x00811038,lib/ogg-vorbis/vorbis/vorbisfile.c:_OV_CALLBACKS_STREAMONLY,16,,
-0x00811048,lib/ogg-vorbis/vorbis/vorbisfile.c:_OV_CALLBACKS_STREAMONLY_NOCLOSE,16,,
-0x00811058,_analysis_noisy,4,,lib/ogg-vorbis/vorbis/analysis.c
-0x00811060,lib/ogg-vorbis/vorbis/psy.c:_ATH,352,,
-0x008111c0,lib/ogg-vorbis/vorbis/psy.c:_tonemasks,22848,,
-0x00816b00,lib/ogg-vorbis/vorbis/psy.c:_stereo_threshholds,72,,
-0x00816b48,lib/ogg-vorbis/vorbis/psy.c:_stereo_threshholds_limited,72,,
-0x00816b90,lib/ogg-vorbis/vorbis/psy.c:_FLOOR1_fromdB_INV_LOOKUP,1024,,
-0x00816f90,lib/ogg-vorbis/vorbis/psy.c:_hypot_lookup,128,,
-0x00817010,__floor_P,8,,lib/ogg-vorbis/vorbis/registry.c
-0x00817018,__residue_P,12,,lib/ogg-vorbis/vorbis/registry.c
-0x00817024,__mapping_P,4,,lib/ogg-vorbis/vorbis/registry.c
-0x00817028,lib/ogg-vorbis/vorbis_smallft.c:?ntryh@?1??drfti1@@9@9,16,int[4],
-0x00817038,lib/ogg-vorbis/vorbis_smallft.c:?tpi@?1??drfti1@@9@9,4,float,
-0x0081703c,lib/ogg-vorbis/vorbis_smallft.c:?hsqt2@?1??dradf4@@9@9,4,float,
-0x00817040,lib/ogg-vorbis/vorbis_smallft.c:?tpi@?1??dradfg@@9@9,4,float,
-0x00817044,lib/ogg-vorbis/vorbis_smallft.c:?taur@?1??dradb3@@9@9,4,float,
-0x00817048,lib/ogg-vorbis/vorbis_smallft.c:?taui@?1??dradb3@@9@9,4,float,
-0x0081704c,lib/ogg-vorbis/vorbis_smallft.c:?sqrt2@?1??dradb4@@9@9,4,float,
-0x00817050,lib/ogg-vorbis/vorbis_smallft.c:?tpi@?1??dradbg@@9@9,4,float,
-0x00817058,lib/ogg-vorbis/vorbis/window.c:_vwin64,128,,
-0x008170d8,lib/ogg-vorbis/vorbis/window.c:_vwin128,256,,
-0x008171d8,lib/ogg-vorbis/vorbis/window.c:_vwin256,512,,
-0x008173d8,lib/ogg-vorbis/vorbis/window.c:_vwin512,1024,,
-0x008177d8,lib/ogg-vorbis/vorbis/window.c:_vwin1024,2048,,
-0x00817fd8,lib/ogg-vorbis/vorbis/window.c:_vwin2048,4096,,
-0x00818fd8,lib/ogg-vorbis/vorbis/window.c:_vwin4096,8192,,
-0x0081afd8,lib/ogg-vorbis/vorbis/window.c:_vwin8192,16384,,
-0x0081efd8,lib/ogg-vorbis/vorbis/window.c:_vwin,32,,
-0x0081eff8,_mapping0_exportbundle,20,,lib/ogg-vorbis/vorbis/mapping0.c
-0x0081f00c,_residue0_exportbundle,32,,lib/ogg-vorbis/vorbis/res0.c
-0x0081f02c,_residue1_exportbundle,32,,lib/ogg-vorbis/vorbis/res0.c
-0x0081f04c,_residue2_exportbundle,32,,lib/ogg-vorbis/vorbis/res0.c
-0x0081f070,lib/ogg-vorbis/vorbis/floor1.c:_FLOOR1_fromdB_LOOKUP,1024,,
-0x0081f470,_floor1_exportbundle,28,,lib/ogg-vorbis/vorbis/floor1.c
-0x0081f48c,_floor0_exportbundle,28,,lib/ogg-vorbis/vorbis/floor0.c
-0x0081f4a8,lib/ogg-vorbis/vorbis/lsp.c:_COS_LOOKUP,516,,
-0x0081f6b0,lib/ogg-vorbis/vorbis/lsp.c:_INVSQ_LOOKUP,132,,
-0x0081f738,lib/ogg-vorbis/vorbis/lsp.c:_INVSQ2EXP_LOOKUP,260,,
-0x0081f840,lib/ogg-vorbis/vorbis/lsp.c:_FROMdB_LOOKUP,140,,
-0x0081f8d0,lib/ogg-vorbis/vorbis/lsp.c:_FROMdB2_LOOKUP,128,,
+0x00811018,lib/libvorbis/lib/vorbisfile.c:_OV_CALLBACKS_DEFAULT,16,,
+0x00811028,lib/libvorbis/lib/vorbisfile.c:_OV_CALLBACKS_NOCLOSE,16,,
+0x00811038,lib/libvorbis/lib/vorbisfile.c:_OV_CALLBACKS_STREAMONLY,16,,
+0x00811048,lib/libvorbis/lib/vorbisfile.c:_OV_CALLBACKS_STREAMONLY_NOCLOSE,16,,
+0x00811058,_analysis_noisy,4,,lib/libvorbis/lib/analysis.c
+0x00811060,lib/libvorbis/lib/psy.c:_ATH,352,,
+0x008111c0,lib/libvorbis/lib/psy.c:_tonemasks,22848,,
+0x00816b00,lib/libvorbis/lib/psy.c:_stereo_threshholds,72,,
+0x00816b48,lib/libvorbis/lib/psy.c:_stereo_threshholds_limited,72,,
+0x00816b90,lib/libvorbis/lib/psy.c:_FLOOR1_fromdB_INV_LOOKUP,1024,,
+0x00816f90,lib/libvorbis/lib/psy.c:_hypot_lookup,128,,
+0x00817010,__floor_P,8,,lib/libvorbis/lib/registry.c
+0x00817018,__residue_P,12,,lib/libvorbis/lib/registry.c
+0x00817024,__mapping_P,4,,lib/libvorbis/lib/registry.c
+0x00817028,lib/libvorbis/lib/smallft.c:?ntryh@?1??drfti1@@9@9,16,int[4],
+0x00817038,lib/libvorbis/lib/smallft.c:?tpi@?1??drfti1@@9@9,4,float,
+0x0081703c,lib/libvorbis/lib/smallft.c:?hsqt2@?1??dradf4@@9@9,4,float,
+0x00817040,lib/libvorbis/lib/smallft.c:?tpi@?1??dradfg@@9@9,4,float,
+0x00817044,lib/libvorbis/lib/smallft.c:?taur@?1??dradb3@@9@9,4,float,
+0x00817048,lib/libvorbis/lib/smallft.c:?taui@?1??dradb3@@9@9,4,float,
+0x0081704c,lib/libvorbis/lib/smallft.c:?sqrt2@?1??dradb4@@9@9,4,float,
+0x00817050,lib/libvorbis/lib/smallft.c:?tpi@?1??dradbg@@9@9,4,float,
+0x00817058,lib/libvorbis/lib/window.c:_vwin64,128,,
+0x008170d8,lib/libvorbis/lib/window.c:_vwin128,256,,
+0x008171d8,lib/libvorbis/lib/window.c:_vwin256,512,,
+0x008173d8,lib/libvorbis/lib/window.c:_vwin512,1024,,
+0x008177d8,lib/libvorbis/lib/window.c:_vwin1024,2048,,
+0x00817fd8,lib/libvorbis/lib/window.c:_vwin2048,4096,,
+0x00818fd8,lib/libvorbis/lib/window.c:_vwin4096,8192,,
+0x0081afd8,lib/libvorbis/lib/window.c:_vwin8192,16384,,
+0x0081efd8,lib/libvorbis/lib/window.c:_vwin,32,,
+0x0081eff8,_mapping0_exportbundle,20,,lib/libvorbis/lib/mapping0.c
+0x0081f00c,_residue0_exportbundle,32,,lib/libvorbis/lib/res0.c
+0x0081f02c,_residue1_exportbundle,32,,lib/libvorbis/lib/res0.c
+0x0081f04c,_residue2_exportbundle,32,,lib/libvorbis/lib/res0.c
+0x0081f070,lib/libvorbis/lib/floor1.c:_FLOOR1_fromdB_LOOKUP,1024,,
+0x0081f470,_floor1_exportbundle,28,,lib/libvorbis/lib/floor1.c
+0x0081f48c,_floor0_exportbundle,28,,lib/libvorbis/lib/floor0.c
+0x0081f4a8,lib/libvorbis/lib/lsp.c:_COS_LOOKUP,516,,
+0x0081f6b0,lib/libvorbis/lib/lsp.c:_INVSQ_LOOKUP,132,,
+0x0081f738,lib/libvorbis/lib/lsp.c:_INVSQ2EXP_LOOKUP,260,,
+0x0081f840,lib/libvorbis/lib/lsp.c:_FROMdB_LOOKUP,140,,
+0x0081f8d0,lib/libvorbis/lib/lsp.c:_FROMdB2_LOOKUP,128,,
 0x0081f950,editor/edlevelall.cpp:__bad_alloc_Message,4,const char *,
 0x0081f954,?YesNoItems@EdEnumControl@@2PAUItem@1@A,24,EdEnumControl::Item[3],editor/edlevelall.cpp
 0x0081f96c,?OnOffItems@@3PAUItem@EdEnumControl@@A,24,EdEnumControl::Item[3],editor/edlevelall.cpp
@@ -45919,7 +45919,7 @@ address,symbol,size,ctype,unit
 0x02973a1c,_PCOggCachePool,4,struct PC_OGG_CACHE_RECORD *,nu2api/oggreader.cpp
 0x02973a20,_PCOggCriticalSection,4,i32,nu2api/oggreader.cpp
 0x02973a24,_dat_02973a24,4,i32,nu2api/oggreader.cpp
-0x02973a28,lib/ogg-vorbis/vorbis/floor1.c:?seq@?1??floor1_encode@@9@9,4,,
+0x02973a28,lib/libvorbis/lib/floor1.c:?seq@?1??floor1_encode@@9@9,4,,
 0x02973a30,_EdDrawMtl,8,NUMTL *[2],editor/edlevelall.cpp
 0x02973a38,editor/edlevelall.cpp:_class_editor_create_pending,4,i32,
 0x02973a3c,?blockStart@BaseEditor@@2PAHA,32,i32[8],editor/edlevelall.cpp

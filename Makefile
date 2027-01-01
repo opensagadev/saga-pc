@@ -29,34 +29,27 @@ MAKEFLAGS += -r
 .SUFFIXES:
 
 SOURCES := $(filter-out src/debug/sound_monitor.c src/debug/stream_capture.c src/debug/log_copier.c src/debug/log.c src/debug/crash_diagnostics.cpp src/debug/skin_trace.cpp src/debug/skin_trace_windows.cpp,$(shell find src -path src/lib -prune -o -type f \( -name '*.cpp' -o -name '*.c' \) -print | LC_ALL=C sort))
-DEPENDENCY_SOURCES := $(shell $(PYTHON) tools/dependencies.py --sources)
-DEPENDENCY_FILES := $(shell $(PYTHON) -c 'import json; print(" ".join("src/lib/ogg-vorbis/"+p for p in json.load(open("config/ogg-vorbis.json"))["files"]))')
+# The libraries that tools/settings.py names are fetched into src/lib/ here, if they are not there yet.
+DEPENDENCY_SOURCES := $(shell $(PYTHON) tools/lib.py)
 SOURCE_DIRS := $(shell find src -path src/lib -prune -o -type d -print)
 # The module headers (docs/codebase/headers.md), with the src/debug headers.
 PROJECT_HEADERS := $(shell find src -path src/lib -prune -o -type f -name '*.h' -print | LC_ALL=C sort)
 OBJECTS := $(patsubst src/%,$(OBJ_DIR)/%,$(SOURCES:.cpp=.obj))
 OBJECTS := $(OBJECTS:.c=.obj)
-OBJECTS += $(patsubst src/lib/ogg-vorbis/%,$(OBJ_DIR)/vendored/%,$(DEPENDENCY_SOURCES:.c=.obj))
+OBJECTS += $(patsubst src/%.c,$(OBJ_DIR)/%.obj,$(DEPENDENCY_SOURCES))
 # Two sources with one stem (nushaderobject.c and nushaderobject.cpp) would share an object: refuse.
 DUPLICATE_OBJECTS := $(shell printf '%s\n' $(OBJECTS) | LC_ALL=C sort | uniq -d)
 ifneq ($(DUPLICATE_OBJECTS),)
 $(error Two sources compile to $(DUPLICATE_OBJECTS); give one of them another name)
 endif
 
-# Original Vorbis private headers/textual tables belong to these owners only.
-VORBIS_HEADERS := $(filter %.h %.inc,$(DEPENDENCY_FILES))
-ifneq ($(filter $(OBJ_DIR)/vendored/vorbis/%,$(OBJECTS)),)
-$(filter $(OBJ_DIR)/vendored/vorbis/%,$(OBJECTS)): $(VORBIS_HEADERS)
-endif
-# Retail libvorbis was built without /GS: none of its functions carry a security
-# cookie. vorbisfile keeps them, so it was built with the game's flags.
-$(filter-out $(OBJ_DIR)/vendored/vorbis/vorbisfile.obj,$(filter $(OBJ_DIR)/vendored/vorbis/% $(OBJ_DIR)/vendored/vorbis_%,$(OBJECTS))): CXXFLAGS += /GS-
-# The game links a prebuilt libvorbis compiled by Visual C++ 2005 RTM, not the SP1 compiler that
-# built everything else (msvc8-rtm of the pinned toolchain). libogg was built with SP1.
-RTM_OBJECTS := $(filter $(OBJ_DIR)/vendored/vorbis/% $(OBJ_DIR)/vendored/vorbis_%,$(OBJECTS))
-$(RTM_OBJECTS): TOOLCHAIN := rtm
-$(RTM_OBJECTS): TOOLCHAIN_DIR := build/tools/msvc8-rtm
-$(filter $(OBJ_DIR)/nu2api/oggreader.obj $(OBJ_DIR)/nu2api/nustream.obj,$(OBJECTS)): $(VORBIS_HEADERS)
+# The game links a prebuilt libvorbis that the RTM compiler of Visual C++ 2005 built, not the SP1 one that built
+# everything else (msvc8-rtm of the pinned toolchain), without /GS: none of its functions carry a security cookie.
+# vorbisfile.c keeps them, so it had the game's flags. libogg was built with SP1.
+VORBIS_OBJECTS := $(filter $(OBJ_DIR)/lib/libvorbis/%,$(OBJECTS))
+$(filter-out %/vorbisfile.obj,$(VORBIS_OBJECTS)): CXXFLAGS += /GS-
+$(VORBIS_OBJECTS): TOOLCHAIN := rtm
+$(VORBIS_OBJECTS): TOOLCHAIN_DIR := build/tools/msvc8-rtm
 BINK_LIB := build/lib/imports/binkw32.lib
 # DirectX SDK libraries, fetched with the toolchain. Beside the imports they hold code and data that the
 # original links in: the error texts (DxErr9), the DirectInput data formats (dinput8) and the interface
@@ -72,7 +65,7 @@ DXGUID_LIB := $(DXSDK_LIB)/dxguid.lib
 # Each object compiles against its own compiler's CRT and SDK headers (TOOLCHAIN_DIR is target-specific).
 TOOLCHAIN_DIR := build/tools/msvc8
 TOOLCHAIN_PINS := tools/decomp-tools/vc8/toolchain.json
-CPPFLAGS = /Isrc /Isrc/lib/ogg-vorbis/vorbis /I$(TOOLCHAIN_DIR)/include /I$(TOOLCHAIN_DIR)/PlatformSDK/Include
+CPPFLAGS = /Isrc /Isrc/lib/libogg/include /Isrc/lib/libvorbis/include /I$(TOOLCHAIN_DIR)/include /I$(TOOLCHAIN_DIR)/PlatformSDK/Include
 CXXFLAGS := /nologo /c /O2 /Gy /GS /MT
 LDFLAGS := /nologo /machine:x86 /subsystem:windows /incremental:no /manifest:no /opt:noref /opt:noicf
 ifeq ($(BUILD_KIND),Debug)
@@ -112,7 +105,7 @@ LDLIBS := kernel32.lib user32.lib gdi32.lib advapi32.lib shell32.lib ole32.lib o
 
 .DEFAULT_GOAL := build
 .DELETE_ON_ERROR:
-.PHONY: dependencies all build objects link Matching Debug run setup editor check check-source check-core check-scans lint fmt fmt-check format check-objects check-warnings lower-warning-budget test match diff inspect clean
+.PHONY: all build objects link Matching Debug run setup editor check check-source check-core check-scans lint fmt fmt-check format check-objects check-warnings lower-warning-budget test match diff inspect clean
 
 all: build
 build: link prune-objects
@@ -130,7 +123,7 @@ run: $(EXE)
 	cd res && WINEPREFIX="$(CURDIR)/build/tools/wine" WINEDEBUG=-all WINEDLLOVERRIDES="winemenubuilder.exe=d" wine ../$(EXE)
 
 # Directory dependencies also relink when a source is removed from the input list.
-$(EXE): $(DEBUG_CAPTURE_HELPER) $(OBJECTS) $(DIAGNOSTIC_OBJECTS) $(RESOURCES) $(MODULE_LIBS) $(D3DX_LIB) $(DSOUND_LIB) $(D3D9_LIB) $(DINPUT8_LIB) $(XINPUT_LIB) $(BINK_LIB) $(DXERR_LIB) $(DXGUID_LIB) $(SOURCE_DIRS) src/resources/saga.manifest tools/resources.py config/ogg-vorbis.json tools/dependencies.py $(TOOLCHAIN_PINS) Makefile tools/cc.py tools/lib.py tools/decomp.py tools/decomp-tools/mapped/linkorder.py config/units.csv
+$(EXE): $(DEBUG_CAPTURE_HELPER) $(OBJECTS) $(DIAGNOSTIC_OBJECTS) $(RESOURCES) $(MODULE_LIBS) $(D3DX_LIB) $(DSOUND_LIB) $(D3D9_LIB) $(DINPUT8_LIB) $(XINPUT_LIB) $(BINK_LIB) $(DXERR_LIB) $(DXGUID_LIB) $(SOURCE_DIRS) src/resources/saga.manifest tools/resources.py tools/settings.py $(TOOLCHAIN_PINS) Makefile tools/cc.py tools/lib.py tools/decomp.py tools/decomp-tools/mapped/linkorder.py config/units.csv
 	$(PYTHON) tools/cc.py $(LINK_OPTIONS) --link --allow-unresolved $@ $$($(PYTHON) tools/decomp.py linkorder --program $(OBJECTS)) $(DIAGNOSTIC_OBJECTS) $(RESOURCES) -- $(LDFLAGS) $(call map_flag,$@) $(call pdb_flag,$@) $(LDLIBS)
 	$(if $(RESOURCES),$(PYTHON) tools/resources.py --finish $@ src/resources/saga.manifest)
 
@@ -177,29 +170,20 @@ $(OBJ_DIR)/%.obj: src/%.cpp $(TOOLCHAIN_PINS) Makefile tools/cc.py tools/lib.py
 	$(PYTHON) tools/cc.py --depfile $(@:.obj=.d) --name-stamps $(NAME_STAMPS) $< $@ $(CPPFLAGS) $(CXXFLAGS)
 
 $(OBJ_DIR)/%.obj: src/%.c $(TOOLCHAIN_PINS) Makefile tools/cc.py tools/lib.py
-	$(PYTHON) tools/cc.py --depfile $(@:.obj=.d) --name-stamps $(NAME_STAMPS) $< $@ $(CPPFLAGS) $(CXXFLAGS)
-
-dependencies:
-	$(PYTHON) tools/dependencies.py
-
-$(DEPENDENCY_FILES): | dependencies
-	@test -f $@
-
-$(OBJ_DIR)/vendored/%.obj: src/lib/ogg-vorbis/%.c $(DEPENDENCY_FILES) config/ogg-vorbis.json tools/dependencies.py $(TOOLCHAIN_PINS) Makefile tools/cc.py tools/lib.py
 	$(PYTHON) tools/cc.py --depfile $(@:.obj=.d) --name-stamps $(NAME_STAMPS) $(if $(TOOLCHAIN),--toolchain $(TOOLCHAIN) )$< $@ $(CPPFLAGS) $(CXXFLAGS)
 
-setup: dependencies
+setup:
 	git submodule update --init
-	$(PYTHON) tools/decomp-tools/vc8/setup.py build/tools msvc8 msvc8-rtm msvc8-runtime dxsdk wibo objdiff
+	$(PYTHON) tools/decomp-tools/vc8/setup.py build/tools --game . msvc8-rtm wibo
 	$(PYTHON) tools/check.py --editor
 
-editor: dependencies
+editor:
 	$(PYTHON) tools/check.py --editor
 
 # The checks of the source: everything but the build and the comparison.
 check-source: lint check-core
 
-lint: fmt-check dependencies
+lint: fmt-check
 	$(PYTHON) tools/check.py --tidy
 
 # Apply .clang-format to src/ (the vendored sources keep their own style); fmt-check only looks.
@@ -214,7 +198,7 @@ fmt-check:
 check-core: check-scans
 	$(PYTHON) -m unittest discover -s tools/tests -p 'test_*.py'
 
-check-scans: dependencies
+check-scans:
 	$(PYTHON) tools/check.py
 	$(PYTHON) tools/decomp.py oddscan --check
 	$(CLANG_PYTHON) tools/decomp.py declscan --check
@@ -230,7 +214,7 @@ check-objects: objects
 
 # The source against the hashes of the original's bytes (config/retail-hashes.csv), and matching.json and README.md against
 # that; needs no original executable. BASE=OLD.csv also checks that no hash of an older file was altered.
-check: dependencies
+check:
 	$(if $(BASE),$(PYTHON) tools/decomp.py retail --base "$(BASE)")
 	$(PYTHON) tools/manifest.py verify
 	$(PYTHON) tools/decomp.py results --check
@@ -262,11 +246,11 @@ match: link check-objects
 	$(PYTHON) tools/decomp.py retail
 	$(PYTHON) tools/decomp.py results
 else
-match: dependencies
+match:
 	$(PYTHON) tools/match.py $(FUNC)
 endif
 
-diff: dependencies
+diff:
 	@test -n "$(FUNC)" || { echo 'Usage: make diff FUNC=NuRand'; exit 2; }
 	$(PYTHON) tools/match.py -v $(FUNC)
 

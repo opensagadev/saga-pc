@@ -82,16 +82,11 @@ jobs:
             build/tools/msvc8-runtime
             build/tools/dxsdk
             build/tools/bin
-          key: matching-tools-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tools/decomp-tools/vc8/toolchain.json', 'tools/decomp-tools/vc8/setup.py') }}
-      - name: Cache pinned adapted Ogg and Vorbis
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: build/downloads
-          key: ogg-vorbis-${{ hashFiles('config/ogg-vorbis.json') }}
-      - name: Materialize pinned Ogg and Vorbis
-        run: python3 tools/dependencies.py
+            build/downloads
+            src/lib
+          key: matching-tools-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tools/settings.py', 'tools/decomp-tools/vc8/toolchain.json', 'tools/decomp-tools/vc8/setup.py') }}
       - name: Download or verify pinned tools
-        run: python3 tools/decomp-tools/vc8/setup.py build/tools msvc8 msvc8-rtm msvc8-runtime dxsdk wibo objdiff
+        run: python3 tools/decomp-tools/vc8/setup.py build/tools --game . msvc8-rtm wibo
       - name: Cache scan facts
         # unitcache in decomp-tools: declscan, castscan, layoutcheck, standalone and oddscan keep each unit's facts
         # with the files its parse read; a restored older cache still covers the units whose inputs did not change.
@@ -193,16 +188,11 @@ jobs:
             build/tools/msvc8-runtime
             build/tools/dxsdk
             build/tools/bin
-          key: matching-tools-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tools/decomp-tools/vc8/toolchain.json', 'tools/decomp-tools/vc8/setup.py') }}
-      - name: Restore pinned adapted Ogg and Vorbis
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: build/downloads
-          key: ogg-vorbis-${{ hashFiles('config/ogg-vorbis.json') }}
-      - name: Materialize Ogg and Vorbis, verify or download the pinned SDK headers
-        run: |
-          python3 tools/dependencies.py
-          python3 tools/decomp-tools/vc8/setup.py build/tools msvc8 msvc8-rtm wibo
+            build/downloads
+            src/lib
+          key: matching-tools-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tools/settings.py', 'tools/decomp-tools/vc8/toolchain.json', 'tools/decomp-tools/vc8/setup.py') }}
+      - name: Verify or download the pinned SDK headers and the libraries' sources
+        run: python3 tools/decomp-tools/vc8/setup.py build/tools --game . msvc8-rtm wibo
       - name: Cache clang-tidy passes
         # Saved under this commit; the newest earlier cache of this share is the starting point.
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0

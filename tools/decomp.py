@@ -58,8 +58,8 @@ class SagaPc(annotated.game.Game):
     not_linked = ("src/debug/",)
     other_port_only = ("MechInputTouch/", "host/", "java/", "gameframework/")
     environment_prefix = "SAGA_"
-    vendored = ("src/lib/ogg-vorbis",)
-    include_folders = ("src", "src/lib/ogg-vorbis/vorbis")
+    vendored = ("src/lib",)
+    include_folders = ("src", "src/lib/libogg/include", "src/lib/libvorbis/include")
     header_list = check.HEADER_LIST
     debug_define = "SAGA_DEBUG"
     debug_macros = (r"\b(?:LOG(?:_[A-Z_]+)?|SAGA_DEBUG|SAGA_SKIN_CALL|SAGA_SOUND_[A-Z_]+|STUBBED(?:_NAMED)?"
@@ -124,7 +124,7 @@ class SagaPc(annotated.game.Game):
         return check.analysis_language(str(unit))
 
     def vendored_units(self):
-        return [path for path in lib.dependency_files() if path.suffix == ".c" and path.is_file()]
+        return lib.dependency_units()
 
     def clang_format(self):
         return check.clang_tool("clang-format")
