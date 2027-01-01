@@ -130,7 +130,9 @@ def android_unit(root):
 
 def pc_unit(text=None):
     """A C++ parse of `text` (default: every module header, standalone in decomp-tools) read as src/saga.h."""
-    from tools.decomp import project, standalone
+    import decomp  # noqa: F401, PLC0415 (tells the shared tools about this game)
+    from source import standalone  # noqa: PLC0415
+    from vc8 import project  # noqa: PLC0415
     args = [*project.game.analysis_flags(), *project.game.analysis_language(HEADER)]
     text = standalone.all_headers_source() if text is None else text
     return ci.Index.create().parse(str(HEADER), args=args, unsaved_files=[(str(HEADER), text)])

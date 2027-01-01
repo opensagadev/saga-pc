@@ -85,7 +85,8 @@ COMMENT_OR_STRING = re.compile(r'/\*.*?\*/|//[^\n]*|"(?:\\.|[^"\\\n])*"|\'(?:\\.
 
 def headers_text():
     """The text of every module header (what a unit can see declared)."""
-    from tools.decomp import standalone
+    import decomp  # noqa: F401, PLC0415 (tells the shared tools about this game)
+    from source import standalone  # noqa: PLC0415
     return "\n".join((ROOT / "src" / header).read_text(encoding="latin-1") for header in standalone.module_headers())
 
 def strip_comments(text):
@@ -144,7 +145,8 @@ class Source:
 def parse(source):
     """Fill source.items using libclang."""
     import clang.cindex as ci
-    from tools.decomp import project
+    import decomp  # noqa: F401, PLC0415 (tells the shared tools about this game)
+    from vc8 import project  # noqa: PLC0415
     global _INDEX
     if _INDEX is None:
         _INDEX = ci.Index.create()

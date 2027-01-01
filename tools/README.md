@@ -25,20 +25,20 @@ Tools marked *reference* need the maintainers' private material in `build/refere
 - `crash_symbols.py`: resolves Debug fault addresses offline ([build-kinds.md](../docs/build-kinds.md#debugging-crashes)).
 - `decomp.py datadiff`: classifies each data difference slot by slot ([data.md](../docs/codebase/data.md)).
 - `decomp.py unmapped`: classifies every byte the symbol map does not cover ([status.md](../docs/mapping/status.md)).
-- `decomp.py unitmap`: rewrites `config/units.csv` when run without flags; `--progress` shows compilands in their target file.
-- `decomp.py`: what the shared tools have to know about this repository. `tools/decomp-tools/decomp.py` runs it.
+- `decomp.py unitmap --progress`: shows compilands in their target file. `mapping/layoutscan.py --units` rewrites `config/units.csv`.
+- `settings.py`: what the shared tools have to know about this repository.
 
 Libraries: `lib.py` (configuration, symbol inventory), `candidate_only.py` and `data_members.py`.
 
 ## The shared tools here
 
-- What the scans allow is in `config/` (`*-budget.json`, `*-keep.csv`) and in `SagaPc` of `tools/decomp.py`. `make check-scans` (part
+- What the scans allow is in `config/` (`*-budget.json`, `*-keep.csv`) and in `tools/settings.py`. `make check-scans` (part
   of `make check-source` and CI) runs them; `--list` shows the findings of each.
 - `oddscan --magic` ranks enum and flag candidates.
 - The rewriters `magicnames`, `sizeofnames` and `rename` edit `src/`, and so does `tools/fix/unitize.py`, which moves the functions of a
   retail address range into their target file ([units.md](../docs/codebase/units.md)). Run `make fmt` afterwards and prove the change with
   `make proof`.
-- `SAGA_CACHE_DIR` (default `build/cache`) has the cache of the libclang scans.
+- `DECOMP_CACHE_DIR` (default `build/cache`) has the cache of the libclang scans.
 
 ## tools/matching/: per-function matching aids
 

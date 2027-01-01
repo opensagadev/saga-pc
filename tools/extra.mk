@@ -23,11 +23,11 @@ test:
 check-scans: check-game
 check-game:
 	python3 tools/check.py
-	python3 tools/decomp.py declscan --check
-	python3 tools/decomp.py castscan --check
-	python3 tools/decomp.py literalscan --check
-	python3 tools/decomp.py layoutcheck
-	python3 tools/decomp.py standalone --check
+	tools/decomp-tools/decomp.py declscan --check
+	tools/decomp-tools/decomp.py castscan --check
+	tools/decomp-tools/decomp.py literalscan --check
+	tools/decomp-tools/decomp.py layoutcheck
+	tools/decomp-tools/decomp.py standalone --check
 
 # the symbols and relocations of the objects, against config/symbols.csv; the alignment of what SSE code reads
 check-objects: link

@@ -28,7 +28,7 @@
 
 #define SAGA_JOIN_IMPL(a, b) a##b
 #define SAGA_JOIN(a, b) SAGA_JOIN_IMPL(a, b)
-#define STATIC_ASSERT(expression) typedef char SAGA_JOIN(saga_static_assert_, __COUNTER__)[(expression) ? 1 : -1]
+#define STATIC_ASSERT(expression) typedef char SAGA_JOIN(static_assert_, __COUNTER__)[(expression) ? 1 : -1]
 // src/debug/diagnostics.h defines the Debug versions when a unit includes it first.
 #ifndef STUBBED
 #define STUBBED() ((void)0)

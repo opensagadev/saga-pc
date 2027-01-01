@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Score the functions of a few objects quickly, and compare two scorings.
 
-`tools/decomp.py results` scores the whole repository (minutes). Moving code between
+`tools/decomp-tools/decomp.py results` scores the whole repository (minutes). Moving code between
 translation units only changes the objects involved, so a unit move can be
 measured by scoring every mapped function defined in the old and new objects
 before and after the move:
 
   python3 tools/matching/unitscore.py snapshot before.json src/legoapi/a.c src/legoapi/b.c
-  ... move code, tools/decomp.py match src/legoapi/unit.c ...
+  ... move code, tools/decomp-tools/decomp.py match src/legoapi/unit.c ...
   python3 tools/matching/unitscore.py snapshot after.json src/legoapi/unit.c src/legoapi/b.c
   python3 tools/matching/unitscore.py compare before.json after.json --range 0x553700-0x557090
   python3 tools/matching/unitscore.py compare before.json after.json --range 0x553700   # config/units.csv row
@@ -170,7 +170,8 @@ def parse_range(text):
     if "-" in text:
         lo, hi = text.split("-")
         return int(lo, 16), int(hi, 16)
-    from tools.decomp import unitmap
+    import decomp  # noqa: F401, PLC0415 (tells the shared tools about this game)
+    from mapped import unitmap  # noqa: PLC0415
     address = int(text, 16)
     for row in unitmap.read_csv(ROOT / "config/units.csv"):
         if int(row["start"], 16) <= address < int(row["end"], 16):

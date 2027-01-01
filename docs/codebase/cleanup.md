@@ -3,18 +3,18 @@
 The goal is in [the source rules](https://github.com/opensagadev/decomp-tools/blob/main/docs/source-rules.md). This page covers the oddity scan, formatting,
 what steers code generation, and lint.
 
-`tools/decomp.py oddscan` counts the oddities. It is a textual scan; heuristic classes such as `hex-name` and
+`tools/decomp-tools/decomp.py oddscan` counts the oddities. It is a textual scan; heuristic classes such as `hex-name` and
 the magic-number classes have some false positives. Vendored sources (`src/lib`) are counted apart.
 Which classes CI fails on is in [CI checks](README.md#what-ci-checks).
 
 ```sh
-python3 tools/decomp.py oddscan                          # table: count, files, top files per class
-python3 tools/decomp.py oddscan --list --class noinline  # file:line list of one class
-python3 tools/decomp.py oddscan --magic [--hints DIR]    # enum and flag candidates, ranked by use
+tools/decomp-tools/decomp.py oddscan                          # table: count, files, top files per class
+tools/decomp-tools/decomp.py oddscan --list --class noinline  # file:line list of one class
+tools/decomp-tools/decomp.py oddscan --magic [--hints DIR]    # enum and flag candidates, ranked by use
 ```
 
-The casts are counted by `tools/decomp.py castscan` ([casts.md](casts.md)), unit declarations by
-`tools/decomp.py declscan` ([declarations.md](declarations.md)).
+The casts are counted by `tools/decomp-tools/decomp.py castscan` ([casts.md](casts.md)), unit declarations by
+`tools/decomp-tools/decomp.py declscan` ([declarations.md](declarations.md)).
 
 Kept on purpose: `(void)name;` reads of an `extern volatile` vblank counter; `*_VIEW` overlay types whose
 size differs from the record; `noinline` marks, each naming the caller that would inline it.

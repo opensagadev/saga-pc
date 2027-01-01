@@ -6,7 +6,8 @@ import tempfile
 import unittest
 
 from tools.lib import ROOT
-from tools.decomp import standalone
+import decomp  # noqa: F401 (tells the shared tools about this game)
+from source import standalone
 from tools.tests import programs
 
 

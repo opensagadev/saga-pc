@@ -63,8 +63,23 @@ HELPERS = {}
 # .def files for DLLs that the toolchain has no import library for
 IMPORTS = ["tools/imports/binkw32.def"]
 
+# the static libraries of the game's own modules, and where the original's code of each starts. Everything before the first is the
+# game's own objects. The runtime library's code lies in front of the last two
+STATIC_LIBRARIES = {
+    "nucore": 0x4eeda0, "cutscene": 0x4fff00, "gameapi": 0x502000, "socksys": 0x53d800, "nuobject": 0x5435f0, "legoapi": 0x5476e0, "numath": 0x5b2da0,
+    "nu3d": 0x5c12e0, "gamelibnet": 0x60dee0, "edtools": 0x617c10, "apiobject": 0x62a5e0, "nufmv": 0x630d60,
+    "support": 0x633390, "gamelibutil": 0x633df0, "gamelibobject": 0x642340, "gameliball": 0x64fd90,
+    "nusound": 0x693b60, "vorbis": 0x69b220, "editor": 0x6b7c40, "nuwin32": 0x6d3070,
+    "stackallocator": 0x740f00, "shader": 0x7412e0,
+}
+
+# files of src/ whose code does not show their library: nothing asks for the rain and the video texture on the first round, so
+# their code stands behind all libraries, but their C variables without a start value keep the place of the library.
+LIBRARY_OF_UNIT = {"nu2api/exepath": "legoapi", "nu2api/nutrigtable": "nu3d",
+                   "nu2api/nurain": "nuobject", "nu2api/nufmv/nufmvtexture": "nufmv"}
+
 # how it is linked: tools/decomp-tools/annotated/link.py. Visual Studio's list of system libraries comes first, then the game's own
-# static libraries (tools/decomp.py). Nothing asks for the first two of those until the others are in, so the linker takes them on
+# static libraries. Nothing asks for the first two of those until the others are in, so the linker takes them on
 # its second round. The original's library code, GUID tables and import tables stand in this order
 LINK = {
     "complete": True,
@@ -125,3 +140,6 @@ OTHER_FILES = (".rc", ".manifest")
 
 # macros that only the Debug build defines. What stands in their `#ifdef` is not in the original
 OTHER_BUILDS = {"SAGA_DEBUG"}
+
+# the macros whose arguments only the Debug build expands
+DEBUG_MACROS = r"\b(?:LOG(?:_[A-Z_]+)?|SAGA_DEBUG|SAGA_SKIN_CALL|SAGA_SOUND_[A-Z_]+|STUBBED(?:_NAMED)?|UNIMPLEMENTED)\b"

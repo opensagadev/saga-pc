@@ -237,7 +237,9 @@ def evaluate_members(config, objects, records, target, pe=None):
     out = ROOT / "build/data-members"
     out.mkdir(parents=True, exist_ok=True)
     source, objpath = out / "geometry.cpp", out / "geometry.obj"
-    from tools.decomp import project, standalone
+    import decomp  # noqa: F401, PLC0415 (tells the shared tools about this game)
+    from source import standalone  # noqa: PLC0415
+    from vc8 import project  # noqa: PLC0415
     from annotated import matching
     header = out / "all_headers.h"  # every module header, as the units see them
     text = "#pragma once\n" + standalone.all_headers_source()

@@ -5,7 +5,7 @@
     python3 tools/matching/idiomfix.py I20 --only NuStrToL       # one function
     python3 tools/matching/idiomfix.py I3 --report other.json    # another matching.json
 
-Candidates are the functions that differ (matching.json) and have a spot with the idiom (`tools/decomp.py idiomscan`). For
+Candidates are the functions that differ (matching.json) and have a spot with the idiom (`tools/decomp-tools/decomp.py idiomscan`). For
 each one the idiom's rewrite rules (located with libclang, like
 rewrite.py of tools/decomp-tools) are applied one at a time to the current source. The unit is
 reformatted with clang-format and compiled; a rewrite is kept only when the
@@ -69,7 +69,8 @@ def _interrupted(number, frame):
 # --- libclang helpers -----------------------------------------------------------------------------
 
 def _rewrite():
-    from tools import decomp  # noqa: F401  (puts vc8 on the path)
+    import tools.lib  # noqa: F401, PLC0415 (finds the shared tools)
+    import decomp  # noqa: F401, PLC0415 (tells them about this game)
     from vc8 import rewrite
     return rewrite
 
@@ -785,13 +786,15 @@ RULES = {
 # --- driver ---------------------------------------------------------------------------------------
 
 def build(unit):
-    import tools.decomp  # noqa: F401 (it knows the folders of the shared tools)
+    import tools.lib  # noqa: F401, PLC0415 (finds the shared tools)
+    import decomp  # noqa: F401, PLC0415 (tells them about this game)
     from annotated import matching
     return matching.build(ROOT / unit)[1] is None
 
 
 def fmt(path):
-    from tools.decomp import project
+    import decomp  # noqa: F401, PLC0415 (tells the shared tools about this game)
+    from vc8 import project  # noqa: PLC0415
     subprocess.run([project.game.clang_format(), "-i", str(path)], cwd=ROOT, check=True)
 
 
@@ -801,7 +804,8 @@ def score(unit, symbols=None):
 
 def spot_lines(unit, row, idiom):
     """Source lines (of `unit`) behind the spots tagged `idiom`."""
-    from tools.decomp import diffclass, idiomscan, whyline
+    import decomp  # noqa: F401, PLC0415 (tells the shared tools about this game)
+    from vc8 import diffclass, idiomscan, whyline  # noqa: PLC0415
     from compare.binary import COFF, relocate_function
     from tools.lib import bindings_for, load_symbols, project, retail
     obj, listing = whyline.compile_listing(ROOT / unit)
@@ -825,7 +829,8 @@ def spot_lines(unit, row, idiom):
 
 def tags_of(row):
     """The idioms of a function that differs."""
-    from tools.decomp import diffclass, idiomscan, project
+    import decomp  # noqa: F401, PLC0415 (tells the shared tools about this game)
+    from vc8 import diffclass, idiomscan, project  # noqa: PLC0415
     try:
         both = idiomscan.compared(project.game.functions([row["address"]])[0])
     except LookupError:  # it does not compile
