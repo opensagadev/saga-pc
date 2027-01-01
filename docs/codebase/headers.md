@@ -22,7 +22,7 @@ other units' functions and data themselves ([declarations.md](declarations.md)).
   and DirectSound declarations whose SDK headers the build does not extract.
 - Enums and flags live in the header of the struct that uses them.
 - The Ogg/Vorbis sources get their API from the libraries' own headers
-  ([setup.md](../setup.md#ogg-and-vorbis)).
+  ([game.md](../game.md#ogg-and-vorbis)).
 
 ## Where a declaration goes
 

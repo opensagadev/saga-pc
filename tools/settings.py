@@ -64,7 +64,7 @@ SYMBOLS_BY_HAND = True
 
 # the game's own functions that were asm in its source: {address: the digest of its text}. Each entry pins one function, from
 # its first line to the closing brace, so asm can neither grow nor sit in an inexact function. Adding one needs the
-# maintainer; what it needs: docs/manifest.md, "Asm"
+# maintainer; what it needs: tools/decomp-tools/docs/manifest.md, "Asm"
 ASM = {
     0x00604110: "6aa0163823a12339939ea6fbe27ba8fe214e4de4d1b77f455e9007627e684392",  # PCVecMtxTransformClipBlocks
     0x006e5f60: "8ab88c572c99adb615e2d424eebad37744d6103b418f90d0d09d59e9b3d0371a",  # CpuDetectFeatures

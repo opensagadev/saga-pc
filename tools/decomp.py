@@ -12,7 +12,7 @@
     python3 tools/decomp.py unmapped                         # the bytes config/symbols.csv does not cover
     python3 tools/decomp.py results                          # what matches: matching.json and the numbers in README.md
     python3 tools/decomp.py retail                           # the hashes of the original, config/retail-hashes.csv
-    python3 tools/decomp.py oddscan --check                  # the source checks and fixes: docs/tools.md lists them
+    python3 tools/decomp.py oddscan --check                  # the source checks and fixes: tools/decomp-tools/docs/tools.md lists them
 
 A function is its source name, linker name or 0xADDRESS. SagaPc below is all that decomp-tools knows about this
 repository. Other tools import the shared modules from here: `from tools.decomp import diffclass, castscan`.

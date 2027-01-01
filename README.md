@@ -34,7 +34,7 @@ make match FUNC=NuRand                       # compare one function
 make proof                                   # build, comparison, scans and tests in one verdict
 ```
 
-The system packages are listed in [setup and toolchain](docs/setup.md).
+The system packages are listed in [setup](https://github.com/opensagadev/decomp-tools/blob/main/docs/setup.md) and [game.md](docs/game.md).
 
 `make Matching` (the default) builds the matching executable. `make Debug`
 builds a separate executable with diagnostics and symbols. Both share the same
@@ -43,8 +43,8 @@ game behavior; build-kind differences are strictly diagnostics only. See
 
 ## Contributing
 
-Read the [rules for a contribution](docs/workflow.md#rules-for-a-contribution) and the
-[source rules](docs/source-rules.md) before your first change. They also apply to AI agents.
+Read the [rules for a contribution](https://github.com/opensagadev/decomp-tools/blob/main/docs/workflow.md#rules-for-a-contribution) and the
+[source rules](https://github.com/opensagadev/decomp-tools/blob/main/docs/source-rules.md) before your first change. They also apply to AI agents.
 All other pages are listed in [docs/README.md](docs/README.md).
 
 ## License
@@ -54,4 +54,4 @@ project does not distribute the original game or its assets, which remain the
 property of their respective owners.
 
 The Ogg and Vorbis sources are fetched into the ignored `src/lib/` during the build;
-see [where they come from](docs/setup.md#ogg-and-vorbis).
+see [where they come from](docs/game.md#ogg-and-vorbis).

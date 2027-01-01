@@ -143,7 +143,7 @@ def wine_environment():
     """(wine, environment) with the project's own Wine prefix, which is created on first use."""
     wine = shutil.which("wine")
     if wine is None:
-        raise ValueError("Wine is required here; see docs/setup.md")
+        raise ValueError("Wine is required here; see docs/game.md")
     prefix = ROOT / "build/tools/wine"
     prefix.mkdir(parents=True, exist_ok=True)
     env = dict(without_host_options(os.environ), WINEPREFIX=str(prefix), WINEDEBUG="-all",
@@ -285,7 +285,7 @@ def main():
             dlltool = (shutil.which(os.environ["LLVM_DLLTOOL"]) if "LLVM_DLLTOOL" in os.environ
                        else shutil.which("llvm-dlltool-18") or shutil.which("llvm-dlltool"))
             if dlltool is None:
-                raise ValueError("llvm-dlltool is required; see the prerequisites in docs/setup.md")
+                raise ValueError("llvm-dlltool is required; see the prerequisites in docs/game.md")
             command = import_library_command(dlltool, source, output, args.decorated_exports)
             env = dict(os.environ)
         else:
