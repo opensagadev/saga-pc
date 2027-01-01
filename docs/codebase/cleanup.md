@@ -1,8 +1,7 @@
 # Cleanup: what a real codebase would not have
 
-The goal and the allowed and banned forms are in [the source rules](https://github.com/opensagadev/decomp-tools/blob/main/docs/source-rules.md). This page covers
-the oddity scan, formatting, what steers code generation, lint, and the house rules for enums, flags and
-bitfields.
+The goal is in [the source rules](https://github.com/opensagadev/decomp-tools/blob/main/docs/source-rules.md). This page covers the oddity scan, formatting,
+what steers code generation, and lint.
 
 `tools/decomp.py oddscan` counts the oddities. It is a textual scan; heuristic classes such as `hex-name` and
 the magic-number classes have some false positives. Vendored sources (`src/lib`) are counted apart.
@@ -43,32 +42,3 @@ These look harmless and are not; prove every removal with `make proof`:
 `make lint` runs clang-tidy with `.clang-tidy`, the rules of every game, on each unit. MSVC warnings are counted per code against `config/warning-budget.json`.
 `readability-magic-numbers` and `readability-braces-around-statements` are not used: oddscan and
 clang-format do those jobs.
-
-## House rules for enums, flags and bitfields
-
-What VC8 does:
-
-- A named constant (`#define` or enum member) instead of a literal is codegen-neutral. An enum constant
-  has type `int`, so a mask `>= 0x80000000` becomes negative and can change unsigned comparisons, shifts and
-  divisions; write such masks as `#define NAME 0x80000000u`.
-- An enum type is `int`-sized and signed in C and in VC8 C++. Only `i32` fields, locals and parameters can
-  become enum-typed without a codegen change; narrower fields keep their width
-  (`u8 state; /* enum GAME_STATE */`), and a `u32` field turned into an enum changes unsigned comparisons.
-- A bitfield is not codegen-neutral. VC8 narrows read-modify-writes to the byte that holds the bit, stores
-  a multi-bit field with `xor r, [m]; and r, mask; xor [m], r` (I26 in [the idiom catalogue](https://github.com/opensagadev/decomp-tools/blob/main/notes/idioms.md)), and
-  sign-extends a signed bitfield with `shl`/`sar`. These are the signatures of retail bitfields.
-
-Rules:
-
-1. Values of one field that name a state, mode, type or kind: an `enum` in the owning header, named
-   `<OWNER>_<STATE>` after the Android decompilation where it has the enum. The field is typed as the enum
-   only when it is `i32`; otherwise a comment names it.
-2. Independent bits of one word: named masks next to the field, never numbers. Multi-bit masks get their
-   own name (`..._MASK`).
-3. A bitfield only where retail shows a bitfield signature or the field already is one; never as a
-   matching guess.
-4. No enum member is named after its value (`FOO_0x10`, `STATE_3`).
-5. Use the names that exist: our tree, the Android decompilation (`oddscan.py --magic --hints DIR`), string
-   tables in the executable (config keywords, AI action and condition names) and sibling-build symbols as
-   hints. A name without evidence is descriptive, never invented to look original. How values get names
-   is in [magic-values.md](magic-values.md).

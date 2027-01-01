@@ -1,8 +1,8 @@
 # What is particular about saga-pc
 
 Every function is exact today; keep it that way. This page adds to the pages that hold for every game: [setup](https://github.com/opensagadev/decomp-tools/blob/main/docs/setup.md),
-[the workflow](https://github.com/opensagadev/decomp-tools/blob/main/docs/workflow.md) and [the checks](https://github.com/opensagadev/decomp-tools/blob/main/docs/ci-checks.md). [codebase/README.md](codebase/README.md) adds to
-[the source rules](https://github.com/opensagadev/decomp-tools/blob/main/docs/source-rules.md).
+[the workflow](https://github.com/opensagadev/decomp-tools/blob/main/docs/workflow.md) and [the checks](https://github.com/opensagadev/decomp-tools/blob/main/docs/ci-checks.md). [codebase/README.md](codebase/README.md) says
+how the source is organised.
 
 ## Setup
 
