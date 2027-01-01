@@ -7,7 +7,7 @@ measured by scoring every mapped function defined in the old and new objects
 before and after the move:
 
   python3 tools/matching/unitscore.py snapshot before.json src/legoapi/a.c src/legoapi/b.c
-  ... move code, make -j4 build/obj/legoapi/unit.obj ...
+  ... move code, tools/decomp.py match src/legoapi/unit.c ...
   python3 tools/matching/unitscore.py snapshot after.json src/legoapi/unit.c src/legoapi/b.c
   python3 tools/matching/unitscore.py compare before.json after.json --range 0x553700-0x557090
   python3 tools/matching/unitscore.py compare before.json after.json --range 0x553700   # config/units.csv row

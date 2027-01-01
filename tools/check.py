@@ -295,7 +295,7 @@ def check_badges():
     if not report.is_file() or not readme.is_file():
         return  # synthetic trees
     if stale := badges.stale(ROOT, numbers.files(readme.read_text(), load_json(report)["progress"], BESIDE_BADGES)):
-        raise ValueError("The numbers are stale against matching.json (make match writes them): " + ", ".join(stale))
+        raise ValueError("The numbers are stale against matching.json (make proof writes them): " + ", ".join(stale))
 
 
 def main():

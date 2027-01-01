@@ -31,12 +31,12 @@ make                                         # build the matching executable
 mkdir -p res/orig
 cp /path/to/LEGOStarWarsSaga.exe res/orig/   # your copy of the original executable (res/README.md)
 make match FUNC=NuRand                       # compare one function
-make proof                                   # build, comparison, scans and tests in one verdict
+make proof                                   # compare everything and write the numbers
 ```
 
 The system packages are listed in [setup](https://github.com/opensagadev/decomp-tools/blob/main/docs/setup.md) and [game.md](docs/game.md).
 
-`make Matching` (the default) builds the matching executable. `make Debug`
+`make` builds the matching executable. `make Debug`
 builds a separate executable with diagnostics and symbols. Both share the same
 game behavior; build-kind differences are strictly diagnostics only. See
 [build kinds and logging](docs/build-kinds.md).

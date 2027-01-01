@@ -14,7 +14,7 @@ class DependencyTests(unittest.TestCase):
         units = [path.relative_to(lib.ROOT).as_posix() for path in lib.dependency_units()]
         self.assertEqual(len(units), 22)
         self.assertNotIn("src/lib/libvorbis/lib/lookup.c", units)  # lsp.c includes it
-        self.assertEqual(lib.object_path("src/lib/libogg/src/framing.c"), lib.ROOT / "build/obj/lib/libogg/src/framing.obj")
+        self.assertEqual(lib.object_path("src/lib/libogg/src/framing.c"), lib.ROOT / "build/lib__libogg__src__framing.c.obj")
 
     def test_ignored_sources_are_part_of_the_identity(self):
         with tempfile.TemporaryDirectory() as temp:

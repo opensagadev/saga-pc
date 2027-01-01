@@ -784,13 +784,10 @@ RULES = {
 
 # --- driver ---------------------------------------------------------------------------------------
 
-def object_for(unit):
-    return "build/obj/" + unit[4:].rsplit(".", 1)[0] + ".obj"
-
-
 def build(unit):
-    result = subprocess.run(["make", "-s", "-j2", object_for(unit)], cwd=ROOT, capture_output=True, text=True)
-    return result.returncode == 0
+    import tools.decomp  # noqa: F401 (it knows the folders of the shared tools)
+    from annotated import matching
+    return matching.build(ROOT / unit)[1] is None
 
 
 def fmt(path):

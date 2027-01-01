@@ -32,20 +32,20 @@ import clang.cindex as ci
 
 if __package__:
     from . import typexfer
-    from ..cc import environment, windows
+    from .. import decomp  # noqa: F401 (it knows the folders of the shared tools)
     from ..lib import CLANG_INCLUDE, ROOT, bindings_for, load_symbols, project, retail
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
     from tools.mapping import typexfer
-    from tools.cc import environment, windows
+    import tools.decomp  # noqa: F401 (it knows the folders of the shared tools)
     from tools.lib import CLANG_INCLUDE, ROOT, bindings_for, load_symbols, project, retail
+from annotated import matching  # noqa: E402
 from compare.binary import COFF  # noqa: E402
 
 K = ci.CursorKind
 T = ci.TypeKind
 HEADER = ROOT / "src/globals.h"
 SECTION_START = "/* Globals and constants transferred from the Android sources (tools/mapping/globals.py). */"
-CFLAGS = ["/nologo", "/c", "/O2", "/Gy", "/GS", "/MT", "/W3"]  # /W3 reports C4013 (no prototype)
 
 
 def function_extent(pe, start, limit):
@@ -92,12 +92,7 @@ def function_extent(pe, start, limit):
 
 
 def compile_unit(unit, output):
-    compiler, wibo, env = environment()
-    includes = ["/I" + windows(ROOT / "src"), "/I" + windows(ROOT / "src/lib/libogg/include"), "/I" + windows(ROOT / "src/lib/libvorbis/include"), "/I" + windows(compiler.parent / "include"),
-                "/I" + windows(compiler.parent / "PlatformSDK/Include")]
-    result = subprocess.run([wibo, str(compiler / "cl.exe"), *CFLAGS, *includes, "/Fo" + windows(output),
-                             windows(ROOT / unit)], cwd=ROOT, env=env, capture_output=True, text=True,
-                            errors="replace")
+    result = matching.cl(ROOT / unit, "/W3", f"/FoZ:{Path(output).resolve()}")  # /W3 reports C4013 (no prototype)
     return result.returncode == 0, result.stdout + result.stderr
 
 

@@ -187,7 +187,7 @@ def check(targets, symbols, objects, sources):
 
 
 def project_objects(root):
-    return {p.name for p in (root / "build/obj").rglob("*.obj")}
+    return {p.name for p in (root / "build").glob("*__*.obj")}
 
 
 def project_sources(root):
@@ -204,7 +204,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     exe, linker_map = Path(args.exe), Path(args.map)
     if not exe.is_file() or not linker_map.is_file():
-        print(f"sse_align: {exe.name} or its map is missing; build first (make build)")
+        print(f"sse_align: {exe.name} or its map is missing; build first (make)")
         return 1
     pe = PE(exe)
     text = next(s for s in pe.sections if s["name"] == ".text")

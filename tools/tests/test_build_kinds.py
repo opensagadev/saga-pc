@@ -1,156 +1,16 @@
 """Keep diagnostics separate from native behavior and matching inputs."""
-import os
-import hashlib
-import re
 from pathlib import Path
 import shutil
-import subprocess
-import sys
 import tempfile
 import unittest
 from unittest.mock import patch
 
-from tools import cc, check
-from tools.tests.fixtures import write_toolchain
-from compare.binary import COFF
+from tools import check
 from tools.lib import ROOT
-from vc8.setup import tree_digest
-
-
-def install_wibo(root):
-    """A stand-in for wibo in the project `root`, and its pin."""
-    wibo = root / "build/tools/bin/wibo"
-    wibo.parent.mkdir(parents=True)
-    wibo.write_bytes(b"wibo")
-    return wibo, {"files": {"wibo": {"sha256": hashlib.sha256(b"wibo").hexdigest()}}}
+from tools.tests import programs
 
 
 class BuildKindTests(unittest.TestCase):
-    def make(self, *arguments):
-        return subprocess.run(["make", "-B", "-n", "-j1", *arguments], cwd=ROOT,
-                              env=dict(os.environ, MAKEFLAGS=""), capture_output=True,
-                              text=True, timeout=30)
-
-    def test_build_managed_vorbis_inputs_and_flags(self):
-        result = self.make("build")
-        self.assertEqual(result.returncode, 0, result.stderr)
-        # Every object also writes the headers it read (--depfile OBJECT.d) for make.
-        lines = result.stdout.splitlines()
-        depfile = r"python3 tools/cc.py --depfile (\S+)\.d --name-stamps \S+/\.names .* \1\.obj "
-        self.assertTrue(all(re.match(depfile, line)
-                            for line in lines if line.startswith("python3 tools/cc.py") and ".obj " in line
-                            and "--link" not in line and "--library" not in line
-                            and "build/Debug/" not in line))
-        lines = [re.sub(r"--depfile \S+ --name-stamps \S+ ", "", line) for line in lines]
-        commands = [line.replace("--toolchain rtm ", "") for line in lines
-                    if line.startswith(("python3 tools/cc.py src/lib/", "python3 tools/cc.py --toolchain rtm src/lib/"))]
-        self.assertEqual(len(commands), 22)
-        rtm = {line.split()[4] for line in lines if line.startswith("python3 tools/cc.py --toolchain rtm ")}
-        for command in commands:
-            source = command.split()[2]
-            is_vorbis = source.startswith("src/lib/libvorbis/")
-            exception = "vorbisfile.c" in command
-            self.assertEqual("/GS-" in command, is_vorbis and not exception, command)
-            self.assertIn("/Isrc/lib/libogg/include /Isrc/lib/libvorbis/include", command)
-            # The prebuilt libvorbis (vorbisfile included) is RTM-built against its own headers; libogg is SP1.
-            self.assertEqual(source in rtm, is_vorbis, command)
-            toolchain = "build/tools/msvc8-rtm/" if is_vorbis else "build/tools/msvc8/"
-            self.assertIn("/I" + toolchain + "include /I" + toolchain + "PlatformSDK/Include", command)
-        self.assertEqual(len(rtm), 20)
-        self.assertNotIn("--toolchain", result.stdout.replace("--toolchain rtm src/lib/libvorbis/", ""))
-        clean = self.make("clean")
-        self.assertNotIn("rm -rf lib", clean.stdout)
-
-    def test_debug_outputs_and_flags_are_isolated(self):
-        result = self.make("BUILD_KIND=Debug", "build")
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("build/LEGOStarWarsSaga_debug.exe", result.stdout)
-        self.assertIn("build/Debug/obj/", result.stdout)
-        self.assertIn("/DSAGA_DEBUG", result.stdout)
-        self.assertIn("/O2 /Gy /GS /MT /Z7", result.stdout)
-        self.assertIn("/subsystem:console /entry:WinMainCRTStartup", result.stdout)
-        self.assertNotIn("/subsystem:windows", result.stdout)
-        self.assertIn("/opt:noref /opt:noicf /DEBUG /MAP:build/Debug/LEGOStarWarsSaga_debug.map", result.stdout)
-        self.assertIn("/DEBUG", result.stdout)
-        self.assertIn("/PDB:build/LEGOStarWarsSaga_debug.pdb", result.stdout)
-        self.assertIn("/MAP:build/Debug/LEGOStarWarsSaga_debug.map", result.stdout)
-        self.assertIn("--allow-unresolved", result.stdout)
-        self.assertNotIn("build/obj/", result.stdout)
-        self.assertNotIn("traps", result.stdout)
-        self.assertNotIn("/MTd", result.stdout)
-
-    def test_internal_copier_is_adjacent_debug_only_and_not_linked_into_game(self):
-        matching = self.make("BUILD_KIND=Matching", "build")
-        self.assertEqual(matching.returncode, 0, matching.stderr)
-        self.assertNotIn("stream_capture.obj", matching.stdout)
-        self.assertNotIn("log_copier.obj", matching.stdout)
-        self.assertNotIn("saga_debug_capture.exe", matching.stdout)
-        for name in ("log.c", "crash_diagnostics.cpp", "stream_capture.c", "log_copier.c",
-                     "skin_trace.cpp", "skin_trace_windows.cpp", "sound_monitor.c"):
-            self.assertNotIn("src/debug/" + name, matching.stdout)
-        debug = self.make("BUILD_KIND=Debug", "build")
-        self.assertEqual(debug.returncode, 0, debug.stderr)
-        self.assertIn("--link build/saga_debug_capture.exe build/Debug/log_copier.obj", debug.stdout)
-        game = next(line for line in debug.stdout.splitlines()
-                    if "--link --allow-unresolved build/LEGOStarWarsSaga_debug.exe " in line)
-        self.assertIn("build/Debug/stream_capture.obj", game)
-        self.assertIn("build/Debug/sound_monitor.obj", game)
-        self.assertNotIn("log_copier.obj", game)
-        strict = self.make("BUILD_KIND=Debug", "link-strict")
-        self.assertEqual(strict.returncode, 0, strict.stderr)
-        self.assertIn("cp build/saga_debug_capture.exe build/Debug/saga_debug_capture.exe", strict.stdout)
-        clean = self.make("clean")
-        self.assertIn("build/saga_debug_capture.exe", clean.stdout)
-        self.assertIn("build/Debug/stream_capture.obj", clean.stdout)
-        self.assertIn("build/Debug/log_copier.obj", clean.stdout)
-
-    def test_matching_is_default_and_legacy_runtime_is_retired(self):
-        result = self.make("-p", "build")
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("BUILD_KIND = Matching", result.stdout)
-        self.assertIn("PROGRAM := build/LEGOStarWarsSaga.exe", result.stdout)
-        self.assertIn("OBJ_DIR := build/obj", result.stdout)
-        self.assertIn("/subsystem:windows", result.stdout)
-        self.assertNotIn("/subsystem:console", result.stdout)
-        self.assertNotIn("/entry:WinMainCRTStartup", result.stdout)
-        # Retail carries a debug directory; Matching links symbols too, but compiles without /Z7.
-        self.assertIn("--optional-pdb", result.stdout)
-        build = self.make("build").stdout
-        self.assertIn("/MAP:build/LEGOStarWarsSaga.map /PDB:build/LEGOStarWarsSaga.pdb", build)
-        self.assertRegex(build, r"/DEBUG /PDBALTPATH:\S*LEGOStarWarsSaga\.pdb")
-        self.assertNotIn("/Z7", result.stdout)
-        self.assertNotIn("SAGA_RUNTIME", result.stdout)
-        self.assertNotEqual(self.make("runtime").returncode, 0)
-
-    def test_public_executables_and_internal_support_outputs(self):
-        for kind, executable, strict in (
-                ("Matching", "build/LEGOStarWarsSaga.exe", "build/strict/LEGOStarWarsSaga.strict.exe"),
-                ("Debug", "build/LEGOStarWarsSaga_debug.exe", "build/Debug/LEGOStarWarsSaga.strict_debug.exe")):
-            with self.subTest(kind=kind):
-                result = self.make("BUILD_KIND=" + kind, "run")
-                self.assertEqual(result.returncode, 0, result.stderr)
-                self.assertIn("wine ../" + executable, result.stdout)
-                self.assertIn("/build/tools/wine", result.stdout)
-                self.assertIn("build/lib/imports/binkw32.lib", result.stdout)
-                self.assertIn(f"--library build/lib/{kind}/shader.lib", result.stdout)
-                result = self.make("BUILD_KIND=" + kind, "link-strict")
-                self.assertEqual(result.returncode, 0, result.stderr)
-                self.assertIn("--link " + strict, result.stdout)
-                self.assertNotIn("--allow-unresolved", result.stdout)
-                if kind == "Debug":
-                    self.assertIn("/PDB:" + strict.removesuffix(".exe") + ".pdb", result.stdout)
-                    self.assertNotIn("/PDB:build/LEGOStarWarsSaga_debug.pdb", result.stdout)
-
-    def test_debug_cannot_enter_matching_tools_and_unknown_kinds_fail(self):
-        for target in ("match", "diff", "check-objects"):
-            with self.subTest(target=target):
-                result = self.make("BUILD_KIND=Debug", target)
-                self.assertNotEqual(result.returncode, 0)
-                self.assertIn("require BUILD_KIND=Matching", result.stderr)
-        result = self.make("BUILD_KIND=Other", "build")
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("must be Matching or Debug", result.stderr)
-
     def test_game_build_kind_conditionals_are_rejected(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
@@ -202,152 +62,19 @@ class BuildKindTests(unittest.TestCase):
                         check.check_diagnostic_boundaries()
                     foreign.unlink()
 
-    def test_compiler_environment_verifies_pdb_closure_and_wibo(self):
-        with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
-            compiler = root / "build/tools/msvc8/bin"
-            compiler.mkdir(parents=True)
-            (compiler / "cl.exe").write_bytes(b"compiler")
-            wibo, wibo_pin = install_wibo(root)
-            write_toolchain(root, {"files": {"bin/cl.exe": {"sha256": hashlib.sha256(b"compiler").hexdigest()},
-                                             "bin/mspdbcore.dll": {"sha256": hashlib.sha256(b"helper").hexdigest()}}},
-                            wibo=wibo_pin)
-            with patch.object(cc, "ROOT", root):
-                with self.assertRaisesRegex(ValueError, "mspdbcore.dll"):
-                    cc.environment()
-                (compiler / "mspdbcore.dll").write_bytes(b"helper")
-                self.assertEqual(cc.environment()[:2], (compiler, str(wibo)))
-                (compiler / "mspdbcore.dll").write_bytes(b"corrupt")
-                with self.assertRaisesRegex(ValueError, "mspdbcore.dll"):
-                    cc.environment()
-                (compiler / "mspdbcore.dll").write_bytes(b"helper")
-                wibo.write_bytes(b"corrupt")
-                with self.assertRaisesRegex(ValueError, "wibo"):
-                    cc.environment()
-
-    def test_a_link_leaves_the_pdb_out_without_wine(self):
-        with patch.object(cc.shutil, "which", return_value=None):
-            self.assertIsNone(cc.debug_linker())
-        with patch.object(cc.shutil, "which", return_value="wine"), \
-                patch.object(cc, "wine_environment", return_value=("wine", {})):
-            self.assertEqual(cc.debug_linker(), ("wine", {}))
-        self.assertEqual(cc.without_debug(["/nologo", "/DEBUG", "/PDB:Z:\\a.pdb", "/MAP:Z:\\a.map"]),
-                         ["/nologo", "/MAP:Z:\\a.map"])
-
-    def test_secondary_compiler_is_verified_like_the_primary(self):
-        with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
-            compiler = root / "build/tools/msvc8-rtm/bin"
-            compiler.mkdir(parents=True)
-            (compiler / "cl.exe").write_bytes(b"compiler")
-            (compiler.parent / "include").mkdir()
-            (compiler.parent / "include/stddef.h").write_bytes(b"header")
-            secondary = {"files": {"bin/cl.exe": {"sha256": hashlib.sha256(b"compiler").hexdigest()}},
-                         "trees": {"include": {"sha256": tree_digest(compiler.parent / "include")}}}
-            write_toolchain(root, {"files": {"bin/cl.exe": {"sha256": "0" * 64}}},
-                            **{"msvc8-rtm": secondary, "wibo": install_wibo(root)[1]})
-            with patch.object(cc, "ROOT", root):
-                self.assertEqual(cc.environment("rtm")[0], compiler)
-                with self.assertRaisesRegex(ValueError, "cl.exe"):
-                    cc.environment()
-                with self.assertRaisesRegex(ValueError, "Unknown toolchain: sp2"):
-                    cc.environment("sp2")
-                (compiler.parent / "include/stddef.h").write_bytes(b"changed")
-                with self.assertRaisesRegex(ValueError, "include"):
-                    cc.environment("rtm")
-                (compiler.parent / "include/stddef.h").write_bytes(b"header")
-                (compiler / "cl.exe").write_bytes(b"corrupt")
-                with self.assertRaisesRegex(ValueError, "cl.exe"):
-                    cc.environment("rtm")
-
-    def test_secondary_compiler_selects_the_compiler_and_never_the_linker(self):
-        with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
-            source, output = root / "unit.c", root / "unit.obj"
-            source.write_text("int unit;\n")
-
-            def invoke(command, environment):
-                output.write_bytes(b"compiled fixture")
-                return subprocess.CompletedProcess(command, 0), ""
-
-            with patch.object(cc, "environment", return_value=(root / "rtm", "wine", {})) as selected, \
-                    patch.object(cc, "run_tool", side_effect=invoke) as tool, \
-                    patch.object(cc.sys, "argv", ["cc.py", "--toolchain", "rtm", str(source), str(output)]):
-                self.assertEqual(cc.main(), 0)
-            selected.assert_called_once_with("rtm")
-            self.assertEqual(tool.call_args.args[0][1], str(root / "rtm/cl.exe"))
-            with patch.object(cc.sys, "argv", ["cc.py", "--toolchain", "rtm", "--link", str(root / "a.exe"),
-                                               str(output)]), \
-                    patch("sys.stderr"), self.assertRaises(SystemExit):
-                cc.main()
-
-    def test_relocated_logger_gets_the_current_build_identity(self):
-        with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
-            for relative in ("src/debug/log.c", "src/log.c", "src/debug/sound_monitor.c"):
-                with self.subTest(source=relative):
-                    source = root / relative
-                    source.parent.mkdir(parents=True, exist_ok=True)
-                    source.write_text("// synthetic compiler input\n")
-                    output = root / "probe.obj"
-
-                    def invoke(command, environment):
-                        output.write_bytes(b"compiled fixture")
-                        return subprocess.CompletedProcess(command, 0), ""
-
-                    arguments = ["cc.py", str(source), str(output), "/DSAGA_DEBUG"]
-                    with patch.object(cc, "ROOT", root), \
-                            patch.object(cc, "environment", return_value=(root / "compiler", "wine", {})), \
-                            patch.object(cc, "run_tool", side_effect=invoke) as tool, \
-                            patch.object(cc.sys, "argv", arguments), \
-                            patch("tools.debug_identity.build_identity", return_value="revision-inputs") as identity:
-                        self.assertEqual(cc.main(), 0)
-                    flags = tool.call_args.args[0]
-                    marker = '/DSAGA_BUILD_ID="revision-inputs"'
-                    if relative == "src/debug/log.c":
-                        identity.assert_called_once_with(root)
-                        self.assertIn(marker, flags)
-                    else:
-                        identity.assert_not_called()
-                        self.assertNotIn(marker, flags)
-
-    def test_symbol_output_paths_are_explicit_and_windows_native_paths_survive(self):
-        for option in ("/MAP", "/PDB"):
-            self.assertEqual(cc.linker_output_path(option + ":build/Debug/game.map"),
-                             option + ":" + cc.windows(ROOT / "build/Debug/game.map"))
-            self.assertEqual(cc.linker_output_path(option + r":Z:\debug\game.map"),
-                             option + r":Z:\debug\game.map")
-        self.assertEqual(cc.linker_output_path("/DEBUG"), "/DEBUG")
-
 
 class DiagnosticCompilerTests(unittest.TestCase):
     def setUp(self):
-        if not (ROOT / "build/tools/msvc8/bin/cl.exe").is_file():
-            message = "The pinned compiler is required for diagnostic tests; run make setup"
-            if os.environ.get("CI"):
-                self.fail(message)
-            self.skipTest(message)
-
-    def command(self, arguments, **kwargs):
-        result = subprocess.run([str(a) for a in arguments], cwd=ROOT, capture_output=True,
-                                text=True, timeout=180, **kwargs)
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        return result
+        programs.need_compiler(self)
 
     def compile(self, source, output, debug=False):
-        flags = ["/DSAGA_DEBUG"] if debug else []
-        self.command([sys.executable, ROOT / "tools/cc.py", source, output, "/nologo", "/c",
-                      "/O2", "/Gy", "/GS", "/MT", "/Isrc", "/Ibuild/tools/msvc8/include",
-                      "/Ibuild/tools/msvc8/PlatformSDK/Include", *flags])
-        return COFF(output)
+        return programs.compiled(source, output, *["/DSAGA_DEBUG"] * debug)
 
     def compile_capture_helper(self, directory):
         obj = directory / "log_copier.obj"
         executable = directory / "saga_debug_capture.exe"
         self.compile(ROOT / "src/debug/log_copier.c", obj, debug=True)
-        self.command([sys.executable, ROOT / "tools/cc.py", "--link", executable, obj,
-                      "--", "/nologo", "/machine:x86", "/subsystem:console",
-                      "/incremental:no", "/manifest:no"])
+        programs.linked(executable, obj)
         return executable
 
     def test_matching_diagnostics_emit_no_code_data_or_argument_references(self):
@@ -402,18 +129,15 @@ int main(void) {
 #endif
 }
 ''')
-            _, wibo, env = cc.environment()
             for debug in (False, True):
                 with self.subTest(debug=debug):
                     obj = directory / ("debug.obj" if debug else "matching.obj")
                     self.compile(source, obj, debug=debug)
                     executable = obj.with_suffix(".exe")
-                    self.command([sys.executable, ROOT / "tools/cc.py", "--link", executable, obj,
-                                  "--", "/nologo", "/machine:x86", "/subsystem:console",
-                                  "/incremental:no", "/manifest:no"])
-                    self.command([wibo, cc.windows(executable)], env=env)
+                    programs.linked(executable, obj)
+                    programs.run(executable)
 
-    @unittest.skipUnless(shutil.which("wine"), "wibo has no GetHandleInformation")
+    @programs.needs_wine  # wibo has no GetHandleInformation
     def test_shared_standard_stream_capture_and_partial_setup_rollback(self):
         with tempfile.TemporaryDirectory(prefix="saga-shared-stdio-") as temp:
             directory = Path(temp)
@@ -501,19 +225,16 @@ int main(int argc, char **argv) {
             self.compile(source, obj, debug=True)
             self.compile(ROOT / "src/debug/crash_diagnostics.cpp", crash, debug=True)
             helper = self.compile_capture_helper(directory)
-            wine, env = cc.wine_environment()
             for mode in ("normal", "d1", "d2", "s1", "s2", "closed", "closederr", "backup2", "closederrblocked"):
                 with self.subTest(mode=mode):
                     run = directory / mode
                     run.mkdir()
                     executable = run / "probe.exe"
                     shutil.copyfile(helper, run / helper.name)
-                    self.command([sys.executable, ROOT / "tools/cc.py", "--link", executable,
-                                  obj, crash, "--", "/nologo", "/machine:x86", "/subsystem:console",
-                                  "/incremental:no", "/manifest:no"])
+                    programs.linked(executable, obj, crash)
                     if mode == "closederrblocked":
                         (run / "log").write_text("blocked")
-                    result = self.command([wine, cc.windows(executable), mode], env=env)
+                    result = programs.run(executable, mode, in_wine=True)
                     if mode == "closederrblocked":
                         self.assertEqual((run / "log").read_text(), "blocked")
                         for marker in ("capture-parent", "capture-finished", "Debug build"):
@@ -532,7 +253,7 @@ int main(int argc, char **argv) {
                             self.assertEqual(text.count(marker), int(mode == "normal"))
                             self.assertEqual((result.stdout + result.stderr).count(marker), int(mode not in ("closed", "closederr")))
 
-    @unittest.skipUnless(shutil.which("wine"), "wibo has no CreateToolhelp32Snapshot")
+    @programs.needs_wine  # wibo has no CreateToolhelp32Snapshot
     def test_fault_log_stem_collision_and_latest_record_bounds(self):
         with tempfile.TemporaryDirectory(prefix="saga-fault-name-") as temp:
             directory = Path(temp)
@@ -589,17 +310,12 @@ int main(int argc, char **argv) {
             self.compile(source, fixture, debug=True)
             self.compile(ROOT / "src/debug/crash_diagnostics.cpp", crash, debug=True)
             executable = directory / "fault.exe"
-            self.command([sys.executable, ROOT / "tools/cc.py", "--link", executable,
-                          fixture, crash, "--", "/nologo", "/machine:x86", "/subsystem:console",
-                          "/incremental:no", "/manifest:no"])
-            wine, env = cc.wine_environment()
+            programs.linked(executable, fixture, crash)
             for mode in ("normal", "collision", "missing", "long", "extension"):
                 with self.subTest(mode=mode):
                     run = directory / mode
                     run.mkdir()
-                    result = subprocess.run([wine, cc.windows(executable), mode], cwd=run, env=env,
-                                            capture_output=True, text=True, timeout=30)
-                    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                    programs.run(executable, mode, in_wine=True, cwd=run, timeout=30)
                     normal = (run / "fixture.log").read_text()
                     self.assertEqual(normal.count("[FAULT-DIAGNOSTIC FIRST-CHANCE"), 8)
                     self.assertIn("Normal-log capture limit reached", normal)
@@ -616,7 +332,7 @@ int main(int argc, char **argv) {
                         self.assertEqual({p.name for p in run.iterdir()}, {"fixture.log"})
                         self.assertIn("fault-log=unavailable", normal)
 
-    @unittest.skipUnless(shutil.which("wine"), "wibo has no GetHandleInformation")
+    @programs.needs_wine  # wibo has no GetHandleInformation
     def test_debug_logging_is_once_per_site_and_preserves_error_state(self):
         with tempfile.TemporaryDirectory(prefix="saga-debug-log-") as temp:
             directory = Path(temp)
@@ -644,23 +360,20 @@ int main(void) {
 }
 ''')
             logger = directory / "log.obj"
-            self.compile(ROOT / "src/debug/log.c", logger, debug=True)
+            programs.compiled(ROOT / "src/debug/log.c", logger, "/DSAGA_DEBUG", '/DSAGA_BUILD_ID="012345abcdef-abcdef012345"')
             capture = directory / "stream_capture.obj"
             self.compile(ROOT / "src/debug/stream_capture.c", capture, debug=True)
             self.compile_capture_helper(directory)
             crash = directory / "crash_diagnostics.obj"
             self.compile(ROOT / "src/debug/crash_diagnostics.cpp", crash, debug=True)
-            wine, env = cc.wine_environment()
             for kind in ("Matching", "Debug"):
                 with self.subTest(kind=kind):
                     obj = directory / (kind + ".obj")
                     self.compile(source, obj, debug=kind == "Debug")
                     executable = directory / (kind + ".exe")
                     objects = [obj, logger, crash, capture] if kind == "Debug" else [obj]
-                    self.command([sys.executable, ROOT / "tools/cc.py", "--link", executable,
-                                  *objects, "--", "/nologo", "/machine:x86", "/subsystem:console",
-                                  "/incremental:no", "/manifest:no"])
-                    result = self.command([wine, cc.windows(executable)], env=env)
+                    programs.linked(executable, *objects)
+                    result = programs.run(executable, in_wine=True)
                     if kind == "Matching":
                         self.assertNotIn("STUBBED:", result.stderr)
                         self.assertNotIn("diagnostic value", result.stdout)
@@ -680,7 +393,7 @@ int main(void) {
                         self.assertEqual(result.stdout.count("diagnostic value 1"), 2)
                         self.assertEqual(result.stdout.count("UNIMPLEMENTED: required_dependency"), 2)
                         self.assertNotIn("filtered debug message", result.stdout)
-                        repeated = self.command([wine, cc.windows(executable)], env=env)
+                        repeated = programs.run(executable, in_wine=True)
                         self.assertEqual(len([p for p in (directory / "log").glob("[0-9]*.log")
                                               if not p.name.endswith(".fault.log")]), 2)
                         self.assertEqual(len(list((directory / "log").glob("*.fault.log"))), 2)
@@ -688,7 +401,7 @@ int main(void) {
                         self.assertIn("diagnostic value 1", repeated.stdout)
                         shutil.rmtree(directory / "log")
                         (directory / "log").write_text("blocked directory")
-                        fallback = self.command([wine, cc.windows(executable)], env=env)
+                        fallback = programs.run(executable, in_wine=True)
                         self.assertIn("stdout active", fallback.stdout)
                         self.assertEqual(fallback.stdout.count("diagnostic value 1"), 2)
                         self.assertRegex(result.stdout, r"\d\d:\d\d:\d\d\.\d{6} .*\[INFO\] fixture.c:\d+: probe:")

@@ -3,18 +3,17 @@
 There are exactly two build kinds:
 
 ```sh
-make                       # BUILD_KIND=Matching, the default: build/LEGOStarWarsSaga.exe
+make                       # Matching: build/LEGOStarWarsSaga.exe
 make Debug                 # build/LEGOStarWarsSaga_debug.exe, with its PDB and map
 make BUILD_KIND=Debug run  # run the Debug executable
 ```
 
 Both compile the same source with `/O2 /Gy /GS /MT` and the same link
-settings. Debug adds `/Z7`, `/DEBUG`, a PDB (with Wine installed), a map, the console subsystem and
-`SAGA_DEBUG`; it does not define `DEBUG` or `_DEBUG` or select a debug CRT.
-`match`, `diff` and `check-objects` use Matching objects only. `make link`
-links with `/FORCE:UNRESOLVED` while the decompilation is incomplete (every
-reference must still be mapped, `check-objects`); `make link-strict` is the
-complete link and requires none.
+settings. Debug adds the console subsystem, `SAGA_DEBUG` and the sources in `src/debug/`
+(`BUILDS` in `tools/settings.py`); it does not define `DEBUG` or `_DEBUG` or select a debug CRT.
+Both have a map, and a PDB where Wine is installed. Debug's objects are in `build/Debug/`, and
+`match`, `diff` and `check-objects` read only those of Matching. A name that is missing or defined twice
+fails both links.
 
 **Only diagnostics may differ.** Both kinds share native game behaviour,
 including bugs, crashes and incomplete paths. The one exception is the save
@@ -54,7 +53,7 @@ the build (a new manifest path per build; it refuses to overwrite one):
 
 ```sh
 python3 tools/crash_symbols.py capture --exe build/LEGOStarWarsSaga_debug.exe \
-  --map build/Debug/LEGOStarWarsSaga_debug.map --manifest /tmp/debug-crash-binding.json
+  --map build/LEGOStarWarsSaga_debug.map --manifest /tmp/debug-crash-binding.json
 ```
 
 Then take `build=`, the main executable's `module-at-init` `base=` and `EIP=`
@@ -62,7 +61,7 @@ from one record of the `.fault.log` (hexadecimal arguments need `0x`):
 
 ```sh
 python3 tools/crash_symbols.py resolve --exe build/LEGOStarWarsSaga_debug.exe \
-  --map build/Debug/LEGOStarWarsSaga_debug.map --manifest /tmp/debug-crash-binding.json \
+  --map build/LEGOStarWarsSaga_debug.map --manifest /tmp/debug-crash-binding.json \
   --build-id abcdef012345-123456abcdef --module-base 0x00400000 --ip 0x0041ed70 \
   --stack 0x0041ed60 --stack 0x00000000
 ```

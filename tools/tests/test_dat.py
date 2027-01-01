@@ -1,16 +1,13 @@
 """Run source DAT parsing and uncompressed member I/O on original-free fixtures."""
-import os
 from pathlib import Path
 import re
 import struct
-import subprocess
-import sys
 import tempfile
 import unittest
 
-from tools import cc
 from tools.lib import ROOT
 from tools.decomp import standalone
+from tools.tests import programs
 
 
 VALID_CASES = (
@@ -162,21 +159,8 @@ def write_unreached(directory, link_output):
 
 
 class DatParserTests(unittest.TestCase):
-    def setUp(self):
-        if not (ROOT / "build/tools/msvc8/bin/cl.exe").is_file():
-            message = "The pinned compiler is needed for the DAT smoke test; run make setup"
-            if os.environ.get("CI"):
-                self.fail(message)
-            self.skipTest(message)
-        _, self.wibo, self.run_env = cc.environment()
-
-    def run_command(self, command, *, env=None, timeout=180):
-        result = subprocess.run([str(arg) for arg in command], cwd=ROOT, env=env,
-                                capture_output=True, text=True, timeout=timeout)
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        return result.stdout
-
     def test_source_parser_compacts_archives_and_preserves_native_unchecked_reads(self):
+        programs.need_compiler(self)
         (ROOT / "build").mkdir(exist_ok=True)
         with tempfile.TemporaryDirectory(prefix="dat-test-", dir=ROOT / "build") as temp:
             directory = Path(temp)
@@ -195,27 +179,19 @@ class DatParserTests(unittest.TestCase):
                 sources.append(generated)
             for source in sources:
                 output = directory / (source.stem + ".obj")
-                self.run_command([
-                    sys.executable, ROOT / "tools/cc.py", source, output,
-                    "/nologo", "/c", "/O2", "/Gy", "/GS-", "/MT", "/Isrc",
-                    "/Ibuild/tools/msvc8/include", "/Ibuild/tools/msvc8/PlatformSDK/Include"])
+                programs.compiled(source, output, "/GS-")
                 objects.append(output)
             executable = directory / "dat-test.exe"
-            link = [sys.executable, ROOT / "tools/cc.py", "--link", executable, *objects, "--",
-                    "/nologo", "/machine:x86", "/subsystem:console", "/incremental:no", "/manifest:no"]
             # The nucore unit also holds pad, frame, allocator and timing code that the parser
             # never reaches; give exactly those unresolved names inert storage of their own.
-            first = subprocess.run([str(arg) for arg in link], cwd=ROOT, capture_output=True, text=True,
-                                   timeout=180)
-            if first.returncode:
-                unreached = write_unreached(directory, first.stdout + first.stderr)
-                output = directory / (unreached.stem + ".obj")
-                self.run_command([sys.executable, ROOT / "tools/cc.py", unreached, output,
-                                  "/nologo", "/c", "/Isrc"])
-                link.insert(link.index("--"), output)
-                self.run_command(link)
-            output = self.run_command([self.wibo, executable, cc.windows(directory)],
-                                      env=self.run_env, timeout=60)
+            try:
+                programs.linked(executable, *objects)
+            except AssertionError as first:
+                unreached = write_unreached(directory, str(first))
+                output = unreached.with_suffix(".obj")
+                programs.compiled(unreached, output)
+                programs.linked(executable, *objects, output)
+            output = programs.run(executable, programs.link.windows(directory), timeout=60).stdout
             expected = [f"PASS {name} buffered={buffered} size_out=1"
                         for buffered in (0, 1) for name, _, _ in VALID_CASES]
             expected.append("PASS TINY.DAT buffered=0 size_out=0")

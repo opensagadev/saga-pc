@@ -34,7 +34,7 @@ declarations without a comment of their own: a comment above, a trailing comment
   change to the declaration that causes it, and keep that declaration with a comment. Known cases: `ShaderLexicalClassesInit` in `shader_dictionary.cpp` (it moved
   `ShaderCompilerDictionary::EmitAttribute`) and five declarations in `nu3d_includes.cpp` (they moved
   `NuDeferredFilterGen::render`).
-- Build the Debug kind too (`make -k BUILD_KIND=Debug build`): a declaration used only in a diagnostic macro
+- Build the Debug kind too (`make Debug`): a declaration used only in a diagnostic macro
   or a `#ifdef SAGA_DEBUG` block is invisible to the Matching build. `declscan.py` counts those uses.
 
 ## Classes C and D wait for the layout move

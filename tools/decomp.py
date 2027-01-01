@@ -52,9 +52,10 @@ LIBRARY_OF_UNIT = {"nu2api/exepath": "legoapi", "nu2api/nutrigtable": "nu3d",
 class SagaPc(annotated.game.Game):
     root = lib.ROOT
     build = lib.ROOT / "build"
-    executable = build / "LEGOStarWarsSaga.exe"
+    executable = build / "LEGOStarWarsSaga.exe"  # what `make link` links
     provisional = "saga_"
     libraries = LIBRARIES
+    library_of_unit = LIBRARY_OF_UNIT
     vendored_library = "vorbis"
     not_linked = ("src/debug/",)
     other_port_only = ("MechInputTouch/", "host/", "java/", "gameframework/")
@@ -138,14 +139,6 @@ def layoutscan():
 project.setup(SagaPc())
 
 
-def place_units():
-    """Make linkorder follow LIBRARY_OF_UNIT: it asks for a unit's library by the unit's address."""
-    linkorder = importlib.import_module("mapped.linkorder")
-    by_address = linkorder.library_of
-    placed = {linkorder.source_keys()[unit]: library for unit, library in LIBRARY_OF_UNIT.items()}
-    linkorder.library_of = lambda address: placed.get(address) or by_address(address)
-
-
 def __getattr__(name):
     """A shared module, imported when it is first asked for: each scan needs only some of the packages."""
     for package in ("vc8", "source", "report", "compare", "mapped", "annotated"):
@@ -155,6 +148,4 @@ def __getattr__(name):
 
 
 if __name__ == "__main__":
-    if sys.argv[1:2] == ["linkorder"]:
-        place_units()
     sys.exit(annotated.run(project.game))

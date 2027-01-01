@@ -15,7 +15,7 @@ even when the objdiff percent falls; revert a change that did not help. After ab
 distance, stop and write in the pull request what you tried.
 
 To iterate quickly, run `python3 tools/matching/unitscore.py snapshot before.json UNIT` on a freshly built object,
-change the source, `make build/obj/<unit>.obj`, take a second snapshot and `compare` them. Run `make proof` once, for
+change the source, compile it with `tools/decomp-tools/decomp.py match UNIT`, take a second snapshot and `compare` them. Run `make proof` once, for
 the finished change.
 
 `python3 tools/matching/callset.py <function>` shows calls that only one side makes: a helper

@@ -6,9 +6,8 @@ there and the data directory is never written. Its log (build/log/, one file per
 rendered, and no fault record (a first-chance fault diagnostic or an unhandled exception) may appear before
 GRACE seconds after that frame. The run is stopped then, or after --timeout seconds without the frame.
 
-The step needs the retail game data (GAME.DAT; SAGA_GAME_DATA or res/), a display and Wine; without one of
-them, or under CI, it prints a skip line and passes. It opens a game window, so the proof runs it only when
-asked (`tools/proof.py --smoke` or SAGA_SMOKE=1).
+It needs the retail game data (GAME.DAT; SAGA_GAME_DATA or res/), a display and Wine; without one of
+them, or under CI, it prints a skip line and passes. It opens a game window. `make smoke` builds the Debug program first.
 
     python3 tools/smoke.py [--timeout 300] [--data DIR]
 """

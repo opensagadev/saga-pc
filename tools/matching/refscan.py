@@ -15,7 +15,7 @@ show up as unnamed addresses and are noise.
     python3 tools/matching/refscan.py src/nu2api/ --imm --min-size 60
 
 Each line: missing bytes (size x (100 - objdiff %)), name, unit, then what only
-retail and only ours reference. Needs a current build (make build).
+retail and only ours reference. Needs a current build (make).
 """
 import argparse
 import collections

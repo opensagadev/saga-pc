@@ -59,7 +59,7 @@ inventory reporting, an entry without a compiled definition inside the original
 column documents the recovered C/C++ type and does not replace the COFF metadata.
 
 C and C++ linkage are supported: `_NuRand` and `?SetSampleName@SoundVoiceManagerPC@@QAEXPBDH@Z` are different
-MSVC decoration styles. `make -j"$(nproc)" diff FUNC=NuRand` accepts a simple undecorated C
+MSVC decoration styles. `make diff FUNC=NuRand` accepts a simple undecorated C
 name. For C++, use the exact mapped linker symbol or its original address.
 
 The module headers under `src/` own compilable type definitions, calling conventions

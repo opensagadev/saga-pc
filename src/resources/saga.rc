@@ -1,5 +1,5 @@
 // The game's resources. The icon and the Games Explorer files (saga.ico, gdf_*.xml, thumbnail.png) are taken
-// from the original executable at build time (tools/resources.py).
+// from the original executable at build time (tools/decomp-tools/annotated/link.py).
 #include <winresrc.h>
 
 #pragma code_page(1252)

@@ -33,13 +33,13 @@ class ProjectInputTests(unittest.TestCase):
             root = Path(temp)
             (root / "src").mkdir()
             (root / "src/current.cpp").write_text("// synthetic fixture\n")
-            obj = root / "build/obj/current.obj"
+            obj = root / "build/current.cpp.obj"
             obj.parent.mkdir(parents=True)
             obj.write_bytes(coff_bytes(b"\xc3"))
             (obj.parent / "stale.obj").write_bytes(b"not even a valid object")
             self.assertEqual(set(lib.compiled_objects()), {"src/current.cpp"})
             obj.unlink()
-            with self.assertRaisesRegex(ValueError, "Missing build/obj/current.obj"):
+            with self.assertRaisesRegex(ValueError, "Missing build/current.cpp.obj"):
                 lib.compiled_objects()
 
     def test_debug_support_is_excluded_without_hiding_native_sources(self):
@@ -50,7 +50,7 @@ class ProjectInputTests(unittest.TestCase):
             for name in ("log.c", "skin_trace.cpp", "skin_trace_windows.cpp", "crash_diagnostics.cpp",
                          "stream_capture.c", "log_copier.c", "sound_monitor.c"):
                 (support / name).write_text("// Debug-only support\n")
-                stale = root / "build/obj/debug" / Path(name).with_suffix(".obj")
+                stale = root / f"build/debug__{name}.obj"
                 stale.parent.mkdir(parents=True, exist_ok=True)
                 stale.write_bytes(b"must not read stale diagnostic objects")
             self.assertEqual(lib.compiled_objects(), {})

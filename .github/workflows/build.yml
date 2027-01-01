@@ -50,15 +50,15 @@ jobs:
       - name: tests of the tools
         run: make test
       - name: objects and warnings
-        run: make build check-objects check-warnings
+        run: make check-objects check-warnings
       - name: Debug exe and its warnings
-        run: make BUILD_KIND=Debug build check-warnings
+        run: make Debug && make check-warnings BUILD_KIND=Debug
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: debug
           path: |
             build/LEGOStarWarsSaga_debug.exe
-            build/Debug/LEGOStarWarsSaga_debug.map
+            build/LEGOStarWarsSaga_debug.map
             build/saga_debug_capture.exe
           if-no-files-found: error
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

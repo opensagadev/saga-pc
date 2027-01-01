@@ -23,7 +23,7 @@ declarations, C++ code moved into C, ...). Build and fix those by hand.
   python3 tools/fix/unitize.py plan  0x553700-0x557090 src/legoapi/gizspinner.cpp
   python3 tools/fix/unitize.py apply 0x553700-0x557090 src/legoapi/gizspinner.cpp
   python3 tools/fix/unitize.py plan  0x553700        # range and target from config/units.csv
-  make -j4 build check-objects; python3 tools/fix/unitize.py fixconfig
+  make check-objects; python3 tools/fix/unitize.py fixconfig
 
 With a single address and no target, the range and target file are the
 config/units.csv row (the target compiland of config/layout-target.csv) that

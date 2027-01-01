@@ -228,7 +228,6 @@ def clang_witness(rows, geometry, header):
 def evaluate_members(config, objects, records, target, pe=None):
     """Optional check/match stage, using the existing pinned compiler drivers."""
     import subprocess
-    import sys
     if "data_members" not in config:
         return [], None
     metadata = configured_path(config["data_members"], ROOT)
@@ -239,6 +238,7 @@ def evaluate_members(config, objects, records, target, pe=None):
     out.mkdir(parents=True, exist_ok=True)
     source, objpath = out / "geometry.cpp", out / "geometry.obj"
     from tools.decomp import project, standalone
+    from annotated import matching
     header = out / "all_headers.h"  # every module header, as the units see them
     text = "#pragma once\n" + standalone.all_headers_source()
     if not header.is_file() or header.read_text() != text:
@@ -254,10 +254,9 @@ def evaluate_members(config, objects, records, target, pe=None):
                   owners={u: digest(o.data) for u, o in objects.items()},
                   headers={str(p): sha256(p) for p in own_files(ROOT, ".h")})
     before = current_inputs()
-    subprocess.run([sys.executable, str(ROOT / "tools/cc.py"), str(source), str(objpath),
-                    "/nologo", "/c", "/O2", "/Gy", "/GS", "/MT", "/Isrc",
-                    "/Ibuild/tools/msvc8/include", "/Ibuild/tools/msvc8/PlatformSDK/Include"],
-                   cwd=ROOT, check=True)
+    compiled = matching.cl(source, f"/FoZ:{objpath}")
+    if compiled.returncode:
+        raise ValueError(f"{source} does not compile:\n{compiled.stdout}")
     inputs = proof_inputs(rows, metadata, header, objects, ROOT, objpath)
     geometry = read_geometry(rows, source, objpath, inputs,
                              proof_inputs(rows, metadata, header, objects, ROOT, objpath))

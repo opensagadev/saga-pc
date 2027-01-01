@@ -5,11 +5,10 @@
     python3 tools/matching/altbuild.py src/nu2api/CRC16.cpp -/GS /GS-       # drop /GS, add /GS-
     python3 tools/matching/altbuild.py src/nu2api/bgproc.c --cxx            # compile a C unit as C++
 
-`-/FLAG` (or `-//FLAG`) removes FLAG from the default `/O2 /Gy /GS /MT` set. Each
+`-/FLAG` (or `-//FLAG`) removes FLAG from those of tools/settings.py. Each
 mapped function of the unit is compared with retail for the current object and the
 alternative one: exact counts and difflib similarity of the normalised instructions
-(needs capstone). The current object must exist (`make build`); nothing in build/obj
-is changed.
+(needs capstone). The current object must exist (`make`), and is not changed.
 """
 import argparse
 import difflib
@@ -22,16 +21,12 @@ import tempfile
 
 if __package__:
     from ..decomp import diffclass
-    from ..cc import environment, windows
     from ..lib import ROOT, bindings_for, load_symbols, localize_unit_statics, number, object_path, project, retail
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
     from tools.decomp import diffclass
-    from tools.cc import environment, windows
     from tools.lib import ROOT, bindings_for, load_symbols, localize_unit_statics, number, object_path, project, retail
 from compare.binary import COFF, BinaryError, relocate_function  # noqa: E402
-
-BASE_FLAGS = ["/nologo", "/c", "/O2", "/Gy", "/GS", "/MT"]
 
 
 def split_flags(arguments):
@@ -59,21 +54,22 @@ def main():
     parser.add_argument("--cxx", action="store_true", help="Compile a C unit through a C++ wrapper")
     args, extra = parser.parse_known_args()
     add, drop = split_flags(extra)
-    unknown = [flag for flag in drop if flag not in BASE_FLAGS]
+    unit = Path(args.unit)
+    source = ROOT / unit
+    import match  # noqa: PLC0415 (tools/decomp.py puts it on the path)
+    standard = match.cflags(source)
+    unknown = [flag for flag in drop if flag not in standard]
     if unknown:
         parser.error(f"Cannot drop flags that are not set: {' '.join(unknown)}")
-    flags = [flag for flag in BASE_FLAGS if flag not in drop] + add
+    flags = [flag for flag in standard if flag not in drop] + add
     target = project()["target"]
     text_start, text_size = number(target["text_va"]), number(target["text_size"])
     records = load_symbols()
     pe = retail(target)
     bindings = bindings_for(records)
     extents = {r["symbol"]: (r["address"], r["size"]) for r in records if r["address"] is not None and r["size"]}
-    compiler, wibo, env = environment()
-    unit = Path(args.unit)
-    source = ROOT / unit
     if not object_path(unit.as_posix()).is_file():
-        parser.error(f"No current object for {unit}; run make build")
+        parser.error(f"No current object for {unit}; run make")
     old = localize_unit_statics(COFF(object_path(unit.as_posix())), unit.as_posix())
     temp = Path(tempfile.mkdtemp(prefix="altbuild-", dir=ROOT / "build"))
     try:
@@ -83,15 +79,11 @@ def main():
             # includes of them inside the block are no-ops); then the unit as C.
             headers = re.findall(r'^[ \t]*#[ \t]*include[ \t]*"[^"\n]+"', source.read_text(encoding="latin-1"), re.M)
             wrapper.write_text("".join(h.strip() + "\n" for h in headers) + 'extern "C" {\n#include "%s"\n}\n'
-                               % windows(source).replace("\\", "/"))
+                               % f"Z:{source}")
             source = wrapper
         output = temp / "out.obj"
-        includes = ["/I" + windows(path) for path in (
-            ROOT / "src", ROOT / "src/lib/libogg/include", ROOT / "src/lib/libvorbis/include", (ROOT / unit).parent,
-            compiler.parent / "include", compiler.parent / "PlatformSDK/Include")]
-        result = subprocess.run([wibo, str(compiler / "cl.exe"), *flags, *includes, "/Fo" + windows(output),
-                                 windows(source)], cwd=ROOT, env=env, capture_output=True, text=True,
-                                errors="replace")
+        result = subprocess.run(["wibo", str(match.vc8_bin(ROOT / unit) / "cl.exe"), *flags, f"/IZ:{(ROOT / unit).parent}",
+                                 f"/FoZ:{output}", f"Z:{source}"], cwd=ROOT, capture_output=True, text=True, errors="replace")
         if result.returncode or not output.is_file():
             print("Compilation failed:\n" + (result.stdout + result.stderr)[-3000:])
             return 1
@@ -123,7 +115,7 @@ def main():
             weighted_new += after * size
             if abs(after - before) > 0.02 or (old_bytes == original) != (new_bytes == original):
                 changes.append((after - before, symbol, size, before, after))
-        print(f"{unit} {'(as C++) ' if args.cxx else ''}flags {' '.join(flags[2:])}: exact {exact_old} -> "
+        print(f"{unit} {'(as C++) ' if args.cxx else ''}flags {' '.join(flag for flag in flags if not flag.startswith(("/I", "/nologo", "/c")))}: exact {exact_old} -> "
               f"{exact_new}; similar bytes {weighted_old:.0f} -> {weighted_new:.0f}; missing {missing}; "
               f"changed {len(changes)}")
         changes.sort(reverse=True)

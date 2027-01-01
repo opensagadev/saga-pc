@@ -40,7 +40,7 @@ These look harmless and are not; prove every removal with `make proof`:
 
 ## Lint
 
-`make lint` runs clang-tidy with `.clang-tidy`, the rules of all our games, on each unit. MSVC warnings are counted per code against `config/warning-budget.json`.
+`make lint` runs clang-tidy with `.clang-tidy`, the rules of every game, on each unit. MSVC warnings are counted per code against `config/warning-budget.json`.
 `readability-magic-numbers` and `readability-braces-around-statements` are not used: oddscan and
 clang-format do those jobs.
 

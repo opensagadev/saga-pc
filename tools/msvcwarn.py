@@ -1,16 +1,12 @@
 #!/usr/bin/env python3
-"""Collect the MSVC compiler warnings of a build and hold them to a budget.
+"""Hold the warnings of the compiler to a budget.
 
-tools/cc.py stores the warnings of every compile next to its object
-(`<object>.warnings`, JSON, empty list when there are none). This tool reads
-them for the objects of one build kind, writes the distinct warnings with
-their files and counts to `build/warnings.json` (Matching) or
-`build/Debug/warnings.json` (Debug), and compares the number of distinct
-warnings per code with config/warning-budget.json. A warning in a header
-counts once, however many units include it.
+Compiles what changed, writes the distinct warnings with their files and counts to `build/warnings.json` (Matching) or
+`build/Debug/warnings.json` (Debug), and fails when a code has more of them than config/warning-budget.json allows. A warning
+in a header counts once, however many units include it.
 
-    make check-warnings                    # after make build; BUILD_KIND=Debug for the Debug objects
-    python3 tools/msvcwarn.py --write-budget Matching OBJECTS...   # lower the budget (make lower-warning-budget)
+    python3 tools/msvcwarn.py Matching                   # make check-warnings; BUILD_KIND=Debug for the Debug build
+    python3 tools/msvcwarn.py Matching --write-budget    # lower the budget to the counts (make lower-warning-budget)
 """
 import argparse
 from collections import Counter, defaultdict
@@ -24,7 +20,6 @@ if __package__ in (None, ""):
 
 ROOT = Path(__file__).resolve().parents[1]
 BUDGET = ROOT / "config/warning-budget.json"
-SUFFIX = ".warnings"
 REPORTS = {"Matching": ROOT / "build/warnings.json", "Debug": ROOT / "build/Debug/warnings.json"}
 LOCATED = re.compile(r"^(?P<file>.+?)\((?P<line>\d+)\) ?: warning (?P<code>C\d{4}): ?(?P<text>.*?)\s*$")
 UNLOCATED = re.compile(r"^(?P<file>cl|[^\s:]+) ?: (?:Command line )?warning (?P<code>[CD]\d{4}) ?: ?(?P<text>.*?)\s*$")
@@ -56,24 +51,27 @@ def parse(log, root=ROOT):
     return warnings
 
 
-def sidecar(obj):
-    return Path(str(obj) + SUFFIX)
+def compiled(kind):
+    """{source file: what the compiler said about it}, of every file of that build."""
+    import tools.decomp  # noqa: F401, PLC0415 (it knows the folders of the shared tools)
+    from annotated import matching  # noqa: PLC0415
+    import match  # noqa: PLC0415
+    import settings  # noqa: PLC0415
+    sources = matching.sources()
+    if kind != "Matching":
+        build = settings.BUILDS[kind]
+        sources += [match.SRC / name for name in build["sources"]]
+        matching.use_build(kind, build["cflags"])
+    matching.compile_all(sources)
+    return {source.relative_to(ROOT).as_posix(): "\n".join(json.loads(matching.compile_tu(source).with_suffix(".d").read_text())[2])
+            for source in sources}
 
 
-def write_sidecar(obj, log, root=ROOT):
-    sidecar(obj).write_text(json.dumps(parse(log, root)) + "\n")
-
-
-def collect(objects):
-    """(report, missing): distinct warnings of the given objects, and objects without a record."""
-    distinct, missing = {}, []
-    for obj in objects:
-        path = sidecar(obj)
-        if not path.is_file():
-            missing.append(str(obj))
-            continue
-        unit = Path(obj).as_posix()
-        for warning in json.loads(path.read_text()):
+def collect(logs, root=ROOT):
+    """The distinct warnings in {unit: log}."""
+    distinct = {}
+    for unit, log in logs.items():
+        for warning in parse(log, root):
             key = (warning["code"], warning["file"], warning["line"], warning["text"])
             distinct.setdefault(key, set()).add(unit)
     codes, files = Counter(), defaultdict(Counter)
@@ -83,26 +81,20 @@ def collect(objects):
     report = {
         "codes": dict(sorted(codes.items())),
         "files": {code: dict(counts.most_common()) for code, counts in sorted(files.items())},
-        "warnings": [{"code": code, "file": file, "line": line, "text": text, "objects": len(units)}
+        "warnings": [{"code": code, "file": file, "line": line, "text": text, "units": len(units)}
                      for (code, file, line, text), units in sorted(distinct.items())],
     }
-    return report, missing
+    return report
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("kind", choices=sorted(REPORTS), help="build kind of the objects")
-    parser.add_argument("objects", nargs="+", type=Path)
-    parser.add_argument("--check", action="store_true", help="fail when a warning code exceeds its budget")
+    parser.add_argument("kind", choices=sorted(REPORTS), help="build kind")
     parser.add_argument("--write-budget", action="store_true", help="lower the budget to the current counts")
     parser.add_argument("--budget", type=Path, default=BUDGET)
     args = parser.parse_args(argv)
-    from tools.decomp import budget  # noqa: PLC0415 (the compiler driver imports this file too)
-    report, missing = collect(args.objects)
-    if missing:
-        print(f"msvcwarn: {len(missing)} objects have no warning record (compiled before tools/cc.py "
-              f"collected warnings?), first {missing[0]}; rebuild them", file=sys.stderr)
-        return 1
+    from tools.decomp import budget  # noqa: PLC0415
+    report = collect(compiled(args.kind))
     REPORTS[args.kind].parent.mkdir(parents=True, exist_ok=True)
     REPORTS[args.kind].write_text(json.dumps(report, indent=1) + "\n")
     counts = report["codes"]

@@ -122,8 +122,8 @@ the last function in the source that refers to only one of them decides which is
   function templates follow them. A function that refers to either one waits for them. So an ordinary function that stands among them in the original was a template
   too (`NuObjectPool`, whose `new` and `Free` replace five hand-written pools).
 - The functions of a precompiled header stand behind the first walk and in front of the other ones, templates between:
-  the shader units take `NuError` and the `VuVec` helpers from `nu2api/nu3d/shaderpch.h`, which the `Makefile` precompiles for
-  them. How soon in the unit that place comes depends on how many inline functions the header and the unit hold.
+  the shader units take `NuError` and the `VuVec` helpers from `nu2api/nu3d/shaderpch.h`, which is precompiled for
+  them (`EXCEPTIONS` in `tools/settings.py`). How soon in the unit that place comes depends on how many inline functions the header and the unit hold.
 - Within one instantiated class the members keep their declaration order, and only the members that something uses
   are written. Instantiations often have equal code that no call tells apart, so check a name against its place: an
   impossible sequence (`InsertAfter` before the constructor of the same list) means the names are swapped. The
@@ -168,7 +168,7 @@ that are left, next to the definitions the compiler makes itself.
 **Link order.** The original was linked from the game's own objects, then a static library per engine module
 (`nucore`, the cutscenes, `gameapi`, `legoapi`, `numath`, `nu3d`, network, `edtools`, `gamelib`, `nusound`, editor, `nuwin`),
 the runtime, the stack allocator and the shader library. Our build does the same: `tools/decomp.py linkorder`
-prints the objects for the program and the members of each library (`LIBRARIES`), and the Makefile searches the
+prints the objects for the program and the members of each library (`LIBRARIES`), and the link (`LINK` in `tools/settings.py`) searches the
 libraries behind the system libraries, in Visual Studio's order. The linker takes a member when something first
 needs it, so inside a library the order follows from which unit mentions a symbol first. A unit that is out of
 order there usually has a function, a global or a reference that belongs to another unit: `glutils.c` of the
@@ -190,7 +190,7 @@ A move between compilands changes inlining, header-static copies, data and strin
 placement, so every move is its own change: `tools/fix/unitize.py plan|apply ADDRESS` moves a range into its
 target file in retail order, `tools/fix/unitize.py fixconfig` re-keys the config owners,
 `tools/matching/unitscore.py` scores the objects involved, and `make proof` checks the exact set. Grep for a
-file's old path before renaming it (the Makefile and a few tools name files).
+file's old path before renaming it (`tools/settings.py` and a few tools name files).
 
 Open:
 

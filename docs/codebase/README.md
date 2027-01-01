@@ -54,4 +54,4 @@ Each scan also runs alone, as `tools/decomp-tools/decomp.py SCAN`. How its limit
 | Headers start with `#pragma once`, never an include guard | `tools/check.py` | `python3 tools/check.py` |
 | Every module header compiles on its own, as C and as C++ ([headers.md](headers.md)) | standalone | `standalone HEADER` |
 | Struct layouts are stated in [layout comments](layout-comments.md) | layoutcheck | `layoutcheck` |
-| No new MSVC warning codes, Matching and Debug | `make check-warnings` | `make build check-warnings` |
+| No new MSVC warning codes, Matching and Debug | `make check-warnings` | `make check-warnings` |
