@@ -4,7 +4,7 @@ Most tools are shared and listed in [decomp-tools](https://github.com/opensagade
 only this game has.
 
 Each is a Python script run from the repository root (`python3 tools/<folder>/<tool>.py`). Most explain
-their options in their opening docstring and with `--help`; `prune_objects.py`, `debug_identity.py`
+their options in their opening docstring and with `--help`; `debug_build.py`, `debug_identity.py`
 and the libraries have no `--help`. Tests are in `tools/tests/` (`make test`); not every tool has one.
 
 Tools marked *reference* need the maintainers' private material in `build/reference/`
@@ -12,20 +12,16 @@ Tools marked *reference* need the maintainers' private material in `build/refere
 
 ## tools/: build, checks and the matching pipeline
 
-The Makefile, CI and `make proof` call most of these.
+`make` and CI call most of these.
 
-- `cc.py`: runs the VC8 compiler and linker under wibo (a link with a PDB and the resource compiler under Wine) and
-  builds the libraries. Called by `make`.
-- `resources.py`: takes the icon and the Games Explorer files from your executable and finishes the resource section of the
-  linked one as the original's build did. Called by `make`.
-- `decomp.py linkorder`: prints the objects in retail link order (`config/units.csv`), called by `make`.
-- `prune_objects.py`: deletes objects that no current source produces. Called by `make build`.
+- `extra.mk`: the `make` targets that only this game has.
+- `debug_build.py`: what the Debug build links besides its own sources: the log with its build identity, and the helper that copies
+  the program's output. Called by `make Debug`.
 - `debug_identity.py`: build identity of the Debug kind, including uncommitted inputs. Called by `make Debug`.
 - `check.py`: project checks without the retail executable; `--objects` also checks the symbols. `make check-scans`, `make check-objects`.
-- `msvcwarn.py`: counts the distinct MSVC warnings of a build. `make check-warnings`.
-- `proof.py`: build, object identity, match, scans and tests in one verdict line. `make proof`.
-- `sse_align.py`: fails when a global that an aligned SSE instruction touches is not 16-aligned. Run by `make proof`.
-- `smoke.py`: starts the Debug build under Wine and checks it reaches the title screen. `make proof` with `--smoke`.
+- `msvcwarn.py`: compiles, and holds the distinct MSVC warnings to a budget. `make check-warnings`.
+- `sse_align.py`: fails when a global that an aligned SSE instruction touches is not 16-aligned. `make check-objects`.
+- `smoke.py`: starts the Debug build under Wine and checks it reaches the title screen. `make smoke`.
 - `crash_symbols.py`: resolves Debug fault addresses offline ([build-kinds.md](../docs/build-kinds.md#debugging-crashes)).
 - `decomp.py datadiff`: classifies each data difference slot by slot ([data.md](../docs/codebase/data.md)).
 - `decomp.py unmapped`: classifies every byte the symbol map does not cover ([status.md](../docs/mapping/status.md)).
@@ -73,5 +69,5 @@ stated.
 
 ## tools/imports/
 
-`binkw32.def`, from which `tools/cc.py` builds the import library of the video player into `build/lib/imports/`.
+`binkw32.def`, from which the link makes the import library of the video player.
 Its `@` numbers are the original's import hints. The other DLLs come from the pinned SDK's own import libraries.

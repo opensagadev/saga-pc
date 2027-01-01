@@ -15,7 +15,7 @@ class CLIImports(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.root=Path(self.tmp.name)
         shutil.copytree(ROOT/'tools',self.root/'tools',ignore=shutil.ignore_patterns('__pycache__'))
-        (self.root/'src').mkdir();(self.root/'build/obj').mkdir(parents=True)
+        (self.root/'src').mkdir();(self.root/'build').mkdir(parents=True)
         (self.root/'src/one.c').write_text('void f(void) {}\n')
         (self.root/'config').mkdir();(self.root/'config/project.json').write_text(json.dumps({'candidate_only':'config/candidate-only.json'}))
         with (self.root/'tools/settings.py').open('a') as settings:
@@ -31,7 +31,7 @@ class CLIImports(unittest.TestCase):
 import runpy,sys
 from pathlib import Path
 from tools.tests.fixtures import coff_bytes,object_data
-Path('build/obj/one.obj').write_bytes(coff_bytes(b'\\xc3'))
+Path('build/one.c.obj').write_bytes(coff_bytes(b'\\xc3'))
 ns=runpy.run_path('tools/{entry}.py',run_name='standalone_import_probe')
 objects=ns['compiled_objects']()
 from compare.binary import COFF,relocate_data,relocate_function
@@ -39,40 +39,20 @@ from tools.lib import COFF as LibraryCOFF
 assert isinstance(objects['src/one.c'],COFF)
 assert LibraryCOFF is COFF
 assert relocate_function(objects['src/one.c'],'_f',0x401000,{{}})[0]==b'\\xc3'
-Path('build/obj/two.obj').write_bytes(object_data(b'\\x01\\x00\\x00\\x00'))
-assert relocate_data(COFF('build/obj/two.obj'),'_data',0x403000,{{}})[0]==b'\\x01\\x00\\x00\\x00'
+Path('build/two.obj').write_bytes(object_data(b'\\x01\\x00\\x00\\x00'))
+assert relocate_data(COFF('build/two.obj'),'_data',0x403000,{{}})[0]==b'\\x01\\x00\\x00\\x00'
 assert 'binary' not in sys.modules and 'lib' not in sys.modules
 ''')
     def test_package_check_has_the_shared_COFF_class(self):
         self.probe('''
 from pathlib import Path
 from tools.tests.fixtures import coff_bytes
-Path('build/obj/one.obj').write_bytes(coff_bytes(b'\\xc3'))
+Path('build/one.c.obj').write_bytes(coff_bytes(b'\\xc3'))
 from tools import check
 from compare.binary import COFF,relocate_function
 obj=check.compiled_objects()['src/one.c']
 assert isinstance(obj,COFF)
 assert relocate_function(obj,'_f',0x401000,{})[0]==b'\\xc3'
-''')
-    def test_standalone_cc_fixture_link_does_not_record_normal_inventory(self):
-        self.probe('''
-import runpy,sys,tempfile
-from pathlib import Path
-from unittest.mock import patch
-from types import SimpleNamespace
-from tools.tests.fixtures import coff_bytes
-ns=runpy.run_path('tools/cc.py',run_name='standalone_import_probe')
-fn=ns['main'];globals=fn.__globals__
-with tempfile.TemporaryDirectory() as temp:
- obj=Path(temp)/'probe.obj';obj.write_bytes(coff_bytes(b'\\xc3'))
- out=Path(temp)/'probe.exe'
- def link(command,**kwargs):
-  assert not any(x.startswith('/MAP:') or x=='/VERBOSE' for x in command)
-  out.write_bytes(b'probe output')
-  return SimpleNamespace(stdout='',stderr='',returncode=0)
- with patch.dict(globals,environment=lambda toolchain=None:(Path('build/tools/msvc8/bin'),'mock-wine',{})),patch('subprocess.run',side_effect=link),patch.object(sys,'argv',['cc.py','--link',str(out),str(obj),'--','/nologo']):
-  assert fn()==0
- assert out.is_file()
 ''')
     def test_standalone_cli_typed_members(self):
         for entry in ('check',):
@@ -88,7 +68,7 @@ from tools.tests.test_data_members import contract,TARGET
 import tools.decomp  # asks git where the main checkout is, before subprocess.run is replaced below
 TARGET=dict(TARGET,sha256='0'*64)
 from tools import data_members
-Path('build/obj/one.obj').write_bytes(object_data(bytes(8)))
+Path('build/one.c.obj').write_bytes(object_data(bytes(8)))
 Path('build/original.exe').write_bytes(image(bytes(8)))
 Path('Makefile').write_text('synthetic unit fixture; no build executes\\n')
 pe=PE('build/original.exe')
@@ -118,7 +98,7 @@ assert 'data_members' not in sys.modules and 'binary' not in sys.modules and 'li
 import ast
 from pathlib import Path
 siblings={'binary','lib','data_members','candidate_only'}
-for name in ('cc','check'):
+for name in ('check',):
  tree=ast.parse(Path('tools/'+name+'.py').read_text())
  for node in ast.walk(tree):
   if isinstance(node,ast.ImportFrom):

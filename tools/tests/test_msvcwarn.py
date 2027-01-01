@@ -1,7 +1,5 @@
-"""MSVC warning records and their budget (tools/msvcwarn.py); no compiler needed."""
-import json
+"""MSVC warnings and their budget (tools/msvcwarn.py); no compiler needed."""
 from pathlib import Path
-import tempfile
 import unittest
 
 from tools import msvcwarn
@@ -23,18 +21,11 @@ class WarningTests(unittest.TestCase):
             ("C4530", "build/tools/msvc8/include/xstring", 2009), ("D9025", "", 0)])
         self.assertEqual(warnings[1]["text"], "'NU_SIN_LUT' : macro redefinition")
 
-    def test_header_warning_counts_once_and_missing_records_are_reported(self):
-        with tempfile.TemporaryDirectory() as directory:
-            a, b, c = (Path(directory) / name for name in ("a.obj", "b.obj", "c.obj"))
-            msvcwarn.write_sidecar(a, LOG, Path("/work/saga"))
-            msvcwarn.write_sidecar(b, LOG.splitlines()[2], Path("/work/saga"))
-            report, missing = msvcwarn.collect([a, b, c])
-            self.assertEqual(missing, [str(c)])
-            self.assertEqual(report["codes"], {"C4005": 1, "C4133": 1, "C4530": 1, "D9025": 1})
-            self.assertEqual(report["files"]["C4005"], {"src/saga.h": 1})
-            shared = [w for w in report["warnings"] if w["code"] == "C4005"][0]
-            self.assertEqual(shared["objects"], 2)
-            self.assertEqual(json.loads(msvcwarn.sidecar(b).read_text())[0]["code"], "C4005")
+    def test_a_warning_in_a_header_counts_once(self):
+        report = msvcwarn.collect({"src/a.c": LOG, "src/b.c": LOG.splitlines()[2]}, Path("/work/saga"))
+        self.assertEqual(report["codes"], {"C4005": 1, "C4133": 1, "C4530": 1, "D9025": 1})
+        self.assertEqual(report["files"]["C4005"], {"src/saga.h": 1})
+        self.assertEqual([w["units"] for w in report["warnings"] if w["code"] == "C4005"], [2])
 
 
 if __name__ == "__main__":

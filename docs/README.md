@@ -16,7 +16,7 @@ The pages that hold for every game are in [decomp-tools](https://github.com/open
 
 This folder has what is true for this repository only:
 
-- [game.md](game.md): what differs here: Wine, the toolchain's libraries and resources, the source tree, `make proof` and the checks.
+- [game.md](game.md): what differs here: Wine, the toolchain's libraries and resources, the source tree, proving a change and the checks.
 - [build-kinds.md](build-kinds.md): the Matching and Debug builds, logging, and resolving crash addresses.
 - [compiler/README.md](compiler/README.md): what the compiler notes lack about this game, and the method for closing a difference.
 - [../tools/README.md](../tools/README.md): the tools that only this game has.

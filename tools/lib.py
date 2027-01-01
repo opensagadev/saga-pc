@@ -148,7 +148,7 @@ def compiled_objects():
             continue
         path = object_path(unit)
         if not path.is_file():
-            raise ValueError(f"Missing {path.relative_to(ROOT)}; run make build")
+            raise ValueError(f"Missing {path.relative_to(ROOT)}; run make")
         objects[unit] = localize_unit_statics(COFF(path), unit)
     return objects
 
@@ -229,7 +229,8 @@ def library_member_path(archive, index, body=None):
 
 
 def object_path(unit):
-    return ROOT / "build/obj" / Path(unit).relative_to("src").with_suffix(".obj")
+    """Where the shared tools compile a source file to (annotated/matching.py)."""
+    return ROOT / "build" / (unit.removeprefix("src/").replace("/", "__") + ".obj")
 
 
 def load_code_groups(config=None):
@@ -288,7 +289,3 @@ def prepare_code_group_objects(objects, groups, records):
         by_unit.setdefault(unit, []).append(group)
     return {unit: ObjectAnalysis(obj, by_unit[unit], unit) if unit in by_unit else obj
             for unit, obj in objects.items()}
-
-
-if __name__ == "__main__":  # for the Makefile
-    print(*(path.relative_to(ROOT).as_posix() for path in dependency_units()))

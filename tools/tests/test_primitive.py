@@ -1,17 +1,12 @@
 """Exercise the complete production material linker with original-free CPU state."""
-import os
 from pathlib import Path
 import re
-import signal
-import subprocess
-import sys
 import tempfile
-import time
 import unittest
 
-from tools import cc
 from tools.lib import ROOT
 from tools.decomp import standalone
+from tools.tests import programs
 
 
 def write_provider(directory):
@@ -32,58 +27,18 @@ def write_provider(directory):
 
 
 class PrimitiveMaterialTests(unittest.TestCase):
-    def command(self, arguments, **kwargs):
-        result = subprocess.run([str(arg) for arg in arguments], cwd=ROOT,
-                                capture_output=True, text=True, timeout=180, **kwargs)
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        return result.stdout
-
     def test_material_packets_stay_inside_reservations_and_link_in_order(self):
-        if not (ROOT / "build/tools/msvc8/bin/cl.exe").is_file():
-            message = "The pinned compiler is needed for the primitive fixture; run make setup"
-            if os.environ.get("CI"):
-                self.fail(message)
-            self.skipTest(message)
-        _, wibo, env = cc.environment()
+        programs.need_compiler(self)
         (ROOT / "build").mkdir(exist_ok=True)
         with tempfile.TemporaryDirectory(prefix="primitive-test-", dir=ROOT / "build") as temp:
             directory = Path(temp)
             source = write_provider(directory)
             obj = directory / "primitive_fixture.obj"
-            self.command([sys.executable, ROOT / "tools/cc.py", source, obj,
-                          "/nologo", "/c", "/O2", "/Gy", "/GS", "/MT", "/Isrc",
-                          "/Ibuild/tools/msvc8/include", "/Ibuild/tools/msvc8/PlatformSDK/Include"])
+            programs.compiled(source, obj)
             executable = directory / "primitive-test.exe"
-            self.command([sys.executable, ROOT / "tools/cc.py", "--link", executable, obj, "--",
-                          "/nologo", "/machine:x86", "/subsystem:console", "/incremental:no", "/manifest:no"])
-            process = subprocess.Popen([wibo, str(executable)], cwd=directory, env=env,
-                                       stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                                       text=True, start_new_session=True)
-            try:
-                stdout, stderr = process.communicate(timeout=60)
-                self.assertEqual(process.returncode, 0, stdout + stderr)
-                self.assertEqual(stdout.strip(), "PASS primitive material chain: untextured, new texture, "
-                                 "repeated material, reused texture")
-            finally:
-                # The session belongs exclusively to this launch; never stop global Wine services.
-                try:
-                    os.killpg(process.pid, signal.SIGTERM)
-                except ProcessLookupError:
-                    pass
-                deadline = time.monotonic() + 3
-                while time.monotonic() < deadline:
-                    try:
-                        os.killpg(process.pid, 0)
-                    except ProcessLookupError:
-                        break
-                    time.sleep(0.05)
-                else:
-                    try:
-                        os.killpg(process.pid, signal.SIGKILL)
-                    except ProcessLookupError:
-                        pass
-                process.communicate(timeout=3)
-
+            programs.linked(executable, obj)
+            self.assertEqual(programs.run(executable, cwd=directory, timeout=60).stdout.strip(),
+                             "PASS primitive material chain: untextured, new texture, repeated material, reused texture")
 
 
 if __name__ == "__main__":

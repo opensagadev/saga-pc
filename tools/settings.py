@@ -16,6 +16,10 @@ REPOSITORY = "opensagadev/saga-pc"
 # what built the original: a name in tools/decomp-tools/vc8/compilers.py
 COMPILER = "vc8-sp1"
 
+# files and folders of src/ that another compiler built, a part in tools/decomp-tools/vc8/toolchain.json. The game links a libvorbis
+# that the first release of Visual C++ 2005 built, without /GS but for vorbisfile.c. libogg was built with SP1
+COMPILERS = {"lib/libvorbis": "msvc8-rtm"}
+
 # what it was built with: names in tools/decomp-tools/vc8/toolchain.json. The ones we compile go into src/lib/
 LIBRARIES = ["libogg-1.1.3", "libvorbis-1.2.0", "dxsdk-aug2007", "msvc8-runtime", "objdiff"]
 
@@ -37,14 +41,18 @@ BUILT_AT = "d:\\projects\\game_saga\\"
 # /MT or /MD: how the original was linked with the C runtime
 CRT = "/MT"
 
-# its compiler flags, as the Makefile has them; /Z7 tells how long each variable is
+# its compiler flags; /Z7 tells how long each variable is
 CFLAGS = ["/nologo", "/c", "/O2", "/Gy", "/GS", CRT, "/Z7"]
 
 # files and folders of src/ that need other flags, proven by matching: {"lib/libvorbis/lib": {"/GS": "/GS-"}} replaces
 # one, "" drops it, and {"/O2": "/O2 /Op"} adds one.
-# The game links a libvorbis that Visual C++ 2005 RTM built, without /GS but for vorbisfile.c. libogg was built with SP1
+# The shader units were compiled with a precompiled header: its functions stand in the middle of each unit's code, behind the
+# functions that wait for nothing (docs/codebase/units.md, "Function order in a unit")
 EXCEPTIONS = {"lib/libvorbis/lib": {"/GS": "/GS-"},
-              "lib/libvorbis/lib/vorbisfile.c": {"/GS-": "/GS"}}
+              "lib/libvorbis/lib/vorbisfile.c": {"/GS-": "/GS"},
+              **{f"nu2api/{unit}.cpp": {"/O2": "/O2 /Ycnu2api/nu3d/shaderpch.h"}
+                 for unit in ("HLSLShaderBuilder", "ShaderManagerHLSL", "nushadermanager_gen", "shader_compiler",
+                              "shader_dictionary", "shader_parser")}}
 
 # windows, or console for a program that starts at main
 SUBSYSTEM = "windows"
@@ -54,6 +62,35 @@ HELPERS = {}
 
 # .def files for DLLs that the toolchain has no import library for
 IMPORTS = ["tools/imports/binkw32.def"]
+
+# how it is linked: tools/decomp-tools/annotated/link.py. Visual Studio's list of system libraries comes first, then the game's own
+# static libraries (tools/decomp.py). Nothing asks for the first two of those until the others are in, so the linker takes them on
+# its second round. The original's library code, GUID tables and import tables stand in this order
+LINK = {
+    "complete": True,
+    "libraries": ["kernel32", "user32", "gdi32", "advapi32", "shell32", "ole32", "oleaut32", "uuid",
+                  "stackallocator", "shader", "nucore", "cutscene", "gameapi", "socksys", "nuobject", "legoapi", "numath", "nu3d",
+                  "gamelibnet", "edtools", "apiobject", "nufmv", "support", "gamelibutil", "gamelibobject", "gameliball", "nusound",
+                  "vorbis", "editor", "nuwin32",
+                  "libcpmt", "libcmt", "d3dx9", "d3d9", "dxguid", "DxErr9", "winmm", "dsound", "dinput8", "binkw32", "XInput"],
+    # the debug record names the PDB as the original's does; a debugger also looks for that file name beside the program
+    "flags": ["/DEBUG", "/PDBALTPATH:d:\\Projects\\GAME_SAGA\\saga\\PC_Release\\LEGOStarWarsSaga.pdb"],
+    "resources": "src/resources/saga.rc",
+}
+
+# `make Debug`: the same code with diagnostics (docs/build-kinds.md). Wine can give a program of the windows subsystem no stdout when a
+# terminal started it, so this one has a console, and still starts at WinMain
+BUILDS = {"Debug": {
+    "exe": "LEGOStarWarsSaga_debug.exe",
+    "cflags": ["/DSAGA_DEBUG"],
+    "sources": ["debug/stream_capture.c", "debug/sound_monitor.c", "debug/crash_diagnostics.cpp", "debug/skin_trace.cpp",
+                "debug/skin_trace_windows.cpp"],
+    "flags": ["/subsystem:console", "/entry:WinMainCRTStartup", "/DEBUG"],
+    "before": "debug_build:prepare",
+}}
+
+# folders of src/ that only such a build has
+NOT_BUILT = ("debug",)
 
 # the folder in src/ for a function that nothing places
 GAME_FOLDER = "legogame"
