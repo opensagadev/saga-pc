@@ -25,15 +25,14 @@ This folder has what is true for this repository only:
 
 [codebase/README.md](codebase/README.md) gives the overview.
 
-- [cleanup.md](codebase/cleanup.md): the oddity scan, what steers code generation, and the rules for enums,
-  flags and bitfields.
+- [cleanup.md](codebase/cleanup.md): the oddity scan, and what steers code generation.
 - [layout-comments.md](codebase/layout-comments.md): struct layouts stated in comments, and the asserts that stay.
 - [headers.md](codebase/headers.md) and [declarations.md](codebase/declarations.md): module headers, where a
   declaration goes, and file-scope declarations in units.
 - [units.md](codebase/units.md): the original compilands and the rules that place a function in a unit.
 - [data.md](codebase/data.md): where a global is defined and how initialised data is compared.
-- [casts.md](codebase/casts.md), [magic-values.md](codebase/magic-values.md), [names.md](codebase/names.md): cast
-  classes, named field values, and PC markers in names.
+- [casts.md](codebase/casts.md), [magic-values.md](codebase/magic-values.md): cast classes, and named field
+  values.
 
 ## Mapping: what the symbol map covers
 
