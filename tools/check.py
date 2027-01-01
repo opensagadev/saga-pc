@@ -188,25 +188,16 @@ def check_objects(objects, records, target, code_groups=(), candidate_only=None)
 
 def check_headers():
     headers = {p.relative_to(ROOT).as_posix() for p in (ROOT / "src").rglob("*.h")}
-    # Verified original libvorbis 1.2.0 headers retain their local include graph;
-    # unrelated project/vendor headers remain forbidden.
-    vorbis_headers = {
-        "backends.h", "bitrate.h", "codebook.h", "codec_internal.h", "envelope.h",
-        "highlevel.h", "lookup.h", "lookup_data.h", "lpc.h", "lsp.h", "masking.h",
-        "mdct.h", "misc.h", "os.h", "psy.h", "registry.h", "scales.h", "smallft.h",
-        "window.h", "ogg/ogg.h", "ogg/os_types.h", "vorbis/codec.h",
-        "vorbis/vorbisenc.h", "vorbis/vorbisfile.h",
-    }
     # Private headers are limited to the reviewed native FMV and exact Debug support owners, and the precompiled
     # header of the shader units, whose functions nuinline.h defines too.
     allowed = {"src/externals.h", "src/debug/diagnostics.h", "src/debug/skin_trace.h",
                "src/debug/support.h",
                "src/nu2api/nu3d/shaderpch.h",
                "src/nu2api/pc_fmv_native.h"} | {
-        "src/lib/ogg-vorbis/vorbis/" + name for name in vorbis_headers} | split_headers()
+        path.relative_to(ROOT).as_posix() for path in dependency_files(ROOT)} | split_headers()
     if headers - allowed:
         raise ValueError("Project headers must be src/debug/diagnostics.h and optional src/externals.h "
-                         "or the reviewed original Vorbis header catalog, native PC FMV ABI header "
+                         "or one of the fetched libraries' own, native PC FMV ABI header "
                          "or the exact Debug skin-trace header, diagnostics header or support header, "
                          f"or a header listed in {HEADER_LIST}; unexpected: "
                          + ", ".join(sorted(headers - allowed)[:10]))
@@ -293,8 +284,7 @@ def clang_tool(name):
 def source_files(headers=False):
     suffixes = {".c", ".cpp", ".h", ".inc"} if headers else {".c", ".cpp"}
     paths = [*own_files(ROOT, *suffixes), *dependency_files(ROOT)]
-    return sorted(path.relative_to(ROOT).as_posix() for path in paths
-                  if path.suffix in suffixes and (path.is_file() or path in dependency_files(ROOT)))
+    return sorted(path.relative_to(ROOT).as_posix() for path in paths if path.suffix in suffixes)
 
 
 FORMAT_CACHE = "build/lint/format-cache.json"
@@ -409,7 +399,7 @@ def analysis_configuration():
         partial.write_text(text)
         os.replace(partial, overlay)
     flags = ["--target=i686-pc-windows-msvc", "-fms-extensions", "-fms-compatibility",
-             "-fms-compatibility-version=14.00", "-nostdinc", "-D_MT", "-Isrc", "-Isrc/lib/ogg-vorbis/vorbis"]
+             "-fms-compatibility-version=14.00", "-nostdinc", "-D_MT", "-Isrc", "-Isrc/lib/libogg/include", "-Isrc/lib/libvorbis/include"]
     for directory in include_dirs:
         flags.extend(["-isystem", str(directory)])
     # VC8's SDK declares these using LONG*, while Clang's modern intrinsic uses
@@ -476,9 +466,10 @@ def prepare_editor():
 
 
 # Checks of .clang-tidy with findings only in the upstream Ogg Vorbis code (not edited here).
-VENDORED_TIDY_EXCLUDED = ("bugprone-incorrect-roundings", "misc-header-include-cycle",
+VENDORED_TIDY_EXCLUDED = ("bugprone-incorrect-roundings", "bugprone-suspicious-include", "misc-header-include-cycle",
                           "performance-type-promotion-in-math-fn", "readability-avoid-unconditional-preprocessor-if",
-                          "readability-isolate-declaration", "readability-redundant-control-flow")
+                          "readability-identifier-naming", "readability-isolate-declaration",
+                          "readability-misleading-indentation", "readability-redundant-control-flow")
 
 
 def tidy_jobs(files, debug=True):

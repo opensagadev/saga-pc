@@ -19,7 +19,7 @@ make -j"$(nproc)" build check-objects
 ```
 
 `make setup` downloads every pinned input and verifies its SHA-256, and it
-materializes the adapted Ogg/Vorbis sources in the ignored `src/lib/ogg-vorbis/`
+puts the Ogg and Vorbis sources into the ignored `src/lib/`
 ([where they come from](#ogg-and-vorbis)).
 The pins and the installer are shared with other games:
 [`vc8/toolchain.json` and `vc8/setup.py`](https://github.com/opensagadev/decomp-tools/tree/main/vc8) in
@@ -90,32 +90,18 @@ src/debug/       Debug-only diagnostics
 src/externals/   the native Bink ABI declarations
 src/resources/   resource script and manifest
 src/MechInputTouch/  the packet types of the per-frame thing processing
-src/lib/ogg-vorbis/  fetched adapted Ogg/Vorbis sources (below)
+src/lib/         the fetched Ogg and Vorbis sources (below)
 tools/           build, checks and matching (docs/tools.md)
 build/           objects, executables, pinned tools (ignored)
 ```
 
 ## Ogg and Vorbis
 
-The Ogg and Vorbis sources are not tracked here. `tools/dependencies.py` (`make dependencies`, and part of
-`make setup` and `make build`) downloads one pinned archive and writes the 48 files that `config/ogg-vorbis.json`
-lists to `src/lib/ogg-vorbis/`, each checked against its hash. The archive is a commit of this project's own history: an
-adapted copy, not a pristine upstream release. The Vorbis banner and revisions place it in the
-[1.2.0](https://downloads.xiph.org/releases/vorbis/libvorbis-1.2.0.tar.gz) era; the exact Ogg release is not known.
-COPYING and the source attributions are included.
-
-`config/ogg-vorbis.patch` replaces three header stubs with the libogg and libvorbis declarations they stood for and
-points three sources at them. It must apply exactly. `archive_files` in the JSON file holds the hashes before the patch,
-`files` those after it.
-
-The archive is cached in `build/downloads/`, so later builds need no network. Without a network:
-
-```sh
-python3 tools/dependencies.py --archive /path/to/snapshot.tar.gz   # use a file you already have
-python3 tools/dependencies.py --offline                            # use only the cache, or fail
-```
-
-To repair a damaged cache, delete that file and run it again. `make clean` keeps the sources and the cache.
+The original has libogg 1.1.3 and libvorbis 1.2.0 in it. `LIBRARIES` in `tools/settings.py` names them. Their files come
+unchanged from the official repositories, [xiph/ogg](https://github.com/xiph/ogg) and
+[xiph/vorbis](https://github.com/xiph/vorbis), at the commits and with the hashes in
+`tools/decomp-tools/vc8/toolchain.json`. `make setup` puts them into `src/lib/`, and so does any build that finds them missing
+or changed. They are not tracked here; each has its COPYING beside it.
 
 The Vorbis units are compiled with the RTM compiler and, except `vorbisfile.c`, with `/GS-`; the two Ogg units use the
 game's compiler and flags. Only this way are all their functions exact.

@@ -51,5 +51,5 @@ Source is distributed under [GNU GPL version 3](LICENSE). This independent
 project does not distribute the original game or its assets, which remain the
 property of their respective owners.
 
-Ogg/Vorbis sources are fetched into ignored `src/lib/ogg-vorbis/` during the build;
+The Ogg and Vorbis sources are fetched into the ignored `src/lib/` during the build;
 see [where they come from](docs/setup.md#ogg-and-vorbis).

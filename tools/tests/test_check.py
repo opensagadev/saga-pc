@@ -12,7 +12,7 @@ import time
 import unittest
 from unittest.mock import patch
 
-from tools import check as check_module
+from tools import check as check_module, lib
 from tools.decomp import lintcache
 from tools.tests.fixtures import write_toolchain
 from compare.binary import COFF
@@ -368,30 +368,25 @@ class HeaderLayoutTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "optional src/externals.h"):
                 check_module.check_headers()
 
-    def test_reviewed_vorbis_header_catalog_is_scoped(self):
+    def test_fetched_library_headers_are_allowed_where_they_belong(self):
         with tempfile.TemporaryDirectory() as temp, patch.object(check_module, "ROOT", Path(temp)):
+            pins = Path(temp) / "tools/decomp-tools/vc8/toolchain.json"
+            pins.parent.mkdir(parents=True)
+            pins.write_text((lib.ROOT / "tools/decomp-tools/vc8/toolchain.json").read_text())
             src = Path(temp) / "src"
-            src.mkdir()
-            vendor = Path(temp) / "src/lib/ogg-vorbis/vorbis"
+            vendor = src / "lib/libvorbis/lib"
             vendor.mkdir(parents=True)
             (vendor / "os.h").write_text("// original library-local header\n")
             check_module.check_headers()
-            for path in (vendor / "unreviewed.h", src / "vendored/unrelated.h", src / "vendored/vorbis/os.h", src / "audio/vorbis/os.h"):
+            for path in (vendor / "unreviewed.h", src / "lib/other/os.h", src / "audio/vorbis/os.h"):
                 with self.subTest(path=path):
                     path.parent.mkdir(parents=True, exist_ok=True)
-                    path.write_text("// outside the reviewed header catalog\n")
-                    with self.assertRaisesRegex(ValueError, "reviewed original Vorbis"):
+                    path.write_text("// not a file of the library\n")
+                    with self.assertRaisesRegex(ValueError, "fetched libraries"):
                         check_module.check_headers()
                     path.unlink()
-            import json
-            (Path(temp) / "config").mkdir()
-            (Path(temp) / "config/ogg-vorbis.json").write_text(json.dumps({"files": {
-                "vorbis/codebook.c": "fixture", "vorbis/lookup.inc": "fixture"}}))
-            (vendor / "codebook.c").write_text("// vendored code remains a native source\n")
-            self.assertIn("src/lib/ogg-vorbis/vorbis/codebook.c", check_module.source_files())
-            (vendor / "lookup.inc").write_text("// original textual table owner\n")
-            self.assertIn("src/lib/ogg-vorbis/vorbis/lookup.inc", check_module.source_files(headers=True))
-            self.assertNotIn("src/lib/ogg-vorbis/vorbis/lookup.inc", check_module.source_files())
+            self.assertIn("src/lib/libvorbis/lib/codebook.c", check_module.source_files())
+            self.assertIn("src/lib/libvorbis/lib/os.h", check_module.source_files(headers=True))
 
 
 class ClangFixture(unittest.TestCase):
@@ -409,6 +404,9 @@ class ClangFixture(unittest.TestCase):
         environment.start()
         self.addCleanup(environment.stop)
         os.environ.pop("SAGA_CACHE_DIR", None)
+        libraries = patch.object(lib.settings, "LIBRARIES", [])  # no fetched ones
+        libraries.start()
+        self.addCleanup(libraries.stop)
         (self.root / "src").mkdir()
         for name in ("a.c", "b.cpp", "saga.h", "notes.txt"):
             (self.root / "src" / name).write_text("// fixture\n")

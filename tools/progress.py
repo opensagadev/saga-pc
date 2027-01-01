@@ -13,14 +13,13 @@ if not (HERE / "decomp-tools/annotated/counting.py").is_file():
     sys.exit("tools/decomp-tools is empty or old; run: git submodule update --init")
 sys.path[:0] = [folder for folder in (str(HERE), str(HERE / "decomp-tools")) if folder not in sys.path]
 
-MODULE = "SAGA"
+import settings  # noqa: E402
+
+MODULE = settings.NAME
 TOOLCHAIN = "build/tools"  # from make setup
 os.environ["PATH"] = f"{ROOT / TOOLCHAIN / 'bin'}{os.pathsep}{os.environ['PATH']}"  # wibo
-EXE = Path(os.environ.get("EXE", ROOT / "res/orig/LEGOStarWarsSaga.exe"))
-GAME = ((0x00401000, 0x0075078E),)
-THUNKS = (0, 0)  # the original was linked without them
-DATA_LO = 0x00751000
-BUILT_AT = ""
+EXE = Path(os.environ.get("EXE", ROOT / "res/orig" / settings.EXE))
+GAME, THUNKS, DATA_LO, BUILT_AT = settings.CODE, settings.THUNKS, settings.DATA, settings.BUILT_AT
 SYMBOLS = ROOT / "config"
 SYMBOL_FILE = ROOT / "config/symbols.csv"
 SYMBOLS_BY_HAND = True  # it also has types, the compiler's own functions and the originals' files of shared functions
@@ -33,8 +32,8 @@ NOTES = ROOT / "docs/functions"
 COMPILER_NOTES = "tools/decomp-tools/notes/spots"
 UNPROVEN, GAME_FOLDER, AFTERWARDS = "", "legogame", ""
 METHOD, FOUND_BY, WEAK = {}, {}, ()
-RUNS = "https://github.com/opensagadev/saga-pc/actions/workflows/build.yml"
-BESIDE_BADGES = ("[![build](https://img.shields.io/github/actions/workflow/status/opensagadev/saga-pc/build.yml?branch=main"
+RUNS = f"https://github.com/{settings.REPOSITORY}/actions/workflows/build.yml"
+BESIDE_BADGES = (f"[![build](https://img.shields.io/github/actions/workflow/status/{settings.REPOSITORY}/build.yml?branch=main"
                  f"&style=for-the-badge&label=build)]({RUNS})")
 
 

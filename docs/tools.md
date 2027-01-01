@@ -13,7 +13,6 @@ fully.
 
 The Makefile, CI and `make proof` call most of these.
 
-- `dependencies.py`: fetches the pinned Ogg/Vorbis sources ([setup.md](setup.md#ogg-and-vorbis)). `make dependencies`.
 - `cc.py`: runs the VC8 compiler and linker under wibo (a link with a PDB and the resource compiler under Wine) and
   builds the libraries. Called by `make`.
 - `resources.py`: takes the icon and the Games Explorer files from your executable and finishes the resource section of the

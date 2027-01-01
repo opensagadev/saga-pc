@@ -13,6 +13,10 @@ from compare.coverage import number  # noqa: E402,F401
 from mapped import symbols  # noqa: E402
 from mapped.symbols import (DefinitionIndex, bindings_for, definitions_for, map_errors, mapping_progress,  # noqa: E402,F401
                             source_name)
+from vc8 import setup  # noqa: E402
+
+sys.path.insert(0, str(ROOT / "tools"))  # first: the settings of this checkout
+import settings  # noqa: E402
 
 TOOLCHAIN = "tools/decomp-tools/vc8/toolchain.json"
 # Clang's builtin headers (stdint.h etc.) for libclang parses of the Android sources.
@@ -109,10 +113,21 @@ def retail(target):
 
 
 def dependency_files(root=None):
-    """Declare ignored dependency inputs even before first materialization."""
+    """The files of the libraries that are compiled with the game (LIBRARIES in tools/settings.py), fetched or not."""
     root = ROOT if root is None else Path(root)
-    pin = root / "config/ogg-vorbis.json"
-    return [root / "src/lib/ogg-vorbis" / name for name in load_json(pin)["files"]] if pin.is_file() else []
+    if not (root / TOOLCHAIN).is_file():
+        return []
+    parts = [(name, toolchain_pins(root)[name]) for name in settings.LIBRARIES]
+    return [root / "src/lib" / part.get("folder", name) / file for name, part in parts if part.get("source") for file in part["files"]]
+
+
+def dependency_units():
+    """Those of them that are compiled on their own, fetched if they are not there: libvorbis' lsp.c includes its lookup.c."""
+    units = [path for path in dependency_files() if path.suffix == ".c"]
+    if units:
+        setup.sources(ROOT / "src/lib", *settings.LIBRARIES)
+    texts = "".join(path.read_text(encoding="latin-1") for path in units)
+    return [path for path in units if f'#include "{path.name}"' not in texts]
 
 
 def own_files(root, *suffixes):
@@ -124,7 +139,7 @@ def own_files(root, *suffixes):
 
 def compiled_objects():
     """Read outputs for current sources only, ignoring stale objects."""
-    sources = sorted([*own_files(ROOT, ".c", ".cpp"), *(p for p in dependency_files() if p.suffix in {".c", ".cpp"})])
+    sources = sorted([*own_files(ROOT, ".c", ".cpp"), *dependency_units()])
     objects = {}
     for source in sources:
         unit = source.relative_to(ROOT).as_posix()
@@ -215,12 +230,7 @@ def library_member_path(archive, index, body=None):
 
 
 def object_path(unit):
-    path = Path(unit)
-    if path.parts[:3] == ("src", "lib", "ogg-vorbis"):
-        path = Path("vendored") / path.relative_to("src/lib/ogg-vorbis")
-    else:
-        path = path.relative_to("src")
-    return ROOT / "build/obj" / path.with_suffix(".obj")
+    return ROOT / "build/obj" / Path(unit).relative_to("src").with_suffix(".obj")
 
 
 def load_code_groups(config=None):
@@ -288,3 +298,7 @@ def clang_jobs(requested=None):
     if requested:
         return requested
     return int(os.environ.get("SAGA_CLANG_JOBS", "4"))
+
+
+if __name__ == "__main__":  # for the Makefile
+    print(*(path.relative_to(ROOT).as_posix() for path in dependency_units()))

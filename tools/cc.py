@@ -54,7 +54,7 @@ def unix_path(name):
 
 
 # Files an #include can find in the project: everything under these directories but the units.
-INCLUDABLE = ("src", "src/lib/ogg-vorbis")
+INCLUDABLE = ("src",)
 
 
 def update_name_stamps(directory):

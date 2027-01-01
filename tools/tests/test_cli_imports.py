@@ -18,7 +18,8 @@ class CLIImports(unittest.TestCase):
         (self.root/'src').mkdir();(self.root/'build/obj').mkdir(parents=True)
         (self.root/'src/one.c').write_text('void f(void) {}\n')
         (self.root/'config').mkdir();(self.root/'config/project.json').write_text(json.dumps({'candidate_only':'config/candidate-only.json'}))
-        (self.root/'config/ogg-vorbis.json').write_text('{"files": {}}')
+        with (self.root/'tools/settings.py').open('a') as settings:
+            settings.write('LIBRARIES = []\n')
     def probe(self,code):
         result=subprocess.run([sys.executable,'-c',code],cwd=self.root,capture_output=True,text=True)
         self.assertEqual(result.returncode,0,result.stdout+result.stderr)

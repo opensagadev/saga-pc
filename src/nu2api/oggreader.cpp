@@ -311,7 +311,3 @@ HRESULT OggReader::Open(NUDATHDR *header, char *path, WAVEFORMATEX *output) {
     NuThreadCriticalSectionEnd(PCOggCriticalSection);
     return S_OK;
 }
-
-extern "C" {
-    i32 dat_02973a24 = 0;
-}
