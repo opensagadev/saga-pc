@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """The tools shared with other games (tools/decomp-tools, a submodule) for this repository.
 
+    python3 tools/decomp.py match StartJump                  # a function compared with the original
     python3 tools/decomp.py whyline StartJump                # each differing spot with its source lines
     python3 tools/decomp.py diffclass [FUNCTION ...]         # why a function differs
     python3 tools/decomp.py fingerprint StartJump            # what registers and order cannot change
@@ -25,7 +26,8 @@ if not (HERE / "decomp-tools/source").is_dir():
     raise SystemExit("tools/decomp-tools is empty or old; run: git submodule update --init")
 if not __package__:
     sys.path.insert(0, str(HERE.parent))
-sys.path[:0] = [folder for folder in (str(HERE), str(HERE / "decomp-tools")) if folder not in sys.path]
+sys.path[:0] = [folder for folder in (str(HERE), str(HERE / "decomp-tools"), str(HERE / "decomp-tools/annotated/commands"))
+                if folder not in sys.path]
 from tools import check, lib  # noqa: E402
 from compare import binary  # noqa: E402
 import annotated  # noqa: E402

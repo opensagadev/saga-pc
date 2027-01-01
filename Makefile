@@ -208,7 +208,7 @@ test:
 # Build, object identity against the last proven build, match only when code or data changed, scans and
 # tool tests; one verdict line (tools/proof.py).
 # ALLOW_FRAGILE=1 accepts the loss of functions listed in config/fragile-functions.txt.
-proof:
+proof: hooks
 	$(PYTHON) tools/proof.py $(if $(filter 1,$(ALLOW_FRAGILE)),--allow-fragile)
 
 # Every counter of the last check-scans and check-warnings: ceilings and report counters.
@@ -223,7 +223,7 @@ match: link check-objects
 	$(PYTHON) tools/decomp.py results
 else
 match:
-	$(PYTHON) tools/match.py $(FUNC)
+	$(PYTHON) tools/decomp.py match $(FUNC)
 endif
 
 inspect:

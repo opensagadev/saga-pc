@@ -5,9 +5,10 @@ updates:
     directory: /
     schedule:
       interval: daily
-    # Else a new version waits three days.
     cooldown:
-      default-days: 0
+      default-days: 0  # else a new tag waits for days
+    allow:
+      - dependency-name: tools/decomp-tools
   # The actions in .github/workflows/, each pinned to a commit with its version behind it; one pull request a week.
   - package-ecosystem: github-actions
     directory: /

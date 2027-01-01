@@ -1,5 +1,5 @@
 # kind	digest	file	name   what src/ compiles that nothing compares with the original; docs/manifest.md
-# regenerate: tools/manifest.py allow (never automatically: a new line is a maintainer's word for it)
+# regenerate: tools/decomp.py manifest allow (never automatically: a new line is a maintainer's word for it)
 pp	20d97dd90fb298c9d23a570f16874023	src/debug/diagnostics.h	ifndef STUBBED
 pp	92eb2d9e4426ba008639d5103e31cdb6	src/debug/diagnostics.h	ifndef STUBBED_NAMED
 pp	a5ef3c1ff6ad70df1123db89ff0ef9d6	src/nu2api/nucore/common.h	#define SAGA_JOIN_IMPL(a, b) a##b

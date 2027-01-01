@@ -1,0 +1,3 @@
+# one line per address, written by tools/decomp-tools/decomp.py progress; union never conflicts and
+# progress.py resolves duplicate addresses (see the comments there)
+config/sizes.tsv merge=union
