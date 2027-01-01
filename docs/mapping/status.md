@@ -51,8 +51,7 @@ mechanical proof. Two checks cover the rows that can be proven:
 ## Code rows by evidence class
 
 Every row that bounded or named a previously unmapped `.text` range is recorded with its evidence in
-[`config/code-evidence.csv`](../../config/code-evidence.csv) (`tools/mapping/codemap.py`;
-`codemap.py --worklist` summarises it per compiland). The classes, strongest evidence first:
+[`config/code-evidence.csv`](../../config/code-evidence.csv). The classes, strongest evidence first:
 
 | Class | Evidence |
 | --- | --- |
@@ -64,7 +63,7 @@ Every row that bounded or named a previously unmapped `.text` range is recorded 
 | `extent` | decoded extent only (recursive descent from fill-delimited starts, jump and index tables followed) |
 
 A second copy of one header-static helper inside one layout row proves a compiland boundary: each
-translation unit emits its own copy once. `tools/mapping/layoutscan.py` uses this as a marker.
+translation unit emits its own copy once.
 
 ## Unreferenced data
 

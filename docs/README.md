@@ -39,5 +39,3 @@ This folder has what is true for this repository only:
 - [mapping/status.md](mapping/status.md): what the README numbers count, and how the uncovered bytes are
   classified.
 - [mapping/symbols.md](mapping/symbols.md): the format and naming rules of `config/symbols.csv`.
-- [mapping/reference-symbols.md](mapping/reference-symbols.md): the private sibling references in
-  `build/reference/` and the tools that read them.

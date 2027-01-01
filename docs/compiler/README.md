@@ -14,26 +14,25 @@ prints the first four and a structural distance. Keep a change when that distanc
 even when the objdiff percent falls; revert a change that did not help. After about ten compiles without a lower
 distance, stop and write in the pull request what you tried.
 
-To iterate quickly, run `python3 tools/matching/unitscore.py snapshot before.json UNIT` on a freshly built object,
-change the source, compile it with `tools/decomp-tools/decomp.py match UNIT`, take a second snapshot and `compare` them. Run `make proof` once, for
-the finished change.
+To iterate quickly, change the source and run `tools/decomp-tools/decomp.py fingerprint NAME` again: it compiles only what
+changed. Run `make proof` once, for the finished change.
 
-`python3 tools/matching/callset.py <function>` shows calls that only one side makes: a helper
-inlined on one side ([Inlining](https://github.com/opensagadev/decomp-tools/blob/main/notes/inlining.md#inlining)), a callee in another unit ([Registers that survive a call, and the empty hooks](https://github.com/opensagadev/decomp-tools/blob/main/notes/calls-and-hooks.md), I33, I67), a stub.
-`python3 tools/matching/refscan.py <unit>` shows data, literals and conversion constants that
-only one side reads (I64).
+The `calls` of `fingerprint` that only one side makes are a helper inlined on one side
+([Inlining](https://github.com/opensagadev/decomp-tools/blob/main/notes/inlining.md#inlining)), a callee in another unit ([Registers that survive a call, and the empty hooks](https://github.com/opensagadev/decomp-tools/blob/main/notes/calls-and-hooks.md), I33, I67) or a stub.
+Its `globals` show data that only one side reads (I64).
 
 If the natural spellings of a spot do not match, try a local: a parameter copied to a local, a
 field or pointer read into a local just before its use, or a second pointer to the same global.
 
-Agents do not run the two search tools below.
+Agents do not run the search tool below.
 `tools/decomp-tools/decomp.py permute <function>` tries random rewrites
 and writes a patch to `build/permute/` for review. Nearly all its exact
 finds rely on a temporary local (the x87 key of [x87 code](https://github.com/opensagadev/decomp-tools/blob/main/notes/x87.md)): give it a real name and keep the
 smallest form. A find that needs an `--unnatural` probe is filler
-([source rules](https://github.com/opensagadev/decomp-tools/blob/main/docs/source-rules.md)). `tools/matching/idiomfix.py` applies one idiom's
-rewrite to every tagged function. After a header change, a unit move or a removed `noinline` mark, run
-a full match and compare per-function percent (`tools/matching/unitscore.py`), not only the exact count.
+([source rules](https://github.com/opensagadev/decomp-tools/blob/main/docs/source-rules.md)).
+
+After a header change, a unit move or a removed `noinline` mark, run `make proof`; `matching.json` has the percent of each
+function that is not exact.
 
 Pitfalls that look like code differences: a wrong size in `config/symbols.csv`; a call to the wrong one
 of two byte-identical helper copies (retail has one matrix copy per unit, for example); a second

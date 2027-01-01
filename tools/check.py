@@ -268,19 +268,6 @@ def source_files(headers=False):
     return sorted(path.relative_to(ROOT).as_posix() for path in paths if path.suffix in suffixes)
 
 
-def check_unit_table():
-    """config/units.csv names and boundaries follow config/layout-target.csv."""
-    from tools.mapping import layoutscan  # noqa: PLC0415
-    unitmap = layoutscan.unitmap()
-    layout = ROOT / unitmap.LAYOUT
-    if not layout.is_file():
-        return  # synthetic trees without the layout table
-    errors = unitmap.check(layout, ROOT / unitmap.UNITS)
-    if errors:
-        raise ValueError("config/units.csv is stale against config/layout-target.csv "
-                         "(run python3 tools/mapping/layoutscan.py --units):\n  - " + "\n  - ".join(errors[:20]))
-
-
 def check_badges():
     """README badge blocks and docs/badges/*.svg follow matching.json's progress."""
     import decomp  # noqa: F401, PLC0415 (tells the shared tools about this game)
@@ -312,7 +299,6 @@ def main():
     check_headers()
     check_header_guards()
     check_diagnostic_boundaries()
-    check_unit_table()
     check_badges()
     files = subprocess.check_output(
         ["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"], cwd=ROOT).decode().split("\0")
@@ -332,7 +318,7 @@ def main():
                     raise ValueError(f"Windows executable in source files: {name}")
     inlined = sum(row["address"] is None for row in records)
     print(f"Checked {len(records) - inlined} address mappings and {inlined} inlined symbols, "
-          "source-header layout, the unit table and Git input boundaries.")
+          "source-header layout and Git input boundaries.")
     if args.objects:
         objects = compiled_objects()
         from tools.candidate_only import load as load_candidate_only

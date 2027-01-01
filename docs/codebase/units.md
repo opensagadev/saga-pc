@@ -7,21 +7,14 @@ codegen rules that place a function in a unit, and how far `src/` follows the la
 
 - Table: [`config/layout-target.csv`](../../config/layout-target.csv), one row per compiland, and one row per
   included file inside a unity compiland.
-- Unit table: [`config/units.csv`](../../config/units.csv), one row per compiland, derived from it by
-  `tools/mapping/layoutscan.py --units`.
+- Unit table: [`config/units.csv`](../../config/units.csv), one row per compiland. The link follows it.
 
 ```sh
-python3 tools/mapping/layoutscan.py --batman build/reference/batman-mac --write   # regenerate the table
-python3 tools/mapping/layoutscan.py --batman DIR --show 0x497c10                   # one compiland, function by function
-python3 tools/mapping/layoutscan.py --batman DIR --plan                            # action per current file
-tools/mapping/layoutscan.py --units                         # rewrite config/units.csv (needs res/ for the marker column)
 tools/decomp-tools/decomp.py unitmap --progress              # compilands whose code is in their target file
 tools/decomp-tools/decomp.py unitmap --show 0x497c10         # one compiland
 ```
 
-The Batman map is private and never committed. Without it `layoutscan.py` still runs, but only reviewed
-decisions and Android hints name the rows. `tools/check.py` fails when the names or boundaries of
-`config/units.csv` differ from the layout table (`make check-scans`).
+Both tables are finished and have no generator any more: a correction goes into both by hand.
 
 ## Table columns
 
@@ -33,13 +26,13 @@ decisions and Android hints name the rows. `tools/check.py` fails when the names
 | `language` | `c`/`cpp` = evidence, `c?`/`cpp?` = default without evidence |
 | `evidence` | `file`, `marker`, `batman`, `batman-sol`, `review`, `android`, `section`, `file-conflict` |
 | `confidence` | `high`, `medium`, `low`, `none` |
-| `android_unit` | the Android-port unit rows the compiland covers (`config/layout-android-units.csv`; a hint only) |
+| `android_unit` | the Android-port unit rows the compiland covers (a hint only) |
 | `current_source_files` | our files holding its functions today, with bytes |
 | `note` | reasons, conflicts and the language evidence |
 
 `config/units.csv` has one row per compiland in address order; a unity is one row with its `inner_files`,
 and an undetermined compiland gets the placeholder `src/<area>/?0x<start>`, never a real file. Its measured
-columns (`functions`, `bytes`, `implemented`, `exact_bytes`, ...) change with every build and are not checked.
+columns (`functions`, `bytes`, `implemented`, `exact_bytes`, ...) are from the last time the table was made.
 
 ## Evidence, strongest first
 
@@ -56,7 +49,7 @@ columns (`functions`, `bytes`, `implemented`, `exact_bytes`, ...) change with ev
 4. **The LEGO Batman Mac debug map** (`batman`, `batman-sol`): every function has its source file, and STABS
    `SOL` entries name the files `#include`d into a unity. Batman renamed some files (`techno` to `technos`,
    `ledge` to `ledges`, `hub` to `hub_batman`); The Complete Saga keeps the older name.
-5. **Reviewed decisions** (`review`, the `REVIEW` table in the tool, each with its reason).
+5. **Reviewed decisions** (`review`, the reason is in `note`).
 6. **Android names** (`android`), only as a hint for undetermined rows.
 
 Retail strings win over Batman's names, and Batman's over Android's.
@@ -65,7 +58,7 @@ Retail strings win over Batman's names, and Batman's over Android's.
 C++ EH, `operator new`/`delete`, a vtable operand or a retail `.cpp` path in the block, or the COMDAT copies
 of the `<math.h>` C++ inlines (`ceilf` plus `float ceil(float)`) at its start. `c`: a retail `.c` path, or
 the only reader of a C communal (an uninitialised file-scope variable in a C file becomes a COFF common,
-which the linker places after every `.bss`). The Rich header (`tools/mapping/langscan.py`) leaves 39 C game
+which the linker places after every `.bss`). The Rich header (`decomp.py link --report`) leaves 39 C game
 objects, 22 of them Ogg Vorbis; no game or legoapi global is a communal, so every game and legoapi compiland
 is C++.
 
@@ -187,10 +180,7 @@ code of their own in the original are linked with the program. The whole exe mat
 how many are split or undetermined, and how many implemented functions are in their target file.
 
 A move between compilands changes inlining, header-static copies, data and string order and COMDAT
-placement, so every move is its own change: `tools/fix/unitize.py plan|apply ADDRESS` moves a range into its
-target file in retail order, `tools/fix/unitize.py fixconfig` re-keys the config owners,
-`tools/matching/unitscore.py` scores the objects involved, and `make proof` checks the exact set. Grep for a
-file's old path before renaming it (`tools/settings.py` and a few tools name files).
+placement, so every move is its own change, and `make proof` checks the exact set. Grep for a file's old path before renaming it (`tools/settings.py` and a few tools name files).
 
 Open:
 
