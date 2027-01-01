@@ -2,7 +2,7 @@
 
 CI runs everything that needs no original files. [build.yml](../.github/workflows/build.yml) has these jobs, side by side:
 
-- `format and lint`, `matches` and `shared tools find mistakes` are the same in every game (`.github/workflows/check.yml`
+- `check (source)`, `check (matches)` and `check (tools)` are the same in every game (`.github/actions/check/`
   in decomp-tools): `make check-source` (format, clang-tidy, project checks and the scans); `make check`,
   `tools/decomp.py results` and `make link`; and `selfcheck`.
 - `Debug exe` is this game's own: `make test` (the tool tests), and the Matching and Debug builds with `check-objects`
